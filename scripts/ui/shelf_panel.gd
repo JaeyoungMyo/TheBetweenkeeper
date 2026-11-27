@@ -137,7 +137,20 @@ func _highlight() -> void:
 		var b: Button = _buttons[id]
 		var marked := _marked.has(id)
 		b.text = ("✔ " if marked else "") + str(b.get_meta("base_text", b.text))
-		b.modulate = Color(1.0, 0.92, 0.45) if id == _selected_id else (Color(0.7, 1.0, 0.7) if marked else Color.WHITE)
+		var sel: bool = id == _selected_id
+		b.modulate = Color(1.0, 0.92, 0.45) if sel else (Color(0.7, 1.0, 0.7) if marked else Color.WHITE)
+		# 선택된 아이템은 노란 네모 테두리로 강조한다
+		if sel:
+			var box := StyleBoxFlat.new()
+			box.bg_color = Color(0.45, 0.36, 0.12, 0.9)
+			box.border_color = Color(1.0, 0.85, 0.2)
+			box.set_border_width_all(3)
+			box.set_corner_radius_all(2)
+			for s in ["normal", "hover", "pressed", "focus"]:
+				b.add_theme_stylebox_override(s, box)
+		else:
+			for s in ["normal", "hover", "pressed", "focus"]:
+				b.remove_theme_stylebox_override(s)
 	for i in _slot_bgs.size():
 		_slot_bgs[i].color = Color(0.36, 0.28, 0.14) if i == _sel_slot else Color(0.2, 0.16, 0.12)
 
