@@ -120,7 +120,7 @@ func test_slot_rejects_over_weight_limit() -> void:
 	room.free()
 
 
-func test_shelf_upgrade_menu_usable_during_sleep() -> void:
+func test_shelf_augment_usable_during_sleep() -> void:
 	# 수면 (60초) 중에도 C 메뉴로 선반 · 칸 구매가 된다 (BR-U3-20: 정리와 강화는 가능)
 	var room = _room()
 	await _frames(3)
@@ -128,13 +128,8 @@ func test_shelf_upgrade_menu_usable_during_sleep() -> void:
 	ui._running = false
 	DungeonManager.flow.state = DungeonFlow.State.SLEEP
 	DungeonManager.flow.sleep_left = 60.0
-	EconomyManager.add_gold(1000)
 	var n: int = room.shelves.size()
-	await _key(KEY_C)
-	await _frames(2)
-	var growth = room.get_node("GrowthUi")
-	expect(growth.menu.visible, "C opens the upgrade menu during sleep")
-	expect(room.buy_shelf() and room.shelves.size() == n + 1, "shelf bought during sleep")
+	expect(room.grant_shelf() and room.shelves.size() == n + 1, "shelf augment works during sleep")
 	room.free()
 	DungeonManager.flow.state = DungeonFlow.State.READY
 
@@ -170,7 +165,7 @@ func test_six_potions_in_one_shelf_slot_are_all_listed() -> void:
 		im.place_carried(it.instance_id, room.shelves[0].state, 0)
 		ids.append(it.instance_id)
 	room.shelf = room.shelves[0]
-	room.shelf_panel.show_for(room.shelf.state, im.items, "선반 1", 0)
+	room.shelf_panel.show_for(room.shelf.state, im.items, "선반 1")
 	await _frames(2)
 	var listed := 0
 	for id in ids:
@@ -180,31 +175,29 @@ func test_six_potions_in_one_shelf_slot_are_all_listed() -> void:
 	room.free()
 
 
-func test_shelf_can_be_bought_up_to_six() -> void:
+func test_shelf_augment_up_to_six() -> void:
 	# 선반 1개에서 시작해 추가 구매로 6개까지 늘어난다 (3번째 선반 포함)
 	var room = _room()
 	await _frames(3)
 	var eco = room.get_node("/root/EconomyManager")
-	eco.add_gold(5000)
 	for k in 5:
-		expect(room.buy_shelf(), "buy shelf %d" % (room.shelves.size() + 1))
+		expect(room.grant_shelf(), "grant shelf %d" % (room.shelves.size() + 1))
 	expect(room.shelves.size() == 6, "six shelves (got %d)" % room.shelves.size())
-	expect(not room.buy_shelf(), "seventh shelf is not sold")
+	expect(not room.grant_shelf(), "seventh shelf is not granted")
 	room.free()
 
 
-func test_plus_key_adds_slot_on_open_shelf() -> void:
-	# 선반이 열려 있으면 + 키로 그 선반에 칸을 추가한다 (C 메뉴는 선반 구매만)
+func test_slot_augment_adds_slot_to_open_shelf() -> void:
+	# 칸 증강: 모든 선반에 칸을 추가한다
 	var room = _room()
 	await _frames(3)
 	var eco = room.get_node("/root/EconomyManager")
-	eco.add_gold(1000)
 	room.shelf = room.shelves[0]
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
-	room.shelf_panel.show_for(room.shelf.state, room.get_node("/root/ItemManager").items, "선반 1", eco.slot_price(room.shelf.state, 0))
+	room.shelf_panel.show_for(room.shelf.state, room.get_node("/root/ItemManager").items, "선반 1")
 	room.shelf_panel.show()
 	var before: int = room.shelves[0].state.slot_count
-	await _key(KEY_EQUAL)
+	room.add_slot_to_all()
 	await _frames(2)
-	expect(room.shelves[0].state.slot_count == before + 1, "+ key adds a slot to the open shelf")
+	expect(room.shelves[0].state.slot_count == before + 1, "slot augment adds a slot to every shelf")
 	room.free()

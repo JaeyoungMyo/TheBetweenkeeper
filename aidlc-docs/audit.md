@@ -1077,3 +1077,14 @@
 - 스킬 값을 `data/skills/skills.json` 으로 옮김 (스킬 목록, 판 포인트 규칙, 대시 쿨타임, 환생 골드와 상한). `MetaService` 와 판 포인트 호출부가 여기서 읽는다
 - `generate.py` 가 원본 (dungeons.json, skills.json, augments.json, economy.json, village.json, items/*.tres) 에서 세 문서를 다시 만든다
 - 검증: PBT seed=20261124 tests=136 failed=0
+
+## 골드 제거: 선반 · 칸 · 가방을 증강으로 이동
+- 요청 (사용자): "골드 개념이 생겨버리니깐 복잡해진듯하네. 아예 골드개념을 없애고 선반추가, 선반칸추가 전부다 증강에 넣어버려줘."
+- 제거: 골드 원장 (`scripts/economy/gold_ledger.gd`), 골드 HUD, 구매 메뉴 (C), 구매 추첨 단계, 마을 구매, 환생 시작 골드 (`rebirth_start_gold`, `rebirth_gold_max_rebirths`), 저장의 gold 키, 퀘스트 보상 골드 (`quest_reward_gold`), 튜토리얼 지원금
+- 판매 보상: 골드 대신 EXP (`economy.json` `sell_exp_rate` 0.2 = 판매 가치의 20%). 퀘스트 성공 보상도 EXP만
+- 증강 추가: `shelf_add` (선반 1개 추가, 최대 6개), `slot_add` (모든 선반에 칸 1개, 선반당 최대 6칸), `bag_add` (손에 드는 개수 기본 칸 +1, 최대 5칸). `bag_add` 는 요청에 없던 항목 → 사용자 확인 필요
+- 입력: 구매 (C), 칸 추가 (+) 키 바인딩 제거
+- 판매 비율: 무기·방어구 0.9, 재료·주문서 1.0 (물약 제외는 유지)
+- 환생: 골드 보상이 사라져 현재 효과 없음. 환생 보상은 미정 (결정 필요)
+- 밸런스 문서 (`aidlc-docs/balance/`) 재생성: generate.py 에서 골드 열 제거
+- 검증: PBT seed=20261124 tests=126 failed=0 (구매 전용 테스트 2개 파일 삭제, 나머지 골드 기대값을 EXP·증강 기대값으로 변경)

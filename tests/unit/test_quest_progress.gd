@@ -13,7 +13,7 @@ func _quest(limit: float = 30.0) -> Quest:
 	var q := Quest.new([
 		{"item_kind": "potion_hp", "required": 3},
 		{"item_kind": "antidote", "required": 1},
-	], limit, 10, 5)
+	], limit, 10)
 	q.start()
 	return q
 

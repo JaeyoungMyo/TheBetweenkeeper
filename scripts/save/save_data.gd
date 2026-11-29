@@ -3,7 +3,7 @@ class_name SaveData
 extends RefCounted
 
 const VERSION := 2
-const REQUIRED := ["version", "point", "dungeon_no", "failures", "gold", "level", "exp", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "pending_choices"]
+const REQUIRED := ["version", "point", "dungeon_no", "failures", "level", "exp", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "pending_choices"]
 
 
 ## 옛 저장 (버전 1) 을 새 형식으로 옮긴다: shop_visits → village_visits, point shop_clear → village_clear
@@ -60,7 +60,6 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"point": point,
 		"dungeon_no": DungeonManager.flow.dungeon_no,
 		"failures": DungeonManager.failures.count,
-		"gold": EconomyManager.gold(),
 		"level": EconomyManager.level,
 		"pending_choices": EconomyManager.pending_choices,
 		"run_sp": EconomyManager.run_sp,
@@ -76,7 +75,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 	}
 
 
-## 저장값을 자동 로드 (아이템 · 골드 · EXP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
+## 저장값을 자동 로드 (아이템 · EXP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
 static func restore(d: Dictionary) -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
@@ -94,13 +93,8 @@ static func restore(d: Dictionary) -> void:
 		ItemManager.items[item.instance_id] = item
 		max_id = maxi(max_id, item.instance_id)
 	ItemManager._next_id = max_id + 1
-	# 골드 · EXP · 증강 (EconomyManager 한 곳으로만 바꾼다, NFR-04)
+	# EXP · 증강 (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
-	var diff := int(d["gold"]) - EconomyManager.gold()
-	if diff > 0:
-		EconomyManager.add_gold(diff)
-	elif diff < 0:
-		EconomyManager.spend_gold(-diff)
 	EconomyManager.level = int(d["level"])
 	EconomyManager.exp_points = int(d["exp"])
 	EconomyManager.augments = d["augments"]

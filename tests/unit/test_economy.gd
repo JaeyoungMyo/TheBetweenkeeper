@@ -41,25 +41,6 @@ func test_augments_apply() -> void:
 	m.free()
 
 
-func test_purchases_and_gold_shortage() -> void:
-	var e = _eco()
-	var m = load("res://autoload/item_manager.gd").new()
-	var fs := FacilityState.new("s", 3)
-	expect(e.gold() == 100 and not e.buy_shelf(1) and e.gold() == 100, "shortage keeps gold")
-	expect(not e.buy_bag(m) and m.bag_size == 2 and e.gold() == 100, "bag 200 needs more gold (start bag is 2)")
-	e.add_gold(5000)
-	for i in 3:
-		expect(e.buy_slot(fs, 0), "slot")
-	expect(fs.slot_count == 6 and fs.max_weight() == 72 and not e.buy_slot(fs, 0), "6 slots max")
-	expect(e.gold() == 4800, "50+100+150")
-	for i in 3:
-		expect(e.buy_bag(m), "bag")
-	expect(m.bag_size == 5 and not e.buy_bag(m) and e.gold() == 3400, "bag max 5 (200+400+800)")
-	expect(not e.buy_shelf(6) and e.buy_shelf(3) and e.gold() == 2900, "4th shelf 500, max 6 (price list length 5)")
-	var other := FacilityState.new("s2", 3)
-	expect(e.slot_price(other, 1) == 75 and other.slot_count == 3, "each shelf is separate")
-	e.free()
-	m.free()
 
 
 func test_sale_rate_by_category() -> void:

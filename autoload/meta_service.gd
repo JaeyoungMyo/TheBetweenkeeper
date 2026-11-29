@@ -15,8 +15,6 @@ var banked_runs: Array = []
 ## 값은 data/skills/skills.json 에서 읽는다 (수정은 그 파일에서)
 var SKILLS: Array = []
 var DASH_COOLDOWN: Array = []
-var REBIRTH_START_GOLD := 50
-var REBIRTH_GOLD_MAX_REBIRTHS := 4
 var POINT_RULES: Dictionary = {}
 
 
@@ -24,8 +22,6 @@ func _init() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	SKILLS = d["skills"]
 	DASH_COOLDOWN = d["dash_cooldown"]
-	REBIRTH_START_GOLD = int(d["rebirth_start_gold"])
-	REBIRTH_GOLD_MAX_REBIRTHS = int(d["rebirth_gold_max_rebirths"])
 	POINT_RULES = d["point_rules"]
 
 
@@ -108,11 +104,6 @@ func dash_cooldown() -> float:
 
 func has_find_same() -> bool:
 	return level("find_same") >= 1
-
-
-## D3: 시작 골드 보너스는 4번째 환생까지만 늘어난다 (+200 상한)
-func start_gold_bonus() -> int:
-	return REBIRTH_START_GOLD * mini(rebirths, REBIRTH_GOLD_MAX_REBIRTHS)
 
 
 ## 테스트용: 모든 진행을 지운다

@@ -93,7 +93,6 @@ static func _ensure_actions() -> void:
 		"drop_item": [KEY_Z],
 		"dash": [KEY_SHIFT],
 		"find_same": [KEY_Q],
-		"buy_menu": [KEY_C],
 		"debug_menu": [KEY_F1],
 		"pause": [KEY_P, KEY_ESCAPE],
 		"slot_1": [KEY_1, KEY_KP_1],
@@ -102,7 +101,6 @@ static func _ensure_actions() -> void:
 		"slot_4": [KEY_4, KEY_KP_4],
 		"slot_5": [KEY_5, KEY_KP_5],
 		"slot_6": [KEY_6, KEY_KP_6],
-		"slot_add": [KEY_EQUAL, KEY_KP_ADD],
 	}
 	for action in binds:
 		if InputMap.has_action(action):

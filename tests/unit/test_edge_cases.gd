@@ -2,27 +2,6 @@
 extends TestBase
 
 
-func test_shelf_price_out_of_range_is_minus_one() -> void:
-	expect(EconomyManager.shelf_price(0) == -1, "0 shelves: no price (not the last entry)")
-	expect(EconomyManager.shelf_price(99) == -1, "beyond table: no price")
-
-
-func test_slot_price_covers_six_shelves_and_rejects_out_of_range() -> void:
-	var f := FacilityState.new("shelf_x", 3)
-	expect(EconomyManager.slot_price(f, 4) > 0, "5th shelf has slot prices")
-	expect(EconomyManager.slot_price(f, 5) > 0, "6th shelf has slot prices")
-	expect(EconomyManager.slot_price(f, 6) == -1, "7th shelf: no slot price")
-	expect(EconomyManager.slot_price(f, -1) == -1, "negative index: no price")
-
-
-func test_bag_price_bounds() -> void:
-	var items := ItemManager
-	var saved: int = items.bag_size
-	items.bag_size = 0
-	expect(EconomyManager.bag_price(items) == -1, "bag size 0: no price")
-	items.bag_size = saved
-
-
 func test_sell_price_falls_back_to_weight_when_no_base() -> void:
 	var d := ItemData.new()
 	d.weight = 4
@@ -72,7 +51,7 @@ func test_invalid_save_rejected_by_format_check() -> void:
 	expect(not SaveData.is_valid({}), "empty rejected")
 	expect(not SaveData.is_valid({"version": 9}), "wrong version rejected")
 	var d := SaveData.capture([], "dungeon_clear", true, 0)
-	d.erase("gold")
+	d.erase("level")
 	expect(not SaveData.is_valid(d), "missing key rejected")
 
 
@@ -100,7 +79,7 @@ func test_spawn_battles_caps_at_battle_count() -> void:
 
 
 func test_quest_tick_ignored_when_not_active() -> void:
-	var q := Quest.new([{"item_kind": "a", "required": 1}], 30.0, 0, 0)
+	var q := Quest.new([{"item_kind": "a", "required": 1}], 30.0, 0)
 	expect(not q.tick(100.0) and q.remaining == 0.0, "pending quest does not tick")
 	q.start()
 	q.status = Quest.Status.SUCCESS

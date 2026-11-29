@@ -26,7 +26,7 @@ func test_delivery_success_removes_exactly_required() -> void:
 		var kinds := ["a", "b", "c"]
 		var quantity := rng.randi_range(2, 10)
 		var lines := QuestRules.build_lines(kinds, quantity, 3, rng)
-		var q := Quest.new(lines, 30.0, 0, 0)
+		var q := Quest.new(lines, 30.0, 0)
 		q.start()
 		var space := DeliverySpace.new()
 		var placed := 0

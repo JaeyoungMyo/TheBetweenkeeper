@@ -30,7 +30,7 @@ func test_sell_removes_exactly_required_and_keeps_rest() -> void:
 				space.put(ItemInstance.new(placed + 1, d, 1))
 				placed += 1
 		var lines := QuestRules.build_lines(kinds, quantity, 3, rng)
-		var q := Quest.new(lines, 120.0, 0, 0)
+		var q := Quest.new(lines, 120.0, 0)
 		q.start()
 		q.apply_counts(space.counts())
 		if q.all_complete():

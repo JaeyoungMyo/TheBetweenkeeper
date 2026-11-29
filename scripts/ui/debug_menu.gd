@@ -13,8 +13,6 @@ func _ready() -> void:
 	panel.add_child(_box)
 	panel.hide()
 	add_child(panel)
-	_add("골드 +100", func() -> void: EconomyManager.add_gold(100))
-	_add("골드 +1000", func() -> void: EconomyManager.add_gold(1000))
 	_add("EXP +20", func() -> void: EconomyManager.add_exp(20))
 	_add("레벨업", func() -> void: EconomyManager.add_exp(EconomyManager.exp_to_next() - EconomyManager.exp_points))
 	_add("가방 +1", func() -> void: ItemManager.upgrade_bag())

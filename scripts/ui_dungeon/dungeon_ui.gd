@@ -238,7 +238,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
-		room.show_message("퀘스트 성공! 골드 +%d, EXP +%d" % [r["gold"], r["exp"]])
+		room.show_message("퀘스트 성공! EXP +%d" % r["exp"])
 	else:
 		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, DungeonManager.failures.max_count()])
 
@@ -253,8 +253,6 @@ func _on_game_over(failures: int) -> void:
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true
-	if room.growth != null:
-		room.growth.menu.hide()
 	room.shelf_panel.hide()
 	_focus_first_button(_game_over)
 	_running = false
@@ -270,7 +268,6 @@ func _open_village() -> void:
 	if village == null:
 		village = VillageFlow.new(DungeonManager.delivery, Callable(self, "_place_floor"))
 		village.sell_finished.connect(_on_sell_finished)
-		village.buy_finished.connect(_on_buy_finished)
 	_village_active = true
 	_village_close_timer = 0.0
 	var override: Dictionary = room.sell_override() if room.has_method("sell_override") else {}
@@ -298,22 +295,12 @@ func _on_sell_finished(r: Dictionary) -> void:
 	match r["result"]:
 		"success":
 			EconomyManager.add_run_sp(MetaService.point_rule("sell_success"))
-			room.show_message("판매 성공! 골드 +%d, EXP +%d" % [r["gold"], r["exp"]])
+			room.show_message("판매 성공! EXP +%d" % r["exp"])
 		"skipped":
 			room.show_message("판매할 아이템이 없습니다")
 		_:
 			room.show_message("판매 실패 (남은 아이템은 맵으로 이동)")
 
-
-func _on_buy_finished(lines: Array) -> void:
-	if not tutorial_mode:
-		SaveService.village_visits += 1
-		SaveService.save_point("village_clear")
-	var parts := PackedStringArray()
-	for l: Dictionary in lines:
-		parts.append(_name(l["item_id"]) if l["bought"] else "%s (골드 부족)" % _name(l["item_id"]))
-	room.show_message("용사가 마을에서 사 옴: " + ", ".join(parts))
-	_village_close_timer = 3.0
 
 
 ## 이어하기: 던전 완료 저장 시점 → 상점부터

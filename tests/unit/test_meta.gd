@@ -53,16 +53,15 @@ func test_failure_skill_raises_the_limit() -> void:
 	m.reset_all()
 
 
-func test_find_same_unlock_and_rebirth_gold() -> void:
+func test_find_same_unlock_and_rebirth() -> void:
 	var m = _meta()
 	m.bank(10, randi() + 1)
 	expect(not m.has_find_same(), "find-same locked at start")
 	m.upgrade("find_same")
 	expect(m.has_find_same(), "find-same unlocked")
-	expect(m.start_gold_bonus() == 0, "no start gold bonus before rebirth")
 	m.rebirth()
 	m.rebirth()
-	expect(m.rebirths == 2 and m.start_gold_bonus() == 100, "two rebirths give +100 start gold")
+	expect(m.rebirths == 2, "two rebirths counted")
 
 
 func test_meta_survives_reload() -> void:

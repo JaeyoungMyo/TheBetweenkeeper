@@ -46,8 +46,6 @@
     4.0,
     2.5
   ],
-  "rebirth_start_gold": 50,
-  "rebirth_gold_max_rebirths": 4,
   "point_rules": {
     "battle_finished": 1,
     "dungeon_clear": 3,

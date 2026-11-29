@@ -22,7 +22,7 @@ func _ready() -> void:
 	hide()
 
 
-func show_for(state: FacilityState, items: Dictionary, title := "", price := -2) -> void:
+func show_for(state: FacilityState, items: Dictionary, title := "") -> void:
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
@@ -30,7 +30,7 @@ func show_for(state: FacilityState, items: Dictionary, title := "", price := -2)
 	if title != "":
 		var hint := Label.new()
 		hint.name = "shelf-title"
-		hint.text = "%s  ·  E: 선반 닫기\n+: 칸 추가 - %s" % [title, "최대" if price < 0 else "%d 골드" % price]
+		hint.text = "%s  ·  E: 선반 닫기" % title
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_box.add_child(hint)
 	_order.clear()

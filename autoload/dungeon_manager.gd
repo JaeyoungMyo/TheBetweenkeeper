@@ -102,7 +102,6 @@ func _handle(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	if r["result"] == "success":
-		EconomyManager.add_gold(int(r["gold"]))
 		EconomyManager.add_exp(int(r["exp"]))
 		EconomyManager.add_run_sp(MetaService.point_rule("quest_success"))
 	elif r["result"] == "failed":

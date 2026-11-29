@@ -113,9 +113,9 @@ func add_shelf() -> void:
 	ItemManager.floor_blocked.append(s.bounds())
 
 
-## 새 선반 자리에 있던 아이템과 플레이어는 선반 앞으로 옮긴다
-func buy_shelf() -> bool:
-	if not EconomyManager.buy_shelf(shelves.size()):
+## 선반 추가 증강: 새 선반 자리에 있던 아이템과 플레이어는 선반 앞으로 옮긴다 (최대 6개)
+func grant_shelf() -> bool:
+	if shelves.size() >= 6:
 		return false
 	add_shelf()
 	var area := shelves[-1].bounds().grow(12)
@@ -131,11 +131,14 @@ func buy_shelf() -> bool:
 
 func open_panel() -> void:
 	var i := shelves.find(shelf)
-	shelf_panel.show_for(shelf.state, ItemManager.items, "선반 %d" % (i + 1), EconomyManager.slot_price(shelf.state, i))
+	shelf_panel.show_for(shelf.state, ItemManager.items, "선반 %d" % (i + 1))
 
 
-func buy_current_slot() -> void:
-	EconomyManager.buy_slot(shelf.state, shelves.find(shelf))
+## 선반 칸 추가 증강: 모든 선반에 칸 1개 (선반당 최대 6칸)
+func add_slot_to_all() -> void:
+	for s in shelves:
+		if s.state.slot_count < 6:
+			s.state.add_slot()
 	_refresh()
 
 
@@ -192,7 +195,6 @@ func _build_ui() -> void:
 	growth.name = "GrowthUi"
 	growth.room = self
 	add_child(growth)
-	EconomyManager.gold_changed.connect(_on_gold_changed)
 	if OS.is_debug_build():
 		var debug := DebugMenu.new()
 		debug.name = "DebugMenu"
@@ -239,8 +241,6 @@ func _process(_d: float) -> void:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
 	if shelf_panel.visible and not _near_any_shelf():
 		shelf_panel.hide()
-	if shelf_panel.visible and Input.is_action_just_pressed("slot_add"):
-		buy_current_slot()
 	# X: 선반이 열려 있고 고른 아이템이 있으면 그것을 꺼내고, 아니면 가까운 아이템을 줍는다
 	if Input.is_action_just_pressed("interact"):
 		if shelf_panel.visible and shelf_panel.selected_id() >= 0:
@@ -251,7 +251,7 @@ func _process(_d: float) -> void:
 		toggle_shelf()
 	# 선반 패널이 열려 있으면 이동을 잠그고, ←→ 로 고른 뒤 X 로 꺼낸다
 	# 선반 패널이나 구매 메뉴가 열려 있는 동안에는 캐릭터가 움직이지 않는다 (↑↓←→ 는 메뉴용)
-	player.locked = shelf_panel.visible or (growth != null and growth.menu.visible)
+	player.locked = shelf_panel.visible
 	if shelf_panel.visible:
 		# ←→: 같은 칸 안에서 아이템 고르기 / ↑↓: 다른 선반으로 포커스 이동
 		if Input.is_action_just_pressed("shelf_left"):
@@ -431,5 +431,3 @@ func _on_capacity_changed(_capacity: int) -> void:
 	_refresh()
 
 
-func _on_gold_changed(_amount: int) -> void:
-	_refresh()

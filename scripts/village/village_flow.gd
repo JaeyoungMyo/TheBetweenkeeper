@@ -21,7 +21,7 @@ func _init(space: DeliverySpace, place: Callable) -> void:
 	_place = place
 	config = VillageRules.load_config()
 	quests = QuestController.new(space)
-	quests.value_of = Callable(EconomyManager, "sell_price")
+	quests.value_of = Callable(EconomyManager, "sell_exp_value")
 	rng.randomize()
 
 
@@ -33,7 +33,6 @@ func open(override: Dictionary = {}) -> void:
 		"quantity": int(config["sell_quantity"]),
 		"line_max": int(config["sell_line_max"]),
 		"time_limit": float(config["sell_time_limit_sec"]),
-		"gold": 0,
 		"exp": int(config["sell_reward_exp"]),
 	}
 	spec.merge(override, true)
@@ -72,26 +71,16 @@ func close() -> void:
 
 func _end_sell(r: Dictionary) -> void:
 	if r.get("result") == "success":
-		EconomyManager.add_gold(int(r["gold"]))
 		EconomyManager.add_exp(int(r["exp"]))
 	sell_finished.emit(r)
 	# 출력공간에 남은 아이템은 판매하지 않고 맵으로 옮긴다 (BR-U4-06)
 	for item in output.remove_all():
 		item.state = ItemInstance.State.INCOMING
 		_place.call(item)
-	_run_buy()
+	_finish_village()
 
 
-func _run_buy() -> void:
-	state = State.BUY
-	var lines: Array = []
-	for p: Dictionary in VillageRules.roll_purchases(config["purchase_pool"], int(config["buy_count"]), rng):
-		var ok := EconomyManager.spend_gold(int(p["price"]))  # BR-U4-11: 부족하면 이 품목만 건너뜀
-		if ok:
-			var data: ItemData = load("res://data/items/%s.tres" % p["item_id"])
-			var item := ItemManager.create_item(data, 0)
-			item.state = ItemInstance.State.INCOMING  # BR-U4-12: 맵에 떨어짐
-			_place.call(item)
-		lines.append({"item_id": p["item_id"], "bought": ok})
+## 구매 단계는 없다 (마을은 판매만 한다)
+func _finish_village() -> void:
 	state = State.DONE
-	buy_finished.emit(lines)
+	buy_finished.emit([])

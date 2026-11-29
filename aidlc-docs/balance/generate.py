@@ -71,7 +71,7 @@ def gen_dungeons():
             f'{x["intake_min"]}~{x["intake_max"]}', f'{bmean * dmean:.0f}',
             f'{x.get("intake_kinds", "?")}종',
             f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
-            f'{tl}초', x["quest_reward_gold"], x["quest_reward_exp"],
+            f'{tl}초', x["quest_reward_exp"],
             f"{sell_qty}개 / EXP {sell_exp}",
             x["sleep_sec"],
         ])
@@ -82,7 +82,7 @@ def gen_dungeons():
 
 ## 표
 
-{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 골드", "긴급 EXP", "판매 퀘스트 (수량 / EXP)", "수면(초)"], rows)}
+{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 EXP", "판매 퀘스트 (수량 / EXP)", "수면(초)"], rows)}
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
@@ -139,7 +139,7 @@ def gen_skills():
 
 ## 환생
 - 던전 2 도달 뒤부터 가능 (메뉴에서 두 번 눌러 확정)
-- 환생 1회마다 시작 골드 +{sk["rebirth_start_gold"]}, 최대 {sk["rebirth_gold_max_rebirths"]}회까지 (상한 +{sk["rebirth_start_gold"] * sk["rebirth_gold_max_rebirths"]})
+- 현재 환생의 효과는 없다 (골드 제거 후 보상 미정: 결정 필요)
 - 환생하면 이번 판 저장은 지워지고 메인 메뉴로 돌아간다
 """
 
@@ -184,16 +184,16 @@ def gen_readme():
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_gold/exp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_exp`, `sleep_sec` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
-| 대시 쿨타임, 환생 골드 | `data/skills/skills.json` | `dash_cooldown`, `rebirth_start_gold`, `rebirth_gold_max_rebirths` |
+| 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
-| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `slot_prices`, `shelf_prices`, `bag_prices`, `sell_quantity` |
+| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_exp_rate`, `sell_quantity` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 경제 값: 시작 골드 {eco.get("start_gold")}, 선반 가격 {eco.get("shelf_prices")}, 가방 가격 {eco.get("bag_prices")}.
+현재 경제 값: 판매 비율 {eco.get("sell_rate_by_category")}, 판매 가치 → EXP 비율 {eco.get("sell_exp_rate")}. 선반 · 칸 · 가방은 증강으로만 얻는다 (골드 없음).
 """
 
 
