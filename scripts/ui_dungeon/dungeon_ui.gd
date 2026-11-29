@@ -107,7 +107,7 @@ func _refresh_hud() -> void:
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "던전 %d" % flow.dungeon_no
-	var info := "실패 %d / %d" % [DungeonManager.failures.count, FailureCounter.LIMIT]
+	var info := "실패 %d / %d" % [DungeonManager.failures.count, DungeonManager.failures.max_count()]
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
@@ -240,7 +240,7 @@ func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		room.show_message("퀘스트 성공! 골드 +%d, EXP +%d" % [r["gold"], r["exp"]])
 	else:
-		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, FailureCounter.LIMIT])
+		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, DungeonManager.failures.max_count()])
 
 
 func _on_game_over(failures: int) -> void:
@@ -249,7 +249,7 @@ func _on_game_over(failures: int) -> void:
 	var earned := EconomyManager.run_sp
 	MetaService.bank(earned, EconomyManager.run_id)
 	EconomyManager.run_sp = 0
-	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)" % [failures, FailureCounter.LIMIT, earned, MetaService.points]
+	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)" % [failures, DungeonManager.failures.max_count(), earned, MetaService.points]
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true

@@ -13,8 +13,13 @@ func add_failure() -> bool:
 	return is_game_over()
 
 
+## 실패 한도: 기본 3 + 스킬 (실패 가능 횟수 증가)
+func max_count() -> int:
+	return LIMIT + MetaService.failure_bonus()
+
+
 func is_game_over() -> bool:
-	return count >= LIMIT
+	return count >= max_count()
 
 
 func reset() -> void:
