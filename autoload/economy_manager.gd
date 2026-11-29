@@ -116,19 +116,13 @@ func choose_augment(id: String, items: Node) -> bool:
 	return false
 
 
+## 판매가: 기본 가격 x (판매 증강) x 분류 비율. 판매는 마을 방문의 판매 퀘스트로만 한다 (직접 판매 없음)
+## 분류 비율: 무기 · 방어구 (장비) 90%, 재료 · 주문서 (잡템) 100%. 물약은 마을 판매에서 제외 (village.json)
 func sell_price(data: ItemData) -> int:
 	var base: int = data.base_price if data.base_price > 0 else data.weight * int(config["price_per_weight"])
-	return roundi(base * (1.0 + augment_bonus("sell")))
-
-
-## 판매 화면은 U4 에서 연결한다
-func sell(item: ItemInstance, items: Node, facility: FacilityState = null) -> bool:
-	if item.state == ItemInstance.State.DELIVERED:  # U3 BR-U3-23: 전달 공간 아이템은 판매 불가
-		return false
-	if not items.mark_sold(item, facility):
-		return false
-	add_gold(sell_price(item.data))
-	return true
+	var rates: Dictionary = config.get("sell_rate_by_category", {})
+	var rate: float = float(rates.get(data.category, 1.0))
+	return roundi(base * (1.0 + augment_bonus("sell")) * rate)
 
 
 ## 가격이 -1 이면 더 살 수 없음

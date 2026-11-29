@@ -62,15 +62,19 @@ func test_purchases_and_gold_shortage() -> void:
 	m.free()
 
 
-func test_sell_removes_item_once() -> void:
+func test_sale_rate_by_category() -> void:
+	# 장비 (무기 · 방어구) 는 90%, 잡템 (재료 · 주문서) 은 100%. 분류가 없으면 100%
 	var e = _eco()
-	var m = load("res://autoload/item_manager.gd").new()
-	var fs := FacilityState.new("s", 3)
-	var it = m.create_item(_item(4).data, 0)
-	m.try_pick_up(it, Vector2.ZERO)
-	m.place_carried(it.instance_id, fs, 0)
-	expect(e.sell(it, m, fs) and e.gold() == 140, "4 x 10")
-	expect(it.state == ItemInstance.State.SOLD and fs.total_weight() == 0, "gone")
-	expect(not e.sell(it, m, fs) and e.gold() == 140, "no double sale")
+	var sword = _item(4).data  # 무게 4 = 40
+	sword.category = "무기"
+	var armor = _item(6).data
+	armor.category = "방어구"
+	var ore = _item(6).data
+	ore.category = "재료"
+	var scroll = _item(2).data
+	scroll.category = "주문서"
+	expect(e.sell_price(sword) == 36, "weapon sells at 90%% (got %d)" % e.sell_price(sword))
+	expect(e.sell_price(armor) == 54, "armor sells at 90%% (got %d)" % e.sell_price(armor))
+	expect(e.sell_price(ore) == 60, "ore box sells at 100%%")
+	expect(e.sell_price(scroll) == 20, "scroll sells at 100%%")
 	e.free()
-	m.free()
