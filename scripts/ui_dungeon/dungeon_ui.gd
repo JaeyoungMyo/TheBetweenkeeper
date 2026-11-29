@@ -249,6 +249,8 @@ func _on_game_over(failures: int) -> void:
 	EconomyManager.run_sp = 0
 	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)" % [failures, FailureCounter.LIMIT, earned, MetaService.points]
 	_game_over.visible = true
+	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
+	get_tree().paused = true
 	_focus_first_button(_game_over)
 	_running = false
 
@@ -267,6 +269,9 @@ func _open_village() -> void:
 	_village_active = true
 	_village_close_timer = 0.0
 	var override: Dictionary = room.sell_override() if room.has_method("sell_override") else {}
+	if not tutorial_mode:
+		var no := DungeonManager.flow.dungeon_no
+		override = {"quantity": mini(12 + (no - 1) / 2, 20), "exp": 80 + 10 * (no - 1)}
 	village.open(override)
 	if village.quests.is_active():
 		_announce("판매 퀘스트 발생!", Color(0.5, 1, 0.6))
@@ -436,6 +441,7 @@ func _focus_first_button(node: Node) -> void:
 
 func _build_game_over() -> void:
 	_game_over = ColorRect.new()
+	_game_over.process_mode = Node.PROCESS_MODE_ALWAYS
 	_game_over.color = Color(0, 0, 0, 0.85)
 	_game_over.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game_over.visible = false
@@ -452,6 +458,7 @@ func _build_game_over() -> void:
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
+	get_tree().paused = false
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 	EconomyManager.reset_run()

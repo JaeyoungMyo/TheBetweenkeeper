@@ -34,3 +34,32 @@ func test_restored_layout_points_shelf_at_a_live_shelf() -> void:
 	room.player.position = Vector2(-500, -500)
 	expect(not room.near_shelf(), "far from every shelf")
 	room.free()
+
+
+func test_game_over_pauses_the_game_but_keeps_its_buttons() -> void:
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	room.get_node_or_null("DungeonUi")
+	var ui = room.find_child("DungeonUi", true, false)
+	ui._on_game_over(3)
+	expect(tree.paused, "game over pauses the tree")
+	expect(ui._game_over.process_mode == Node.PROCESS_MODE_ALWAYS, "game over overlay still processes its buttons")
+	tree.paused = false
+	room.free()
+
+
+func test_tutorial_quest_failure_spawns_the_quest_again() -> void:
+	# B3: 튜토리얼의 긴급 요청이 시간 안에 실패하면 같은 요청을 다시 낸다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	room._spawn_potion_quest()
+	DungeonManager.quests.quest = null
+	room._on_quest_result({"result": "failed"})
+	await tree.process_frame
+	await tree.process_frame
+	expect(DungeonManager.quests.is_active(), "the potion quest is issued again after a failure")
+	room.free()

@@ -8,7 +8,7 @@
     "line_max": 1,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 30,
+    "quest_reward_gold": 60,
     "quest_reward_exp": 20,
     "intake_min": 4,
     "intake_max": 8,
@@ -36,7 +36,7 @@
     "line_max": 1,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 35,
+    "quest_reward_gold": 70,
     "quest_reward_exp": 25,
     "intake_min": 4,
     "intake_max": 8
@@ -50,7 +50,7 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 40,
+    "quest_reward_gold": 80,
     "quest_reward_exp": 30,
     "intake_min": 4,
     "intake_max": 8
@@ -64,7 +64,7 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 45,
+    "quest_reward_gold": 90,
     "quest_reward_exp": 35,
     "intake_min": 4,
     "intake_max": 8
@@ -78,7 +78,7 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 50,
+    "quest_reward_gold": 100,
     "quest_reward_exp": 40,
     "intake_min": 4,
     "intake_max": 8
@@ -92,7 +92,7 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 60,
+    "quest_reward_gold": 120,
     "quest_reward_exp": 50,
     "intake_min": 4,
     "intake_max": 8
@@ -106,7 +106,7 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 70,
+    "quest_reward_gold": 140,
     "quest_reward_exp": 60,
     "intake_min": 4,
     "intake_max": 8
@@ -120,7 +120,7 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 80,
+    "quest_reward_gold": 160,
     "quest_reward_exp": 70,
     "intake_min": 4,
     "intake_max": 8
@@ -134,7 +134,7 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 90,
+    "quest_reward_gold": 180,
     "quest_reward_exp": 80,
     "intake_min": 4,
     "intake_max": 8
@@ -148,7 +148,7 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_gold": 100,
+    "quest_reward_gold": 200,
     "quest_reward_exp": 90,
     "intake_min": 4,
     "intake_max": 8

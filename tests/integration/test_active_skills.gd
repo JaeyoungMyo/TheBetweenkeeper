@@ -51,6 +51,7 @@ func test_rebirth_needs_two_presses_and_does_not_end_run_on_first() -> void:
 	var pause = room.get_node("PauseMenu")
 	pause._on_rebirth_pressed()
 	expect(MetaService.rebirths == 0, "first press does not rebirth")
-	expect(pause._rebirth_armed, "first press arms the confirmation")
+	# 던전 1 에서는 환생할 수 없다 (던전 2 에 도달한 뒤부터)
+	expect(not pause._rebirth_armed and not pause.rebirth_allowed(), "rebirth is locked before dungeon 2")
 	room.free()
 	MetaService.reset_all()

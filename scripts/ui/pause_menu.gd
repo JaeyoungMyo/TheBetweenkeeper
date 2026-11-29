@@ -112,10 +112,16 @@ func _toggle_fullscreen() -> void:
 
 
 ## 환생은 두 번 눌러 확정한다 (실수로 판을 잃지 않게)
+func rebirth_allowed() -> bool:
+	return DungeonManager.flow.dungeon_no >= 2
+
+
 func _on_rebirth_pressed() -> void:
+	if not rebirth_allowed():
+		return
 	if not _rebirth_armed:
 		_rebirth_armed = true
-		_rebirth_button.text = "정말 환생? 한 번 더 누르기"
+		_rebirth_button.text = "정말 환생? 이번 판과 저장이 지워짐 · 한 번 더"
 		return
 	_rebirth_armed = false
 	MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id)
@@ -146,7 +152,8 @@ func toggle() -> void:
 		_overlay.visible = true
 		_hide_help()
 		_rebirth_armed = false
-		_rebirth_button.text = "환생 (포인트 받기)"
+		_rebirth_button.text = "환생 (포인트 받기)" if rebirth_allowed() else "환생 (던전 2 도달 후)"
+		_rebirth_button.disabled = not rebirth_allowed()
 		_resume_button.call_deferred("grab_focus")
 	else:
 		_user_paused = false

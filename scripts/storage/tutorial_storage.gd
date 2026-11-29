@@ -38,6 +38,7 @@ func _ready() -> void:
 	_ui.tutorial_mode = true
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
+	DungeonManager.quest_result.connect(_on_quest_result)
 	_build_guide()
 	_create_tutorial_items()
 	_start_guide()
@@ -293,8 +294,16 @@ func _on_tutorial_sell(r: Dictionary) -> void:
 		_sell_ok = true
 
 
+## B4: 판매를 못 채우고 마을 방문이 끝나면 수면을 다시 시작해 마을 방문을 다시 연다
 func _on_tutorial_village_done() -> void:
-	pass
+	if not _sell_ok and not completed:
+		_start_sleep()
+
+
+## B3: 긴급 요청 (회복약) 이 시간 안에 실패하면 같은 요청을 다시 낸다
+func _on_quest_result(r: Dictionary) -> void:
+	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done():
+		_spawn_potion_quest.call_deferred()
 
 
 func _finish_tutorial() -> void:

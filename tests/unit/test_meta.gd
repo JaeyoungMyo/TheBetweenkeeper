@@ -13,18 +13,18 @@ func _meta():
 
 func test_upgrade_spends_points_and_raises_level() -> void:
 	var m = _meta()
-	m.bank(3)
-	expect(m.points == 3, "bank adds points")
-	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 1")
-	expect(m.level("speed") == 1 and m.points == 2, "1 point spent")
-	expect(m.upgrade("speed") and m.level("speed") == 2 and m.points == 0, "level 2 costs 2")
+	m.bank(6)
+	expect(m.points == 6, "bank adds points")
+	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 2")
+	expect(m.level("speed") == 1 and m.points == 4, "2 points spent")
+	expect(m.upgrade("speed") and m.level("speed") == 2 and m.points == 0, "level 2 costs 4")
 	expect(not m.can_upgrade("speed"), "no points left")
 	expect(not m.upgrade("dash"), "cannot upgrade without points")
 
 
 func test_speed_bonus_and_max_level() -> void:
 	var m = _meta()
-	m.bank(10)
+	m.bank(12)
 	m.upgrade("speed")
 	m.upgrade("speed")
 	m.upgrade("speed")
@@ -60,7 +60,7 @@ func test_meta_survives_reload() -> void:
 	m.upgrade("speed")
 	m.rebirth()
 	m.load_meta()
-	expect(m.points == 6 and m.level("speed") == 1 and m.rebirths == 1, "points, levels, rebirths are saved")
+	expect(m.points == 5 and m.level("speed") == 1 and m.rebirths == 1, "points, levels, rebirths are saved")
 	m.reset_all()
 
 
