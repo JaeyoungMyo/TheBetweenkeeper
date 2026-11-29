@@ -15,6 +15,8 @@ func _ready() -> void:
 func _continue_game(ui: DungeonUi) -> void:
 	var d := SaveService.load_save()
 	if d.is_empty():
+		# 손상된 저장은 지운다 (지우지 않으면 이어하기가 계속 살아 있다)
+		SaveService.delete_save()
 		show_message("저장 파일이 손상되어 새 게임으로 시작합니다")
 		ui.start_run()
 		return

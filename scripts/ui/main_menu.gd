@@ -27,7 +27,9 @@ func _ready() -> void:
 	var cont := _button("이어하기", _continue)
 	cont.disabled = not SaveService.has_save()
 	box.add_child(cont)
-	box.add_child(_button("스킬 (포인트 %d)" % MetaService.points, _open_skills))
+	_skill_button = _button("", _open_skills)
+	box.add_child(_skill_button)
+	_refresh_skill_button()
 	var done := "  ✔ 완료" if SaveService.tutorial_done_saved() else ""
 	box.add_child(_button("튜토리얼" + done, _tutorial))
 	box.add_child(_button("게임 종료", _quit))
@@ -45,11 +47,24 @@ func _focus_first_button(box: Node) -> void:
 var _skills: SkillPanel
 
 
+var _skill_button: Button
+
+
+func _refresh_skill_button() -> void:
+	_skill_button.text = "스킬 (포인트 %d)" % MetaService.points
+
+
 func _open_skills() -> void:
 	if _skills == null:
 		_skills = SkillPanel.new()
 		add_child(_skills)
+		_skills.closed.connect(_on_skills_closed)
 	_skills.show_panel()
+
+
+func _on_skills_closed() -> void:
+	_refresh_skill_button()
+	_skill_button.call_deferred("grab_focus")
 
 
 func _button(text: String, action: Callable) -> Button:
@@ -62,6 +77,8 @@ func _button(text: String, action: Callable) -> Button:
 
 func _new_game() -> void:
 	SaveService.delete_save()
+	SaveService.village_visits = 0
+	SaveService.tutorial_done = false
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	DungeonManager.reset_run()

@@ -43,6 +43,7 @@ func _ready() -> void:
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.game_over_reached.connect(_on_game_over)
+	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))

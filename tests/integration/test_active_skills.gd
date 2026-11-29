@@ -55,3 +55,22 @@ func test_rebirth_needs_two_presses_and_does_not_end_run_on_first() -> void:
 	expect(not pause._rebirth_armed and not pause.rebirth_allowed(), "rebirth is locked before dungeon 2")
 	room.free()
 	MetaService.reset_all()
+
+
+func test_skill_panel_focuses_a_usable_button_and_closes_with_signal() -> void:
+	# B6: 쓸 수 있는 스킬이 없으면 뒤로에 포커스, 닫으면 closed 신호
+	var m = _room()
+	MetaService.reset_all()
+	var panel = SkillPanel.new()
+	tree.root.add_child(panel)
+	await tree.process_frame
+	panel.show_panel()
+	await tree.process_frame
+	await tree.process_frame
+	expect(panel._back.has_focus(), "no usable skill: focus goes to back")
+	var closed := [false]
+	panel.closed.connect(func() -> void: closed[0] = true)
+	panel._close()
+	expect(closed[0] and not panel.visible, "closing emits closed and hides the panel")
+	panel.free()
+	m.free()

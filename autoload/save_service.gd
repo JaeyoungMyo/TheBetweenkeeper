@@ -5,6 +5,8 @@ const PATH := "user://save.dat"
 
 var tutorial_done := false
 var village_visits := 0
+## 저장을 쓰지 못했을 때
+signal save_failed
 ## 선반 배치를 돌려주는 콜백 (StorageRoom 이 등록). 반환: [{facility_id, position, slot_count, slot_items}]
 var shelves_provider: Callable
 
@@ -13,7 +15,10 @@ var shelves_provider: Callable
 func save_point(point: String) -> bool:
 	var shelves: Array = shelves_provider.call() if shelves_provider.is_valid() else []
 	var data := SaveData.capture(shelves, point, tutorial_done, village_visits)
-	return _write(SaveCodec.encode(data))
+	var ok := _write(SaveCodec.encode(data))
+	if not ok:
+		save_failed.emit()
+	return ok
 
 
 func has_save() -> bool:

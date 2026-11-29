@@ -5,6 +5,9 @@ extends Control
 var _points: Label
 var _list: VBoxContainer
 var _buttons: Dictionary = {}
+var _back: Button
+## 닫혔을 때 (메인 메뉴가 라벨을 갱신하고 포커스를 되돌린다)
+signal closed
 
 
 func _ready() -> void:
@@ -40,8 +43,9 @@ func _ready() -> void:
 	close.text = "뒤로"
 	close.custom_minimum_size = Vector2(160, 44)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close.pressed.connect(hide)
+	close.pressed.connect(_close)
 	column.add_child(close)
+	_back = close
 	column.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다.", 16))
 	hide()
 
@@ -58,10 +62,17 @@ func _centered(text: String, font_size: int) -> Label:
 func show_panel() -> void:
 	refresh()
 	show()
-	for id in _buttons:
-		if _buttons[id].visible:
-			_buttons[id].call_deferred("grab_focus")
-			break
+	# 쓸 수 있는 첫 스킬에 포커스, 없으면 뒤로 (비활성 버튼에는 포커스가 가지 않는다)
+	for s in MetaService.SKILLS:
+		if not _buttons[s["id"]].disabled:
+			_buttons[s["id"]].call_deferred("grab_focus")
+			return
+	_back.call_deferred("grab_focus")
+
+
+func _close() -> void:
+	hide()
+	closed.emit()
 
 
 func refresh() -> void:

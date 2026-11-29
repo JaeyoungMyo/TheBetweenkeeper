@@ -147,7 +147,7 @@ func shelf_of(item: ItemInstance) -> FacilityState:
 	for s in shelves:
 		if s.state.facility_id == item.facility_id:
 			return s.state
-	return shelf.state
+	return shelf.state if shelf != null else null
 
 
 func _wall(r: Rect2) -> void:
@@ -221,11 +221,16 @@ func attach_item(item: ItemInstance) -> void:
 	views[item.instance_id] = view
 
 
+var _message_tween: Tween
+
+
 func show_message(text: String) -> void:
 	message.text = text
-	var tween := create_tween()
-	tween.tween_interval(2.0)
-	tween.tween_callback(func() -> void: message.text = "")
+	if _message_tween != null and _message_tween.is_valid():
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_interval(2.0)
+	_message_tween.tween_callback(func() -> void: message.text = "")
 
 
 func _process(_d: float) -> void:

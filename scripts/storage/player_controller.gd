@@ -36,6 +36,7 @@ const DASH_SPEED_MUL := 3.0
 func _physics_process(delta: float) -> void:
 	if locked:
 		velocity = Vector2.ZERO
+		_dash_left = 0.0
 		return
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	# 키보드 방향키로만 이동한다 (마우스 클릭 이동 없음)
