@@ -17,7 +17,7 @@
       "potion_hp",
       "scroll",
       "sword",
-      "dagger"
+      "sword"
     ],
     "fixed_quest_battle": 2,
     "fixed_quest_lines": [
@@ -25,7 +25,8 @@
         "item_kind": "potion_hp",
         "required": 2
       }
-    ]
+    ],
+    "intake_kinds": 3
   },
   {
     "no": 2,
@@ -39,7 +40,8 @@
     "quest_reward_gold": 70,
     "quest_reward_exp": 25,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 4
   },
   {
     "no": 3,
@@ -53,7 +55,8 @@
     "quest_reward_gold": 80,
     "quest_reward_exp": 30,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 5
   },
   {
     "no": 4,
@@ -67,7 +70,8 @@
     "quest_reward_gold": 90,
     "quest_reward_exp": 35,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 6
   },
   {
     "no": 5,
@@ -81,7 +85,8 @@
     "quest_reward_gold": 100,
     "quest_reward_exp": 40,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 7
   },
   {
     "no": 6,
@@ -95,7 +100,8 @@
     "quest_reward_gold": 120,
     "quest_reward_exp": 50,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 8
   },
   {
     "no": 7,
@@ -109,7 +115,8 @@
     "quest_reward_gold": 140,
     "quest_reward_exp": 60,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 9
   },
   {
     "no": 8,
@@ -123,7 +130,8 @@
     "quest_reward_gold": 160,
     "quest_reward_exp": 70,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 10
   },
   {
     "no": 9,
@@ -137,7 +145,8 @@
     "quest_reward_gold": 180,
     "quest_reward_exp": 80,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 10
   },
   {
     "no": 10,
@@ -151,6 +160,7 @@
     "quest_reward_gold": 200,
     "quest_reward_exp": 90,
     "intake_min": 4,
-    "intake_max": 8
+    "intake_max": 8,
+    "intake_kinds": 10
   }
 ]

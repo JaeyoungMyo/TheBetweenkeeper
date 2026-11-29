@@ -1035,3 +1035,10 @@
 - 검증: test_sale_rate_by_category 추가. PBT seed=20261124 tests=134 failed=0
 - 해석 메모: "장비의 90%" 를 판매 가격 비율로 읽었다. 판매되는 개수 비율이 맞다면 이 항목을 고친다
 - 문서 갱신: difficulty-by-dungeon.md (판매 규칙, 가치 표), current-state-2026-11-29.md (판매)
+
+## 입고 종류 증가: 던전마다 1종류씩 (3 → 10)
+- 던전 1 = 3종, 던전 2 = 4종, ..., 던전 8 부터 10종 (전부). `dungeons.json` 의 `intake_kinds` 로 정한다
+- 종류 순서는 `DungeonRules.INTAKE_ORDER` (회복약 → 주문서 → 검 → 단검 → 도끼 → 투구 → 방패 → 장화 → 갑옷 → 광석 상자)
+- 던전 1 첫 전투 고정 입고는 3종 안에서 맞춘다 (회복약 2, 주문서 1, 검 2)
+- 해석 메모: 요청문의 "3, 4, 6" 과 "1개씩" 이 맞지 않아 "1종류씩 증가" 로 구현했다. 6 (던전 3) 이 맞다면 `intake_kinds` 값만 바꾸면 된다
+- 검증: test_intake_kinds_grow_one_per_dungeon 추가. PBT seed=20261124 tests=135 failed=0

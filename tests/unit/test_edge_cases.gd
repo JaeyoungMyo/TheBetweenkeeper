@@ -139,3 +139,20 @@ func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:
 	expect(m["point"] == "village_clear", "point renamed to village_clear")
 	expect(int(m["village_visits"]) == 2 and not m.has("shop_visits"), "visit count moved to village_visits")
 	expect(SaveData.migrate(SaveData.capture([], "dungeon_clear", true, 0)).get("point") == "dungeon_clear", "current saves pass through unchanged")
+
+
+func test_intake_kinds_grow_one_per_dungeon() -> void:
+	# 던전 1 = 3종류, 던전마다 1종류씩 늘고, 10종류에서 멈춘다
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for no in range(1, 13):
+		var flow := DungeonFlow.new()
+		flow.start(no, rng)
+		var expected := mini(2 + no, 10)
+		expect(flow.intake_pool().size() == expected, "dungeon %d has %d intake kinds (got %d)" % [no, expected, flow.intake_pool().size()])
+	var f1 := DungeonFlow.new()
+	f1.start(1, rng)
+	expect(f1.intake_pool() == ["potion_hp", "scroll", "sword"], "dungeon 1 kinds are the first three")
+	f1.begin_battle()
+	var r := f1.finish_battle()
+	expect(r["fixed_kinds"].all(func(k: String) -> bool: return f1.intake_pool().has(k)), "dungeon 1 fixed intake stays inside its kinds")

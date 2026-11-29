@@ -7,6 +7,14 @@ static func roll_battle_count(rng: RandomNumberGenerator, min_n: int, max_n: int
 	return rng.randi_range(min_n, max_n)
 
 
+## 입고 종류 순서: 던전이 깊어질수록 앞에서부터 종류가 하나씩 늘어난다 (던전 1 = 3종류, 던전 10 = 전부)
+const INTAKE_ORDER := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box"]
+
+
+static func intake_pool(kind_count: int) -> Array:
+	return INTAKE_ORDER.slice(0, clampi(kind_count, 1, INTAKE_ORDER.size()))
+
+
 ## 전투 한 번에 들어오는 신규 아이템 수 (사용자 확정: 전투마다 5~10개)
 static func roll_intake(rng: RandomNumberGenerator, min_n: int, max_n: int) -> int:
 	return rng.randi_range(min_n, max_n)
