@@ -12,14 +12,21 @@ var rebirths := 0
 var banked_runs: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
-const SKILLS := [
-	{"id": "speed", "name": "이동 속도", "kind": "passive", "costs": [5, 10, 15], "desc": "이동 속도 +10% (레벨마다)"},
-	{"id": "fail_limit", "name": "실패 가능 횟수 +1", "kind": "passive", "costs": [15, 30, 45], "desc": "판 전체 실패 한도 +1 (레벨마다)"},
-	{"id": "dash", "name": "대시 (Shift)", "kind": "active", "costs": [10, 20], "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다"},
-	{"id": "find_same", "name": "같은 아이템 찾기 (Q)", "kind": "active", "costs": [10], "desc": "들고 있는 아이템과 같은 아이템을 맵에서 잠깐 밝게 보여 준다"},
-]
-const DASH_COOLDOWN := [4.0, 2.5]
-const REBIRTH_START_GOLD := 50
+## 값은 data/skills/skills.json 에서 읽는다 (수정은 그 파일에서)
+var SKILLS: Array = []
+var DASH_COOLDOWN: Array = []
+var REBIRTH_START_GOLD := 50
+var REBIRTH_GOLD_MAX_REBIRTHS := 4
+var POINT_RULES: Dictionary = {}
+
+
+func _init() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
+	SKILLS = d["skills"]
+	DASH_COOLDOWN = d["dash_cooldown"]
+	REBIRTH_START_GOLD = int(d["rebirth_start_gold"])
+	REBIRTH_GOLD_MAX_REBIRTHS = int(d["rebirth_gold_max_rebirths"])
+	POINT_RULES = d["point_rules"]
 
 
 func _ready() -> void:
@@ -86,6 +93,11 @@ func failure_bonus() -> int:
 	return level("fail_limit")
 
 
+## 판 포인트 규칙 (data/skills/skills.json point_rules)
+func point_rule(name: String) -> int:
+	return int(POINT_RULES.get(name, 0))
+
+
 func has_dash() -> bool:
 	return level("dash") >= 1
 
@@ -100,7 +112,7 @@ func has_find_same() -> bool:
 
 ## D3: 시작 골드 보너스는 4번째 환생까지만 늘어난다 (+200 상한)
 func start_gold_bonus() -> int:
-	return REBIRTH_START_GOLD * mini(rebirths, 4)
+	return REBIRTH_START_GOLD * mini(rebirths, REBIRTH_GOLD_MAX_REBIRTHS)
 
 
 ## 테스트용: 모든 진행을 지운다

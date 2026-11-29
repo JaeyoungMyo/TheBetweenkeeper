@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""밸런스 문서 생성기. 원본 데이터 (data/*.json, data/items/*.tres) 를 읽어 이 폴더의 표를 다시 만든다.
+
+사용법 (저장소 루트에서):
+    python3 aidlc-docs/balance/generate.py
+
+값을 바꾸고 싶으면 아래 원본 파일을 고친 뒤 이 스크립트를 다시 실행한다. 이 폴더의 .md 는 직접 고치지 않는다.
+  - 던전 난이도 · 드랍 · 긴급 요청:   data/dungeons/dungeons.json
+  - 스킬 · 포인트 · 환생 · 실패 한도:  data/skills/skills.json
+  - 증강:                            data/augments/augments.json
+  - 경제 · 가격 · 판매 비율:           data/economy/economy.json, data/village/village.json
+  - 아이템 무게 · 분류:               data/items/*.tres
+"""
+import json
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = pathlib.Path(__file__).resolve().parent
+
+
+def load(rel):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def items():
+    out = {}
+    for f in sorted((ROOT / "data/items").glob("*.tres")):
+        txt = f.read_text(encoding="utf-8")
+        iid = re.search(r'item_id = "([^"]*)"', txt)
+        name = re.search(r'display_name = "([^"]*)"', txt)
+        cat = re.search(r'category = "([^"]*)"', txt)
+        wt = re.search(r"weight = (\d+)", txt)
+        out[iid.group(1)] = {
+            "name": name.group(1) if name else iid.group(1),
+            "category": cat.group(1) if cat else "",
+            "weight": int(wt.group(1)) if wt else 1,
+        }
+    return out
+
+
+def intake_order():
+    src = (ROOT / "scripts/dungeon/dungeon_rules.gd").read_text(encoding="utf-8")
+    m = re.search(r"const INTAKE_ORDER := \[(.*?)\]", src, re.S)
+    return re.findall(r'"([^"]+)"', m.group(1))
+
+
+def table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def gen_dungeons():
+    dungeons = load("data/dungeons/dungeons.json")
+    eco = load("data/economy/economy.json")
+    names = {1: "입문", 2: "입문", 3: "초급", 4: "초급", 5: "중급", 6: "중급", 7: "상급", 8: "상급", 9: "고난도", 10: "최고난도"}
+    order = intake_order()
+    it = items()
+    avg_w = sum(v["weight"] for v in it.values()) / max(1, len(it))
+    rows = []
+    for x in dungeons:
+        n = x["no"]
+        tl = x["quest_time_limit_sec"] + 6 * max(0, x["quest_quantity"] - 2)
+        sell_qty = min(12 + (n - 1) // 2, 20)
+        sell_exp = 80 + 10 * (n - 1)
+        bmean = (x["battle_min"] + x["battle_max"]) / 2
+        dmean = (x["intake_min"] + x["intake_max"]) / 2
+        rows.append([
+            n, names.get(n, ""), f'{x["battle_min"]}~{x["battle_max"]}',
+            f'{x["intake_min"]}~{x["intake_max"]}', f'{bmean * dmean:.0f}',
+            f'{x.get("intake_kinds", "?")}종',
+            f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
+            f'{tl}초', x["quest_reward_gold"], x["quest_reward_exp"],
+            f"{sell_qty}개 / EXP {sell_exp}",
+            x["sleep_sec"],
+        ])
+    kinds_txt = "\n".join(f"{i + 1}. {order[i]} ({it.get(order[i], {}).get('name', '')})" for i in range(len(order)))
+    return f"""# 던전 난이도 값 (자동 생성)
+
+> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/dungeons/dungeons.json` 을 고친 뒤 스크립트를 다시 실행한다.
+
+## 표
+
+{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 골드", "긴급 EXP", "판매 퀘스트 (수량 / EXP)", "수면(초)"], rows)}
+
+열 설명:
+- 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
+- 제한 시간 = 기본 `quest_time_limit_sec` + 6초 x (요청 수량 - 2)
+- 판매 퀘스트 수량 = 12 + 2던전마다 1 (최대 20), EXP = 80 + 던전마다 10 (`autoload/`·`scripts/ui_dungeon/dungeon_ui.gd` 의 `_open_village` 규칙)
+
+## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다)
+{kinds_txt}
+
+던전 1 첫 전투 고정 입고: {", ".join(dungeons[0].get("fixed_intake_battle1", []))}
+
+## 판매 가능 여부와 판매가
+- 판매는 마을 방문의 판매 퀘스트로만 한다. 직접 판매는 없다
+- 판매가 = 무게 x {eco.get("price_per_weight", 10)} x 분류 비율 (`data/economy/economy.json`)
+- 분류 비율: {", ".join(f"{k} {int(v * 100)}%" for k, v in eco.get("sell_rate_by_category", {}).items())}
+- 물약은 판매 제외 (`data/village/village.json` `sell_excluded_categories`)
+- 아이템 평균 무게: {avg_w:.1f}
+"""
+
+
+def gen_skills():
+    sk = load("data/skills/skills.json")
+    rows = []
+    for s in sk["skills"]:
+        costs = s["costs"]
+        total = sum(costs)
+        rows.append([s["name"], s["kind"], len(costs), " · ".join(str(c) for c in costs), total, s["desc"]])
+    rules = sk["point_rules"]
+    return f"""# 스킬 · 포인트 · 환생 값 (자동 생성)
+
+> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/skills/skills.json` 을 고친 뒤 스크립트를 다시 실행한다.
+
+## 스킬
+
+{table(["스킬", "종류", "최대 레벨", "레벨별 비용 (포인트)", "합계", "설명"], rows)}
+
+- 비용 규칙: 레벨 n 의 비용 = 나열된 값 (기준 x n). 기준은 난이도를 얼마나 낮추는지에 따라 5~15
+- 모든 스킬 합계: **{sum(sum(s["costs"]) for s in sk["skills"])} 포인트**
+- 대시 쿨타임 (레벨별): {" → ".join(f"{c}초" for c in sk["dash_cooldown"])}
+
+## 판 포인트 (스킬 포인트를 얻는 방법)
+
+| 상황 | 포인트 |
+|---|---|
+| 전투 1회 끝 | {rules["battle_finished"]} |
+| 던전 클리어 | {rules["dungeon_clear"]} |
+| 긴급 요청 성공 | {rules["quest_success"]} |
+| 마을 판매 성공 | {rules["sell_success"]} |
+
+판이 끝나거나 환생하면 이번 판 포인트가 영구 포인트로 옮겨진다 (게임오버 화면에 표시).
+
+## 실패 한도
+- 기본 실패 한도 3 (판 전체). 스킬 "실패 가능 횟수 +1" 레벨마다 +1
+
+## 환생
+- 던전 2 도달 뒤부터 가능 (메뉴에서 두 번 눌러 확정)
+- 환생 1회마다 시작 골드 +{sk["rebirth_start_gold"]}, 최대 {sk["rebirth_gold_max_rebirths"]}회까지 (상한 +{sk["rebirth_start_gold"] * sk["rebirth_gold_max_rebirths"]})
+- 환생하면 이번 판 저장은 지워지고 메인 메뉴로 돌아간다
+"""
+
+
+def gen_augments():
+    aug = load("data/augments/augments.json")
+    rows = []
+    for a in aug:
+        rows.append([a["name"], a["id"], a["desc"], a["max"], a["value"]])
+    return f"""# 증강 목록 (자동 생성)
+
+> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
+
+레벨업 때 세 가지 중 하나를 고른다 (튜토리얼 중에는 나오지 않는다). 같은 증강은 최대 횟수까지 고를 수 있다.
+
+{table(["증강", "id", "설명", "최대 횟수", "1회당 값"], rows)}
+
+- 운반 배수: 손에 드는 개수를 곱한다 (기본 가방 2칸 x 배수). 1회 2배, 2회 3배
+- 이동 속도 · EXP · 판매가 보너스는 1회당 값만큼 더해진다 (예: 판매가 0.1 = +10%)
+- 판매가 보너스는 분류 비율 (무기·방어구 90%) 과 곱해진다
+"""
+
+
+def gen_readme():
+    eco = load("data/economy/economy.json")
+    return f"""# 밸런스 폴더
+
+게임 값을 한곳에서 보고 바꾸기 위한 폴더다.
+
+## 파일
+| 파일 | 내용 | 원본 |
+|---|---|---|
+| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 보상, 판매 퀘스트 | `data/dungeons/dungeons.json` |
+| `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
+| `augments.md` | 레벨업 증강 목록과 값 | `data/augments/augments.json` |
+| `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
+
+## 값을 바꾸는 법
+1. 원본 파일을 고친다 (아래 표).
+2. 저장소 루트에서 `python3 aidlc-docs/balance/generate.py` 를 실행한다.
+3. 이 폴더의 `.md` 가 갱신된다. 게임은 원본 파일을 직접 읽으므로 바로 반영된다.
+
+| 바꾸고 싶은 것 | 원본 파일 | 키 |
+|---|---|---|
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_gold/exp`, `sleep_sec` |
+| 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
+| 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
+| 대시 쿨타임, 환생 골드 | `data/skills/skills.json` | `dash_cooldown`, `rebirth_start_gold`, `rebirth_gold_max_rebirths` |
+| 증강 | `data/augments/augments.json` | `max`, `value` |
+| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `slot_prices`, `shelf_prices`, `bag_prices`, `sell_quantity` |
+| 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
+| 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
+
+현재 경제 값: 시작 골드 {eco.get("start_gold")}, 선반 가격 {eco.get("shelf_prices")}, 가방 가격 {eco.get("bag_prices")}.
+"""
+
+
+if __name__ == "__main__":
+    (OUT / "dungeon-difficulty.md").write_text(gen_dungeons(), encoding="utf-8")
+    (OUT / "skill-points.md").write_text(gen_skills(), encoding="utf-8")
+    (OUT / "augments.md").write_text(gen_augments(), encoding="utf-8")
+    (OUT / "README.md").write_text(gen_readme(), encoding="utf-8")
+    print("generated:", ", ".join(p.name for p in sorted(OUT.glob("*.md"))))

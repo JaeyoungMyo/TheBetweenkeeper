@@ -64,9 +64,9 @@ func start_battle() -> void:
 func finish_battle() -> void:
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
-	EconomyManager.add_run_sp(1)
+	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
 	if r["completed"]:
-		EconomyManager.add_run_sp(3)
+		EconomyManager.add_run_sp(MetaService.point_rule("dungeon_clear"))
 		# 대기열을 먼저 비운다: 던전 끝의 진행 중 퀘스트만 실패하고, 대기 퀘스트는 다음 던전으로 넘어가지 않는다
 		quests.clear_pending()
 		_handle(quests.fail_active())
@@ -104,7 +104,7 @@ func _handle(r: Dictionary) -> void:
 	if r["result"] == "success":
 		EconomyManager.add_gold(int(r["gold"]))
 		EconomyManager.add_exp(int(r["exp"]))
-		EconomyManager.add_run_sp(2)
+		EconomyManager.add_run_sp(MetaService.point_rule("quest_success"))
 	elif r["result"] == "failed":
 		if not no_failures and failures.add_failure():
 			flow.game_over()

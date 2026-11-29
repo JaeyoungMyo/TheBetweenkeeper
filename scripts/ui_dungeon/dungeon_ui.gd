@@ -297,7 +297,7 @@ func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
 	match r["result"]:
 		"success":
-			EconomyManager.add_run_sp(2)
+			EconomyManager.add_run_sp(MetaService.point_rule("sell_success"))
 			room.show_message("판매 성공! 골드 +%d, EXP +%d" % [r["gold"], r["exp"]])
 		"skipped":
 			room.show_message("판매할 아이템이 없습니다")

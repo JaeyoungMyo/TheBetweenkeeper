@@ -1071,3 +1071,9 @@
 - 이동 속도 기준 5 → 5 · 10 · 15. 실패 가능 횟수 기준 15 → 15 · 30 · 45. 대시 기준 10 → 10 · 20. 같은 아이템 찾기 기준 10 → 10
 - 합계 160 포인트. 판당 20~50 포인트 기준 4~8판에 전부 찍을 수 있는 정도
 - 검증: test_meta 기대값 갱신. PBT seed=20261124 tests=136 failed=0
+
+## 밸런스 폴더 (던전 · 스킬 포인트 · 증강)
+- 새 폴더 `aidlc-docs/balance/`: README.md (바꾸는 법과 키 목록), dungeon-difficulty.md, skill-points.md, augments.md, generate.py
+- 스킬 값을 `data/skills/skills.json` 으로 옮김 (스킬 목록, 판 포인트 규칙, 대시 쿨타임, 환생 골드와 상한). `MetaService` 와 판 포인트 호출부가 여기서 읽는다
+- `generate.py` 가 원본 (dungeons.json, skills.json, augments.json, economy.json, village.json, items/*.tres) 에서 세 문서를 다시 만든다
+- 검증: PBT seed=20261124 tests=136 failed=0

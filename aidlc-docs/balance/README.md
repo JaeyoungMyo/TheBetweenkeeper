@@ -1,0 +1,29 @@
+# 밸런스 폴더
+
+게임 값을 한곳에서 보고 바꾸기 위한 폴더다.
+
+## 파일
+| 파일 | 내용 | 원본 |
+|---|---|---|
+| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 보상, 판매 퀘스트 | `data/dungeons/dungeons.json` |
+| `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
+| `augments.md` | 레벨업 증강 목록과 값 | `data/augments/augments.json` |
+| `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
+
+## 값을 바꾸는 법
+1. 원본 파일을 고친다 (아래 표).
+2. 저장소 루트에서 `python3 aidlc-docs/balance/generate.py` 를 실행한다.
+3. 이 폴더의 `.md` 가 갱신된다. 게임은 원본 파일을 직접 읽으므로 바로 반영된다.
+
+| 바꾸고 싶은 것 | 원본 파일 | 키 |
+|---|---|---|
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_gold/exp`, `sleep_sec` |
+| 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
+| 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
+| 대시 쿨타임, 환생 골드 | `data/skills/skills.json` | `dash_cooldown`, `rebirth_start_gold`, `rebirth_gold_max_rebirths` |
+| 증강 | `data/augments/augments.json` | `max`, `value` |
+| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `slot_prices`, `shelf_prices`, `bag_prices`, `sell_quantity` |
+| 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
+| 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
+
+현재 경제 값: 시작 골드 100, 선반 가격 [150, 300, 500, 800, 1200], 가방 가격 [100, 200, 400, 800].
