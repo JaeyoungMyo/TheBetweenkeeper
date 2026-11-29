@@ -3,7 +3,7 @@
 class_name PauseMenu
 extends CanvasLayer
 
-const CONTROLS := "[조작 안내]\n\n이동: 방향키\n줍기: X        선반 열기 · 닫기: E\n선반 고르기: ↑↓ 칸 · ←→ 아이템 · 꺼내기 X\n넣기: 1 ~ 3 (들고 있을 때)\n전달 선반에 넣기: Z\n칸 추가: +        구매: C        메뉴: P 또는 ESC"
+const CONTROLS := "[조작 안내]\n\n이동: 방향키        대시: Shift (스킬)\n줍기: X        선반 열기 · 닫기: E\n선반 고르기: ↑↓ 칸 · ←→ 아이템 · 꺼내기 X\n칸에 넣기: 1 ~ 6 (들고 있을 때)\n전달 선반에 넣기: Z        같은 아이템 찾기: Q (스킬)\n칸 추가: +        구매: C        메뉴: P 또는 ESC"
 
 var _user_paused := false
 var _overlay: ColorRect
