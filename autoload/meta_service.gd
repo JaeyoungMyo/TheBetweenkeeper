@@ -59,17 +59,16 @@ func upgrade(id: String) -> bool:
 
 ## 판이 끝났을 때 (게임오버 · 환생) 판의 스킬 포인트를 쌓는다
 ## run_id 가 있으면 판당 한 번만 받는다 (저장 파일을 복사해 되돌려도 두 번 받지 않는다)
-func bank(run_sp: int, run_id: int = 0) -> void:
-	if run_sp <= 0:
-		return
-	if run_id != 0:
-		if banked_runs.has(run_id):
-			return
-		banked_runs.append(run_id)
-		if banked_runs.size() > 50:
-			banked_runs.pop_front()
+## 반환: 새로 받았으면 true. 판 번호가 없으면 (옛 저장) 적립하지 않는다 (복사로 무제한 적립 방지)
+func bank(run_sp: int, run_id: int = 0) -> bool:
+	if run_sp <= 0 or run_id == 0 or banked_runs.has(run_id):
+		return false
+	banked_runs.append(run_id)
+	if banked_runs.size() > 50:
+		banked_runs.pop_front()
 	points += run_sp
 	save_meta()
+	return true
 
 
 ## 환생: 판을 끝내고 횟수를 늘린다

@@ -251,6 +251,9 @@ func _on_game_over(failures: int) -> void:
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true
+	if room.growth != null:
+		room.growth.menu.hide()
+	room.shelf_panel.hide()
 	_focus_first_button(_game_over)
 	_running = false
 
@@ -467,6 +470,7 @@ func _build_game_over() -> void:
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
 	get_tree().paused = false
+	GameSession.continue_requested = false  # N6: 이어하기 플래그가 남아 새 게임이 저장을 읽지 않도록
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 	EconomyManager.reset_run()

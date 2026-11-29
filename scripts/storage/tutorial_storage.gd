@@ -39,6 +39,7 @@ func _ready() -> void:
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)
+	DungeonManager.no_failures = true
 	_build_guide()
 	_create_tutorial_items()
 	_start_guide()
@@ -301,8 +302,12 @@ func _on_tutorial_village_done() -> void:
 
 
 ## B3: 긴급 요청 (회복약) 이 시간 안에 실패하면 같은 요청을 다시 낸다
+func _exit_tree() -> void:
+	DungeonManager.no_failures = false
+
+
 func _on_quest_result(r: Dictionary) -> void:
-	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done():
+	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_spawn_potion_quest.call_deferred()
 
 
@@ -315,7 +320,7 @@ func _finish_tutorial() -> void:
 	SaveService.mark_tutorial_done()
 	if auto_return:
 		show_message("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
-		get_tree().create_timer(2.5).timeout.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
+		get_tree().create_timer(2.5, false).timeout.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 
 
 func _near_any_item() -> bool:

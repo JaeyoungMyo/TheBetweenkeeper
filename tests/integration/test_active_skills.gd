@@ -8,7 +8,7 @@ func _room():
 	var m = tree.root.get_node("MetaService")
 	m.path = "user://meta_test.cfg"
 	m.reset_all()
-	m.bank(20)
+	m.bank(20, randi() + 1)
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
 	tree.root.add_child(room)

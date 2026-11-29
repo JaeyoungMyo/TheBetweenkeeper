@@ -12,6 +12,8 @@ var flow := DungeonFlow.new()
 var delivery := DeliverySpace.new()
 var quests := QuestController.new(delivery)
 var failures := FailureCounter.new()
+## 튜토리얼에서 켠다: 실패가 쌓여도 게임오버가 되지 않는다
+var no_failures := false
 var rng := RandomNumberGenerator.new()
 
 
@@ -29,6 +31,8 @@ func reset_run() -> void:
 
 ## 지정한 퀘스트를 바로 발생 (튜토리얼용)
 func spawn_quest_now(spec: Dictionary) -> void:
+	if flow.state == DungeonFlow.State.GAME_OVER:
+		return
 	var r := quests.spawn(spec, _stored_kinds(), rng)
 	if r["status"] == "started":
 		quest_started.emit()
@@ -47,6 +51,8 @@ func start_dungeon(no: int) -> void:
 
 
 func start_battle() -> void:
+	if flow.state == DungeonFlow.State.GAME_OVER:
+		return
 	var due := flow.begin_battle()
 	for i in due:
 		var r := quests.spawn(flow.quest_spec(), _stored_kinds(), rng)
@@ -61,6 +67,8 @@ func finish_battle() -> void:
 	EconomyManager.add_run_sp(1)
 	if r["completed"]:
 		EconomyManager.add_run_sp(3)
+		# 대기열을 먼저 비운다: 던전 끝의 진행 중 퀘스트만 실패하고, 대기 퀘스트는 다음 던전으로 넘어가지 않는다
+		quests.clear_pending()
 		_handle(quests.fail_active())
 		# 마지막 전투의 퀘스트 실패로 게임오버가 났다면 수면·저장으로 덮어쓰지 않는다
 		if flow.state == DungeonFlow.State.GAME_OVER:
@@ -98,7 +106,7 @@ func _handle(r: Dictionary) -> void:
 		EconomyManager.add_exp(int(r["exp"]))
 		EconomyManager.add_run_sp(2)
 	elif r["result"] == "failed":
-		if failures.add_failure():
+		if not no_failures and failures.add_failure():
 			flow.game_over()
 			game_over_reached.emit(failures.count)
 	quest_result.emit(r)
