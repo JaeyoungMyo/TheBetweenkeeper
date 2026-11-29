@@ -9,7 +9,6 @@ var _buttons: Dictionary = {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	size = get_viewport_rect().size
 	var bg := ColorRect.new()
 	bg.color = Color(0.08, 0.07, 0.11, 1.0)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

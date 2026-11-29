@@ -446,14 +446,22 @@ func _build_game_over() -> void:
 	_game_over.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game_over.visible = false
 	add_child(_game_over)
+	# 가운데 한 열 (글자와 버튼이 같은 중심선)
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.offset_top = 260
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
+	column.add_theme_constant_override("separation", 24)
+	_game_over.add_child(column)
 	_game_over_label = Label.new()
-	_game_over_label.position = Vector2(520, 280)
-	_game_over.add_child(_game_over_label)
+	_game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_game_over_label)
 	var again := Button.new()
 	again.text = "새 게임"
-	again.position = Vector2(560, 380)
+	again.custom_minimum_size = Vector2(160, 48)
+	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(_new_game)
-	_game_over.add_child(again)
+	column.add_child(again)
 
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
