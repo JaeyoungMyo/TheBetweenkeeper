@@ -16,6 +16,7 @@ EconomyManager="*res://autoload/economy_manager.gd"
 DungeonManager="*res://autoload/dungeon_manager.gd"
 SaveService="*res://autoload/save_service.gd"
 KeyboardOnly="*res://autoload/keyboard_only.gd"
+MetaService="*res://autoload/meta_service.gd"
 
 [display]
 

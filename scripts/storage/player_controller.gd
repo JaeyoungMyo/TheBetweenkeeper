@@ -24,14 +24,29 @@ func _ready() -> void:
 
 ## 선반 패널이 열려 있는 동안 true: 이동을 멈춘다
 var locked := false
+## 대시 (환생 스킬): 남은 돌진 시간, 쿨타임, 돌진 방향, 마지막으로 향한 방향
+var _dash_left := 0.0
+var _dash_cd := 0.0
+var _dash_dir := Vector2.DOWN
+var _last_dir := Vector2.DOWN
+const DASH_SECONDS := 0.15
+const DASH_SPEED_MUL := 3.0
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if locked:
 		velocity = Vector2.ZERO
 		return
+	_dash_cd = maxf(0.0, _dash_cd - delta)
 	# 키보드 방향키로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir != Vector2.ZERO:
+		_last_dir = dir
+	if _dash_left > 0.0:
+		_dash_left -= delta
+		velocity = _dash_dir * current_speed() * DASH_SPEED_MUL
+		move_and_slide()
+		return
 	# BR-U1-09: 손에 든 아이템 무게와 무관하게 속도는 일정
 	velocity = dir * current_speed()
 	move_and_slide()
@@ -39,7 +54,22 @@ func _physics_process(_delta: float) -> void:
 
 ## 무게와 무관 (BR-U1-09). 이동 속도 증강만 반영
 func current_speed() -> float:
-	return WeightRules.carry_speed(move_speed * (1.0 + EconomyManager.augment_bonus("speed")), 0)
+	return WeightRules.carry_speed(move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()), 0)
+
+
+## 대시를 쓸 수 있으면 0, 아니면 남은 쿨타임 (초)
+func dash_wait() -> float:
+	return _dash_cd
+
+
+## 대시: 마지막으로 향한 방향으로 짧게 빠르게 달린다 (스킬을 찍은 경우에만)
+func try_dash() -> bool:
+	if locked or not MetaService.has_dash() or _dash_cd > 0.0 or _dash_left > 0.0:
+		return false
+	_dash_dir = _last_dir.normalized()
+	_dash_left = DASH_SECONDS
+	_dash_cd = MetaService.dash_cooldown()
+	return true
 
 
 func feet_position() -> Vector2:
@@ -60,6 +90,8 @@ static func _ensure_actions() -> void:
 		"shelf_left": [KEY_LEFT],
 		"shelf_right": [KEY_RIGHT],
 		"drop_item": [KEY_Z],
+		"dash": [KEY_SHIFT],
+		"find_same": [KEY_Q],
 		"buy_menu": [KEY_C],
 		"debug_menu": [KEY_F1],
 		"pause": [KEY_P, KEY_ESCAPE],

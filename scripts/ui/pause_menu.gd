@@ -12,6 +12,8 @@ var _buttons: VBoxContainer
 var _help: Label
 var _back: Button
 var _resume_button: Button
+var _rebirth_button: Button
+var _rebirth_armed := false
 
 
 func _ready() -> void:
@@ -45,7 +47,9 @@ func _ready() -> void:
 	_resume_button = _add_button("계속하기 (P)", toggle)
 	_add_button("전체 화면 전환", func() -> void: _toggle_fullscreen())
 	_add_button("조작 안내", _show_help)
-	_add_button("메인 메뉴로", go_to_menu)
+	# 환생: 이번 판을 끝내고 스킬 포인트를 받아 새로 시작한다 (튜토리얼에서는 없다)
+	_rebirth_button = _add_button("환생 (포인트 받기)", _on_rebirth_pressed)
+	_rebirth_button.visible = get_parent().get("auto_return") == null
 	_help = _centered_label(CONTROLS, 20)
 	_help.visible = false
 	column.add_child(_help)
@@ -107,6 +111,20 @@ func _toggle_fullscreen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
+## 환생은 두 번 눌러 확정한다 (실수로 판을 잃지 않게)
+func _on_rebirth_pressed() -> void:
+	if not _rebirth_armed:
+		_rebirth_armed = true
+		_rebirth_button.text = "정말 환생? 한 번 더 누르기"
+		return
+	_rebirth_armed = false
+	MetaService.bank(EconomyManager.run_sp)
+	EconomyManager.run_sp = 0
+	MetaService.rebirth()
+	SaveService.delete_save()
+	go_to_menu()
+
+
 func go_to_menu() -> void:
 	_user_paused = false
 	get_tree().paused = false
@@ -127,6 +145,8 @@ func toggle() -> void:
 		get_tree().paused = true
 		_overlay.visible = true
 		_hide_help()
+		_rebirth_armed = false
+		_rebirth_button.text = "환생 (포인트 받기)"
 		_resume_button.call_deferred("grab_focus")
 	else:
 		_user_paused = false

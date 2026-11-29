@@ -257,6 +257,12 @@ func _process(_d: float) -> void:
 			shelf_panel.move_slot(1)
 	if Input.is_action_just_pressed("drop_item"):
 		drop_first()
+	if Input.is_action_just_pressed("dash") and MetaService.has_dash():
+		if player.try_dash() == false and player.dash_wait() > 0.0:
+			show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
+	if Input.is_action_just_pressed("find_same") and MetaService.has_find_same():
+		find_same()
+	_update_find_highlight(_d)
 	for i in 6:
 		if Input.is_action_just_pressed("slot_%d" % (i + 1)):
 			store_in_slot(i)
@@ -265,6 +271,49 @@ func _process(_d: float) -> void:
 ## Z: 목록 맨 위 아이템을 발 아래에 내려놓는다
 ## 전달 선반 등 다른 곳이 Z 를 가로챌 때 쓴다. true 를 돌려주면 바닥에 내려놓지 않는다
 var drop_override: Callable
+
+
+## 같은 아이템 찾기 (Q): 들고 있는 아이템과 같은 종류를 바닥에서 잠깐 밝게 보여 준다
+const FIND_SECONDS := 4.0
+var _find_left := 0.0
+var _find_views: Array = []
+
+
+func find_same() -> void:
+	if ItemManager.carried_ids.is_empty():
+		show_message("들고 있는 아이템이 없습니다")
+		return
+	var kind: String = ItemManager.items[ItemManager.carried_ids[0]].data.item_id
+	_clear_find_highlight()
+	var on_floor := 0
+	var on_shelf := 0
+	for v: ItemView in views.values():
+		if v.item.data.item_id != kind or ItemManager.carried_ids.has(v.item.instance_id):
+			continue
+		if v.item.state == ItemInstance.State.INCOMING:
+			on_floor += 1
+			v.modulate = Color(1, 0.95, 0.35)
+			_find_views.append(v)
+		elif v.item.state == ItemInstance.State.STORED:
+			on_shelf += 1
+	_find_left = FIND_SECONDS
+	show_message("같은 아이템: 바닥 %d · 선반 %d (잠시 밝게 표시)" % [on_floor, on_shelf])
+
+
+func _update_find_highlight(delta: float) -> void:
+	if _find_left <= 0.0:
+		return
+	_find_left -= delta
+	if _find_left <= 0.0:
+		_clear_find_highlight()
+
+
+func _clear_find_highlight() -> void:
+	for v in _find_views:
+		if is_instance_valid(v):
+			v.modulate = Color.WHITE
+	_find_views.clear()
+	_find_left = 0.0
 
 
 func drop_first() -> void:

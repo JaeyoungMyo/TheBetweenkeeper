@@ -58,7 +58,9 @@ func start_battle() -> void:
 func finish_battle() -> void:
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
+	EconomyManager.add_run_sp(1)
 	if r["completed"]:
+		EconomyManager.add_run_sp(3)
 		_handle(quests.fail_active())
 		quests.clear_pending()
 		flow.begin_sleep()
@@ -91,6 +93,7 @@ func _handle(r: Dictionary) -> void:
 	if r["result"] == "success":
 		EconomyManager.add_gold(int(r["gold"]))
 		EconomyManager.add_exp(int(r["exp"]))
+		EconomyManager.add_run_sp(2)
 	elif r["result"] == "failed":
 		if failures.add_failure():
 			flow.game_over()

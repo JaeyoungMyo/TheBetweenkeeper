@@ -13,6 +13,8 @@ var pending_choices := 0
 ## 증강 선택 허용 여부 (튜토리얼 중에는 끈다)
 var choices_enabled := true
 var augments: Dictionary = {}
+## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다)
+var run_sp := 0
 var rng := RandomNumberGenerator.new()
 var _ledger := GoldLedger.new()
 
@@ -35,9 +37,15 @@ func reset_run() -> void:
 	pending_choices = 0
 	choices_enabled = true
 	augments = {}
+	run_sp = 0
 	_ledger = GoldLedger.new()
-	_ledger.add(int(config["start_gold"]))
+	_ledger.add(int(config["start_gold"]) + MetaService.start_gold_bonus())
 	gold_changed.emit(gold())
+
+
+## 판 안에서 스킬 포인트를 얻는다: 전투 1, 던전 클리어 3, 긴급 요청 성공 2, 판매 성공 2
+func add_run_sp(value: int) -> void:
+	run_sp += value
 
 
 func gold() -> int:

@@ -237,7 +237,11 @@ func _on_quest_result(r: Dictionary) -> void:
 
 func _on_game_over(failures: int) -> void:
 	SaveService.delete_save()
-	_game_over_label.text = "요청 실패 %d / %d\n게임오버" % [failures, FailureCounter.LIMIT]
+	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
+	var earned := EconomyManager.run_sp
+	MetaService.bank(earned)
+	EconomyManager.run_sp = 0
+	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)" % [failures, FailureCounter.LIMIT, earned, MetaService.points]
 	_game_over.visible = true
 	_focus_first_button(_game_over)
 	_running = false
@@ -277,6 +281,7 @@ func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
 	match r["result"]:
 		"success":
+			EconomyManager.add_run_sp(2)
 			room.show_message("판매 성공! 골드 +%d, EXP +%d" % [r["gold"], r["exp"]])
 		"skipped":
 			room.show_message("판매할 아이템이 없습니다")

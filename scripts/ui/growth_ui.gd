@@ -43,12 +43,14 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# 골드 옆 스킬 포인트는 바뀔 때마다 바로 보이게 매 프레임 갱신한다
+	refresh_hud()
 	if not get_tree().paused and Input.is_action_just_pressed("buy_menu"):
 		toggle_menu()
 
 
 func refresh_hud() -> void:
-	hud.text = "골드 %d   Lv.%d   EXP %d / %d   [C] 구매" % [EconomyManager.gold(), EconomyManager.level, EconomyManager.exp_points, EconomyManager.exp_to_next()]
+	hud.text = "골드 %d   SP %d   Lv.%d   EXP %d / %d   [C] 구매" % [EconomyManager.gold(), EconomyManager.run_sp, EconomyManager.level, EconomyManager.exp_points, EconomyManager.exp_to_next()]
 
 
 func toggle_menu() -> void:
