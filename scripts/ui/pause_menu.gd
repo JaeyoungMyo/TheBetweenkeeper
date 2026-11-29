@@ -118,7 +118,7 @@ func _on_rebirth_pressed() -> void:
 		_rebirth_button.text = "정말 환생? 한 번 더 누르기"
 		return
 	_rebirth_armed = false
-	MetaService.bank(EconomyManager.run_sp)
+	MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id)
 	EconomyManager.run_sp = 0
 	MetaService.rebirth()
 	SaveService.delete_save()

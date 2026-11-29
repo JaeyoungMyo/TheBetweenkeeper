@@ -53,7 +53,7 @@ func finish_battle() -> Dictionary:
 
 func begin_sleep() -> void:
 	state = State.SLEEP
-	sleep_left = float(config["sleep_sec"])
+	sleep_left = float(config.get("sleep_sec", 60))  # 설정 없이 부르는 경우 (테스트)는 기본 60초
 
 
 ## 수면 건너뛰기: 다음 tick_sleep 에서 바로 마을 방문으로 넘어간다

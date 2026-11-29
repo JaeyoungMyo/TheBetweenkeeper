@@ -62,6 +62,9 @@ func finish_battle() -> void:
 	if r["completed"]:
 		EconomyManager.add_run_sp(3)
 		_handle(quests.fail_active())
+		# 마지막 전투의 퀘스트 실패로 게임오버가 났다면 수면·저장으로 덮어쓰지 않는다
+		if flow.state == DungeonFlow.State.GAME_OVER:
+			return
 		quests.clear_pending()
 		flow.begin_sleep()
 		SaveService.save_point("dungeon_clear")
@@ -99,6 +102,9 @@ func _handle(r: Dictionary) -> void:
 			flow.game_over()
 			game_over_reached.emit(failures.count)
 	quest_result.emit(r)
+	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
+	if flow.state == DungeonFlow.State.GAME_OVER:
+		return
 	for ended in quests.activate_pending(_stored_kinds(), rng):
 		_handle(ended)
 

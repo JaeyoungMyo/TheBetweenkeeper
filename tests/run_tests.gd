@@ -14,6 +14,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_carry_capacity.gd",
 	"res://tests/unit/test_storage_properties.gd",
 	"res://tests/integration/test_tutorial_slice.gd",
+	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
 	"res://tests/integration/test_keyboard_only.gd",
 	"res://tests/integration/test_buy_bag.gd",

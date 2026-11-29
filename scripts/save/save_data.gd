@@ -64,6 +64,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"level": EconomyManager.level,
 		"pending_choices": EconomyManager.pending_choices,
 		"run_sp": EconomyManager.run_sp,
+		"run_id": EconomyManager.run_id,
 		"exp": EconomyManager.exp_points,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
@@ -105,5 +106,6 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.augments = d["augments"]
 	EconomyManager.pending_choices = int(d["pending_choices"])
 	EconomyManager.run_sp = int(d.get("run_sp", 0))
+	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])
 	DungeonManager.flow.dungeon_no = int(d["dungeon_no"])

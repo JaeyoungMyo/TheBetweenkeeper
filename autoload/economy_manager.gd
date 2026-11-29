@@ -15,6 +15,8 @@ var choices_enabled := true
 var augments: Dictionary = {}
 ## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다)
 var run_sp := 0
+## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
+var run_id := 0
 var rng := RandomNumberGenerator.new()
 var _ledger := GoldLedger.new()
 
@@ -38,6 +40,7 @@ func reset_run() -> void:
 	choices_enabled = true
 	augments = {}
 	run_sp = 0
+	run_id = rng.randi_range(1, 2147483646)
 	_ledger = GoldLedger.new()
 	_ledger.add(int(config["start_gold"]) + MetaService.start_gold_bonus())
 	gold_changed.emit(gold())

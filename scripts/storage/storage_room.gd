@@ -98,6 +98,8 @@ func restore_layout(rows: Array) -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state != ItemInstance.State.SOLD:
 			attach_item(item)
+	# 새로 만든 선반을 가리키도록 다시 잡는다 (해제된 옛 선반을 들고 있으면 E 에서 오류가 난다)
+	shelf = shelves[0] if not shelves.is_empty() else null
 	refresh()
 
 
@@ -326,7 +328,7 @@ func drop_first() -> void:
 ## 숫자 키 1~6: 패널이 열려 있으면 목록 맨 위 아이템을 해당 칸에 적재
 ## 숫자 키 1~6 (선반 열림 상태): 들고 있는 맨 위 아이템을 그 칸에 넣는다 (꺼내기는 ←→ 고른 뒤 X)
 func store_in_slot(slot: int) -> void:
-	if not shelf_panel.visible or slot >= shelf.state.slot_count:
+	if not shelf_panel.visible or shelf == null or slot >= shelf.state.slot_count:
 		return
 	if ItemManager.carried_ids.is_empty():
 		show_message("들고 있는 아이템이 없습니다. ←→ 로 고르고 X 로 꺼내세요")
@@ -354,7 +356,7 @@ func near_shelf() -> bool:
 			if StorageService.near_rect(player.global_position, s.bounds()):
 				shelf = s
 				return true
-	return StorageService.near_rect(player.global_position, shelf.bounds())
+	return shelf != null and StorageService.near_rect(player.global_position, shelf.bounds())
 
 
 ## X: 가까운 아이템 줍기 (선반 열고 닫기는 E 만 쓴다)

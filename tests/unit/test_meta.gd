@@ -62,3 +62,15 @@ func test_meta_survives_reload() -> void:
 	m.load_meta()
 	expect(m.points == 6 and m.level("speed") == 1 and m.rebirths == 1, "points, levels, rebirths are saved")
 	m.reset_all()
+
+
+func test_same_run_is_banked_only_once() -> void:
+	var m = _meta()
+	m.bank(5, 4242)
+	m.bank(5, 4242)
+	expect(m.points == 5, "same run id gives points once (got %d)" % m.points)
+	m.bank(3, 4243)
+	expect(m.points == 8, "a different run id gives points again")
+	m.bank(2)
+	expect(m.points == 10, "bank without run id always adds points")
+	m.reset_all()

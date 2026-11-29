@@ -8,6 +8,8 @@ var path := "user://meta.cfg"
 var points := 0
 var levels: Dictionary = {}
 var rebirths := 0
+## 포인트를 이미 받은 판 번호 (최근 것만 보관)
+var banked_runs: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 const SKILLS := [
@@ -56,9 +58,16 @@ func upgrade(id: String) -> bool:
 
 
 ## 판이 끝났을 때 (게임오버 · 환생) 판의 스킬 포인트를 쌓는다
-func bank(run_sp: int) -> void:
+## run_id 가 있으면 판당 한 번만 받는다 (저장 파일을 복사해 되돌려도 두 번 받지 않는다)
+func bank(run_sp: int, run_id: int = 0) -> void:
 	if run_sp <= 0:
 		return
+	if run_id != 0:
+		if banked_runs.has(run_id):
+			return
+		banked_runs.append(run_id)
+		if banked_runs.size() > 50:
+			banked_runs.pop_front()
 	points += run_sp
 	save_meta()
 
@@ -94,6 +103,7 @@ func reset_all() -> void:
 	points = 0
 	levels = {}
 	rebirths = 0
+	banked_runs = []
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 
@@ -103,6 +113,7 @@ func save_meta() -> void:
 	cfg.set_value("meta", "points", points)
 	cfg.set_value("meta", "rebirths", rebirths)
 	cfg.set_value("meta", "levels", levels)
+	cfg.set_value("meta", "banked_runs", banked_runs)
 	cfg.save(path)
 
 
@@ -113,3 +124,4 @@ func load_meta() -> void:
 	points = int(cfg.get_value("meta", "points", 0))
 	rebirths = int(cfg.get_value("meta", "rebirths", 0))
 	levels = cfg.get_value("meta", "levels", {})
+	banked_runs = cfg.get_value("meta", "banked_runs", [])

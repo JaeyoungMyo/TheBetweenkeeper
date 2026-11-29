@@ -953,3 +953,10 @@
 - 화면: 골드 옆 SP 표시, 게임오버 화면에 획득 포인트, 메인 메뉴 "스킬" 화면
 - 세이브: 판의 포인트 run_sp 를 저장에 추가 (선택 키, 없으면 0. 버전은 그대로)
 - 검증: PBT seed=20261124 tests=128 failed=0, 스킬 화면·메뉴·HUD 스크린샷 확인
+
+## 점검 후속 1: 게임오버 덮어쓰기, 판 포인트 중복, 이어하기 후 선반 참조
+- B1: 마지막 전투의 퀘스트 실패로 게임오버가 나면 수면·저장으로 덮어쓰지 않는다 (DungeonManager.finish_battle). 게임오버 뒤에는 대기 퀘스트를 시작하지 않는다 (_handle). 회귀 테스트 test_game_over_flow.gd
+- D1: 판마다 run_id 를 부여하고 (EconomyManager.reset_run), 저장에 같이 넣는다. MetaService.bank 는 같은 run_id 를 두 번 받지 않는다 (최근 50판 기억). 저장 파일 복사로 포인트를 두 번 받는 것을 막는다
+- B2: restore_layout 뒤 shelf 를 새 선반으로 다시 잡고, 선반이 없을 때 near_shelf 와 store_in_slot 이 오류를 내지 않는다. 회귀 테스트 추가
+- 부수: DungeonFlow.begin_sleep 이 설정 없이 불려도 기본 60초 (테스트 오류 제거)
+- 검증: PBT seed=20261124 tests=131 failed=0

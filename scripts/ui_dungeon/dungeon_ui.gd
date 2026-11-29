@@ -245,7 +245,7 @@ func _on_game_over(failures: int) -> void:
 	SaveService.delete_save()
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
 	var earned := EconomyManager.run_sp
-	MetaService.bank(earned)
+	MetaService.bank(earned, EconomyManager.run_id)
 	EconomyManager.run_sp = 0
 	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)" % [failures, FailureCounter.LIMIT, earned, MetaService.points]
 	_game_over.visible = true
