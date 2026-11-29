@@ -238,7 +238,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
-		room.show_message("퀘스트 성공! EXP +%d" % r["exp"])
+		room.show_message("퀘스트 성공! SP +%d" % r["sp"])
 	else:
 		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, DungeonManager.failures.max_count()])
 
@@ -273,7 +273,7 @@ func _open_village() -> void:
 	var override: Dictionary = room.sell_override() if room.has_method("sell_override") else {}
 	if not tutorial_mode:
 		var no := DungeonManager.flow.dungeon_no
-		override = {"quantity": mini(12 + (no - 1) / 2, 20), "exp": 80 + 10 * (no - 1)}
+		override = {"quantity": mini(12 + (no - 1) / 2, 20), "sp": 8 + (no - 1)}
 	village.open(override)
 	if village.quests.is_active():
 		_announce("판매 퀘스트 발생!", Color(0.5, 1, 0.6))
@@ -294,8 +294,7 @@ func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
 	match r["result"]:
 		"success":
-			EconomyManager.add_run_sp(MetaService.point_rule("sell_success"))
-			room.show_message("판매 성공! EXP +%d" % r["exp"])
+			room.show_message("판매 성공! SP +%d" % r["sp"])
 		"skipped":
 			room.show_message("판매할 아이템이 없습니다")
 		_:

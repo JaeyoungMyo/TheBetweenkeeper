@@ -102,8 +102,7 @@ func _handle(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	if r["result"] == "success":
-		EconomyManager.add_exp(int(r["exp"]))
-		EconomyManager.add_run_sp(MetaService.point_rule("quest_success"))
+		EconomyManager.add_run_sp(int(r["sp"]))
 	elif r["result"] == "failed":
 		if not no_failures and failures.add_failure():
 			flow.game_over()

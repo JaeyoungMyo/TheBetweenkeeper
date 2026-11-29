@@ -1,11 +1,13 @@
-# 상단 HUD (SP · 레벨 · EXP) 와 레벨업 증강 선택 (일시정지). 골드는 없다 (선반 · 칸 · 가방도 증강으로 얻는다)
+# 상단 HUD (SP) 와 증강 상점 (B 키). 증강은 SP 로 사고, R 키로 후보를 리롤한다. 상점이 열리면 게임이 멈춘다
 class_name GrowthUi
 extends CanvasLayer
 
 var room: StorageRoom
 var hud := Label.new()
-var choice_panel := PanelContainer.new()
-var _choice_box := VBoxContainer.new()
+var panel := PanelContainer.new()
+var _box := VBoxContainer.new()
+var _status := Label.new()
+var _open := false
 
 
 func _ready() -> void:
@@ -14,14 +16,12 @@ func _ready() -> void:
 	hud.position = Vector2(32, 12)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
-	choice_panel.position = Vector2(440, 220)
-	choice_panel.custom_minimum_size = Vector2(400, 0)
-	choice_panel.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
-	choice_panel.add_child(_choice_box)
-	choice_panel.hide()
-	add_child(choice_panel)
-	EconomyManager.exp_changed.connect(_on_exp_changed)
-	EconomyManager.level_up.connect(_on_level_up)
+	panel.position = Vector2(400, 150)
+	panel.custom_minimum_size = Vector2(480, 0)
+	panel.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
+	panel.add_child(_box)
+	panel.hide()
+	add_child(panel)
 	refresh_hud()
 
 
@@ -30,10 +30,88 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "SP %d   Lv.%d   EXP %d / %d" % [EconomyManager.run_sp, EconomyManager.level, EconomyManager.exp_points, EconomyManager.exp_to_next()]
+	hud.text = "SP %d     [B] 증강 상점" % EconomyManager.run_sp
 
 
-## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다 (↑↓ 로 옮기고 Enter 로 고른다)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("shop"):
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif _open and event.is_action_pressed("reroll"):
+		_reroll()
+		get_viewport().set_input_as_handled()
+
+
+func toggle() -> void:
+	if _open:
+		close()
+	else:
+		open()
+
+
+func open() -> void:
+	if EconomyManager.offers.is_empty():
+		EconomyManager.refresh_offers()
+	_open = true
+	_status.text = ""
+	_rebuild()
+	panel.show()
+	get_tree().paused = true
+
+
+func close() -> void:
+	_open = false
+	panel.hide()
+	get_tree().paused = false
+
+
+## 후보 3개 · 리롤 · 닫기 버튼을 다시 그린다 (키보드로 ↑↓ 고르고 Enter)
+func _rebuild() -> void:
+	_clear(_box)
+	var title := Label.new()
+	title.text = "증강 상점   (SP %d)" % EconomyManager.run_sp
+	_box.add_child(title)
+	for i in EconomyManager.offers.size():
+		var a: Dictionary = EconomyManager.offers[i]
+		var b := Button.new()
+		b.name = "offer-%d-button" % i
+		b.text = "[%s] %s: %s   ·   %d SP" % [_rarity_name(a["rarity"]), a["name"], a["desc"], EconomyManager.augment_price()]
+		b.pressed.connect(_buy.bind(i))
+		_box.add_child(b)
+	var reroll_btn := Button.new()
+	reroll_btn.name = "reroll-button"
+	reroll_btn.text = "리롤 (R)   ·   %d SP" % EconomyManager.reroll_price()
+	reroll_btn.pressed.connect(_reroll)
+	_box.add_child(reroll_btn)
+	_status.text = ""
+	_box.add_child(_status)
+	var hint := Label.new()
+	hint.text = "↑↓ 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	_box.add_child(hint)
+	_focus_first(_box)
+
+
+func _buy(index: int) -> void:
+	if EconomyManager.buy_offer(index, ItemManager, room):
+		_status.text = "구매했어요"
+	else:
+		_status.text = "SP 가 모자라요"
+	_rebuild()
+
+
+func _reroll() -> void:
+	if EconomyManager.reroll():
+		_status.text = "후보를 다시 뽑았어요"
+	else:
+		_status.text = "SP 가 모자라요"
+	_rebuild()
+
+
+func _rarity_name(r: String) -> String:
+	return {"normal": "노말", "rare": "레어", "epic": "에픽"}.get(r, r)
+
+
+## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다
 func _focus_first(box: Node) -> void:
 	for c in box.get_children():
 		if c is Button and not c.disabled:
@@ -41,50 +119,7 @@ func _focus_first(box: Node) -> void:
 			return
 
 
-func show_choices() -> void:
-	_clear(_choice_box)
-	var choices := EconomyManager.draw_choices() if EconomyManager.pending_choices > 0 else []
-	# 남은 선택이 없거나 모든 증강이 최대치면 닫는다
-	if choices.is_empty():
-		EconomyManager.pending_choices = 0
-		choice_panel.hide()
-		get_tree().paused = false
-		return
-	var title := Label.new()
-	title.text = "레벨 업! 증강을 고르세요"
-	_choice_box.add_child(title)
-	for a: Dictionary in choices:
-		var b := Button.new()
-		b.name = "augment-%s-button" % a["id"]
-		b.text = describe(a)
-		b.pressed.connect(pick.bind(a["id"]))
-		_choice_box.add_child(b)
-	choice_panel.show()
-	_focus_first(_choice_box)
-	get_tree().paused = true
-
-
-## 운반 배수는 다음 단계 (2배, 그다음 3배) 를 보여 준다
-func describe(a: Dictionary) -> String:
-	if a["id"] == "carry":
-		return "운반배수 %d배" % (ItemManager.carry_multiplier + 1)
-	return "%s: %s" % [a["name"], a["desc"]]
-
-
-func pick(id: String) -> void:
-	EconomyManager.choose_augment(id, ItemManager, room)
-	show_choices()
-
-
 func _clear(box: Node) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
-
-
-func _on_exp_changed(_level: int, _exp: int) -> void:
-	refresh_hud()
-
-
-func _on_level_up(_level: int) -> void:
-	show_choices()

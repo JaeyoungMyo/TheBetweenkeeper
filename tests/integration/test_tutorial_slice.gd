@@ -95,15 +95,12 @@ func _key(k: Key) -> void:
 		await tree.process_frame
 
 
-## 레벨업 증강 선택이 떠 있으면 (게임이 일시정지) 하나씩 고른다
+## 증강 상점이 열려 있으면 닫는다
 func _resolve_levelups(room) -> void:
 	var growth = room.get_node("GrowthUi")
-	var ids := ["speed", "exp", "sell", "carry"]
-	var k := 0
-	while tree.paused or EconomyManager.pending_choices > 0:
-		growth.pick(ids[k % ids.size()])
-		k += 1
-		await tree.process_frame
+	if growth._open:
+		growth.close()
+	await tree.process_frame
 
 
 func test_tutorial_lesson_one_with_keys_then_finish_marks_done() -> void:
@@ -129,7 +126,7 @@ func test_tutorial_lesson_one_with_keys_then_finish_marks_done() -> void:
 	expect(room._all_stored(), "all five stored by keys")
 	await tree.process_frame
 	expect(room._step >= 6, "lesson 1 done, lesson 2 started (step %d)" % room._step)
-	expect(EconomyManager.pending_choices == 0 and not tree.paused, "no augment choice during lesson 1")
+	expect(not tree.paused, "no shop open during lesson 1")
 	room._finish_tutorial()
 	expect(SaveService.tutorial_done_saved(), "tutorial completion is saved")
 	room.free()

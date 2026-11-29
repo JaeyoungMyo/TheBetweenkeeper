@@ -2,8 +2,8 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 2
-const REQUIRED := ["version", "point", "dungeon_no", "failures", "level", "exp", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "pending_choices"]
+const VERSION := 3
+const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "run_sp"]
 
 
 ## 옛 저장 (버전 1) 을 새 형식으로 옮긴다: shop_visits → village_visits, point shop_clear → village_clear
@@ -52,7 +52,6 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 			"state": _saved_state(item.state),
 			"facility": item.facility_id,
 			"slot": item.slot_index,
-			"exp_claimed": item.is_exp_claimed,
 			"pos": [item.world_position.x, item.world_position.y],
 		})
 	return {
@@ -60,11 +59,8 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"point": point,
 		"dungeon_no": DungeonManager.flow.dungeon_no,
 		"failures": DungeonManager.failures.count,
-		"level": EconomyManager.level,
-		"pending_choices": EconomyManager.pending_choices,
 		"run_sp": EconomyManager.run_sp,
 		"run_id": EconomyManager.run_id,
-		"exp": EconomyManager.exp_points,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
 		"carry_multiplier": ItemManager.carry_multiplier,
@@ -75,7 +71,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 	}
 
 
-## 저장값을 자동 로드 (아이템 · EXP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
+## 저장값을 자동 로드 (아이템 · SP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
 static func restore(d: Dictionary) -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
@@ -88,17 +84,13 @@ static func restore(d: Dictionary) -> void:
 		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else ItemInstance.State.INCOMING)
 		item.facility_id = row["facility"]
 		item.slot_index = int(row["slot"])
-		item.is_exp_claimed = bool(row["exp_claimed"])
 		item.world_position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
 		ItemManager.items[item.instance_id] = item
 		max_id = maxi(max_id, item.instance_id)
 	ItemManager._next_id = max_id + 1
-	# EXP · 증강 (EconomyManager 한 곳으로만 바꾼다, NFR-04)
+	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
-	EconomyManager.level = int(d["level"])
-	EconomyManager.exp_points = int(d["exp"])
 	EconomyManager.augments = d["augments"]
-	EconomyManager.pending_choices = int(d["pending_choices"])
 	EconomyManager.run_sp = int(d.get("run_sp", 0))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])

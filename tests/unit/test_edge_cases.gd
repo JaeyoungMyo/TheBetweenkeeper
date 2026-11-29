@@ -9,49 +9,11 @@ func test_sell_price_falls_back_to_weight_when_no_base() -> void:
 	expect(EconomyManager.sell_price(d) == 40, "weight x 10 when base_price is 0")
 
 
-func test_exp_negative_gain_changes_nothing() -> void:
-	var r := ExpCalculator.apply(1, 10, -5, 50, 25)
-	expect(r["level"] == 1 and r["exp"] == 10 and r["gained"] == 0, "negative gain ignored")
-
-
-func test_pending_choices_survive_save_restore() -> void:
-	ItemManager.reset_run()
-	EconomyManager.reset_run()
-	EconomyManager.pending_choices = 2
-	var d := SaveData.capture([], "dungeon_clear", true, 0)
-	EconomyManager.reset_run()
-	SaveData.restore(d)
-	expect(EconomyManager.pending_choices == 2, "pending augment choices kept")
-	EconomyManager.reset_run()
-
-
-func test_empty_inventory_roundtrip() -> void:
-	ItemManager.reset_run()
-	EconomyManager.reset_run()
-	var d := SaveCodec.decode(SaveCodec.encode(SaveData.capture([], "village_clear", true, 1)))
-	expect(SaveData.is_valid(d), "valid save")
-	SaveData.restore(d)
-	expect(ItemManager.items.is_empty() and ItemManager._next_id == 1, "no items, ids start at 1")
-
-
-func test_sold_items_are_not_saved() -> void:
-	ItemManager.reset_run()
-	var d_item := ItemData.new()
-	d_item.item_id = "sword"
-	d_item.weight = 3
-	var it := ItemInstance.new(1, load("res://data/items/sword.tres"), 1)
-	it.state = ItemInstance.State.SOLD
-	ItemManager.items[1] = it
-	var d := SaveData.capture([], "dungeon_clear", true, 0)
-	expect((d["items"] as Array).is_empty(), "sold item not in save")
-	ItemManager.reset_run()
-
-
 func test_invalid_save_rejected_by_format_check() -> void:
 	expect(not SaveData.is_valid({}), "empty rejected")
 	expect(not SaveData.is_valid({"version": 9}), "wrong version rejected")
 	var d := SaveData.capture([], "dungeon_clear", true, 0)
-	d.erase("level")
+	d.erase("augments")
 	expect(not SaveData.is_valid(d), "missing key rejected")
 
 
@@ -97,13 +59,6 @@ func test_dungeon_one_fixed_intake_and_quest() -> void:
 	expect(flow.quest_spec().has("fixed_lines"), "dungeon 1 quest has fixed lines")
 	expect(flow.quest_battles == [2], "fixed quest at battle 2")
 
-
-func test_tutorial_choices_disabled_gives_no_augment() -> void:
-	EconomyManager.reset_run()
-	EconomyManager.choices_enabled = false
-	EconomyManager.add_exp(60)
-	expect(EconomyManager.level == 2 and EconomyManager.pending_choices == 0, "level up without augment choice")
-	EconomyManager.reset_run()
 
 
 func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:

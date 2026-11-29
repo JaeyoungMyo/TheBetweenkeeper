@@ -8,7 +8,6 @@
     "line_max": 1,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 20,
     "intake_min": 4,
     "intake_max": 8,
     "fixed_intake_battle1": [
@@ -25,7 +24,8 @@
         "required": 2
       }
     ],
-    "intake_kinds": 3
+    "intake_kinds": 3,
+    "quest_reward_sp": 2
   },
   {
     "no": 2,
@@ -36,10 +36,10 @@
     "line_max": 1,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 25,
     "intake_min": 4,
     "intake_max": 8,
-    "intake_kinds": 4
+    "intake_kinds": 4,
+    "quest_reward_sp": 2
   },
   {
     "no": 3,
@@ -50,10 +50,10 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 30,
     "intake_min": 5,
     "intake_max": 9,
-    "intake_kinds": 5
+    "intake_kinds": 5,
+    "quest_reward_sp": 3
   },
   {
     "no": 4,
@@ -64,10 +64,10 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 35,
     "intake_min": 5,
     "intake_max": 9,
-    "intake_kinds": 6
+    "intake_kinds": 6,
+    "quest_reward_sp": 4
   },
   {
     "no": 5,
@@ -78,10 +78,10 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 40,
     "intake_min": 6,
     "intake_max": 10,
-    "intake_kinds": 7
+    "intake_kinds": 7,
+    "quest_reward_sp": 4
   },
   {
     "no": 6,
@@ -92,10 +92,10 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 50,
     "intake_min": 6,
     "intake_max": 10,
-    "intake_kinds": 8
+    "intake_kinds": 8,
+    "quest_reward_sp": 5
   },
   {
     "no": 7,
@@ -106,10 +106,10 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 60,
     "intake_min": 7,
     "intake_max": 11,
-    "intake_kinds": 9
+    "intake_kinds": 9,
+    "quest_reward_sp": 6
   },
   {
     "no": 8,
@@ -120,10 +120,10 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 70,
     "intake_min": 7,
     "intake_max": 11,
-    "intake_kinds": 10
+    "intake_kinds": 10,
+    "quest_reward_sp": 7
   },
   {
     "no": 9,
@@ -134,10 +134,10 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 80,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 10
+    "intake_kinds": 10,
+    "quest_reward_sp": 8
   },
   {
     "no": 10,
@@ -148,9 +148,9 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 30,
-    "quest_reward_exp": 90,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 10
+    "intake_kinds": 10,
+    "quest_reward_sp": 9
   }
 ]

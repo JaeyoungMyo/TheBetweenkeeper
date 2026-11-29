@@ -2,7 +2,7 @@
 extends TestBase
 
 
-func test_save_then_restore_exp_failures_and_items() -> void:
+func test_save_then_restore_sp_failures_and_items() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	DungeonManager.failures.reset()
@@ -11,7 +11,7 @@ func test_save_then_restore_exp_failures_and_items() -> void:
 	var b := ItemManager.create_item(load("res://data/items/armor.tres"), 0)
 	b.state = ItemInstance.State.INCOMING
 	b.world_position = Vector2(300, 500)
-	EconomyManager.add_exp(3)
+	EconomyManager.add_run_sp(3)
 	DungeonManager.failures.count = 2
 	DungeonManager.flow.dungeon_no = 3
 	expect(SaveService.save_point("dungeon_clear"), "save written")
@@ -24,7 +24,7 @@ func test_save_then_restore_exp_failures_and_items() -> void:
 	expect(ItemManager.items.size() == 2, "two items restored, no duplicates")
 	expect(ItemManager.items[a.instance_id].state == ItemInstance.State.STORED, "stored state kept")
 	expect(ItemManager.items[b.instance_id].world_position.is_equal_approx(Vector2(300, 500)), "floor position kept")
-	expect(EconomyManager.exp_points == 3, "exp restored")
+	expect(EconomyManager.run_sp == 3, "sp restored")
 	expect(DungeonManager.failures.count == 2, "failures restored")
 	expect(DungeonManager.flow.dungeon_no == 3, "dungeon number restored")
 	SaveService.delete_save()

@@ -93,6 +93,8 @@ static func _ensure_actions() -> void:
 		"drop_item": [KEY_Z],
 		"dash": [KEY_SHIFT],
 		"find_same": [KEY_Q],
+		"shop": [KEY_B],
+		"reroll": [KEY_R],
 		"debug_menu": [KEY_F1],
 		"pause": [KEY_P, KEY_ESCAPE],
 		"slot_1": [KEY_1, KEY_KP_1],

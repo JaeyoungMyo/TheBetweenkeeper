@@ -16,9 +16,9 @@
     "rarity": "normal"
   },
   {
-    "id": "exp",
-    "name": "EXP 보너스",
-    "desc": "획득 EXP +20%",
+    "id": "sp_bonus",
+    "name": "SP 보너스",
+    "desc": "획득 SP +20%",
     "max": 5,
     "value": 0.2,
     "rarity": "normal"
@@ -35,7 +35,7 @@
     "id": "shelf_add",
     "name": "선반 추가",
     "desc": "선반 1개 추가 (최대 6개)",
-    "max": 3,
+    "max": 5,
     "value": 1,
     "rarity": "rare"
   },

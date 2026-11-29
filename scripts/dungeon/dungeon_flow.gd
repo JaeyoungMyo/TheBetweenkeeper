@@ -92,7 +92,7 @@ func quest_spec() -> Dictionary:
 		"line_max": int(config["line_max"]),
 		# 수량이 2개를 넘으면 한 개당 6초씩 더 준다 (많이 꺼내야 하는 후반 요청)
 		"time_limit": float(config["quest_time_limit_sec"]) + 6.0 * maxi(0, int(config["quest_quantity"]) - 2),
-		"exp": int(config["quest_reward_exp"]),
+		"sp": int(config["quest_reward_sp"]),
 	}
 	if config.has("fixed_quest_lines"):
 		spec["fixed_lines"] = config["fixed_quest_lines"]  # 고정 퀘스트 줄 (던전 1)

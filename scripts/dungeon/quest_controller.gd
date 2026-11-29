@@ -5,7 +5,7 @@ extends RefCounted
 var quest: Quest = null
 var delivery: DeliverySpace
 var pending: Array[Dictionary] = []
-## 있으면 성공 EXP 에 소비된 아이템들의 value_of(ItemData) 합계를 더한다 (판매 퀘스트용: 판매 가치를 EXP 로)
+## 있으면 성공 SP 에 소비된 아이템들의 value_of(ItemData) 합계를 더한다 (판매 퀘스트용: 판매 가치를 SP 로)
 var value_of: Callable
 
 
@@ -17,7 +17,7 @@ func is_active() -> bool:
 	return quest != null and quest.status == Quest.Status.ACTIVE
 
 
-## spec: {quantity, line_max, time_limit, exp}. 진행 중이면 대기열에 넣는다 (BR-U3-07)
+## spec: {quantity, line_max, time_limit, sp}. 진행 중이면 대기열에 넣는다 (BR-U3-07)
 func spawn(spec: Dictionary, kinds: Array, rng: RandomNumberGenerator) -> Dictionary:
 	if is_active():
 		pending.append(spec)
@@ -29,7 +29,7 @@ func _start(spec: Dictionary, kinds: Array, rng: RandomNumberGenerator) -> Dicti
 	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines(kinds, int(spec["quantity"]), int(spec["line_max"]), rng)
 	if lines.is_empty():
 		return {"status": "skipped"}  # BR-U3-08
-	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["exp"]))
+	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]))
 	quest.start()
 	return {"status": "started", "result": _evaluate()}
 
@@ -79,8 +79,8 @@ func _evaluate() -> Dictionary:
 		return {}
 	var taken := delivery.take(quest.consume_plan())  # BR-U3-12: 필요 개수만 꺼낸다
 	quest.status = Quest.Status.SUCCESS
-	var exp_gain := quest.reward_exp
+	var sp_gain := quest.reward_sp
 	if value_of.is_valid():
 		for item in taken:
-			exp_gain += int(value_of.call(item.data))
-	return {"result": "success", "exp": exp_gain}
+			sp_gain += int(value_of.call(item.data))
+	return {"result": "success", "sp": sp_gain}

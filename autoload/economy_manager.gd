@@ -1,23 +1,17 @@
-# EconomyManager (오토로드). EXP · 증강 · 판매 가치의 단일 창구 (골드 없음: 선반 · 칸 · 가방도 증강으로 얻는다)
+# EconomyManager (오토로드). 판 포인트(SP) · 증강 상점 · 판매 가치의 단일 창구 (레벨 · EXP · 골드 없음)
 extends Node
-
-signal exp_changed(level: int, exp: int)
-signal level_up(level: int)
 
 var config: Dictionary
 var augment_table: Array
 ## 증강 등급별 추첨 가중치 (data/augments/rarity.json)
 var rarity_weights: Dictionary = {}
-var level := 1
-var exp_points := 0
-var pending_choices := 0
-## 증강 선택 허용 여부 (튜토리얼 중에는 끈다)
-var choices_enabled := true
 var augments: Dictionary = {}
-## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다)
+## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다). 증강 구매와 리롤에도 쓴다
 var run_sp := 0
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
 var run_id := 0
+## 증강 상점의 현재 후보 3개
+var offers: Array = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -28,24 +22,34 @@ func _init() -> void:
 	rng.randomize()
 
 
-func _ready() -> void:
-	ItemManager.item_stored.connect(func(item: ItemInstance) -> void: grant_exp(item))
-
-
-## 새 게임: EXP · 증강을 처음으로 되돌린다
+## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
 func reset_run() -> void:
-	level = 1
-	exp_points = 0
-	pending_choices = 0
-	choices_enabled = true
 	augments = {}
 	run_sp = 0
+	offers = []
 	run_id = rng.randi_range(1, 2147483646)
 
 
-## 판 안에서 스킬 포인트를 얻는다: 전투 1, 던전 클리어 3, 긴급 요청 성공 2, 판매 성공 2
+## 판 안에서 스킬 포인트를 얻는다 (전투 1, 던전 클리어 3). 퀘스트 · 판매 보상도 SP 로 준다
 func add_run_sp(value: int) -> void:
-	run_sp += value
+	run_sp += roundi(value * (1.0 + augment_bonus("sp_bonus")))
+
+
+## 증강 구매 가격: 기본 + 구매 횟수마다 증가
+func augment_price() -> int:
+	return int(config["augment_price_base"]) + int(config["augment_price_step"]) * bought_count()
+
+
+func reroll_price() -> int:
+	return int(config["augment_reroll_price"])
+
+
+## 이번 판에 산 증강 수 (증강 값의 합이 아니라 고른 횟수)
+func bought_count() -> int:
+	var n := 0
+	for id in augments:
+		n += int(augments[id])
+	return n
 
 
 func augment_bonus(id: String) -> float:
@@ -55,43 +59,48 @@ func augment_bonus(id: String) -> float:
 	return 0.0
 
 
-func exp_to_next() -> int:
-	return ExpCalculator.to_next(level, int(config["level_base"]), int(config["level_step"]))
+## 상점 후보를 새로 뽑는다. must 에 든 증강은 가능하면 먼저 넣는다 (튜토리얼 안내용)
+func refresh_offers(must: Array = []) -> void:
+	offers = []
+	for id in must:
+		var a := _find(id)
+		if not a.is_empty() and augments.get(id, 0) < int(a["max"]):
+			offers.append(a)
+	var rest := AugmentPool.draw(augment_table, augments, 3, rng, rarity_weights)
+	for a: Dictionary in rest:
+		if offers.size() >= 3:
+			break
+		if not _has_offer(a["id"]):
+			offers.append(a)
 
 
-## 아이템마다 최초 1회만 지급 (FR-10)
-func grant_exp(item: ItemInstance) -> bool:
-	if item.is_exp_claimed:
+## 후보 한 개를 산다. SP 가 모자라면 아무 일도 없다. 산 뒤에는 후보를 새로 뽑는다
+func buy_offer(index: int, items: Node, room: Node = null) -> bool:
+	if index < 0 or index >= offers.size():
 		return false
-	item.is_exp_claimed = true
-	var base: int = item.data.exp_value if item.data.exp_value > 0 else item.weight() * int(config["exp_per_weight"])
-	add_exp(roundi(base * (1.0 + augment_bonus("exp"))))
+	var a: Dictionary = offers[index]
+	var price := augment_price()  # 구매 전 가격으로 낸다 (구매하면 가격이 오른다)
+	if run_sp < price or not choose_augment(a["id"], items, room):
+		return false
+	run_sp -= price
+	refresh_offers()
 	return true
 
 
-func add_exp(amount: int) -> void:
-	var r := ExpCalculator.apply(level, exp_points, amount, int(config["level_base"]), int(config["level_step"]))
-	level = r["level"]
-	exp_points = r["exp"]
-	if choices_enabled:
-		pending_choices += r["gained"]
-	exp_changed.emit(level, exp_points)
-	if r["gained"] > 0:
-		level_up.emit(level)
-
-
-func draw_choices() -> Array:
-	return AugmentPool.draw(augment_table, augments, 3, rng, rarity_weights)
-
-
-## 증강 고르기. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다
-func choose_augment(id: String, items: Node, room: Node = null) -> bool:
-	if pending_choices <= 0:
+## 리롤: SP 를 내고 후보를 다시 뽑는다
+func reroll(items: Node = null, room: Node = null) -> bool:
+	if run_sp < reroll_price():
 		return false
+	run_sp -= reroll_price()
+	refresh_offers()
+	return true
+
+
+## 증강 적용. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다 (SP 는 buy_offer 가 낸다)
+func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 	for a: Dictionary in augment_table:
 		if a["id"] == id and augments.get(id, 0) < int(a["max"]):
 			augments[id] = augments.get(id, 0) + 1
-			pending_choices -= 1
 			match id:
 				"carry":
 					items.upgrade_multiplier()
@@ -116,6 +125,20 @@ func sell_price(data: ItemData) -> int:
 	return roundi(base * (1.0 + augment_bonus("sell")) * rate)
 
 
-## 판매 퀘스트 한 개의 가치 → EXP (골드 대신). 비율은 economy.json sell_exp_rate
-func sell_exp_value(data: ItemData) -> int:
-	return roundi(sell_price(data) * float(config.get("sell_exp_rate", 0.2)))
+## 판매 퀘스트 한 개의 가치 → SP. 비율은 economy.json sell_sp_rate
+func sell_sp_value(data: ItemData) -> int:
+	return roundi(sell_price(data) * float(config.get("sell_sp_rate", 0.1)))
+
+
+func _find(id: String) -> Dictionary:
+	for a: Dictionary in augment_table:
+		if a["id"] == id:
+			return a
+	return {}
+
+
+func _has_offer(id: String) -> bool:
+	for a: Dictionary in offers:
+		if a["id"] == id:
+			return true
+	return false

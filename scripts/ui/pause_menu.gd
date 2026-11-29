@@ -3,7 +3,7 @@
 class_name PauseMenu
 extends CanvasLayer
 
-const CONTROLS := "[조작 안내]\n\n이동: 방향키        대시: Shift (스킬)\n줍기: X        선반 열기 · 닫기: E\n선반 고르기: ↑↓ 칸 · ←→ 아이템 · 꺼내기 X\n칸에 넣기: 1 ~ 6 (들고 있을 때)\n전달 선반에 넣기: Z        같은 아이템 찾기: Q (스킬)\n메뉴: P 또는 ESC\n(증강: 레벨업 때 고른다. 선반 · 칸 · 가방도 증강)"
+const CONTROLS := "[조작 안내]\n\n이동: 방향키        대시: Shift (스킬)\n줍기: X        선반 열기 · 닫기: E\n선반 고르기: ↑↓ 칸 · ←→ 아이템 · 꺼내기 X\n칸에 넣기: 1 ~ 6 (들고 있을 때)\n전달 선반에 넣기: Z        같은 아이템 찾기: Q (스킬)\n메뉴: P 또는 ESC\n증강 상점: B (SP 로 구매 · R 리롤)"
 
 var _user_paused := false
 var _overlay: ColorRect

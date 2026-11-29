@@ -17,13 +17,13 @@
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_exp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
-| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_exp_rate`, `sell_quantity` |
+| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_sp_rate`, `augment_price_base/step`, `augment_reroll_price`, `sell_quantity` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 경제 값: 판매 비율 {'무기': 0.9, '방어구': 0.9, '재료': 1.0, '주문서': 1.0}, 판매 가치 → EXP 비율 0.2. 선반 · 칸 · 가방은 증강으로만 얻는다 (골드 없음).
+현재 경제 값: 판매 비율 {'무기': 0.9, '방어구': 0.9, '재료': 1.0, '주문서': 1.0}, 판매 가치 → SP 비율 0.1. 증강 가격 6 SP (구매마다 +2), 리롤 3 SP. 레벨 · EXP 없음, SP 가 유일한 재화.

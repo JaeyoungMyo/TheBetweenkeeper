@@ -8,14 +8,14 @@ var lines: Array[Dictionary] = []  # {item_kind, required, delivered}
 var time_limit := 30.0
 var remaining := 0.0
 var status: Status = Status.PENDING
-var reward_exp := 0
+var reward_sp := 0
 
 
-func _init(line_list: Array, limit: float, exp_value: int) -> void:
+func _init(line_list: Array, limit: float, sp_value: int) -> void:
 	for l: Dictionary in line_list:
 		lines.append({"item_kind": l["item_kind"], "required": int(l["required"]), "delivered": 0})
 	time_limit = limit
-	reward_exp = exp_value
+	reward_sp = sp_value
 
 
 func start() -> void:

@@ -21,7 +21,7 @@ func _init(space: DeliverySpace, place: Callable) -> void:
 	_place = place
 	config = VillageRules.load_config()
 	quests = QuestController.new(space)
-	quests.value_of = Callable(EconomyManager, "sell_exp_value")
+	quests.value_of = Callable(EconomyManager, "sell_sp_value")
 	rng.randomize()
 
 
@@ -33,7 +33,7 @@ func open(override: Dictionary = {}) -> void:
 		"quantity": int(config["sell_quantity"]),
 		"line_max": int(config["sell_line_max"]),
 		"time_limit": float(config["sell_time_limit_sec"]),
-		"exp": int(config["sell_reward_exp"]),
+		"sp": int(config["sell_reward_sp"]),
 	}
 	spec.merge(override, true)
 	# 판매 줄은 지금 가진 아이템 개수 안에서만 만든다 (없는 품목 · 모자란 수량 요구 금지)
@@ -71,7 +71,7 @@ func close() -> void:
 
 func _end_sell(r: Dictionary) -> void:
 	if r.get("result") == "success":
-		EconomyManager.add_exp(int(r["exp"]))
+		EconomyManager.add_run_sp(int(r["sp"]))
 	sell_finished.emit(r)
 	# 출력공간에 남은 아이템은 판매하지 않고 맵으로 옮긴다 (BR-U4-06)
 	for item in output.remove_all():

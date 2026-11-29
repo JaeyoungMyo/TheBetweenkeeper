@@ -2,8 +2,9 @@
   "sell_quantity": 12,
   "sell_line_max": 3,
   "sell_time_limit_sec": 120,
-  "sell_reward_exp": 80,
   "sell_excluded_categories": [
     "물약"
-  ]
+  ],
+  "sell_reward_sp": 8,
+  "sell_reward_sp_step": 1
 }

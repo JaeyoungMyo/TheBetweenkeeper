@@ -63,7 +63,7 @@ def gen_dungeons():
         n = x["no"]
         tl = x["quest_time_limit_sec"] + 6 * max(0, x["quest_quantity"] - 2)
         sell_qty = min(12 + (n - 1) // 2, 20)
-        sell_exp = 80 + 10 * (n - 1)
+        sell_sp = 8 + (n - 1)
         bmean = (x["battle_min"] + x["battle_max"]) / 2
         dmean = (x["intake_min"] + x["intake_max"]) / 2
         rows.append([
@@ -71,8 +71,8 @@ def gen_dungeons():
             f'{x["intake_min"]}~{x["intake_max"]}', f'{bmean * dmean:.0f}',
             f'{x.get("intake_kinds", "?")}종',
             f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
-            f'{tl}초', x["quest_reward_exp"],
-            f"{sell_qty}개 / EXP {sell_exp}",
+            f'{tl}초', x["quest_reward_sp"],
+            f"{sell_qty}개 / SP {sell_sp}",
             x["sleep_sec"],
         ])
     kinds_txt = "\n".join(f"{i + 1}. {order[i]} ({it.get(order[i], {}).get('name', '')})" for i in range(len(order)))
@@ -82,12 +82,12 @@ def gen_dungeons():
 
 ## 표
 
-{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 EXP", "판매 퀘스트 (수량 / EXP)", "수면(초)"], rows)}
+{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "판매 퀘스트 (수량 / SP)", "수면(초)"], rows)}
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
 - 제한 시간 = 기본 `quest_time_limit_sec` + 6초 x (요청 수량 - 2)
-- 판매 퀘스트 수량 = 12 + 2던전마다 1 (최대 20), EXP = 80 + 던전마다 10 (`autoload/`·`scripts/ui_dungeon/dungeon_ui.gd` 의 `_open_village` 규칙)
+- 판매 퀘스트 수량 = 12 + 2던전마다 1 (최대 20), SP = 8 + 던전마다 1 (`scripts/ui_dungeon/dungeon_ui.gd` 의 `_open_village` 규칙)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다)
 {kinds_txt}
@@ -129,8 +129,9 @@ def gen_skills():
 |---|---|
 | 전투 1회 끝 | {rules["battle_finished"]} |
 | 던전 클리어 | {rules["dungeon_clear"]} |
-| 긴급 요청 성공 | {rules["quest_success"]} |
-| 마을 판매 성공 | {rules["sell_success"]} |
+| 긴급 요청 성공 | 던전별 보상 SP (`dungeons.json` `quest_reward_sp`) |
+| 마을 판매 성공 | 보상 SP (`village.json` `sell_reward_sp`) + 판매 가치 x `sell_sp_rate` |
+| 증강 SP 보너스 | 획득 SP 에 +20% 씩 (증강 `sp_bonus`) |
 
 판이 끝나거나 환생하면 이번 판 포인트가 영구 포인트로 옮겨진다 (게임오버 화면에 표시).
 
@@ -161,7 +162,7 @@ def gen_augments():
 {table(["증강", "id", "등급", "설명", "최대 횟수", "1회당 값"], rows)}
 
 - 운반 배수: 손에 드는 개수를 곱한다 (기본 가방 2칸 x 배수). 1회 2배, 2회 3배
-- 이동 속도 · EXP · 판매가 보너스는 1회당 값만큼 더해진다 (예: 판매가 0.1 = +10%)
+- 이동 속도 · SP 보너스 · 판매가 보너스는 1회당 값만큼 더해진다 (예: 판매가 0.1 = +10%)
 - 판매가 보너스는 분류 비율 (무기·방어구 90%) 과 곱해진다
 """
 
@@ -187,16 +188,16 @@ def gen_readme():
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_exp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
-| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_exp_rate`, `sell_quantity` |
+| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_sp_rate`, `augment_price_base/step`, `augment_reroll_price`, `sell_quantity` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 경제 값: 판매 비율 {eco.get("sell_rate_by_category")}, 판매 가치 → EXP 비율 {eco.get("sell_exp_rate")}. 선반 · 칸 · 가방은 증강으로만 얻는다 (골드 없음).
+현재 경제 값: 판매 비율 {eco.get("sell_rate_by_category")}, 판매 가치 → SP 비율 {eco.get("sell_sp_rate")}. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
 """
 
 

@@ -23,7 +23,7 @@ func test_sell_success_and_leftovers_move_to_map() -> void:
 		_store("sword", i, "무기")
 	var space := DeliverySpace.new()
 	var flow := VillageFlow.new(space, Callable(self, "_place"))
-	var exp_before := EconomyManager.exp_points
+	var sp_before := EconomyManager.run_sp
 	flow.open()
 	expect(flow.state == VillageFlow.State.SELL and flow.quests.is_active(), "sell quest active")
 	var line: Dictionary = flow.quests.quest.lines[0]
@@ -36,7 +36,7 @@ func test_sell_success_and_leftovers_move_to_map() -> void:
 	space.put(extra)
 	flow.on_output_changed()
 	expect(flow.state == VillageFlow.State.DONE, "village finished after sale")
-	expect(EconomyManager.exp_points >= exp_before + 80 or EconomyManager.level > 1, "sale gives 80 exp")
+	expect(EconomyManager.run_sp > sp_before, "sale gives sp")
 	expect(_placed.size() >= 1, "leftover excess and purchases placed on map")
 
 

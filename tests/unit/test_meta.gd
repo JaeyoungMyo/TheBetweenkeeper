@@ -15,12 +15,12 @@ func test_upgrade_spends_points_and_raises_level() -> void:
 	var m = _meta()
 	m.bank(20, randi() + 1)
 	expect(m.points == 20, "bank adds points")
-	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 5")
-	expect(m.level("speed") == 1 and m.points == 15, "5 points spent")
-	expect(m.upgrade("speed") and m.level("speed") == 2 and m.points == 5, "level 2 costs 10")
-	expect(m.next_cost("speed") == 15, "level 3 costs 15")
-	expect(not m.can_upgrade("speed"), "no points left")
-	expect(not m.upgrade("dash"), "cannot upgrade without points")
+	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 4")
+	expect(m.level("speed") == 1 and m.points == 16, "4 points spent")
+	expect(m.upgrade("speed") and m.level("speed") == 2 and m.points == 8, "level 2 costs 8")
+	expect(m.next_cost("speed") == 12, "level 3 costs 12")
+	expect(not m.can_upgrade("speed"), "not enough points for level 3")
+	expect(m.upgrade("dash") and m.points == 0, "dash level 1 costs 8 (exactly the rest)")
 
 
 func test_speed_bonus_and_max_level() -> void:
@@ -70,7 +70,7 @@ func test_meta_survives_reload() -> void:
 	m.upgrade("speed")
 	m.rebirth()
 	m.load_meta()
-	expect(m.points == 12 and m.level("speed") == 1 and m.rebirths == 1, "points, levels, rebirths are saved")
+	expect(m.points == 13 and m.level("speed") == 1 and m.rebirths == 1, "points, levels, rebirths are saved")
 	m.reset_all()
 
 

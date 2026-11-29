@@ -12,7 +12,7 @@ func test_game_over_on_last_battle_stays_game_over_and_no_save() -> void:
 	dm.failures.count = 2
 	dm.start_dungeon(1)
 	dm.start_battle()
-	dm.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "exp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	dm.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 	dm.flow.battle_index = dm.flow.battle_total
 	dm.finish_battle()
 	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "state stays GAME_OVER (got %d)" % dm.flow.state)
