@@ -217,6 +217,12 @@ func _name(kind: String) -> String:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.data.item_id == kind and item.data.display_name != "":
 			return item.data.display_name
+	# 살아 있는 아이템이 없어도 (퀘스트 요청 등) 데이터 파일에서 한글 이름을 읽는다
+	var path := "res://data/items/%s.tres" % kind
+	if ResourceLoader.exists(path):
+		var data := load(path) as ItemData
+		if data != null and data.display_name != "":
+			return data.display_name
 	return kind
 
 
