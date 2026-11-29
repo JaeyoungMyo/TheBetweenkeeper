@@ -6,6 +6,8 @@ signal level_up(level: int)
 
 var config: Dictionary
 var augment_table: Array
+## 증강 등급별 추첨 가중치 (data/augments/rarity.json)
+var rarity_weights: Dictionary = {}
 var level := 1
 var exp_points := 0
 var pending_choices := 0
@@ -22,6 +24,7 @@ var rng := RandomNumberGenerator.new()
 func _init() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/economy/economy.json"))
 	augment_table = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
+	rarity_weights = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/rarity.json"))["weights"]
 	rng.randomize()
 
 
@@ -78,7 +81,7 @@ func add_exp(amount: int) -> void:
 
 
 func draw_choices() -> Array:
-	return AugmentPool.draw(augment_table, augments, 3, rng)
+	return AugmentPool.draw(augment_table, augments, 3, rng, rarity_weights)
 
 
 ## 증강 고르기. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다

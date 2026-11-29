@@ -4,48 +4,55 @@
     "name": "운반 배수",
     "desc": "운반배수",
     "max": 2,
-    "value": 1
+    "value": 1,
+    "rarity": "epic"
   },
   {
     "id": "speed",
     "name": "이동 속도",
     "desc": "이동 속도 +10%",
     "max": 5,
-    "value": 0.1
+    "value": 0.1,
+    "rarity": "normal"
   },
   {
     "id": "exp",
     "name": "EXP 보너스",
     "desc": "획득 EXP +20%",
     "max": 5,
-    "value": 0.2
+    "value": 0.2,
+    "rarity": "normal"
   },
   {
     "id": "sell",
     "name": "판매가 보너스",
     "desc": "판매가 +10%",
     "max": 5,
-    "value": 0.1
+    "value": 0.1,
+    "rarity": "normal"
   },
   {
     "id": "shelf_add",
     "name": "선반 추가",
     "desc": "선반 1개 추가 (최대 6개)",
     "max": 3,
-    "value": 1
+    "value": 1,
+    "rarity": "rare"
   },
   {
     "id": "slot_add",
     "name": "선반 칸 추가",
     "desc": "모든 선반에 칸 1개 추가 (선반당 최대 6칸)",
     "max": 3,
-    "value": 1
+    "value": 1,
+    "rarity": "normal"
   },
   {
     "id": "bag_add",
     "name": "가방 확장",
     "desc": "손에 드는 개수 기본 칸 +1 (최대 5칸)",
     "max": 3,
-    "value": 1
+    "value": 1,
+    "rarity": "rare"
   }
 ]

@@ -146,16 +146,19 @@ def gen_skills():
 
 def gen_augments():
     aug = load("data/augments/augments.json")
+    rw = load("data/augments/rarity.json")["weights"]
     rows = []
     for a in aug:
-        rows.append([a["name"], a["id"], a["desc"], a["max"], a["value"]])
+        rows.append([a["name"], a["id"], {"normal": "노말", "rare": "레어", "epic": "에픽"}[a["rarity"]], a["desc"], a["max"], a["value"]])
     return f"""# 증강 목록 (자동 생성)
 
 > 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
 레벨업 때 세 가지 중 하나를 고른다 (튜토리얼 중에는 나오지 않는다). 같은 증강은 최대 횟수까지 고를 수 있다.
 
-{table(["증강", "id", "설명", "최대 횟수", "1회당 값"], rows)}
+등급별 추첨 가중치 (`data/augments/rarity.json`): 노말 {rw["normal"]} · 레어 {rw["rare"]} · 에픽 {rw["epic"]} (숫자가 클수록 자주 나온다)
+
+{table(["증강", "id", "등급", "설명", "최대 횟수", "1회당 값"], rows)}
 
 - 운반 배수: 손에 드는 개수를 곱한다 (기본 가방 2칸 x 배수). 1회 2배, 2회 3배
 - 이동 속도 · EXP · 판매가 보너스는 1회당 값만큼 더해진다 (예: 판매가 0.1 = +10%)

@@ -1,0 +1,8 @@
+{
+  "_설명": "증강 등급별 추첨 가중치 (숫자가 클수록 자주 나온다). 등급은 augments.json 의 rarity 로 정한다",
+  "weights": {
+    "normal": 60,
+    "rare": 30,
+    "epic": 10
+  }
+}
