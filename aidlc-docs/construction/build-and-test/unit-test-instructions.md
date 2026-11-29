@@ -7,7 +7,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 러너 (`tests/run_tests.gd`) 가 단위 · 통합 · PBT 를 모두 실행한다. 실행 전에 저장 파일 (`user://save.dat`) 을 지운다.
 
 ## 기대 결과
-- 마지막 줄: `PBT seed=20261124 tests=83 failed=0` (단위 · 통합 · PBT · 동작 합계)
+- 마지막 줄: `PBT seed=20261124 tests=134 failed=0` (단위 · 통합 · PBT · 동작 합계, 2026-11-29 기준)
 - 종료 코드 0
 - 실패가 있으면 `FAIL <파일>::<함수> -> <사유>` 줄이 출력된다.
 
@@ -21,7 +21,9 @@ godot --headless --path . -s res://tests/run_tests.gd
 | U1 무게 · 칸 · 배치 · 이동 | test_weight_rules, test_placement_rules, test_movement_speed, test_floor_stack, test_carry_capacity, test_storage_flow, test_storage_properties |
 | U2 골드 · EXP · 증강 | test_economy, test_economy_properties |
 | U3 던전 · 퀘스트 | test_dungeon_rules, test_quest_rules, test_quest_progress, test_failure_counter, test_dungeon_properties |
-| U4 상점 | test_shop_rules, test_quest_value, test_shop_properties |
+| U4 마을 방문 · 구매 | test_village_rules, test_quest_value, test_village_properties, test_village_flow, test_buy_bag |
+| 환생 · 스킬 | test_meta, test_active_skills, test_game_over_flow |
+| 키보드 전용 | test_keyboard_only |
 | U5 저장 | test_save_codec, test_save_properties |
 | 아이콘 | test_item_icons |
 

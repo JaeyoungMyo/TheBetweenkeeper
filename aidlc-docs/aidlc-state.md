@@ -4,6 +4,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
 - **Current Stage**: OPERATIONS - Performance Validation (로직 측정 통과, 승인 대기)
+- **2026-11-29 기준 현재 상태**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 
 ## Workspace State
 - **Existing Code**: No

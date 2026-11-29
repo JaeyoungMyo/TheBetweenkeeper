@@ -1,5 +1,6 @@
 # U3 던전 · 요청 코드 요약
 
+
 **계획**: `construction/plans/u3-dungeon-requests-code-generation-plan.md` (Step 1~18)
 **상태**: Step 1~17 완료. Step 15~16 UI 는 `scripts/ui_dungeon/dungeon_ui.gd` 에 코드로 구성 (`.tscn` 미작성), Step 17 디버그 항목 추가.
 **검증**: Godot 4.7.2 (headless). `PBT seed=20261124 tests=55 failed=0`, 종료 코드 0. 메인 씬 300 프레임 실행 시 스크립트 오류 없음. 종료 시 리소스 누수 경고는 기존 테스트와 공통. UI 의 실제 클릭 · 화면 배치는 사람이 확인해야 한다.

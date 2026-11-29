@@ -1013,3 +1013,11 @@
 - 튜토리얼 설명 페이지에 "스킬과 환생" 추가 (6장으로 늘어남), 조작 요약에 대시와 Q 추가
 - TEST.md 설명 페이지 항목 갱신
 - 검증: PBT seed=20261124 tests=134 failed=0
+
+## AIDLC 문서 전체 점검 (2026-11-29)
+- 설계 문서 (inception, u1~u5 functional design, 계획서) 는 당시 결정의 기록이므로 원문을 유지한다. 바뀐 사실은 `construction/current-state-2026-11-29.md` 에 모았다
+- 새 문서: `construction/current-state-2026-11-29.md` (흐름, 조작, 화면 배치, 스킬·환생, 저장, 이름 정리, 데이터, 테스트, 한계)
+- 갱신: `aidlc-state.md` (현재 상태 포인터), `backlog/TODO.md` (실제 플레이 확인 항목과 스킬 확장 추가), `construction/build-and-test/unit-test-instructions.md` (테스트 134개, 새 테스트 목록), `integration-test-instructions.md` · `build-and-test-summary.md` (클릭 · F2 · 상점 표현 제거), `operations/deployment/deployment-plan.md` (F2 → 메뉴)
+- 이름 정리 안내 추가: u4 · u5 코드 요약 (ShopFlow → VillageFlow 등)
+- 확인: 현재 코드와 맞지 않는 "F2 설정", "클릭 이동", "드래그", "WASD" 는 현재 상태 문서와 TODO 에서 제거. 설계 문서에 남은 표현은 당시 기록이다
+- 아직 남은 것: 배포 zip, 커버리지, FPS 측정 (PC 필요), 실제 플레이 밸런스, 대시 · Q 실제 키 확인

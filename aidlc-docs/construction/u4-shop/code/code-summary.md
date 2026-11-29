@@ -1,5 +1,7 @@
 # U4 상점 코드 요약
 
+> **이름 정리 (2026-11-28)**: 이 문서의 `ShopFlow` · `ShopRules` · `data/shop/shop.json` · `shop_visits` · `shop_clear` 는 현재 `VillageFlow` · `VillageRules` · `data/village/village.json` · `village_visits` · `village_clear` 로 바뀌었다. 현재 기준은 `construction/current-state-2026-11-29.md` 를 본다.
+
 **계획**: `construction/plans/u4-shop-code-generation-plan.md` (Step 1~12)
 **상태**: 구현 완료 (로직, 데이터, UI 연결, 테스트). 화면 조작 (출력공간 클릭 · 드래그) 은 전달 선반과 같은 방식이라 기존 조작 그대로.
 **검증**: Godot 4.7.2 headless. `PBT seed=20261124 tests=67 failed=0`. 메인 씬 300 프레임 실행 시 스크립트 오류 없음.

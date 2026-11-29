@@ -1,5 +1,7 @@
 # U5 저장 · 플랫폼 코드 요약
 
+> **이름 정리 (2026-11-28)**: 이 문서의 `ShopFlow` · `ShopRules` · `data/shop/shop.json` · `shop_visits` · `shop_clear` 는 현재 `VillageFlow` · `VillageRules` · `data/village/village.json` · `village_visits` · `village_clear` 로 바뀌었다. 현재 기준은 `construction/current-state-2026-11-29.md` 를 본다.
+
 **계획**: `construction/plans/u5-save-platform-code-generation-plan.md`
 **검증**: Godot 4.7.2 headless. `PBT seed=20261124 tests=74 failed=0`. 메인 씬 300 프레임 실행 오류 없음.
 
