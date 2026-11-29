@@ -5,7 +5,7 @@ extends Control
 
 const TRACK := Color(0.12, 0.1, 0.16, 0.9)
 const DONE := Color(0.95, 0.78, 0.3)
-const TODO := Color(0.3, 0.28, 0.36)
+const TODO := Color(0.42, 0.4, 0.5)  # 남은 칸도 배경과 구분되게
 const GAP := 6.0
 const BAR_TOP := 36.0
 const BAR_H := 22.0

@@ -68,7 +68,7 @@ func _build_guide() -> void:
 	_guide.layer = 6
 	add_child(_guide)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(290, 585)
+	panel.position = Vector2(290, 596)  # 방 테두리(y 590) 아래로 내려서 겹치지 않게
 	panel.custom_minimum_size = Vector2(700, 0)
 	# 말풍선: 둥근 밝은 상자 + 캐릭터 쪽을 가리키는 꼬리
 	var bubble := StyleBoxFlat.new()

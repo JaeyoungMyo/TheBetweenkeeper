@@ -35,6 +35,7 @@ func _ready() -> void:
 	for s in MetaService.SKILLS:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(620, 52)
+		UiStyle.button(b)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(_upgrade.bind(s["id"]))
 		_list.add_child(b)
@@ -42,6 +43,7 @@ func _ready() -> void:
 	var close := Button.new()
 	close.text = "뒤로"
 	close.custom_minimum_size = Vector2(160, 44)
+	close.add_theme_stylebox_override("normal", UiStyle.panel_box(1.0))
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close)
 	column.add_child(close)

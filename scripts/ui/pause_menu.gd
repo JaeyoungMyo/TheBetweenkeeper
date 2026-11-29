@@ -87,6 +87,7 @@ func _add_button(text: String, action: Callable) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(280, 44)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiStyle.button(b)
 	b.pressed.connect(action)
 	_buttons.add_child(b)
 	return b

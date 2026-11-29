@@ -18,11 +18,13 @@ func _ready() -> void:
 	add_child(hud)
 	menu.position = Vector2(440, 180)
 	menu.custom_minimum_size = Vector2(400, 0)
+	menu.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))  # 뒤가 비치지 않게 불투명 배경
 	menu.add_child(_menu_box)
 	menu.hide()
 	add_child(menu)
 	choice_panel.position = Vector2(440, 220)
 	choice_panel.custom_minimum_size = Vector2(400, 0)
+	choice_panel.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
 	choice_panel.add_child(_choice_box)
 	choice_panel.hide()
 	add_child(choice_panel)
