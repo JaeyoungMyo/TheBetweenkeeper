@@ -13,9 +13,9 @@ var banked_runs: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 const SKILLS := [
-	{"id": "speed", "name": "이동 속도", "kind": "passive", "costs": [10, 10, 10], "desc": "이동 속도 +10% (레벨마다)"},
-	{"id": "fail_limit", "name": "실패 가능 횟수 +1", "kind": "passive", "costs": [10, 10, 10], "desc": "판 전체 실패 한도 +1 (레벨마다)"},
-	{"id": "dash", "name": "대시 (Shift)", "kind": "active", "costs": [10, 10], "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다"},
+	{"id": "speed", "name": "이동 속도", "kind": "passive", "costs": [5, 10, 15], "desc": "이동 속도 +10% (레벨마다)"},
+	{"id": "fail_limit", "name": "실패 가능 횟수 +1", "kind": "passive", "costs": [15, 30, 45], "desc": "판 전체 실패 한도 +1 (레벨마다)"},
+	{"id": "dash", "name": "대시 (Shift)", "kind": "active", "costs": [10, 20], "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다"},
 	{"id": "find_same", "name": "같은 아이템 찾기 (Q)", "kind": "active", "costs": [10], "desc": "들고 있는 아이템과 같은 아이템을 맵에서 잠깐 밝게 보여 준다"},
 ]
 const DASH_COOLDOWN := [4.0, 2.5]
