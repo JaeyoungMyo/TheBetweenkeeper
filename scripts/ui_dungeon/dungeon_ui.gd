@@ -409,6 +409,8 @@ func _finish_village() -> void:
 		_running = false
 		tutorial_village_done.emit()
 		return
+	# 마을 판매 결과를 저장한다 (BR-V12, RQ2 B). 이어하기는 다음 던전부터 시작한다
+	SaveService.save_point("village_clear")
 	DungeonManager.start_dungeon(DungeonManager.flow.dungeon_no + 1)
 	_running = true
 	_begin_battle()

@@ -28,6 +28,17 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	state = State.READY
 
 
+## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
+const BATTLE_SECONDS := 16.0
+
+
+## 요청이 던전 끝나기 전에 끝날 수 있는지 (BR-R03, FD3-Q1 A).
+## 현재 전투의 남은 시간 + 남은 전투 수 × 전투 길이 ≥ 제한 시간 이면 true (같을 때도 true)
+func quest_fits(current_battle_remaining: float, time_limit: float) -> bool:
+	var later := battle_total - battle_index
+	return current_battle_remaining + float(later) * BATTLE_SECONDS >= time_limit
+
+
 ## 전투 시작. 이번 전투에서 발생할 퀘스트 수를 돌려준다
 func begin_battle() -> int:
 	if state != State.READY:

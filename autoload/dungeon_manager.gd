@@ -74,7 +74,11 @@ func start_battle() -> void:
 		return
 	var due := flow.begin_battle()
 	for i in due:
-		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
+		var spec: Dictionary = flow.quest_spec()
+		# 던전 끝나기 전에 끝나지 않으면 이번 전투에서는 내지 않는다 (BR-R03)
+		if not flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(spec["time_limit"])):
+			continue
+		var r := quests.spawn(spec, _quest_items(), rng)
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))
@@ -157,7 +161,9 @@ func _handle(r: Dictionary) -> void:
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	var ended_list: Array = quests.activate_pending(_quest_items(), rng)
+	var ended_list: Array = []
+	if flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
+		ended_list = quests.activate_pending(_quest_items(), rng)
 	if quests.is_active() or not ended_list.is_empty():
 		_begin_quest()
 	for ended in ended_list:

@@ -26,6 +26,7 @@ func test_marked_items_taken_out_together() -> void:
 	var ui = room.find_child("DungeonUi", true, false)
 	ui._running = false
 	var im = room.get_node("/root/ItemManager")
+	im.upgrade_bag(1)  # 기본 1칸에 두 개를 든다 (RQ1)
 	# 아이템 두 개를 선반 1번 칸에 넣는다
 	for k in 2:
 		var it = im.create_item(load("res://data/items/potion_hp.tres"), 0)

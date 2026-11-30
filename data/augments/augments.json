@@ -34,7 +34,7 @@
   {
     "id": "bag_add",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +1 (최대 12개)",
+    "desc": "손에 드는 개수 +1 (최대 15개)",
     "max": 10,
     "value": 1,
     "rarity": "normal"
@@ -42,7 +42,7 @@
   {
     "id": "bag_add_rare",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +2 (최대 12개)",
+    "desc": "손에 드는 개수 +2 (최대 15개)",
     "max": 5,
     "value": 2,
     "rarity": "rare"
@@ -50,7 +50,7 @@
   {
     "id": "bag_add_epic",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +3 (최대 12개)",
+    "desc": "손에 드는 개수 +3 (최대 15개)",
     "max": 3,
     "value": 3,
     "rarity": "epic"

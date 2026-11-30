@@ -1,8 +1,9 @@
-# 손에 드는 개수 (순수 로직). 기본 2, 가방 확장 증강으로 최대 12
+# 손에 드는 개수 (순수 로직). 기본 1 (RQ1), 증강 · 스킬을 합쳐 최대 15
 class_name CarryRules
 extends RefCounted
 
-const MAX_BAG := 12
+const BASE_BAG := 1
+const MAX_BAG := 15
 
 
 static func capacity(bag: int) -> int:

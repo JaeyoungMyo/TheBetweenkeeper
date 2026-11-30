@@ -88,6 +88,7 @@ func test_delivery_shelf_z_moves_one_item_not_floor() -> void:
 	var ui = room.find_child("DungeonUi", true, false)
 	var a = room.tutorial_items[2]
 	var b = room.tutorial_items[3]
+	ItemManager.upgrade_bag(1)  # 기본 1칸 → 두 개를 든다 (RQ1)
 	ItemManager.try_pick_up(a, a.world_position)
 	ItemManager.try_pick_up(b, b.world_position)
 	var shelf_pos: Vector2 = ui.DELIVERY_SHELF.get_center()

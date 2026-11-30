@@ -11,7 +11,7 @@ const REJECT_MESSAGE := "무게 초과"
 
 var items: Dictionary = {}
 var carried_ids: Array[int] = []
-var bag_size: int = 2
+var bag_size: int = CarryRules.BASE_BAG
 var _next_id: int = 1
 var floor_bounds := Rect2()
 var floor_blocked: Array = []
@@ -28,7 +28,7 @@ func create_item(data: ItemData, stage_id: int) -> ItemInstance:
 func reset_run() -> void:
 	items.clear()
 	carried_ids.clear()
-	bag_size = 2 + MetaService.level("bag_skill")
+	bag_size = CarryRules.BASE_BAG + MetaService.level("bag_skill")
 	_next_id = 1
 	floor_blocked = []
 
