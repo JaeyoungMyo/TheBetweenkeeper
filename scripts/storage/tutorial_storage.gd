@@ -65,7 +65,7 @@ func _ready() -> void:
 func _create_tutorial_items() -> void:
 	tutorial_items.clear()
 	for i in TUTORIAL_IDS.size():
-		var pos := Vector2(566 + i * 49, ITEM_SPOT_Y)
+		var pos := Vector2(300 + i * 50, ITEM_SPOT_Y)  # 첫 선반 가까이 (선반이 맵 가운데 왼쪽에 있다)
 		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
@@ -315,7 +315,7 @@ func _ensure_zone_item() -> void:
 	if not ItemManager.try_pick_up(it, it.world_position):
 		return
 	_zone_item = it
-	player.position = Vector2(900, 470)  # 전달 영역 앞
+	player.position = Vector2(146, 470)  # 전달 영역 앞
 	_ui._deliver_item(it.instance_id)
 
 
