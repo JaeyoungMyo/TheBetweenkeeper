@@ -26,6 +26,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_item_icons.gd",
 	"res://tests/unit/test_village_rules.gd",
 	"res://tests/unit/test_meta.gd",
+	"res://tests/unit/test_codex.gd",
 	"res://tests/integration/test_village_flow.gd",
 	"res://tests/unit/test_save_codec.gd",
 	"res://tests/unit/test_save_properties.gd",

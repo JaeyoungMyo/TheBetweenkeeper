@@ -1385,3 +1385,11 @@
 - 변경: `art/player/player_sheet.png` (320x576, 80x144 셀 4x4) 추가. `PlayerController` 의 ColorRect 본체를 `AnimatedSprite2D` 로 교체. 행 0 = 아래(앞), 행 1 = 옆 (왼쪽은 뒤집기), 행 3 = 위(뒤). 셀당 4프레임, 6fps 루프. 이동 중에는 걷기, 멈추면 첫 프레임. 충돌 박스 20x20 은 그대로.
 - 미검증: 발 위치(스프라이트 오프셋)와 실제 화면 표시는 스크린샷으로 확인하지 않음.
 - 검증: PBT seed=20261124 tests=131 failed=0
+
+## 메뉴 조작 안내 표 + 도감 페이지
+- 요청 (사용자): 메뉴 조작키를 표로 보여주고 길면 스크롤. 초기 화면과 메뉴에 도감을 만들어 얻은 아이템 · 스킬 · 증강만 보여주고 현재 모은 수 / 전체 수를 표시.
+- 변경: 조작 안내를 2열 표 (`CONTROL_ROWS`) 로 바꾸고 ScrollContainer 로 감쌈 (↑↓ 스크롤, P·ESC 는 안내만 닫음).
+- 변경: `CodexPanel` (scripts/ui/codex_panel.gd) 추가 — 탭 아이템/스킬/증강, 얻은 것만 나열, "획득 N / 전체 M · 남은 K", ←→ 탭, ↑↓ 스크롤, ESC·P 닫기. 메인 메뉴와 메뉴 (P) 에 "도감" 버튼.
+- 변경: `MetaService` 에 codex_items / codex_skills / codex_augments 기록 (meta.cfg 에 저장, 판이 바뀌어도 남음). 아이템 줍기 (`ItemManager.try_pick_up`), 증강 선택 (`EconomyManager.choose_augment`), 스킬 업그레이드 (`upgrade`) 에서 기록.
+- 검증: PBT seed=20261124 tests=133 failed=0 (test_codex.gd 추가)
+- 미검증: 도감 화면 실제 표시와 스크롤 배치는 스크린샷으로 확인하지 않음.

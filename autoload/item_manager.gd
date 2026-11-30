@@ -68,6 +68,7 @@ func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
 	if not StorageService.pick_up(item, player_pos, has_room()):
 		return false
 	carried_ids.append(item.instance_id)
+	MetaService.record_item(item.data.item_id)
 	item_state_changed.emit(item.instance_id, item.state)
 	return true
 

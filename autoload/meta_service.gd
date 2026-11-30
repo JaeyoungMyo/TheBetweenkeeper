@@ -10,6 +10,10 @@ var levels: Dictionary = {}
 var rebirths := 0
 ## 포인트를 이미 받은 판 번호 (최근 것만 보관)
 var banked_runs: Array = []
+## 도감: 한 번이라도 얻은 아이템 · 스킬 · 증강 id (판이 바뀌어도 남는다)
+var codex_items: Array = []
+var codex_skills: Array = []
+var codex_augments: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 ## 값은 data/skills/skills.json 에서 읽는다 (수정은 그 파일에서)
@@ -80,6 +84,7 @@ func upgrade(id: String) -> bool:
 		return false
 	points -= next_cost(id)
 	levels[id] = level(id) + 1
+	record_skill(id)
 	save_meta()
 	return true
 
@@ -163,6 +168,9 @@ func reset_all() -> void:
 	levels = {}
 	rebirths = 0
 	banked_runs = []
+	codex_items = []
+	codex_skills = []
+	codex_augments = []
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 
@@ -173,6 +181,9 @@ func save_meta() -> void:
 	cfg.set_value("meta", "rebirths", rebirths)
 	cfg.set_value("meta", "levels", levels)
 	cfg.set_value("meta", "banked_runs", banked_runs)
+	cfg.set_value("meta", "codex_items", codex_items)
+	cfg.set_value("meta", "codex_skills", codex_skills)
+	cfg.set_value("meta", "codex_augments", codex_augments)
 	cfg.save(path)
 
 
@@ -184,3 +195,26 @@ func load_meta() -> void:
 	rebirths = int(cfg.get_value("meta", "rebirths", 0))
 	levels = cfg.get_value("meta", "levels", {})
 	banked_runs = cfg.get_value("meta", "banked_runs", [])
+	codex_items = cfg.get_value("meta", "codex_items", [])
+	codex_skills = cfg.get_value("meta", "codex_skills", [])
+	codex_augments = cfg.get_value("meta", "codex_augments", [])
+
+
+## 도감 기록: 처음 얻을 때 한 번만 적고 저장한다
+func record_item(id: String) -> void:
+	_record(codex_items, id)
+
+
+func record_skill(id: String) -> void:
+	_record(codex_skills, id)
+
+
+func record_augment(id: String) -> void:
+	_record(codex_augments, id)
+
+
+func _record(list: Array, id: String) -> void:
+	if id == "" or id in list:
+		return
+	list.append(id)
+	save_meta()

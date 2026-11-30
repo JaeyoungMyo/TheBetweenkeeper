@@ -3,13 +3,29 @@
 class_name PauseMenu
 extends CanvasLayer
 
-const CONTROLS := "[조작 안내]\n\n이동: 방향키        대시: Shift (스킬)\n줍기: X        선반 열기 · 닫기: E\n선반 고르기: ↑↓ 칸 · ←→ 아이템 · 꺼내기 X\n칸에 넣기: 1 ~ 6 (들고 있을 때)\n전달 선반에 넣기: Z        같은 아이템 찾기: Q (스킬)\n메뉴: P 또는 ESC\n증강 상점: B (SP 로 구매 · R 리롤)"
+## 조작 안내 표 (왼쪽: 동작, 오른쪽: 키)
+const CONTROL_ROWS := [
+	["이동", "방향키"],
+	["대시 (스킬)", "Shift"],
+	["줍기", "X"],
+	["선반 열기 · 닫기", "E"],
+	["선반 고르기", "↑↓ 칸 · ←→ 아이템"],
+	["선반에서 꺼내기", "X (Space 로 표시한 것은 한꺼번에)"],
+	["칸에 넣기 (들고 있을 때)", "1 ~ 6"],
+	["전달 선반에 넣기", "Z"],
+	["같은 아이템 찾기 (스킬)", "Q"],
+	["증강 상점", "B (SP 로 구매 · R 리롤)"],
+	["스킬 초기화 (스킬 화면)", "R 두 번"],
+	["메뉴", "P 또는 ESC"],
+]
 
 var _user_paused := false
 var _overlay: ColorRect
 var _hint: Label
 var _buttons: VBoxContainer
-var _help: Label
+var _help: ScrollContainer
+var _codex: CodexPanel
+var _codex_closed_frame := -1
 var _back: Button
 var _resume_button: Button
 var _rebirth_button: Button
@@ -47,14 +63,33 @@ func _ready() -> void:
 	_resume_button = _add_button("계속하기 (P)", toggle)
 	_add_button("전체 화면 전환", func() -> void: _toggle_fullscreen())
 	_add_button("조작 안내", _show_help)
+	_add_button("도감", _open_codex)
 	# 메인 메뉴로: 진행은 마지막 저장 지점에서 이어진다 (튜토리얼에서도 나갈 수 있다)
 	_add_button("메인 메뉴로", go_to_menu)
 	# 환생: 이번 판을 끝내고 스킬 포인트를 받아 새로 시작한다 (튜토리얼에서는 없다)
 	_rebirth_button = _add_button("환생 (포인트 받기)", _on_rebirth_pressed)
 	_rebirth_button.visible = get_parent().get("auto_return") == null
-	_help = _centered_label(CONTROLS, 20)
+	_help = ScrollContainer.new()
+	_help.custom_minimum_size = Vector2(620, 300)
+	_help.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_help.focus_mode = Control.FOCUS_NONE
 	_help.visible = false
 	column.add_child(_help)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.custom_minimum_size = Vector2(600, 0)
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 6)
+	_help.add_child(grid)
+	for row in CONTROL_ROWS:
+		var k := Label.new()
+		k.text = row[0]
+		k.add_theme_font_size_override("font_size", 18)
+		grid.add_child(k)
+		var v := Label.new()
+		v.text = row[1]
+		v.add_theme_font_size_override("font_size", 18)
+		grid.add_child(v)
 	_back = Button.new()
 	_back.text = "뒤로"
 	_back.custom_minimum_size = Vector2(160, 44)
@@ -143,8 +178,40 @@ func go_to_menu() -> void:
 
 
 func _process(_delta: float) -> void:
+	# 도감이 열려 있으면 도감이 입력을 받는다
+	if _codex != null and _codex.visible:
+		return
 	if Input.is_action_just_pressed("pause"):
+		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
+		if Engine.get_process_frames() == _codex_closed_frame:
+			return
+		# 조작 안내가 열려 있으면 P · ESC 는 안내만 닫는다
+		if _help.visible:
+			_hide_help()
+			return
 		toggle()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _user_paused or not _help.visible:
+		return
+	if event.is_action_pressed("ui_down"):
+		_help.scroll_vertical += 48
+	elif event.is_action_pressed("ui_up"):
+		_help.scroll_vertical -= 48
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _open_codex() -> void:
+	if _codex == null:
+		_codex = CodexPanel.new()
+		add_child(_codex)
+		_codex.closed.connect(func() -> void:
+			_codex_closed_frame = Engine.get_process_frames()
+			_resume_button.call_deferred("grab_focus"))
+	_codex.show_panel()
 
 
 func toggle() -> void:

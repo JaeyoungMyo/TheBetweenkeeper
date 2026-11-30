@@ -1,0 +1,154 @@
+# 도감: 한 번이라도 얻은 아이템 · 스킬 · 증강만 보여 준다. 얻지 않은 것은 이름도 나오지 않고 개수로만 남은 수를 알린다.
+# 메인 메뉴 (도감 버튼) 와 메뉴 (P · ESC) 에서 연다. ←→ 탭, ↑↓ 스크롤, ESC · P 닫기
+class_name CodexPanel
+extends Control
+
+const TABS := ["아이템", "스킬", "증강"]
+const SCROLL_STEP := 48.0
+
+var _tab := 0
+var _title: Label
+var _tabs_label: Label
+var _summary: Label
+var _scroll: ScrollContainer
+var _list: VBoxContainer
+var _augments: Array = []
+var _items: Array = []
+## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
+var closed_frame := -1
+signal closed
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color(0.07, 0.06, 0.1, 1.0)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.offset_top = 40
+	column.offset_bottom = -30
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
+	column.add_theme_constant_override("separation", 12)
+	add_child(column)
+	_title = _label("도감", 32)
+	column.add_child(_title)
+	_tabs_label = _label("", 22)
+	column.add_child(_tabs_label)
+	_summary = _label("", 20)
+	column.add_child(_summary)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(760, 420)
+	_scroll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_scroll.focus_mode = Control.FOCUS_NONE
+	column.add_child(_scroll)
+	_list = VBoxContainer.new()
+	_list.custom_minimum_size = Vector2(740, 0)
+	_list.add_theme_constant_override("separation", 6)
+	_scroll.add_child(_list)
+	column.add_child(_label("←→ 탭 · ↑↓ 스크롤 · ESC 또는 P 닫기", 16))
+	visible = false
+
+
+func show_panel() -> void:
+	_items = _all_items()
+	_augments = _load_augments()
+	_tab = 0
+	show()
+	refresh()
+
+
+func _label(text: String, font_size: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", font_size)
+	return l
+
+
+## 탭과 요약, 목록을 현재 기록에 맞춰 다시 그린다
+func refresh() -> void:
+	var tab_text := ""
+	for i in TABS.size():
+		tab_text += ("[ %s ]" if i == _tab else "  %s  ") % TABS[i] + "   "
+	_tabs_label.text = tab_text.strip_edges()
+	for c in _list.get_children():
+		c.queue_free()
+		_list.remove_child(c)
+	var total := 0
+	var got := 0
+	var lines: Array[String] = []
+	match _tab:
+		0:
+			total = _items.size()
+			for d: ItemData in _items:
+				if String(d.item_id) in MetaService.codex_items:
+					got += 1
+					lines.append("%s   (%s · 무게 %d)" % [d.display_name, d.category, d.weight])
+		1:
+			total = MetaService.SKILLS.size()
+			for s: Dictionary in MetaService.SKILLS:
+				if str(s["id"]) in MetaService.codex_skills:
+					got += 1
+					lines.append("%s   %s" % [s["name"], s.get("desc", "")])
+		2:
+			total = _augments.size()
+			for a: Dictionary in _augments:
+				if str(a["id"]) in MetaService.codex_augments:
+					got += 1
+					lines.append("%s   %s" % [a["name"], a.get("desc", "")])
+	_summary.text = "획득 %d / %d · 남은 %d" % [got, total, total - got]
+	if lines.is_empty():
+		_list.add_child(_label("아직 얻은 것이 없습니다", 20))
+	for text in lines:
+		var row := Label.new()
+		row.text = text
+		row.add_theme_font_size_override("font_size", 18)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_list.add_child(row)
+	_scroll.scroll_vertical = 0
+
+
+func _all_items() -> Array:
+	var out: Array = []
+	for f in DirAccess.get_files_at("res://data/items"):
+		if f.ends_with(".tres"):
+			var d = load("res://data/items/" + f)
+			if d is ItemData:
+				out.append(d)
+	return out
+
+
+func _load_augments() -> Array:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
+	return parsed if parsed is Array else []
+
+
+func _close() -> void:
+	closed_frame = Engine.get_process_frames()
+	hide()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		_close()
+	elif event.is_action_pressed("ui_left"):
+		_tab = (_tab + TABS.size() - 1) % TABS.size()
+		refresh()
+	elif event.is_action_pressed("ui_right"):
+		_tab = (_tab + 1) % TABS.size()
+		refresh()
+	elif event.is_action_pressed("ui_down"):
+		_scroll.scroll_vertical += int(SCROLL_STEP)
+	elif event.is_action_pressed("ui_up"):
+		_scroll.scroll_vertical -= int(SCROLL_STEP)
+	else:
+		return
+	get_viewport().set_input_as_handled()

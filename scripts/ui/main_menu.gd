@@ -30,6 +30,8 @@ func _ready() -> void:
 	_skill_button = _button("", _open_skills)
 	box.add_child(_skill_button)
 	_refresh_skill_button()
+	_codex_button = _button("도감", _open_codex)
+	box.add_child(_codex_button)
 	var done := "  ✔ 완료" if SaveService.tutorial_done_saved() else ""
 	box.add_child(_button("튜토리얼" + done, _tutorial))
 	box.add_child(_button("게임 종료", _quit))
@@ -60,6 +62,19 @@ func _open_skills() -> void:
 		add_child(_skills)
 		_skills.closed.connect(_on_skills_closed)
 	_skills.show_panel()
+
+
+## 도감: 얻은 아이템 · 스킬 · 증강을 보는 화면
+var _codex: CodexPanel
+var _codex_button: Button
+
+
+func _open_codex() -> void:
+	if _codex == null:
+		_codex = CodexPanel.new()
+		add_child(_codex)
+		_codex.closed.connect(func() -> void: _codex_button.call_deferred("grab_focus"))
+	_codex.show_panel()
 
 
 func _on_skills_closed() -> void:

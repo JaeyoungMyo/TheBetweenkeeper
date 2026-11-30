@@ -157,6 +157,7 @@ func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 				if not room.add_slot_next():
 					return false
 			augments[id] = augments.get(id, 0) + 1
+			MetaService.record_augment(id)
 			return true
 	return false
 
