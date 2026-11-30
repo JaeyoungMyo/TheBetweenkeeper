@@ -179,27 +179,34 @@ func deliver_top() -> bool:
 	return IM.carried_ids.size() < n
 
 
-func store_top() -> bool:
+func store_visit(limit: int) -> int:
 	await close_panel()
+	var placed := 0
 	var order: Array = room.shelves.duplicate()
 	var pp: Vector2 = room.player.position
 	order.sort_custom(func(a, b) -> bool: return a.bounds().get_center().distance_to(pp) < b.bounds().get_center().distance_to(pp))
 	for s in order:
+		if placed >= limit or IM.carried_ids.is_empty():
+			break
 		await walk_to(front_of(s))
 		if not near(s.bounds()):
 			continue
-		var n: int = IM.carried_ids.size()
 		await tap(KEY_E)
 		if not room.shelf_panel.visible:
 			continue
-		for slot in s.state.slot_count:
-			await tap(KEY_1 + slot)
+		var progressed := true
+		while progressed and placed < limit and not IM.carried_ids.is_empty():
+			progressed = false
+			var n: int = IM.carried_ids.size()
+			for slot in s.state.slot_count:
+				await tap(KEY_1 + slot)
+				if IM.carried_ids.size() < n:
+					break
 			if IM.carried_ids.size() < n:
-				break
+				placed += 1
+				progressed = true
 		await close_panel()
-		if IM.carried_ids.size() < n:
-			return true
-	return false
+	return placed
 
 
 func take_out(it: ItemInstance) -> bool:
@@ -261,26 +268,32 @@ func pick_floor(it: ItemInstance) -> bool:
 	return false
 
 
-## 한 번의 행동 (들고 있는 것 → 필요한 것 꺼내기 → 바닥 줍기 → 기다림)
+## 한 번의 행동. 우선순위: 필요한 것 바로 전달 → 필요한 것 꺼내기 → 바닥 줍기(가방 여유 동안) → 한 번에 선반에 넣기 → 기다림
 func act() -> void:
 	var need := needs()
+	var need_left := 0
+	for k in need.keys():
+		need_left += int(need[k])
 	if not IM.carried_ids.is_empty():
 		var top := top_item()
 		if need.get(top.data.item_id, 0) > 0:
 			if await deliver_top():
 				cur["delivered"] += 1
 				return
-		else:
-			if await store_top():
+		var held_need := false
+		for id in IM.carried_ids:
+			if need.get(IM.items[id].data.item_id, 0) > 0:
+				held_need = true
+		if held_need:
+			# 필요한 것이 손에 있지만 위에 없으면 위의 것부터 치운다
+			var one: int = await store_visit(1)
+			if one > 0:
 				return
-			# 선반이 모두 찼다: 전달 선반에 올려 둔다 (바닥에 떨구면 다시 줍는 루프가 된다)
 			bot_stats["stuck_store"] += 1
 			if await deliver_top():
 				cur["fallback_deliver"] += 1
 				return
-		await fr()
-		return
-	if IM.has_room():
+	if need_left > 0 and IM.has_room():
 		for kind in need.keys():
 			if need[kind] > 0:
 				var it := stored_of_kind(kind)
@@ -289,6 +302,14 @@ func act() -> void:
 	if IM.has_room():
 		var f := nearest_floor(need)
 		if f != null and await pick_floor(f):
+			return
+	if not IM.carried_ids.is_empty():
+		var placed: int = await store_visit(99)
+		if placed > 0:
+			return
+		bot_stats["stuck_store"] += 1
+		if await deliver_top():
+			cur["fallback_deliver"] += 1
 			return
 	for i in 10:
 		await fr()
@@ -480,11 +501,11 @@ func _on_delivered() -> void:
 
 
 func run() -> void:
-	IM = root.get_node("/root/ItemManager")
-	EM = root.get_node("/root/EconomyManager")
-	DM = root.get_node("/root/DungeonManager")
-	MS = root.get_node("/root/MetaService")
-	SS = root.get_node("/root/SaveService")
+	IM = root.get_node("ItemManager")
+	EM = root.get_node("EconomyManager")
+	DM = root.get_node("DungeonManager")
+	MS = root.get_node("MetaService")
+	SS = root.get_node("SaveService")
 	Engine.time_scale = TIME_SCALE
 	wall0 = Time.get_ticks_msec()
 	# 새 플레이어: 메타 진행 · 저장 · 판 값을 처음으로 (메인 메뉴 새 게임과 같은 순서)
@@ -493,7 +514,7 @@ func run() -> void:
 	DM.reset_run()
 	IM.reset_run()
 	EM.reset_run()
-	room = load("res://scenes/storage/game_room.tscn").instantiate()
+	room = load("res://scenes/game/game.tscn").instantiate()
 	root.add_child(room)
 	for i in 3:
 		await fr()
