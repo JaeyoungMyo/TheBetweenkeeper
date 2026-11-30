@@ -1,170 +1,78 @@
-# Application Design 계획 (Application Design Plan)
+# Application Design 계획 (v1.3 반영)
 
-**기준 문서**: `aidlc-docs/inception/requirements/requirements.md` (FR-01~31, NFR-01~09, D-01~18), `aidlc-docs/inception/plans/execution-plan.md`
+**기준**: `requirements.md` (v1.3 반영, 승인 완료), `execution-plan.md` (승인 완료)
+**기존 설계**: `aidlc-docs/inception/application-design/` (v1.0 기준, GameManager · GoldManager 등 v1.3 과 맞지 않는 항목 포함). 이번 단계에서 v1.3 기준으로 다시 쓴다.
 
-**답변 상태**: AD-1 ~ AD-6 확정. AD-7 · AD-8 은 "웹에서 해킹할 수 없게" 조건이 있어 AD-9 로 후속 확인합니다.
+## 체크리스트
 
-**설계 산출물 (생성 예정)**
-- `aidlc-docs/inception/application-design/components.md`: 컴포넌트 이름, 목적, 책임
-- `aidlc-docs/inception/application-design/component-methods.md`: 메서드 시그니처, 입출력 타입
-- `aidlc-docs/inception/application-design/services.md`: 서비스 정의, 오케스트레이션
-- `aidlc-docs/inception/application-design/component-dependency.md`: 의존성 매트릭스, 데이터 흐름
-- `aidlc-docs/inception/application-design/application-design.md`: 위 문서 통합
+- [ ] 컴포넌트 정의와 책임 (components.md)
+- [ ] 메서드 시그니처 (component-methods.md)
+- [ ] 서비스 정의와 오케스트레이션 (services.md)
+- [ ] 의존 관계와 통신 패턴 (component-dependency.md)
+- [ ] 설계 완전성과 일관성 검증
+- [ ] 통합 문서 (application-design.md)
 
----
+## 변경 대상 (v1.3)
 
-## Question AD-1
-오토로드(전역 매니저)를 어떻게 구성할까요? 기획서 12.2는 8개(GameManager, DungeonManager, ItemManager, GoldManager, ExpManager, RequestManager, ShopManager, SaveManager)를 제시합니다.
+| 영역 | 변경 |
+| --- | --- |
+| 마을 판매 | 판매 퀘스트 → 마을 판매 (전달 선반, 분류별 최소 수량, 던전마다 증가) |
+| 긴급 요청 | 세 번째 전투부터, 남은 전투 시간으로 시작 판정, 후보 부족 시 대기열, 시작 시 전달 영역 흩뿌림 |
+| 게임오버 · 쓰러짐 | 바닥 40 기준 (증강 · 스킬로 증가). 요청 실패는 쓰러짐만 |
+| 경제 | 골드 · EXP 제거. SP 하나 (EconomyManager). 환생 포인트는 판 종료 때 SP 와 합쳐 영구 포인트로 적립 |
+| 도감 | 새 화면. 획득 기록 저장 |
+| 저장 | 던전 클리어 시 + 마을 판매 종료 시 |
+| 운반 | 기본 1, 증강 · 스킬 합쳐 최대 15 |
 
-A) 기획서 8개 그대로 사용
+## 질문 (Application Design 질문)
 
-B) 4개로 통합: GameManager(상태, 저장), DungeonManager(던전 흐름, 요청, 상점 흐름), ItemManager(아이템, 무게, 입력·출력 공간), EconomyManager(골드, EXP, 판매, 구매)
+각 질문의 [Answer]: 에 알파벳을 적어 주세요. 기타는 X 를 고르고 설명을 붙여 주세요.
 
-C) 최소 구성: 오토로드는 GameManager 1개만 두고, 나머지는 씬 노드로 둠
-
+## AD1. 마을 판매 컴포넌트의 위치
+마을 판매 흐름 (제한 시간, 분류별 최소 수량, 판매 SP) 을 어느 컴포넌트가 맡을지 정해야 합니다.
+A) 현재 구현처럼 `VillageFlow` (순수 클래스) 로 두고, 던전 화면 (DungeonUi) 이 시작과 종료를 호출
+B) `DungeonManager` 안에 판매 흐름을 둠
+C) 새 오토로드 `VillageManager` 로 분리
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: B (사용자 "추천" 응답 → 추천안 B 채택)
+[Answer]:
 
----
-
-## Question AD-2
-입력공간과 출력공간(D-18)은 어떤 형태로 구현할까요?
-
-A) 맵 위의 실제 시설 (플레이어가 걸어가서 아이템을 옮김)
-
-B) UI 패널 전용 (맵 밖 화면에서만 옮김, 걸어갈 필요 없음)
-
-C) 맵 위 시설과 UI 패널 둘 다 사용 (걸어가서 옮기거나, 패널에서 옮기거나 선택 가능)
-
+## AD2. 긴급 요청 시작 판정의 위치
+"남은 전투 시간이 제한 시간을 채울 때만 시작" 판정을 누가 할지 정해야 합니다.
+A) `DungeonFlow` 가 남은 전투 시간을 계산해 "시작 가능" 을 알려 주고, `QuestController` 는 그 결과대로 시작
+B) `QuestController` 가 전투 시간 정보를 받아 스스로 판정
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]:
 
----
-
-## Question AD-3
-무게 계산, 적재 가능 여부, 증강 중복 제한, 골드 계산 같은 순수 로직을 어디에 둘까요? (NFR-09 PBT 대상)
-
-A) 노드가 없는 순수 GDScript 클래스 (씬 없이 단위 테스트 가능)
-
-B) 각 씬 노드(StorageFacility 등)의 스크립트 안
-
-C) A 와 B 를 섞음 (계산은 A, 씬 연결은 B)
-
+## AD3. 도감 기록의 위치
+얻은 아이템 · 스킬 · 증강 기록을 어디에 둘지 정해야 합니다.
+A) `MetaService` 안에 둠 (현재 구현, `meta.cfg` 에 저장)
+B) 새 오토로드 `CodexService` 로 분리 (같은 파일 또는 별도 파일)
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (사용자 "추천" 응답 → 추천안 A 채택)
+[Answer]:
 
----
-
-## Question AD-4
-매니저끼리 통신하는 방식은 무엇으로 할까요?
-
-A) Godot 시그널 중심 (발신자가 시그널을 내고 수신자가 구독)
-
-B) 직접 메서드 호출 (매니저가 다른 매니저 메서드를 직접 호출)
-
-C) 중앙 이벤트 버스 autoload 하나를 두고 모든 이벤트를 거기로 보냄
-
+## AD4. 저장 호출의 책임
+마을 판매가 끝날 때 저장하는 호출을 누가 맡을지 정해야 합니다.
+A) 던전 화면 (DungeonUi) 이 마을 종료 시점에 `SaveService` 를 호출 (현재 던전 클리어 저장과 같은 패턴)
+B) 마을 흐름이 종료 신호를 내고, `DungeonManager` 가 저장
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (사용자 "추천" 응답 → 추천안 A 채택)
+[Answer]:
 
----
-
-## Question AD-5
-던전 흐름 (전투 3~5회, 완료, 30초 수면, 상점 방문, 다음 던전) 은 어떤 방식으로 관리할까요?
-
-A) 명시적 상태 머신 (IDLE → BATTLE → DUNGEON_CLEAR → SLEEP → SHOP → NEXT_DUNGEON), 상태 전환은 한 곳에서만
-
-B) 코루틴 (await 로 순서대로 실행하는 함수 하나)
-
-C) 상태 머신과 코루틴 혼합 (상태는 상태 머신, 연출 대기는 코루틴)
-
+## AD5. 요청 대기열의 소유
+후보가 모자라 대기 중인 요청을 어디서 보관할지 정해야 합니다. 던전이 끝나면 버립니다 (RQ5 A).
+A) `QuestController` 가 보관하고, 던전 시작 때 비움 (현재 구현)
+B) `DungeonManager` 가 보관
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]:
 
----
-
-## Question AD-6
-긴급 요청의 제한 시간은 어디에서 셀까요?
-
-A) RequestManager 가 `_process` 에서 시간을 누적 (일시정지 상태 반영이 쉬움)
-
-B) 요청마다 Godot Timer 노드를 생성
-
-C) 전투 상태 머신의 틱에 맞춰 셈 (DungeonManager 가 관리)
-
+## AD6. 기존 설계 문서 처리
+기존 `application-design/` 의 v1.0 내용 (GameManager, GoldManager 등) 을 어떻게 할지 정해야 합니다.
+A) v1.3 기준으로 전부 다시 쓰고, 기존 내용은 `audit.md` 에 요약만 남김 (추천)
+B) 기존 파일을 유지하고, v1.3 변경 부분을 새 파일 `application-design-v1.3-delta.md` 로 덧붙임
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
-
----
-
-## Question AD-7
-아이템과 시설 데이터는 어떤 형식으로 저장할까요? (기획서는 `ItemData` Resource 와 `data/` 폴더를 제시)
-
-A) Godot Resource (.tres) 파일 사용, 에디터에서 편집
-
-B) JSON 파일 사용 (텍스트 편집 쉬움, 테스트에서 직접 읽기 쉬움)
-
-C) A 와 B 를 섞음 (아이템은 .tres, 던전 난이도 표는 JSON)
-
-X) Other (please describe after [Answer]: tag below)
-
-[Answer]: C (사용자 "추천" 응답 → 추천안 C 채택). 웹 보호 방식은 AD-9 에서 확인
-
----
-
-## Question AD-8
-저장 파일(세이브) 형식은 무엇으로 할까요? (D-03 웹 내보내기와 연결)
-
-A) JSON 텍스트 (내보내기 파일도 같은 JSON, 사람이 읽을 수 있음)
-
-B) Godot 바이너리 Resource (.res)
-
-C) JSON 을 base64 로 감싼 파일 (내보내기 파일이 짧고 손대기 어려움)
-
-X) Other (please describe after [Answer]: tag below)
-
-[Answer]: A (사용자 "추천" 응답 → 추천안 A 채택). 웹 보호 방식은 AD-9 에서 확인
-
----
-
-## Question AD-9 (후속 질문): 웹에서 데이터와 세이브를 어느 수준으로 보호할까요?
-
-AD-7, AD-8 답변에 "웹상에서 해킹할 수 없게"라는 조건이 있었습니다. 다만 웹 빌드는 플레이어 브라우저에서 실행되므로, 데이터와 세이브를 **완전히 막을 수는 없습니다**. 다음 중 보호 수준을 골라 주세요.
-
-**세이브 (AD-8 관련)**
-
-A) 평문 JSON (보호 없음, 가장 단순하고 디버깅이 쉬움)
-
-B) JSON + 서명(HMAC) 검사: 값을 고치면 불러올 때 거부. 서명 키가 클라이언트에 있어 숙련자는 우회 가능
-
-C) JSON 을 암호화 + 서명: 쉽게 읽거나 고치기 어렵게 함. 구현이 가장 복잡하고, 키는 여전히 클라이언트에 있음
-
-X) Other (please describe after [Answer]: tag below)
-
-[Answer]: B
-
-**데이터 파일 (AD-7 관련)**
-
-A) 평문 유지 (밸런스 데이터는 공개되어도 문제없음)
-
-B) 데이터 파일 암호화 (Godot 내보내기 암호화 사용. 웹 빌드에서 지원되는지는 설계 단계에서 확인 필요)
-
-X) Other (please describe after [Answer]: tag below)
-
-[Answer]: B
-
----
-
-## 확인 완료 (질문 없음)
-
-- 오토로드 · 씬 구조: 기획서 12장과 12.1 (Main, StorageRoom, Player, Item, StorageFacility) 을 기준으로 함. AD-1 에서 오토로드는 4개로 통합 (B)
-- 상점 흐름: 던전 완료 → 30초 수면 → 판매(출력공간) · 구매(입력공간 무작위 입고), D-18 기준
-- 입력 · 출력공간: 맵 위 실제 시설 (AD-2 A)
-- 웹 빌드: Compatibility 렌더러, 스레드 미사용 (D-02, NFR-07, NFR-08)
-- 해상도: 1280x720 고정 (D-10)
+[Answer]:
