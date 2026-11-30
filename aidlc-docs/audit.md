@@ -1420,3 +1420,10 @@
 - 변경: 긴급 요청 줄은 재료 · 장신구 분류를 뽑지 않는다 (`DungeonRules.is_quest_category`, `DungeonManager._stored_kinds`).
 - 변경: 마을 보관 최소치 (`data/village/village.json`) 에 재료 0, 장신구 0 추가. 장비 · 물약 · 주문서는 그대로 종류별 1 (물약 · 주문서 2) 남김.
 - 검증: PBT seed=20261124 tests=135 failed=0 (test_junk_policy.gd 추가)
+
+## 보관 최소치를 종류별로 (검 1 · 투구 1 · 물약 2), 나머지 전부 판매
+- 요청: 용사는 현재 검사만 있으니 남기는 종류를 검 1개, 방어구 1개, 물약 2개로 줄이고 나머지는 전부 팔게 함. 최소 수량은 튜토리얼에서 안내.
+- 변경: `data/village/village.json` 의 보관 기준을 `sell_reserve_by_item` (sword 1, helmet 1, potion_hp 2) 로 바꾸고 기본값 0. 방어구는 투구 한 종류로 정함 (다른 방어구 종류 변경은 이 목록만 고치면 됨).
+- 변경: `VillageRules.reserve_for` 는 종류 id 기준. `VillageRules.kept_kinds` 가 남기는 종류 목록을 주고, 긴급 요청은 그 목록 안에서만 나온다 (`DungeonManager._stored_kinds`). 분류 기준 (잡템 제외) 은 제거.
+- 변경: 튜토리얼 6단계 (마을 판매) 설명에 "남는 최소 수량: 검 1 · 투구 1 · 물약 2" 안내 추가.
+- 검증: PBT seed=20261124 tests=135 failed=0 (test_junk_policy 를 보관 종류 기준으로 바꿈)

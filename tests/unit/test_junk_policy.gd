@@ -1,17 +1,16 @@
-# 잡템 정책: 재료 · 장신구는 긴급 요청 대상이 아니고 마을에서 전부 판다
+# 보관 정책: 마을에서 남기는 종류는 검 1 · 투구 1 · 물약 2 뿐이고, 긴급 요청은 그 종류에서만 나온다
 extends TestBase
 
 
-func test_junk_categories_are_not_quest_kinds() -> void:
-	expect(not DungeonRules.is_quest_category("재료"), "재료 is not requested")
-	expect(not DungeonRules.is_quest_category("장신구"), "장신구 is not requested")
-	expect(DungeonRules.is_quest_category("무기"), "무기 can be requested")
-	expect(DungeonRules.is_quest_category("물약"), "물약 can be requested")
+func test_only_kept_kinds_are_requested() -> void:
+	var kept := VillageRules.kept_kinds(VillageRules.load_config())
+	expect(kept.size() == 3 and kept.has("sword") and kept.has("helmet") and kept.has("potion_hp"), "kept kinds are sword, helmet, potion")
+	expect(not kept.has("raw_meat") and not kept.has("scroll") and not kept.has("shield"), "other kinds are sold in full")
 
 
-func test_village_keeps_nothing_of_junk_but_keeps_gear() -> void:
-	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/village/village.json"))
+func test_village_sells_everything_except_minimum() -> void:
+	var cfg: Dictionary = VillageRules.load_config()
 	var junk := ItemInstance.new(1, load("res://data/items/raw_meat.tres"), 0)
 	var gear := ItemInstance.new(2, load("res://data/items/sword.tres"), 0)
 	expect(VillageRules.reserve_for(cfg, junk) == 0, "junk keeps 0 for sale")
-	expect(VillageRules.reserve_for(cfg, gear) == 1, "gear keeps 1 for quests")
+	expect(VillageRules.reserve_for(cfg, gear) == 1, "sword keeps 1 for quests")

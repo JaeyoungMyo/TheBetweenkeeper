@@ -150,8 +150,9 @@ func _handle(r: Dictionary) -> void:
 ## 퀘스트 후보 종류: 선반, 바닥, 들고 있는 아이템 (사용자 확정)
 func _stored_kinds() -> Array:
 	var kinds: Array = []
+	var kept := VillageRules.kept_kinds(VillageRules.load_config())
 	for item: ItemInstance in ItemManager.items.values():
 		var usable: bool = item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED
-		if usable and DungeonRules.is_quest_category(item.data.category) and not kinds.has(item.data.item_id):
+		if usable and kept.has(item.data.item_id) and not kinds.has(item.data.item_id):
 			kinds.append(item.data.item_id)
 	return kinds

@@ -9,10 +9,19 @@ static func load_config() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(PATH))
 
 
-## 판매 가능한 아이템인지: 이 종류가 아직 남은 개수가 보관 최소치(reserve)보다 많을 때만 판다
-## 최소치는 분류별 (물약 · 주문서 2개, 나머지 1개). 긴급 요청에 쓸 아이템이 항상 남게 한다
+## 보관 최소치 (종류별): 이 종류는 마을에서 이 개수만큼 남긴다. 긴급 요청은 남는 종류에서만 나온다
+## 목록에 없는 종류는 전부 판다 (sell_reserve_default = 0)
 static func reserve_for(config: Dictionary, item: ItemInstance) -> int:
-	return int((config["sell_reserve_by_category"] as Dictionary).get(item.data.category, config["sell_reserve_default"]))
+	return int((config["sell_reserve_by_item"] as Dictionary).get(item.data.item_id, config["sell_reserve_default"]))
+
+
+## 남기는 종류 목록 (긴급 요청에 나올 수 있는 종류)
+static func kept_kinds(config: Dictionary) -> Array:
+	var out: Array = []
+	for kind in config["sell_reserve_by_item"]:
+		if int(config["sell_reserve_by_item"][kind]) > 0:
+			out.append(kind)
+	return out
 
 
 ## 마을 판매 시간 (초): 그 던전에서 쌓일 아이템 수 (전투 수 x 입고 수 평균) x 아이템 하나당 초. 최소 시간 보장
