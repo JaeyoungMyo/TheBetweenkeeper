@@ -95,9 +95,9 @@ def gen_dungeons():
 던전 1 첫 전투 고정 입고: {", ".join(dungeons[0].get("fixed_intake_battle1", []))}
 
 ## 마을 판매
-- 제한 시간 안에 판매할 아이템을 전달 선반에 넣으면 바로 팔린다. 성공 · 실패는 없다
+- 마을 방문 중 제한 시간 동안 전달 영역에 넣은 아이템이 팔린다. 퀘스트가 아니며 성공 · 실패는 없다
 - 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
-- 종류별 보관 최소치 (`sell_reserve_by_category`): 물약 · 주문서 2개, 나머지 (장비 · 재료) 1개. 최소치 이상만 판다
+- 종류별 보관 최소치 (`sell_reserve_by_category`): 물약 · 주문서 2개, 나머지 (장비 · 재료) 1개. 최소치 이상만 판다 (`sell_reserve_default`)
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 아이템 평균 무게: {avg_w:.1f}
 """
@@ -121,7 +121,7 @@ def gen_skills():
 
 {table(["스킬", "종류", "최대 레벨", "레벨별 비용 (포인트)", "합계", "설명"], rows)}
 
-- 비용 규칙: 레벨 n 의 비용 = 나열된 값 (기준 x n). 기준은 난이도를 얼마나 낮추는지에 따라 5~15
+- 비용: 스킬마다 레벨별 비용 표를 따로 가진다 (표의 값을 그대로 쓴다). 쓰는 포인트는 판 포인트 (SP) 와 같은 재화
 - 모든 스킬 합계: **{sum(sum(s["costs"]) for s in sk["skills"])} 포인트**
 - 대시 쿨타임 (레벨별): {" → ".join(f"{c}초" for c in sk["dash_cooldown"])}
 
@@ -132,35 +132,25 @@ def gen_skills():
 | 전투 1회 끝 | {rules["battle_finished"]} |
 | 던전 클리어 | {rules["dungeon_clear"]} |
 | 긴급 요청 성공 | 던전별 보상 SP (`dungeons.json` `quest_reward_sp`) |
-| 마을 판매 | 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (시간 안에 전달 선반에 넣은 것) |
+| 마을 판매 | 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (마을 방문 시간 안에 전달 영역에 넣은 것) |
 | 증강 구매 시 환생 포인트 | 노말 1 · 레어 2 · 에픽 3 (판이 끝나면 스킬 포인트에 합쳐진다) |
 | 증강 SP 보너스 | 획득 SP 에 +20% 씩 (증강 `sp_bonus`) |
 
 판이 끝나거나 환생하면 이번 판의 SP 와 환생 포인트가 **모두 영구 스킬 포인트로 합쳐진다** (재화는 하나). 스킬은 메인 메뉴 스킬 화면에서 찍는다.
 
-## 추천 추가 스킬 (검토용)
-
-| 후보 | 효과 | 추천 이유 |
-|---|---|---|
-| 요청 미리 보기 | 다음 긴급 요청 품목을 한 번 앞서 보여 줌 | 복잡해지지 않으면서 계획 세우기가 쉬워짐 (정보형) |
-| 시작 칸 +1 | 판 시작 시 선반 칸 +1 (선반당) | 초반 정리 여유. 증강 없이도 체감 |
-| 요청 보상 SP +20% | 긴급 요청 보상 SP 증가 | 요청 플레이를 장려 (판매 편중 완화) |
-| 전투 보상 SP +1 | 전투 1회당 SP +1 | 판매 말고 다른 수입 축 |
-
-추천 우선순위: **요청 보상 SP +20%** (판매 편중 완화) → **요청 미리 보기** (복잡도 낮은 정보형). 나머지는 밸런스 확인 후 추가.
-
 ## 실패 한도
 - 기본 실패 한도 3 (판 전체). 스킬 "실패 가능 횟수 +1" 레벨마다 +1
 
 ## 환생
-- 던전 2 도달 뒤부터 가능 (메뉴에서 두 번 눌러 확정)
+- 던전 2 도달 뒤부터 가능 (튜토리얼에서는 없다)
 - 환생 자체는 판을 끝내고 스킬 포인트를 옮기는 역할 (환생 횟수는 표시만 한다)
-- 환생하면 이번 판 저장은 지워지고 메인 메뉴로 돌아간다
+- 환생하면 이번 판 저장은 지워지고 메인 메뉴로 돌아간다 (메뉴 P · ESC 의 환생 버튼을 두 번 눌러 확정)
 """
 
 
 def gen_augments():
     aug = load("data/augments/augments.json")
+    eco = load("data/economy/economy.json")
     rw = load("data/augments/rarity.json")["weights"]
     rows = []
     for a in aug:
@@ -169,7 +159,14 @@ def gen_augments():
 
 > 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
-레벨업 때 세 가지 중 하나를 고른다 (튜토리얼 중에는 나오지 않는다). 같은 증강은 최대 횟수까지 고를 수 있다.
+증강 상점 (B 키) 에서 후보 3개 중 하나를 SP 로 산다. 구매하면 상점이 닫히고 후보가 새로 뽑힌다. R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 최대 횟수까지 고를 수 있다.
+
+## 가격
+- 기본 가격 = {eco["augment_price_base"]} + {eco["augment_price_step"]} x (지금까지 산 증강 수)
+- 등급 배수: 노말 x{eco["augment_price_by_rarity"]["normal"]} · 레어 x{eco["augment_price_by_rarity"]["rare"]} · 에픽 x{eco["augment_price_by_rarity"]["epic"]}
+- 가방 확장은 손에 드는 칸이 늘수록 +{eco["bag_price_per_slot"]} x (가방 칸 - 2) 만큼 더 비싸진다
+- 증강을 살 때마다 등급에 따라 환생 포인트를 얻는다: 노말 {eco["rebirth_by_rarity"]["normal"]} · 레어 {eco["rebirth_by_rarity"]["rare"]} · 에픽 {eco["rebirth_by_rarity"]["epic"]} (판이 끝나면 스킬 포인트에 합쳐진다)
+
 
 등급별 추첨 가중치 (`data/augments/rarity.json`): 노말 {rw["normal"]} · 레어 {rw["rare"]} · 에픽 {rw["epic"]} (숫자가 클수록 자주 나온다)
 
@@ -177,6 +174,7 @@ def gen_augments():
 
 - 가방 확장: 손에 드는 개수를 늘린다 (기본 2칸, 최대 12칸). 노말 +1, 레어 +2, 에픽 +3 (등급마다 별도 항목)
 - 이동 속도 · SP 보너스는 1회당 값만큼 더해진다
+- 선반 추가 · 선반 칸 추가 · 가방 확장만 있다. 운반 배수 증강과 판매 가치 증강은 제거되었다
 """
 
 
@@ -189,9 +187,9 @@ def gen_readme():
 ## 파일
 | 파일 | 내용 | 원본 |
 |---|---|---|
-| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 보상, 판매 퀘스트 | `data/dungeons/dungeons.json` |
+| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 긴급 SP, 마을 판매 시간 | `data/dungeons/dungeons.json` |
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
-| `augments.md` | 레벨업 증강 목록과 값 | `data/augments/augments.json` |
+| `augments.md` | 증강 목록, 등급, 값, 상점 가격 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
 
 ## 값을 바꾸는 법
@@ -211,7 +209,7 @@ def gen_readme():
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
+현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
 """
 
 

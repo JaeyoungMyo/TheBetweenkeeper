@@ -4,7 +4,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
 - **Current Stage**: OPERATIONS - Performance Validation (로직 측정 통과, 승인 대기)
-- **2026-11-29 기준 현재 상태**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
+- **현재 상태 (2026-11-30 갱신)**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일은 문서 색인도 겸한다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 
 ## Workspace State
 - **Existing Code**: No
@@ -37,7 +37,7 @@
 - [ ] INCEPTION - Reverse Engineering [SKIP: Greenfield]
 - [ ] CONSTRUCTION - Functional Design [EXECUTE, 복잡 unit] / NFR Requirements [SKIP] / NFR Design [SKIP] / Infrastructure Design [SKIP]
 - [ ] CONSTRUCTION - Code Generation [EXECUTE, unit 별] / Build and Test [EXECUTE]
-- [x] OPERATIONS - Deployment Execution [EXECUTE] (계획 승인: Windows zip 직접 전달. 빌드 · 검증은 backlog/TODO.md 로 이월) / Performance Validation [EXECUTE] (로직 측정 통과, 실제 FPS 는 PC 확인 TODO) / 나머지 [SKIP]
+- [ ] OPERATIONS - Deployment Execution [EXECUTE] (계획 승인. 실행 보류: Windows zip 빌드는 PC 가 필요, `deployment-execution-summary.md` 는 아직 없다. backlog/TODO.md 로 이월) / [x] Performance Validation [EXECUTE] (로직 측정 통과, 실제 FPS 는 PC 확인 TODO) / 나머지 [SKIP]
 
 ## Execution Plan Summary
 - **Total Stages**: 20 (표 기준)

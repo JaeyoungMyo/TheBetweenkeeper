@@ -5,9 +5,9 @@
 ## 파일
 | 파일 | 내용 | 원본 |
 |---|---|---|
-| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 보상, 판매 퀘스트 | `data/dungeons/dungeons.json` |
+| `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 긴급 SP, 마을 판매 시간 | `data/dungeons/dungeons.json` |
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
-| `augments.md` | 레벨업 증강 목록과 값 | `data/augments/augments.json` |
+| `augments.md` | 증강 목록, 등급, 값, 상점 가격 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
 
 ## 값을 바꾸는 법
@@ -27,4 +27,4 @@
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 판매: 아이템 5개마다 SP 1. 증강 가격 6 SP (구매마다 +2), 리롤 3 SP. 레벨 · EXP 없음, SP 가 유일한 재화.
+현재 판매: 아이템 5개마다 SP 1. 증강 가격 6 SP (구매마다 +2), 리롤 3 SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)

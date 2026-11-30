@@ -1,10 +1,11 @@
-# 나중에 할 일 (Backlog) — 2026-11-29 갱신
+# 나중에 할 일 (Backlog) — 2026-11-30 갱신
 
 현재 상태 전체는 `construction/current-state-2026-11-29.md` 를 먼저 본다.
 
 ## 배포
 - [ ] Windows PC 에서 Godot 4.7.2 로 Windows Desktop 프리셋 내보내기 → `아공간관리인-windows.zip` 만들기 (`operations/deployment/deployment-plan.md` 참고)
-- [ ] 배포 전 검증 체크리스트 수행 후 `deployment-execution-summary.md` 작성
+- [ ] 배포 전 검증 체크리스트 수행 후 `deployment-execution-summary.md` 작성 (아직 없는 파일)
+- [ ] 배포 빌드에 F1 디버그 메뉴 (`scripts/ui/debug_menu.gd`) 를 둘지 정한다
 
 ## 수동 테스트 · 실제 플레이
 - [ ] `TEST.md` 항목을 실제 PC 에서 확인하고 문제는 번호와 함께 기록
@@ -26,8 +27,12 @@
 - [ ] 웹 빌드 · itch.io 배포 (데스크톱 이후)
 - [ ] 주문서 · 광석 상자 아이콘 칸 확인 (`data/items/*.tres` 의 `icon_cell`)
 - [ ] 선반 아이템을 전달 선반으로 바로 옮기는 기능 (의도적으로 제외, 필요 시 재검토)
-- [ ] 스킬 추가 (현재 패시브 1, 액티브 2) 와 환생 보너스 확장
+- [ ] 스킬 추가 (현재 9개: 패시브 7, 액티브 2) 와 환생 보너스 확장
 
 ## 확인 필요 (가정)
 - [ ] 판매 대상에서 물약 제외가 맞는지 (U4 가정)
-- [ ] 구매 품목 가격 · 가중치 (회복약 30/5, 주문서 50/3, 광석 상자 120/2)
+- [ ] 증강 가격 곡선 (6 + 2n, 등급 x1/x2/x3) 과 리롤 가격 (3 SP) 을 실제 플레이로 확인
+
+## 코드 정리 (사용자 결정 필요)
+- [ ] `EconomyManager.level` 이름과 HUD `Lv.N` 표시 정리 (레벨 · EXP 는 없고 증강 구매 횟수만 센다)
+- [ ] `tests/` 의 `tmp_*.gd` 임시 파일 정리 여부
