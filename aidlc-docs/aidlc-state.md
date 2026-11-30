@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
-- **Current Stage**: INCEPTION - Requirements Analysis (재오픈, 수정 진행: v1.3 설계 반영)
+- **Current Stage**: INCEPTION - Workflow Planning (완료, 승인 대기)
 - **현재 상태 (2026-11-30 갱신)**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일은 문서 색인도 겸한다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 
 ## Workspace State
@@ -18,10 +18,10 @@
 
 ## Stage Progress
 - [x] INCEPTION - Workspace Detection
-- [ ] INCEPTION - Requirements Analysis (재오픈)
-- [ ] INCEPTION - Workflow Planning (재오픈)
-- [ ] INCEPTION - Application Design [EXECUTE] (승인 완료) (재오픈)
-- [ ] INCEPTION - Units Generation [EXECUTE] (unit 5개, 승인 완료) (재오픈)
+- [x] INCEPTION - Requirements Analysis (재오픈 후 승인 완료, 2026-11-30)
+- [x] INCEPTION - Workflow Planning (재오픈 후 완료, 2026-11-30)
+- [ ] INCEPTION - Application Design [EXECUTE] (v1.3 재설계 필요, 승인 대기 전)
+- [ ] INCEPTION - Units Generation [EXECUTE] (v1.3 기준 재구성 필요)
 - [ ] CONSTRUCTION - U1 창고·조작: Functional Design [EXECUTE] (승인 완료, 속도 무관·칸 12 정정 반영) (재오픈)
 - [ ] CONSTRUCTION - U1 창고·조작: Code Generation [EXECUTE] (승인 완료) (재오픈)
 - [ ] CONSTRUCTION - U2 성장·경제: Code Generation [EXECUTE] (승인 완료, 테스트 33개 통과, 운반 배수 단계별 · 선반별 확장 · F1 디버그 메뉴 반영) (재오픈)
