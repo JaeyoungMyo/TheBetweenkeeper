@@ -81,6 +81,7 @@ func _corner_label(text: String, x: float, y: float) -> Label:
 	l.size = Vector2(1248 - x, 24)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", 20)
 	return l
 
 

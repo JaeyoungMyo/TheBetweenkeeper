@@ -198,6 +198,7 @@ func _build_ui() -> void:
 	message = Label.new()
 	message.position = Vector2(560, 20)
 	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message.add_theme_font_size_override("font_size", 20)
 	layer.add_child(message)
 	var dungeon := DungeonUi.new()
 	dungeon.name = "DungeonUi"

@@ -18,6 +18,7 @@ func _ready() -> void:
 	layer = 2
 	hud.position = Vector2(32, 12)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_theme_font_size_override("font_size", 20)
 	add_child(hud)
 	# 화면 가운데 (맵 중간)에 놓는다
 	panel.set_anchors_preset(Control.PRESET_CENTER)
