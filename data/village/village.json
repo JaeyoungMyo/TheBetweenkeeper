@@ -1,8 +1,7 @@
 {
-  "sell_time_base": 90,
-  "sell_time_step": 6,
-  "sell_time_min": 30,
-  "sell_sp_per_item": 2,
+  "sell_sec_per_item": 2.5,
+  "sell_min_time": 30,
+  "sell_items_per_sp": 5,
   "sell_excluded_categories": [
     "물약"
   ]

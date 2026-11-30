@@ -63,7 +63,7 @@ def gen_dungeons():
     for x in dungeons:
         n = x["no"]
         tl = x["quest_time_limit_sec"] + 6 * max(0, x["quest_quantity"] - 2)
-        sell_time = max(vil["sell_time_min"], vil["sell_time_base"] - vil["sell_time_step"] * (n - 1))
+        sell_time = max(vil["sell_min_time"], round((x["battle_min"] + x["battle_max"]) / 2 * (x["intake_min"] + x["intake_max"]) / 2 * vil["sell_sec_per_item"]))
         bmean = (x["battle_min"] + x["battle_max"]) / 2
         dmean = (x["intake_min"] + x["intake_max"]) / 2
         rows.append([
@@ -87,7 +87,7 @@ def gen_dungeons():
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
 - 제한 시간 = 기본 `quest_time_limit_sec` + 6초 x (요청 수량 - 2)
-- 마을 판매 시간 = 기본 90초에서 던전마다 6초씩 줄고 최소 30초 (`data/village/village.json`)
+- 마을 판매 시간 = 전투 수 평균 x 드랍 평균 x 아이템당 {vil["sell_sec_per_item"]}초 (최소 {vil["sell_min_time"]}초, `data/village/village.json`)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다)
 {kinds_txt}
@@ -96,7 +96,7 @@ def gen_dungeons():
 
 ## 마을 판매
 - 제한 시간 안에 판매할 아이템을 전달 선반에 넣으면 바로 팔린다. 성공 · 실패는 없다
-- 판매는 종류 상관없이 한 개씩 SP 로 바뀐다 (`sell_sp_per_item`, 기본 2 SP)
+- 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
 - 물약은 판매 제외 (`data/village/village.json` `sell_excluded_categories`)
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 아이템 평균 무게: {avg_w:.1f}
@@ -132,7 +132,7 @@ def gen_skills():
 | 전투 1회 끝 | {rules["battle_finished"]} |
 | 던전 클리어 | {rules["dungeon_clear"]} |
 | 긴급 요청 성공 | 던전별 보상 SP (`dungeons.json` `quest_reward_sp`) |
-| 마을 판매 | 판매한 아이템 하나당 {vil["sell_sp_per_item"]} SP (시간 안에 전달 선반에 넣은 것) |
+| 마을 판매 | 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (시간 안에 전달 선반에 넣은 것) |
 | 증강 구매 시 환생 포인트 | 노말 1 · 레어 2 · 에픽 3 (판이 끝나면 스킬 포인트에 합쳐진다) |
 | 증강 SP 보너스 | 획득 SP 에 +20% 씩 (증강 `sp_bonus`) |
 
@@ -206,12 +206,12 @@ def gen_readme():
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
-| 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_time_base/step/min`, `sell_sp_per_item` |
+| 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
 | 증강 가격 | `data/economy/economy.json` | `augment_price_base/step`, `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 판매: 아이템 하나당 SP {load("data/village/village.json")["sell_sp_per_item"]}. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
+현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
 """
 
 

@@ -14,6 +14,9 @@ static func is_sellable(config: Dictionary, item: ItemInstance) -> bool:
 	return not (config["sell_excluded_categories"] as Array).has(item.data.category)
 
 
-## 마을 판매 시간 (초): 던전이 깊어질수록 줄어든다 (기본 90, 던전마다 -6, 최소 30)
+## 마을 판매 시간 (초): 그 던전에서 쌓일 아이템 수 (전투 수 x 입고 수 평균) x 아이템 하나당 초. 최소 시간 보장
 static func time_limit(config: Dictionary, dungeon_no: int) -> float:
-	return maxf(float(config["sell_time_min"]), float(config["sell_time_base"]) - float(config["sell_time_step"]) * (dungeon_no - 1))
+	var d := DungeonTable.get_config(dungeon_no)
+	var battles := (float(d["battle_min"]) + float(d["battle_max"])) / 2.0
+	var intake := (float(d["intake_min"]) + float(d["intake_max"])) / 2.0
+	return maxf(float(config["sell_min_time"]), battles * intake * float(config["sell_sec_per_item"]))

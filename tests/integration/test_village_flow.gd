@@ -27,7 +27,7 @@ func test_delivered_sellable_items_sell_at_once() -> void:
 		space.put(it)
 	flow.on_output_changed()
 	expect(flow.sold == 2 and space.size() == 0, "both sellable items sold at once")
-	expect(EconomyManager.run_sp == sp_before + 4, "2 items x 2 SP")
+	expect(EconomyManager.run_sp == sp_before, "2 items give no SP yet (1 SP per 5 items)")
 	expect(flow.state == VillageFlow.State.SELL, "village stays open until time runs out")
 
 

@@ -1,4 +1,4 @@
-# 마을 판매 (v1.1 6차): 시간 안에 전달 선반에 넣은 판매 가능 아이템은 바로 전부 팔린다.
+# 마을 판매 (v1.1 6차): 시간 안에 전달 선반에 넣은 판매 가능 아이템은 바로 팔린다 (N개마다 SP 1).
 # 성공 · 실패는 없다. 시간이 끝나면 남은 것은 맵으로 돌아간다. 아이템을 많이 비울수록 다음 던전을 더 채울 수 있다.
 class_name VillageFlow
 extends RefCounted
@@ -58,8 +58,10 @@ func _sell_ready() -> void:
 	for item in output.take_matching(func(i: ItemInstance) -> bool: return VillageRules.is_sellable(config, i)):
 		item.state = ItemInstance.State.SOLD
 		sold += 1
-		sp += int(config["sell_sp_per_item"])
-		EconomyManager.add_run_sp(int(config["sell_sp_per_item"]))
+		# 판매 아이템 N개마다 SP 1 (economy 설정 sell_items_per_sp)
+		if sold % int(config["sell_items_per_sp"]) == 0:
+			sp += 1
+			EconomyManager.add_run_sp(1)
 
 
 func _end() -> void:
