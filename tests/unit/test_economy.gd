@@ -19,10 +19,16 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	e.run_sp = 50
 	e.refresh_offers(["carry"])
 	expect(e.offers[0]["id"] == "carry", "requested augment is offered first")
-	expect(e.buy_offer(0, m) and e.run_sp == 44, "first augment costs 6 SP (base)")
+	expect(e.buy_offer(0, m) and e.run_sp == 50 - 18, "epic costs 3x base (6) = 18 SP")
 	expect(m.carry_multiplier == 2, "carry applied (x2)")
 	expect(e.augment_price() == 8, "price rises by 2 after one purchase")
 	expect(e.level == 2 and e.run_rebirth == 3, "buying an epic augment levels up and gives 3 rebirth points")
+	e.free()
+
+
+func test_rarity_changes_price() -> void:
+	var e = _eco()
+	expect(e.price_of({"rarity": "normal"}) == 6 and e.price_of({"rarity": "rare"}) == 12 and e.price_of({"rarity": "epic"}) == 18, "normal 6, rare 12, epic 18")
 	e.free()
 
 

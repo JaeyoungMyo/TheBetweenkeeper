@@ -138,7 +138,7 @@ func _card(i: int, a: Dictionary) -> Control:
 	v.add_child(desc)
 	var b := Button.new()
 	b.name = "offer-%d-button" % i
-	b.text = "구매  %d SP" % EconomyManager.augment_price()
+	b.text = "구매  %d SP" % EconomyManager.price_of(a)
 	b.pressed.connect(_buy.bind(i))
 	v.add_child(b)
 	return card

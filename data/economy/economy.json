@@ -14,5 +14,10 @@
     "normal": 1,
     "rare": 2,
     "epic": 3
+  },
+  "augment_price_by_rarity": {
+    "normal": 1,
+    "rare": 2,
+    "epic": 3
   }
 }

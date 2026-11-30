@@ -49,6 +49,12 @@ func augment_price() -> int:
 	return int(config["augment_price_base"]) + int(config["augment_price_step"]) * bought_count()
 
 
+## 증강 한 장의 구매 가격: 기본 가격 x 등급 배수 (economy.json augment_price_by_rarity)
+func price_of(a: Dictionary) -> int:
+	var mult: float = float(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 1))
+	return roundi(augment_price() * mult)
+
+
 func reroll_price() -> int:
 	return int(config["augment_reroll_price"])
 
@@ -88,7 +94,7 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 	if index < 0 or index >= offers.size():
 		return false
 	var a: Dictionary = offers[index]
-	var price := augment_price()  # 구매 전 가격으로 낸다 (구매하면 가격이 오른다)
+	var price := price_of(a)  # 구매 전 가격으로 낸다 (구매하면 가격이 오른다)
 	if run_sp < price or not choose_augment(a["id"], items, room):
 		return false
 	run_sp -= price
