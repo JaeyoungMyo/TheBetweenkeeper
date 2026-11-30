@@ -1537,3 +1537,11 @@
 **Context**: /aidlc-construction-functional-design (U3, U4)
 
 ---
+
+## Functional Design 승인
+**Timestamp**: 2026-11-30T23:45:12+00:00
+**User Input**: "승인"
+**AI Response**: "Functional Design (U3, U4) 승인. Code Generation 계획 작성 (남은 변경: U1 운반 15, U3 시작 판정, U5 마을 저장; U2, U4 검증). 승인 대기"
+**Context**: /aidlc-construction-code-generation 계획
+
+---
