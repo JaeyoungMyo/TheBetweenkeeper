@@ -20,7 +20,7 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	config = DungeonTable.get_config(no)
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
-	quest_battles = DungeonRules.spawn_battles(battle_total, int(config["quest_count"]), rng)
+	quest_battles = DungeonRules.spawn_battles(battle_total, int(config["quest_count"]), rng, 3)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
 	battle_index = 0

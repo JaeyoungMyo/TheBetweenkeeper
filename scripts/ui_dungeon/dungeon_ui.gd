@@ -227,7 +227,7 @@ func _refresh_quest() -> void:
 ## 마을 판매 상태: 남은 시간, 이번 방문에 판 개수와 SP
 func _show_village() -> void:
 	_quest_box.visible = true
-	var body := "팔 것: %s\n남은 시간 %d초\n판매 %d개 (+%d SP)\nEnter: 여기까지만 팔고 끝내기\n(물약 · 주문서 2개, 장비 · 재료 1개는 남겨요)" % [village.pending_sales(), ceili(village.time_left), village.sold, village.sp]
+	var body := "팔 것: %s\n남은 시간 %d초\n판매 %d개 (+%d SP)\nEnter: 여기까지만 팔고 끝내기\n(%s)" % [village.pending_sales(), ceili(village.time_left), village.sold, village.sp, VillageRules.keep_text(village.config)]
 	if body != _shown_quest_text:
 		_shown_quest_text = body
 		_quest_text.text = "[b]마을 판매[/b]\n" + body
@@ -364,7 +364,7 @@ func _open_village() -> void:
 	_village_close_timer = 0.0
 	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
 	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
-	village.open(override)
+	village.open(override, DungeonManager.flow.dungeon_no)
 	_announce("마을 판매 시작! 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
 	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 영역에 넣으세요")
 

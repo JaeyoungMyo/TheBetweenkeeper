@@ -24,7 +24,8 @@ func _init(space: DeliverySpace, place: Callable) -> void:
 
 
 ## override.time_limit 이 있으면 그 시간 (튜토리얼), 없으면 던전 번호에 맞춘 시간
-func open(override: Dictionary = {}) -> void:
+func open(override: Dictionary = {}, dungeon_no: int = 1) -> void:
+	config = VillageRules.load_config(dungeon_no)
 	state = State.SELL
 	sold = 0
 	sp = 0

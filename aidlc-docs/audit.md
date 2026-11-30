@@ -1439,3 +1439,10 @@
 - 요청: 던전에서 바닥에 드랍되는 아이템 중 1개는 무조건 물약.
 - 변경: `DungeonRules.ensure_potion` — 입고 목록에 물약 (potion_hp) 이 없으면 첫 번째 종류를 물약으로 바꾼다. `DungeonUi._on_intake` 가 이 규칙을 거쳐 아이템을 만든다.
 - 검증: PBT seed=20261124 tests=137 failed=0 (test_intake_always_contains_a_potion)
+
+## 긴급 요청 시작 시점 · 보관 최소치 성장 · 안내 문구
+- 확인 (사용자): 게임오버는 바닥 아이템 40개 초과에서만 발생. 긴급 요청 실패는 쓰러짐만 (3회 실패 게임오버 없음). 코드는 이미 이 방식이므로 변경 없음.
+- 변경: 긴급 요청은 두 번째 전투 이후 (세 번째 전투부터) 나온다 (`DungeonRules.spawn_battles(..., first_battle=3)`, `DungeonFlow`).
+- 변경: 마을 보관 최소치가 던전 번호에 따라 늘어난다 (`data/village/village.json` `sell_reserve_by_dungeon`, 10 이후 마지막 값 유지). 물약 2→5, 무기 1→3, 방어구 1→3, 주문서 0→2. `VillageRules.load_config(dungeon_no)`, `VillageFlow.open(override, dungeon_no)`.
+- 변경: 마을 안내 문구를 설정에서 생성 (`VillageRules.keep_text`). 이전 문구 (주문서 2 · 장비 · 재료 1) 는 실제 규칙과 달라 제거.
+- 검증: PBT seed=20261124 tests=139 failed=0

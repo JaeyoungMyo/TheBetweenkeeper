@@ -39,3 +39,19 @@ func test_intake_always_contains_a_potion() -> void:
 	expect(DungeonRules.ensure_potion(["sword", "helmet"]).has("potion_hp"), "a potion replaces the first kind when missing")
 	expect(DungeonRules.ensure_potion(["potion_hp", "sword"]) == ["potion_hp", "sword"], "existing potion is kept")
 	expect(DungeonRules.ensure_potion([]).is_empty(), "no intake means no change")
+
+
+func test_reserve_grows_with_dungeon_number() -> void:
+	var d1: Dictionary = VillageRules.load_config(1)["sell_reserve_by_category"]
+	var d10: Dictionary = VillageRules.load_config(10)["sell_reserve_by_category"]
+	expect(d1["물약"] == 2 and d1["무기"] == 1 and d1["방어구"] == 1, "dungeon 1 keeps 2 potions, 1 weapon, 1 armor")
+	expect(d10["물약"] > d1["물약"] and d10["무기"] > d1["무기"] and d10["주문서"] > d1["주문서"], "dungeon 10 keeps more of each")
+	expect(VillageRules.load_config(99)["sell_reserve_by_category"] == d10, "after dungeon 10 the last values stay")
+
+
+func test_urgent_quests_start_after_second_battle() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for trial in 30:
+		for b in DungeonRules.spawn_battles(6, 2, rng, 3):
+			expect(b >= 3, "no quest before the third battle")

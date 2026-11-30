@@ -35,12 +35,15 @@ static func roll_intake(rng: RandomNumberGenerator, min_n: int, max_n: int) -> i
 
 
 ## 퀘스트가 발생할 전투 번호 (1부터, 오름차순, 서로 다름)
-static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumberGenerator) -> Array[int]:
+## first_battle: 이 전투 번호부터 요청이 나올 수 있다 (기본 1, 던전에서는 3 = 두 번째 전투 이후)
+static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumberGenerator, first_battle: int = 1) -> Array[int]:
 	var pool: Array[int] = []
-	for i in range(1, battle_total + 1):
+	for i in range(first_battle, battle_total + 1):
 		pool.append(i)
 	var picked: Array[int] = []
-	for k in mini(quest_count, battle_total):
+	if pool.is_empty():
+		return picked
+	for k in mini(quest_count, pool.size()):
 		var idx := rng.randi_range(0, pool.size() - 1)
 		picked.append(pool[idx])
 		pool.remove_at(idx)

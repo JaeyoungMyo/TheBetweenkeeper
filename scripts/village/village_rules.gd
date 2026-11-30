@@ -5,8 +5,22 @@ extends RefCounted
 const PATH := "res://data/village/village.json"
 
 
-static func load_config() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(PATH))
+## 던전 번호에 맞는 보관 최소치를 넣어 돌려준다 (10 이후는 마지막 값)
+static func load_config(dungeon_no: int = 1) -> Dictionary:
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var rows: Array = cfg["sell_reserve_by_dungeon"]
+	cfg["sell_reserve_by_category"] = rows[clampi(dungeon_no, 1, rows.size()) - 1]
+	return cfg
+
+
+## 화면 안내용: 남기는 분류와 개수 ("물약 2개 · 무기 1개 · 방어구 1개 는 남겨요")
+static func keep_text(config: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for cat in config["sell_reserve_by_category"]:
+		var n := int(config["sell_reserve_by_category"][cat])
+		if n > 0:
+			parts.append("%s %d개" % [cat, n])
+	return "%s 는 남겨요" % " · ".join(parts) if not parts.is_empty() else "모두 팔아요"
 
 
 ## 보관 최소치 (분류별): 마을에서 그 분류를 이만큼 남긴다 (물약 2 · 무기 1 · 방어구 1). 목록에 없는 분류는 전부 판다
