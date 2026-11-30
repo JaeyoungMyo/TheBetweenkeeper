@@ -53,15 +53,47 @@ func close() -> void:
 	state = State.CLOSED
 
 
-## 전달 선반의 판매 가능 아이템을 전부 판다 (물약 같은 제외 품목은 남는다)
+## 전달 선반의 아이템을 판다. 종류별 보관 최소치 (reserve) 를 넘는 만큼만 판다
 func _sell_ready() -> void:
-	for item in output.take_matching(func(i: ItemInstance) -> bool: return VillageRules.is_sellable(config, i)):
+	for item: ItemInstance in output.items.duplicate():
+		if _holding(item.data.item_id) <= VillageRules.reserve_for(config, item):
+			continue
+		output.items.erase(item)
 		item.state = ItemInstance.State.SOLD
 		sold += 1
 		# 판매 아이템 N개마다 SP 1 (economy 설정 sell_items_per_sp)
 		if sold % int(config["sell_items_per_sp"]) == 0:
 			sp += 1
 			EconomyManager.add_run_sp(1)
+
+
+## 판매 퀘스트 목록: 지금 팔 수 있는 종류와 개수 (가진 수 - 보관 최소치). 없으면 "없음"
+func pending_sales() -> String:
+	var counts := {}
+	var names := {}
+	var reserve := {}
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.SOLD:
+			continue
+		var kind: String = item.data.item_id
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		names[kind] = item.data.display_name
+		reserve[kind] = VillageRules.reserve_for(config, item)
+	var parts := PackedStringArray()
+	for kind in counts:
+		var n: int = int(counts[kind]) - int(reserve[kind])
+		if n > 0:
+			parts.append("%s %d개" % [names[kind], n])
+	return ", ".join(parts) if not parts.is_empty() else "없음"
+
+
+## 같은 종류로 아직 팔지 않고 가진 아이템 수 (보관 · 바닥 · 손 · 전달 선반)
+func _holding(kind: String) -> int:
+	var n := 0
+	for item: ItemInstance in ItemManager.items.values():
+		if item.data.item_id == kind and item.state != ItemInstance.State.SOLD:
+			n += 1
+	return n
 
 
 func _end() -> void:

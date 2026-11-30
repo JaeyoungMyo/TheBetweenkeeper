@@ -13,7 +13,7 @@ func _item(kind: String) -> ItemInstance:
 	return ItemManager.create_item(data, 0)
 
 
-func test_delivered_sellable_items_sell_at_once() -> void:
+func test_delivered_items_sell_above_reserve_at_once() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
@@ -26,24 +26,26 @@ func test_delivered_sellable_items_sell_at_once() -> void:
 		it.state = ItemInstance.State.DELIVERED
 		space.put(it)
 	flow.on_output_changed()
-	expect(flow.sold == 2 and space.size() == 0, "both sellable items sold at once")
-	expect(EconomyManager.run_sp == sp_before, "2 items give no SP yet (1 SP per 5 items)")
+	expect(flow.sold == 1 and space.size() == 1, "2 swords: sell 1, keep 1 (equipment reserve)")
+	expect(EconomyManager.run_sp == sp_before, "1 item gives no SP yet (1 SP per 5 items)")
 	expect(flow.state == VillageFlow.State.SELL, "village stays open until time runs out")
 
 
-func test_potions_and_leftovers_go_to_map_when_time_ends() -> void:
+func test_reserve_keeps_two_potions_and_leftovers_go_to_map() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
 	var space := DeliverySpace.new()
 	var flow := VillageFlow.new(space, Callable(self, "_place"))
 	flow.open({"time_limit": 1.0})
-	var potion := _item("potion_hp")
-	potion.state = ItemInstance.State.DELIVERED
-	space.put(potion)
+	var potions: Array = []
+	for k in 3:
+		var p := _item("potion_hp")
+		p.state = ItemInstance.State.DELIVERED
+		space.put(p)
+		potions.append(p)
 	flow.on_output_changed()
-	expect(space.size() == 1, "potions are not sold")
+	expect(flow.sold == 1 and space.size() == 2, "3 potions in the world: sell 1, keep 2 (got sold %d)" % flow.sold)
 	flow.tick(1.5)
 	expect(flow.state == VillageFlow.State.DONE, "village ends when time is up")
-	expect(_placed.has(potion) and potion.state == ItemInstance.State.INCOMING, "leftover potion moved to map")
-	expect(space.size() == 0, "output emptied")
+	expect(_placed.size() == 2 and space.size() == 0, "leftover potions moved to map")

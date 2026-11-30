@@ -2,7 +2,9 @@
   "sell_sec_per_item": 2.5,
   "sell_min_time": 30,
   "sell_items_per_sp": 5,
-  "sell_excluded_categories": [
-    "물약"
-  ]
+  "sell_reserve_default": 1,
+  "sell_reserve_by_category": {
+    "물약": 2,
+    "주문서": 2
+  }
 }

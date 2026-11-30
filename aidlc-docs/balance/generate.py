@@ -97,7 +97,7 @@ def gen_dungeons():
 ## 마을 판매
 - 제한 시간 안에 판매할 아이템을 전달 선반에 넣으면 바로 팔린다. 성공 · 실패는 없다
 - 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
-- 물약은 판매 제외 (`data/village/village.json` `sell_excluded_categories`)
+- 종류별 보관 최소치 (`sell_reserve_by_category`): 물약 · 주문서 2개, 나머지 (장비 · 재료) 1개. 최소치 이상만 판다
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 아이템 평균 무게: {avg_w:.1f}
 """
