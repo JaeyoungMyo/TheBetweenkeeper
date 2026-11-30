@@ -16,9 +16,11 @@ func _ready() -> void:
 	hud.position = Vector2(32, 12)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
-	panel.position = Vector2(400, 150)
-	panel.custom_minimum_size = Vector2(480, 0)
-	panel.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
+	# 화면 가운데 (맵 중간)에 놓는다
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.add_theme_stylebox_override("panel", _panel_style())
 	panel.add_child(_box)
 	panel.hide()
 	add_child(panel)
@@ -81,26 +83,94 @@ func close() -> void:
 func _rebuild() -> void:
 	_clear(_box)
 	var title := Label.new()
-	title.text = "증강 상점   (SP %d)" % EconomyManager.run_sp
+	title.text = "증강 상점      SP %d" % EconomyManager.run_sp
+	title.add_theme_font_size_override("font_size", 22)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
+	# 카드 3장을 가로로 놓는다 (등급에 따라 색이 다르다)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_box.add_child(row)
 	for i in EconomyManager.offers.size():
-		var a: Dictionary = EconomyManager.offers[i]
-		var b := Button.new()
-		b.name = "offer-%d-button" % i
-		b.text = "[%s] %s: %s   ·   %d SP" % [_rarity_name(a["rarity"]), a["name"], a["desc"], EconomyManager.augment_price()]
-		b.pressed.connect(_buy.bind(i))
-		_box.add_child(b)
+		row.add_child(_card(i, EconomyManager.offers[i]))
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override("separation", 20)
+	_box.add_child(foot)
 	var reroll_btn := Button.new()
 	reroll_btn.name = "reroll-button"
-	reroll_btn.text = "리롤 (R)   ·   무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)   ·   %d SP" % EconomyManager.reroll_price()
+	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
 	reroll_btn.pressed.connect(_reroll)
-	_box.add_child(reroll_btn)
+	foot.add_child(reroll_btn)
 	_status.text = ""
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(_status)
 	var hint := Label.new()
-	hint.text = "↑↓ 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	hint.text = "←→ 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
-	_focus_first(_box)
+	_focus_first(row)
+
+
+## 증강 카드 한 장: 등급 색 배경, 등급 · 이름 · 설명 · 보유 · 구매 버튼
+func _card(i: int, a: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	card.name = "offer-%d-card" % i
+	card.custom_minimum_size = Vector2(230, 200)
+	card.add_theme_stylebox_override("panel", _card_style(str(a["rarity"])))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	card.add_child(v)
+	var rarity := Label.new()
+	rarity.text = "[ %s ]" % _rarity_name(str(a["rarity"]))
+	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(rarity)
+	var name_label := Label.new()
+	name_label.text = str(a["name"])
+	name_label.add_theme_font_size_override("font_size", 20)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(name_label)
+	var desc := Label.new()
+	desc.text = "%s\n보유 %d / %d" % [str(a["desc"]), EconomyManager.augments.get(a["id"], 0), int(a["max"])]
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.custom_minimum_size = Vector2(200, 60)
+	v.add_child(desc)
+	var b := Button.new()
+	b.name = "offer-%d-button" % i
+	b.text = "구매  %d SP" % EconomyManager.augment_price()
+	b.pressed.connect(_buy.bind(i))
+	v.add_child(b)
+	return card
+
+
+func _card_style(rarity: String) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	var bg := Color(0.30, 0.34, 0.40)
+	var edge := Color(0.75, 0.80, 0.85)
+	match rarity:
+		"rare":
+			bg = Color(0.12, 0.30, 0.55)
+			edge = Color(0.45, 0.75, 1.0)
+		"epic":
+			bg = Color(0.34, 0.13, 0.50)
+			edge = Color(0.90, 0.55, 1.0)
+	box.bg_color = bg
+	box.border_color = edge
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(10)
+	box.set_content_margin_all(12)
+	return box
+
+
+func _panel_style() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.08, 0.09, 0.12, 0.95)
+	box.border_color = Color(0.5, 0.5, 0.6)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(20)
+	return box
 
 
 func _buy(index: int) -> void:
@@ -125,10 +195,19 @@ func _rarity_name(r: String) -> String:
 
 ## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다
 func _focus_first(box: Node) -> void:
-	for c in box.get_children():
+	var b := _first_button(box)
+	if b != null:
+		b.call_deferred("grab_focus")
+
+
+func _first_button(node: Node) -> Button:
+	for c in node.get_children():
 		if c is Button and not c.disabled:
-			c.call_deferred("grab_focus")
-			return
+			return c
+		var r := _first_button(c)
+		if r != null:
+			return r
+	return null
 
 
 func _clear(box: Node) -> void:
