@@ -17,6 +17,9 @@ var _guide_label: RichTextLabel
 var _guide_button: Button
 var _steps: Array = []
 var _step := 0
+## 디버그 로그: 콘솔과 user://tutorial_log.txt 에 남긴다 (단계 진행 원인 확인용)
+const LOG_PATH := "user://tutorial_log.txt"
+var _wait_frames := 0
 var _guide_running := false
 var _quest_kind := ""
 var _sell_ok := false
@@ -126,6 +129,7 @@ func _start_guide() -> void:
 	_step = 0
 	_guide_running = true
 	_guide.visible = true
+	_tlog("START steps=%d" % _steps.size())
 	_show_step()
 
 
@@ -186,17 +190,27 @@ func _process(delta: float) -> void:
 		return
 	var step: Dictionary = _steps[_step]
 	if step.has("check") and step["check"].call():
+		_tlog("PASS step=%d  %s" % [_step, _short(step)])
 		_step += 1
+		_wait_frames = 0
 		_show_step()
+	else:
+		# 완료 조건을 기다리는 중: 약 2초마다 상태를 남긴다 (멈춘 단계 찾기용)
+		_wait_frames += 1
+		if _wait_frames % 120 == 0:
+			_tlog("WAIT step=%d  %s | %s" % [_step, _short(step), _state()])
 
 
 func _show_step() -> void:
 	if _step >= _steps.size():
+		_tlog("END all steps done")
 		_finish_tutorial()
 		return
 	var step: Dictionary = _steps[_step]
+	_tlog("SHOW step=%d  %s | info=%s has_check=%s has_enter=%s | %s" % [_step, _short(step), str(step.get("info", false)), str(step.has("check")), str(step.has("enter")), _state()])
 	if step.has("enter") and not step.get("entered", false):
 		step["entered"] = true
+		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
 	_guide_label.text = step["text"]
 	_guide_button.visible = step.get("info", false)
@@ -206,6 +220,7 @@ func _show_step() -> void:
 
 
 func _on_guide_next() -> void:
+	_tlog("NEXT button pressed at step=%d" % _step)
 	_step += 1
 	_show_step()
 
@@ -347,3 +362,31 @@ func _stored_count() -> int:
 
 func _all_stored() -> bool:
 	return not tutorial_items.is_empty() and _stored_count() == tutorial_items.size()
+
+
+## 디버그 로그 한 줄 (콘솔 + 파일)
+func _tlog(msg: String) -> void:
+	var line := "[TUTORIAL %s] %s" % [Time.get_time_string_from_system(), msg]
+	print(line)
+	var f: FileAccess = FileAccess.open(LOG_PATH, FileAccess.READ_WRITE) if FileAccess.file_exists(LOG_PATH) else FileAccess.open(LOG_PATH, FileAccess.WRITE)
+	if f != null:
+		f.seek_end()
+		f.store_line(line)
+		f.close()
+
+
+## 단계 설명 요약 (BBCode 와 줄바꿈을 지운 앞부분)
+func _short(step: Dictionary) -> String:
+	var t: String = str(step.get("text", "(info)"))
+	var plain := t.replace("[b]", "").replace("[/b]", "").replace("\n", " ")
+	return "\"" + plain.substr(0, 40) + "\""
+
+
+## 지금 게임 상태 (paused, 선반 패널, 던전 상태, 들고 있는 수, 선반 수, 상점 열림)
+func _state() -> String:
+	var growth = find_child("GrowthUi", true, false)
+	var shop_open: bool = growth != null and growth.get("_open") == true
+	return "paused=%s panel=%s dungeon_state=%d carried=%d shelves=%d shop=%s village=%s" % [
+		str(get_tree().paused), str(shelf_panel.visible if shelf_panel != null else false),
+		DungeonManager.flow.state, ItemManager.carried_ids.size(), shelves.size(),
+		str(shop_open), str(_ui._village_active if _ui != null else false)]
