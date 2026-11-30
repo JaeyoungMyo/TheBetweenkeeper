@@ -162,13 +162,10 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트
 	s.append({"text": "[b]6. 마을 퀘스트[/b] 용사가 마을에 도착했어요! 요청 품목 [b]검[/b] 과 [b]투구[/b] 를 선반에서 꺼내서 [b]전달 선반[/b] 에 [b]Z[/b] 로 넣어 주세요. 팔리면 SP 를 받을 수 있어요~", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"), "check": func() -> bool: return _sell_ok})
-	# 7. 선반 구매와 확장
-	s.append({"text": "[b]7. 선반 증강[/b] 이번에는 상점에 [b]선반 추가[/b] 가 나와요. 골라 사면 선반이 하나 늘어요! 새 선반에도 물건을 넣어 보세요. (B 로 열고 ↑↓ 로 고르고 Enter)", "enter": func() -> void: _offer_for("shelf_add"), "check": func() -> bool: return room_shelves() >= 2})
-	s.append({"text": "[b]7. 칸 증강[/b] 마지막으로 [b]선반 칸 추가[/b] 를 골라 주세요. 1번 선반에 칸이 하나씩 늘어나요~", "enter": func() -> void: _offer_for("slot_add"), "check": func() -> bool: return shelves[0].state.slot_count > 3})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
 	s.append({"info": true, "text": "[b]실패와 게임오버[/b] 긴급 요청을 시간 안에 못 채우면 실패가 1 쌓여요. [b]실패 3번[/b] 이면 게임오버예요ㅠ 던전이나 마을 방문이 끝날 때마다 자동 저장되니까, 메인 메뉴의 [b]이어하기[/b] 로 이어서 할 수 있어요."})
 	s.append({"info": true, "text": "[b]마을 방문과 무게[/b] 마을에서는 용사가 판매한 물건의 가치만큼 SP 를 받아요. 증강은 SP 로 상점에서 사요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가니까, 넘치면 다른 칸을 써 주세요!"})
-	s.append({"info": true, "text": "[b]가방, 메뉴[/b] 손에 드는 개수는 증강 상점의 [b]가방 확장[/b] 으로 늘릴 수 있어요. [b]P[/b] 나 [b]ESC[/b] 는 메뉴예요. 메뉴에서 게임을 멈추고, 설정과 조작 안내도 볼 수 있어요~"})
+	s.append({"info": true, "text": "[b]메뉴[/b] [b]P[/b] 나 [b]ESC[/b] 는 메뉴예요. 메뉴에서 게임을 멈추고, 설정과 조작 안내도 볼 수 있어요~"})
 	s.append({"info": true, "text": "[b]스킬과 환생[/b] 판에서 모은 스킬 포인트는 판이 끝나거나 메뉴의 환생에서 쌓여요. 메인 메뉴의 스킬에서 찍으면 계속 남아요. 던전 2 에 도달하면 환생할 수 있어요."})
 	s.append({"info": true, "text": "[b]조작 요약[/b] 이동 방향키 · 줍기 X · 선반 열기 E (열면 이동이 잠겨요) · 칸 고르기 ↑↓ · 칸 안 아이템 고르기 ←→ · 꺼내기 X · 칸에 넣기 1~6 · 내려놓기 Z · 증강 상점 B (R 리롤) · 메뉴 P 또는 ESC. 스킬로 대시 (Shift) 와 같은 아이템 찾기 (Q) 를 쓸 수 있어요. 헷갈리면 언제든 다시 봐 주세요!"})
 	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했어요! 이제 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 봐요. 시작 버튼을 누르면 메인 메뉴로 돌아가요~"})
@@ -278,10 +275,6 @@ func _quest_done() -> bool:
 
 func _grant_sp(n: int) -> void:
 	EconomyManager.add_run_sp(n)
-
-func _offer_for(id: String) -> void:
-	EconomyManager.add_run_sp(30)
-	EconomyManager.refresh_offers([id])
 
 func _spawn_floor_item() -> void:
 	_floor_item = add_item(load("res://data/items/axe.tres"), Vector2(500, 430))
