@@ -5,7 +5,6 @@ extends TestBase
 func test_sell_value_falls_back_to_weight_when_no_base() -> void:
 	var d := ItemData.new()
 	d.weight = 4
-	d.base_price = 0
 	expect(EconomyManager.sell_value(d) == 40, "weight x 10 when base is 0")
 
 

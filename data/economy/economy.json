@@ -1,5 +1,4 @@
 {
-  "price_per_weight": 10,
   "sell_rate_by_category": {
     "무기": 0.9,
     "방어구": 0.9,
@@ -19,5 +18,6 @@
     "normal": 1,
     "rare": 2,
     "epic": 3
-  }
+  },
+  "value_per_weight": 10
 }

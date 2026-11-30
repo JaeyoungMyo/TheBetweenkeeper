@@ -96,7 +96,7 @@ def gen_dungeons():
 
 ## 판매 가능 여부와 판매가
 - 판매는 마을 방문의 판매 퀘스트로만 한다. 직접 판매는 없다
-- 판매가 = 무게 x {eco.get("price_per_weight", 10)} x 분류 비율 (`data/economy/economy.json`)
+- 판매가 = 무게 x {eco.get("value_per_weight", 10)} x 분류 비율 (`data/economy/economy.json`)
 - 분류 비율: {", ".join(f"{k} {int(v * 100)}%" for k, v in eco.get("sell_rate_by_category", {}).items())}
 - 물약은 판매 제외 (`data/village/village.json` `sell_excluded_categories`)
 - 아이템 평균 무게: {avg_w:.1f}

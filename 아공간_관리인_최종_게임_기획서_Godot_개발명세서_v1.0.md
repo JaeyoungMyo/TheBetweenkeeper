@@ -660,7 +660,7 @@ extends Resource
 @export var weight: float
 @export var footprint: Vector2  # 물리 겹침 검사용 기술 값 (적재 규칙에 사용하지 않음)
 @export var icon: Texture2D
-@export var base_price: int
+# (base_price 제거 v1.1: 판매 가치 = 무게 x value_per_weight)
 @export var rarity: String
 @export var allowed_facilities: Array[String]
 ```

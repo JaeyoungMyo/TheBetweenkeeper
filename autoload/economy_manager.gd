@@ -141,7 +141,7 @@ func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 ## 판매 가치: 기본 가치 x 분류 비율. 판매는 마을 방문의 판매 퀘스트로만 하며, 가치는 SP 로 환산된다 (직접 판매 없음)
 ## 분류 비율: 무기 · 방어구 (장비) 90%, 재료 · 주문서 (잡템) 100%. 물약은 마을 판매에서 제외 (village.json)
 func sell_value(data: ItemData) -> int:
-	var base: int = data.base_price if data.base_price > 0 else data.weight * int(config["price_per_weight"])
+	var base: int = data.weight * int(config["value_per_weight"])
 	var rates: Dictionary = config.get("sell_rate_by_category", {})
 	var rate: float = float(rates.get(data.category, 1.0))
 	return roundi(base * rate)

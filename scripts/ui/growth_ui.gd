@@ -6,7 +6,7 @@ var room: StorageRoom
 var hud := Label.new()
 var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
-var _status := Label.new()
+var _message := ""
 var _open := false
 
 
@@ -66,7 +66,7 @@ func open() -> void:
 	if EconomyManager.offers.is_empty():
 		EconomyManager.refresh_offers()
 	_open = true
-	_status.text = ""
+	_message = ""
 	_rebuild()
 	panel.show()
 	get_tree().paused = true
@@ -103,9 +103,10 @@ func _rebuild() -> void:
 	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
 	reroll_btn.pressed.connect(_reroll)
 	foot.add_child(reroll_btn)
-	_status.text = ""
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_box.add_child(_status)
+	var status := Label.new()
+	status.text = _message
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(status)
 	var hint := Label.new()
 	hint.text = "←→ 고르기 · Enter 구매 · R 리롤 · B 닫기"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -175,17 +176,17 @@ func _panel_style() -> StyleBoxFlat:
 
 func _buy(index: int) -> void:
 	if EconomyManager.buy_offer(index, ItemManager, room):
-		_status.text = "구매했어요"
+		_message = "구매했어요"
 	else:
-		_status.text = "SP 가 모자라요"
+		_message = "SP 가 모자라요"
 	_rebuild()
 
 
 func _reroll() -> void:
 	if EconomyManager.reroll():
-		_status.text = "후보를 다시 뽑았어요"
+		_message = "후보를 다시 뽑았어요"
 	else:
-		_status.text = "SP 가 모자라요"
+		_message = "SP 가 모자라요"
 	_rebuild()
 
 
