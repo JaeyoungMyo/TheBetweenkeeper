@@ -73,6 +73,9 @@ func _process(delta: float) -> void:
 			_open_village()
 		return
 	if _village_active:
+		# Enter: 지금까지 넣은 것만 팔고 마을 판매를 끝낸다
+		if Input.is_action_just_pressed("village_skip"):
+			village.finish_now()
 		_process_village(delta)
 		return
 	if not _running:
@@ -222,7 +225,7 @@ func _refresh_quest() -> void:
 ## 마을 판매 상태: 남은 시간, 이번 방문에 판 개수와 SP
 func _show_village() -> void:
 	_quest_box.visible = true
-	var body := "팔 것: %s\n남은 시간 %d초\n판매 %d개 (+%d SP)\n(물약 · 주문서 2개, 장비 · 재료 1개는 남겨요)" % [village.pending_sales(), ceili(village.time_left), village.sold, village.sp]
+	var body := "팔 것: %s\n남은 시간 %d초\n판매 %d개 (+%d SP)\nEnter: 여기까지만 팔고 끝내기\n(물약 · 주문서 2개, 장비 · 재료 1개는 남겨요)" % [village.pending_sales(), ceili(village.time_left), village.sold, village.sp]
 	if body != _shown_quest_text:
 		_shown_quest_text = body
 		_quest_text.text = "[b]마을 판매[/b]\n" + body

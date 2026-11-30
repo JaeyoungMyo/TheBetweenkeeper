@@ -49,6 +49,12 @@ func on_output_changed() -> void:
 		_sell_ready()
 
 
+## 플레이어가 판매를 일찍 끝낸다 (Enter): 지금까지 넣은 것만 팔고, 남은 것은 맵으로 돌아간다
+func finish_now() -> void:
+	if state == State.SELL:
+		_end()
+
+
 func close() -> void:
 	state = State.CLOSED
 
