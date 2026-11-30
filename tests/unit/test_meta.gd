@@ -86,11 +86,11 @@ func test_same_run_is_banked_only_once() -> void:
 	m.reset_all()
 
 
-func test_rebirth_points_bank_even_without_sp() -> void:
+func test_rebirth_points_bank_into_skill_points() -> void:
 	var m = _meta()
 	var id := randi() + 1
 	expect(m.bank(0, id, 5), "rebirth points alone are banked")
-	expect(m.rebirth_points == 5 and m.points == 0, "5 rebirth points, no sp")
+	expect(m.points == 5, "rebirth points become skill points (one currency)")
 	expect(not m.bank(0, id, 5), "same run is banked only once")
 	m.reset_all()
 

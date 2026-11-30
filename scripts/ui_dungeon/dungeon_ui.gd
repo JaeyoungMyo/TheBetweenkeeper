@@ -251,7 +251,7 @@ func _on_game_over(failures: int) -> void:
 	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
 	EconomyManager.run_sp = 0
 	EconomyManager.run_rebirth = 0
-	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (보유 %d)\n이번 판 환생 포인트 +%d (보유 %d)" % [failures, DungeonManager.failures.max_count(), earned, MetaService.points, rebirth_earned, MetaService.rebirth_points]
+	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [failures, DungeonManager.failures.max_count(), earned + rebirth_earned, rebirth_earned, MetaService.points]
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true

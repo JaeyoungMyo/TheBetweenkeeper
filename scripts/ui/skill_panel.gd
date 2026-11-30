@@ -78,7 +78,7 @@ func _close() -> void:
 
 
 func refresh() -> void:
-	_points.text = "보유 포인트 %d    환생 포인트 %d    환생 %d 회" % [MetaService.points, MetaService.rebirth_points, MetaService.rebirths]
+	_points.text = "보유 스킬 포인트 %d    환생 %d 회" % [MetaService.points, MetaService.rebirths]
 	for s in MetaService.SKILLS:
 		var b: Button = _buttons[s["id"]]
 		var lv := MetaService.level(s["id"])
