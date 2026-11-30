@@ -153,13 +153,13 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 큰일이에요! 왼쪽 아래에 [b]긴급 요청 (회복약 1개)[/b] 이 떴어요. 선반을 열고 [b]회복약[/b] 이 든 칸을 ↑↓ 로, 아이템을 ←→ 로 고른 뒤 [b]X[/b] 로 꺼내 주세요!", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 선반[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 주세요.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고 증강을 하나 사 보세요. 증강은 SP 로 사고, [b]R[/b] 로 후보를 다시 뽑을 수 있어요.", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
+	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고 증강을 하나 사 보세요. 증강은 SP 로 사고, [b]R[/b] 로 후보를 다시 뽑을 수 있어요. 사고 나면 [b]B[/b] 로 닫아 주세요.", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 6초예요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트
 	s.append({"text": "[b]6. 마을 퀘스트[/b] 용사가 마을에 도착했어요! 요청 품목 [b]검[/b] 과 [b]투구[/b] 를 선반에서 꺼내서 [b]전달 선반[/b] 에 [b]Z[/b] 로 넣어 주세요. 팔리면 SP 를 받을 수 있어요~", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"), "check": func() -> bool: return _sell_ok})
 	# 7. 선반 구매와 확장
-	s.append({"text": "[b]7. 선반 증강[/b] 이번에는 상점에 [b]선반 추가[/b] 가 나와요. 골라서 새 선반을 열어 보세요! (B 로 열고 ↑↓ 로 고르고 Enter)", "enter": func() -> void: _offer_for("shelf_add"), "check": func() -> bool: return room_shelves() >= 2})
+	s.append({"text": "[b]7. 선반 증강[/b] 이번에는 상점에 [b]선반 추가[/b] 가 나와요. 골라 사면 선반이 하나 늘어요! 새 선반에도 물건을 넣어 보세요. (B 로 열고 ↑↓ 로 고르고 Enter)", "enter": func() -> void: _offer_for("shelf_add"), "check": func() -> bool: return room_shelves() >= 2})
 	s.append({"text": "[b]7. 가방 증강[/b] 이번에는 [b]가방 확장[/b] 을 사 보세요. 손에 드는 개수가 늘어나요!", "enter": func() -> void: _offer_for("bag_add"), "check": func() -> bool: return ItemManager.bag_size >= 3})
 	s.append({"text": "[b]7. 칸 증강[/b] 마지막으로 [b]선반 칸 추가[/b] 를 골라 주세요. 1번 선반에 칸이 하나씩 늘어나요~", "enter": func() -> void: _offer_for("slot_add"), "check": func() -> bool: return shelves[0].state.slot_count > 3})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
