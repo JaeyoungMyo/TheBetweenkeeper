@@ -21,7 +21,7 @@
 "남은 전투 시간이 제한 시간을 채울 때" 를 어떻게 계산할지 정해야 합니다.
 A) (현재 전투의 남은 시간) + (남은 전투 수 × 전투 길이) ≥ 제한 시간 (추천)
 B) 남은 전투 수 ≥ 2 인 고정 규칙
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
@@ -29,7 +29,7 @@ X) Other (please describe after [Answer]: tag below)
 전투 길이 (초) 의 출처를 정해야 합니다. 현재는 dungeon_ui 의 상수 (16초) 가 있습니다.
 A) 상수 16초 사용, 던전마다 같음 (추천)
 B) 던전별 설정값으로 분리 (`dungeons.json`)
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
@@ -37,14 +37,14 @@ X) Other (please describe after [Answer]: tag below)
 요청을 언제 확인해 시작할지 정해야 합니다.
 A) 전투가 시작될 때만 확인 (추천: 현재 구조 유지)
 B) 전투 중 일정 간격마다 확인
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
 ### FD3-Q4. 게임오버 확인 시점
 A) 매 프레임 확인 (추천: 현재 유지)
 B) 입고와 흩뿌림 직후에만 확인
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
@@ -52,7 +52,7 @@ X) Other (please describe after [Answer]: tag below)
 대기 중인 요청이 던전 끝날 때까지 시작되지 못하면 어떻게 할지 정해야 합니다 (RQ5 A: 버림).
 A) 던전 끝나면 버린다. 다음 던전으로 넘기지 않는다 (추천, RQ5 A)
 B) 다음 던전 첫 전투까지 유지
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 

@@ -21,7 +21,7 @@
 "보유량" 을 어디까지 셀지 정해야 합니다.
 A) 보관 · 바닥 · 손 · 전달 영역 전체 (추천: 현재 구현)
 B) 전달 영역 (판매 대상) 만
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
@@ -29,27 +29,46 @@ X) Other (please describe after [Answer]: tag below)
 던전별 최소치 표의 값을 어떻게 할지 정해야 합니다 (기획서 6.2).
 A) 기획서 6.2 표 그대로 (추천)
 B) 표를 바꾼다 (값을 알려 줌)
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
 ### FD4-Q3. 제한 시간 공식
 A) 아이템 평균 × 2.5초, 최소 30초, 튜토리얼 120초 (추천: 현재 구현)
 B) 던전마다 고정 시간
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
 ### FD4-Q4. 판매 SP 비율
 A) 판매 5개마다 SP 1 (추천: 현재 구현)
 B) 판매 가치에 따른 SP
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두추천")
 
 [Answer]:
 
-### FD4-Q5. 시간 만료 시 전달 영역 아이템
-A) 맵으로 되돌린다 (추천: 현재 구현, 기획서 6.1)
-B) 최소치 밖의 아이템만 판매하고 나머지는 전달 영역에 남긴다
+### FD4-Q5. 제한 시간이 끝났을 때 전달 영역에 남은 아이템 (상세)
+
+현재 구현과 기획서 6.1 은 "시간이 끝나면 전달 영역에 남은 아이템은 맵으로 돌아간다" 입니다. 예를 들어 전달 영역에 검 3자루와 투구 1개가 있고, 최소 수량이 무기 1, 방어구 1 이라면 다음과 같이 됩니다.
+
+- 판매 전 보유: 검 3 (무기), 투구 1 (방어구)
+- 판매 결과 (공통): 검 2자루 판매, 투구는 최소 1개라서 판매 안 함
+- 시간 끝난 뒤 남는 것: 검 1자루 (최소치 때문에 남은 것), 투구 1개
+
+차이는 "시간이 끝난 뒤, 전달 영역에 아직 최소치 밖의 아이템이 있을 때 어떻게 하는가" 입니다.
+
+A) 맵으로 돌린다 (추천, 현재 구현). 전달 영역에 있던 것은 모두 맵으로 돌아가고, 다음 던전의 정리 대상이 된다.
+   - 장점: 구현이 단순하고, 기획서 6.1 과 일치한다.
+   - 단점: 시간 안에 못 넣은 판매 가능한 아이템은 팔리지 않고 쌓인다.
+
+B) 최소치 밖의 아이템은 시간이 끝난 뒤에도 자동으로 판다.
+   - 장점: 플레이어가 시간을 놓쳐도 정리 효과가 난다.
+   - 단점: 제한 시간의 의미가 약해지고, 기획서 6.1 과 다르다.
+
+C) 시간이 끝나면 마을 방문을 한 번 더 연장 (짧은 추가 시간) 을 준다.
+   - 장점: 손이 느린 플레이어도 정리할 수 있다.
+   - 단점: 시간 공식 (아이템 평균 × 2.5초) 을 바꿔야 하고, 규칙이 복잡해진다.
+
 X) Other (please describe after [Answer]: tag below)
 
 [Answer]:
