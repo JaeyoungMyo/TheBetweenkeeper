@@ -46,6 +46,16 @@ func test_augment_max_is_enforced() -> void:
 	e.free()
 
 
+func test_free_rerolls_cost_no_sp() -> void:
+	var e = _eco()
+	e.run_sp = 0
+	e.free_rerolls = 2
+	e.refresh_offers()
+	expect(e.reroll() and e.reroll() and e.free_rerolls == 0 and e.run_sp == 0, "two free rerolls cost no SP")
+	expect(not e.reroll(), "third reroll needs SP")
+	e.free()
+
+
 func test_sell_augment_raises_sale_price_and_sp() -> void:
 	var e = _eco()
 	e.augments["sell"] = 1

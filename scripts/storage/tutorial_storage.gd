@@ -161,7 +161,7 @@ func _build_steps() -> Array:
 	# 7. 선반 구매와 확장
 	s.append({"text": "[b]7. 선반 증강[/b] 이번에는 상점에 [b]선반 추가[/b] 가 나와요. 골라서 새 선반을 열어 보세요! (B 로 열고 ↑↓ 로 고르고 Enter)", "enter": func() -> void: _offer_for("shelf_add"), "check": func() -> bool: return room_shelves() >= 2})
 	s.append({"text": "[b]7. 가방 증강[/b] 이번에는 [b]가방 확장[/b] 을 사 보세요. 손에 드는 개수가 늘어나요!", "enter": func() -> void: _offer_for("bag_add"), "check": func() -> bool: return ItemManager.bag_size >= 3})
-	s.append({"text": "[b]7. 칸 증강[/b] 마지막으로 [b]선반 칸 추가[/b] 를 골라 주세요. 모든 선반에 칸이 하나씩 늘어나요~", "enter": func() -> void: _offer_for("slot_add"), "check": func() -> bool: return shelves[0].state.slot_count > 3})
+	s.append({"text": "[b]7. 칸 증강[/b] 마지막으로 [b]선반 칸 추가[/b] 를 골라 주세요. 1번 선반에 칸이 하나씩 늘어나요~", "enter": func() -> void: _offer_for("slot_add"), "check": func() -> bool: return shelves[0].state.slot_count > 3})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
 	s.append({"info": true, "text": "[b]실패와 게임오버[/b] 긴급 요청을 시간 안에 못 채우면 실패가 1 쌓여요. [b]실패 3번[/b] 이면 게임오버예요ㅠ 던전이나 마을 방문이 끝날 때마다 자동 저장되니까, 메인 메뉴의 [b]이어하기[/b] 로 이어서 할 수 있어요."})
 	s.append({"info": true, "text": "[b]마을 방문과 무게[/b] 마을에서는 용사가 판매한 물건의 가치만큼 SP 를 받아요. 증강은 SP 로 상점에서 사요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가니까, 넘치면 다른 칸을 써 주세요!"})

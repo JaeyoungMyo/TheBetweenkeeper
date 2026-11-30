@@ -6,6 +6,8 @@ var augment_table: Array
 ## 증강 등급별 추첨 가중치 (data/augments/rarity.json)
 var rarity_weights: Dictionary = {}
 var augments: Dictionary = {}
+## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
+var free_rerolls := 0
 ## 레벨: 증강을 고를 때마다 오른다 (1에서 시작)
 var level := 1
 ## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
@@ -31,6 +33,7 @@ func reset_run() -> void:
 	augments = {}
 	level = 1
 	run_rebirth = 0
+	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
 	offers = []
 	run_id = rng.randi_range(1, 2147483646)
@@ -98,6 +101,10 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 
 ## 리롤: SP 를 내고 후보를 다시 뽑는다
 func reroll(items: Node = null, room: Node = null) -> bool:
+	if free_rerolls > 0:
+		free_rerolls -= 1
+		refresh_offers()
+		return true
 	if run_sp < reroll_price():
 		return false
 	run_sp -= reroll_price()
@@ -120,7 +127,7 @@ func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 						room.grant_shelf()
 				"slot_add":
 					if room != null:
-						room.add_slot_to_all()
+						room.add_slot_next()
 			return true
 	return false
 

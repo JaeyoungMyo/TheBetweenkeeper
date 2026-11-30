@@ -197,7 +197,7 @@ func test_slot_augment_adds_slot_to_open_shelf() -> void:
 	room.shelf_panel.show_for(room.shelf.state, room.get_node("/root/ItemManager").items, "선반 1")
 	room.shelf_panel.show()
 	var before: int = room.shelves[0].state.slot_count
-	room.add_slot_to_all()
+	room.add_slot_next()
 	await _frames(2)
-	expect(room.shelves[0].state.slot_count == before + 1, "slot augment adds a slot to every shelf")
+	expect(room.shelves[0].state.slot_count == before + 1, "slot augment adds a slot to the first shelf")
 	room.free()

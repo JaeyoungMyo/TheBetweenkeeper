@@ -88,6 +88,11 @@ func speed_bonus() -> float:
 	return 0.1 * level("speed")
 
 
+## 판마다 무료 리롤 횟수 (스킬 레벨과 같다: 0 · 1 · 2 · 3)
+func free_rerolls() -> int:
+	return level("reroll_free")
+
+
 func failure_bonus() -> int:
 	return level("fail_limit")
 

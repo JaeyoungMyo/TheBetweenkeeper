@@ -135,11 +135,14 @@ func open_panel() -> void:
 
 
 ## 선반 칸 추가 증강: 모든 선반에 칸 1개 (선반당 최대 6칸)
-func add_slot_to_all() -> void:
+## 칸 증강: 1번 선반부터 차례로 칸을 하나 늘린다 (선반당 최대 6칸). 늘렸으면 true
+func add_slot_next() -> bool:
 	for s in shelves:
 		if s.state.slot_count < 6:
 			s.state.add_slot()
-	_refresh()
+			_refresh()
+			return true
+	return false
 
 
 func refresh() -> void:

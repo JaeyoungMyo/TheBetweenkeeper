@@ -92,7 +92,7 @@ func _rebuild() -> void:
 		_box.add_child(b)
 	var reroll_btn := Button.new()
 	reroll_btn.name = "reroll-button"
-	reroll_btn.text = "리롤 (R)   ·   %d SP" % EconomyManager.reroll_price()
+	reroll_btn.text = "리롤 (R)   ·   무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)   ·   %d SP" % EconomyManager.reroll_price()
 	reroll_btn.pressed.connect(_reroll)
 	_box.add_child(reroll_btn)
 	_status.text = ""
