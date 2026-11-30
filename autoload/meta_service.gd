@@ -88,6 +88,11 @@ func speed_bonus() -> float:
 	return 0.1 * level("speed")
 
 
+## 긴급 요청 제한 시간 보너스 (초): 스킬 레벨 x 3
+func quest_time_bonus() -> float:
+	return 3.0 * level("time_bonus")
+
+
 ## 판마다 무료 리롤 횟수 (스킬 레벨과 같다: 0 · 1 · 2 · 3)
 func free_rerolls() -> int:
 	return level("reroll_free")

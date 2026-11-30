@@ -93,3 +93,13 @@ func test_rebirth_points_bank_even_without_sp() -> void:
 	expect(m.rebirth_points == 5 and m.points == 0, "5 rebirth points, no sp")
 	expect(not m.bank(0, id, 5), "same run is banked only once")
 	m.reset_all()
+
+
+func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
+	var m = _meta()
+	expect(m.quest_time_bonus() == 0.0, "no time bonus at start")
+	m.bank(100, randi() + 1)
+	m.upgrade("time_bonus")
+	m.upgrade("time_bonus")
+	expect(m.quest_time_bonus() == 6.0, "level 2 gives +6 seconds")
+	m.reset_all()
