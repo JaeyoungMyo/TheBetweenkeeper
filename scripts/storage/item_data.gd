@@ -7,7 +7,6 @@ extends Resource
 @export var category: String = ""
 @export var weight: int = 1
 @export var footprint: Vector2 = Vector2(16, 16)
-@export var exp_value: int = 0
 @export var allowed_facilities: Array[String] = ["shelf_basic"]
 ## 아이콘: 스프라이트 시트와 16px 칸 좌표 (열, 행)
 @export var icon_sheet: Texture2D

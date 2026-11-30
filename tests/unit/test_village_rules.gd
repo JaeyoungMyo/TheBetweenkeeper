@@ -26,15 +26,6 @@ func test_sellable_excludes_potions_and_delivered() -> void:
 	expect(not kinds.has("scroll"), "delivered items not counted")
 
 
-func test_roll_purchases_count_and_pool() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	var pool := [{"item_id": "a", "weight": 1, "price": 1}, {"item_id": "b", "weight": 3, "price": 2}]
-	var picks := VillageRules.roll_purchases(pool, 4, rng)
-	expect(picks.size() == 4, "4 picks")
-	for p in picks:
-		expect(p["item_id"] == "a" or p["item_id"] == "b", "pick from pool")
-
 
 func test_take_returns_only_required_and_keeps_excess() -> void:
 	var space := DeliverySpace.new()

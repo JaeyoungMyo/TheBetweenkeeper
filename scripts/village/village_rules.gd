@@ -52,22 +52,3 @@ static func sell_lines(stock: Dictionary, quantity: int, line_max: int, rng: Ran
 		if int(req.get(k, 0)) > 0:
 			out.append({"item_kind": k, "required": int(req[k])})
 	return out
-
-
-## 가중치 추첨. 같은 품목이 여러 번 나올 수 있다
-static func roll_purchases(pool: Array, count: int, rng: RandomNumberGenerator) -> Array:
-	var total := 0
-	for p: Dictionary in pool:
-		total += int(p["weight"])
-	var out: Array = []
-	if total <= 0:
-		return out
-	for i in count:
-		var r := rng.randi_range(1, total)
-		var acc := 0
-		for p: Dictionary in pool:
-			acc += int(p["weight"])
-			if r <= acc:
-				out.append(p)
-				break
-	return out
