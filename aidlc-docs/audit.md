@@ -1569,3 +1569,11 @@
 **Context**: /aidlc-construction-build-and-test 승인, OPERATIONS 건너뜀
 
 ---
+
+## TEST.md 정리 (v1.3 테스트 목록)
+**Timestamp**: 2026-11-30T23:54:56+00:00
+**User Input**: "테스트 목록을 test.md로 정리해줘"
+**AI Response**: "TEST.md 를 A 자동 테스트 (파일 단위 143개: unit 96, integration 47), B 수동 체크리스트 (v1.3 기준 항목), C 제외 범위, D 문제 기록 양식으로 재구성"
+**Context**: 문서 정리
+
+---
