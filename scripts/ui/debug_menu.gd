@@ -14,6 +14,7 @@ func _ready() -> void:
 	panel.hide()
 	add_child(panel)
 	_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
+	_add("스킬 포인트 +100 (영구)", func() -> void: MetaService.bank(100, randi() + 1))
 	_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
 	_add("아이템 1개 생성", func() -> void: spawn(1))
 	_add("아이템 10개 생성", func() -> void: spawn(10))
