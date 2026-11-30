@@ -109,6 +109,11 @@ func collapse_drop_ratio() -> float:
 	return maxf(0.2, 0.5 - 0.1 * level("fail_limit"))
 
 
+## 바닥 게임오버 기준 보너스 (게임오버 완화 스킬: 레벨마다 +10)
+func floor_limit_bonus() -> int:
+	return 10 * level("floor_skill")
+
+
 func failure_bonus() -> int:
 	return 0
 

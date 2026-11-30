@@ -97,6 +97,11 @@ func put_in_delivery(item: ItemInstance) -> void:
 	delivery_changed.emit()
 
 
+## 바닥 게임오버 기준: 40 + 게임오버 완화 증강 (+5, 최대 2회) + 게임오버 완화 스킬 (+10 레벨마다)
+func floor_limit() -> int:
+	return FLOOR_OVERFLOW + 5 * int(EconomyManager.augments.get("floor_add", 0)) + MetaService.floor_limit_bonus()
+
+
 ## 바닥 (정리되지 않은) 아이템 개수
 func floor_count() -> int:
 	var n := 0
@@ -107,7 +112,7 @@ func floor_count() -> int:
 
 
 func _process(delta: float) -> void:
-	if flow.state != DungeonFlow.State.GAME_OVER and floor_count() >= FLOOR_OVERFLOW:
+	if flow.state != DungeonFlow.State.GAME_OVER and floor_count() >= floor_limit():
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())
 	if flow.is_ticking_quests() and quests.is_active():

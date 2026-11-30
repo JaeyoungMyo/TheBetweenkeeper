@@ -139,3 +139,24 @@ func test_floor_overflow_at_forty_items() -> void:
 	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "40 floor items: game over")
 	im.reset_run()
 	dm.reset_run()
+
+
+func test_floor_limit_grows_with_augment_and_skill() -> void:
+	var dm = Engine.get_main_loop().root.get_node("DungeonManager")
+	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
+	var m = _meta()
+	m.reset_all()
+	eco.reset_run()
+	expect(dm.floor_limit() == 40, "base floor limit 40")
+	eco.augments["floor_add"] = 1
+	expect(dm.floor_limit() == 45, "augment once: 45")
+	eco.augments["floor_add"] = 2
+	expect(dm.floor_limit() == 50, "augment twice: 50")
+	eco.reset_run()
+	m.bank(300, randi() + 1)
+	m.upgrade("floor_skill")
+	m.upgrade("floor_skill")
+	expect(dm.floor_limit() == 60, "skill level 2: 40 + 20 = 60 (got %d)" % dm.floor_limit())
+	m.reset_all()
+	eco.reset_run()
+

@@ -54,5 +54,13 @@
     "max": 3,
     "value": 3,
     "rarity": "epic"
+  },
+  {
+    "id": "floor_add",
+    "name": "게임오버 완화",
+    "desc": "바닥 게임오버 기준 +5개 (최대 2회)",
+    "max": 2,
+    "value": 5,
+    "rarity": "normal"
   }
 ]

@@ -58,6 +58,11 @@ func _draw() -> void:
 			var tip := c + Vector2(r * 0.85, 0).rotated(deg_to_rad(60))
 			draw_line(tip, tip + Vector2(-r * 0.4, -r * 0.1).rotated(deg_to_rad(60)), tint, w)
 			draw_line(tip, tip + Vector2(r * 0.05, -r * 0.45).rotated(deg_to_rad(60)), tint, w)
+		"floor":
+			# 바닥 높이 (쌓인 아이템 벽): 두 줄의 상자와 바닥선
+			for i in 3:
+				draw_rect(Rect2(c + Vector2(-r + i * r * 0.7, -r * 0.2), Vector2(r * 0.55, r * 0.9)), tint)
+			draw_line(c + Vector2(-r, r * 0.8), c + Vector2(r, r * 0.8), tint, w)
 		"bag":
 			# 가방 (손에 드는 개수)
 			draw_rect(Rect2(c + Vector2(-r, -r * 0.4), Vector2(r * 2, r * 1.5)), tint)

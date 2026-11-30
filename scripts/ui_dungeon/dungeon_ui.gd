@@ -113,7 +113,7 @@ func _refresh_hud() -> void:
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "던전 %d" % flow.dungeon_no
-	var info := "쓰러짐 %d회" % DungeonManager.failures.count
+	var info := "쓰러짐 %d회 · 바닥 %d/%d" % [DungeonManager.failures.count, DungeonManager.floor_count(), DungeonManager.floor_limit()]
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
