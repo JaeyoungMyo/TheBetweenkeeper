@@ -197,7 +197,7 @@ func _build_ui() -> void:
 	shelf_panel.position = Vector2(996, 90)
 	layer.add_child(shelf_panel)
 	message = Label.new()
-	message.position = Vector2(560, 20)
+	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
 	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	message.add_theme_font_size_override("font_size", 20)
 	layer.add_child(message)
