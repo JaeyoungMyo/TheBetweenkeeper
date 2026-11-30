@@ -1457,3 +1457,11 @@
 - 확인: 요청 수량은 후보가 모자라면 조용히 줄었다. 모자라는 경우: (1) 초반 비잡템이 적을 때, (2) 요청 성공으로 아이템이 소모 (SOLD) 되어 같은 던전의 뒤 요청 후보가 줄 때, (3) 마을 판매 후 최소 수량만 남은 상태에서 다음 던전 초반, (4) 물약이 없을 때 (조용히 건너뜀), (5) 대기열 요청이 시작될 때 후보가 이미 소모된 때.
 - 변경: `QuestRules.build_lines_from_items` 는 후보 (물약 1개 제외, 잡템 제외) 가 수량 - 1 보다 적으면 빈 배열. `QuestController` 는 일반 요청이 빈 배열이면 'deferred' 로 대기열에 남기고, 다음 전투에서 다시 본다 (고정 요청은 기존처럼 skipped).
 - 검증: PBT seed=20261124 tests=141 failed=0 (test_quest_is_not_short_when_items_run_out)
+
+## stage 스킬 이동 (Stage Jump)
+**Timestamp**: 2026-11-30T21:45:33+00:00
+**User Input**: "req 부터해줘" → 옵션 2 (수정 Modify) 선택
+**AI Response**: "뒤로 OPERATIONS - Performance Validation → INCEPTION - Requirements Analysis (재오픈). SKIP 표기: 없음, 재오픈: Requirements Analysis 이후 완료 항목 15개. 기존 requirements.md 를 v1.3 설계와 비교해 고침"
+**Context**: /aidlc-inception-requirements-analysis 이동
+
+---
