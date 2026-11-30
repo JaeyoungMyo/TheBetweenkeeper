@@ -190,10 +190,11 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
-	list_panel.position = Vector2(32, 40)
+	# 맵 왼쪽 (아이템 목록) 과 오른쪽 (선반 창) 에 맵 위쪽에 맞춰 놓는다
+	list_panel.position = Vector2(84, 90)
 	layer.add_child(list_panel)
 	shelf_panel = preload("res://scenes/ui_storage/shelf_panel.tscn").instantiate()
-	shelf_panel.position = Vector2(988, 60)
+	shelf_panel.position = Vector2(996, 90)
 	layer.add_child(shelf_panel)
 	message = Label.new()
 	message.position = Vector2(560, 20)
