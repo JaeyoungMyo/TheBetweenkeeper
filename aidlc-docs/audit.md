@@ -1521,3 +1521,11 @@
 **Context**: /aidlc-inception-units-generation Part 2 (생성)
 
 ---
+
+## Units Generation 승인
+**Timestamp**: 2026-11-30T23:28:20+00:00
+**User Input**: "승인후 계속"
+**AI Response**: "Units Generation 승인. CONSTRUCTION 진입. Functional Design 대상 U3 (던전·요청), U4 (마을·판매) 계획 작성, 질문 FD3-Q1~Q5, FD4-Q1~Q5 제시 (추천 표시). 답변 대기"
+**Context**: /aidlc-construction-functional-design (U3, U4)
+
+---
