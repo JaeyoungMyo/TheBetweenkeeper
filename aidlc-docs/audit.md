@@ -1497,3 +1497,11 @@
 **Context**: /aidlc-inception-application-design 진행
 
 ---
+
+## Application Design 산출물 작성 (답변 AD1~AD6 추천 채택)
+**Timestamp**: 2026-11-30T22:55:20+00:00
+**User Input**: "모두 추천으로 진행"
+**AI Response**: "AD1~AD6 모두 A 로 채택. components.md, component-methods.md, services.md, component-dependency.md, application-design.md 작성. 구현 차이 3건 (요청 시작 판정, 운반 개수, 마을 종료 저장) 기록. 승인 대기"
+**Context**: /aidlc-inception-application-design 산출물 작성
+
+---

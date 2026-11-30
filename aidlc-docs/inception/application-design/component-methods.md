@@ -1,175 +1,80 @@
-# 컴포넌트 메서드 (Component Methods)
+# 컴포넌트 메서드 (Component Methods) — v1.3
 
-**표기**: 시그니처는 GDScript 4 기준. 상세 비즈니스 규칙은 Functional Design (unit 별) 에서 정한다.
-**시그널 표기**: `signal name(args)` 는 발신 컴포넌트에서 선언한다 (AD-4).
+시그니처와 상위 목적만 적는다. 세부 규칙은 Functional Design (unit 별) 에서 정한다.
 
----
+## DungeonManager (오토로드)
+- `start_dungeon(no: int) -> void` — 던전 시작, 대기열 비움
+- `start_battle() -> void` — 전투 시작, 예정된 요청 시작 시도 (`_begin_quest`)
+- `finish_battle() -> void` — 전투 종료, SP 적립, 자동 저장 (던전 클리어 시)
+- `put_in_delivery(item: ItemInstance) -> void` — 전달 영역에 넣기, 요청 평가
+- `take_from_delivery(item: ItemInstance) -> void` — 전달 영역에서 꺼내기
+- `spawn_quest_now(spec: Dictionary) -> void` — 튜토리얼용 즉시 요청
+- `_begin_quest() -> void` — 요청 시작 알림, 전달 영역 아이템을 바닥으로 흩뿌림 (delivery_scattered 신호)
+- `_quest_items() -> Array[ItemInstance]` — 요청 후보 (입고 대기 · 보관 · 들고 있음)
 
-## 1. GameManager (autoload)
+## DungeonFlow (순수)
+- `start(no: int, rng: RandomNumberGenerator) -> void` — 던전 설정 로드, 전투 수 · 요청 전투 번호 계획
+- `begin_battle() -> int` — 전투 시작, 이번 전투의 요청 수
+- `finish_battle() -> Dictionary` — 전투 결과 (입고 수, 완료 여부, 고정 종류)
+- `quest_spec() -> Dictionary` — 요청 명세 (수량, 줄 수, 제한 시간, SP)
+- `can_start_quest(remaining_battle_seconds: float, time_limit: float) -> bool` — **AD2 A**: 남은 전투 시간이 제한 시간 이상일 때만 true
+- `intake_pool() -> Array[String]` — 입고 종류 풀
 
-```gdscript
-signal game_over()
-signal dungeon_saved(dungeon_no: int)
+## QuestController (순수)
+- `spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary` — 요청 시작 (진행 중이면 대기열, 구성 불가면 대기열)
+- `activate_pending(items: Array, rng: RandomNumberGenerator) -> Array` — 대기열 요청을 차례로 시작 (구성 불가면 멈춤)
+- `on_delivery_changed() -> Dictionary` — 전달 영역 변화 평가 (성공 시 SP)
+- `tick(delta: float) -> Dictionary` — 제한 시간 진행, 실패 판정
+- `fail_active() -> Dictionary` — 던전 종료 시 진행 중 요청 실패 처리
+- `clear_pending() -> void` — 대기열 비우기 (AD5 A)
 
-func start_new_game() -> void                 # 새 게임 시작, 상태 초기화
-func load_from_file_text(text: String) -> bool  # 불러오기 (SaveService 경유, 서명 실패 시 false)
-func export_save_text() -> String               # 내보내기용 JSON + 서명 텍스트
-func on_dungeon_cleared(dungeon_no: int) -> void  # DungeonManager 가 호출, 자동 저장 트리거
-func add_request_failure() -> int               # 누적 실패 증가, 현재 누적값 반환
-func is_game_over() -> bool
-func change_screen(screen_id: StringName) -> void # Main 에 화면 전환 요청
-```
+## QuestRules (순수, static)
+- `build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator) -> Array` — 물약 1 + 현존 비잡템에서 수량만큼. 후보 부족이면 빈 배열
+- `build_lines(kinds: Array, quantity: int, line_max: int, rng) -> Array` — 이전 방식 (테스트 호환용)
 
-## 2. DungeonManager (autoload)
+## VillageFlow (순수)
+- `open(override: Dictionary = {}, dungeon_no: int = 1) -> void` — 마을 방문 시작 (던전별 최소치 로드)
+- `tick(delta: float) -> void` — 제한 시간 진행
+- `on_output_changed() -> void` — 전달 영역 변화 시 판매 판정 (분류별 보유량 > 최소치 면 판매)
+- `finish_now() -> void` — Enter 로 끝내기
+- `pending_sales() -> String` — 판매 가능 분류와 개수 안내
+- `close() -> void` — 마을 종료, 남은 아이템 맵으로 복귀
 
-```gdscript
-signal battle_started(battle_no: int, total: int)
-signal battle_items_arrived(battle_no: int, count: int)
-signal dungeon_cleared(dungeon_no: int)
-signal sleep_started(seconds: float)
-signal sleep_finished()
-signal shop_opened(dungeon_no: int)
-signal shop_closed()
-signal request_started(request: Dictionary)
-signal request_result(success: bool, request_id: int)
+## VillageRules (순수, static)
+- `load_config(dungeon_no: int = 1) -> Dictionary` — 던전 번호에 맞는 최소치 행 포함
+- `reserve_for(config: Dictionary, item: ItemInstance) -> int` — 분류별 최소치 (목록에 없으면 0)
+- `keep_text(config: Dictionary) -> String` — 화면 안내 문구
+- `time_limit(config: Dictionary, dungeon_no: int) -> float` — 판매 제한 시간
 
-func start_dungeon(dungeon_no: int) -> void         # DungeonFlow 시작
-func tick(delta: float) -> void                     # DungeonFlow 와 RequestController 구동 (_process 에서 호출)
-func current_state() -> StringName                  # IDLE, BATTLE, DUNGEON_CLEAR, SLEEP, SHOP, NEXT_DUNGEON
-func start_sell_quest() -> void                     # 판매 퀘스트 발생 (긴 시간, 많은 수량, EXP 보상)
-func confirm_sale() -> int                          # 판매 퀘스트 성공 시 줄 수량만큼 판매, 획득 골드 반환
-func request_purchase(order: Array) -> void         # 구매 확정 → EconomyManager 차감 → ItemManager 입력공간 입고
-func fulfill_request(item_id: int) -> bool          # 요청 아이템 전달 (성공 시 보상)
-func fail_request(request_id: int) -> void          # 시간 초과 또는 실패 처리 → RequestRules 누적
-```
+## EconomyManager (오토로드)
+- `reset_run() -> void` — 판 상태 초기화
+- `add_run_sp(amount: int) -> void` — SP 적립 (SP 는 여기서만 바꾼다)
+- `refresh_offers(must: Array = []) -> void` — 증강 후보 뽑기
+- `buy_offer(index: int, items: Node, room: Node = null) -> bool` — 구매 (가격 지불 후 적용)
+- `choose_augment(id: String, items: Node, room: Node = null) -> bool` — 적용 (횟수 증가, 도감 기록, 환생 포인트)
+- `reroll_price() -> int`, `price_of(a: Dictionary) -> int`, `aug_count(id: String) -> int`
 
-### 2-1. DungeonFlow (하위 상태 머신, DungeonManager 소유)
+## MetaService (오토로드)
+- `level(id: String) -> int`, `upgrade(id: String) -> bool`, `reset_skills(fee: int = 20) -> bool`
+- `bank(run_sp: int, run_id: int, rebirth_pts: int) -> bool` — 판 종료 적립 (판당 1회, SP + 환생 포인트 합산)
+- `record_item(id: String) -> void`, `record_skill(id: String) -> void`, `record_augment(id: String) -> void` — 도감 기록 (AD3 A)
+- `collapse_drop_ratio() -> float`, `floor_limit_bonus() -> int`, `quest_time_bonus() -> float`, `free_rerolls() -> int`, `speed_bonus() -> float`
 
-```gdscript
-func enter(state: StringName) -> void               # 전환 한 곳에서만 호출 (AD-5)
-func on_battle_end() -> void                        # 다음 전투 또는 DUNGEON_CLEAR 로 전환
-func tick_sleep(delta: float) -> bool               # 수면 시간 누적, 끝나면 true
-```
+## ItemManager (오토로드)
+- `create_item(data: ItemData, stage_id: int) -> ItemInstance`
+- `try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool` — 줍기, 도감 기록
+- `drop_carried_at(item_id: int, feet_pos: Vector2) -> bool`
+- `upgrade_bag(amount: int = 1) -> bool` — 가방 확장 (최대 15 목표로 조정 예정)
+- `floor_position(pos: Vector2) -> Vector2`, `has_room() -> bool`
 
-### 2-2. RequestController (하위, DungeonManager 소유, AD-6)
+## SaveService / SaveData (오토로드 · 정적)
+- `save_point(point: String) -> bool` — 판 저장 (`dungeon_clear`, `village_clear`)
+- `load_save() -> Dictionary` — 이어하기 (형식 검사, 실패 시 빈 딕셔너리)
+- `delete_save() -> void`, `has_save() -> bool`, `tutorial_done_saved() -> bool`, `mark_tutorial_done() -> void`
+- `SaveData.capture(shelves, point, tutorial_done, village_visits) -> Dictionary`, `SaveData.restore(d) -> void`
 
-```gdscript
-func spawn_request(item_kind_id: StringName, seconds_limit: float) -> int   # 요청 ID 반환
-func tick(delta: float) -> Array                    # 시간 경과, 만료된 request_id 목록 반환
-func cancel(request_id: int) -> void
-```
-
-### 2-3. ShopFlow (하위, DungeonManager 소유)
-
-```gdscript
-func open(dungeon_no: int) -> void                  # 상점 단계 시작 (30초 수면 후)
-func build_offer(dungeon_no: int) -> Array          # PurchaseRoller 호출, 구매 후보 목록
-func close() -> void
-```
-
-## 3. ItemManager (autoload)
-
-```gdscript
-signal item_state_changed(item_id: int, state: StringName)
-signal item_dropped(item_id: int, position: Vector2)   # 무게 초과 또는 맵 드롭
-signal weight_rejected(facility_id: StringName, message: String)
-
-func create_item(item_data: ItemData, stage_id: int, state: StringName) -> int
-func spawn_into_input_space(item_ids: Array, rng: RandomNumberGenerator) -> void  # FR-31 무작위 입고
-func pick_up(item_id: int, carrier_id: StringName) -> bool        # 줍기 (호버 후 클릭, 키보드 병행)
-func drop_on_map(item_id: int, position: Vector2) -> void         # 패널 닫힘 상태에서 맵 드롭 (D-14)
-func place_into_facility(item_id: int, facility_id: StringName) -> bool  # 무게 검사 후 적재
-func move_to_output(item_id: int) -> bool                          # 판매 퀘스트 줄 아이템을 출력공간으로
-func get_untidied_items(stage_id_max: int) -> Array                # 미정리 누적 목록 (FR-15)
-func get_facility(facility_id: StringName) -> StorageFacility
-```
-
-### 3-1. WeightRules (순수)
-
-```gdscript
-static func total_weight(items: Array) -> float
-static func can_add(current_total: float, add_weight: float, max_weight: float) -> bool
-static func carry_speed_factor(weight: float, base_factor: float) -> float   # FR-08, 무거울수록 작음
-```
-
-### 3-2. PlacementRules (순수)
-
-```gdscript
-static func overlaps(rect_a: Rect2, rect_b: Rect2) -> bool
-static func pick_random_free_slot(bounds: Rect2, occupied: Array, rng: RandomNumberGenerator, max_tries: int) -> Variant  # 실패 시 null
-```
-
-## 4. EconomyManager (autoload)
-
-```gdscript
-signal gold_changed(new_amount: int)
-signal exp_changed(level: int, exp: int)
-signal level_up(new_level: int)
-
-func add_gold(amount: int) -> void                  # NFR-04: 골드 변경은 이 메서드로만
-func spend_gold(amount: int) -> bool                # 잔액 부족이면 false (FR-19)
-func sell_price(item_data: ItemData) -> int
-func grant_exp(item_id: int, amount: int) -> bool   # 중복 지급 방지 (FR-10), 이미 지급되었으면 false
-func draw_augment_choices(count: int, rng: RandomNumberGenerator) -> Array  # FR-11
-func apply_augment(augment_id: StringName) -> void
-func roll_purchase(dungeon_no: int, rng: RandomNumberGenerator) -> Array   # FR-18, 품목과 수량
-func buy_facility_upgrade(facility_id: StringName) -> bool                 # FR-24
-```
-
-### 4-1. GoldLedger (순수)
-
-```gdscript
-var amount: int
-func try_spend(cost: int) -> bool
-func add(value: int) -> void
-```
-
-### 4-2. ExpCalculator (순수)
-
-```gdscript
-static func exp_for_item(item_data: ItemData, rarity_multiplier: float) -> int
-static func exp_to_next_level(level: int) -> int
-```
-
-### 4-3. AugmentPool (순수)
-
-```gdscript
-static func draw_unique(pool: Array, count: int, taken: Array, rng: RandomNumberGenerator) -> Array  # 중복 제한
-```
-
-### 4-4. PurchaseRoller (순수)
-
-```gdscript
-static func roll(table: Dictionary, budget: int, rng: RandomNumberGenerator) -> Array   # [{item_kind_id, quantity}]
-```
-
-## 5. RequestRules (순수, DungeonManager 소유)
-
-```gdscript
-static func next_failure_count(current: int) -> int
-static func is_game_over(failure_count: int, limit: int) -> bool   # limit = 3 (FR-21, 설정값)
-```
-
-## 6. SaveCodec (순수, GameManager 소유)
-
-```gdscript
-static func to_json(snapshot: Dictionary) -> String
-static func from_json(text: String) -> Dictionary     # 파싱 실패 시 빈 Dictionary
-static func sign(payload: String, key: PackedByteArray) -> String   # HMAC-SHA256 hex
-static func verify(text: String, key: PackedByteArray) -> bool
-```
-
-## 7. 씬 노드 메서드 (요약)
-
-| 노드 | 주요 메서드 | 설명 |
-| --- | --- | --- |
-| `Player` | `pick_up_nearby()`, `drop_carried(position)`, `set_carry_speed(factor)` | 줍기 · 드롭 · 무게 반영 속도 |
-| `Item` | `set_hover(on: bool)`, `get_display_name()` | 호버 이름 표시 (F3) |
-| `StorageFacility` | `open_panel()`, `close_panel()`, `current_weight()`, `max_weight()`, `slots()` | 선반 패널 열림 · 닫힘 (C1) |
-| `InputSpace` | `receive(item_ids)` | 입력공간 입고 (FR-31, 무작위 위치는 ItemManager 가 계산) |
-| `OutputSpace` | `receive(item_ids)`, `collect_for_sale() -> Array` | 출력공간 적재 · 판매 대상 수집 (FR-30) |
-| `ItemListPanel` | `refresh(items)`, `on_drag_started(item_id)` | 목록 상시 표시 (FR-02) |
-| `ShelfPanel` | `show_for(facility)`, `hide()` | 선반 패널 표시 · X 버튼 (FR-03) |
-| `RequestPanel` | `show_request(request)`, `update_timer(seconds_left)` | 요청 표시 (FR-20) |
-| `HUD` | `set_gold(v)`, `set_dungeon(no)`, `set_level(lv, exp)` | 상단 · 우측 정보 (FR-27) |
-| `SaveTransferPanel` | `on_export_pressed()`, `on_import_file(text)` | 웹 내보내기 · 불러오기 (FR-26) |
+## DungeonUi (씬)
+- `_show_village() -> void` — 마을 화면 갱신 (판매 목록, 남은 시간, 안내 문구)
+- `_on_village_visit() -> void` — 마을 시작 (`village.open(override, dungeon_no)`)
+- `_finish_village() -> void` — 마을 종료: `village.close()`, 저장 호출 (`SaveService.save_point("village_clear")`), 다음 던전 시작 (AD4 A)
+- `_on_delivery_scattered(items: Array) -> void` — 흩어진 아이템을 바닥에 배치
