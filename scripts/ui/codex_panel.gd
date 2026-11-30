@@ -12,6 +12,8 @@ var _tabs_label: Label
 var _summary: Label
 var _scroll: ScrollContainer
 var _list: VBoxContainer
+var _bg: ColorRect
+var _column: VBoxContainer
 var _augments: Array = []
 var _items: Array = []
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
@@ -21,19 +23,15 @@ signal closed
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color(0.07, 0.06, 0.1, 1.0)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	_bg = ColorRect.new()
+	_bg.color = Color(0.07, 0.06, 0.1, 1.0)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
 	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.offset_top = 40
-	column.offset_bottom = -30
 	column.alignment = BoxContainer.ALIGNMENT_BEGIN
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
+	_column = column
 	_title = _label("도감", 32)
 	column.add_child(_title)
 	_tabs_label = _label("", 22)
@@ -54,11 +52,25 @@ func _ready() -> void:
 
 
 func show_panel() -> void:
+	# 열 때마다 화면 전체로 다시 맞춘다 (메뉴 안에 놓일 때 크기가 0 으로 남는 경우를 막는다)
+	_fit_to_viewport()
 	_items = _all_items()
 	_augments = _load_augments()
 	_tab = 0
 	show()
 	refresh()
+
+
+## 화면 전체를 덮는다. 메뉴 안에서는 앵커 크기가 0 으로 남을 수 있어 실제 크기를 직접 준다
+func _fit_to_viewport() -> void:
+	var vp := get_viewport_rect().size
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
+	size = vp
+	_bg.position = Vector2.ZERO
+	_bg.size = vp
+	_column.position = Vector2(0, 40)
+	_column.size = Vector2(vp.x, vp.y - 70)
 
 
 func _label(text: String, font_size: int) -> Label:

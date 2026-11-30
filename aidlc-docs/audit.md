@@ -1393,3 +1393,8 @@
 - 변경: `MetaService` 에 codex_items / codex_skills / codex_augments 기록 (meta.cfg 에 저장, 판이 바뀌어도 남음). 아이템 줍기 (`ItemManager.try_pick_up`), 증강 선택 (`EconomyManager.choose_augment`), 스킬 업그레이드 (`upgrade`) 에서 기록.
 - 검증: PBT seed=20261124 tests=133 failed=0 (test_codex.gd 추가)
 - 미검증: 도감 화면 실제 표시와 스크롤 배치는 스크린샷으로 확인하지 않음.
+
+## 도감 화면 레이아웃 수정
+- 문제: 도감이 화면 전체로 잡히지 않아 배경이 없고 목록이 왼쪽 끝에 붙었다 (앵커 크기가 메뉴 안에서 0 으로 남음).
+- 변경: `CodexPanel._fit_to_viewport()` 가 열 때마다 뷰포트 크기를 직접 준다. 배경과 본문 영역도 같은 크기로 맞춘다.
+- 확인: 스크린샷 (아이템 · 증강 탭) 에서 전체 화면 배경과 가운데 정렬 확인. 조작 안내 표는 변경 없음.
