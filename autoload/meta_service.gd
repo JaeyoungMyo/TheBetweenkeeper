@@ -113,6 +113,11 @@ func dash_cooldown() -> float:
 	return DASH_COOLDOWN[clampi(level("dash"), 1, DASH_COOLDOWN.size()) - 1]
 
 
+## 같은 아이템 찾기 쿨타임 (초, skills.json find_same_cooldown)
+func find_same_cooldown() -> float:
+	return float(JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))["find_same_cooldown"])
+
+
 func has_find_same() -> bool:
 	return level("find_same") >= 1
 

@@ -273,8 +273,13 @@ func _process(_d: float) -> void:
 	if Input.is_action_just_pressed("dash") and MetaService.has_dash():
 		if player.try_dash() == false and player.dash_wait() > 0.0:
 			show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
+	_find_cd = maxf(0.0, _find_cd - _d)
 	if Input.is_action_just_pressed("find_same") and MetaService.has_find_same():
-		find_same()
+		if _find_cd > 0.0:
+			show_message("같은 아이템 찾기 준비 중 (%d초)" % ceili(_find_cd))
+		else:
+			find_same()
+			_find_cd = MetaService.find_same_cooldown()
 	_update_find_highlight(_d)
 	for i in 6:
 		if Input.is_action_just_pressed("slot_%d" % (i + 1)):
@@ -290,6 +295,10 @@ var drop_override: Callable
 const FIND_SECONDS := 4.0
 var _find_left := 0.0
 var _find_views: Array = []
+
+
+## 같은 아이템 찾기 쿨타임 남은 시간 (초)
+var _find_cd := 0.0
 
 
 func find_same() -> void:

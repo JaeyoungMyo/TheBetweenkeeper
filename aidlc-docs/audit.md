@@ -1219,3 +1219,8 @@
 - 변경: `sell_excluded_categories` 제거. `sell_reserve_by_category` (물약 · 주문서 2), `sell_reserve_default` (1). 종류 전체 보유 수가 최소치보다 많을 때만 한 개씩 판다.
 - 마을 화면: "팔 것" 목록 (보유 수 - 최소치) 과 남은 시간, 판매 개수, SP 표시.
 - 테스트: 최소치 규칙, 물약 3개 중 1개 판매, 검 2개 중 1개 판매. PBT seed=20261124 tests=124 failed=0
+
+## 같은 아이템 찾기 (Q) 쿨타임 추가
+- 요청 (사용자): 액티브 스킬에 쿨타임이 있어야 함. 대시는 있고, 같은 아이템 찾기는 없었음.
+- 변경: `skills.json` `find_same_cooldown` 8초. 사용하면 쿨타임 시작, 남은 시간 안내 메시지.
+- 검증: PBT seed=20261124 tests=124 failed=0

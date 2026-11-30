@@ -71,5 +71,6 @@
   "point_rules": {
     "battle_finished": 1,
     "dungeon_clear": 3
-  }
+  },
+  "find_same_cooldown": 8.0
 }
