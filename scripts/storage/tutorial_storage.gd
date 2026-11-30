@@ -164,7 +164,7 @@ func _build_steps() -> Array:
 	# 5. 수면
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트
-	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어요! 제한 시간 안에 아이템을 [b]전달 선반[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려요. 검이나 투구를 넣어 보세요. 판매한 아이템 5개마다 SP 1을 받아요.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"), "check": func() -> bool: return _sell_ok})
+	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어요! 제한 시간 안에 아이템을 [b]전달 선반[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려요. 검이나 투구를 넣어 보세요. 판매한 아이템 5개마다 SP 1을 받아요.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
 	s.append({"info": true, "text": "[b]실패와 게임오버[/b] 긴급 요청을 시간 안에 못 채우면 실패가 1 쌓여요. 요청 화면의 [b]남은 시간[/b] 안에 채워야 해요. [b]실패 3번[/b] 이면 게임오버예요ㅠ 던전이나 마을 방문이 끝날 때마다 자동 저장되니까, 메인 메뉴의 [b]이어하기[/b] 로 이어서 할 수 있어요."})
 	s.append({"info": true, "text": "[b]마을 방문과 무게[/b] 마을에서는 용사에게 판 물건 5개마다 SP 1을 받아요. 시간이 끝나면 남은 물건은 맵으로 돌아가요. 증강은 SP 로 상점에서 사요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가니까, 넘치면 다른 칸을 써 주세요!"})
@@ -246,6 +246,18 @@ func _ensure_on_shelf(kind: String) -> void:
 			break
 	if item == null:
 		item = add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
+	if not ItemManager.try_pick_up(item, item.world_position):
+		return
+	for s in shelves:
+		for slot in s.state.slot_count:
+			if ItemManager.place_carried(item.instance_id, s.state, slot)["ok"]:
+				_refresh()
+				return
+
+
+## 튜토리얼 마을 판매용: 같은 종류를 하나 더 선반에 넣는다 (보관 최소치 1개를 남기고 나머지를 팔 수 있게)
+func _store_new(kind: String) -> void:
+	var item := add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
 	if not ItemManager.try_pick_up(item, item.world_position):
 		return
 	for s in shelves:
