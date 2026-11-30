@@ -7,6 +7,14 @@ extends CharacterBody2D
 const FEET_OFFSET := Vector2(0, 10)
 
 
+## 걷기 애니메이션 (art/player/player_sheet.png: 80x144 셀 4열 x 4행)
+## 행 0 = 앞 (아래), 행 1 = 옆 (오른쪽 보기, 왼쪽은 뒤집기), 행 3 = 뒤 (위)
+const SHEET := "res://art/player/player_sheet.png"
+const CELL := Vector2(80, 144)
+const SPRITE_SCALE := 0.4
+var _sprite: AnimatedSprite2D
+
+
 func _ready() -> void:
 	_ensure_actions()
 	var shape := CollisionShape2D.new()
@@ -14,12 +22,50 @@ func _ready() -> void:
 	rect.size = Vector2(20, 20)
 	shape.shape = rect
 	add_child(shape)
-	var body := ColorRect.new()
-	body.color = Color(0.35, 0.7, 1.0)
-	body.size = Vector2(20, 20)
-	body.position = Vector2(-10, -10)
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(body)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = _build_frames()
+	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	# 발 (원점 근처) 이 캐릭터 위치에 오도록 올린다
+	_sprite.position = Vector2(0, 8 - CELL.y * SPRITE_SCALE / 2.0)
+	_sprite.animation = "down"
+	_sprite.play()
+	add_child(_sprite)
+
+
+func _build_frames() -> SpriteFrames:
+	var tex: Texture2D = load(SHEET)
+	var frames := SpriteFrames.new()
+	var rows := {"down": 0, "side": 1, "up": 3}
+	for anim in rows:
+		frames.add_animation(anim)
+		frames.set_animation_loop(anim, true)
+		frames.set_animation_speed(anim, 6.0)
+		for c in 4:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = Rect2(c * CELL.x, rows[anim] * CELL.y, CELL.x, CELL.y)
+			frames.add_frame(anim, atlas)
+	return frames
+
+
+## 움직임 방향에 맞춰 걷기 애니메이션을 고른다. 멈추면 첫 프레임
+func _update_anim(v: Vector2) -> void:
+	if _sprite == null:
+		return
+	if v == Vector2.ZERO:
+		_sprite.frame = 0
+		_sprite.pause()
+		return
+	if absf(v.x) >= absf(v.y):
+		_sprite.animation = "side"
+		_sprite.flip_h = v.x < 0
+	elif v.y > 0:
+		_sprite.animation = "down"
+		_sprite.flip_h = false
+	else:
+		_sprite.animation = "up"
+		_sprite.flip_h = false
+	_sprite.play()
 
 
 ## 선반 패널이 열려 있는 동안 true: 이동을 멈춘다
@@ -37,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	if locked:
 		velocity = Vector2.ZERO
 		_dash_left = 0.0
+		_update_anim(Vector2.ZERO)
 		return
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	# 키보드 방향키로만 이동한다 (마우스 클릭 이동 없음)
@@ -47,10 +94,12 @@ func _physics_process(delta: float) -> void:
 		_dash_left -= delta
 		velocity = _dash_dir * current_speed() * DASH_SPEED_MUL
 		move_and_slide()
+		_update_anim(velocity)
 		return
 	# BR-U1-09: 손에 든 아이템 무게와 무관하게 속도는 일정
 	velocity = dir * current_speed()
 	move_and_slide()
+	_update_anim(velocity)
 
 
 ## 무게와 무관 (BR-U1-09). 이동 속도 증강만 반영
