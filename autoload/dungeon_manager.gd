@@ -152,6 +152,6 @@ func _stored_kinds() -> Array:
 	var kinds: Array = []
 	for item: ItemInstance in ItemManager.items.values():
 		var usable: bool = item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED
-		if usable and not kinds.has(item.data.item_id):
+		if usable and DungeonRules.is_quest_category(item.data.category) and not kinds.has(item.data.item_id):
 			kinds.append(item.data.item_id)
 	return kinds

@@ -5,6 +5,8 @@
   "sell_reserve_default": 1,
   "sell_reserve_by_category": {
     "물약": 2,
-    "주문서": 2
+    "주문서": 2,
+    "재료": 0,
+    "장신구": 0
   }
 }
