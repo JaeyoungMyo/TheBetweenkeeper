@@ -9,7 +9,11 @@
         8,
         12
       ],
-      "desc": "이동 속도 +10% (레벨마다)"
+      "desc": "이동 속도 +10% (레벨마다)",
+      "col": 0,
+      "row": 0,
+      "requires": null,
+      "req_level": 0
     },
     {
       "id": "fail_limit",
@@ -20,7 +24,11 @@
         24,
         36
       ],
-      "desc": "판 전체 실패 한도 +1 (레벨마다)"
+      "desc": "판 전체 실패 한도 +1 (레벨마다)",
+      "col": 0,
+      "row": 1,
+      "requires": "speed",
+      "req_level": 1
     },
     {
       "id": "dash",
@@ -30,7 +38,11 @@
         8,
         16
       ],
-      "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다"
+      "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다",
+      "col": 1,
+      "row": 0,
+      "requires": null,
+      "req_level": 0
     },
     {
       "id": "find_same",
@@ -39,7 +51,11 @@
       "costs": [
         8
       ],
-      "desc": "들고 있는 아이템과 같은 아이템을 맵에서 잠깐 밝게 보여 준다"
+      "desc": "들고 있는 아이템과 같은 아이템을 맵에서 잠깐 밝게 보여 준다",
+      "col": 1,
+      "row": 1,
+      "requires": "dash",
+      "req_level": 1
     },
     {
       "id": "reroll_free",
@@ -50,7 +66,11 @@
         16,
         24
       ],
-      "desc": "판마다 리롤 무료 횟수 (레벨 1·2·3 = 1·2·3회)"
+      "desc": "판마다 리롤 무료 횟수 (레벨 1·2·3 = 1·2·3회)",
+      "col": 2,
+      "row": 0,
+      "requires": null,
+      "req_level": 0
     },
     {
       "id": "time_bonus",
@@ -61,7 +81,26 @@
         12,
         18
       ],
-      "desc": "긴급 요청 제한 시간 +3초 (레벨마다)"
+      "desc": "긴급 요청 제한 시간 +3초 (레벨마다)",
+      "col": 0,
+      "row": 2,
+      "requires": "fail_limit",
+      "req_level": 1
+    },
+    {
+      "id": "find_same_cd",
+      "name": "같은 아이템 찾기 쿨타임 -",
+      "kind": "passive",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "desc": "같은 아이템 찾기 쿨타임 -10초 (레벨마다)",
+      "col": 1,
+      "row": 2,
+      "requires": "find_same",
+      "req_level": 1
     }
   ],
   "dash_cooldown": [
@@ -72,5 +111,7 @@
     "battle_finished": 1,
     "dungeon_clear": 3
   },
-  "find_same_cooldown": 8.0
+  "find_same_cooldown": 40.0,
+  "find_same_cooldown_min": 5.0,
+  "find_same_cooldown_cut": 10.0
 }

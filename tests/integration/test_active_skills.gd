@@ -30,6 +30,7 @@ func test_dash_needs_skill_and_has_cooldown() -> void:
 func test_find_same_highlights_floor_items_of_carried_kind() -> void:
 	var room = _room()
 	await tree.process_frame
+	MetaService.upgrade("dash")
 	MetaService.upgrade("find_same")
 	var im = tree.root.get_node("ItemManager")
 	var held = room.tutorial_items[0]

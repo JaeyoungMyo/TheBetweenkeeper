@@ -48,8 +48,16 @@ func next_cost(id: String) -> int:
 	return int(s["costs"][level(id)])
 
 
+## 선행 스킬 조건 (skills.json requires / req_level) 을 만족했는지
+func requirement_met(id: String) -> bool:
+	var s := skill(id)
+	if s.is_empty() or s.get("requires") == null:
+		return true
+	return level(str(s["requires"])) >= int(s.get("req_level", 0))
+
+
 func can_upgrade(id: String) -> bool:
-	return next_cost(id) >= 0 and points >= next_cost(id)
+	return next_cost(id) >= 0 and points >= next_cost(id) and requirement_met(id)
 
 
 func upgrade(id: String) -> bool:
@@ -115,7 +123,9 @@ func dash_cooldown() -> float:
 
 ## 같은 아이템 찾기 쿨타임 (초, skills.json find_same_cooldown)
 func find_same_cooldown() -> float:
-	return float(JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))["find_same_cooldown"])
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
+	var base := float(d["find_same_cooldown"])
+	return maxf(float(d["find_same_cooldown_min"]), base - float(d["find_same_cooldown_cut"]) * level("find_same_cd"))
 
 
 func has_find_same() -> bool:

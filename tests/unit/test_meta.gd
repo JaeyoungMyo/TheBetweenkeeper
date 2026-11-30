@@ -47,6 +47,7 @@ func test_failure_skill_raises_the_limit() -> void:
 	var m = _meta()
 	expect(m.failure_bonus() == 0, "no extra failures at start")
 	m.bank(60, randi() + 1)
+	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
 	expect(m.failure_bonus() == 2, "two levels give +2 failures (got %d)" % m.failure_bonus())
@@ -55,8 +56,9 @@ func test_failure_skill_raises_the_limit() -> void:
 
 func test_find_same_unlock_and_rebirth() -> void:
 	var m = _meta()
-	m.bank(10, randi() + 1)
+	m.bank(30, randi() + 1)
 	expect(not m.has_find_same(), "find-same locked at start")
+	m.upgrade("dash")
 	m.upgrade("find_same")
 	expect(m.has_find_same(), "find-same unlocked")
 	m.rebirth()
@@ -99,7 +101,24 @@ func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
 	var m = _meta()
 	expect(m.quest_time_bonus() == 0.0, "no time bonus at start")
 	m.bank(100, randi() + 1)
+	m.upgrade("speed")
+	m.upgrade("fail_limit")
 	m.upgrade("time_bonus")
 	m.upgrade("time_bonus")
 	expect(m.quest_time_bonus() == 6.0, "level 2 gives +6 seconds")
 	m.reset_all()
+
+
+func test_skill_tree_prerequisites_and_find_same_cooldown() -> void:
+	var m = _meta()
+	m.bank(500, randi() + 1)
+	expect(not m.can_upgrade("find_same_cd"), "cooldown skill locked before find-same")
+	expect(not m.upgrade("find_same"), "find-same locked before dash")
+	m.upgrade("dash")
+	expect(m.upgrade("find_same") and m.upgrade("find_same_cd"), "chain unlocks after dash and find-same")
+	expect(m.find_same_cooldown() == 30.0, "40 - 10 = 30 s after one cut (got %f)" % m.find_same_cooldown())
+	m.upgrade("find_same_cd")
+	m.upgrade("find_same_cd")
+	expect(m.find_same_cooldown() == 5.0 or m.find_same_cooldown() == 10.0, "cooldown cut stops at minimum (got %f)" % m.find_same_cooldown())
+	m.reset_all()
+
