@@ -319,10 +319,10 @@ func _on_tutorial_sell(r: Dictionary) -> void:
 		_sell_ok = true
 
 
-## B4: 판매를 못 채우고 마을 방문이 끝나면 수면을 다시 시작해 마을 방문을 다시 연다
+## 판매를 못 채우고 마을 방문이 끝나면 잠들지 않고 마을 판매를 다시 연다 (튜토리얼에서는 수면을 한 번만 한다)
 func _on_tutorial_village_done() -> void:
 	if not _sell_ok and not completed:
-		_start_sleep()
+		_ui.tutorial_reopen_village()
 
 
 ## B3: 긴급 요청 (회복약) 이 시간 안에 실패하면 같은 요청을 다시 낸다

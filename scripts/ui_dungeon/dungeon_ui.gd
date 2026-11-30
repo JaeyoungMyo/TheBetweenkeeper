@@ -303,6 +303,11 @@ func _on_game_over(failures: int) -> void:
 	_running = false
 
 
+## 튜토리얼: 마을 판매를 잠들지 않고 다시 연다
+func tutorial_reopen_village() -> void:
+	_village_pending = 1.0
+
+
 ## 수면이 끝나면 먼저 "상점 방문 중" 을 보여 주고, 잠시 뒤 상점 판매 퀘스트를 연다
 func _on_village_visit() -> void:
 	_running = false
