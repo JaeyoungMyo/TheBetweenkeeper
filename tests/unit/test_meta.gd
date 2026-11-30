@@ -119,3 +119,23 @@ func test_skill_tree_prerequisites_and_find_same_cooldown() -> void:
 	expect(m.upgrade("find_same") and m.find_same_cooldown() == 30.0, "level 2 = 30 s")
 	expect(m.upgrade("find_same") and m.find_same_cooldown() == 20.0, "level 3 = 20 s")
 	m.reset_all()
+
+
+func test_floor_overflow_at_forty_items() -> void:
+	var dm = Engine.get_main_loop().root.get_node("DungeonManager")
+	var im = Engine.get_main_loop().root.get_node("ItemManager")
+	dm.reset_run()
+	dm.start_dungeon(1)
+	im.reset_run()
+	var data := load("res://data/items/potion_hp.tres")
+	for i in 39:
+		var it = im.create_item(data, 0)
+		it.state = ItemInstance.State.INCOMING
+	dm._process(0.0)
+	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "39 floor items: no game over")
+	var it = im.create_item(data, 0)
+	it.state = ItemInstance.State.INCOMING
+	dm._process(0.0)
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "40 floor items: game over")
+	im.reset_run()
+	dm.reset_run()

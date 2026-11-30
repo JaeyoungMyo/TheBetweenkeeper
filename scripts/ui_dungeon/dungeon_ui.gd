@@ -43,6 +43,7 @@ func _ready() -> void:
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.game_over_reached.connect(_on_game_over)
+	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
@@ -289,7 +290,16 @@ func _on_quest_result(r: Dictionary) -> void:
 		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, DungeonManager.failures.max_count()])
 
 
+## 바닥에 40개 이상 쌓이면 게임오버 (요청 실패와 같은 처리, 문구만 다르다)
+func _on_floor_overflow(count: int) -> void:
+	_show_game_over("바닥에 정리되지 않은 아이템이 %d개 쌓였습니다" % count)
+
+
 func _on_game_over(failures: int) -> void:
+	_show_game_over("요청 실패 %d / %d" % [failures, DungeonManager.failures.max_count()])
+
+
+func _show_game_over(reason: String) -> void:
 	SaveService.delete_save()
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
 	var earned := EconomyManager.run_sp
@@ -297,7 +307,7 @@ func _on_game_over(failures: int) -> void:
 	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
 	EconomyManager.run_sp = 0
 	EconomyManager.run_rebirth = 0
-	_game_over_label.text = "요청 실패 %d / %d\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [failures, DungeonManager.failures.max_count(), earned + rebirth_earned, rebirth_earned, MetaService.points]
+	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true

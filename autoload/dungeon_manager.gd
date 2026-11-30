@@ -4,6 +4,9 @@ extends Node
 signal intake_ready(count: int, kinds: Array)
 signal quest_result(result: Dictionary)
 signal game_over_reached(failures: int)
+## 바닥에 정리되지 않은 아이템이 이 개수 이상 쌓이면 게임오버 (사용자 결정: 40개, 바닥 아이템 기준)
+const FLOOR_OVERFLOW := 40
+signal floor_overflow_reached(count: int)
 signal village_visit_ready()
 signal delivery_changed()
 signal quest_started()
@@ -92,7 +95,19 @@ func put_in_delivery(item: ItemInstance) -> void:
 	delivery_changed.emit()
 
 
+## 바닥 (정리되지 않은) 아이템 개수
+func floor_count() -> int:
+	var n := 0
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING:
+			n += 1
+	return n
+
+
 func _process(delta: float) -> void:
+	if flow.state != DungeonFlow.State.GAME_OVER and floor_count() >= FLOOR_OVERFLOW:
+		flow.game_over()
+		floor_overflow_reached.emit(floor_count())
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
 	if flow.tick_sleep(delta):

@@ -1331,3 +1331,8 @@
 - 디버그 메뉴 (F1): 디버그 빌드에서만 생성되므로 그대로 둠 (배포 빌드에서는 빠짐).
 - 임시 점검 파일 (tests/tmp_block_playtest.gd, tmp_fullplay_bot.gd, tmp_playtest_tutorial.gd, tmp_tut_full.gd 와 .uid) 삭제.
 - 검증: PBT seed=20261124 tests=126 failed=0
+
+## 바닥 아이템 40개면 게임오버
+- 요청 (사용자): 정리되지 않은 (바닥) 아이템이 40개가 되면 게임오버 (추천안 승인).
+- 변경: `DungeonManager.FLOOR_OVERFLOW = 40`, 바닥 (INCOMING) 아이템 수를 매 프레임 확인 (`floor_count`). 넘으면 게임오버, 전용 문구 "바닥에 정리되지 않은 아이템이 N개 쌓였습니다". 요청 실패 게임오버와 같은 처리 (판 SP 적립).
+- 검증: PBT seed=20261124 tests=127 failed=0 (test_floor_overflow_at_forty_items)
