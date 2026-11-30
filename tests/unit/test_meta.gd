@@ -112,13 +112,10 @@ func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
 func test_skill_tree_prerequisites_and_find_same_cooldown() -> void:
 	var m = _meta()
 	m.bank(500, randi() + 1)
-	expect(not m.can_upgrade("find_same_cd"), "cooldown skill locked before find-same")
 	expect(not m.upgrade("find_same"), "find-same locked before dash")
 	m.upgrade("dash")
-	expect(m.upgrade("find_same") and m.upgrade("find_same_cd"), "chain unlocks after dash and find-same")
-	expect(m.find_same_cooldown() == 30.0, "40 - 10 = 30 s after one cut (got %f)" % m.find_same_cooldown())
-	m.upgrade("find_same_cd")
-	m.upgrade("find_same_cd")
-	expect(m.find_same_cooldown() == 5.0 or m.find_same_cooldown() == 10.0, "cooldown cut stops at minimum (got %f)" % m.find_same_cooldown())
+	expect(m.upgrade("find_same"), "find-same unlocks after dash")
+	expect(m.find_same_cooldown() == 40.0, "level 1 = 40 s (got %f)" % m.find_same_cooldown())
+	expect(m.upgrade("find_same") and m.find_same_cooldown() == 30.0, "level 2 = 30 s")
+	expect(m.upgrade("find_same") and m.find_same_cooldown() == 20.0, "level 3 = 20 s")
 	m.reset_all()
-

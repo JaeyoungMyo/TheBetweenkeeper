@@ -47,9 +47,11 @@
       "name": "같은 아이템 찾기 (Q)",
       "kind": "active",
       "costs": [
-        8
+        8,
+        10,
+        14
       ],
-      "desc": "들고 있는 아이템과 같은 아이템을 맵에서 잠깐 밝게 보여 준다",
+      "desc": "같은 아이템 찾기 (레벨 1 에 열림). 레벨 2·3 은 쿨타임 -10초씩 (40초 → 30 → 20초)",
       "col": 1,
       "row": 1,
       "requires": "dash",
@@ -82,21 +84,6 @@
       "col": 0,
       "row": 2,
       "requires": "fail_limit",
-      "req_level": 1
-    },
-    {
-      "id": "find_same_cd",
-      "name": "같은 아이템 찾기 쿨타임 -",
-      "kind": "passive",
-      "costs": [
-        6,
-        12,
-        18
-      ],
-      "desc": "같은 아이템 찾기 쿨타임 -10초 (레벨마다)",
-      "col": 1,
-      "row": 2,
-      "requires": "find_same",
       "req_level": 1
     },
     {

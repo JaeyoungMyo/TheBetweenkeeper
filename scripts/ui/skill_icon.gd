@@ -46,7 +46,7 @@ func _draw() -> void:
 			# 돋보기
 			draw_arc(c + Vector2(-r * 0.2, -r * 0.2), r * 0.7, 0, TAU, 40, tint, w)
 			draw_line(c + Vector2(r * 0.3, r * 0.3), c + Vector2(r * 0.95, r * 0.95), tint, w * 1.6)
-		"find_same_cd":
+		"find_same_cd_unused":
 			# 모래시계 (쿨타임 줄이기)
 			var top := PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c])
 			var bottom := PackedVector2Array([c + Vector2(-r * 0.7, r), c + Vector2(r * 0.7, r), c])

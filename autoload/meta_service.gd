@@ -125,7 +125,7 @@ func dash_cooldown() -> float:
 func find_same_cooldown() -> float:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	var base := float(d["find_same_cooldown"])
-	return maxf(float(d["find_same_cooldown_min"]), base - float(d["find_same_cooldown_cut"]) * level("find_same_cd"))
+	return maxf(float(d["find_same_cooldown_min"]), base - float(d["find_same_cooldown_cut"]) * maxi(0, level("find_same") - 1))
 
 
 func has_find_same() -> bool:
