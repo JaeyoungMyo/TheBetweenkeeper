@@ -81,6 +81,9 @@ func _evaluate() -> Dictionary:
 	quest.status = Quest.Status.SUCCESS
 	var sp_gain := quest.reward_sp
 	if value_of.is_valid():
+		# 판매 가치는 모두 더한 뒤 한 번만 반올림한다 (아이템마다 반올림하면 작은 아이템의 오차가 커진다)
+		var raw := 0.0
 		for item in taken:
-			sp_gain += int(value_of.call(item.data))
+			raw += float(value_of.call(item.data))
+		sp_gain += roundi(raw)
 	return {"result": "success", "sp": sp_gain}

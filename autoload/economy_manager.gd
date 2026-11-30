@@ -147,9 +147,9 @@ func sell_value(data: ItemData) -> int:
 	return roundi(base * rate)
 
 
-## 판매 퀘스트 한 개의 가치 → SP. 비율은 economy.json sell_sp_rate
-func sell_sp_value(data: ItemData) -> int:
-	return roundi(sell_value(data) * float(config.get("sell_sp_rate", 0.1)))
+## 판매 퀘스트 한 개의 가치 → SP (반올림하지 않는다: 퀘스트가 합계를 내고 한 번만 반올림). 비율은 economy.json sell_sp_rate
+func sell_sp_value(data: ItemData) -> float:
+	return sell_value(data) * float(config.get("sell_sp_rate", 0.25))
 
 
 func _find(id: String) -> Dictionary:
