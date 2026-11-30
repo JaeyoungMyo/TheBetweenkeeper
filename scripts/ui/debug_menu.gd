@@ -20,6 +20,12 @@ func _ready() -> void:
 	_add("아이템 10개 생성", func() -> void: spawn(10))
 	_add("퀘스트 발생", func() -> void: DungeonManager.debug_spawn_quest())
 	_add("바닥 아이템 모두 제거", clear_floor)
+	# 디버그 던전 (새 판): SP 300, 바닥 아이템 8개로 시작한다
+	_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
+	# 테스트 버튼 (현재 판에서)
+	_add("쓰러짐 발생 (낙하 테스트)", func() -> void: DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1))
+	_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
+	_add("마을 방문 열기", func() -> void: room.find_child("DungeonUi", true, false)._on_village_visit())
 
 
 func _process(_delta: float) -> void:
@@ -46,3 +52,25 @@ func clear_floor() -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
 			ItemManager.mark_sold(item)
+
+
+## 디버그 던전: 새 판을 시작한다 (세이브를 지우고 진행 값을 처음으로)
+func start_debug_dungeon() -> void:
+	SaveService.delete_save()
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+	GameSession.continue_requested = false
+	GameSession.debug_dungeon = true
+	room.get_tree().paused = false
+	room.get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+
+
+## 바닥 아이템을 기준 (40 + 증강 + 스킬) 바로 아래까지 채운다 (한 개 더 생기면 게임오버)
+func fill_floor_to_limit() -> void:
+	var need := DungeonManager.floor_limit() - 1 - DungeonManager.floor_count()
+	for i in maxi(0, need):
+		var id: String = room.ITEM_IDS.pick_random()
+		var item = room.add_item(load("res://data/items/%s.tres" % id), room.player.feet_position())
+		item.state = ItemInstance.State.INCOMING
+

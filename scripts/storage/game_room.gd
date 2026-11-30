@@ -10,6 +10,18 @@ func _ready() -> void:
 	else:
 		SaveService.delete_save()
 		ui.start_run()
+		if GameSession.debug_dungeon:
+			_setup_debug_dungeon()
+			GameSession.debug_dungeon = false
+
+
+## 디버그 던전: 테스트용 SP 300, 바닥에 아이템 8개 (정리 · 쓰러짐 · 게임오버 기준 테스트에 바로 쓴다)
+func _setup_debug_dungeon() -> void:
+	EconomyManager.add_run_sp(300)
+	for i in 8:
+		var id: String = ITEM_IDS.pick_random()
+		add_item(load("res://data/items/%s.tres" % id), player.feet_position())
+	show_message("디버그 던전: SP 300, 바닥 아이템 8개 (F1 메뉴에서 테스트 버튼)")
 
 
 func _continue_game(ui: DungeonUi) -> void:
