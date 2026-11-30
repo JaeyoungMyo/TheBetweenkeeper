@@ -1,123 +1,89 @@
-# Unit of Work 정의 (Unit of Work)
+# Unit of Work 정의 — v1.3 (Part 2 Generation)
 
-**기준**: `plans/unit-of-work-plan.md` (UG-1 ~ UG-6 확정), `application-design/application-design.md`, `user-stories/stories.md`
+**기준**: `plans/unit-of-work-plan.md` (UG-Q1~UG-Q5 추천 채택), `application-design/application-design.md` (v1.3), `user-stories/stories.md`
+**방식**: UG-Q5 A — 대부분 구현되어 있으므로 unit 마다 "이미 구현된 것" 과 "남은 변경" 을 나눠 적는다.
 
-## 1. 코드 구성 전략 (UG-1 A, Greenfield)
-
-단일 Godot 4.7.2 프로젝트 안에서 폴더 단위로 unit 을 나눈다. unit 은 독립 배포 단위가 아니라 코드와 씬의 묶음이다.
+## 1. 코드 구성 (단일 Godot 프로젝트, 폴더 단위 unit)
 
 ```text
 res://
-├── autoload/                 # 공통 오토로드 4개 (unit 간 공유, 소유 unit 명시)
-│   ├── game_manager.gd       # U5 소유
-│   ├── dungeon_manager.gd    # U3 소유 (ShopFlow 는 U4)
-│   ├── item_manager.gd      # U1 소유
-│   └── economy_manager.gd    # U2 소유
+├── autoload/        # 오토로드 (소유 unit 표시)
+│   ├── item_manager.gd        # U1
+│   ├── economy_manager.gd     # U2
+│   ├── dungeon_manager.gd     # U3
+│   ├── meta_service.gd        # U2 (영구 진행, 도감 기록)
+│   ├── save_service.gd        # U5
+│   ├── game_session.gd        # U5
+│   └── keyboard_only.gd       # U1 (키보드 전용 입력)
 ├── scripts/
-│   ├── storage/              # U1: WeightRules, PlacementRules, StorageService
-│   ├── growth/               # U2: ExpCalculator, AugmentPool, ProgressionService
-│   ├── economy/              # U2: GoldLedger, 구매 · 판매 · 시설 구매
-│   ├── dungeon/              # U3: DungeonFlow, RequestController, RequestRules
-│   ├── shop/                 # U4: ShopFlow, PurchaseRoller, ShopService
-│   └── save/                 # U5: SaveCodec, SaveService
-├── scenes/
-│   ├── storage/              # U1: StorageRoom, Player, Item, StorageFacility, InputSpace, OutputSpace
-│   ├── ui_storage/           # U1: ItemListPanel, ShelfPanel
-│   ├── ui_growth/            # U2: AugmentSelection, HUD (EXP 부분)
-│   ├── ui_dungeon/           # U3: BattleView, SleepOverlay, RequestPanel, GameOverScreen
-│   ├── ui_shop/              # U4: ShopView
-│   └── ui_platform/          # U5: SaveTransferPanel, 해상도 · 언어 설정
-├── data/
-│   ├── items/                # U1: ItemData (.tres)
-│   ├── facilities/           # U1: FacilityData (.tres)
-│   ├── dungeons/             # U3: DungeonTable (JSON)
-│   ├── shop/                 # U4: ShopTable (JSON)
-│   └── augments/             # U2: AugmentTable (JSON)
-├── tests/
-│   ├── unit/                 # 순수 클래스 PBT (NFR-09), unit 별 폴더
-│   └── integration/          # 흐름 테스트 (튜토리얼, 던전 1, 상점, 저장 왕복)
-└── main.tscn                 # 전체 조립 (U5 소유, 나머지 unit 의 씬을 연결)
+│   ├── storage/               # U1: storage_room, player_controller, carry_rules, weight_rules, floor_rules, item_view, tutorial_storage(공통, 단계 U1 중심)
+│   ├── growth/ (scripts/ui/ 와 augment_pool, skill 규칙)   # U2
+│   ├── dungeon/               # U3: dungeon_flow, dungeon_rules, dungeon_table, quest_controller, quest_rules, quest, delivery_space
+│   ├── village/               # U4: village_flow, village_rules
+│   └── save/                  # U5: save_data, save_codec
+├── scripts/ui/                # U2: skill_panel, growth_ui, codex_panel (도감), U5: pause_menu, main_menu, debug_menu (F1)
+├── scripts/ui_dungeon/        # U3 (던전 화면), U4 (마을 화면 부분)
+├── scenes/                    # 씬 (unit 별 폴더)
+├── data/                      # 데이터 (unit 별, 아래 표)
+└── tests/                     # unit 별 PBT (tests/unit), 흐름 (tests/integration)
 ```
+
+| 데이터 | 소유 unit |
+| --- | --- |
+| data/items/*.tres | U1 |
+| data/augments/*.json | U2 |
+| data/skills/skills.json | U2 |
+| data/economy/economy.json | U2 |
+| data/dungeons/dungeons.json | U3 |
+| data/village/village.json | U4 |
 
 ## 2. Unit 정의
 
 ### U1 창고 · 조작 (Storage & Controls)
-- **목적**: 플레이어가 아이템을 직접 옮기는 기본 정리 경험
-- **소유 범위**: 플레이어 이동, 아이템 목록, 선반 패널, 맵 드롭, 바닥 줍기, 무게 적재 규칙, 입력 · 출력공간 (시설 형태)
-- **소유 컴포넌트**: `ItemManager` (오토로드), `WeightRules`, `PlacementRules`, `StorageService`, `Player`, `Item`, `StorageFacility`, `InputSpace`, `OutputSpace`, `ItemListPanel`, `ShelfPanel`, `ItemData`, `FacilityData`
-- **관련 스토리**: US-01 (조작 부분), US-02, US-03, US-04, US-05, US-06, US-07, US-08
-- **관련 FR**: FR-01 ~ FR-09, FR-29 (조작 부분), FR-31 (배치 위치 계산), FR-30 (출력공간 이동)
-- **Functional Design**: 적용 (UG-4 A) — 무게 적재 규칙, 줍기 상태 전환, 적재 거부 처리
-- **완료 기준**: US-02 ~ US-08 의 인수 조건을 통과하고, WeightRules · PlacementRules 의 PBT 가 통과
-- **구현 순서**: 튜토리얼 슬라이스의 첫 단계 (조작 → 적재)
+- **목적**: 플레이어가 키보드로 아이템을 직접 옮겨 정리하는 기본 경험
+- **범위**: 방향키 이동, 줍기 (X), 놓기 (Z), 선반 열기 (E), 칸 고르기 (↑↓, ←→), 칸에 넣기 (1~6), 여러 개 표시 (Space) 와 한꺼번에 꺼내기 (X), 무게 적재 규칙, 아이템 30종 데이터, 조작 안내 표 (메뉴 표시는 U5)
+- **이미 구현됨**: 이동, 줍기, 선반 패널, 칸 적재, 무게 거부, 여러 개 꺼내기, 아이템 30종, 대시 (Shift), 같은 아이템 찾기 (Q)
+- **남은 변경**: 운반 개수 기본 1, 증강 · 스킬 합쳐 최대 15 (`carry_rules.gd`, `ItemManager.bag_size`). 현재는 기본 2, 최대 12
+- **관련 FR**: FR-01 ~ FR-09, FR-10 ~ FR-13
+- **Functional Design**: 미적용 (UG-Q4 A)
+- **완료 기준**: FR-01~FR-09 검증, CarryRules · WeightRules PBT 통과
 
-### U2 성장 · 경제 (Growth & Economy)
-- **목적**: 정리에 따른 EXP · 증강 성장과 공유 골드 경제
-- **소유 범위**: 공유 골드, 판매 가격, 시설 구매 · 확장, EXP 지급, 레벨업, 증강 선택
-- **소유 컴포넌트**: `EconomyManager` (오토로드), `GoldLedger`, `ExpCalculator`, `AugmentPool`, `ProgressionService`, `AugmentSelection`, `HUD` (골드 · EXP 표시)
-- **관련 스토리**: US-09, US-10, US-22
-- **관련 FR**: FR-10, FR-11, FR-19 (잔액 차감 계산), FR-23 (판매 가격), FR-24
-- **Functional Design**: 미적용 (UG-4 A 에 따라 규칙이 단순한 unit). Code Generation 에서 설계 포함
-- **완료 기준**: US-09 ~ US-10, US-22 통과, GoldLedger · ExpCalculator · AugmentPool 의 PBT 통과
-- **구현 순서**: 튜토리얼 슬라이스에 EXP 와 골드 표시를 포함
+### U2 성장 · 경제 · 도감 (Growth, Economy & Codex)
+- **목적**: SP 로 증강과 스킬을 키우고, 얻은 것을 도감에서 확인
+- **범위**: SP (EconomyManager), 증강 상점 (B, 후보 3, 리롤, 가격), 증강 12종, 등급 추첨, 환생 포인트 (증강 등급별), 스킬 10종과 찍기 · 초기화 (R 두 번, 20 SP), 판 종료 적립 (MetaService.bank), 도감 (CodexPanel, 기록)
+- **이미 구현됨**: 증강 상점, 증강 12종, 가격, 리롤, 스킬 트리, 스킬 초기화, 적립, 도감 화면과 기록
+- **남은 변경**: 없음 (골드 · EXP · 레벨업은 이미 제거됨). 설계 점검: 증강 가격 공식과 PBT 확인
+- **관련 FR**: FR-39 ~ FR-50 (경제, 증강, 스킬, 도감)
+- **Functional Design**: 미적용
+- **완료 기준**: 가격 · 적립 · 도감 PBT 통과, 수동 점검 (TEST.md)
 
 ### U3 던전 · 요청 (Dungeon & Requests)
-- **목적**: 던전 흐름 (전투, 완료, 수면, 누적) 과 긴급 요청 게임 루프
-- **소유 범위**: `DungeonFlow` 상태 머신, 전투마다 입고 요청, 던전 완료 판정, 30초 수면, 미정리 누적, 긴급 요청 (`RequestController`), 누적 실패 게임오버
-- **소유 컴포넌트**: `DungeonManager` (오토로드, ShopFlow 제외), `DungeonFlow`, `RequestController`, `RequestRules`, `BattleView`, `SleepOverlay`, `RequestPanel`, `GameOverScreen`, `DungeonTable`
-- **관련 스토리**: US-11, US-12, US-13, US-14, US-15, US-16, US-17
-- **관련 FR**: FR-12 ~ FR-15, FR-20 ~ FR-23 (요청 부분)
-- **Functional Design**: 적용 (UG-4 A) — 상태 전환 규칙, 완료 판정, 요청 시간 누적, 실패 누적
-- **완료 기준**: US-11 ~ US-17 통과. 던전 1 흐름 통합 테스트 통과 (완료 → 수면 → 상점 직전 상태)
-- **구현 순서**: 튜토리얼 이후 던전 1 슬라이스
+- **목적**: 던전 흐름, 입고, 긴급 요청, 게임오버, 쓰러짐
+- **범위**: 던전 흐름 (전투 3~5회), 입고 (풀, 물약 고정), 완료 판정, 수면, 긴급 요청 (시기, 구성, 대기열, 흩뿌림, 성공 · 실패), 게임오버 (바닥 40 기준), 쓰러짐 낙하
+- **이미 구현됨**: 던전 흐름, 입고, 물약 고정, 요청 구성 (물약 1 + 현존 비잡템, 부족 시 대기), 대기열, 흩뿌림, 쓰러짐, 게임오버 (바닥 기준)
+- **남은 변경**: **요청 시작 판정** (`DungeonFlow.can_start_quest`, 남은 전투 시간 ≥ 제한 시간). 현재는 세 번째 전투부터만 확인
+- **관련 FR**: FR-14 ~ FR-31
+- **Functional Design**: **적용** (UG-Q4 A). 요청 시작 판정, 구성, 대기열 규칙을 정한다
+- **완료 기준**: FR-20 ~ FR-31 검증, QuestRules · DungeonFlow 의 PBT 통과, 던전 끝 전에 끝나지 않는 요청만 시작됨을 테스트로 확인
 
-### U4 상점 (Shop)
-- **목적**: 던전마다 열리는 상점 방문 (판매 퀘스트, 구매, 맵 무작위 입고)
-- **소유 범위**: `ShopFlow`, 판매 퀘스트 (출력공간, 줄 구조는 U3 Quest 재사용), 구매 추첨 (`PurchaseRoller`), 구매 차감, 맵 무작위 입고, 골드 부족 실패
-- **소유 컴포넌트**: `ShopFlow`, `ShopService`, `PurchaseRoller`, `ShopView`, `ShopTable`
-- **관련 스토리**: US-18, US-19, US-20, US-21
-- **관련 FR**: FR-16, FR-17, FR-18, FR-19 (구매 실패 처리), FR-30, FR-31
-- **Functional Design**: 적용 (UG-4 A) — 가중치 추첨, 판매 · 구매 순서, 입력공간 여유 검사
-- **완료 기준**: US-18 ~ US-21 통과. 입력공간이 가득 찬 상태에서 구매가 막히는 테스트 (UG-5 A) 통과
-- **구현 순서**: 던전 1 이후 상점 슬라이스
+### U4 마을 · 판매 (Village & Sale)
+- **목적**: 던전 종료 후 전달 선반에 넣은 아이템을 분류별 최소치 기준으로 팔아 SP 를 얻는다
+- **범위**: 마을 방문 (제한 시간), 판매 판정, 분류별 최소치 (던전마다 증가), 판매 SP, 안내 문구, 맵 복귀
+- **이미 구현됨**: VillageFlow, VillageRules, 던전별 최소치 표, 안내 문구 (설정값에서 생성)
+- **남은 변경**: 없음. 판매 퀘스트 (구 U4) 와 구매품 (구 FR-20) 은 향후 (D-16)
+- **관련 FR**: FR-32 ~ FR-38
+- **Functional Design**: **적용** (UG-Q4 A). 최소치 표와 제한 시간 공식을 정한다
+- **완료 기준**: FR-32 ~ FR-38 검증, VillageRules PBT (최소치, 던전별 값) 통과
 
-### U5 저장 · 플랫폼 (Save & Platform)
-- **목적**: 자동 저장, 웹 세이브 내보내기 · 불러오기, 웹 배포, 화면 · 언어 설정
-- **소유 범위**: `GameManager` (오토로드), `SaveService`, `SaveCodec` (HMAC 서명), 데이터 암호화 설정 (V-1), 웹 Export 설정, 해상도, 한국어 UI 리소스, `main.tscn` 조립
-- **소유 컴포넌트**: `GameManager` (오토로드), `SaveService`, `SaveCodec`, `SaveTransferPanel`, `Main`
-- **관련 스토리**: SYS-01, SYS-02, SYS-03, SYS-04
-- **관련 FR**: FR-25, FR-26, FR-27, FR-28, NFR-03, NFR-06, NFR-07, NFR-08
-- **Functional Design**: 미적용 (UG-4 A). 서명 · 암호화 세부는 Code Generation 에서 설계 포함, 검증 항목 V-1, V-2, V-4 를 여기서 처리
-- **완료 기준**: SYS-01 ~ SYS-04 통과. 저장 10회 왕복 테스트 통과 (NFR-03). 웹 Export 에서 "Play in browser" 실행 확인 (NFR-06)
-- **구현 순서**: 마지막 슬라이스 (저장 · 플랫폼). 단, 자동 저장 훅은 던전 1 슬라이스에서 최소 형태로 먼저 연결
+### U5 저장 · 설정 (Save & Settings)
+- **목적**: 판 저장 · 이어하기, 설정 (해상도, 언어), 메인 · 메뉴 화면
+- **범위**: 판 저장 (던전 클리어 시, 마을 종료 시), 이어하기, 손상 처리, 튜토리얼 완료 표시, 메인 메뉴, 메뉴 (P · ESC), 조작 안내 표 표시, F1 개발 메뉴 (노출 미정)
+- **이미 구현됨**: 저장 (던전 클리어 시), 이어하기, 손상 처리, 튜토리얼 완료 표시, 메인 · 메뉴, 조작 안내 표
+- **남은 변경**: 마을 종료 시 저장 추가 (`DungeonUi._finish_village` → `SaveService.save_point("village_clear")`). 웹 내보내기 · 배포는 제외 (D-18)
+- **관련 FR**: FR-51 ~ FR-59
+- **Functional Design**: 미적용
+- **완료 기준**: FR-55 ~ FR-57 검증 (저장 왕복 PBT, 두 저장 시점)
 
-## 3. 구현 슬라이스 순서 (UG-3 B, 수직 슬라이스)
+## 3. 구현 순서 (UG-Q3 A)
 
-| 순서 | 슬라이스 | 포함 unit | 결과 |
-| --- | --- | --- | --- |
-| 1 | 튜토리얼 | U1 (조작 · 적재), U2 (EXP · 골드 최소 표시) | 아이템 10개를 목록 → 선반으로 옮김 (US-01) |
-| 2 | 던전 1 | U3 (전투 · 완료 · 수면 · 누적 · 요청), U5 (자동 저장 최소) | 전투 3~5회, 완료, 30초 수면, 미정리 누적 |
-| 3 | 상점 | U4 (판매 · 구매 · 입력공간), U2 (구매 골드 차감) | 던전 완료 후 상점 방문, 구매품 입고 |
-| 4 | 저장 · 플랫폼 | U5 (세이브 서명, 내보내기, 웹 배포), 나머지 unit 의 세부 보완 | 재실행 복원, 웹 zip 배포 |
-
-## 4. 테스트 배치
-
-- **순수 클래스 PBT** (NFR-09): 각 unit 의 `tests/unit/` 폴더에 둔다
-  - U1: WeightRules, PlacementRules
-  - U2: GoldLedger, ExpCalculator, AugmentPool
-  - U3: RequestRules
-  - U4: PurchaseRoller
-  - U5: SaveCodec (서명 왕복)
-- **흐름 테스트** (`tests/integration/`): 슬라이스마다 하나씩 추가
-- **수동 검증**: 연출, 조작감, 웹 실행 (Performance Validation, Build and Test 에서 수행)
-
-## 5. 확인된 가정
-
-- unit 은 배포 단위가 아니다. 단일 Godot 프로젝트 안의 코드 묶음이다.
-- 오토로드 4개는 특정 unit 이 소유하고, 다른 unit 은 공개 메서드와 시그널만 사용한다 (application-design.md 의 규칙)
-- UG-5 A 에 따라 V-3 는 해소되었다. 입력공간 용량 값 자체는 Code Generation 에서 정한다
-
----
-
-## 변경 기록 (2026-11-27)
-- U4 판매 방식 변경: 판매 요청 → 판매 퀘스트 (사용자 변경). U3 입고 5~10개 (총량 분배 폐지).
+U1 → U2 → U3 → U4 → U5. 각 unit 은 "검증과 남은 변경" 중심으로 진행한다. U3 의 요청 시작 판정과 U4 의 최소치 검증을 Functional Design 에서 먼저 정한다.

@@ -5,11 +5,11 @@
 
 ## 체크리스트
 
-- [ ] unit 목록과 소유 범위 확정
-- [ ] 기능 요구사항 (FR-01~FR-59) 을 unit 에 배정
-- [ ] 스토리 (US) 를 unit 에 배정 (v1.3 에서 바뀐 스토리 표시)
-- [ ] 의존성과 구현 순서 확정
-- [ ] Functional Design 대상 unit 확정
+- [x] unit 목록과 소유 범위 확정
+- [x] 기능 요구사항 (FR-01~FR-59) 을 unit 에 배정
+- [x] 스토리 (US) 를 unit 에 배정 (v1.3 에서 바뀐 스토리 표시)
+- [x] 의존성과 구현 순서 확정
+- [x] Functional Design 대상 unit 확정
 
 ## 변경 요약
 
@@ -29,7 +29,7 @@
 도감 (CodexPanel, 기록) 을 어느 unit 에 둘지 정해야 합니다.
 A) U2 성장 · 경제 에 포함 (추천: 기록이 MetaService 에 있고 영구 진행과 묶여 있다)
 B) 별도 unit U6 도감
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두 추천으로 진행")
 
 [Answer]:
 
@@ -37,7 +37,7 @@ X) Other (please describe after [Answer]: tag below)
 웹 빌드가 빠졌으므로 U5 를 어떻게 할지 정해야 합니다.
 A) "저장 · 설정" 으로 이름을 바꾸고 저장과 설정 (해상도, 언어, 튜토리얼 완료 표시) 만 남긴다 (추천)
 B) U5 를 없애고 저장은 U1 과 U3 에 나눈다
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두 추천으로 진행")
 
 [Answer]:
 
@@ -45,7 +45,7 @@ X) Other (please describe after [Answer]: tag below)
 이미 대부분 구현되어 있어서, unit 순서를 어떻게 잡을지 정해야 합니다.
 A) 현재 구현 순서 유지 (U1 → U2 → U3 → U4 → U5), 각 unit 은 "검증과 변경" 중심으로 진행 (추천)
 B) 던전 · 요청 (U3) 을 먼저 처리하고, 그 다음 마을 · 판매 (U4)
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두 추천으로 진행")
 
 [Answer]:
 
@@ -53,7 +53,7 @@ X) Other (please describe after [Answer]: tag below)
 기능 설계를 어느 unit 에 적용할지 정해야 합니다. 조건부 단계입니다.
 A) U3 던전 · 요청 (요청 시기 판정, 구성, 대기열) 과 U4 마을 · 판매 (분류별 최소치 표) 만 (추천: 규칙이 가장 복잡한 두 unit)
 B) 전체 unit
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두 추천으로 진행")
 
 [Answer]:
 
@@ -61,7 +61,7 @@ X) Other (please describe after [Answer]: tag below)
 unit 을 "새로 만들기" 로 볼지, "이미 있는 코드의 검증과 변경" 으로 볼지 정해야 합니다.
 A) 검증과 변경으로 본다. 각 unit 에 "이미 구현된 것" 과 "남은 변경" 을 나눠 적는다 (추천)
 B) 처음부터 새로 쓰는 것처럼 unit 을 정의한다
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "모두 추천으로 진행")
 
 [Answer]:
 

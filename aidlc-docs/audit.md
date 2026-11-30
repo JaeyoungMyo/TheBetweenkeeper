@@ -1513,3 +1513,11 @@
 **Context**: /aidlc-inception-units-generation 진행
 
 ---
+
+## Units Generation 계획 답변 (UG-Q1~Q5 추천 채택)
+**Timestamp**: 2026-11-30T23:18:07+00:00
+**User Input**: "모두 추천으로 진행"
+**AI Response**: "UG-Q1~Q5 모두 A 채택. unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md 작성. U3, U4 는 Functional Design 적용. 스토리 폐기 2 (US-09, US-21), 향후 2 (US-19, US-20), 제외 2 (SYS-02, SYS-03), 변경 다수. 신규 스토리 후보 5개 제안. 승인 대기"
+**Context**: /aidlc-inception-units-generation Part 2 (생성)
+
+---
