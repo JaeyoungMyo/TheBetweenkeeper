@@ -45,7 +45,7 @@ func _ready() -> void:
 	column.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(740, 0)
-	_list.add_theme_constant_override("separation", 6)
+	_list.add_theme_constant_override("separation", 14)
 	_scroll.add_child(_list)
 	column.add_child(_label("←→ 탭 · ↑↓ 스크롤 · ESC 또는 P 닫기", 16))
 	visible = false
@@ -93,36 +93,56 @@ func refresh() -> void:
 		_list.remove_child(c)
 	var total := 0
 	var got := 0
-	var lines: Array[String] = []
+	# 각 항목: [이름, 설명 한 줄] (설명은 회색 작은 글씨로 이름 아래에 둔다)
+	var entries: Array = []
 	match _tab:
 		0:
 			total = _items.size()
 			for d: ItemData in _items:
 				if String(d.item_id) in MetaService.codex_items:
 					got += 1
-					lines.append("%s   (%s · 무게 %d)" % [d.display_name, d.category, d.weight])
+					entries.append([d.display_name, "%s · 무게 %d" % [d.category, d.weight]])
 		1:
 			total = MetaService.SKILLS.size()
 			for s: Dictionary in MetaService.SKILLS:
 				if str(s["id"]) in MetaService.codex_skills:
 					got += 1
-					lines.append("%s   %s" % [s["name"], s.get("desc", "")])
+					entries.append([s["name"], str(s.get("desc", ""))])
 		2:
 			total = _augments.size()
 			for a: Dictionary in _augments:
 				if str(a["id"]) in MetaService.codex_augments:
 					got += 1
-					lines.append("%s   %s" % [a["name"], a.get("desc", "")])
+					entries.append([a["name"], str(a.get("desc", ""))])
 	_summary.text = "획득 %d / %d · 남은 %d" % [got, total, total - got]
-	if lines.is_empty():
+	if entries.is_empty():
 		_list.add_child(_label("아직 얻은 것이 없습니다", 20))
-	for text in lines:
-		var row := Label.new()
-		row.text = text
-		row.add_theme_font_size_override("font_size", 18)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_list.add_child(row)
+	for e in entries:
+		_list.add_child(_entry(e[0], e[1]))
 	_scroll.scroll_vertical = 0
+
+
+## 목록의 한 줄: 이름 (크게) 과 설명 (작게, 회색)
+func _entry(title: String, detail: String) -> Control:
+	# 설명이 이름으로 시작하면 이름을 뺀다 ("이동 속도 +10%" → "+10%"), 중복 표시를 막는다
+	if detail.begins_with(title) and detail.length() > title.length():
+		detail = detail.substr(title.length()).strip_edges()
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var name_label := Label.new()
+	name_label.text = title
+	name_label.add_theme_font_size_override("font_size", 20)
+	name_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(name_label)
+	var detail_label := Label.new()
+	detail_label.text = detail
+	detail_label.add_theme_font_size_override("font_size", 16)
+	detail_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75))
+	detail_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(detail_label)
+	return box
 
 
 func _all_items() -> Array:
