@@ -5,6 +5,5 @@
   "sell_excluded_categories": [
     "물약"
   ],
-  "sell_reward_sp": 8,
-  "sell_reward_sp_step": 1
+  "sell_reward_sp": 0
 }

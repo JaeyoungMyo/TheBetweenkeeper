@@ -56,7 +56,7 @@ func _create_tutorial_items() -> void:
 
 ## 튜토리얼 마을 퀘스트의 판매 목록: 검 1개 (DungeonUi 가 마을 방문을 시작할 때 사용)
 func sell_override() -> Dictionary:
-	return {"quantity": 2, "line_max": 2, "fixed_lines": [{"item_kind": "sword", "required": 1}, {"item_kind": "helmet", "required": 1}], "time_limit": 120.0, "sp": 8}
+	return {"quantity": 2, "line_max": 2, "fixed_lines": [{"item_kind": "sword", "required": 1}, {"item_kind": "helmet", "required": 1}], "time_limit": 120.0}
 
 
 func on_take_out_done() -> void:

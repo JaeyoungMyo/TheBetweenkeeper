@@ -275,7 +275,7 @@ func _open_village() -> void:
 	var override: Dictionary = room.sell_override() if room.has_method("sell_override") else {}
 	if not tutorial_mode:
 		var no := DungeonManager.flow.dungeon_no
-		override = {"quantity": mini(12 + (no - 1) / 2, 20), "sp": 8 + (no - 1)}
+		override = {"quantity": mini(12 + (no - 1) / 2, 20), }
 	village.open(override)
 	if village.quests.is_active():
 		_announce("판매 퀘스트 발생!", Color(0.5, 1, 0.6))
