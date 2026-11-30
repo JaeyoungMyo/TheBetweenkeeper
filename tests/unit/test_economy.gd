@@ -26,6 +26,16 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	e.free()
 
 
+func test_epic_bag_alone_goes_two_five_eight_eleven() -> void:
+	var e = _eco()
+	var m = load("res://autoload/item_manager.gd").new()
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 5, "epic 1: 2 -> 5")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic 2: 5 -> 8")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 11, "epic 3: 8 -> 11")
+	expect(not e.choose_augment("bag_add_epic", m), "epic max 3 reached")
+	e.free()
+
+
 func test_rarity_changes_price() -> void:
 	var e = _eco()
 	expect(e.price_of({"rarity": "normal"}) == 6 and e.price_of({"rarity": "rare"}) == 12 and e.price_of({"rarity": "epic"}) == 18, "normal 6, rare 12, epic 18")

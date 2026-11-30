@@ -149,27 +149,24 @@ func carry_count() -> int:
 
 
 func take_kind(kind: String, nav_max := 40) -> bool:
-	for t in nav_max:
-		var id: int = room.shelf_panel.selected_id()
-		if id >= 0 and IM.items.has(id) and IM.items[id].data.item_id == kind:
-			tap(KEY_X, 8)
-			await frames(10)
-			if carrying(kind):
-				L("  took %s from shelf (selection try %d)" % [kind, t + 1])
-				return true
-		if t % 4 == 3:
+	var sp = room.shelf_panel
+	for slot_i in range(sp._slot_ids.size()):
+		var guard_s := 0
+		while sp.selected_slot() != slot_i and guard_s < 6:
 			tap(KEY_DOWN)
-		else:
+			guard_s += 1
+		L("  dbg slot_i=%d now slot=%d sel=%d" % [slot_i, sp.selected_slot(), sp.selected_id()])
+		for j in range(sp._slot_ids[slot_i].size()):
+			var id: int = sp.selected_id()
+			if id >= 0 and IM.items.has(id) and IM.items[id].data.item_id == kind:
+				tap(KEY_X, 8)
+				await frames(10)
+				if carrying(kind):
+					L("  took %s from shelf (slot %d)" % [kind, slot_i + 1])
+					return true
 			tap(KEY_RIGHT)
-	for id in IM.items:
-		var it = IM.items[id]
-		L("    item %d kind=%s state=%d" % [id, it.data.item_id, it.state])
-	L("    slot_ids=%s sel=%d" % [str(room.shelf_panel._slot_ids), room.shelf_panel.selected_id()])
-	for id in IM.items:
-		var it = IM.items[id]
-		L("    item %d kind=%s state=%d" % [id, it.data.item_id, it.state])
-	L("    slot_ids=%s" % str(room.shelf_panel._slot_ids))
-	L("  could not find/take %s from shelf" % kind)
+			L("    dbg slot=%d sel=%d" % [sp.selected_slot(), sp.selected_id()])
+	L("  could not find/take %s from shelf; slots=%s" % [kind, str(sp._slot_ids)])
 	return false
 
 
