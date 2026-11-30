@@ -2,8 +2,8 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 4
-const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "run_sp", "level", "run_rebirth"]
+const VERSION := 5
+const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "tutorial_done", "village_visits", "items", "shelves", "run_sp", "level", "run_rebirth"]
 
 
 ## 옛 저장 (버전 1) 을 새 형식으로 옮긴다: shop_visits → village_visits, point shop_clear → village_clear
@@ -66,7 +66,6 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"run_id": EconomyManager.run_id,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
-		"carry_multiplier": ItemManager.carry_multiplier,
 		"tutorial_done": tutorial_done,
 		"village_visits": village_visits,
 		"items": items,
@@ -79,7 +78,6 @@ static func restore(d: Dictionary) -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
 	ItemManager.bag_size = int(d["bag_size"])
-	ItemManager.carry_multiplier = int(d["carry_multiplier"])
 	var max_id := 0
 	for row: Dictionary in d["items"]:
 		var data: ItemData = load("res://data/items/%s.tres" % row["kind"])

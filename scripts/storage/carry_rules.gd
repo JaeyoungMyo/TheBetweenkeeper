@@ -2,9 +2,8 @@
 class_name CarryRules
 extends RefCounted
 
-const MAX_BAG := 5
-const MAX_MULTIPLIER := 3
+const MAX_BAG := 12
 
 
-static func capacity(bag: int, multiplier: int) -> int:
-	return clampi(bag, 1, MAX_BAG) * clampi(multiplier, 1, MAX_MULTIPLIER)
+static func capacity(bag: int) -> int:
+	return clampi(bag, 1, MAX_BAG)

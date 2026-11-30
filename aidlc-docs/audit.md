@@ -1152,3 +1152,10 @@
 - 판매 가치를 아이템마다 반올림하지 않고 합계를 낸 뒤 한 번만 반올림 (`QuestController`).
 - 영향: 무게 2 아이템 12개 판매 시 약 220 → 약 60 SP. 증강 가격 · 스킬 비용 · 요청 보상은 그대로.
 - 검증: PBT seed=20261124 tests=127 failed=0
+
+## 운반 배수 증강 삭제, 가방 확장을 등급별 +1 / +2 / +3 (최대 12칸)
+- 요청 (사용자): 가방 확장 증강이 따로 있으니 운반 배수 증강은 삭제. 가방 확장으로 최대 12개까지. 노말 +1, 레어 +2, 에픽 +3.
+- 삭제: 증강 `carry`, `ItemManager.carry_multiplier`, `upgrade_multiplier`, `CarryRules.MAX_MULTIPLIER`. 저장에서 carry_multiplier 제거.
+- 가방 확장: 등급별 항목 3개 (`bag_add` 노말 +1, `bag_add_rare` 레어 +2, `bag_add_epic` 에픽 +3). 최대 12칸을 넘지 않으며, 가방이 12칸이면 가방 확장 후보는 뽑지 않는다.
+- 저장 버전 5.
+- 검증: PBT seed=20261124 tests=126 failed=0

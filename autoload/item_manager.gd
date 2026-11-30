@@ -12,7 +12,6 @@ const REJECT_MESSAGE := "무게 초과"
 var items: Dictionary = {}
 var carried_ids: Array[int] = []
 var bag_size: int = 2
-var carry_multiplier: int = 1
 var _next_id: int = 1
 var floor_bounds := Rect2()
 var floor_blocked: Array = []
@@ -30,29 +29,19 @@ func reset_run() -> void:
 	items.clear()
 	carried_ids.clear()
 	bag_size = 2
-	carry_multiplier = 1
 	_next_id = 1
 	floor_blocked = []
 
 
 func capacity() -> int:
-	return CarryRules.capacity(bag_size, carry_multiplier)
+	return CarryRules.capacity(bag_size)
 
 
-## 상점 구매 (U2 · U4 에서 호출). 늘었으면 true
-func upgrade_bag() -> bool:
+## 가방 확장 증강: 손에 드는 개수를 amount 만큼 늘린다 (최대 12). 늘었으면 true
+func upgrade_bag(amount: int = 1) -> bool:
 	if bag_size >= CarryRules.MAX_BAG:
 		return false
-	bag_size += 1
-	capacity_changed.emit(capacity())
-	return true
-
-
-## 증강 (U2 에서 호출): 1배 → 2배 → 3배
-func upgrade_multiplier() -> bool:
-	if carry_multiplier >= CarryRules.MAX_MULTIPLIER:
-		return false
-	carry_multiplier += 1
+	bag_size = mini(bag_size + amount, CarryRules.MAX_BAG)
 	capacity_changed.emit(capacity())
 	return true
 

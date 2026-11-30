@@ -75,13 +75,23 @@ func augment_bonus(id: String) -> float:
 
 
 ## 상점 후보를 새로 뽑는다. must 에 든 증강은 가능하면 먼저 넣는다 (튜토리얼 안내용)
+## 가방이 최대(12)면 가방 확장 후보는 뽑지 않는다
+func _draw_taken() -> Dictionary:
+	var taken := augments.duplicate()
+	if ItemManager.bag_size >= CarryRules.MAX_BAG:
+		for a: Dictionary in augment_table:
+			if a["id"].begins_with("bag_add"):
+				taken[a["id"]] = int(a["max"])
+	return taken
+
+
 func refresh_offers(must: Array = []) -> void:
 	offers = []
 	for id in must:
 		var a := _find(id)
 		if not a.is_empty() and augments.get(id, 0) < int(a["max"]):
 			offers.append(a)
-	var rest := AugmentPool.draw(augment_table, augments, 3, rng, rarity_weights)
+	var rest := AugmentPool.draw(augment_table, _draw_taken(), 3, rng, rarity_weights)
 	for a: Dictionary in rest:
 		if offers.size() >= 3:
 			break
@@ -123,11 +133,10 @@ func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 	for a: Dictionary in augment_table:
 		if a["id"] == id and augments.get(id, 0) < int(a["max"]):
 			augments[id] = augments.get(id, 0) + 1
+			if id.begins_with("bag_add"):
+				items.upgrade_bag(int(a["value"]))
+				return true
 			match id:
-				"carry":
-					items.upgrade_multiplier()
-				"bag_add":
-					items.upgrade_bag()
 				"shelf_add":
 					if room != null:
 						room.grant_shelf()
