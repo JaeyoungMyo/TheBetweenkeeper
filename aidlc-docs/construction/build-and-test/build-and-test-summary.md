@@ -1,57 +1,64 @@
-# 빌드 및 테스트 요약 (Build and Test Summary)
+# Build and Test 요약 (v1.3)
 
-## 빌드 상태
-- **빌드 도구**: Godot 4.7.2 (stable), Compatibility 렌더러
-- **빌드 상태**: Success (데스크톱 프로젝트 임포트 · 헤드리스 실행)
-- **빌드 산출물**: `.godot/` 캐시, `.uid` · `.import` 파일 (저장소에 포함)
-- **웹 빌드**: 제외 (사용자 결정: 데스크톱만 진행)
-- **빌드 시간**: 임포트 + 전체 테스트 약 16초
+**대상**: U1 창고 · 조작, U2 성장 · 경제 · 도감, U3 던전 · 요청, U4 마을 · 판매, U5 저장 · 설정
+**기준**: `requirements.md` (v1.3), `code-generation-plan.md`
 
-## 테스트 실행 요약
+## 1. 빌드 안내
 
-### 단위 테스트 (Unit Tests)
-- **전체 테스트 (Total Tests)**: 98 (단위 · 통합 · PBT · 동작 합계)
-- **통과 (Passed)**: 98 (진행 속도 조정 후 재실행, 98/98)
-- **실패 (Failed)**: 0
-- **커버리지 (Coverage)**: 기준 80% (사용자 결정). **보류** (측정 안 함, `coverage-hold.md` 참고)
-- **상태 (Status)**: Pass (테스트 통과). 커버리지 기준은 미충족 가능성 있음, 측정 필요
+- 엔진: Godot 4.7 (헤드리스 실행으로 검증)
+- 빌드: `GODOT --headless --path . --import` (클래스 캐시 갱신)
+- 전체 테스트: `timeout 900 $GODOT --headless --path . -s res://tests/run_tests.gd`
+- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=N failed=0`, `SCRIPT ERROR` 없음
 
-### 통합 테스트 (Integration Tests)
-- **테스트 시나리오 (Test Scenarios)**: 튜토리얼, 키보드 이동, 던전 슬라이스, 던전 화면 흐름, 상점 흐름, 저장 흐름 (6)
-- **통과 (Passed)**: 6 + 동작 테스트 5 (실제 키보드 · 마우스 입력 이벤트로 조작)
-- **실패 (Failed)**: 0
-- **상태 (Status)**: Pass
+## 2. 자동 테스트 결과 (2026-11-30)
 
-### 동작 테스트 (Behavior Tests, 신규)
-- 실제 입력 이벤트 (`root.push_input`) 로 게임을 조작한다. 파일: `tests/integration/test_behavior_input.gd`
-- 항목: X 줍기 → E 선반 열기 → 1 키 칸 적재, Z 바닥 내려놓기, F1 디버그 메뉴 토글, ESC 메뉴 토글 (F2 설정 패널은 메뉴로 통합, 제거)
-- 결과: 5/5 통과
-- 추가 동작: 같은 자리 아이템 2개, 생성 버튼 100회, 1·2·3 키 칸 적재, 칸 무게 한도 거부 (4/4 통과)
+| 항목 | 결과 |
+| --- | --- |
+| 전체 테스트 | 143개, failed=0 |
+| SCRIPT ERROR | 0 |
+| 실행 시드 | 20261124 |
 
-### 성능 테스트 (Performance Tests)
-- **응답 시간 · 처리량**: 미실행 (헤드리스에서 측정 불가, 기준 PC 미확정 → 사용자가 모름, 나중에 정함)
-- **상태 (Status)**: 보류
+### unit 별 테스트 (주요 파일)
 
-### 추가 테스트 (Additional Tests)
-- **계약 테스트 (Contract Tests)**: N/A (마이크로서비스 아님)
-- **보안 테스트 (Security Tests)**: N/A (서버 없음, 저장 서명은 단위 테스트에 포함)
-- **E2E 테스트 (E2E Tests)**: 미실행 (화면 조작은 수동, TEST.md 참고)
+| unit | 테스트 파일 | 확인 내용 |
+| --- | --- | --- |
+| U1 | `test_carry_capacity.gd`, `test_storage_flow.gd`, `test_multi_take.gd`, `test_behavior_input.gd` | 기본 1, 최대 15, 칸 적재, 여러 개 꺼내기, 무게 거부 |
+| U2 | `test_economy.gd`, `test_meta.gd`, `test_codex.gd`, `test_augment_rarity.gd` | 증강 가격, 상한, 등급, 스킬, 적립, 도감 기록 |
+| U3 | `test_quest_fit.gd`, `test_junk_policy.gd`, `test_quest_rules.gd`, `test_game_over_flow.gd` | 요청 시작 판정 (경계, 단조성), 구성 (물약 1, 잡템 제외, 수량 초과 없음), 대기, 흩뿌림, 게임오버 |
+| U4 | `test_village_rules.gd`, `test_village_flow.gd` | 던전별 최소치, 판매 SP, 안내 문구 |
+| U5 | `test_save_flow.gd`, `test_save_codec.gd`, `test_save_properties.gd`, `test_continue_flow.gd` | 저장 왕복, 형식 검사, 이어하기 |
 
-### 스크립트 점검
-- 메인 씬 300 프레임 실행: `SCRIPT ERROR` 0건
-- 시작 시 `SCRIPT ERROR` 0건
+## 3. 속성 기반 테스트 (NFR-05)
 
-## 전체 상태
-- **빌드 (Build)**: Success (데스크톱)
-- **전체 테스트 (All Tests)**: Pass (74 / 74)
-- **Operations 준비 (Ready for Operations)**: No. 웹 빌드 (NFR-06, NFR-07) 와 화면 수동 테스트가 남아 있다.
+| 대상 | 확인 |
+| --- | --- |
+| 요청 구성 | 수량 초과 없음, 물약 1개 포함, 잡템 없음, 개체 중복 사용 없음 |
+| 요청 시작 판정 | 경계 (같을 때 시작), 남은 전투가 줄수록 시작 가능성이 줄지 않음 |
+| 운반 개수 | 증강과 스킬을 합쳐도 15를 넘지 않음 |
+| 저장 왕복 | 아이템 수와 상태가 동일하게 복원 |
+| 판 적립 | 같은 판은 한 번만 적립 |
 
-## 미결 항목
-1. **커버리지 80% 측정**: 기준은 80% 로 정했지만 Godot 에는 기본 커버리지 도구가 없어 아직 측정하지 못했습니다. 측정 방법 후보: gdUnit4 의 커버리지 애드온 (외부 코드를 저장소에 추가해야 하므로 승인 필요).
-2. **웹 빌드**: 제외 (데스크톱만 진행, 사용자 결정).
-3. **성능 기준 PC 사양**: 정해지지 않음. NFR-01 (60 FPS) 은 보류.
-4. **수동 테스트**: `TEST.md` 의 항목을 집에서 확인해 주세요. 자동 동작 테스트로 일부는 대체되었습니다.
+## 4. 수동 점검 (자동 테스트로 보장하지 않음)
 
-## 다음 단계
-- 자동 테스트는 모두 통과했습니다. 수동 테스트와 위 미결 항목을 정리한 뒤 Operations 단계 (배포 · 성능 검증) 를 판단합니다.
-- 실행 계획상 Operations 는 Deployment Execution · Performance Validation 이 EXECUTE 입니다. 웹 빌드와 성능 기준이 정해져야 진행할 수 있습니다.
+TEST.md 의 항목 중 다음은 실제 플레이로 확인한다.
+
+- 키보드 입력 (방향키, X, Z, E, Space, 1~6, Shift, Q, B, R, P)
+- 긴급 요청이 던전 끝 무렵에 나오지 않는지
+- 흩뿌림 연출과 마을 판매 화면 문구
+- 마을 종료 후 저장과 이어하기 (다음 던전 시작)
+- 도감 화면 (탭, 스크롤, 획득 수)
+- 조작 안내 표 (스크롤)
+
+## 5. 알려진 한계 · 제외
+
+- 웹 빌드, 브라우저 저장, 저장 파일 내보내기 · 불러오기: 이번 범위 제외 (RQ3 A)
+- 커버리지 측정: 도구 없음. 기존 보류 (coverage-hold.md)
+- 성능 (FPS) 측정: 이번 변경은 성능에 영향이 없다고 보고 제외 (Performance Validation SKIP)
+- 판매 퀘스트, 구매품 입력공간: 향후 (RQ4 A)
+- 엔딩, 대량 구매 입고, 전용 시설: 미정 (RQ8 A)
+
+## 6. 결론
+
+- 자동 테스트 143개 전부 통과
+- 실행 오류 없음
+- 남은 확인은 수동 점검 항목 (4절)으로 넘긴다
