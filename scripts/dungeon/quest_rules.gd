@@ -14,13 +14,16 @@ static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumbe
 		return []
 	var first: ItemInstance = potions[rng.randi_range(0, potions.size() - 1)]
 	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and not JUNK_CATEGORIES.has(it.data.category))
+	# 수량을 채울 만큼 없으면 만들지 않는다 (요청은 모자라게 나오지 않는다. 대기열에서 기다린다)
+	if pool.size() < quantity - 1:
+		return []
 	for i in range(pool.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp = pool[i]
 		pool[i] = pool[j]
 		pool[j] = tmp
 	var counts := {first.data.item_id: 1}
-	for i in mini(quantity - 1, pool.size()):
+	for i in quantity - 1:
 		var kind: String = pool[i].data.item_id
 		counts[kind] = int(counts.get(kind, 0)) + 1
 	var out: Array = []

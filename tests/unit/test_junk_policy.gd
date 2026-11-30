@@ -9,7 +9,7 @@ func _item(id: String, path: String) -> ItemInstance:
 func test_quest_always_has_potion_and_no_junk() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var items: Array = [_item("p", "potion_hp"), _item("s", "sword"), _item("m", "raw_meat"), _item("h", "helmet"), _item("j", "medal")]
+	var items: Array = [_item("p", "potion_hp"), _item("s", "sword"), _item("m", "raw_meat"), _item("h", "helmet"), _item("j", "medal"), _item("b", "bow")]
 	for trial in 20:
 		var lines := QuestRules.build_lines_from_items(items, 4, rng)
 		var kinds := lines.map(func(l: Dictionary) -> String: return l["item_kind"])
@@ -65,3 +65,17 @@ func test_quest_start_scatters_delivery_zone_items() -> void:
 	dm._begin_quest()
 	expect(dm.delivery.items.is_empty(), "delivery zone is emptied when a quest starts")
 	expect(item.state == ItemInstance.State.INCOMING, "scattered item goes back to the floor")
+
+
+func test_quest_is_not_short_when_items_run_out() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	# 아이템이 수량보다 적으면 요청을 만들지 않는다 (모자란 요청은 나오지 않는다)
+	var few: Array = [_item("p", "potion_hp"), _item("s", "sword")]
+	expect(QuestRules.build_lines_from_items(few, 4, rng).is_empty(), "no short quest")
+	var enough: Array = [_item("p", "potion_hp"), _item("s", "sword"), _item("h", "helmet"), _item("b", "bow")]
+	var lines := QuestRules.build_lines_from_items(enough, 4, rng)
+	var total := 0
+	for l in lines:
+		total += int(l["required"])
+	expect(total == 4, "quest asks exactly its quantity when enough items exist")

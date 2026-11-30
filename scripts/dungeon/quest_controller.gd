@@ -20,13 +20,18 @@ func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictio
 	if is_active():
 		pending.append(spec)
 		return {"status": "queued"}
-	return _start(spec, items, rng)
+	var r := _start(spec, items, rng)
+	if r["status"] == "deferred":
+		pending.append(spec)
+		return {"status": "queued"}
+	return r
 
 
 func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng)
 	if lines.is_empty():
-		return {"status": "skipped"}  # BR-U3-08
+		# 고정 요청은 버리고, 일반 요청은 재료가 모일 때까지 대기열에 남긴다 (수량이 모자라게 나오지 않는다)
+		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "deferred"}
 	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]))
 	quest.start()
 	return {"status": "started", "result": _evaluate()}
@@ -60,8 +65,11 @@ func fail_active() -> Dictionary:
 func activate_pending(items: Array, rng: RandomNumberGenerator) -> Array:
 	var ended: Array = []
 	while not is_active() and not pending.is_empty():
-		var spec: Dictionary = pending.pop_front()
-		var inner: Dictionary = _start(spec, items, rng).get("result", {})
+		var r: Dictionary = _start(pending[0], items, rng)
+		if r["status"] == "deferred":
+			break  # 아직 채울 수 없다. 다음 전투에서 다시 본다
+		pending.pop_front()
+		var inner: Dictionary = r.get("result", {})
 		if not inner.is_empty():
 			ended.append(inner)
 	return ended

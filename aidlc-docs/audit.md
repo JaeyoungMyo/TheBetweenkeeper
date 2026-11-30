@@ -1452,3 +1452,8 @@
 - 변경: `DungeonManager._begin_quest` — 요청 시작 시 알림, 전달 영역 아이템을 비우고 INCOMING 으로 되돌린 뒤 `delivery_scattered` 신호. 요청 시작 지점 3곳 (즉시 · 전투 시작 · 대기열 시작) 에서 호출.
 - 변경: `DungeonUi._on_delivery_scattered` — 흩어진 아이템을 `_place_floor` 로 맵에 놓고 안내 문구 표시.
 - 검증: PBT seed=20261124 tests=140 failed=0 (test_quest_start_scatters_delivery_zone_items)
+
+## 요청 후보 부족 방지 (수량을 줄이지 않고 대기)
+- 확인: 요청 수량은 후보가 모자라면 조용히 줄었다. 모자라는 경우: (1) 초반 비잡템이 적을 때, (2) 요청 성공으로 아이템이 소모 (SOLD) 되어 같은 던전의 뒤 요청 후보가 줄 때, (3) 마을 판매 후 최소 수량만 남은 상태에서 다음 던전 초반, (4) 물약이 없을 때 (조용히 건너뜀), (5) 대기열 요청이 시작될 때 후보가 이미 소모된 때.
+- 변경: `QuestRules.build_lines_from_items` 는 후보 (물약 1개 제외, 잡템 제외) 가 수량 - 1 보다 적으면 빈 배열. `QuestController` 는 일반 요청이 빈 배열이면 'deferred' 로 대기열에 남기고, 다음 전투에서 다시 본다 (고정 요청은 기존처럼 skipped).
+- 검증: PBT seed=20261124 tests=141 failed=0 (test_quest_is_not_short_when_items_run_out)
