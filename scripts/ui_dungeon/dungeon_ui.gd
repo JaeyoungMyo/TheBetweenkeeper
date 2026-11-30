@@ -305,6 +305,13 @@ func _on_hero_collapsed(count: int) -> void:
 		var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
 		if ItemManager.drop_stored(item, room.shelf_of(item), spot):
 			dropped += 1
+	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING:
+			var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+			item.world_position = ItemManager.floor_position(spot)
+			if room.views.has(item.instance_id):
+				room.views[item.instance_id].sync()
 	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
 	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
 
