@@ -9,6 +9,9 @@ const GAP := Vector2(24, 12)
 
 var _points: Label
 var _back: Button
+var _reset_label: Label
+## 초기화 두 번 누르기: 첫 번째 누르면 확인 상태가 된다
+var _reset_armed := false
 var _tree: Control
 var _nodes: Dictionary = {}
 var _sel_id := ""
@@ -102,6 +105,8 @@ func _ready() -> void:
 	d.add_child(_d_state)
 	_d_hint = _centered("", 13)
 	d.add_child(_d_hint)
+	_reset_label = _centered("", 14)
+	d.add_child(_reset_label)
 	left.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다.", 13))
 	hide()
 
@@ -166,6 +171,10 @@ func _close() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event.is_action_pressed("skill_reset"):
+		_on_reset_pressed()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_right"):
 		_move(1, 0)
 	elif event.is_action_pressed("ui_left"):
@@ -198,6 +207,21 @@ func _move(dx: int, dy: int) -> void:
 				return
 
 
+## R: 한 번 누르면 확인, 한 번 더 누르면 초기화 (찍은 포인트 전부 환급, 비용 20 SP)
+func _on_reset_pressed() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		refresh()
+		return
+	_reset_armed = false
+	if MetaService.reset_skills(20):
+		_sel_id = str(MetaService.SKILLS[0]["id"])
+		_reset_label.text = "스킬을 초기화했어요 (20 SP 사용, 찍은 포인트 환급)"
+	else:
+		_reset_label.text = "포인트가 모자라요 (초기화 비용 20 SP)"
+	refresh()
+
+
 func _skill(id: String) -> Dictionary:
 	for s in MetaService.SKILLS:
 		if s["id"] == id:
@@ -225,6 +249,10 @@ func refresh() -> void:
 		pips.text = _pips(lv, max_lv)
 		node.add_theme_stylebox_override("panel", _node_style(id == _sel_id, unlocked, maxed))
 	_refresh_detail()
+	if not _reset_armed and _reset_label.text == "":
+		_reset_label.text = "R: 스킬 초기화 (비용 20 SP, 찍은 포인트 환급)"
+	elif _reset_armed:
+		_reset_label.text = "정말 초기화할까요? R 한 번 더 (비용 20 SP)"
 
 
 func _find_icon(node: Node) -> SkillIcon:

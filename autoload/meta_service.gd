@@ -56,6 +56,21 @@ func requirement_met(id: String) -> bool:
 	return level(str(s["requires"])) >= int(s.get("req_level", 0))
 
 
+## 스킬 초기화: 찍은 포인트를 모두 돌려받고, 초기화 비용 (fee) 을 낸다. 비용이 모자라면 실패
+func reset_skills(fee: int = 20) -> bool:
+	if points < fee:
+		return false
+	var spent := 0
+	for s in SKILLS:
+		var lv := level(s["id"])
+		for i in lv:
+			spent += int((s["costs"] as Array)[i])
+	levels.clear()
+	points += spent - fee
+	save_meta()
+	return true
+
+
 func can_upgrade(id: String) -> bool:
 	return next_cost(id) >= 0 and points >= next_cost(id) and requirement_met(id)
 

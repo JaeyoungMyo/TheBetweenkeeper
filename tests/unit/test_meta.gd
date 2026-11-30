@@ -160,3 +160,17 @@ func test_floor_limit_grows_with_augment_and_skill() -> void:
 	m.reset_all()
 	eco.reset_run()
 
+
+
+func test_skill_reset_refunds_spent_points_minus_fee() -> void:
+	var m = _meta()
+	m.reset_all()
+	m.bank(100, randi() + 1)
+	m.upgrade("speed")
+	m.upgrade("speed")
+	expect(m.points == 88, "12 spent, 88 left (got %d)" % m.points)
+	expect(m.reset_skills(20) and m.level("speed") == 0 and m.points == 80, "reset: refund 12, fee 20 -> 80 (got %d)" % m.points)
+	m.reset_all()
+	m.bank(5, randi() + 1)
+	expect(not m.reset_skills(20), "not enough points for the fee")
+	m.reset_all()

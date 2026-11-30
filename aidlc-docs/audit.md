@@ -1367,3 +1367,8 @@
 - 추가: F1 메뉴 "디버그 던전 시작 (새 판)" → 새 판 시작, SP +300, 바닥 아이템 8개 (`GameSession.debug_dungeon`, `GameRoom._setup_debug_dungeon`). 테스트 버튼: 쓰러짐 발생, 바닥 기준 직전까지 채우기, 마을 방문 열기.
 - 스킬 적용 검증 (서브에이전트 5개, 헤드리스): 이동 속도, 쓰러짐 낙하, 요청 제한시간, 대시, 같은 아이템 찾기, 리롤 무료, 가방 확장, 선반 추가, 선반 칸, 게임오버 완화 모두 PASS (실제 Q·Shift 키 입력과 화면 표시는 미검증).
 - 검증: PBT seed=20261124 tests=129 failed=0
+
+## 스킬 초기화 (R, 두 번 누르기, 비용 20 SP)
+- 요청 (사용자): 스킬 찍는 곳에 초기화 버튼. 적당한 SP 가격.
+- 변경: `MetaService.reset_skills(20)` — 찍은 포인트를 모두 환급하고 20 SP 를 낸다 (포인트가 20 미만이면 실패). 스킬 화면에서 R 을 한 번 누르면 확인, 한 번 더 누르면 초기화 (`skill_reset` 액션).
+- 검증: PBT seed=20261124 tests=130 failed=0 (test_skill_reset_refunds_spent_points_minus_fee)
