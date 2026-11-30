@@ -47,6 +47,8 @@ func _ready() -> void:
 	_resume_button = _add_button("계속하기 (P)", toggle)
 	_add_button("전체 화면 전환", func() -> void: _toggle_fullscreen())
 	_add_button("조작 안내", _show_help)
+	# 메인 메뉴로: 진행은 마지막 저장 지점에서 이어진다 (튜토리얼에서도 나갈 수 있다)
+	_add_button("메인 메뉴로", go_to_menu)
 	# 환생: 이번 판을 끝내고 스킬 포인트를 받아 새로 시작한다 (튜토리얼에서는 없다)
 	_rebirth_button = _add_button("환생 (포인트 받기)", _on_rebirth_pressed)
 	_rebirth_button.visible = get_parent().get("auto_return") == null
