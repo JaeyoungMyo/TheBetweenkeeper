@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
-- **Current Stage**: CONSTRUCTION - Build and Test (완료, 승인 대기)
+- **Current Stage**: 완료 (AI-DLC 워크플로 마무리, OPERATIONS 전체 SKIP, 2026-11-30)
 - **현재 상태 (2026-11-30 갱신)**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일은 문서 색인도 겸한다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 
 ## Workspace State
