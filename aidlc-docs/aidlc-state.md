@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
-- **Current Stage**: CONSTRUCTION - Functional Design (U3 던전·요청, U4 마을·판매, 계획 답변 대기)
+- **Current Stage**: CONSTRUCTION - Functional Design (U3, U4 산출물 작성, 승인 대기)
 - **현재 상태 (2026-11-30 갱신)**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일은 문서 색인도 겸한다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 
 ## Workspace State

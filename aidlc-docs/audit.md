@@ -1529,3 +1529,11 @@
 **Context**: /aidlc-construction-functional-design (U3, U4)
 
 ---
+
+## Functional Design 산출물 작성 (U3, U4, FD4-Q5 추천 A)
+**Timestamp**: 2026-11-30T23:35:54+00:00
+**User Input**: "추천으로 진행"
+**AI Response**: "FD4-Q5 A 채택. U3 와 U4 의 business-rules, business-logic-model, domain-entities 작성. 승인 대기"
+**Context**: /aidlc-construction-functional-design (U3, U4)
+
+---

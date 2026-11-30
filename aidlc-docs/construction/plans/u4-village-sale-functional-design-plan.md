@@ -69,7 +69,7 @@ C) 시간이 끝나면 마을 방문을 한 번 더 연장 (짧은 추가 시간
    - 장점: 손이 느린 플레이어도 정리할 수 있다.
    - 단점: 시간 공식 (아이템 평균 × 2.5초) 을 바꿔야 하고, 규칙이 복잡해진다.
 
-X) Other (please describe after [Answer]: tag below)
+X) Other (please describe after [Answer]: A (추천 채택: 사용자 "추천으로 진행")
 
 [Answer]:
 
