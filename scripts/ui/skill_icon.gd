@@ -58,5 +58,19 @@ func _draw() -> void:
 			var tip := c + Vector2(r * 0.85, 0).rotated(deg_to_rad(60))
 			draw_line(tip, tip + Vector2(-r * 0.4, -r * 0.1).rotated(deg_to_rad(60)), tint, w)
 			draw_line(tip, tip + Vector2(r * 0.05, -r * 0.45).rotated(deg_to_rad(60)), tint, w)
+		"bag":
+			# 가방 (손에 드는 개수)
+			draw_rect(Rect2(c + Vector2(-r, -r * 0.4), Vector2(r * 2, r * 1.5)), tint)
+			draw_arc(c + Vector2(0, -r * 0.4), r * 0.5, PI, TAU, 24, tint, w)
+		"shelf":
+			# 선반 (세 칸)
+			for i in 3:
+				var y := -r + i * r * 0.78
+				draw_rect(Rect2(c + Vector2(-r, y), Vector2(r * 2, r * 0.5)), tint)
+		"slot":
+			# 칸 (3 x 2 격자)
+			for gx in 3:
+				for gy in 2:
+					draw_rect(Rect2(c + Vector2(-r + gx * r * 0.7, -r + gy * r * 0.9), Vector2(r * 0.55, r * 0.7)), tint)
 		_:
 			draw_circle(c, r, tint)

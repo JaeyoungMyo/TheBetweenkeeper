@@ -14,6 +14,8 @@ func _item(w: int) -> ItemInstance:
 
 
 func test_shop_buy_costs_sp_and_applies_augment() -> void:
+	Engine.get_main_loop().root.get_node("MetaService").reset_all()
+	Engine.get_main_loop().root.get_node("ItemManager").reset_run()
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
 	e.run_sp = 50

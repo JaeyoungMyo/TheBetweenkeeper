@@ -28,7 +28,7 @@ func create_item(data: ItemData, stage_id: int) -> ItemInstance:
 func reset_run() -> void:
 	items.clear()
 	carried_ids.clear()
-	bag_size = 2
+	bag_size = 2 + MetaService.level("bag_skill")
 	_next_id = 1
 	floor_blocked = []
 

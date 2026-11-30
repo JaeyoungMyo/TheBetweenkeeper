@@ -30,6 +30,15 @@ func _initial_shelf_count() -> int:
 	return 1
 
 
+## 튜토리얼은 스킬 보너스를 쓰지 않는다 (처음 배우는 판과 같은 조건)
+func skill_shelves() -> int:
+	return 0
+
+
+func skill_slots() -> int:
+	return 0
+
+
 func _ready() -> void:
 	super()
 	EconomyManager.reset_run()

@@ -12,7 +12,6 @@
       "desc": "이동 속도 +10% (레벨마다)",
       "col": 0,
       "row": 0,
-      "requires": null,
       "req_level": 0
     },
     {
@@ -41,7 +40,6 @@
       "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다",
       "col": 1,
       "row": 0,
-      "requires": null,
       "req_level": 0
     },
     {
@@ -69,7 +67,6 @@
       "desc": "판마다 리롤 무료 횟수 (레벨 1·2·3 = 1·2·3회)",
       "col": 2,
       "row": 0,
-      "requires": null,
       "req_level": 0
     },
     {
@@ -100,6 +97,53 @@
       "col": 1,
       "row": 2,
       "requires": "find_same",
+      "req_level": 1
+    },
+    {
+      "id": "bag_skill",
+      "name": "가방 확장 (스킬)",
+      "kind": "passive",
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "desc": "손에 드는 개수 +1 (레벨마다)",
+      "icon": "bag",
+      "col": 2,
+      "row": 1,
+      "requires": null,
+      "req_level": 0
+    },
+    {
+      "id": "shelf_skill",
+      "name": "선반 추가 (스킬)",
+      "kind": "passive",
+      "costs": [
+        12,
+        24
+      ],
+      "desc": "판을 시작할 때 선반 +1 (레벨마다)",
+      "icon": "shelf",
+      "col": 2,
+      "row": 2,
+      "requires": null,
+      "req_level": 0
+    },
+    {
+      "id": "slot_skill",
+      "name": "선반 칸 추가 (스킬)",
+      "kind": "passive",
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "desc": "판을 시작할 때 모든 선반 칸 +1 (레벨마다, 선반당 최대 6칸)",
+      "icon": "slot",
+      "col": 2,
+      "row": 3,
+      "requires": "shelf_skill",
       "req_level": 1
     }
   ],

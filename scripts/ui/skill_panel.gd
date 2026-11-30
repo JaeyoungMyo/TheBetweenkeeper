@@ -4,13 +4,12 @@ class_name SkillPanel
 extends Control
 
 const COLUMN_TITLES := ["이동 · 생존", "탐색 · 대시", "준비"]
-const NODE_SIZE := Vector2(150, 126)
-const GAP := Vector2(24, 16)
+const NODE_SIZE := Vector2(150, 108)
+const GAP := Vector2(24, 12)
 
 var _points: Label
 var _back: Button
 var _tree: Control
-var _lines: Control
 var _nodes: Dictionary = {}
 var _sel_id := ""
 ## 오른쪽 상세 패널
@@ -52,14 +51,13 @@ func _ready() -> void:
 		var h := _centered(t, 15)
 		h.custom_minimum_size = Vector2(NODE_SIZE.x, 0)
 		heads.add_child(h)
+	# 선행 관계는 선으로 잇지 않는다 (잠김 표시와 상세 패널의 설명으로만 알려 준다)
+	var rows := 0
+	for s in MetaService.SKILLS:
+		rows = maxi(rows, int(s.get("row", 0)) + 1)
 	_tree = Control.new()
-	_tree.custom_minimum_size = Vector2(3 * NODE_SIZE.x + 2 * GAP.x, 3 * NODE_SIZE.y + 2 * GAP.y + 30)  # 이름이 세 줄이 될 때를 위한 여유
+	_tree.custom_minimum_size = Vector2(3 * NODE_SIZE.x + 2 * GAP.x, rows * NODE_SIZE.y + (rows - 1) * GAP.y + 8)
 	left.add_child(_tree)
-	_lines = Control.new()
-	_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lines.draw.connect(_draw_lines)
-	_tree.add_child(_lines)
 	for s in MetaService.SKILLS:
 		var node := _make_node(s)
 		_tree.add_child(node)
@@ -121,11 +119,11 @@ func _make_node(s: Dictionary) -> PanelContainer:
 	var icon_box := CenterContainer.new()
 	v.add_child(icon_box)
 	var icon := SkillIcon.new()
-	icon.custom_minimum_size = Vector2(60, 60)
+	icon.custom_minimum_size = Vector2(48, 48)
 	icon.name = "icon"
 	icon.set_kind(str(s.get("icon", s["id"])), Color.WHITE)
 	icon_box.add_child(icon)
-	var name := _centered(str(s["name"]), 13)
+	var name := _centered(str(s["name"]), 12)
 	name.name = "name"
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name.custom_minimum_size = Vector2(NODE_SIZE.x - 16, 0)
@@ -226,7 +224,6 @@ func refresh() -> void:
 		var pips: Label = node.find_child("pips", true, false)
 		pips.text = _pips(lv, max_lv)
 		node.add_theme_stylebox_override("panel", _node_style(id == _sel_id, unlocked, maxed))
-	_lines.queue_redraw()
 	_refresh_detail()
 
 
@@ -300,18 +297,3 @@ func _skill_name(id: String) -> String:
 func _upgrade(id: String) -> void:
 	MetaService.upgrade(id)
 	refresh()
-
-
-## 선행 관계를 선으로 잇는다 (부모 노드 가운데 → 자식 노드 가운데)
-func _draw_lines() -> void:
-	for s in MetaService.SKILLS:
-		if s.get("requires") == null:
-			continue
-		var parent: PanelContainer = _nodes.get(str(s["requires"]))
-		var child: PanelContainer = _nodes.get(str(s["id"]))
-		if parent == null or child == null:
-			continue
-		var a := parent.position + NODE_SIZE / 2.0
-		var b := child.position + NODE_SIZE / 2.0
-		var on := MetaService.level(str(s["requires"])) >= int(s.get("req_level", 0))
-		_lines.draw_line(a, b, Color(0.6, 0.85, 1.0, 0.9) if on else Color(0.35, 0.35, 0.4, 0.8), 3.0)

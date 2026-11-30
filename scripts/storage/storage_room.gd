@@ -56,7 +56,16 @@ func _build_room() -> void:
 
 
 func _initial_shelf_count() -> int:
-	return START_SHELVES
+	return START_SHELVES + skill_shelves()
+
+
+## 스킬 보너스 (튜토리얼은 0으로 재정의): 시작 선반 수, 선반당 시작 칸 수
+func skill_shelves() -> int:
+	return MetaService.level("shelf_skill")
+
+
+func skill_slots() -> int:
+	return MetaService.level("slot_skill")
 
 
 ## 저장용 선반 목록 (SaveService 가 호출)
@@ -110,6 +119,9 @@ func add_shelf() -> void:
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)
 	s.position = SHELF_POSITIONS[shelves.size()]
 	add_child(s)
+	# 칸 스킬: 선반당 시작 칸을 늘린다 (최대 6칸)
+	for k in mini(skill_slots(), 6 - s.state.slot_count):
+		s.state.add_slot()
 	shelves.append(s)
 	ItemManager.floor_blocked.append(s.bounds())
 
