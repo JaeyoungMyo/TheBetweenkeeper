@@ -70,7 +70,7 @@ func _apply_selection() -> void:
 	for i in _cards.size():
 		var card: PanelContainer = _cards[i]
 		var rarity: String = str(card.get_meta("rarity"))
-		card.add_theme_stylebox_override("panel", _card_style(rarity, i == _sel))
+		card.add_theme_stylebox_override("panel", _card_style(rarity, i == _sel, bool(card.get_meta("affordable"))))
 
 
 func _can_open() -> bool:
@@ -110,7 +110,11 @@ func close() -> void:
 func _rebuild() -> void:
 	_clear(_box)
 	var title := Label.new()
-	title.text = "증강 상점      SP %d" % EconomyManager.run_sp
+	var any_affordable := false
+	for o in EconomyManager.offers:
+		if EconomyManager.run_sp >= EconomyManager.price_of(o):
+			any_affordable = true
+	title.text = "증강 상점      SP %d" % EconomyManager.run_sp + ("" if any_affordable else "      (SP 부족: 살 수 있는 증강 없음)")
 	title.add_theme_font_size_override("font_size", 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
@@ -151,7 +155,9 @@ func _card(i: int, a: Dictionary) -> Control:
 	card.name = "offer-%d-card" % i
 	card.custom_minimum_size = Vector2(230, 200)
 	card.set_meta("rarity", str(a["rarity"]))
-	card.add_theme_stylebox_override("panel", _card_style(str(a["rarity"]), false))
+	var affordable := EconomyManager.run_sp >= EconomyManager.price_of(a)
+	card.set_meta("affordable", affordable)
+	card.add_theme_stylebox_override("panel", _card_style(str(a["rarity"]), false, affordable))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	card.add_child(v)
@@ -171,13 +177,17 @@ func _card(i: int, a: Dictionary) -> Control:
 	v.add_child(desc)
 	var price := Label.new()
 	price.name = "offer-%d-price" % i
-	price.text = "구매 %d SP  (Enter)" % EconomyManager.price_of(a)
+	if affordable:
+		price.text = "구매 %d SP  (Enter)" % EconomyManager.price_of(a)
+	else:
+		price.text = "SP 부족 · %d SP 필요" % EconomyManager.price_of(a)
+		price.add_theme_color_override("font_color", Color(0.85, 0.5, 0.5))
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(price)
 	return card
 
 
-func _card_style(rarity: String, selected: bool) -> StyleBoxFlat:
+func _card_style(rarity: String, selected: bool, affordable: bool = true) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	var bg := Color(0.30, 0.34, 0.40)
 	var edge := Color(0.75, 0.80, 0.85)
@@ -188,6 +198,10 @@ func _card_style(rarity: String, selected: bool) -> StyleBoxFlat:
 		"epic":
 			bg = Color(0.34, 0.13, 0.50)
 			edge = Color(0.90, 0.55, 1.0)
+	# 지금 살 수 없는 카드는 회색으로 흐리게 (등급 색은 테두리에만 남긴다)
+	if not affordable:
+		bg = Color(0.20, 0.20, 0.22)
+		edge = edge.lerp(Color(0.4, 0.4, 0.4), 0.7)
 	box.bg_color = bg
 	box.border_color = Color(1.0, 0.95, 0.4) if selected else edge
 	box.set_border_width_all(6 if selected else 3)
