@@ -157,7 +157,7 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 큰일이에요! 왼쪽 아래에 [b]긴급 요청 (회복약 1개)[/b] 이 떴어요. 선반을 열고 [b]회복약[/b] 이 든 칸을 ↑↓ 로, 아이템을 ←→ 로 고른 뒤 [b]X[/b] 로 꺼내 주세요!", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 선반[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 주세요.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고 증강을 하나 사 보세요. 증강은 SP 로 사고, [b]R[/b] 로 후보를 다시 뽑을 수 있어요. 사고 나면 [b]B[/b] 로 닫아 주세요.", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
+	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고 증강을 하나 사 보세요. 증강은 SP 로 사고, [b]R[/b] 로 후보를 다시 뽑을 수 있어요.", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트

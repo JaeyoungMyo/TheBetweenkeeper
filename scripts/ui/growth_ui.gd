@@ -174,12 +174,14 @@ func _panel_style() -> StyleBoxFlat:
 	return box
 
 
+## 구매에 성공하면 상점을 닫는다 (증강 선택 = 한 번의 선택). 실패하면 열어 둔 채 메시지만 보여 준다
 func _buy(index: int) -> void:
 	if EconomyManager.buy_offer(index, ItemManager, room):
-		_message = "구매했어요"
+		_message = ""
+		close()
 	else:
 		_message = "SP 가 모자라요"
-	_rebuild()
+		_rebuild()
 
 
 func _reroll() -> void:
