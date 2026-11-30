@@ -55,3 +55,13 @@ func test_urgent_quests_start_after_second_battle() -> void:
 	for trial in 30:
 		for b in DungeonRules.spawn_battles(6, 2, rng, 3):
 			expect(b >= 3, "no quest before the third battle")
+
+
+func test_quest_start_scatters_delivery_zone_items() -> void:
+	var dm = Engine.get_main_loop().root.get_node("DungeonManager")
+	dm.delivery.items.clear()
+	var item := _item("s", "sword")
+	dm.delivery.put(item)
+	dm._begin_quest()
+	expect(dm.delivery.items.is_empty(), "delivery zone is emptied when a quest starts")
+	expect(item.state == ItemInstance.State.INCOMING, "scattered item goes back to the floor")

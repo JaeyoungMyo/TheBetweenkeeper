@@ -49,6 +49,7 @@ func _ready() -> void:
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.drop_override = Callable(self, "drop_to_shelf")
 	room.pickup_override = Callable(self, "_take_from_zone")
 
@@ -418,6 +419,14 @@ func _on_delivery_changed() -> void:
 	if _village_active and village.state == VillageFlow.State.SELL:
 		village.on_output_changed()
 	_layout_delivery()
+
+
+## 요청이 시작되면 판매 영역에 있던 아이템을 맵 무작위 위치에 흩뿌린다
+func _on_delivery_scattered(items: Array) -> void:
+	for item: ItemInstance in items:
+		_place_floor(item)
+	_layout_delivery()
+	room.show_message("요청이 시작되어 판매 영역의 아이템 %d개가 맵에 흩어졌어요" % items.size())
 
 
 ## 상점 구매품 등을 맵 무작위 위치에 놓는다 (입력공간 없음, FD-U4-8 X)

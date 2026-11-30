@@ -12,6 +12,8 @@ signal floor_overflow_reached(count: int)
 signal village_visit_ready()
 signal delivery_changed()
 signal quest_started()
+## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
+signal delivery_scattered(items: Array)
 
 var flow := DungeonFlow.new()
 var delivery := DeliverySpace.new()
@@ -40,7 +42,7 @@ func spawn_quest_now(spec: Dictionary) -> void:
 		return
 	var r := quests.spawn(spec, _quest_items(), rng)
 	if r["status"] == "started":
-		quest_started.emit()
+		_begin_quest()
 	_handle(_outcome(r))
 
 
@@ -48,6 +50,18 @@ func spawn_quest_now(spec: Dictionary) -> void:
 func debug_spawn_quest() -> void:
 	if flow.state == DungeonFlow.State.IN_BATTLE:
 		_handle(_outcome(quests.spawn(flow.quest_spec(), _quest_items(), rng)))
+
+
+## 요청이 시작될 때: 알림 → 판매 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건으로 요청을 채우지 못하게)
+func _begin_quest() -> void:
+	quest_started.emit()
+	var scattered: Array = delivery.remove_all()
+	if scattered.is_empty():
+		return
+	for item: ItemInstance in scattered:
+		item.state = ItemInstance.State.INCOMING
+	delivery_scattered.emit(scattered)
+	delivery_changed.emit()
 
 
 func start_dungeon(no: int) -> void:
@@ -62,7 +76,7 @@ func start_battle() -> void:
 	for i in due:
 		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
 		if r["status"] == "started":
-			quest_started.emit()
+			_begin_quest()
 		_handle(_outcome(r))
 
 
@@ -143,7 +157,10 @@ func _handle(r: Dictionary) -> void:
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	for ended in quests.activate_pending(_quest_items(), rng):
+	var ended_list: Array = quests.activate_pending(_quest_items(), rng)
+	if quests.is_active() or not ended_list.is_empty():
+		_begin_quest()
+	for ended in ended_list:
 		_handle(ended)
 
 

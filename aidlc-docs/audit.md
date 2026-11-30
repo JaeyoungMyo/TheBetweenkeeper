@@ -1446,3 +1446,9 @@
 - 변경: 마을 보관 최소치가 던전 번호에 따라 늘어난다 (`data/village/village.json` `sell_reserve_by_dungeon`, 10 이후 마지막 값 유지). 물약 2→5, 무기 1→3, 방어구 1→3, 주문서 0→2. `VillageRules.load_config(dungeon_no)`, `VillageFlow.open(override, dungeon_no)`.
 - 변경: 마을 안내 문구를 설정에서 생성 (`VillageRules.keep_text`). 이전 문구 (주문서 2 · 장비 · 재료 1) 는 실제 규칙과 달라 제거.
 - 검증: PBT seed=20261124 tests=139 failed=0
+
+## 요청 시작 시 판매 영역 아이템을 맵에 흩뿌림
+- 요청: 판매 영역을 던전 중에도 잠그지 않아 잡템을 미리 가져다 두는 경우가 생김. 요청 이벤트가 시작될 때 판매 영역에 있던 아이템을 맵에 무작위로 뿌린다.
+- 변경: `DungeonManager._begin_quest` — 요청 시작 시 알림, 전달 영역 아이템을 비우고 INCOMING 으로 되돌린 뒤 `delivery_scattered` 신호. 요청 시작 지점 3곳 (즉시 · 전투 시작 · 대기열 시작) 에서 호출.
+- 변경: `DungeonUi._on_delivery_scattered` — 흩어진 아이템을 `_place_floor` 로 맵에 놓고 안내 문구 표시.
+- 검증: PBT seed=20261124 tests=140 failed=0 (test_quest_start_scatters_delivery_zone_items)
