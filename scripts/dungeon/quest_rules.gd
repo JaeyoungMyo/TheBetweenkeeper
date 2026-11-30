@@ -3,6 +3,32 @@ class_name QuestRules
 extends RefCounted
 
 
+## 긴급 요청 (실제 아이템 기준): 물약 1개를 먼저 고르고, 나머지 수량은 지금 존재하는 아이템 중 잡템 (재료 · 장신구) 을 뺀 것에서 고른다.
+## 고른 아이템은 각각 한 번씩만 쓰므로 요청은 항상 채울 수 있다. 물약이 없으면 요청을 만들지 않는다 (빈 배열)
+const JUNK_CATEGORIES := ["재료", "장신구"]
+
+
+static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator) -> Array:
+	var potions: Array = items.filter(func(it: ItemInstance) -> bool: return it.data.category == "물약")
+	if potions.is_empty() or quantity < 1:
+		return []
+	var first: ItemInstance = potions[rng.randi_range(0, potions.size() - 1)]
+	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and not JUNK_CATEGORIES.has(it.data.category))
+	for i in range(pool.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = pool[i]
+		pool[i] = pool[j]
+		pool[j] = tmp
+	var counts := {first.data.item_id: 1}
+	for i in mini(quantity - 1, pool.size()):
+		var kind: String = pool[i].data.item_id
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	var out: Array = []
+	for kind in counts:
+		out.append({"item_kind": kind, "required": counts[kind]})
+	return out
+
+
 ## kinds: 창고에 있는 고유 종류 목록. 줄 = {item_kind, required}. 합계 = quantity.
 ## 줄 수 = min(line_max, 종류 수, quantity). 나머지는 앞 줄부터 1개씩 더한다.
 static func build_lines(kinds: Array, quantity: int, line_max: int, rng: RandomNumberGenerator) -> Array:

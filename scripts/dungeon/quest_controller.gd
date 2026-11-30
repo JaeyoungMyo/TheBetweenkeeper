@@ -16,15 +16,15 @@ func is_active() -> bool:
 
 
 ## spec: {quantity, line_max, time_limit, sp}. 진행 중이면 대기열에 넣는다 (BR-U3-07)
-func spawn(spec: Dictionary, kinds: Array, rng: RandomNumberGenerator) -> Dictionary:
+func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
 	if is_active():
 		pending.append(spec)
 		return {"status": "queued"}
-	return _start(spec, kinds, rng)
+	return _start(spec, items, rng)
 
 
-func _start(spec: Dictionary, kinds: Array, rng: RandomNumberGenerator) -> Dictionary:
-	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines(kinds, int(spec["quantity"]), int(spec["line_max"]), rng)
+func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
+	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng)
 	if lines.is_empty():
 		return {"status": "skipped"}  # BR-U3-08
 	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]))
@@ -57,11 +57,11 @@ func fail_active() -> Dictionary:
 
 
 ## 끝난 뒤 대기 중인 퀘스트를 차례로 시작한다. 시작 결과 중 끝난 것만 돌려준다
-func activate_pending(kinds: Array, rng: RandomNumberGenerator) -> Array:
+func activate_pending(items: Array, rng: RandomNumberGenerator) -> Array:
 	var ended: Array = []
 	while not is_active() and not pending.is_empty():
 		var spec: Dictionary = pending.pop_front()
-		var inner: Dictionary = _start(spec, kinds, rng).get("result", {})
+		var inner: Dictionary = _start(spec, items, rng).get("result", {})
 		if not inner.is_empty():
 			ended.append(inner)
 	return ended

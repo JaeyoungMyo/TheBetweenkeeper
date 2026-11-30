@@ -1,16 +1,35 @@
-# 보관 정책: 마을에서 남기는 종류는 검 1 · 투구 1 · 물약 2 뿐이고, 긴급 요청은 그 종류에서만 나온다
+# 긴급 요청 구성 (물약 1 + 잡템 제외 existing 아이템) 과 마을 최소 수량 (분류 기준)
 extends TestBase
 
 
-func test_only_kept_kinds_are_requested() -> void:
-	var kept := VillageRules.kept_kinds(VillageRules.load_config())
-	expect(kept.size() == 3 and kept.has("sword") and kept.has("helmet") and kept.has("potion_hp"), "kept kinds are sword, helmet, potion")
-	expect(not kept.has("raw_meat") and not kept.has("scroll") and not kept.has("shield"), "other kinds are sold in full")
+func _item(id: String, path: String) -> ItemInstance:
+	return ItemInstance.new(1, load("res://data/items/%s.tres" % path), 0)
 
 
-func test_village_sells_everything_except_minimum() -> void:
+func test_quest_always_has_potion_and_no_junk() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var items: Array = [_item("p", "potion_hp"), _item("s", "sword"), _item("m", "raw_meat"), _item("h", "helmet"), _item("j", "medal")]
+	for trial in 20:
+		var lines := QuestRules.build_lines_from_items(items, 4, rng)
+		var kinds := lines.map(func(l: Dictionary) -> String: return l["item_kind"])
+		expect(kinds.has("potion_hp"), "quest includes a potion line")
+		expect(not kinds.has("raw_meat") and not kinds.has("medal"), "quest never asks for junk")
+		var total := 0
+		for l in lines:
+			total += int(l["required"])
+		expect(total <= 4, "quest never asks more than its quantity")
+
+
+func test_quest_is_not_made_without_a_potion() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	expect(QuestRules.build_lines_from_items([_item("s", "sword"), _item("h", "helmet")], 3, rng).is_empty(), "no potion means no quest")
+
+
+func test_village_minimum_is_by_category() -> void:
 	var cfg: Dictionary = VillageRules.load_config()
-	var junk := ItemInstance.new(1, load("res://data/items/raw_meat.tres"), 0)
-	var gear := ItemInstance.new(2, load("res://data/items/sword.tres"), 0)
-	expect(VillageRules.reserve_for(cfg, junk) == 0, "junk keeps 0 for sale")
-	expect(VillageRules.reserve_for(cfg, gear) == 1, "sword keeps 1 for quests")
+	expect(VillageRules.reserve_for(cfg, _item("p", "potion_hp")) == 2, "potions keep 2")
+	expect(VillageRules.reserve_for(cfg, _item("s", "sword")) == 1, "weapons keep 1")
+	expect(VillageRules.reserve_for(cfg, _item("h", "helmet")) == 1, "armor keeps 1")
+	expect(VillageRules.reserve_for(cfg, _item("r", "raw_meat")) == 0, "junk is sold in full")

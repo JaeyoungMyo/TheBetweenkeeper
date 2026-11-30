@@ -3,9 +3,9 @@
   "sell_min_time": 30,
   "sell_items_per_sp": 5,
   "sell_reserve_default": 0,
-  "sell_reserve_by_item": {
-    "sword": 1,
-    "helmet": 1,
-    "potion_hp": 2
+  "sell_reserve_by_category": {
+    "물약": 2,
+    "무기": 1,
+    "방어구": 1
   }
 }

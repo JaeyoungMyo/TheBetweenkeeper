@@ -1427,3 +1427,10 @@
 - 변경: `VillageRules.reserve_for` 는 종류 id 기준. `VillageRules.kept_kinds` 가 남기는 종류 목록을 주고, 긴급 요청은 그 목록 안에서만 나온다 (`DungeonManager._stored_kinds`). 분류 기준 (잡템 제외) 은 제거.
 - 변경: 튜토리얼 6단계 (마을 판매) 설명에 "남는 최소 수량: 검 1 · 투구 1 · 물약 2" 안내 추가.
 - 검증: PBT seed=20261124 tests=135 failed=0 (test_junk_policy 를 보관 종류 기준으로 바꿈)
+
+## 긴급 요청 재설계 + 마을 최소 수량 분류 기준
+- 요청: 긴급 요청 = 물약 1개 + 지금 선반 · 맵에 있는 아이템 중 잡템 (재료 · 장신구) 을 뺀 나머지 수량. 마을 판매 최소 수량 = 물약 2 · 무기 1 · 방어구 1 (분류 기준). 어떤 경우에도 요청은 처리 가능해야 함.
+- 변경 (요청): `QuestRules.build_lines_from_items` — 물약 개체 1개를 먼저 고르고, 나머지는 잡템을 뺀 현존 개체에서 한 번씩만 고른다. 물약이 없으면 요청을 만들지 않는다 (BR-U3-08 skip). 후보는 `DungeonManager._quest_items` (선반 · 바닥 · 손의 실제 개체).
+- 변경 (마을): `data/village/village.json` `sell_reserve_by_category` = 물약 2 · 무기 1 · 방어구 1, 기본 0. `VillageFlow._sell_ready` 는 분류별 보유량 기준으로 판다. 판매 예정 요약도 분류별.
+- 튜토리얼 6단계 설명을 분류별 최소 수량으로 바꿈.
+- 검증: PBT seed=20261124 tests=136 failed=0 (test_junk_policy: 물약 포함 · 잡템 제외 · 물약 없으면 요청 없음 · 분류별 최소치)

@@ -38,7 +38,7 @@ func reset_run() -> void:
 func spawn_quest_now(spec: Dictionary) -> void:
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	var r := quests.spawn(spec, _stored_kinds(), rng)
+	var r := quests.spawn(spec, _quest_items(), rng)
 	if r["status"] == "started":
 		quest_started.emit()
 	_handle(_outcome(r))
@@ -47,7 +47,7 @@ func spawn_quest_now(spec: Dictionary) -> void:
 ## F1 디버그: 전투 중이면 퀘스트를 바로 발생시킨다
 func debug_spawn_quest() -> void:
 	if flow.state == DungeonFlow.State.IN_BATTLE:
-		_handle(_outcome(quests.spawn(flow.quest_spec(), _stored_kinds(), rng)))
+		_handle(_outcome(quests.spawn(flow.quest_spec(), _quest_items(), rng)))
 
 
 func start_dungeon(no: int) -> void:
@@ -60,7 +60,7 @@ func start_battle() -> void:
 		return
 	var due := flow.begin_battle()
 	for i in due:
-		var r := quests.spawn(flow.quest_spec(), _stored_kinds(), rng)
+		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
 		if r["status"] == "started":
 			quest_started.emit()
 		_handle(_outcome(r))
@@ -143,16 +143,14 @@ func _handle(r: Dictionary) -> void:
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	for ended in quests.activate_pending(_stored_kinds(), rng):
+	for ended in quests.activate_pending(_quest_items(), rng):
 		_handle(ended)
 
 
-## 퀘스트 후보 종류: 선반, 바닥, 들고 있는 아이템 (사용자 확정)
-func _stored_kinds() -> Array:
-	var kinds: Array = []
-	var kept := VillageRules.kept_kinds(VillageRules.load_config())
+## 긴급 요청 후보: 지금 선반 · 바닥 · 손에 있는 아이템 (실제 개체)
+func _quest_items() -> Array:
+	var out: Array = []
 	for item: ItemInstance in ItemManager.items.values():
-		var usable: bool = item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED
-		if usable and kept.has(item.data.item_id) and not kinds.has(item.data.item_id):
-			kinds.append(item.data.item_id)
-	return kinds
+		if item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED:
+			out.append(item)
+	return out
