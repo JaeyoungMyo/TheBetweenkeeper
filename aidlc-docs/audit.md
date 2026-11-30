@@ -1434,3 +1434,8 @@
 - 변경 (마을): `data/village/village.json` `sell_reserve_by_category` = 물약 2 · 무기 1 · 방어구 1, 기본 0. `VillageFlow._sell_ready` 는 분류별 보유량 기준으로 판다. 판매 예정 요약도 분류별.
 - 튜토리얼 6단계 설명을 분류별 최소 수량으로 바꿈.
 - 검증: PBT seed=20261124 tests=136 failed=0 (test_junk_policy: 물약 포함 · 잡템 제외 · 물약 없으면 요청 없음 · 분류별 최소치)
+
+## 입고 아이템 중 1개는 물약으로 고정
+- 요청: 던전에서 바닥에 드랍되는 아이템 중 1개는 무조건 물약.
+- 변경: `DungeonRules.ensure_potion` — 입고 목록에 물약 (potion_hp) 이 없으면 첫 번째 종류를 물약으로 바꾼다. `DungeonUi._on_intake` 가 이 규칙을 거쳐 아이템을 만든다.
+- 검증: PBT seed=20261124 tests=137 failed=0 (test_intake_always_contains_a_potion)

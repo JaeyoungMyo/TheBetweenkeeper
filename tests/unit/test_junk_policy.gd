@@ -33,3 +33,9 @@ func test_village_minimum_is_by_category() -> void:
 	expect(VillageRules.reserve_for(cfg, _item("s", "sword")) == 1, "weapons keep 1")
 	expect(VillageRules.reserve_for(cfg, _item("h", "helmet")) == 1, "armor keeps 1")
 	expect(VillageRules.reserve_for(cfg, _item("r", "raw_meat")) == 0, "junk is sold in full")
+
+
+func test_intake_always_contains_a_potion() -> void:
+	expect(DungeonRules.ensure_potion(["sword", "helmet"]).has("potion_hp"), "a potion replaces the first kind when missing")
+	expect(DungeonRules.ensure_potion(["potion_hp", "sword"]) == ["potion_hp", "sword"], "existing potion is kept")
+	expect(DungeonRules.ensure_potion([]).is_empty(), "no intake means no change")
