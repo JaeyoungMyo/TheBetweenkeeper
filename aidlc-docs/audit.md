@@ -1505,3 +1505,11 @@
 **Context**: /aidlc-inception-application-design 산출물 작성
 
 ---
+
+## Application Design 승인
+**Timestamp**: 2026-11-30T23:03:23+00:00
+**User Input**: "승인 후 계속"
+**AI Response**: "Application Design 승인. Units Generation Part 1 (planning) 시작. unit-of-work-plan.md 작성, 질문 UG-Q1~UG-Q5 제시 (추천 기본값 표시). 답변 대기"
+**Context**: /aidlc-inception-units-generation 진행
+
+---

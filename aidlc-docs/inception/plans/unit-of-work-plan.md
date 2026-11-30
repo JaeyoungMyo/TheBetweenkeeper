@@ -1,97 +1,70 @@
-# Unit of Work 계획 (Units Generation Plan)
+# Unit of Work 계획 (v1.3 반영, Part 1 Planning)
 
-**기준**: `application-design/application-design.md`, `user-stories/stories.md` (US-01~22, SYS-01~04), `requirements/requirements.md`
-**답변 상태**: UG-1 ~ UG-6 모두 확정 (사용자 "모두 추천대로 진행" 응답)
+**기준**: `requirements.md` (v1.3, 승인), `execution-plan.md` (승인), `application-design/` (v1.3 설계, 승인 요청 중)
+**기존 unit (v1.0)**: U1 창고 · 조작, U2 성장 · 경제, U3 던전 · 요청, U4 상점, U5 저장 · 플랫폼. v1.3 에서 U4 와 U5 의 범위가 바뀌었다.
 
----
+## 체크리스트
 
-## Question UG-1: Godot 프로젝트 안에서 unit 을 어떻게 나눌까요?
+- [ ] unit 목록과 소유 범위 확정
+- [ ] 기능 요구사항 (FR-01~FR-59) 을 unit 에 배정
+- [ ] 스토리 (US) 를 unit 에 배정 (v1.3 에서 바뀐 스토리 표시)
+- [ ] 의존성과 구현 순서 확정
+- [ ] Functional Design 대상 unit 확정
 
-A) 한 Godot 프로젝트 안에서 폴더 단위 모듈 (`scripts/items/`, `scripts/dungeon/` 등). unit 은 폴더 묶음
+## 변경 요약
 
-B) 기능별 Godot 플러그인 (`addons/`) 으로 분리. 각 unit 이 독립 플러그인
+| 기존 unit | v1.3 범위 | 변경 |
+| --- | --- | --- |
+| U1 창고 · 조작 | 이동, 줍기, 선반, 칸 적재, 무게, 여러 개 꺼내기, 드롭 | 이름 유지. 마우스 입력 제거 (키보드 전용) |
+| U2 성장 · 경제 | SP, 증강 12종 (상점, 가격, 리롤), 스킬 10종, 환생 포인트 합산, 스킬 초기화 | 골드 · EXP · 레벨업 제거. 도감 추가 (Q1) |
+| U3 던전 · 요청 | 던전 흐름, 입고 (물약 고정), 긴급 요청 (시기, 구성, 대기열, 흩뿌림), 게임오버, 쓰러짐 | 요청 구성과 시기 판정 재설계 |
+| U4 상점 | 판매 퀘스트 | **마을 판매** (VillageFlow, 분류별 최소치) 로 대체. 이름을 "마을 · 판매" 로 바꿈 |
+| U5 저장 · 플랫폼 | 저장, 웹 빌드, 해상도 · 언어 | 웹 제외 (RQ3 A). 이름을 "저장 · 설정" 으로 바꿈 (Q2) |
 
-C) unit 마다 별도 씬 폴더 (`scenes/u1_storage/` 등) 와 스크립트 폴더를 함께 둠
+## 질문
 
+각 질문의 [Answer]: 에 알파벳을 적어 주세요. 추천 기본값은 각 질문 끝에 표시했습니다.
+
+## UG-Q1. 도감의 소속
+도감 (CodexPanel, 기록) 을 어느 unit 에 둘지 정해야 합니다.
+A) U2 성장 · 경제 에 포함 (추천: 기록이 MetaService 에 있고 영구 진행과 묶여 있다)
+B) 별도 unit U6 도감
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (추천안 확정)
+[Answer]:
 
----
-
-## Question UG-2: unit 개수를 몇 개로 나눌까요?
-
-A) 잠정 5개 그대로 (U1 창고 · 조작, U2 성장 · 경제, U3 던전 · 요청, U4 상점, U5 저장 · 플랫폼)
-
-B) 3개로 묶음: 코어 (U1 + U2), 진행 (U3 + U4), 플랫폼 (U5)
-
-C) 7개로 세분화: U1 을 입력공간 · 출력공간으로 분리, U3 를 요청 · 던전 흐름으로 분리
-
+## UG-Q2. U5 의 이름과 범위
+웹 빌드가 빠졌으므로 U5 를 어떻게 할지 정해야 합니다.
+A) "저장 · 설정" 으로 이름을 바꾸고 저장과 설정 (해상도, 언어, 튜토리얼 완료 표시) 만 남긴다 (추천)
+B) U5 를 없애고 저장은 U1 과 U3 에 나눈다
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (추천안 확정)
+[Answer]:
 
----
-
-## Question UG-3: unit 의 구현 순서를 어떻게 할까요?
-
-A) 순차 진행: U1 → U2 → U3 → U4 → U5 (기존 MVP 순서)
-
-B) 수직 슬라이스: 튜토리얼 (아이템 10개) 을 먼저 끝까지 연결한 뒤, 던전 1 → 상점 → 저장 순으로 얇게 확장
-
-C) 순차 진행하되 U5 (저장 · 플랫폼) 를 U3 과 같은 단계에서 병행
-
+## UG-Q3. 구현 순서
+이미 대부분 구현되어 있어서, unit 순서를 어떻게 잡을지 정해야 합니다.
+A) 현재 구현 순서 유지 (U1 → U2 → U3 → U4 → U5), 각 unit 은 "검증과 변경" 중심으로 진행 (추천)
+B) 던전 · 요청 (U3) 을 먼저 처리하고, 그 다음 마을 · 판매 (U4)
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: B (추천안 확정)
+[Answer]:
 
----
-
-## Question UG-4: Functional Design (unit 별 상세 비즈니스 규칙) 을 어느 unit 에 적용할까요?
-
-A) 규칙이 복잡한 unit 만: U1 (무게 적재, 줍기), U3 (던전 흐름, 완료, 요청), U4 (상점 구매 · 판매)
-
-B) 모든 unit 에 적용
-
-C) 적용하지 않음 (Code Generation 에서 바로 설계 포함)
-
+## UG-Q4. Functional Design 대상
+기능 설계를 어느 unit 에 적용할지 정해야 합니다. 조건부 단계입니다.
+A) U3 던전 · 요청 (요청 시기 판정, 구성, 대기열) 과 U4 마을 · 판매 (분류별 최소치 표) 만 (추천: 규칙이 가장 복잡한 두 unit)
+B) 전체 unit
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (추천안 확정)
+[Answer]:
 
----
-
-## Question UG-5 (V-3 확인): 입력공간이 가득 찬 상태에서 구매하면 어떻게 할까요?
-
-A) 구매 전에 입력공간 여유를 확인하고, 공간이 부족하면 구매 자체를 막음
-
-B) 구매는 허용하고, 자리가 없는 구매품은 다음 던전 신규 목록으로 넘김
-
-C) 구매는 허용하고, 자리가 없는 구매품은 출력공간으로 자동 이동 (플레이어가 처리)
-
+## UG-Q5. 구현 상태의 반영 방식
+unit 을 "새로 만들기" 로 볼지, "이미 있는 코드의 검증과 변경" 으로 볼지 정해야 합니다.
+A) 검증과 변경으로 본다. 각 unit 에 "이미 구현된 것" 과 "남은 변경" 을 나눠 적는다 (추천)
+B) 처음부터 새로 쓰는 것처럼 unit 을 정의한다
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: A (추천안 확정)
+[Answer]:
 
----
+## 다음 단계 (승인 후)
 
-## Question UG-6 (스토리 대체): 사용자 스토리 없이 unit 을 나눌까요?
-
-A) FR 기준으로 진행 (User Stories 는 건너뛰기 유지)
-
-B) 지금 User Stories stage 를 추가로 실행한 뒤 스토리 기준으로 unit 을 나눔
-
-X) Other (please describe after [Answer]: tag below)
-
-[Answer]: B (사용자 답변: User Stories 추가. 스토리 승인 완료, 스토리 기준으로 진행)
-
----
-
-## 확정 사항 요약
-
-- Godot 프로젝트 안 폴더 단위 모듈 (UG-1 A)
-- unit 5개: U1 ~ U5 (UG-2 A)
-- 구현 순서: 튜토리얼 수직 슬라이스 → 던전 1 → 상점 → 저장 · 플랫폼 (UG-3 B)
-- Functional Design: U1, U3, U4 에 적용 (UG-4 A)
-- 입력공간 가득 참: 구매 전에 여유를 확인하고 부족하면 구매를 막음 (UG-5 A, V-3 해소)
-- 매핑 기준: 사용자 스토리 (US-01~22, SYS-01~04) 26개 (UG-6 B)
+답변을 채우면 답변을 분석하고, 필요하면 후속 질문을 드립니다. 모호함이 없으면 unit 산출물 (unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md) 을 만듭니다.
