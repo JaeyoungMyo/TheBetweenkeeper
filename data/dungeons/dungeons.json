@@ -49,7 +49,7 @@
     "quest_quantity": 3,
     "line_max": 2,
     "sleep_sec": 60,
-    "quest_time_limit_sec": 30,
+    "quest_time_limit_sec": 22,
     "intake_min": 5,
     "intake_max": 9,
     "intake_kinds": 5,
