@@ -154,6 +154,7 @@ func take_kind(kind: String, nav_max := 40) -> bool:
 		var guard_s := 0
 		while sp.selected_slot() != slot_i and guard_s < 6:
 			tap(KEY_DOWN)
+			L("    dbgdown slot=%d vis=%s" % [sp.selected_slot(), str(sp.visible)])
 			guard_s += 1
 		L("  dbg slot_i=%d now slot=%d sel=%d" % [slot_i, sp.selected_slot(), sp.selected_id()])
 		for j in range(sp._slot_ids[slot_i].size()):
