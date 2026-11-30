@@ -12,6 +12,8 @@ var _sel_slot := 0
 var _slot_bgs: Array = []
 var _buttons := {}
 var _selected_id := -1
+## Space 로 표시한 아이템 id (X 를 누르면 표시한 것을 한 번에 꺼낸다)
+var _marked: Array[int] = []
 ## 아이템 id → 칸 번호
 var _slot_of := {}
 
@@ -34,6 +36,7 @@ func show_for(state: FacilityState, items: Dictionary, title := "") -> void:
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_box.add_child(hint)
 	_order.clear()
+	_marked.clear()
 	_buttons.clear()
 	_slot_of.clear()
 	_slot_ids.clear()
@@ -90,10 +93,41 @@ func selected_id() -> int:
 	return _selected_id
 
 
+## Space: 선택한 아이템을 표시하거나 표시를 뗀다
+func toggle_mark() -> void:
+	if _selected_id < 0:
+		return
+	if _marked.has(_selected_id):
+		_marked.erase(_selected_id)
+	else:
+		_marked.append(_selected_id)
+	_highlight()
+
+
+## X 로 꺼낼 대상: 표시한 아이템 (없으면 고른 아이템 하나). 칸 순서대로 돌려준다
+func take_targets() -> Array[int]:
+	var out: Array[int] = []
+	if not _marked.is_empty():
+		for slot_ids in _slot_ids:
+			for id in slot_ids:
+				if _marked.has(id):
+					out.append(id)
+	elif _selected_id >= 0:
+		out.append(_selected_id)
+	return out
+
+
+func clear_marks() -> void:
+	_marked.clear()
+	_highlight()
+
+
 func _highlight() -> void:
 	for id in _buttons:
 		var b: Button = _buttons[id]
-		b.modulate = Color(1.0, 0.92, 0.45) if id == _selected_id else Color.WHITE
+		var marked := _marked.has(id)
+		b.text = ("✔ " if marked else "") + str(b.get_meta("base_text", b.text))
+		b.modulate = Color(1.0, 0.92, 0.45) if id == _selected_id else (Color(0.7, 1.0, 0.7) if marked else Color.WHITE)
 	for i in _slot_bgs.size():
 		_slot_bgs[i].color = Color(0.36, 0.28, 0.14) if i == _sel_slot else Color(0.2, 0.16, 0.12)
 
@@ -141,6 +175,7 @@ func _compact_entry(item: ItemInstance) -> Button:
 	var b := Button.new()
 	b.name = "item-entry-%d" % item.instance_id
 	b.text = item.data.display_name
+	b.set_meta("base_text", item.data.display_name)
 	b.icon = item.data.icon()
 	b.expand_icon = true
 	b.custom_minimum_size = Vector2(76, 30)

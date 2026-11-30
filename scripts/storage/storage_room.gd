@@ -245,9 +245,11 @@ func _process(_d: float) -> void:
 	if shelf_panel.visible and not _near_any_shelf():
 		shelf_panel.hide()
 	# X: 선반이 열려 있고 고른 아이템이 있으면 그것을 꺼내고, 아니면 가까운 아이템을 줍는다
+	if shelf_panel.visible and Input.is_action_just_pressed("mark_item"):
+		shelf_panel.toggle_mark()
 	if Input.is_action_just_pressed("interact"):
-		if shelf_panel.visible and shelf_panel.selected_id() >= 0:
-			_on_take_out(shelf_panel.selected_id())
+		if shelf_panel.visible and not shelf_panel.take_targets().is_empty():
+			_take_out_targets()
 		else:
 			interact()
 	if Input.is_action_just_pressed("open_shelf"):
@@ -400,6 +402,26 @@ func _pick_nearest() -> bool:
 			if best == null or v.item.world_position.distance_to(player.position) < best.world_position.distance_to(player.position):
 				best = v.item
 	return best != null and ItemManager.try_pick_up(best, player.position)
+
+
+## X: 표시한 아이템 (또는 고른 아이템 하나)을 한 번에 꺼낸다. 손이 차면 들 수 있는 만큼만 꺼내고 패널을 닫는다
+func _take_out_targets() -> void:
+	var targets := shelf_panel.take_targets()
+	var taken := 0
+	for id in targets:
+		if not ItemManager.items.has(id):
+			continue
+		if not ItemManager.take_out(ItemManager.items[id], shelf_of(ItemManager.items[id])):
+			break
+		taken += 1
+	shelf_panel.clear_marks()
+	if taken == 0:
+		show_message("더 들 수 없습니다")
+		return
+	if taken < targets.size():
+		show_message("손이 가득 차서 %d개만 꺼냈어요" % taken)
+	shelf_panel.hide()
+	on_take_out_done()
 
 
 func _on_take_out(id: int) -> void:

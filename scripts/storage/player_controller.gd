@@ -94,6 +94,7 @@ static func _ensure_actions() -> void:
 		"dash": [KEY_SHIFT],
 		"find_same": [KEY_Q],
 		"shop": [KEY_B],
+		"mark_item": [KEY_SPACE],
 		"reroll": [KEY_R],
 		"debug_menu": [KEY_F1],
 		"pause": [KEY_P, KEY_ESCAPE],
