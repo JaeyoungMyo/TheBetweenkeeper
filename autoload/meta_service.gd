@@ -6,6 +6,8 @@ extends Node
 var path := "user://meta.cfg"
 
 var points := 0
+## 환생 포인트 (증강을 고른 만큼 쌓인다)
+var rebirth_points := 0
 var levels: Dictionary = {}
 var rebirths := 0
 ## 포인트를 이미 받은 판 번호 (최근 것만 보관)
@@ -64,13 +66,14 @@ func upgrade(id: String) -> bool:
 ## 판이 끝났을 때 (게임오버 · 환생) 판의 스킬 포인트를 쌓는다
 ## run_id 가 있으면 판당 한 번만 받는다 (저장 파일을 복사해 되돌려도 두 번 받지 않는다)
 ## 반환: 새로 받았으면 true. 판 번호가 없으면 (옛 저장) 적립하지 않는다 (복사로 무제한 적립 방지)
-func bank(run_sp: int, run_id: int = 0) -> bool:
-	if run_sp <= 0 or run_id == 0 or banked_runs.has(run_id):
+func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0) -> bool:
+	if (run_sp <= 0 and rebirth_pts <= 0) or run_id == 0 or banked_runs.has(run_id):
 		return false
 	banked_runs.append(run_id)
 	if banked_runs.size() > 50:
 		banked_runs.pop_front()
 	points += run_sp
+	rebirth_points += rebirth_pts
 	save_meta()
 	return true
 
@@ -109,6 +112,7 @@ func has_find_same() -> bool:
 ## 테스트용: 모든 진행을 지운다
 func reset_all() -> void:
 	points = 0
+	rebirth_points = 0
 	levels = {}
 	rebirths = 0
 	banked_runs = []
@@ -119,6 +123,7 @@ func reset_all() -> void:
 func save_meta() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "points", points)
+	cfg.set_value("meta", "rebirth_points", rebirth_points)
 	cfg.set_value("meta", "rebirths", rebirths)
 	cfg.set_value("meta", "levels", levels)
 	cfg.set_value("meta", "banked_runs", banked_runs)
@@ -130,6 +135,7 @@ func load_meta() -> void:
 	if cfg.load(path) != OK:
 		return
 	points = int(cfg.get_value("meta", "points", 0))
+	rebirth_points = int(cfg.get_value("meta", "rebirth_points", 0))
 	rebirths = int(cfg.get_value("meta", "rebirths", 0))
 	levels = cfg.get_value("meta", "levels", {})
 	banked_runs = cfg.get_value("meta", "banked_runs", [])

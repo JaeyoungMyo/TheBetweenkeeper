@@ -2,8 +2,8 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 3
-const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "run_sp"]
+const VERSION := 4
+const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "carry_multiplier", "tutorial_done", "village_visits", "items", "shelves", "run_sp", "level", "run_rebirth"]
 
 
 ## 옛 저장 (버전 1) 을 새 형식으로 옮긴다: shop_visits → village_visits, point shop_clear → village_clear
@@ -60,6 +60,8 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"dungeon_no": DungeonManager.flow.dungeon_no,
 		"failures": DungeonManager.failures.count,
 		"run_sp": EconomyManager.run_sp,
+		"level": EconomyManager.level,
+		"run_rebirth": EconomyManager.run_rebirth,
 		"run_id": EconomyManager.run_id,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
@@ -92,6 +94,8 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
 	EconomyManager.run_sp = int(d.get("run_sp", 0))
+	EconomyManager.level = int(d.get("level", 1))
+	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])
 	DungeonManager.flow.dungeon_no = int(d["dungeon_no"])

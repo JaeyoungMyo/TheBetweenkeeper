@@ -6,6 +6,10 @@ var augment_table: Array
 ## 증강 등급별 추첨 가중치 (data/augments/rarity.json)
 var rarity_weights: Dictionary = {}
 var augments: Dictionary = {}
+## 레벨: 증강을 고를 때마다 오른다 (1에서 시작)
+var level := 1
+## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
+var run_rebirth := 0
 ## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다). 증강 구매와 리롤에도 쓴다
 var run_sp := 0
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
@@ -25,6 +29,8 @@ func _init() -> void:
 ## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
 func reset_run() -> void:
 	augments = {}
+	level = 1
+	run_rebirth = 0
 	run_sp = 0
 	offers = []
 	run_id = rng.randi_range(1, 2147483646)
@@ -83,6 +89,9 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 	if run_sp < price or not choose_augment(a["id"], items, room):
 		return false
 	run_sp -= price
+	# 증강을 고르면 레벨이 오르고, 증강 등급만큼 환생 포인트를 얻는다
+	level += 1
+	run_rebirth += int(config.get("rebirth_by_rarity", {}).get(a.get("rarity", "normal"), 1))
 	refresh_offers()
 	return true
 

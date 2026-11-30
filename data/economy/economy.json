@@ -9,5 +9,10 @@
   "sell_sp_rate": 0.1,
   "augment_price_base": 6,
   "augment_price_step": 2,
-  "augment_reroll_price": 3
+  "augment_reroll_price": 3,
+  "rebirth_by_rarity": {
+    "normal": 1,
+    "rare": 2,
+    "epic": 3
+  }
 }

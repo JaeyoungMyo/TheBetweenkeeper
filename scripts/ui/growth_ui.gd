@@ -30,16 +30,27 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "SP %d     [B] 증강 상점" % EconomyManager.run_sp
+	hud.text = "Lv.%d     SP %d     환생 포인트 %d (이번 판 +%d)     [B] 증강 상점" % [EconomyManager.level, EconomyManager.run_sp, MetaService.rebirth_points, EconomyManager.run_rebirth]
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## 전투 중이든, 수면 중이든, 마을 방문 중이든 B 로 연다 (메뉴가 열려 있거나 게임오버일 때만 막는다)
+func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shop"):
-		toggle()
-		get_viewport().set_input_as_handled()
+		if _open or _can_open():
+			toggle()
+			get_viewport().set_input_as_handled()
 	elif _open and event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
+
+
+func _can_open() -> bool:
+	return DungeonManager.flow.state != DungeonFlow.State.GAME_OVER and not _pause_menu_open()
+
+
+func _pause_menu_open() -> bool:
+	var pm = room.get_node_or_null("PauseMenu") if room != null else null
+	return pm != null and pm.get("_overlay") != null and pm.get("_overlay").visible
 
 
 func toggle() -> void:
@@ -62,7 +73,8 @@ func open() -> void:
 func close() -> void:
 	_open = false
 	panel.hide()
-	get_tree().paused = false
+	if not _pause_menu_open():
+		get_tree().paused = false
 
 
 ## 후보 3개 · 리롤 · 닫기 버튼을 다시 그린다 (키보드로 ↑↓ 고르고 Enter)

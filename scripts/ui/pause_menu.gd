@@ -125,7 +125,7 @@ func _on_rebirth_pressed() -> void:
 		_rebirth_button.text = "정말 환생? 이번 판과 저장이 지워짐 · 한 번 더"
 		return
 	_rebirth_armed = false
-	var fresh := MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id)
+	var fresh := MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth)
 	EconomyManager.run_sp = 0
 	if fresh:
 		MetaService.rebirth()
