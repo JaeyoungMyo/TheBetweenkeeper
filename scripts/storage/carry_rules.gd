@@ -1,4 +1,4 @@
-# 운반 개수 (순수 로직). 기본 1, 상점 구매로 최대 5, 증강 배수 최대 3 → 최대 15
+# 손에 드는 개수 (순수 로직). 기본 2, 가방 확장 증강으로 최대 12
 class_name CarryRules
 extends RefCounted
 

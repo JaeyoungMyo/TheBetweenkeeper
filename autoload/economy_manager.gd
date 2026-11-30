@@ -132,17 +132,17 @@ func reroll(items: Node = null, room: Node = null) -> bool:
 func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 	for a: Dictionary in augment_table:
 		if a["id"] == id and augments.get(id, 0) < int(a["max"]):
-			augments[id] = augments.get(id, 0) + 1
+			# 효과가 실제로 적용될 때만 횟수를 올린다 (최대 선반 · 칸이면 구매가 실패하고 SP 도 나가지 않는다)
 			if id.begins_with("bag_add"):
-				items.upgrade_bag(int(a["value"]))
-				return true
-			match id:
-				"shelf_add":
-					if room != null:
-						room.grant_shelf()
-				"slot_add":
-					if room != null:
-						room.add_slot_next()
+				if not items.upgrade_bag(int(a["value"])):
+					return false
+			elif id == "shelf_add" and room != null:
+				if not room.grant_shelf():
+					return false
+			elif id == "slot_add" and room != null:
+				if not room.add_slot_next():
+					return false
+			augments[id] = augments.get(id, 0) + 1
 			return true
 	return false
 
