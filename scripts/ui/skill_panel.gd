@@ -1,13 +1,26 @@
-# 스킬 트리 화면 (메인 메뉴). 영구 포인트로 스킬을 찍는다. 선행 스킬을 찍어야 다음 스킬이 열린다.
-# 열: 이동·생존 / 탐색·대시 / 준비. 행: 위에서 아래로 깊어진다. 판 중에는 열리지 않는다 (메인 메뉴에서만)
+# 스킬 트리 화면 (메인 메뉴). 아이콘으로 된 노드를 키보드로 고르고, 오른쪽 상세 패널에서 설명을 본다.
+# 선행 스킬을 찍어야 다음 스킬이 열린다. 판 중에는 열리지 않는다 (메인 메뉴에서만)
 class_name SkillPanel
 extends Control
 
 const COLUMN_TITLES := ["이동 · 생존", "탐색 · 대시", "준비"]
+const NODE_SIZE := Vector2(150, 126)
+const GAP := Vector2(24, 16)
 
 var _points: Label
-var _buttons: Dictionary = {}
 var _back: Button
+var _tree: Control
+var _lines: Control
+var _nodes: Dictionary = {}
+var _sel_id := ""
+## 오른쪽 상세 패널
+var _d_icon: SkillIcon
+var _d_name: Label
+var _d_kind: Label
+var _d_pips: Label
+var _d_desc: Label
+var _d_state: Label
+var _d_hint: Label
 ## 닫혔을 때 (메인 메뉴가 라벨을 갱신하고 포커스를 되돌린다)
 signal closed
 
@@ -15,55 +28,112 @@ signal closed
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.07, 0.11, 1.0)
+	bg.color = Color(0.07, 0.06, 0.1, 1.0)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	center.add_child(column)
-	column.add_child(_centered("스킬 트리", 34))
-	_points = _centered("", 20)
-	column.add_child(_points)
-	# 제목 줄과 스킬 칸을 한 격자에 넣어 열이 항상 맞게 한다. 행 우선 3열 x (제목 1 + 3행)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 10)
-	column.add_child(grid)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	center.add_child(row)
+
+	# 왼쪽: 제목, 포인트, 트리
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	row.add_child(left)
+	left.add_child(_centered("스킬 트리", 32))
+	_points = _centered("", 18)
+	left.add_child(_points)
+	var heads := HBoxContainer.new()
+	heads.add_theme_constant_override("separation", GAP.x)
+	left.add_child(heads)
 	for t in COLUMN_TITLES:
-		grid.add_child(_centered(t, 18))
-	var cells := {}
+		var h := _centered(t, 15)
+		h.custom_minimum_size = Vector2(NODE_SIZE.x, 0)
+		heads.add_child(h)
+	_tree = Control.new()
+	_tree.custom_minimum_size = Vector2(3 * NODE_SIZE.x + 2 * GAP.x, 3 * NODE_SIZE.y + 2 * GAP.y + 30)  # 이름이 세 줄이 될 때를 위한 여유
+	left.add_child(_tree)
+	_lines = Control.new()
+	_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lines.draw.connect(_draw_lines)
+	_tree.add_child(_lines)
 	for s in MetaService.SKILLS:
-		cells[Vector2i(int(s.get("col", 0)), int(s.get("row", 0)))] = s
-	for row in 3:
-		for col in 3:
-			var key := Vector2i(col, row)
-			if cells.has(key):
-				var s: Dictionary = cells[key]
-				var b := Button.new()
-				b.custom_minimum_size = Vector2(250, 84)
-				UiStyle.button(b)
-				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.pressed.connect(_upgrade.bind(s["id"]))
-				grid.add_child(b)
-				_buttons[s["id"]] = b
-			else:
-				var empty := Control.new()
-				empty.custom_minimum_size = Vector2(250, 84)
-				grid.add_child(empty)
-	var close := Button.new()
-	close.text = "뒤로"
-	close.custom_minimum_size = Vector2(160, 44)
-	close.add_theme_stylebox_override("normal", UiStyle.panel_box(1.0))
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close.pressed.connect(_close)
-	column.add_child(close)
-	_back = close
-	column.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다. 선행 스킬을 찍어야 다음 스킬이 열린다.", 14))
+		var node := _make_node(s)
+		_tree.add_child(node)
+		_nodes[s["id"]] = node
+	var back := Button.new()
+	back.text = "뒤로 (ESC)"
+	back.custom_minimum_size = Vector2(160, 40)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(_close)
+	left.add_child(back)
+	_back = back
+
+	# 오른쪽: 선택한 스킬 상세
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(330, 400)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	row.add_child(panel)
+	var d := VBoxContainer.new()
+	d.add_theme_constant_override("separation", 10)
+	panel.add_child(d)
+	var icon_box := CenterContainer.new()
+	d.add_child(icon_box)
+	_d_icon = SkillIcon.new()
+	_d_icon.custom_minimum_size = Vector2(110, 110)
+	icon_box.add_child(_d_icon)
+	_d_name = _centered("", 22)
+	d.add_child(_d_name)
+	_d_kind = _centered("", 14)
+	d.add_child(_d_kind)
+	_d_pips = _centered("", 26)
+	d.add_child(_d_pips)
+	_d_desc = Label.new()
+	_d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_d_desc.custom_minimum_size = Vector2(290, 60)
+	_d_desc.add_theme_font_size_override("font_size", 16)
+	d.add_child(_d_desc)
+	_d_state = Label.new()
+	_d_state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_d_state.custom_minimum_size = Vector2(290, 0)
+	_d_state.add_theme_font_size_override("font_size", 15)
+	d.add_child(_d_state)
+	_d_hint = _centered("", 13)
+	d.add_child(_d_hint)
+	left.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다.", 13))
 	hide()
+
+
+func _make_node(s: Dictionary) -> PanelContainer:
+	var node := PanelContainer.new()
+	node.name = "skill-%s" % s["id"]
+	node.custom_minimum_size = NODE_SIZE
+	node.position = Vector2(int(s.get("col", 0)) * (NODE_SIZE.x + GAP.x), int(s.get("row", 0)) * (NODE_SIZE.y + GAP.y))
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 4)
+	node.add_child(v)
+	var icon_box := CenterContainer.new()
+	v.add_child(icon_box)
+	var icon := SkillIcon.new()
+	icon.custom_minimum_size = Vector2(60, 60)
+	icon.name = "icon"
+	icon.set_kind(str(s.get("icon", s["id"])), Color.WHITE)
+	icon_box.add_child(icon)
+	var name := _centered(str(s["name"]), 13)
+	name.name = "name"
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.custom_minimum_size = Vector2(NODE_SIZE.x - 16, 0)
+	v.add_child(name)
+	var pips := _centered("", 16)
+	pips.name = "pips"
+	v.add_child(pips)
+	return node
 
 
 func _centered(text: String, font_size: int) -> Label:
@@ -78,12 +148,16 @@ func _centered(text: String, font_size: int) -> Label:
 func show_panel() -> void:
 	refresh()
 	show()
-	# 쓸 수 있는 첫 스킬에 포커스, 없으면 뒤로 (비활성 버튼에는 포커스가 가지 않는다)
+	# 쓸 수 있는 첫 스킬을 고른다. 없으면 뒤로 (키보드 포커스)
+	_sel_id = ""
 	for s in MetaService.SKILLS:
-		if not _buttons[s["id"]].disabled:
-			_buttons[s["id"]].call_deferred("grab_focus")
-			return
-	_back.call_deferred("grab_focus")
+		if MetaService.can_upgrade(s["id"]):
+			_sel_id = s["id"]
+			break
+	if _sel_id == "":
+		_sel_id = str(MetaService.SKILLS[0]["id"])
+		_back.call_deferred("grab_focus")
+	refresh()
 
 
 func _close() -> void:
@@ -91,29 +165,153 @@ func _close() -> void:
 	closed.emit()
 
 
-func refresh() -> void:
-	_points.text = "보유 스킬 포인트 %d    환생 %d 회" % [MetaService.points, MetaService.rebirths]
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_right"):
+		_move(1, 0)
+	elif event.is_action_pressed("ui_left"):
+		_move(-1, 0)
+	elif event.is_action_pressed("ui_down"):
+		_move(0, 1)
+	elif event.is_action_pressed("ui_up"):
+		_move(0, -1)
+	elif event.is_action_pressed("ui_accept") and _sel_id != "":
+		_upgrade(_sel_id)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## 방향키: 그 방향에 있는 스킬로 옮긴다 (없으면 같은 방향으로 더 찾는다)
+func _move(dx: int, dy: int) -> void:
+	var cur := _skill(_sel_id)
+	if cur.is_empty():
+		return
+	var col := int(cur.get("col", 0))
+	var row := int(cur.get("row", 0))
+	for step in range(1, 4):
+		var target_col := col + dx * step
+		var target_row := row + dy * step
+		for s in MetaService.SKILLS:
+			if int(s.get("col", 0)) == target_col and int(s.get("row", 0)) == target_row:
+				_sel_id = str(s["id"])
+				refresh()
+				return
+
+
+func _skill(id: String) -> Dictionary:
 	for s in MetaService.SKILLS:
-		var b: Button = _buttons[s["id"]]
-		var lv := MetaService.level(s["id"])
+		if s["id"] == id:
+			return s
+	return {}
+
+
+func refresh() -> void:
+	_points.text = "보유 스킬 포인트  %d     환생 %d 회" % [MetaService.points, MetaService.rebirths]
+	for s in MetaService.SKILLS:
+		var id: String = s["id"]
+		var node: PanelContainer = _nodes[id]
+		var lv := MetaService.level(id)
 		var max_lv: int = (s["costs"] as Array).size()
-		var cost := MetaService.next_cost(s["id"])
-		var state := "최대" if cost < 0 else "다음 %d 포인트" % cost
-		var kind := "패시브" if s["kind"] == "passive" else "액티브"
-		var lock := ""
-		if not MetaService.requirement_met(s["id"]):
-			lock = "\n잠김: %s Lv %d 필요" % [_skill_name(str(s["requires"])), int(s["req_level"])]
-		b.text = "%s [%s]  Lv %d/%d  %s\n%s%s" % [s["name"], kind, lv, max_lv, state, s["desc"], lock]
-		b.disabled = not MetaService.can_upgrade(s["id"])
+		var unlocked := MetaService.requirement_met(id)
+		var maxed := lv >= max_lv
+		var icon := _find_icon(node)
+		var tint := Color(0.4, 0.4, 0.45)
+		if maxed:
+			tint = Color(1.0, 0.85, 0.4)
+		elif unlocked:
+			tint = Color(0.8, 0.9, 1.0)
+		icon.set_kind(str(s.get("icon", id)), tint)
+		var pips: Label = node.find_child("pips", true, false)
+		pips.text = _pips(lv, max_lv)
+		node.add_theme_stylebox_override("panel", _node_style(id == _sel_id, unlocked, maxed))
+	_lines.queue_redraw()
+	_refresh_detail()
+
+
+func _find_icon(node: Node) -> SkillIcon:
+	return node.find_child("icon", true, false) as SkillIcon
+
+
+func _pips(lv: int, max_lv: int) -> String:
+	var out := ""
+	for i in max_lv:
+		out += "●" if i < lv else "○"
+	return out
+
+
+func _node_style(selected: bool, unlocked: bool, maxed: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.12, 0.12, 0.15)
+	box.border_color = Color(0.3, 0.3, 0.35)
+	if unlocked:
+		box.bg_color = Color(0.15, 0.2, 0.32)
+		box.border_color = Color(0.5, 0.75, 1.0)
+	if maxed:
+		box.bg_color = Color(0.3, 0.24, 0.1)
+		box.border_color = Color(1.0, 0.85, 0.4)
+	if selected:
+		box.border_color = Color(1, 1, 1)
+	box.set_border_width_all(4 if selected else 2)
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(8)
+	return box
+
+
+func _panel_style() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.1, 0.1, 0.14, 0.96)
+	box.border_color = Color(0.45, 0.45, 0.55)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(14)
+	box.set_content_margin_all(18)
+	return box
+
+
+func _refresh_detail() -> void:
+	var s := _skill(_sel_id)
+	if s.is_empty():
+		return
+	var id: String = s["id"]
+	var lv := MetaService.level(id)
+	var max_lv: int = (s["costs"] as Array).size()
+	var cost := MetaService.next_cost(id)
+	_d_icon.set_kind(str(s.get("icon", id)), Color(1.0, 0.9, 0.5) if lv >= max_lv else Color(0.85, 0.92, 1.0))
+	_d_name.text = str(s["name"])
+	_d_kind.text = "패시브" if s["kind"] == "passive" else "액티브"
+	_d_pips.text = _pips(lv, max_lv)
+	_d_desc.text = str(s["desc"])
+	if cost < 0:
+		_d_state.text = "최대 레벨입니다"
+		_d_hint.text = ""
+	elif not MetaService.requirement_met(id):
+		_d_state.text = "잠김: %s Lv %d 이상이 필요해요" % [_skill_name(str(s["requires"])), int(s["req_level"])]
+		_d_hint.text = "먼저 선행 스킬을 찍으세요"
+	else:
+		_d_state.text = "다음 레벨 %d 포인트 (보유 %d)" % [cost, MetaService.points]
+		_d_hint.text = "Enter: 찍기" if MetaService.can_upgrade(id) else "포인트가 모자라요"
 
 
 func _skill_name(id: String) -> String:
-	for s in MetaService.SKILLS:
-		if s["id"] == id:
-			return str(s["name"])
-	return id
+	return str(_skill(id).get("name", id))
 
 
 func _upgrade(id: String) -> void:
 	MetaService.upgrade(id)
 	refresh()
+
+
+## 선행 관계를 선으로 잇는다 (부모 노드 가운데 → 자식 노드 가운데)
+func _draw_lines() -> void:
+	for s in MetaService.SKILLS:
+		if s.get("requires") == null:
+			continue
+		var parent: PanelContainer = _nodes.get(str(s["requires"]))
+		var child: PanelContainer = _nodes.get(str(s["id"]))
+		if parent == null or child == null:
+			continue
+		var a := parent.position + NODE_SIZE / 2.0
+		var b := child.position + NODE_SIZE / 2.0
+		var on := MetaService.level(str(s["requires"])) >= int(s.get("req_level", 0))
+		_lines.draw_line(a, b, Color(0.6, 0.85, 1.0, 0.9) if on else Color(0.35, 0.35, 0.4, 0.8), 3.0)

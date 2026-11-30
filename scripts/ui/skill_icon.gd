@@ -1,0 +1,62 @@
+# 스킬 아이콘: 글 대신 그림으로 스킬을 알아보게 한다 (코드로 그린다, 이미지 파일 없음)
+class_name SkillIcon
+extends Control
+
+var kind := ""
+var tint := Color(0.9, 0.92, 1.0)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func set_kind(k: String, color: Color) -> void:
+	kind = k
+	tint = color
+	queue_redraw()
+
+
+func _draw() -> void:
+	var c := size / 2.0
+	var r := minf(size.x, size.y) * 0.34
+	var w := maxf(3.0, r * 0.22)
+	match kind:
+		"speed":
+			# 겹쳐진 꺾쇠 세 개 (빠른 이동)
+			for i in 3:
+				var o := (i - 1) * r * 0.55
+				draw_polyline(PackedVector2Array([c + Vector2(o - r * 0.35, -r * 0.7), c + Vector2(o + r * 0.25, 0), c + Vector2(o - r * 0.35, r * 0.7)]), tint, w)
+		"fail_limit":
+			# 방패 (실패를 막아 줌)
+			var pts := PackedVector2Array([c + Vector2(-r, -r * 0.8), c + Vector2(0, -r), c + Vector2(r, -r * 0.8), c + Vector2(r * 0.8, r * 0.2), c + Vector2(0, r), c + Vector2(-r * 0.8, r * 0.2), c + Vector2(-r, -r * 0.8)])
+			draw_colored_polygon(pts.slice(0, pts.size() - 1), tint.darkened(0.35))
+			draw_polyline(pts, tint, w)
+		"time_bonus":
+			# 시계 (요청 제한 시간)
+			draw_arc(c, r, 0, TAU, 40, tint, w)
+			draw_line(c, c + Vector2(0, -r * 0.6), tint, w)
+			draw_line(c, c + Vector2(r * 0.45, r * 0.2), tint, w)
+		"dash":
+			# 달리는 화살표
+			var arrow := PackedVector2Array([c + Vector2(r, 0), c + Vector2(-r * 0.1, -r * 0.7), c + Vector2(-r * 0.1, -r * 0.3), c + Vector2(-r, -r * 0.3), c + Vector2(-r, r * 0.3), c + Vector2(-r * 0.1, r * 0.3), c + Vector2(-r * 0.1, r * 0.7)])
+			draw_colored_polygon(arrow, tint)
+			for y in [-0.45, 0.45]:
+				draw_line(c + Vector2(-r * 1.25, y * r), c + Vector2(-r * 0.9, y * r), tint.darkened(0.3), w)
+		"find_same":
+			# 돋보기
+			draw_arc(c + Vector2(-r * 0.2, -r * 0.2), r * 0.7, 0, TAU, 40, tint, w)
+			draw_line(c + Vector2(r * 0.3, r * 0.3), c + Vector2(r * 0.95, r * 0.95), tint, w * 1.6)
+		"find_same_cd":
+			# 모래시계 (쿨타임 줄이기)
+			var top := PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c])
+			var bottom := PackedVector2Array([c + Vector2(-r * 0.7, r), c + Vector2(r * 0.7, r), c])
+			draw_colored_polygon(top, tint)
+			draw_colored_polygon(bottom, tint)
+		"reroll_free":
+			# 돌아가는 화살표 (리롤)
+			draw_arc(c, r * 0.85, deg_to_rad(-200), deg_to_rad(60), 32, tint, w)
+			var tip := c + Vector2(r * 0.85, 0).rotated(deg_to_rad(60))
+			draw_line(tip, tip + Vector2(-r * 0.4, -r * 0.1).rotated(deg_to_rad(60)), tint, w)
+			draw_line(tip, tip + Vector2(r * 0.05, -r * 0.45).rotated(deg_to_rad(60)), tint, w)
+		_:
+			draw_circle(c, r, tint)
