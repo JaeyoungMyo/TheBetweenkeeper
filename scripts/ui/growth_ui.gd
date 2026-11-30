@@ -36,7 +36,7 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "Lv.%d     SP %d     (환생 포인트 +%d: 판이 끝나면 스킬 포인트)     [B] 증강 상점" % [EconomyManager.level, EconomyManager.run_sp, EconomyManager.run_rebirth]
+	hud.text = "증강 Lv.%d     SP %d     (환생 포인트 +%d: 판이 끝나면 스킬 포인트)     [B] 증강 상점" % [EconomyManager.level, EconomyManager.run_sp, EconomyManager.run_rebirth]
 
 
 ## 전투 중이든, 수면 중이든, 마을 방문 중이든 B 로 연다 (메뉴가 열려 있거나 게임오버일 때만 막는다)
