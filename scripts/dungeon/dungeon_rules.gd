@@ -8,7 +8,9 @@ static func roll_battle_count(rng: RandomNumberGenerator, min_n: int, max_n: int
 
 
 ## 입고 종류 순서: 던전이 깊어질수록 앞에서부터 종류가 하나씩 늘어난다 (던전 1 = 3종류, 던전 10 = 전부)
-const INTAKE_ORDER := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box"]
+const INTAKE_ORDER := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
+	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato",
+	"jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
 
 
 static func intake_pool(kind_count: int) -> Array:

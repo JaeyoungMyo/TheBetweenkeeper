@@ -2,7 +2,8 @@
 class_name StorageRoom
 extends Node2D
 
-const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box"]
+const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
+	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
 const ROOM := Rect2(24, 100, 1232, 480)  # 맵: 화면 가로를 거의 다 쓴다 (v1.1 1번 배치)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 1개 + 선반 추가 증강 최대 5회)

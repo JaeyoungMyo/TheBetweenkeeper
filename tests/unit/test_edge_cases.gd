@@ -70,13 +70,14 @@ func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:
 
 
 func test_intake_kinds_grow_one_per_dungeon() -> void:
-	# 던전 1 = 3종류, 던전마다 1종류씩 늘고, 10종류에서 멈춘다
+	# 던전 1 = 3종류, 던전 10 = 30종류 (dungeons.json 의 intake_kinds 를 그대로 따른다), 그 뒤는 10 던전 값에서 멈춘다
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
+	var kinds := [3, 5, 8, 11, 14, 17, 20, 23, 26, 30]
 	for no in range(1, 13):
 		var flow := DungeonFlow.new()
 		flow.start(no, rng)
-		var expected := mini(2 + no, 10)
+		var expected: int = kinds[mini(no, 10) - 1]
 		expect(flow.intake_pool().size() == expected, "dungeon %d has %d intake kinds (got %d)" % [no, expected, flow.intake_pool().size()])
 	var f1 := DungeonFlow.new()
 	f1.start(1, rng)

@@ -17,4 +17,4 @@ func test_every_item_has_icon_inside_sheet() -> void:
 		var sheet: Texture2D = data.icon_sheet
 		expect(r.position.x >= 0 and r.position.y >= 0, "%s region not negative" % f)
 		expect(r.end.x <= sheet.get_width() and r.end.y <= sheet.get_height(), "%s region inside sheet" % f)
-	expect(count == 10, "10 item resources")
+	expect(count == 30, "30 item resources")
