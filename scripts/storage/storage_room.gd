@@ -5,7 +5,7 @@ extends Node2D
 const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box"]
 const ROOM := Rect2(320, 110, 640, 460)
 const START_SHELVES := 3
-## 선반 최대 6개 (economy.json 의 선반 가격 5단계 + 기본 1개)
+## 선반 최대 6개 (기본 1개 + 선반 추가 증강 최대 5회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const SHELF_POSITIONS := [Vector2(640, 175), Vector2(435, 175), Vector2(845, 175), Vector2(435, 365), Vector2(640, 365), Vector2(845, 365)]
 

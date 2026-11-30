@@ -24,14 +24,6 @@
     "rarity": "normal"
   },
   {
-    "id": "sell",
-    "name": "판매가 보너스",
-    "desc": "판매가 +10%",
-    "max": 5,
-    "value": 0.1,
-    "rarity": "normal"
-  },
-  {
     "id": "shelf_add",
     "name": "선반 추가",
     "desc": "선반 1개 추가 (최대 6개)",

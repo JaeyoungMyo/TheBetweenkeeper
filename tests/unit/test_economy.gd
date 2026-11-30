@@ -62,9 +62,8 @@ func test_free_rerolls_cost_no_sp() -> void:
 	e.free()
 
 
-func test_sell_augment_raises_sale_price_and_sp() -> void:
+func test_sale_value_gives_sp() -> void:
 	var e = _eco()
-	e.augments["sell"] = 1
-	expect(e.sell_price(_item(6).data) == 66, "sell +10%")
-	expect(e.sell_sp_value(_item(6).data) == 7, "sale value gives SP at sell_sp_rate")
+	expect(e.sell_value(_item(6).data) == 60, "weight 6 x 10 = value 60")
+	expect(e.sell_sp_value(_item(6).data) == 6, "sale value gives SP at sell_sp_rate")
 	e.free()

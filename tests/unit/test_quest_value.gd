@@ -1,4 +1,4 @@
-# 판매 퀘스트 보상 훅 (QuestController.value_of): 판매가 합계 골드, 훅이 없으면 U3 동작 유지
+# 판매 퀘스트 보상 훅 (QuestController.value_of): 판매 가치 합계를 SP 로, 훅이 없으면 U3 동작 유지
 extends TestBase
 
 
@@ -13,7 +13,7 @@ func _price(data: ItemData) -> int:
 	return data.weight * 10
 
 
-func test_success_sp_is_sum_of_sell_prices_with_hook() -> void:
+func test_success_sp_is_sum_of_sale_values_with_hook() -> void:
 	var space := DeliverySpace.new()
 	var ctrl := QuestController.new(space)
 	ctrl.value_of = Callable(self, "_price")
