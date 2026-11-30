@@ -29,3 +29,18 @@ func test_epic_is_rarer_than_normal() -> void:
 		if AugmentPool.draw(table, {}, 1, rng, {"normal": 60, "rare": 30, "epic": 10})[0]["id"] == "e":
 			epic += 1
 	expect(epic > 80 and epic < 350, "epic drawn about 1 in 7 (got %d of 2000)" % epic)
+
+
+func test_rarity_rates_match_weights_not_entry_counts() -> void:
+	var table: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var normal := 0
+	var n := 3000
+	for i in n:
+		var out := AugmentPool.draw(table, {}, 1, rng, {"normal": 60, "rare": 30, "epic": 10})
+		if out[0]["rarity"] == "normal":
+			normal += 1
+	var share := float(normal) / n
+	expect(absf(share - 0.6) < 0.04, "normal drawn about 60%% (got %.3f)" % share)
+

@@ -104,6 +104,7 @@ func restore_layout(rows: Array) -> void:
 
 
 func add_shelf() -> void:
+	EconomyManager.shelves_full = shelves.size() + 1 >= 6
 	var s: StorageFacility = preload("res://scenes/storage/storage_facility.tscn").instantiate()
 	s.data = load("res://data/facilities/shelf_basic.tres")
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)

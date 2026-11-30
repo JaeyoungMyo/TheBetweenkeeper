@@ -6,6 +6,8 @@ var augment_table: Array
 ## 증강 등급별 추첨 가중치 (data/augments/rarity.json)
 var rarity_weights: Dictionary = {}
 var augments: Dictionary = {}
+## 선반이 최대(6개)인지: storage_room 이 선반을 늘릴 때 갱신한다. 최대면 선반 추가 후보를 뽑지 않는다
+var shelves_full := false
 ## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
 var free_rerolls := 0
 ## 레벨: 증강을 고를 때마다 오른다 (1에서 시작)
@@ -31,6 +33,7 @@ func _init() -> void:
 ## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
 func reset_run() -> void:
 	augments = {}
+	shelves_full = false
 	level = 1
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
@@ -52,7 +55,11 @@ func augment_price() -> int:
 ## 증강 한 장의 구매 가격: 기본 가격 x 등급 배수 (economy.json augment_price_by_rarity)
 func price_of(a: Dictionary) -> int:
 	var mult: float = float(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 1))
-	return roundi(augment_price() * mult)
+	var price := roundi(augment_price() * mult)
+	# 가방 확장: 손에 드는 칸이 늘어날 때마다 가격이 오른다 (기본 2칸 기준, economy.json bag_price_per_slot)
+	if str(a.get("id", "")).begins_with("bag_add"):
+		price += int(config.get("bag_price_per_slot", 0)) * maxi(0, ItemManager.bag_size - 2)
+	return price
 
 
 func reroll_price() -> int:
@@ -78,6 +85,8 @@ func augment_bonus(id: String) -> float:
 ## 가방이 최대(12)면 가방 확장 후보는 뽑지 않는다
 func _draw_taken() -> Dictionary:
 	var taken := augments.duplicate()
+	if shelves_full:
+		taken["shelf_add"] = 99
 	if ItemManager.bag_size >= CarryRules.MAX_BAG:
 		for a: Dictionary in augment_table:
 			if a["id"].begins_with("bag_add"):
