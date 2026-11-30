@@ -158,13 +158,13 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥에 떨어진 아이템 쪽으로 가서 [b]X[/b] 로 주워 볼까요? 그다음 선반에서 조금 떨어진 곳에서 [b]Z[/b] 를 누르면 내려놓을 수 있어요~", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
 	# 3. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 큰일이에요! 왼쪽 아래에 [b]긴급 요청 (회복약 1개)[/b] 이 떴어요. 선반을 열고 [b]회복약[/b] 이 든 칸을 ↑↓ 로, 아이템을 ←→ 로 고른 뒤 [b]X[/b] 로 꺼내 주세요!", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 선반[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 주세요.", "check": func() -> bool: return _quest_done()})
+	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 영역[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 주세요.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
 	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고, [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 증강을 하나 사 보세요. 구매하면 상점이 닫혀요. [b]R[/b] 은 후보를 다시 뽑는 리롤이에요 (SP 3).", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트
-	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어요! 제한 시간 안에 아이템을 [b]전달 선반[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려요. 검이나 투구를 넣어 보세요. 판매한 아이템 5개마다 SP 1을 받아요.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
+	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어요! 제한 시간 안에 아이템을 [b]전달 영역[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려요. 검이나 투구를 넣어 보세요. 판매한 아이템 5개마다 SP 1을 받아요.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
 	s.append({"info": true, "text": "[b]실패와 게임오버[/b] 긴급 요청을 시간 안에 못 채우면 실패가 1 쌓여요. 요청 화면의 [b]남은 시간[/b] 안에 채워야 해요. [b]실패 3번[/b] 이면 게임오버예요ㅠ 던전이나 마을 방문이 끝날 때마다 자동 저장되니까, 메인 메뉴의 [b]이어하기[/b] 로 이어서 할 수 있어요."})
 	s.append({"info": true, "text": "[b]마을 방문과 무게[/b] 마을에서는 용사에게 판 물건 5개마다 SP 1을 받아요. 시간이 끝나면 남은 물건은 맵으로 돌아가요. 증강은 SP 로 상점에서 사요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가니까, 넘치면 다른 칸을 써 주세요!"})

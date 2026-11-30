@@ -380,10 +380,17 @@ func near_shelf() -> bool:
 
 
 ## X: 가까운 아이템 줍기 (선반 열고 닫기는 E 만 쓴다)
+## 바닥 줍기 다음으로 시도하는 훅 (던전 UI 가 전달 영역에서 꺼내기를 맡는다). true 면 처리됨
+var pickup_override: Callable
+
+
 func interact() -> void:
-	if not _pick_nearest():
-		if not ItemManager.has_room() and _has_pickable_nearby():
-			show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+	if _pick_nearest():
+		return
+	if pickup_override.is_valid() and pickup_override.call():
+		return
+	if not ItemManager.has_room() and _has_pickable_nearby():
+		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
 
 
 ## E 로 닫았는지 기록 (튜토리얼의 선반 닫기 단계가 본다. 멀어져서 닫힌 것과 구분)

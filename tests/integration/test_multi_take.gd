@@ -47,3 +47,27 @@ func test_marked_items_taken_out_together() -> void:
 	expect(not room.shelf_panel.visible, "panel closes after taking out")
 	room.free()
 	tree.paused = false
+
+
+func test_delivered_item_can_be_taken_back_from_zone() -> void:
+	SaveService.delete_save()
+	ItemManager.reset_run()
+	DungeonManager.delivery.items.clear()
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	await tree.process_frame
+	var ui = room.find_child("DungeonUi", true, false)
+	ui._running = false
+	var im = room.get_node("/root/ItemManager")
+	var it = room.add_item(load("res://data/items/potion_hp.tres"), Vector2(500, 400))
+	im.try_pick_up(it, it.world_position)
+	room.player.position = Vector2(900, 470)
+	ui._deliver_item(it.instance_id)
+	expect(DungeonManager.delivery.items.size() == 1 and im.carried_ids.is_empty(), "delivered into the zone")
+	room.player.position = Vector2(900, 470)
+	expect(ui._take_from_zone(), "X at the zone takes the item back")
+	expect(im.carried_ids.size() == 1 and DungeonManager.delivery.items.is_empty(), "item is in hand again")
+	room.free()
+	tree.paused = false

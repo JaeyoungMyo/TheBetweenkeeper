@@ -28,7 +28,7 @@ func setup(instance: ItemInstance) -> void:
 
 func sync() -> void:
 	position = item.world_position
-	visible = item.state in [ItemInstance.State.INCOMING, ItemInstance.State.CARRIED]
+	visible = item.state in [ItemInstance.State.INCOMING, ItemInstance.State.CARRIED, ItemInstance.State.DELIVERED]
 
 
 func hit(point: Vector2) -> bool:

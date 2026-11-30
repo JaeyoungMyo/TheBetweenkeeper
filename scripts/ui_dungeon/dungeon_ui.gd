@@ -48,6 +48,7 @@ func _ready() -> void:
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
 	room.drop_override = Callable(self, "drop_to_shelf")
+	room.pickup_override = Callable(self, "_take_from_zone")
 
 
 ## 튜토리얼 완료 후 던전 1 을 시작한다 (U3-CG-2 = A)
@@ -98,7 +99,7 @@ func _refresh_hud() -> void:
 	if _sleep.visible:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
-	_zone_label.text = "전달 선반\n" + _summary()
+	_zone_label.text = "전달 영역\n" + _summary()
 	_shelf_hint.visible = _near_shelf() and not ItemManager.carried_ids.is_empty()
 	_shelf_hint.text = "Z: 1개 넣기"
 	_refresh_quest()
@@ -171,11 +172,44 @@ func _deliver_item(id: int) -> void:
 		return
 	var item: ItemInstance = ItemManager.items[id]
 	ItemManager.carried_ids.erase(id)
-	if room.views.has(id):
-		room.views[id].queue_free()
-		room.views.erase(id)
 	DungeonManager.put_in_delivery(item)
+	_layout_delivery()
 	room.refresh()
+
+
+## 전달 영역에 놓인 아이템을 격자로 보여 준다. 팔렸거나 요청에 쓰인 아이템은 화면에서 지운다
+func _layout_delivery() -> void:
+	for id in room.views.keys():
+		var item: ItemInstance = ItemManager.items.get(id)
+		if item == null or item.state == ItemInstance.State.SOLD or (item.state == ItemInstance.State.DELIVERED and not DungeonManager.delivery.items.has(item)):
+			room.views[id].queue_free()
+			room.views.erase(id)
+	for k in DungeonManager.delivery.items.size():
+		var item: ItemInstance = DungeonManager.delivery.items[k]
+		if not room.views.has(item.instance_id):
+			continue
+		var col := k % 3
+		var row := mini(k / 3, 2)
+		item.world_position = DELIVERY_SHELF.position + Vector2(12 + col * 24, 16 + row * 24)
+		room.views[item.instance_id].sync()
+
+
+## X (전달 영역 근처, 바닥 아이템이 없을 때): 전달 영역에 넣은 마지막 아이템을 다시 든다
+func _take_from_zone() -> bool:
+	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or DungeonManager.delivery.items.is_empty():
+		return false
+	if not ItemManager.has_room():
+		room.show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		return true
+	var item: ItemInstance = DungeonManager.delivery.items.back()
+	DungeonManager.take_from_delivery(item)
+	item.state = ItemInstance.State.CARRIED
+	ItemManager.carried_ids.append(item.instance_id)
+	ItemManager.item_state_changed.emit(item.instance_id, item.state)
+	_layout_delivery()
+	room.refresh()
+	room.show_message("전달 영역에서 꺼냈어요")
+	return true
 
 
 func _refresh_quest() -> void:
@@ -284,13 +318,13 @@ func _open_village() -> void:
 	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
 	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
 	village.open(override)
-	_announce("마을 판매 시작! 아이템을 전달 선반에 넣으세요", Color(0.5, 1, 0.6))
-	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 선반에 넣으세요")
+	_announce("마을 판매 시작! 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
+	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 영역에 넣으세요")
 
 
 func _process_village(delta: float) -> void:
 	village.tick(delta)
-	_zone_label.text = "전달 선반\n" + _summary()
+	_zone_label.text = "전달 영역\n" + _summary()
 	_refresh_quest()
 	if village.state == VillageFlow.State.DONE:
 		_village_close_timer -= delta
@@ -336,10 +370,14 @@ func _finish_village() -> void:
 func _on_delivery_changed() -> void:
 	if _village_active and village.state == VillageFlow.State.SELL:
 		village.on_output_changed()
+	_layout_delivery()
 
 
 ## 상점 구매품 등을 맵 무작위 위치에 놓는다 (입력공간 없음, FD-U4-8 X)
 func _place_floor(item: ItemInstance) -> void:
+	if room.views.has(item.instance_id):
+		room.views[item.instance_id].queue_free()
+		room.views.erase(item.instance_id)
 	var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
 	item.world_position = ItemManager.floor_position(pos)
 	room.attach_item(item)

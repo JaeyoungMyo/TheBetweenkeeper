@@ -98,7 +98,7 @@ func test_delivery_shelf_z_moves_one_item_not_floor() -> void:
 	await _frames(2)
 	expect(DungeonManager.delivery.size() == before + 1, "Z moves exactly one item to the delivery shelf")
 	expect(ItemManager.carried_ids.size() == 1, "one item still carried")
-	expect(not ui.DELIVERY_SHELF.has_point(a.world_position), "item was not dropped on the floor")
+	expect(a.state == ItemInstance.State.DELIVERED and ui.DELIVERY_SHELF.has_point(a.world_position), "item is shown in the delivery zone, not on the floor")
 	room.free()
 
 

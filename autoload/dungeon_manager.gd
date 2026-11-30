@@ -79,6 +79,13 @@ func finish_battle() -> void:
 
 
 ## 전달 공간에 아이템을 올린다 (선반 · 바닥에서 빼는 처리는 UI 단계에서 연결)
+## 전달 영역에서 아이템을 꺼낸다 (다시 들기). 요청 진행도 다시 계산한다
+func take_from_delivery(item: ItemInstance) -> void:
+	delivery.items.erase(item)
+	_handle(quests.on_delivery_changed())
+	delivery_changed.emit()
+
+
 func put_in_delivery(item: ItemInstance) -> void:
 	delivery.put(item)
 	_handle(quests.on_delivery_changed())
