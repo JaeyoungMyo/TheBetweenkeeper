@@ -161,6 +161,14 @@ func take_kind(kind: String, nav_max := 40) -> bool:
 			tap(KEY_DOWN)
 		else:
 			tap(KEY_RIGHT)
+	for id in IM.items:
+		var it = IM.items[id]
+		L("    item %d kind=%s state=%d" % [id, it.data.item_id, it.state])
+	L("    slot_ids=%s sel=%d" % [str(room.shelf_panel._slot_ids), room.shelf_panel.selected_id()])
+	for id in IM.items:
+		var it = IM.items[id]
+		L("    item %d kind=%s state=%d" % [id, it.data.item_id, it.state])
+	L("    slot_ids=%s" % str(room.shelf_panel._slot_ids))
 	L("  could not find/take %s from shelf" % kind)
 	return false
 
