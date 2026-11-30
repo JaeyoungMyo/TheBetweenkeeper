@@ -8,6 +8,9 @@ var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _message := ""
 var _open := false
+## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
+var _sel := 0
+var _cards: Array = []
 
 
 func _ready() -> void:
@@ -44,6 +47,30 @@ func _input(event: InputEvent) -> void:
 	elif _open and event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
+	elif _open and event.is_action_pressed("ui_right"):
+		_move_sel(1)
+		get_viewport().set_input_as_handled()
+	elif _open and event.is_action_pressed("ui_left"):
+		_move_sel(-1)
+		get_viewport().set_input_as_handled()
+	elif _open and event.is_action_pressed("ui_accept"):
+		_buy(_sel)
+		get_viewport().set_input_as_handled()
+
+
+func _move_sel(delta: int) -> void:
+	if _cards.is_empty():
+		return
+	_sel = posmod(_sel + delta, _cards.size())
+	_apply_selection()
+
+
+## 선택된 카드만 두꺼운 흰 테두리로 강조한다
+func _apply_selection() -> void:
+	for i in _cards.size():
+		var card: PanelContainer = _cards[i]
+		var rarity: String = str(card.get_meta("rarity"))
+		card.add_theme_stylebox_override("panel", _card_style(rarity, i == _sel))
 
 
 func _can_open() -> bool:
@@ -92,8 +119,13 @@ func _rebuild() -> void:
 	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_box.add_child(row)
+	_cards = []
 	for i in EconomyManager.offers.size():
-		row.add_child(_card(i, EconomyManager.offers[i]))
+		var card := _card(i, EconomyManager.offers[i])
+		_cards.append(card)
+		row.add_child(card)
+	_sel = clampi(_sel, 0, maxi(0, _cards.size() - 1))
+	_apply_selection()
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	foot.add_theme_constant_override("separation", 20)
@@ -101,17 +133,16 @@ func _rebuild() -> void:
 	var reroll_btn := Button.new()
 	reroll_btn.name = "reroll-button"
 	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
-	reroll_btn.pressed.connect(_reroll)
+	reroll_btn.focus_mode = Control.FOCUS_NONE
 	foot.add_child(reroll_btn)
 	var status := Label.new()
 	status.text = _message
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(status)
 	var hint := Label.new()
-	hint.text = "←→ 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · B 닫기"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
-	_focus_first(row)
 
 
 ## 증강 카드 한 장: 등급 색 배경, 등급 · 이름 · 설명 · 보유 · 구매 버튼
@@ -119,7 +150,8 @@ func _card(i: int, a: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	card.name = "offer-%d-card" % i
 	card.custom_minimum_size = Vector2(230, 200)
-	card.add_theme_stylebox_override("panel", _card_style(str(a["rarity"])))
+	card.set_meta("rarity", str(a["rarity"]))
+	card.add_theme_stylebox_override("panel", _card_style(str(a["rarity"]), false))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	card.add_child(v)
@@ -137,15 +169,15 @@ func _card(i: int, a: Dictionary) -> Control:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(200, 60)
 	v.add_child(desc)
-	var b := Button.new()
-	b.name = "offer-%d-button" % i
-	b.text = "구매  %d SP" % EconomyManager.price_of(a)
-	b.pressed.connect(_buy.bind(i))
-	v.add_child(b)
+	var price := Label.new()
+	price.name = "offer-%d-price" % i
+	price.text = "구매 %d SP  (Enter)" % EconomyManager.price_of(a)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(price)
 	return card
 
 
-func _card_style(rarity: String) -> StyleBoxFlat:
+func _card_style(rarity: String, selected: bool) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	var bg := Color(0.30, 0.34, 0.40)
 	var edge := Color(0.75, 0.80, 0.85)
@@ -157,8 +189,8 @@ func _card_style(rarity: String) -> StyleBoxFlat:
 			bg = Color(0.34, 0.13, 0.50)
 			edge = Color(0.90, 0.55, 1.0)
 	box.bg_color = bg
-	box.border_color = edge
-	box.set_border_width_all(3)
+	box.border_color = Color(1.0, 0.95, 0.4) if selected else edge
+	box.set_border_width_all(6 if selected else 3)
 	box.set_corner_radius_all(10)
 	box.set_content_margin_all(12)
 	return box
