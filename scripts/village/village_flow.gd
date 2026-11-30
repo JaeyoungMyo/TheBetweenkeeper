@@ -1,86 +1,71 @@
-# 상점 흐름 (U4): 판매 퀘스트 (출력공간 = 전달 선반) → 구매 추첨 → 닫힘 (BR-U4-01, 02, 05, 06, 10~12)
+# 마을 판매 (v1.1 6차): 시간 안에 전달 선반에 넣은 판매 가능 아이템은 바로 전부 팔린다.
+# 성공 · 실패는 없다. 시간이 끝나면 남은 것은 맵으로 돌아간다. 아이템을 많이 비울수록 다음 던전을 더 채울 수 있다.
 class_name VillageFlow
 extends RefCounted
 
 signal sell_finished(result: Dictionary)
-signal buy_finished(lines: Array)
 
-enum State { CLOSED, SELL, BUY, DONE }
+enum State { CLOSED, SELL, DONE }
 
 var state: State = State.CLOSED
 var output: DeliverySpace
-var quests: QuestController
 var config: Dictionary
-var rng := RandomNumberGenerator.new()
 ## 아이템을 맵에 놓는 콜백. 인자: ItemInstance (위치는 콜백이 정한다)
 var _place: Callable
+var time_left := 0.0
+var sold := 0
+var sp := 0
 
 
 func _init(space: DeliverySpace, place: Callable) -> void:
 	output = space
 	_place = place
 	config = VillageRules.load_config()
-	quests = QuestController.new(space)
-	quests.value_of = Callable(EconomyManager, "sell_sp_value")
-	rng.randomize()
 
 
-## override: 튜토리얼 등에서 판매 퀘스트 값을 바꿀 때 (예: fixed_lines, quantity, time_limit)
+## override.time_limit 이 있으면 그 시간 (튜토리얼), 없으면 던전 번호에 맞춘 시간
 func open(override: Dictionary = {}) -> void:
 	state = State.SELL
-	var kinds := VillageRules.sellable_kinds(ItemManager.items.values(), config["sell_excluded_categories"])
-	var spec := {
-		"quantity": int(config["sell_quantity"]),
-		"line_max": int(config["sell_line_max"]),
-		"time_limit": float(config["sell_time_limit_sec"]),
-		"sp": int(config["sell_reward_sp"]),
-	}
-	spec.merge(override, true)
-	# 판매 줄은 지금 가진 아이템 개수 안에서만 만든다 (없는 품목 · 모자란 수량 요구 금지)
-	if not spec.has("fixed_lines"):
-		var stock := VillageRules.sellable_stock(ItemManager.items.values(), config["sell_excluded_categories"])
-		spec["fixed_lines"] = VillageRules.sell_lines(stock, int(spec["quantity"]), int(spec["line_max"]), rng)
-	var r := quests.spawn(spec, kinds, rng)
-	if r["status"] == "skipped":
-		_end_sell({"result": "skipped"})
-	elif not r.get("result", {}).is_empty():
-		_end_sell(r["result"])
+	sold = 0
+	sp = 0
+	time_left = float(override["time_limit"]) if override.has("time_limit") else VillageRules.time_limit(config, DungeonManager.flow.dungeon_no)
+	# 방문 전에 이미 전달 선반에 있던 판매 가능 아이템도 판다
+	_sell_ready()
 
 
-## 매 프레임: 판매 퀘스트 시간 진행
+## 매 프레임: 남은 시간이 끝나면 마친다
 func tick(delta: float) -> void:
-	if state != State.SELL or not quests.is_active():
+	if state != State.SELL:
 		return
-	var r := quests.tick(delta)
-	if not r.is_empty():
-		_end_sell(r)
+	time_left -= delta
+	if time_left <= 0.0:
+		time_left = 0.0
+		_end()
 
 
-## 출력공간 (전달 선반) 이 바뀔 때마다 호출
+## 전달 선반이 바뀔 때마다: 판매 가능한 것은 바로 판다
 func on_output_changed() -> void:
-	if state != State.SELL or not quests.is_active():
-		return
-	var r := quests.on_delivery_changed()
-	if not r.is_empty():
-		_end_sell(r)
+	if state == State.SELL:
+		_sell_ready()
 
 
 func close() -> void:
 	state = State.CLOSED
 
 
-func _end_sell(r: Dictionary) -> void:
-	if r.get("result") == "success":
-		EconomyManager.add_run_sp(int(r["sp"]))
-	sell_finished.emit(r)
-	# 출력공간에 남은 아이템은 판매하지 않고 맵으로 옮긴다 (BR-U4-06)
+## 전달 선반의 판매 가능 아이템을 전부 판다 (물약 같은 제외 품목은 남는다)
+func _sell_ready() -> void:
+	for item in output.take_matching(func(i: ItemInstance) -> bool: return VillageRules.is_sellable(config, i)):
+		item.state = ItemInstance.State.SOLD
+		sold += 1
+		sp += int(config["sell_sp_per_item"])
+		EconomyManager.add_run_sp(int(config["sell_sp_per_item"]))
+
+
+func _end() -> void:
+	state = State.DONE
+	# 남은 아이템 (판매 제외 품목 포함) 은 맵으로 옮긴다
 	for item in output.remove_all():
 		item.state = ItemInstance.State.INCOMING
 		_place.call(item)
-	_finish_village()
-
-
-## 구매 단계는 없다 (마을은 판매만 한다)
-func _finish_village() -> void:
-	state = State.DONE
-	buy_finished.emit([])
+	sell_finished.emit({"result": "done", "sold": sold, "sp": sp})

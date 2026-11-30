@@ -54,6 +54,7 @@ def table(header, rows):
 def gen_dungeons():
     dungeons = load("data/dungeons/dungeons.json")
     eco = load("data/economy/economy.json")
+    vil = load("data/village/village.json")
     names = {1: "입문", 2: "입문", 3: "초급", 4: "초급", 5: "중급", 6: "중급", 7: "상급", 8: "상급", 9: "고난도", 10: "최고난도"}
     order = intake_order()
     it = items()
@@ -62,8 +63,7 @@ def gen_dungeons():
     for x in dungeons:
         n = x["no"]
         tl = x["quest_time_limit_sec"] + 6 * max(0, x["quest_quantity"] - 2)
-        sell_qty = min(12 + (n - 1) // 2, 20)
-        sell_sp = 8 + (n - 1)
+        sell_time = max(vil["sell_time_min"], vil["sell_time_base"] - vil["sell_time_step"] * (n - 1))
         bmean = (x["battle_min"] + x["battle_max"]) / 2
         dmean = (x["intake_min"] + x["intake_max"]) / 2
         rows.append([
@@ -72,7 +72,7 @@ def gen_dungeons():
             f'{x.get("intake_kinds", "?")}종',
             f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
             f'{tl}초', x["quest_reward_sp"],
-            f"{sell_qty}개 / SP {sell_sp}",
+            f"{sell_time}초",
             x["sleep_sec"],
         ])
     kinds_txt = "\n".join(f"{i + 1}. {order[i]} ({it.get(order[i], {}).get('name', '')})" for i in range(len(order)))
@@ -82,23 +82,23 @@ def gen_dungeons():
 
 ## 표
 
-{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "판매 퀘스트 (수량 / SP)", "수면(초)"], rows)}
+{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "마을 판매 시간", "수면(초)"], rows)}
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
 - 제한 시간 = 기본 `quest_time_limit_sec` + 6초 x (요청 수량 - 2)
-- 판매 퀘스트 수량 = 12 + 2던전마다 1 (최대 20), SP = 8 + 던전마다 1 (`scripts/ui_dungeon/dungeon_ui.gd` 의 `_open_village` 규칙)
+- 마을 판매 시간 = 기본 90초에서 던전마다 6초씩 줄고 최소 30초 (`data/village/village.json`)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다)
 {kinds_txt}
 
 던전 1 첫 전투 고정 입고: {", ".join(dungeons[0].get("fixed_intake_battle1", []))}
 
-## 판매 가능 여부와 판매가
-- 판매는 마을 방문의 판매 퀘스트로만 한다. 직접 판매는 없다
-- 판매가 = 무게 x {eco.get("value_per_weight", 10)} x 분류 비율 (`data/economy/economy.json`)
-- 분류 비율: {", ".join(f"{k} {int(v * 100)}%" for k, v in eco.get("sell_rate_by_category", {}).items())}
+## 마을 판매
+- 제한 시간 안에 판매할 아이템을 전달 선반에 넣으면 바로 팔린다. 성공 · 실패는 없다
+- 판매는 종류 상관없이 한 개씩 SP 로 바뀐다 (`sell_sp_per_item`, 기본 2 SP)
 - 물약은 판매 제외 (`data/village/village.json` `sell_excluded_categories`)
+- 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 아이템 평균 무게: {avg_w:.1f}
 """
 
@@ -132,7 +132,7 @@ def gen_skills():
 | 전투 1회 끝 | {rules["battle_finished"]} |
 | 던전 클리어 | {rules["dungeon_clear"]} |
 | 긴급 요청 성공 | 던전별 보상 SP (`dungeons.json` `quest_reward_sp`) |
-| 마을 판매 성공 | 기본 {vil["sell_reward_sp"]} + 판매한 아이템 판매 가치 합 x {eco["sell_sp_rate"]} (장비·방어구 90%, 재료·주문서 100%) |
+| 마을 판매 | 판매한 아이템 하나당 {vil["sell_sp_per_item"]} SP (시간 안에 전달 선반에 넣은 것) |
 | 증강 구매 시 환생 포인트 | 노말 1 · 레어 2 · 에픽 3 (판이 끝나면 스킬 포인트에 합쳐진다) |
 | 증강 SP 보너스 | 획득 SP 에 +20% 씩 (증강 `sp_bonus`) |
 
@@ -176,8 +176,7 @@ def gen_augments():
 {table(["증강", "id", "등급", "설명", "최대 횟수", "1회당 값"], rows)}
 
 - 가방 확장: 손에 드는 개수를 늘린다 (기본 2칸, 최대 12칸). 노말 +1, 레어 +2, 에픽 +3 (등급마다 별도 항목)
-- 이동 속도 · SP 보너스 · 판매가 보너스는 1회당 값만큼 더해진다 (예: 판매가 0.1 = +10%)
-- 판매가 보너스는 분류 비율 (무기·방어구 90%) 과 곱해진다
+- 이동 속도 · SP 보너스는 1회당 값만큼 더해진다
 """
 
 
@@ -207,11 +206,12 @@ def gen_readme():
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
-| 판매 비율, 가격 | `data/economy/economy.json`, `data/village/village.json` | `sell_rate_by_category`, `sell_sp_rate`, `augment_price_base/step`, `augment_reroll_price`, `sell_quantity` |
+| 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_time_base/step/min`, `sell_sp_per_item` |
+| 증강 가격 | `data/economy/economy.json` | `augment_price_base/step`, `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 경제 값: 판매 비율 {eco.get("sell_rate_by_category")}, 판매 가치 → SP 비율 {eco.get("sell_sp_rate")}. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
+현재 판매: 아이템 하나당 SP {load("data/village/village.json")["sell_sp_per_item"]}. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 레벨 · EXP 없음, SP 가 유일한 재화.
 """
 
 

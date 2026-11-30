@@ -41,6 +41,16 @@ func consume(plan: Dictionary) -> int:
 	return take(plan).size()
 
 
+## 조건에 맞는 아이템을 모두 꺼낸다 (상태는 호출한 쪽에서 정한다). 마을 판매가 쓴다
+func take_matching(pred: Callable) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for item in items.duplicate():
+		if pred.call(item):
+			items.erase(item)
+			out.append(item)
+	return out
+
+
 ## 출력공간 전부 꺼낸다 (상태는 호출한 쪽에서 정한다)
 func remove_all() -> Array[ItemInstance]:
 	var all: Array[ItemInstance] = items.duplicate()

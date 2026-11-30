@@ -1,4 +1,4 @@
-# U4 BR-U4-03, 07, 10, 15 (VillageRules, DeliverySpace.take/remove_all, 판매 퀘스트 값 훅)
+# U4 BR-U4-03, 07, 10, 15 (VillageRules 판매 가능 · 시간, DeliverySpace)
 extends TestBase
 
 
@@ -10,20 +10,6 @@ func _item(kind: String, category: String, state: ItemInstance.State, id: int) -
 	var it := ItemInstance.new(id, d, 1)
 	it.state = state
 	return it
-
-
-func test_sellable_excludes_potions_and_delivered() -> void:
-	var items := [
-		_item("potion_hp", "물약", ItemInstance.State.STORED, 1),
-		_item("sword", "무기", ItemInstance.State.STORED, 2),
-		_item("armor", "방어구", ItemInstance.State.INCOMING, 3),
-		_item("ore_box", "재료", ItemInstance.State.CARRIED, 4),
-		_item("scroll", "주문서", ItemInstance.State.DELIVERED, 5),
-	]
-	var kinds := VillageRules.sellable_kinds(items, ["물약"])
-	expect(kinds.has("sword") and kinds.has("armor") and kinds.has("ore_box"), "weapons, armor, materials sellable")
-	expect(not kinds.has("potion_hp"), "potions excluded")
-	expect(not kinds.has("scroll"), "delivered items not counted")
 
 
 
@@ -44,28 +30,6 @@ func test_remove_all_empties_output() -> void:
 	expect(all.size() == 2 and space.size() == 0, "all removed from output")
 
 
-func test_sell_lines_never_exceed_stock() -> void:
-	var items := [
-		_item("sword", "무기", ItemInstance.State.STORED, 1),
-		_item("sword", "무기", ItemInstance.State.INCOMING, 2),
-		_item("armor", "방어구", ItemInstance.State.STORED, 3),
-		_item("potion_hp", "물약", ItemInstance.State.STORED, 4),
-		_item("helmet", "방어구", ItemInstance.State.DELIVERED, 5),
-	]
-	var stock := VillageRules.sellable_stock(items, ["물약"])
-	expect(stock == {"sword": 2, "armor": 1}, "stock counts only owned sellable items")
-	var rng := RandomNumberGenerator.new()
-	for seed in 20:
-		rng.seed = seed
-		var lines := VillageRules.sell_lines(stock, 12, 3, rng)
-		var total := 0
-		for l: Dictionary in lines:
-			expect(stock.has(l["item_kind"]), "only owned kinds are requested")
-			expect(int(l["required"]) <= int(stock[l["item_kind"]]), "required never exceeds stock")
-			total += int(l["required"])
-		expect(total == 3, "total is capped by stock (2 + 1)")
-	expect(VillageRules.sell_lines({}, 12, 3, rng).is_empty(), "no stock: no lines (quest skipped)")
-
 
 func test_wake_up_skips_sleep() -> void:
 	var flow := DungeonFlow.new()
@@ -73,3 +37,12 @@ func test_wake_up_skips_sleep() -> void:
 	flow.wake_up()
 	expect(flow.tick_sleep(0.0), "wake up ends sleep on the next tick")
 	expect(flow.state == DungeonFlow.State.VILLAGE_HANDOFF, "goes to village handoff")
+
+
+func test_potions_are_not_sellable_and_time_shrinks() -> void:
+	var config := VillageRules.load_config()
+	expect(not VillageRules.is_sellable(config, _item("potion_hp", "물약", ItemInstance.State.INCOMING, 1)), "potions excluded")
+	expect(VillageRules.is_sellable(config, _item("sword", "무기", ItemInstance.State.INCOMING, 2)), "weapons sellable")
+	expect(VillageRules.time_limit(config, 1) == 90.0, "dungeon 1 = 90 s")
+	expect(VillageRules.time_limit(config, 3) == 78.0, "dungeon 3 = 78 s")
+	expect(VillageRules.time_limit(config, 20) == 30.0, "never below 30 s")

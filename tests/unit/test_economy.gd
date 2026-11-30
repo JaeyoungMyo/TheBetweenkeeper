@@ -72,10 +72,3 @@ func test_free_rerolls_cost_no_sp() -> void:
 	expect(e.reroll() and e.reroll() and e.free_rerolls == 0 and e.run_sp == 0, "two free rerolls cost no SP")
 	expect(not e.reroll(), "third reroll needs SP")
 	e.free()
-
-
-func test_sale_value_gives_sp() -> void:
-	var e = _eco()
-	expect(e.sell_value(_item(6).data) == 60, "weight 6 x 10 = value 60")
-	expect(roundi(e.sell_sp_value(_item(6).data)) == 6, "sale value 60 gives 6 SP (sell_sp_rate 0.1)")
-	e.free()

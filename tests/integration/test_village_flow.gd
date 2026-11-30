@@ -1,4 +1,4 @@
-# U4 상점 흐름 (헤드리스): 판매 성공 · 실패, 출력공간 잔여 이동
+# 마을 판매 (6차): 시간 안에 전달 선반에 넣은 판매 가능 아이템은 바로 팔리고, 시간이 끝나면 남은 것은 맵으로
 extends TestBase
 
 var _placed: Array = []
@@ -8,56 +8,42 @@ func _place(item: ItemInstance) -> void:
 	_placed.append(item)
 
 
-func _store(kind: String, id: int, category: String) -> ItemInstance:
+func _item(kind: String) -> ItemInstance:
 	var data := load("res://data/items/%s.tres" % kind) as ItemData
-	var item := ItemManager.create_item(data, 0)
-	item.state = ItemInstance.State.STORED
-	return item
+	return ItemManager.create_item(data, 0)
 
 
-func test_sell_success_and_leftovers_move_to_map() -> void:
+func test_delivered_sellable_items_sell_at_once() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
-	for i in 14:
-		_store("sword", i, "무기")
 	var space := DeliverySpace.new()
 	var flow := VillageFlow.new(space, Callable(self, "_place"))
 	var sp_before := EconomyManager.run_sp
-	flow.open()
-	expect(flow.state == VillageFlow.State.SELL and flow.quests.is_active(), "sell quest active")
-	var line: Dictionary = flow.quests.quest.lines[0]
-	for k in int(line["required"]):
-		var it := ItemManager.create_item(load("res://data/items/sword.tres"), 0)
+	flow.open({"time_limit": 30.0})
+	for k in 2:
+		var it := _item("sword")
 		it.state = ItemInstance.State.DELIVERED
 		space.put(it)
-	var extra := ItemManager.create_item(load("res://data/items/sword.tres"), 0)
-	extra.state = ItemInstance.State.DELIVERED
-	space.put(extra)
 	flow.on_output_changed()
-	expect(flow.state == VillageFlow.State.DONE, "village finished after sale")
-	expect(EconomyManager.run_sp > sp_before, "sale gives sp")
-	expect(_placed.size() >= 1, "leftover excess and purchases placed on map")
+	expect(flow.sold == 2 and space.size() == 0, "both sellable items sold at once")
+	expect(EconomyManager.run_sp == sp_before + 4, "2 items x 2 SP")
+	expect(flow.state == VillageFlow.State.SELL, "village stays open until time runs out")
 
 
-func test_sell_timeout_moves_output_to_map() -> void:
+func test_potions_and_leftovers_go_to_map_when_time_ends() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
-	for i in 3:
-		_store("armor", i, "방어구")
 	var space := DeliverySpace.new()
 	var flow := VillageFlow.new(space, Callable(self, "_place"))
-	flow.open()
-	var one := ItemManager.create_item(load("res://data/items/armor.tres"), 0)
-	one.state = ItemInstance.State.DELIVERED
-	space.put(one)
-	var guard := 0
-	while flow.state == VillageFlow.State.SELL and guard < 5000:
-		flow.tick(0.1)
-		guard += 1
-	expect(flow.state == VillageFlow.State.DONE, "village ends after timeout")
+	flow.open({"time_limit": 1.0})
+	var potion := _item("potion_hp")
+	potion.state = ItemInstance.State.DELIVERED
+	space.put(potion)
+	flow.on_output_changed()
+	expect(space.size() == 1, "potions are not sold")
+	flow.tick(1.5)
+	expect(flow.state == VillageFlow.State.DONE, "village ends when time is up")
+	expect(_placed.has(potion) and potion.state == ItemInstance.State.INCOMING, "leftover potion moved to map")
 	expect(space.size() == 0, "output emptied")
-	expect(_placed.has(one), "undelivered output item moved to map")
-	expect(one.state == ItemInstance.State.INCOMING, "moved item is incoming")
-

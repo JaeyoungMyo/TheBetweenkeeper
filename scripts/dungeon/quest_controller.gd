@@ -5,8 +5,6 @@ extends RefCounted
 var quest: Quest = null
 var delivery: DeliverySpace
 var pending: Array[Dictionary] = []
-## 있으면 성공 SP 에 소비된 아이템들의 value_of(ItemData) 합계를 더한다 (판매 퀘스트용: 판매 가치를 SP 로)
-var value_of: Callable
 
 
 func _init(space: DeliverySpace) -> void:
@@ -79,11 +77,4 @@ func _evaluate() -> Dictionary:
 		return {}
 	var taken := delivery.take(quest.consume_plan())  # BR-U3-12: 필요 개수만 꺼낸다
 	quest.status = Quest.Status.SUCCESS
-	var sp_gain := quest.reward_sp
-	if value_of.is_valid():
-		# 판매 가치는 모두 더한 뒤 한 번만 반올림한다 (아이템마다 반올림하면 작은 아이템의 오차가 커진다)
-		var raw := 0.0
-		for item in taken:
-			raw += float(value_of.call(item.data))
-		sp_gain += roundi(raw)
-	return {"result": "success", "sp": sp_gain}
+	return {"result": "success", "sp": quest.reward_sp}

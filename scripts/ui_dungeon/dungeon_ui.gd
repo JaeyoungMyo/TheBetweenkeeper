@@ -180,9 +180,18 @@ func _deliver_item(id: int) -> void:
 
 func _refresh_quest() -> void:
 	if _village_active:
-		_show_quest(village.quests, "판매 퀘스트")
+		_show_village()
 		return
 	_show_quest(DungeonManager.quests, "긴급 요청")
+
+
+## 마을 판매 상태: 남은 시간, 이번 방문에 판 개수와 SP
+func _show_village() -> void:
+	_quest_box.visible = true
+	var body := "남은 시간 %d초\n판매 %d개  (+%d SP)\n전달 선반에 넣으면 바로 팔려요" % [ceili(village.time_left), village.sold, village.sp]
+	if body != _shown_quest_text:
+		_shown_quest_text = body
+		_quest_text.text = "[b]마을 판매[/b]\n" + body
 
 
 func _show_quest(ctrl: QuestController, title: String) -> void:
@@ -272,14 +281,11 @@ func _open_village() -> void:
 		village.sell_finished.connect(_on_sell_finished)
 	_village_active = true
 	_village_close_timer = 0.0
-	var override: Dictionary = room.sell_override() if room.has_method("sell_override") else {}
-	if not tutorial_mode:
-		var no := DungeonManager.flow.dungeon_no
-		override = {"quantity": mini(12 + (no - 1) / 2, 20), }
+	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
+	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
 	village.open(override)
-	if village.quests.is_active():
-		_announce("판매 퀘스트 발생!", Color(0.5, 1, 0.6))
-	room.show_message("마을 방문: 판매 퀘스트 시작")
+	_announce("마을 판매 시작! 아이템을 전달 선반에 넣으세요", Color(0.5, 1, 0.6))
+	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 선반에 넣으세요")
 
 
 func _process_village(delta: float) -> void:
@@ -294,13 +300,10 @@ func _process_village(delta: float) -> void:
 
 func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
-	match r["result"]:
-		"success":
-			room.show_message("판매 성공! SP +%d" % r["sp"])
-		"skipped":
-			room.show_message("판매할 아이템이 없습니다")
-		_:
-			room.show_message("판매 실패 (남은 아이템은 맵으로 이동)")
+	if int(r.get("sold", 0)) > 0:
+		room.show_message("%d개 판매! SP +%d" % [r["sold"], r["sp"]])
+	else:
+		room.show_message("팔린 아이템이 없어요 (남은 아이템은 맵으로 돌아가요)")
 
 
 
