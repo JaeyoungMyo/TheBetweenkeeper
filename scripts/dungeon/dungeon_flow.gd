@@ -91,7 +91,7 @@ func quest_spec() -> Dictionary:
 		"quantity": int(config["quest_quantity"]),
 		"line_max": int(config["line_max"]),
 		# 수량이 2개를 넘으면 한 개당 6초씩 더 준다 (많이 꺼내야 하는 후반 요청)
-		"time_limit": float(config["quest_time_limit_sec"]) + 6.0 * maxi(0, int(config["quest_quantity"]) - 2) + MetaService.quest_time_bonus(),
+		"time_limit": float(config["quest_time_limit_sec"]) + 6.0 * maxi(0, int(config["quest_quantity"]) - 2) + MetaService.quest_time_bonus() + 3.0 * EconomyManager.aug_count("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),
 	}
 	if config.has("fixed_quest_lines"):

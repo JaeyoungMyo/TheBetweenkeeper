@@ -74,6 +74,11 @@ func bought_count() -> int:
 	return n
 
 
+## 증강을 고른 횟수
+func aug_count(id: String) -> int:
+	return int(augments.get(id, 0))
+
+
 func augment_bonus(id: String) -> float:
 	for a: Dictionary in augment_table:
 		if a["id"] == id:

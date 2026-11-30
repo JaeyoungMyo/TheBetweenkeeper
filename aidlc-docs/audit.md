@@ -1372,3 +1372,10 @@
 - 요청 (사용자): 스킬 찍는 곳에 초기화 버튼. 적당한 SP 가격.
 - 변경: `MetaService.reset_skills(20)` — 찍은 포인트를 모두 환급하고 20 SP 를 낸다 (포인트가 20 미만이면 실패). 스킬 화면에서 R 을 한 번 누르면 확인, 한 번 더 누르면 초기화 (`skill_reset` 액션).
 - 검증: PBT seed=20261124 tests=130 failed=0 (test_skill_reset_refunds_spent_points_minus_fee)
+
+## 증강 추가 4종: 요청 보상 SP, 요청 제한시간, 쓰러짐 완화, 전투 보상 SP
+- quest_sp_add (노말, 최대 3): 긴급 요청 성공 시 SP +2.
+- quest_time_add (노말, 최대 3): 긴급 요청 제한 시간 +3초.
+- collapse_add (레어, 최대 2): 쓰러질 때 낙하 비율 -10% (최소 20%).
+- battle_sp_add (노말, 최대 3): 전투 한 번 끝날 때마다 SP +1.
+- 검증: PBT seed=20261124 tests=131 failed=0

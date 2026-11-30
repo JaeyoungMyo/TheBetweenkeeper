@@ -69,7 +69,8 @@ func start_battle() -> void:
 func finish_battle() -> void:
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
-	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
+	# 전투 보상 SP 증강: 전투 한 번에 +1 씩
+	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished") + EconomyManager.aug_count("battle_sp_add"))
 	if r["completed"]:
 		EconomyManager.add_run_sp(MetaService.point_rule("dungeon_clear"))
 		# 대기열을 먼저 비운다: 던전 끝의 진행 중 퀘스트만 실패하고, 대기 퀘스트는 다음 던전으로 넘어가지 않는다
@@ -131,7 +132,8 @@ func _handle(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	if r["result"] == "success":
-		EconomyManager.add_run_sp(int(r["sp"]))
+		# 요청 보상 SP 증강: 성공 한 번에 +2 씩
+		EconomyManager.add_run_sp(int(r["sp"]) + 2 * EconomyManager.aug_count("quest_sp_add"))
 	elif r["result"] == "failed":
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
 		if not no_failures:
