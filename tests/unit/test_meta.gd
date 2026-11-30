@@ -43,14 +43,14 @@ func test_dash_unlocks_and_cooldown_drops_at_level_two() -> void:
 	expect(m.dash_cooldown() == 2.5, "dash level 2 cooldown 2.5s")
 
 
-func test_failure_skill_raises_the_limit() -> void:
+func test_fail_limit_skill_reduces_collapse_drop() -> void:
 	var m = _meta()
-	expect(m.failure_bonus() == 0, "no extra failures at start")
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.5), "base 50% fall when the hero collapses")
 	m.bank(60, randi() + 1)
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
-	expect(m.failure_bonus() == 2, "two levels give +2 failures (got %d)" % m.failure_bonus())
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.3), "two levels give 30%% (got %f)" % m.collapse_drop_ratio())
 	m.reset_all()
 
 

@@ -44,6 +44,7 @@ func _ready() -> void:
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.game_over_reached.connect(_on_game_over)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
+	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
@@ -112,7 +113,7 @@ func _refresh_hud() -> void:
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "던전 %d" % flow.dungeon_no
-	var info := "실패 %d / %d" % [DungeonManager.failures.count, DungeonManager.failures.max_count()]
+	var info := "쓰러짐 %d회" % DungeonManager.failures.count
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
@@ -287,7 +288,25 @@ func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		room.show_message("퀘스트 성공! SP +%d" % r["sp"])
 	else:
-		room.show_message("퀘스트 실패 (실패 %d / %d)" % [DungeonManager.failures.count, DungeonManager.failures.max_count()])
+		room.show_message("퀘스트 실패 (쓰러짐 %d회)" % DungeonManager.failures.count)
+
+
+## 용사가 쓰러지면: 선반 아이템의 절반 (쓰러짐 스킬로 줄어든다) 이 바닥 랜덤 위치로 떨어진다
+func _on_hero_collapsed(count: int) -> void:
+	var stored: Array[ItemInstance] = []
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.STORED:
+			stored.append(item)
+	stored.shuffle()
+	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
+	var dropped := 0
+	for i in n:
+		var item := stored[i]
+		var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+		if ItemManager.drop_stored(item, room.shelf_of(item), spot):
+			dropped += 1
+	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
+	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
 
 
 ## 바닥에 40개 이상 쌓이면 게임오버 (요청 실패와 같은 처리, 문구만 다르다)

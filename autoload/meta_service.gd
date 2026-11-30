@@ -104,8 +104,13 @@ func free_rerolls() -> int:
 	return level("reroll_free")
 
 
+## 쓰러짐 때 바닥으로 떨어지는 비율: 기본 50%, 쓰러짐 스킬 레벨마다 -10% (최소 20%)
+func collapse_drop_ratio() -> float:
+	return maxf(0.2, 0.5 - 0.1 * level("fail_limit"))
+
+
 func failure_bonus() -> int:
-	return level("fail_limit")
+	return 0
 
 
 ## 판 포인트 규칙 (data/skills/skills.json point_rules)

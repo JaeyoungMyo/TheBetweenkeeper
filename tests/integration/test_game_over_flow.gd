@@ -4,20 +4,40 @@ extends TestBase
 var tree: SceneTree
 
 
-func test_game_over_on_last_battle_stays_game_over_and_no_save() -> void:
+func test_floor_overflow_is_game_over_and_no_save_is_written() -> void:
+	# 게임오버는 바닥 아이템 40개 기준 (긴급 요청 실패는 쓰러짐)
 	var dm = tree.root.get_node("DungeonManager")
 	var ss = tree.root.get_node("SaveService")
+	var im = tree.root.get_node("ItemManager")
 	ss.delete_save()
 	dm.reset_run()
-	dm.failures.count = 2
+	im.reset_run()
 	dm.start_dungeon(1)
-	dm.start_battle()
-	dm.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
-	dm.flow.battle_index = dm.flow.battle_total
-	dm.finish_battle()
-	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "state stays GAME_OVER (got %d)" % dm.flow.state)
+	var data := load("res://data/items/potion_hp.tres")
+	for i in 40:
+		var it = im.create_item(data, 0)
+		it.state = ItemInstance.State.INCOMING
+	dm._process(0.0)
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "40 floor items end the run (got %d)" % dm.flow.state)
 	expect(not ss.has_save(), "no save is written after game over")
 	ss.delete_save()
+	im.reset_run()
+	dm.reset_run()
+
+
+func test_failed_request_collapses_hero_without_game_over() -> void:
+	var dm = tree.root.get_node("DungeonManager")
+	var im = tree.root.get_node("ItemManager")
+	dm.reset_run()
+	im.reset_run()
+	dm.start_dungeon(1)
+	dm.start_battle()
+	var collapsed := [0]
+	dm.hero_collapsed.connect(func(n: int) -> void: collapsed[0] = n)
+	dm.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 0.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	dm._process(0.5)
+	expect(collapsed[0] == 1, "failed request collapses the hero (count %d)" % collapsed[0])
+	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "a failed request is not game over")
 	dm.reset_run()
 
 

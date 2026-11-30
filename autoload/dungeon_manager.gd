@@ -4,6 +4,8 @@ extends Node
 signal intake_ready(count: int, kinds: Array)
 signal quest_result(result: Dictionary)
 signal game_over_reached(failures: int)
+## 긴급 요청 실패: 용사가 쓰러진다 (쓰러진 횟수)
+signal hero_collapsed(count: int)
 ## 바닥에 정리되지 않은 아이템이 이 개수 이상 쌓이면 게임오버 (사용자 결정: 40개, 바닥 아이템 기준)
 const FLOOR_OVERFLOW := 40
 signal floor_overflow_reached(count: int)
@@ -126,9 +128,10 @@ func _handle(r: Dictionary) -> void:
 	if r["result"] == "success":
 		EconomyManager.add_run_sp(int(r["sp"]))
 	elif r["result"] == "failed":
-		if not no_failures and failures.add_failure():
-			flow.game_over()
-			game_over_reached.emit(failures.count)
+		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
+		if not no_failures:
+			failures.add_failure()
+			hero_collapsed.emit(failures.count)
 	quest_result.emit(r)
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
