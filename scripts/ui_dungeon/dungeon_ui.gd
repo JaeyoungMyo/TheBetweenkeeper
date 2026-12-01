@@ -289,16 +289,6 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 		_quest_text.text = "[b]%s[/b]\n" % title + body
 
 
-func _summary() -> String:
-	var c := DungeonManager.delivery.counts()
-	if c.is_empty():
-		return "비어 있음"
-	var parts := PackedStringArray()
-	for k in c:
-		parts.append("%s %d" % [_name(k), c[k]])
-	return ", ".join(parts)
-
-
 func _name(kind: String) -> String:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.data.item_id == kind and item.data.display_name != "":
