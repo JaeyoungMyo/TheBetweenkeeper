@@ -300,38 +300,11 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var ids: Array = []
 	for i in count:
 		ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
-	var new_items: Array = []
 	# 입고 중 최소 1개는 물약으로 고정
 	for id in DungeonRules.ensure_potion(ids):
 		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
-		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
-	_auto_store(new_items)
+		room.add_item(load("res://data/items/%s.tres" % id), pos)
 	room.show_message("아이템 %d개가 입고되었습니다" % count)
-
-
-## 자동 보관 스킬: 입고된 아이템 중 레벨 x 2개를 선반 빈 칸에 넣는다 (칸이 없으면 바닥에 둔다)
-func _auto_store(items: Array) -> void:
-	var left := MetaService.auto_store_count()
-	for item: ItemInstance in items:
-		if left <= 0:
-			break
-		if _store_in_free_slot(item):
-			left -= 1
-			if room.views.has(item.instance_id):
-				room.views[item.instance_id].sync()
-
-
-func _store_in_free_slot(item: ItemInstance) -> bool:
-	for f in room.shelves:
-		var st: FacilityState = f.state
-		for slot in st.slot_count:
-			var res: Dictionary = st.store(slot, item)
-			if res["ok"]:
-				item.state = ItemInstance.State.STORED
-				item.facility_id = st.facility_id
-				item.slot_index = slot
-				return true
-	return false
 
 
 func _on_quest_result(r: Dictionary) -> void:
@@ -403,6 +376,27 @@ func _on_village_visit() -> void:
 	_village_pending = 2.5
 
 
+## 판매 자동화: 최소 수량을 넘는 물건을 n개까지 전달 영역에 넣어 자동으로 판다 (판매 SP 는 평소와 같다)
+func _auto_sell(n: int) -> void:
+	if n <= 0:
+		return
+	var counts := {}
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state != ItemInstance.State.SOLD:
+			counts[item.data.category] = int(counts.get(item.data.category, 0)) + 1
+	for item: ItemInstance in ItemManager.items.values():
+		if n <= 0:
+			break
+		if item.state != ItemInstance.State.INCOMING and item.state != ItemInstance.State.STORED:
+			continue
+		var cat: String = item.data.category
+		if counts.get(cat, 0) > VillageRules.reserve_for(village.config, item):
+			counts[cat] -= 1
+			n -= 1
+			DungeonManager.put_in_delivery(item)
+	village.on_output_changed()
+
+
 func _open_village() -> void:
 	if village == null:
 		village = VillageFlow.new(DungeonManager.delivery, Callable(self, "_place_floor"))
@@ -412,6 +406,7 @@ func _open_village() -> void:
 	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
 	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
 	village.open(override, DungeonManager.flow.dungeon_no)
+	_auto_sell(MetaService.sell_auto_count())
 	_announce("마을 판매 시작! 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
 	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 영역에 넣으세요")
 

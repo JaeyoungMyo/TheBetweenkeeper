@@ -6,16 +6,16 @@ func _meta():
 	return Engine.get_main_loop().root.get_node("MetaService")
 
 
-func test_auto_store_count_follows_level() -> void:
+func test_sell_auto_count_follows_level() -> void:
 	var m = _meta()
 	m.reset_all()
-	expect(m.auto_store_count() == 0, "no auto store before buying")
+	expect(m.sell_auto_count() == 0, "no sell auto before buying")
 	m.bank(200, randi() + 1)
-	m.upgrade("auto_store")
-	expect(m.auto_store_count() == 2, "level 1 stores 2")
-	m.upgrade("auto_store")
-	m.upgrade("auto_store")
-	expect(m.auto_store_count() == 6, "level 3 stores 6")
+	m.upgrade("sell_auto")
+	expect(m.sell_auto_count() == 2, "level 1 sells 2")
+	m.upgrade("sell_auto")
+	m.upgrade("sell_auto")
+	expect(m.sell_auto_count() == 6, "level 3 sells 6")
 	m.reset_all()
 
 

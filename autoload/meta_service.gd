@@ -162,9 +162,9 @@ func has_find_same() -> bool:
 	return level("find_same") >= 1
 
 
-## 자동 보관: 전투가 끝날 때 선반에 넣는 개수 (레벨 x 2)
-func auto_store_count() -> int:
-	return 2 * level("auto_store")
+## 판매 자동화: 마을 방문 때 자동으로 파는 개수 (레벨 x 2)
+func sell_auto_count() -> int:
+	return 2 * level("sell_auto")
 
 
 ## 요청 물건 표시: 찍었으면 필요한 바닥 아이템을 노랗게 표시
