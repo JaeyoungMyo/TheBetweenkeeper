@@ -2014,3 +2014,4 @@
 - 요청: 튜토리얼에서 아이템 목록을 10개까지 들 수 있게
 - 변경: tutorial_storage.gd 에서 reset_run 뒤 ItemManager.bag_size = TUTORIAL_BAG (10). 정식 게임 기본값 (1) 은 그대로.
 - 검증: 헤드리스 PBT 146 / 실패 0
+- 2차 수정: 목록은 super()._ready 때 용량 1 로 그려져서 bag_size 변경 후 refresh() 호출 추가. 캡처에서 "아이템 목록 (0 / 10)" 확인.

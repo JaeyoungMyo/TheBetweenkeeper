@@ -51,6 +51,7 @@ func _ready() -> void:
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	ItemManager.bag_size = TUTORIAL_BAG  # 튜토리얼은 아이템 목록을 10개까지 들 수 있게 (정식 기본은 1)
+	refresh()  # super()._ready 때 그린 목록 (용량 1) 을 다시 그린다
 	DungeonManager.reset_run()
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
