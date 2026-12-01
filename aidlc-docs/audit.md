@@ -1577,3 +1577,11 @@
 **Context**: 문서 정리
 
 ---
+
+## 기획서 파일명 변경
+**Timestamp**: 2026-12-01T00:16:44+00:00
+**User Input**: "개발명세서 이름도 v1.0이 붙어있는데 명세서 이름도 좀 바꿔줘"
+**AI Response**: "기획서 파일명을 *_개발명세서_v1.3.md 로 변경. 현재 참조 (requirements, execution-plan, 질문 파일, current-state, TEST.md, CLAUDE.md) 를 새 이름으로 갱신. 과거 audit 기록의 이름은 그대로 둠"
+**Context**: 문서 정리
+
+---

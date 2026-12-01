@@ -1,6 +1,6 @@
 # 테스트 목록 (v1.3)
 
-기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.0.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
+기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.3.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
 최종 자동 테스트 결과: **143개 통과, failed=0, SCRIPT ERROR 0** (2026-11-30).
 
 이 문서는 두 부분으로 나뉜다.
