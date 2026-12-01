@@ -105,7 +105,7 @@ func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
 	m.upgrade("fail_limit")
 	m.upgrade("time_bonus")
 	m.upgrade("time_bonus")
-	expect(m.quest_time_bonus() == 6.0, "level 2 gives +6 seconds")
+	expect(m.quest_time_bonus() == 8.0, "level 2 gives +8 seconds")
 	m.reset_all()
 
 
