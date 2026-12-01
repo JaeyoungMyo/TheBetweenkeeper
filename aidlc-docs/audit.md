@@ -1801,3 +1801,11 @@
 **Context**: 스킬 구현
 
 ---
+
+## 요청 물건 표시 비용 상향 (8 → 24)
+**Timestamp**: 2026-12-01T02:32:39+00:00
+**User Input**: "요청물건 표시는 난이도를 많이낮추는 스킬이야 sp를 더 늘려줘."
+**AI Response**: "quest_mark 비용 8 → 24 SP (skills.json)"
+**Context**: 스킬 밸런스
+
+---
