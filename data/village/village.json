@@ -1,7 +1,7 @@
 {
   "sell_sec_per_item": 2.5,
   "sell_min_time": 30,
-  "sell_items_per_sp": 5,
+  "sell_items_per_sp": 8,
   "sell_reserve_default": 0,
   "sell_reserve_by_dungeon": [
     {
