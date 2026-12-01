@@ -112,7 +112,7 @@ func _refresh_hud() -> void:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
 	_zone_label.text = "전달 영역\n" + _summary()
-	_shelf_hint.visible = _near_shelf() and not ItemManager.carried_ids.is_empty()
+	_shelf_hint.visible = _near_shelf() and zone_open() and not ItemManager.carried_ids.is_empty()
 	_shelf_hint.text = "Z: 1개 넣기"
 	_refresh_quest()
 
@@ -158,8 +158,9 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 	_progress.set_view(title, phase, info, total, done, active, fill, color)
 
 
+## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)
 func _near_shelf() -> bool:
-	return StorageService.near_rect(room.player.position, DELIVERY_SHELF)
+	return DELIVERY_SHELF.has_point(room.player.position)
 
 
 ## Z (전달 선반 근처): 들고 있는 맨 위 1개를 넣는다. 바닥에 내려놓지 않는다
@@ -190,9 +191,6 @@ func _deliver_item(id: int) -> void:
 	DungeonManager.put_in_delivery(item)
 	_layout_delivery()
 	room.refresh()
-	# 마을 판매 중 최소 수량에 걸려 팔리지 않은 아이템은 전달 영역 위에 그대로 남는다
-	if _village_active and DungeonManager.delivery.items.has(item) and not DungeonManager.quests.is_active():
-		room.show_message("%s: 최소 수량이라 팔지 않고 전달 영역에 남겨 둬요" % item.data.display_name)
 
 
 ## 전달 영역에 놓인 아이템을 격자로 보여 준다. 팔렸거나 요청에 쓰인 아이템은 화면에서 지운다
@@ -256,13 +254,20 @@ func _mark_quest_items() -> void:
 			v.modulate = Color.WHITE
 
 
-## 마을 판매 상태: 남은 시간, 이번 방문에 판 개수와 SP
+## 마을 판매 창: 남은 시간과 판매 목록 (한 줄에 분류 하나, 넣을 때마다 줄어든다)
 func _show_village() -> void:
 	_quest_box.visible = true
-	var body := "팔 것: %s\n남은 시간 %d초\n판매 %d개 (+%d SP)\nEnter: 여기까지만 팔고 끝내기\n(%s)" % [village.pending_sales(), ceili(village.time_left), village.sold, village.sp, VillageRules.keep_text(village.config)]
+	var lines := village.list_lines()
+	var list := "
+".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
+	var body := "남은 시간 %d초
+%s
+[color=#aaaaaa]Enter: 끝내기[/color]" % [ceili(village.time_left), list]
 	if body != _shown_quest_text:
 		_shown_quest_text = body
-		_quest_text.text = "[b]마을 판매[/b]\n" + body
+		_quest_text.text = "[b]마을 판매[/b]
+" + body
+		_quest_box.reset_size.call_deferred()  # 목록이 줄면 창도 줄어든다 (아래에 맞춰 다시 놓인다)
 
 
 func _show_quest(ctrl: QuestController, title: String) -> void:
@@ -388,22 +393,19 @@ func _on_village_visit() -> void:
 	_village_pending = 2.5
 
 
-## 판매 자동화: 최소 수량을 넘는 물건을 n개까지 전달 영역에 넣어 자동으로 판다 (판매 SP 는 평소와 같다)
+## 판매 자동화: 판매 목록에 있는 분류의 아이템을 n개까지 전달 영역에 넣어 자동으로 판다 (판매 SP 는 평소와 같다)
 func _auto_sell(n: int) -> void:
 	if n <= 0:
 		return
-	var counts := {}
-	for item: ItemInstance in ItemManager.items.values():
-		if item.state != ItemInstance.State.SOLD:
-			counts[item.data.category] = int(counts.get(item.data.category, 0)) + 1
+	var left := village.sell_list.duplicate()
 	for item: ItemInstance in ItemManager.items.values():
 		if n <= 0:
 			break
 		if item.state != ItemInstance.State.INCOMING and item.state != ItemInstance.State.STORED:
 			continue
 		var cat: String = item.data.category
-		if counts.get(cat, 0) > VillageRules.reserve_for(village.config, item):
-			counts[cat] -= 1
+		if int(left.get(cat, 0)) > 0:
+			left[cat] -= 1
 			n -= 1
 			DungeonManager.put_in_delivery(item)
 	village.on_output_changed()
@@ -413,14 +415,41 @@ func _open_village() -> void:
 	if village == null:
 		village = VillageFlow.new(DungeonManager.delivery, Callable(self, "_place_floor"))
 		village.sell_finished.connect(_on_sell_finished)
+		village.rejected.connect(_on_sell_rejected)
 	_village_active = true
 	_village_close_timer = 0.0
+	# 튜토리얼은 판매 전에 고정 아이템을 깐다 (판매 목록이 항상 같게)
+	if tutorial_mode and room.has_method("prepare_village"):
+		room.prepare_village()
 	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
 	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
 	village.open(override, DungeonManager.flow.dungeon_no)
+	if village.state != VillageFlow.State.SELL:
+		return  # 팔 것이 없어 바로 끝났다
 	_auto_sell(MetaService.sell_auto_count())
-	_announce("마을 판매 시작! 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
-	room.show_message("마을 방문: 시간 안에 판매할 아이템을 전달 영역에 넣으세요")
+	_announce("마을 판매 시작! 목록의 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
+
+
+## 판매 목록에 없는 아이템: 용사가 맵 아무 곳에 던진다
+func _on_sell_rejected(item: ItemInstance) -> void:
+	_float_text(room.player.position + Vector2(0, -48), "%s? 이건 아니잖아!" % item.data.display_name, Color(1, 0.75, 0.4))
+
+
+## 용사 머리 위에 잠깐 떠올랐다 사라지는 대사
+func _float_text(pos: Vector2, text: String, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.05))
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_font_size_override("font_size", 18)
+	l.z_index = 50
+	room.add_child(l)
+	l.position = pos - Vector2(l.get_minimum_size().x / 2.0, 0)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", l.position.y - 30, 1.4)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.4).set_delay(0.6)
+	tw.tween_callback(l.queue_free)
 
 
 func _process_village(delta: float) -> void:
@@ -435,8 +464,12 @@ func _process_village(delta: float) -> void:
 
 func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
-	if int(r.get("sold", 0)) > 0:
+	if int(r.get("sold", 0)) > 0 and village.sell_list.is_empty():
+		room.show_message("다 팔았어요! %d개 판매, SP +%d" % [r["sold"], r["sp"]])
+	elif int(r.get("sold", 0)) > 0:
 		room.show_message("%d개 판매! SP +%d" % [r["sold"], r["sp"]])
+	elif village.sell_list.is_empty():
+		room.show_message("이번에는 팔 아이템이 없어요")
 	else:
 		room.show_message("팔린 아이템이 없어요 (남은 아이템은 맵으로 돌아가요)")
 
@@ -584,9 +617,9 @@ func _announce(text: String, color: Color) -> void:
 
 func _build_hud() -> void:
 	_quest_box = PanelContainer.new()
-	# 아이템 목록과 같은 왼쪽 열 (x 32, 폭 200)
-	_quest_box.position = Vector2(32, 560)
-	_quest_box.custom_minimum_size = Vector2(200, 0)
+	# 아이템 목록과 같은 왼쪽 열 (x 16, 폭 184): 방 테두리 (x 212) 를 넘지 않게
+	_quest_box.position = Vector2(16, 560)
+	_quest_box.custom_minimum_size = Vector2(184, 0)
 	_quest_box.visible = false
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box_style := StyleBoxFlat.new()
@@ -597,7 +630,7 @@ func _build_hud() -> void:
 	_quest_text = RichTextLabel.new()
 	_quest_text.bbcode_enabled = true
 	_quest_text.fit_content = true
-	_quest_text.custom_minimum_size = Vector2(184, 0)
+	_quest_text.custom_minimum_size = Vector2(168, 0)
 	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_box.add_child(_quest_text)
 	add_child(_quest_box)

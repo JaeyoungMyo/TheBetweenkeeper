@@ -74,7 +74,29 @@ func _create_tutorial_items() -> void:
 		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
-## 튜토리얼 마을 퀘스트의 판매 목록: 검 1개 (DungeonUi 가 마을 방문을 시작할 때 사용)
+## 튜토리얼 마을 판매 고정 세트: 물약 3 · 무기 2 · 방어구 2 (보관 최소치 물약 2 · 무기 1 · 방어구 1 → 판매 목록 각 1개)
+const VILLAGE_SET := ["potion_hp", "potion_hp", "potion_hp", "sword", "dagger", "helmet", "helmet"]
+
+
+## 마을 판매가 열리기 직전 (DungeonUi 가 부른다): 아이템을 모두 지우고 고정 세트를 선반에 넣는다
+func prepare_village() -> void:
+	for id in ItemManager.items.keys():
+		var it: ItemInstance = ItemManager.items[id]
+		var shelf := shelf_of(it)
+		if shelf != null:
+			shelf.remove(it)
+		if views.has(id):
+			views[id].queue_free()
+			views.erase(id)
+	ItemManager.items.clear()
+	ItemManager.carried_ids.clear()
+	DungeonManager.delivery.items.clear()
+	for kind in VILLAGE_SET:
+		_store_new(kind)
+	_refresh()
+
+
+## 튜토리얼 마을 판매 시간 (DungeonUi 가 마을 방문을 시작할 때 사용)
 func sell_override() -> Dictionary:
 	return {"time_limit": TUTORIAL_TIME}
 
@@ -180,9 +202,9 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]4. 증강 상점[/b] SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 후보 다시 뽑기, SP 3)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
-	# 6. 마을 퀘스트
-	s.append({"text": "[b]6. 마을 판매[/b] 마을에 왔다냥! [b]전달 영역[/b] 에 [b]Z[/b] 로 넣으면 바로 팔린다옹. 검이나 투구를 넣어 보자냥.\n물약 2개 · 무기 1개 · 방어구 1개는 남겨요 (긴급 요청용이라 안 팔려냥)", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
-	s.append({"text": "[b]6. 전달 영역[/b] 넣은 물건은 전달 영역 앞에서 [b]X[/b] 로 다시 집을 수 있다냥. 방금 넣은 걸 집어 봐옹!", "enter": func() -> void: _ensure_zone_item(), "check": func() -> bool: return _zone_item != null and ItemManager.carried_ids.has(_zone_item.instance_id)})
+	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
+	s.append({"text": "[b]6. 마을 판매[/b] 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 아이템을 선반에서 꺼내
+[b]전달 영역[/b] 위에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 건 용사가 던져 버린다냥!", "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져 선반 아이템 절반이 떨어진다냥!\n바닥의 아이템을 주워서 다시 선반에 넣어 줘냥.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
 	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 위쪽 [b]바닥 N/M[/b] 은 정리 안 된 아이템 수다옹.\nM개를 넘으면 게임오버다냥! (튜토리얼은 연습이라 괜찮다옹)"})
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 로 메뉴를 열고, 한 번 더 [b]ESC[/b] 로 닫아 보자옹. 조작 안내도 메뉴에 있다냥.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
@@ -306,18 +328,7 @@ func _quest_done() -> bool:
 	return DungeonManager.quests.quest != null and DungeonManager.quests.quest.status == Quest.Status.SUCCESS
 
 
-## 튜토리얼: 전달 영역에서 다시 집기 연습용 아이템을 플레이어 앞에 만들어 넣는다
-var _zone_item: ItemInstance = null
 var _menu_seen := false
-
-
-func _ensure_zone_item() -> void:
-	var it := add_item(load("res://data/items/potion_hp.tres"), player.position)
-	if not ItemManager.try_pick_up(it, it.world_position):
-		return
-	_zone_item = it
-	player.position = Vector2(305, 465)  # 전달 영역 안 (방 안)
-	_ui._deliver_item(it.instance_id)
 
 
 ## 메뉴가 열리면 게임이 멈추므로 (이 노드의 _process 도 멈춘다) 멈춰도 도는 타이머로 메뉴 단계를 확인한다
@@ -382,11 +393,11 @@ func _start_sleep() -> void:
 
 
 func _on_tutorial_sell(r: Dictionary) -> void:
-	if r.get("result") == "done" and int(r.get("sold", 0)) >= 1:
+	if r.get("result") == "done" and _ui.village != null and _ui.village.sell_list.is_empty():
 		_sell_ok = true
 
 
-## 판매를 못 채우고 마을 방문이 끝나면 잠들지 않고 마을 판매를 다시 연다 (튜토리얼에서는 수면을 한 번만 한다)
+## 판매 목록을 다 비우지 못하고 마을 방문이 끝나면 잠들지 않고 마을 판매를 다시 연다 (튜토리얼에서는 수면을 한 번만 한다)
 func _on_tutorial_village_done() -> void:
 	if not _sell_ok and not completed:
 		_ui.tutorial_reopen_village()

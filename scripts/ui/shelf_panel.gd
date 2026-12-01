@@ -136,7 +136,10 @@ func _highlight() -> void:
 	for id in _buttons:
 		var b: Button = _buttons[id]
 		var marked := _marked.has(id)
-		b.text = ("✔ " if marked else "") + str(b.get_meta("base_text", b.text))
+		# 표시는 이름 앞에 붙이지 않고 오른쪽 위 작은 배지로 보여 준다 (이름이 잘리지 않게)
+		var badge := b.get_node_or_null("mark-badge") as Label
+		if badge != null:
+			badge.visible = marked
 		var sel: bool = id == _selected_id
 		b.modulate = Color(1.0, 0.92, 0.45) if sel else (Color(0.7, 1.0, 0.7) if marked else Color.WHITE)
 		# 선택된 아이템은 노란 네모 테두리로 강조한다
@@ -204,6 +207,20 @@ func _compact_entry(item: ItemInstance) -> Button:
 	b.expand_icon = true
 	b.custom_minimum_size = Vector2(80, 30)
 	b.clip_text = true
+	var badge := Label.new()
+	badge.name = "mark-badge"
+	badge.text = "✔"
+	badge.visible = false
+	badge.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4))
+	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+	badge.add_theme_constant_override("outline_size", 4)
+	badge.add_theme_font_size_override("font_size", 12)
+	badge.anchor_left = 1.0
+	badge.anchor_right = 1.0
+	badge.offset_left = -13
+	badge.offset_top = -3
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(badge)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.focus_mode = Control.FOCUS_NONE
 	return b
