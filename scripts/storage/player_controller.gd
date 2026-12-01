@@ -7,11 +7,11 @@ extends CharacterBody2D
 const FEET_OFFSET := Vector2(0, 10)
 
 
-## 걷기 애니메이션 (art/player/player_sheet.png: 80x144 셀 4열 x 4행)
-## 행 0 = 앞 (아래), 행 1 = 옆 (오른쪽 보기, 왼쪽은 뒤집기), 행 3 = 뒤 (위)
-const SHEET := "res://art/player/player_sheet.png"
-const CELL := Vector2(397, 330)  # 1191x1320 시트: 3열 x 4행
-const SPRITE_SCALE := 0.22
+## 방향 그림 (art/cat_player/player_sheet.png: 256x256 셀 1열 x 4행, 걷기 프레임 없음)
+## 행 0 = 앞 (아래), 행 1 = 옆 (왼쪽을 봄, 오른쪽은 뒤집기), 행 2 = 미사용, 행 3 = 뒤 (위)
+const SHEET := "res://art/cat_player/player_sheet.png"
+const CELL := Vector2(256, 256)
+const SPRITE_SCALE := 0.3
 var _sprite: AnimatedSprite2D
 
 
@@ -39,13 +39,12 @@ func _build_frames() -> SpriteFrames:
 	for anim in rows:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
-		frames.set_animation_speed(anim, 8.0)
-		# 걸음 순서: 가운데 자세 → 왼발 → 가운데 → 오른발 (발이 번갈아 나오도록)
-		for c in [1, 0, 1, 2]:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = tex
-			atlas.region = Rect2(c * CELL.x, rows[anim] * CELL.y, CELL.x, CELL.y)
-			frames.add_frame(anim, atlas)
+		frames.set_animation_speed(anim, 1.0)
+		# 방향마다 그림 한 장 (걷기 모션 없음)
+		var atlas := AtlasTexture.new()
+		atlas.atlas = tex
+		atlas.region = Rect2(0, rows[anim] * CELL.y, CELL.x, CELL.y)
+		frames.add_frame(anim, atlas)
 	return frames
 
 
