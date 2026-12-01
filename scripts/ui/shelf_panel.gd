@@ -19,7 +19,7 @@ var _slot_of := {}
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(260, 480)
+	custom_minimum_size = Vector2(196, 480)
 	add_child(_box)
 	hide()
 
@@ -135,7 +135,7 @@ func _highlight() -> void:
 func _make_slot(state: FacilityState, items: Dictionary, i: int) -> Control:
 	var slot := Control.new()
 	slot.name = "shelf-slot-%d" % i
-	slot.custom_minimum_size = Vector2(250, 470.0 / state.slot_count - 10)
+	slot.custom_minimum_size = Vector2(180, 470.0 / state.slot_count - 10)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bg := ColorRect.new()
 	bg.color = Color(0.2, 0.16, 0.12)
@@ -152,7 +152,7 @@ func _make_slot(state: FacilityState, items: Dictionary, i: int) -> Control:
 	slot.add_child(label)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(0, 22)
-	scroll.size = Vector2(250, slot.custom_minimum_size.y - 24)
+	scroll.size = Vector2(180, slot.custom_minimum_size.y - 24)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	slot.add_child(scroll)
 	var grid := GridContainer.new()

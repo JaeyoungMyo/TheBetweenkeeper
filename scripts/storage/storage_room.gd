@@ -195,7 +195,7 @@ func _build_ui() -> void:
 	list_panel.position = Vector2(16, 80)
 	layer.add_child(list_panel)
 	shelf_panel = preload("res://scenes/ui_storage/shelf_panel.tscn").instantiate()
-	shelf_panel.position = Vector2(1064, 80)
+	shelf_panel.position = Vector2(1076, 80)
 	layer.add_child(shelf_panel)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
