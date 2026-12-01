@@ -205,7 +205,8 @@ func _build_steps() -> Array:
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 아이템을 선반에서 꺼내
 [b]전달 영역[/b] 위에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 건 용사가 던져 버린다냥!", "check": func() -> bool: return _sell_ok})
-	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져 선반 아이템 절반이 떨어진다냥!\n바닥의 아이템을 주워서 다시 선반에 넣어 줘냥.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
+	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져 선반 아이템이 날아간다냥!
+떨어진 아이템을 다시 선반에 넣어 줘냥.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
 	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 위쪽 [b]바닥 N/M[/b] 은 정리 안 된 아이템 수다옹.\nM개를 넘으면 게임오버다냥! (튜토리얼은 연습이라 괜찮다옹)"})
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 로 메뉴를 열고, 한 번 더 [b]ESC[/b] 로 닫아 보자옹. 조작 안내도 메뉴에 있다냥.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 아이템이 들어온다냥.\n바닥에 쌓이기 전에 선반에 정리해 달라냥!"})
@@ -354,7 +355,11 @@ func _menu_done() -> bool:
 ## 튜토리얼: 긴급 요청 · 마을 판매 시간을 99초에 묶어 둔다
 func _freeze_timers() -> void:
 	var q = DungeonManager.quests.quest
-	if q != null and DungeonManager.quests.is_active():
+	if _collapse_quest:
+		# 쓰러짐 연습 요청: 던전 흐름이 요청 시간을 돌리지 않는 때라도 여기서 1초를 흘려 실패시킨다
+		if DungeonManager.quests.is_active() and not DungeonManager.flow.is_ticking_quests():
+			DungeonManager._handle(DungeonManager.quests.tick(get_process_delta_time()))
+	elif q != null and DungeonManager.quests.is_active():
 		q.remaining = TUTORIAL_TIME
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.time_left = TUTORIAL_TIME
@@ -410,6 +415,14 @@ func _exit_tree() -> void:
 
 
 func _on_quest_result(r: Dictionary) -> void:
+	if _collapse_quest:
+		# 쓰러짐 연습 요청이 끝났다 (실패하면 DungeonManager 가 이미 쓰러짐을 보냈다). 다시 실패 없는 튜토리얼로
+		_collapse_quest = false
+		DungeonManager.no_failures = true
+		_collapse_fired = true
+		if r.get("result") != "failed":
+			DungeonManager.hero_collapsed.emit(1)  # 1초 안에 채워 버린 경우에도 연습은 보여 준다
+		return
 	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_spawn_potion_quest.call_deferred()
 
@@ -441,12 +454,19 @@ func _near_shelf0() -> bool:
 var _collapse_fired := false
 
 
+## 쓰러짐 연습용 1초 긴급 요청이 진행 중인지 (이 요청만 시간이 흐르고 실패가 쓰러짐으로 이어진다)
+var _collapse_quest := false
+
+
+## 1초짜리 긴급 요청 (회복약 1개) 을 내서 일부러 실패시킨다 → 진짜 쓰러짐 처리로 선반 아이템이 날아간다
 func _collapse_demo() -> void:
 	_ensure_on_shelf("potion_hp")
 	_store_new("potion_hp")
 	_store_new("scroll")
-	_collapse_fired = true
-	DungeonManager.hero_collapsed.emit(1)
+	_quest_kind = "collapse"
+	_collapse_quest = true
+	DungeonManager.no_failures = false  # 이 요청의 실패만 쓰러짐으로 이어진다 (1초 동안만, 끝나면 다시 true)
+	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 1.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 
 
 ## 쓰러짐 연습 완료: 연습을 시작했고, 바닥에 떨어진 아이템을 모두 다시 넣었다

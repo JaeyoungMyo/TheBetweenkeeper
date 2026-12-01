@@ -327,11 +327,14 @@ func _on_hero_collapsed(count: int) -> void:
 	stored.shuffle()
 	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
 	var dropped := 0
+	var flying: Array = []
 	for i in n:
 		var item := stored[i]
+		var from := _shelf_center(room.shelf_of(item))
 		var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
 		if ItemManager.drop_stored(item, room.shelf_of(item), spot):
 			dropped += 1
+			flying.append([item, from])
 	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
@@ -339,8 +342,40 @@ func _on_hero_collapsed(count: int) -> void:
 			item.world_position = ItemManager.floor_position(spot)
 			if room.views.has(item.instance_id):
 				room.views[item.instance_id].sync()
+	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
+	for k in flying.size():
+		_fly_item(flying[k][0], flying[k][1], k * 0.06)
 	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
 	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
+
+
+## 선반 (FacilityState) 그림의 가운데. 못 찾으면 방 가운데
+func _shelf_center(fs: FacilityState) -> Vector2:
+	for s in room.shelves:
+		if s.state == fs:
+			return s.bounds().get_center()
+	return Vector2(640, 300)
+
+
+## 쓰러짐 연출: 아이템 표시를 from 에서 실제 바닥 위치까지 포물선으로 날린다 (회전하며 떨어진다)
+func _fly_item(item: ItemInstance, from: Vector2, delay: float) -> void:
+	if not room.views.has(item.instance_id):
+		return
+	var view: Node2D = room.views[item.instance_id]
+	var to := item.world_position
+	var height := 70.0 + randf() * 50.0
+	var spin := randf_range(-1.0, 1.0) * TAU
+	view.position = from
+	view.z_index = 20
+	var tw := view.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_method(func(t: float) -> void:
+		view.position = from.lerp(to, t) + Vector2(0, -sin(PI * t) * height)
+		view.rotation = spin * t, 0.0, 1.0, 0.55)
+	tw.tween_callback(func() -> void:
+		view.rotation = 0.0
+		view.z_index = 0
+		view.sync())
 
 
 ## 바닥에 40개 이상 쌓이면 게임오버 (요청 실패와 같은 처리, 문구만 다르다)
@@ -618,8 +653,15 @@ func _build_zone() -> void:
 
 
 ## 큰 글씨 알림 (약 2초 표시 후 사라짐). 퀘스트 발생을 놓치지 않도록 한다
+## 지금 떠 있는 배너 (새 배너가 뜨면 지워서 겹치지 않게 한다)
+var _banner: Label = null
+
+
 func _announce(text: String, color: Color) -> void:
+	if is_instance_valid(_banner):
+		_banner.queue_free()
 	var banner := Label.new()
+	_banner = banner
 	banner.text = text
 	banner.add_theme_font_size_override("font_size", 36)
 	banner.add_theme_color_override("font_color", color)
