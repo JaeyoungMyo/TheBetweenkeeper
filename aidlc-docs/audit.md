@@ -1641,3 +1641,11 @@
 **Context**: 밸런스 테스트 준비
 
 ---
+
+## 초보 상세 규칙 파일럿 (3판)
+**Timestamp**: 2026-12-01T00:46:12+00:00
+**User Input**: "초보 상세 규칙으로 파일럿 돌려줘"
+**AI Response**: "beginner-behavior-rules.md 반영 시뮬레이터 실행, 3판: 던전 6 · 7 · 10 에서 바닥 기준 초과 게임오버. pilot-beginner.md 파일럿 3 기록. 임시 스크립트 삭제"
+**Context**: 밸런스 테스트 파일럿
+
+---
