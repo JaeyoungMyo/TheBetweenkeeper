@@ -65,7 +65,7 @@ func _ready() -> void:
 func _create_tutorial_items() -> void:
 	tutorial_items.clear()
 	for i in TUTORIAL_IDS.size():
-		var pos := Vector2(330 + i * 50, ITEM_SPOT_Y)  # 첫 선반 가까이
+		var pos := Vector2(380 + i * 50, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
 		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 

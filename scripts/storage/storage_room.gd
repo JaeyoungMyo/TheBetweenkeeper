@@ -8,7 +8,7 @@ const ROOM := Rect2(232, 80, 816, 480)  # 맵: 가운데, 왼쪽 목록 · 오�
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 1개 + 선반 추가 증강 최대 5회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
-const SHELF_POSITIONS := [Vector2(380, 180), Vector2(640, 180), Vector2(900, 180), Vector2(380, 340), Vector2(640, 340), Vector2(900, 340)]
+const SHELF_POSITIONS := [Vector2(640, 180), Vector2(380, 180), Vector2(900, 180), Vector2(380, 340), Vector2(640, 340), Vector2(900, 340)]
 
 var player: PlayerController
 var growth: GrowthUi
