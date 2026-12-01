@@ -3,6 +3,7 @@ extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "scroll", "sword", "dagger", "helmet"]
 const ITEM_SPOT_Y := 280.0
+const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 
 ## 실행 중에는 true. 테스트에서는 false 로 두어 씬 전환을 막는다
@@ -49,6 +50,7 @@ func _ready() -> void:
 	menu_timer.start()
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
+	ItemManager.bag_size = TUTORIAL_BAG  # 튜토리얼은 아이템 목록을 10개까지 들 수 있게 (정식 기본은 1)
 	DungeonManager.reset_run()
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
