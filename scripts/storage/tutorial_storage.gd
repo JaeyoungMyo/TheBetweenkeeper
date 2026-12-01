@@ -119,11 +119,11 @@ func _build_guide() -> void:
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
-	guide_img.texture = load("res://art/guide/guide_character.png")
+	guide_img.texture = load("res://art/cat_guide/guide.png")
 	guide_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	guide_img.position = Vector2(1010, 500)
-	guide_img.size = Vector2(220, 221)
+	guide_img.position = Vector2(1040, 464)
+	guide_img.size = Vector2(200, 256)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
 	var box := VBoxContainer.new()
