@@ -14,6 +14,8 @@ var _buttons := {}
 var _selected_id := -1
 ## Space 로 표시한 아이템 id (X 를 누르면 표시한 것을 한 번에 꺼낸다)
 var _marked: Array[int] = []
+## 선반을 ESC 로 닫은 프레임 (같은 입력으로 메뉴가 열리지 않도록 메뉴가 확인한다)
+static var closed_by_esc_frame := -1
 ## 아이템 id → 칸 번호
 var _slot_of := {}
 
@@ -32,7 +34,7 @@ func show_for(state: FacilityState, items: Dictionary, title := "") -> void:
 	if title != "":
 		var hint := Label.new()
 		hint.name = "shelf-title"
-		hint.text = "%s  ·  E: 선반 닫기" % title
+		hint.text = "%s  ·  E · ESC: 선반 닫기" % title
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_box.add_child(hint)
 		var keys := Label.new()

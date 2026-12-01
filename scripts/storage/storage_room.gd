@@ -268,6 +268,12 @@ func _process(_d: float) -> void:
 			_take_out_targets()
 		else:
 			interact()
+	# ESC: 선반이 열려 있으면 메뉴 대신 선반만 닫는다 (손에 든 것·꺼낼 것이 있어도 닫을 수 있다)
+	if shelf_panel.visible and Input.is_action_just_pressed("pause"):
+		shelf_panel.clear_marks()
+		shelf_panel.hide()
+		shelf_closed_by_key = true
+		ShelfPanel.closed_by_esc_frame = Engine.get_process_frames()
 	if Input.is_action_just_pressed("open_shelf"):
 		toggle_shelf()
 	# 선반 패널이 열려 있으면 이동을 잠그고, ←→ 로 고른 뒤 X 로 꺼낸다

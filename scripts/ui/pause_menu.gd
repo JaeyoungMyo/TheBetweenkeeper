@@ -185,6 +185,9 @@ func _process(_delta: float) -> void:
 		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
 		if Engine.get_process_frames() == _codex_closed_frame:
 			return
+		# 선반을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
+		if Engine.get_process_frames() == ShelfPanel.closed_by_esc_frame:
+			return
 		# 조작 안내가 열려 있으면 P · ESC 는 안내만 닫는다
 		if _help.visible:
 			_hide_help()
