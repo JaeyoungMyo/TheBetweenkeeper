@@ -141,7 +141,8 @@ func _highlight() -> void:
 		if badge != null:
 			badge.visible = marked
 		var sel: bool = id == _selected_id
-		b.modulate = Color(1.0, 0.92, 0.45) if sel else (Color(0.7, 1.0, 0.7) if marked else Color.WHITE)
+		# 표시한 아이템은 ✔ 배지로만 구분한다 (글자 색은 바꾸지 않는다)
+		b.modulate = Color(1.0, 0.92, 0.45) if sel else Color.WHITE
 		# 선택된 아이템은 노란 네모 테두리로 강조한다
 		if sel:
 			var box := StyleBoxFlat.new()

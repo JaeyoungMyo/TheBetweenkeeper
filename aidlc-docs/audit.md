@@ -2290,3 +2290,12 @@
 **User Input**: "커밋해줘"
 **AI Response**: 작업 트리에서 삭제된 art/guide/guide_character.png, art/player/player_sheet.png 를 커밋. 코드 · 씬 참조 없음 확인 (현재 art/cat_guide, art/cat_player 사용). 코드 변경 없음, 테스트 미실행.
 **Context**: 일반 수정 요청
+
+---
+
+## 선반 패널 표시 아이템 초록 글자 제거
+**Timestamp**: 2026-12-02T00:16:17+09:00
+**User Input**: "1단계: 방향키로 움직이고, X 로 줍고, E 로 선반을 열고, 1~6 으로 넣는다
+-> 체크가 있으니 따로 글자를 초록색으로 바꾸지 말아줘. 더 햇갈려"
+**AI Response**: 선반 패널에서 Space 로 표시한 아이템의 초록색 modulate 를 없애고 ✔ 배지로만 구분하게 변경 (선택 아이템의 노란 강조는 유지). 바꾼 파일: scripts/ui/shelf_panel.gd. 헤드리스 테스트 172 / 실패 0.
+**Context**: TEST.md B-1 (튜토리얼 1단계 · 1-d)
