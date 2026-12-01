@@ -160,14 +160,8 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]1. 아이템 적재[/b] 선반 앞에 도착했어요~ [b]E[/b] 키를 누르면 선반이 열려요!", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반이 열린 채로 1 키로 넣기
 	s.append({"text": "[b]1. 아이템 적재[/b] 선반이 열렸어요! [b]1[/b] 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어가요~", "check": func() -> bool: return _stored_count() >= 1})
-	# 1-c. 선반 닫기: E 로 닫아야 이동이 풀린다
-	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었어요! 이제 [b]E[/b] 를 눌러 선반을 닫아 주세요. 선반이 열려 있는 동안에는 이동이 잠겨요.", "enter": func() -> void:
-		_was_open = room_panel_visible()
-		shelf_closed_by_key = false, "check": func() -> bool:
-		if room_panel_visible():
-			_was_open = true
-			return false
-		return _was_open and shelf_closed_by_key})
+	# 1-c. 손이 비면 선반이 자동으로 닫히고 이동이 풀린다
+	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었어요! 손에 든 물건이 없으면 선반은 [b]자동으로[/b] 닫혀요. 선반이 열려 있는 동안에는 이동이 잠겨요.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 봐요~ (집고 → 선반 앞 → E → 1·2·3 키) 손에는 [b]10개[/b] 까지 들 수 있고, 칸이 가득 차면 다른 칸 번호를 눌러 보세요!", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Space 로 표시하고 X 로 꺼낸다
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 선반을 [b]E[/b] 로 열고, 꺼낼 아이템에 [b]Space[/b] 를 눌러 [b]✔[/b] 표시를 해 보세요. 두 개 이상 표시한 뒤 [b]X[/b] 를 누르면 한 번에 꺼내져요!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})

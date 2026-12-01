@@ -369,6 +369,10 @@ func store_in_slot(slot: int) -> void:
 		show_message("들고 있는 아이템이 없습니다. ←→ 로 고르고 X 로 꺼내세요")
 		return
 	ItemManager.place_carried(ItemManager.carried_ids[0], shelf.state, slot)
+	# 손이 비면 선반을 닫는다 (이동 잠금 해제). 빈 손으로 연 선반은 이 줄에 오지 않으므로 열린 채 유지된다
+	if ItemManager.carried_ids.is_empty() and shelf_panel.visible:
+		shelf_panel.clear_marks()
+		shelf_panel.hide()
 
 
 ## 선반에서 꺼낸 뒤 호출 (튜토리얼이 확인에 쓴다)
