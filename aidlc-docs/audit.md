@@ -2282,3 +2282,11 @@
 **User Input**: "전달영역의 바닥을 다른 타일로 찾아서 적용해줘."
 **AI Response**: 저장소에 있는 Kenney Tiny Dungeon 팩 (assets/kenney_tiny-dungeon.zip, CC0, 방 바닥 tile_0049 와 같은 팩) 에서 회색 나무판 타일 tile_0037 을 골라 art/floor/delivery_tile.png 로 추가. 전달 영역의 반투명 파란 ColorRect 를 이 타일을 2배로 깐 TextureRect 로 바꾸고, "전달 영역" 글자는 밝은 색 + 외곽선으로 변경. 바꾼 파일: scripts/ui_dungeon/dungeon_ui.gd, art/floor/delivery_tile.png. 실제 실행 스크린샷으로 확인. 헤드리스 테스트 172 / 실패 0.
 **Context**: 일반 수정 요청 (전달 영역 화면)
+
+---
+
+## 쓰지 않는 옛 캐릭터 이미지 삭제 커밋
+**Timestamp**: 2026-12-02T00:12:53+09:00
+**User Input**: "커밋해줘"
+**AI Response**: 작업 트리에서 삭제된 art/guide/guide_character.png, art/player/player_sheet.png 를 커밋. 코드 · 씬 참조 없음 확인 (현재 art/cat_guide, art/cat_player 사용). 코드 변경 없음, 테스트 미실행.
+**Context**: 일반 수정 요청
