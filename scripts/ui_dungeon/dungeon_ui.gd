@@ -495,7 +495,8 @@ func _build_zone() -> void:
 	_shelf_hint.visible = false
 	add_child(_shelf_hint)
 	_zone_label = Label.new()
-	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, -44)
+	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, -56)
+	_zone_label.add_theme_color_override("font_color", Color(0.23, 0.165, 0.1))
 	_zone_label.custom_minimum_size = Vector2(200, 0)
 	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

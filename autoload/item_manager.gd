@@ -13,6 +13,7 @@ var items: Dictionary = {}
 var carried_ids: Array[int] = []
 var bag_size: int = CarryRules.BASE_BAG
 var _next_id: int = 1
+const ITEM_HALF := 10.0  # 맵 아이템 반지름 (ItemView 20px)
 var floor_bounds := Rect2()
 var floor_blocked: Array = []
 
@@ -53,7 +54,12 @@ func floor_position(pos: Vector2) -> Vector2:
 		if it.state == ItemInstance.State.INCOMING:
 			var cell := FloorRules.cell_of(it.world_position)
 			counts[cell] = counts.get(cell, 0) + 1
-	return FloorRules.resolve(pos, counts, floor_bounds, floor_blocked)
+	# 아이템 그림(지름 ITEM_SIZE)이 벽 안쪽을 넘지 않도록 가장자리에서 반지름만큼 안으로 민다
+	var clamped := pos
+	if floor_bounds.has_area():
+		var half := Vector2(ITEM_HALF, ITEM_HALF)
+		clamped = pos.clamp(floor_bounds.position + half, floor_bounds.end - half)
+	return FloorRules.resolve(clamped, counts, floor_bounds, floor_blocked)
 
 
 func has_room() -> bool:

@@ -7,12 +7,13 @@ const TRACK := Color(0.12, 0.1, 0.16, 0.9)
 const DONE := Color(0.95, 0.78, 0.3)
 const TODO := Color(0.42, 0.4, 0.5)  # 남은 칸도 배경과 구분되게
 const GAP := 6.0
-const BAR_TOP := 36.0
-const BAR_H := 22.0
+const BAR_TOP := 32.0
+const BAR_H := 15.0
 
 var _title: Label
 var _phase: Label
 var _info: Label
+var _legend: Label
 var _total := 0
 var _done := 0
 var _active := -1
@@ -25,6 +26,9 @@ func _ready() -> void:
 	_title = _make_label(Vector2(14, 6), HORIZONTAL_ALIGNMENT_LEFT, 20)
 	_phase = _make_label(Vector2(0, 6), HORIZONTAL_ALIGNMENT_CENTER, 20)
 	_info = _make_label(Vector2(0, 8), HORIZONTAL_ALIGNMENT_RIGHT, 16)
+	_legend = _make_label(Vector2(14, 48), HORIZONTAL_ALIGNMENT_LEFT, 12)
+	_legend.text = "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
+	_legend.add_theme_color_override("font_color", Color(0.7, 0.68, 0.78))
 	resized.connect(_layout)
 	_layout()
 

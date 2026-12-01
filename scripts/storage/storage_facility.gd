@@ -52,6 +52,9 @@ func _ready() -> void:
 	label.text = data.display_name
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = Vector2(-22, -58)  # 선반 그림 위에 놓는다 (겹침 방지)
+	label.add_theme_color_override("font_color", Color(1, 1, 1))
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override("outline_size", 4)
 	add_child(label)
 	refresh_look()
 
