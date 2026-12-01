@@ -155,8 +155,8 @@
     2.5
   ],
   "point_rules": {
-    "battle_finished": 2,
-    "dungeon_clear": 6
+    "battle_finished": 3,
+    "dungeon_clear": 9
   },
   "find_same_cooldown": 40.0,
   "find_same_cooldown_min": 5.0,
