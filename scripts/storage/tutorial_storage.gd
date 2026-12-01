@@ -154,36 +154,36 @@ func _start_guide() -> void:
 func _build_steps() -> Array:
 	var s := []
 	# 1. 아이템 적재
-	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 살금살금 가 볼까요? [b]방향키[/b] 로 움직여요~ (임시 10개)", "check": func() -> bool: return _near_any_item()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 좋아요! [b]X[/b] 키를 눌러서 아이템을 주워 볼까요?", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 잘했어요! 이제 저기 선반 [b]앞[/b] 으로 가 볼까요?", "check": func() -> bool: return _near_shelf0()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 선반 앞에 도착했어요~ [b]E[/b] 키를 누르면 선반이 열려요!", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 살금살금 가 볼까냥? [b]방향키[/b] 로 움직여냥~ (임시 10개)", "check": func() -> bool: return _near_any_item()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 좋아냥! [b]X[/b] 키를 눌러서 아이템을 주워 볼까냥?", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 잘했어냥! 이제 저기 선반 [b]앞[/b] 으로 가 볼까냥?", "check": func() -> bool: return _near_shelf0()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 선반 앞에 도착했어냥~ [b]E[/b] 키를 누르면 선반이 열려냥!", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반이 열린 채로 1 키로 넣기
-	s.append({"text": "[b]1. 아이템 적재[/b] 선반이 열렸어요! [b]1[/b] 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어가요~", "check": func() -> bool: return _stored_count() >= 1})
+	s.append({"text": "[b]1. 아이템 적재[/b] 선반이 열렸어냥! [b]1[/b] 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어가냥~", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 손이 비면 선반이 자동으로 닫히고 이동이 풀린다
-	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었어요! 손에 든 물건이 없으면 선반은 [b]자동으로[/b] 닫혀요. 선반이 열려 있는 동안에는 이동이 잠겨요.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 봐요~ (집고 → 선반 앞 → E → 1·2·3 키) 손에는 [b]10개[/b] 까지 들 수 있고, 칸이 가득 차면 다른 칸 번호를 눌러 보세요!", "check": func() -> bool: return _all_stored()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었어냥! 손에 든 물건이 없으면 선반은 [b]자동으로[/b] 닫혀냥. 선반이 열려 있는 동안에는 이동이 잠겨냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 봐냥~ (집고 → 선반 앞 → E → 1·2·3 키) 손에는 [b]10개[/b] 까지 들 수 있고, 칸이 가득 차면 다른 칸 번호를 눌러 보라냥!", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Space 로 표시하고 X 로 꺼낸다
-	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 선반을 [b]E[/b] 로 열고, 꺼낼 아이템에 [b]Space[/b] 를 눌러 [b]✔[/b] 표시를 해 보세요. 두 개 이상 표시한 뒤 [b]X[/b] 를 누르면 한 번에 꺼내져요!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
-	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했어요! 이제 손에 든 아이템을 [b]1[/b] · [b]2[/b] 키로 다시 넣어 주세요. 선반이 닫혔다면 [b]E[/b] 로 다시 열어 주세요.", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
+	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 선반을 [b]E[/b] 로 열고, 꺼낼 아이템에 [b]Space[/b] 를 눌러 [b]✔[/b] 표시를 해 보라냥. 두 개 이상 표시한 뒤 [b]X[/b] 를 누르면 한 번에 꺼내져냥!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했어냥! 이제 손에 든 아이템을 [b]1[/b] · [b]2[/b] 키로 다시 넣어 달라냥. 선반이 닫혔다면 [b]E[/b] 로 다시 열어 달라냥.", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
 	# 2. 아이템 드랍
-	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥에 떨어진 아이템 쪽으로 가서 [b]X[/b] 로 주워 볼까요? 그다음 선반에서 조금 떨어진 곳에서 [b]Z[/b] 를 누르면 내려놓을 수 있어요~", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
+	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥에 떨어진 아이템 쪽으로 가서 [b]X[/b] 로 주워 볼까냥? 그다음 선반에서 조금 떨어진 곳에서 [b]Z[/b] 를 누르면 내려놓을 수 있다냥~", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
 	# 3. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 큰일이에요! 왼쪽 아래에 [b]긴급 요청 (회복약 1개)[/b] 이 떴어요. 선반을 열고 [b]회복약[/b] 이 든 칸을 ↑↓ 로, 아이템을 ←→ 로 고른 뒤 [b]X[/b] 로 꺼내 주세요!", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 영역[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 주세요.", "check": func() -> bool: return _quest_done()})
+	s.append({"text": "[b]3. 긴급 퀘스트[/b] 큰일냥! 왼쪽 아래에 [b]긴급 요청 (회복약 1개)[/b] 이 떴어냥. 선반을 열고 [b]회복약[/b] 이 든 칸을 ↑↓ 로, 아이템을 ←→ 로 고른 뒤 [b]X[/b] 로 꺼내 달라냥!", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
+	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 들고 [b]전달 영역[/b] (오른쪽 아래 파란 칸) 앞에서 [b]Z[/b] 를 눌러 달라냥.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어요! [b]B[/b] 키로 증강 상점을 열고, [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 증강을 하나 사 보세요. 구매하면 상점이 닫혀요. [b]R[/b] 은 후보를 다시 뽑는 리롤이에요 (SP 3).", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
+	s.append({"text": "[b]4. 증강 상점[/b] 포인트(SP)가 모였어냥! [b]B[/b] 키로 증강 상점을 열고, [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 증강을 하나 사 보라냥. 구매하면 상점이 닫혀냥. [b]R[/b] 은 후보를 다시 뽑는 리롤냥 (SP 3).", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어요. 쿨쿨~ (튜토리얼은 잠깐이에요). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있어요.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠이 들었어냥. 쿨쿨~ (튜토리얼은 잠깐냥). 수면 중에도 [b]B[/b] 로 증강 상점을 열 수 있다냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 퀘스트
-	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어요! 제한 시간 안에 아이템을 [b]전달 영역[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려요. 검이나 투구를 넣어 보세요. 판매한 아이템 5개마다 SP 1을 받아요.\n\n[b]남는 최소 수량 (분류별)[/b]: 물약 2개 · 무기 1개 · 방어구 1개. 긴급 요청에 필요해서 남겨 둬요. 나머지는 모두 팔 수 있어요.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
-	s.append({"text": "[b]6. 전달 영역[/b] 전달 영역에 넣은 물건은 여기 보여요. 전달 영역 앞에서 [b]X[/b] 를 누르면 다시 집을 수 있어요. 방금 넣은 물건을 다시 집어 보세요!", "enter": func() -> void: _ensure_zone_item(), "check": func() -> bool: return _zone_item != null and ItemManager.carried_ids.has(_zone_item.instance_id)})
-	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져요! 선반 아이템 절반이 바닥에 떨어졌어요. 바닥의 아이템을 주워서 다시 선반에 넣어 주세요 (E 로 열고 1~6 키).", "enter": func() -> void: _collapse_demo(), "check": func() -> bool: return _collapse_done()})
-	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 위쪽 [b]바닥 N/M[/b] 은 바닥에 정리되지 않은 아이템 수예요. 쓰러져서 떨어진 물건이 쌓여 M개를 넘으면 게임오버예요. 튜토리얼에서는 연습이라 게임오버가 나지 않아요. 증강과 스킬로 M을 늘릴 수 있어요!"})
-	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 눌러 메뉴를 열고, 한 번 더 [b]ESC[/b] 로 닫아 보세요. 메뉴에서 게임을 멈추고 조작 안내도 볼 수 있어요.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
-	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 수면 → 마을 방문 순서로 진행돼요. [b]쓰러짐[/b] 긴급 요청을 못 채우면 용사가 쓰러지고 선반 아이템 절반이 바닥에 떨어져요. 쓰러져도 게임오버는 아니지만, 바닥에 정리 안 된 아이템이 [b]40개[/b] 쌓이면 게임오버예요. [b]마을[/b] 판 물건 5개마다 SP 1을 받아요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가요."})
-	s.append({"info": true, "text": "[b]메뉴와 스킬[/b] [b]P[/b] 나 [b]ESC[/b] 로 메뉴를 열면 게임을 멈추고 조작 안내도 볼 수 있어요. 판에서 모은 SP 는 판이 끝나거나 환생하면 쌓이고, 메인 메뉴의 스킬에서 찍으면 계속 남아요. [b]조작 요약[/b] 이동 방향키 · 줍기 X · 선반 열기 E (열면 이동이 잠기고, 꺼내면 자동으로 닫혀요) · 칸 ↑↓ · 아이템 ←→ · 표시 Space · 꺼내기 X · 넣기 1~6 · 전달 Z · 증강 상점 B (Enter 구매, R 리롤)."})
-	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했어요! 이제 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 봐요. 시작 버튼을 누르면 메인 메뉴로 돌아가요~"})
+	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 도착했어냥! 제한 시간 안에 아이템을 [b]전달 영역[/b] 에 [b]Z[/b] 로 넣으면 바로 팔려냥. 검이나 투구를 넣어 보라냥. 판매한 아이템 5개마다 SP 1을 받아냥.\n\n[b]남는 최소 수량 (분류별)[/b]: 물약 2개 · 무기 1개 · 방어구 1개. 긴급 요청에 필요해서 남겨 둬냥. 나머지는 모두 팔 수 있다냥.", "enter": func() -> void: _ensure_on_shelf("sword"); _ensure_on_shelf("helmet"); _store_new("sword"); _store_new("helmet"), "check": func() -> bool: return _sell_ok or (_ui != null and _ui.village != null and _ui.village.sold >= 1)})
+	s.append({"text": "[b]6. 전달 영역[/b] 전달 영역에 넣은 물건은 여기 보여냥. 전달 영역 앞에서 [b]X[/b] 를 누르면 다시 집을 수 있다냥. 방금 넣은 물건을 다시 집어 보라냥!", "enter": func() -> void: _ensure_zone_item(), "check": func() -> bool: return _zone_item != null and ItemManager.carried_ids.has(_zone_item.instance_id)})
+	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져냥! 선반 아이템 절반이 바닥에 떨어졌어냥. 바닥의 아이템을 주워서 다시 선반에 넣어 달라냥 (E 로 열고 1~6 키).", "enter": func() -> void: _collapse_demo(), "check": func() -> bool: return _collapse_done()})
+	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 위쪽 [b]바닥 N/M[/b] 은 바닥에 정리되지 않은 아이템 수냥. 쓰러져서 떨어진 물건이 쌓여 M개를 넘으면 게임오버냥. 튜토리얼에서는 연습이라 게임오버가 나지 않아냥. 증강과 스킬로 M을 늘릴 수 있다냥!"})
+	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 눌러 메뉴를 열고, 한 번 더 [b]ESC[/b] 로 닫아 보라냥. 메뉴에서 게임을 멈추고 조작 안내도 볼 수 있다냥.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
+	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져냥. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 달라냥! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아냥. 던전이 끝나면 수면 → 마을 방문 순서로 진행돼냥. [b]쓰러짐[/b] 긴급 요청을 못 채우면 용사가 쓰러지고 선반 아이템 절반이 바닥에 떨어져냥. 쓰러져도 게임오버는 아니지만, 바닥에 정리 안 된 아이템이 [b]40개[/b] 쌓이면 게임오버냥. [b]마을[/b] 판 물건 5개마다 SP 1을 받아냥. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가냥."})
+	s.append({"info": true, "text": "[b]메뉴와 스킬[/b] [b]P[/b] 나 [b]ESC[/b] 로 메뉴를 열면 게임을 멈추고 조작 안내도 볼 수 있다냥. 판에서 모은 SP 는 판이 끝나거나 환생하면 쌓이고, 메인 메뉴의 스킬에서 찍으면 계속 남아냥. [b]조작 요약[/b] 이동 방향키 · 줍기 X · 선반 열기 E (열면 이동이 잠기고, 꺼내면 자동으로 닫혀냥) · 칸 ↑↓ · 아이템 ←→ · 표시 Space · 꺼내기 X · 넣기 1~6 · 전달 Z · 증강 상점 B (Enter 구매, R 리롤)."})
+	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했어냥! 이제 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 봐냥. 시작 버튼을 누르면 메인 메뉴로 돌아가냥~"})
 	return s
 
 
