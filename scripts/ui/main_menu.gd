@@ -6,6 +6,8 @@ const TUTORIAL_SCENE := "res://scenes/storage/tutorial_storage.tscn"
 
 
 func _ready() -> void:
+	KeyboardOnly.allow_mouse = true  # 메인 메뉴는 마우스로도 누를 수 있다
+	tree_exiting.connect(func() -> void: KeyboardOnly.allow_mouse = false)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.1, 0.09, 0.14)

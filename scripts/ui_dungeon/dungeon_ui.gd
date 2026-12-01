@@ -32,6 +32,11 @@ var _village_active := false
 var _village_close_timer := 0.0
 var _village_pending := 0.0
 var _shelf_hint: Label
+## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
+var _guard_body: StaticBody2D
+var _guard_shape: CollisionShape2D
+var _guard_view: Control
+var _guard_open := true
 
 
 func _ready() -> void:
@@ -69,6 +74,7 @@ func _begin_battle() -> void:
 func _process(delta: float) -> void:
 	# 화면 표시 (긴급 요청 패널, 수면, 전달 선반) 은 튜토리얼에서도 항상 갱신한다
 	_refresh_hud()
+	_update_guard()
 	if _village_pending > 0.0:
 		_village_pending -= delta
 		if _village_pending <= 0.0:
@@ -160,6 +166,9 @@ func _near_shelf() -> bool:
 func drop_to_shelf() -> bool:
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or ItemManager.carried_ids.is_empty():
 		return false
+	if not zone_open():
+		room.show_message("전달 영역은 마을 판매나 긴급 요청 때만 열려요")
+		return false  # 바닥에 내려놓는다 (전달 영역 밖으로 밀려난다)
 	_deliver_one()
 	return true
 
@@ -181,6 +190,9 @@ func _deliver_item(id: int) -> void:
 	DungeonManager.put_in_delivery(item)
 	_layout_delivery()
 	room.refresh()
+	# 마을 판매 중 최소 수량에 걸려 팔리지 않은 아이템은 전달 영역 위에 그대로 남는다
+	if _village_active and DungeonManager.delivery.items.has(item) and not DungeonManager.quests.is_active():
+		room.show_message("%s: 최소 수량이라 팔지 않고 전달 영역에 남겨 둬요" % item.data.display_name)
 
 
 ## 전달 영역에 놓인 아이템을 격자로 보여 준다. 팔렸거나 요청에 쓰인 아이템은 화면에서 지운다
@@ -482,7 +494,57 @@ func _place_floor(item: ItemInstance) -> void:
 	room.attach_item(item)
 
 
+## 전달 영역이 열려 있는지: 마을 판매 중이거나 긴급 요청이 진행 중일 때
+func zone_open() -> bool:
+	return (_village_active and village != null and village.state == VillageFlow.State.SELL) or DungeonManager.quests.is_active()
+
+
+## 가드 상태를 맞춘다. 닫힐 때 플레이어가 영역 안에 있으면 오른쪽 밖으로 내보낸다
+func _update_guard() -> void:
+	var open := zone_open()
+	if open == _guard_open:
+		return
+	_guard_open = open
+	_guard_shape.set_deferred("disabled", open)
+	_guard_view.visible = not open
+	if not open and DELIVERY_SHELF.grow(10).has_point(room.player.position):
+		room.player.position = Vector2(DELIVERY_SHELF.end.x + 24, clampf(room.player.position.y, DELIVERY_SHELF.position.y, DELIVERY_SHELF.end.y))
+
+
 func _build_zone() -> void:
+	# 바닥에 내려놓는 아이템이 전달 영역 안으로 떨어지지 않게 막는다
+	var blocked := DELIVERY_SHELF.grow(6)
+	room.extra_blocked.append(blocked)
+	ItemManager.floor_blocked.append(blocked)
+	_guard_body = StaticBody2D.new()
+	_guard_body.position = DELIVERY_SHELF.get_center()
+	_guard_shape = CollisionShape2D.new()
+	var gs := RectangleShape2D.new()
+	gs.size = DELIVERY_SHELF.size
+	_guard_shape.shape = gs
+	_guard_shape.disabled = true
+	_guard_body.add_child(_guard_shape)
+	room.add_child(_guard_body)
+	# 닫힘 표시: 주황 테두리와 빗금 대신 반투명 덮개 + "닫힘" 글자
+	var gv := Panel.new()
+	gv.position = DELIVERY_SHELF.position
+	gv.size = DELIVERY_SHELF.size
+	gv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gst := StyleBoxFlat.new()
+	gst.bg_color = Color(0.15, 0.12, 0.1, 0.55)
+	gst.border_color = Color(1.0, 0.55, 0.15)
+	gst.set_border_width_all(4)
+	gv.add_theme_stylebox_override("panel", gst)
+	var gl := Label.new()
+	gl.text = "닫힘"
+	gl.add_theme_color_override("font_color", Color(1.0, 0.75, 0.4))
+	gl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gv.add_child(gl)
+	gv.visible = false
+	room.add_child(gv)
+	_guard_view = gv
 	var z := ColorRect.new()
 	z.position = DELIVERY_SHELF.position
 	z.size = DELIVERY_SHELF.size
@@ -536,8 +598,11 @@ func _build_hud() -> void:
 	_quest_text.bbcode_enabled = true
 	_quest_text.fit_content = true
 	_quest_text.custom_minimum_size = Vector2(184, 0)
+	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_box.add_child(_quest_text)
 	add_child(_quest_box)
+	# 내용이 길어지면 위로 자라도록 아래쪽 (화면 하단 여백 8) 에 맞춘다. 아래가 잘리지 않게
+	_quest_box.resized.connect(func() -> void: _quest_box.position.y = 712.0 - _quest_box.size.y)
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"

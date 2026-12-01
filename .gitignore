@@ -9,3 +9,5 @@ credentials.json
 
 # codex 생성물
 assets
+# Godot 임포트 설정 (PC마다 달라지므로 추적하지 않음)
+*.import

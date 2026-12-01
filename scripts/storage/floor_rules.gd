@@ -14,7 +14,9 @@ static func cell_of(pos: Vector2) -> Vector2i:
 ## bounds 는 방 안쪽 (넓이 0 이면 제한 없음), blocked 는 시설 영역
 static func resolve(pos: Vector2, counts: Dictionary, bounds := Rect2(), blocked: Array = []) -> Vector2:
 	var origin := cell_of(pos)
-	if counts.get(origin, 0) < MAX_STACK:
+	# 시설 영역 안에 떨어지면 그림이 가려져 사라진 것처럼 보이므로 가장 가까운 빈 바닥 칸으로 옮긴다
+	var inside := blocked.any(func(r: Rect2) -> bool: return r.has_point(pos))
+	if counts.get(origin, 0) < MAX_STACK and not inside:
 		return pos
 	for radius in range(1, 60):
 		var best := Vector2.INF

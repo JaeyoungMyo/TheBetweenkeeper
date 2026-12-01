@@ -173,6 +173,7 @@ func _on_rebirth_pressed() -> void:
 
 func go_to_menu() -> void:
 	_user_paused = false
+	KeyboardOnly.allow_mouse = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
@@ -223,6 +224,7 @@ func toggle() -> void:
 		if get_tree().paused:
 			return
 		_user_paused = true
+		KeyboardOnly.allow_mouse = true  # 메뉴가 열려 있는 동안만 마우스 클릭 허용
 		get_tree().paused = true
 		_overlay.visible = true
 		_hide_help()
@@ -232,5 +234,6 @@ func toggle() -> void:
 		_resume_button.call_deferred("grab_focus")
 	else:
 		_user_paused = false
+		KeyboardOnly.allow_mouse = false
 		get_tree().paused = false
 		_overlay.visible = false

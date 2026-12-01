@@ -93,6 +93,8 @@ func test_delivery_shelf_z_moves_one_item_not_floor() -> void:
 	ItemManager.try_pick_up(b, b.world_position)
 	var shelf_pos: Vector2 = ui.DELIVERY_SHELF.get_center()
 	room.player.position = shelf_pos + Vector2(0, -30)
+	# 전달 영역은 긴급 요청 · 마을 판매 중에만 열린다
+	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 	await _frames(2)
 	var before: int = DungeonManager.delivery.size()
 	await _key(KEY_Z)
@@ -100,6 +102,24 @@ func test_delivery_shelf_z_moves_one_item_not_floor() -> void:
 	expect(DungeonManager.delivery.size() == before + 1, "Z moves exactly one item to the delivery shelf")
 	expect(ItemManager.carried_ids.size() == 1, "one item still carried")
 	expect(a.state == ItemInstance.State.DELIVERED and ui.DELIVERY_SHELF.has_point(a.world_position), "item is shown in the delivery zone, not on the floor")
+	room.free()
+
+
+func test_closed_delivery_zone_refuses_and_drops_outside() -> void:
+	# 요청 · 마을 판매가 없으면 전달 영역은 닫혀 있다: Z 는 바닥에 내려놓고, 아이템은 영역 밖으로 밀려난다
+	var room = _room()
+	await _frames(3)
+	var ui = room.find_child("DungeonUi", true, false)
+	var a = room.tutorial_items[2]
+	ItemManager.try_pick_up(a, a.world_position)
+	room.player.position = ui.DELIVERY_SHELF.position + Vector2(20, -10)
+	await _frames(2)
+	expect(not ui.zone_open(), "zone closed without quest or village")
+	var before: int = DungeonManager.delivery.size()
+	await _key(KEY_Z)
+	await _frames(2)
+	expect(DungeonManager.delivery.size() == before, "nothing delivered")
+	expect(a.state == ItemInstance.State.INCOMING and not ui.DELIVERY_SHELF.has_point(a.world_position), "dropped on floor outside the zone")
 	room.free()
 
 

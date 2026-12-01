@@ -179,7 +179,8 @@ func _make_slot(state: FacilityState, items: Dictionary, i: int) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	slot.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	# 칸 폭 180 안에 들어가도록 한 줄에 2개 (3개면 폭을 넘어 옆으로 밀려 안 보인다)
+	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(grid)
@@ -201,7 +202,7 @@ func _compact_entry(item: ItemInstance) -> Button:
 	b.set_meta("base_text", item.data.display_name)
 	b.icon = item.data.icon()
 	b.expand_icon = true
-	b.custom_minimum_size = Vector2(76, 30)
+	b.custom_minimum_size = Vector2(80, 30)
 	b.clip_text = true
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.focus_mode = Control.FOCUS_NONE

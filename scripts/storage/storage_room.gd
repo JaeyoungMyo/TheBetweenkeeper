@@ -19,10 +19,12 @@ var views: Dictionary = {}
 var list_panel: ItemListPanel
 var shelf_panel: ShelfPanel
 var message: Label
+## 선반 말고도 아이템이 떨어지면 안 되는 영역 (전달 영역). 던전 UI 가 채운다
+var extra_blocked: Array = []
 
 
 func _ready() -> void:
-	ItemManager.floor_blocked = []
+	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	ItemManager.floor_bounds = ROOM
 	_build_ui()
@@ -90,7 +92,7 @@ func restore_layout(rows: Array) -> void:
 	for s in shelves:
 		s.queue_free()
 	shelves.clear()
-	ItemManager.floor_blocked = []
+	ItemManager.floor_blocked = extra_blocked.duplicate()
 	for row: Dictionary in rows:
 		add_shelf()
 		var st: FacilityState = shelves[-1].state
@@ -484,7 +486,7 @@ func _on_state_changed(id: int, _state: int) -> void:
 
 
 func _refresh() -> void:
-	ItemManager.floor_blocked = []
+	ItemManager.floor_blocked = extra_blocked.duplicate()
 	for i in shelves.size():
 		shelves[i].shelf_index = i
 		shelves[i].refresh_look()

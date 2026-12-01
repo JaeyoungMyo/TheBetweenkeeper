@@ -43,6 +43,17 @@ func test_mouse_click_does_not_press_buttons() -> void:
 	holder.free()
 
 
+func test_mouse_allowed_only_when_menu_open() -> void:
+	# 메인 메뉴 · 일시정지 메뉴가 열려 있으면 (allow_mouse) 마우스 입력을 막지 않는다
+	# (헤드리스에서는 GUI 클릭이 버튼까지 닿지 않아 켜고 끄는 것만 확인한다)
+	var main_menu = load("res://scenes/main_menu.tscn").instantiate()
+	tree.root.add_child(main_menu)
+	await tree.process_frame
+	expect(KeyboardOnly.allow_mouse, "main menu enables mouse")
+	main_menu.free()
+	expect(not KeyboardOnly.allow_mouse, "leaving main menu disables mouse")
+
+
 func test_pause_menu_is_keyboard_operated() -> void:
 	# P 로 일시정지하면 "계속하기" 에 포커스가 가고, Enter 로 다시 시작한다
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()

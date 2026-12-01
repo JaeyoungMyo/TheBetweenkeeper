@@ -67,7 +67,7 @@ func test_tutorial_shelf_close_step_waits_for_close() -> void:
 	room._steps = room._build_steps()
 	var idx := -1
 	for i in room._steps.size():
-		if "손에 든 물건이 없으면" in room._steps[i]["text"]:
+		if "손이 비면" in room._steps[i]["text"]:
 			idx = i
 	expect(idx >= 0, "auto-close step exists")
 	room._step = idx
