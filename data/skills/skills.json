@@ -148,6 +148,34 @@
       "row": 3,
       "requires": null,
       "req_level": 0
+    },
+    {
+      "id": "auto_store",
+      "name": "자동 보관 (바닥 정리)",
+      "kind": "passive",
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "desc": "전투가 끝나면 입고된 아이템 중 레벨 x 2개를 선반에 자동으로 넣는다 (레벨마다 2개씩). 선반 칸이 없으면 넣지 않는다",
+      "col": 1,
+      "row": 2,
+      "requires": null,
+      "req_level": 0
+    },
+    {
+      "id": "quest_mark",
+      "name": "요청 물건 표시",
+      "kind": "passive",
+      "costs": [
+        8
+      ],
+      "desc": "긴급 요청에 필요한 바닥 아이템을 노랗게 표시한다 (한 번 찍으면 계속 켜진다)",
+      "col": 1,
+      "row": 3,
+      "requires": null,
+      "req_level": 0
     }
   ],
   "dash_cooldown": [

@@ -1793,3 +1793,11 @@
 **Context**: 밸런스 테스트 실행
 
 ---
+
+## 스킬 추가: 자동 보관 (3레벨, 10/20/30), 요청 물건 표시 (1레벨, 8)
+**Timestamp**: 2026-12-01T02:16:56+00:00
+**User Input**: "1 2 스킬만 넣어서 구현해줘"
+**AI Response**: "skills.json 에 auto_store (레벨 x 2개 선반 자동 보관, 칸 없으면 바닥 유지), quest_mark (요청 필요 바닥 아이템 노랗게 표시) 추가. MetaService.auto_store_count, quest_mark_on. DungeonUi: 입고 후 자동 보관, 요청 물건 표시. 테스트 test_new_skills.gd 추가. 헤드리스 145 중 실패 0 (통과 2/2). 알려진 불안정: test_dungeon_ui_runs_to_village_handoff 가 이전 커밋에서도 간헐 실패 (기존 문제, 이번 변경과 무관)"
+**Context**: 스킬 구현
+
+---

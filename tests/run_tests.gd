@@ -29,6 +29,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_codex.gd",
 	"res://tests/unit/test_junk_policy.gd",
 	"res://tests/unit/test_quest_fit.gd",
+	"res://tests/unit/test_new_skills.gd",
 	"res://tests/integration/test_village_flow.gd",
 	"res://tests/unit/test_save_codec.gd",
 	"res://tests/unit/test_save_properties.gd",

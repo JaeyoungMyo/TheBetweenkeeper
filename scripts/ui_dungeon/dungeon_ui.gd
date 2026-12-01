@@ -223,6 +223,25 @@ func _refresh_quest() -> void:
 		_show_village()
 		return
 	_show_quest(DungeonManager.quests, "긴급 요청")
+	_mark_quest_items()
+
+
+## 요청 물건 표시 (요청 물건 표시 스킬): 필요한 바닥 아이템을 노랗게 보여 준다
+func _mark_quest_items() -> void:
+	var need := {}
+	var q = DungeonManager.quests.quest
+	if MetaService.quest_mark_on() and DungeonManager.quests.is_active() and q != null:
+		for line in q.lines:
+			var left: int = int(line["required"]) - int(line["delivered"])
+			if left > 0:
+				need[line["item_kind"]] = left
+	for v in room.views.values():
+		var item: ItemInstance = v.item
+		if item.state == ItemInstance.State.INCOMING and need.get(item.data.item_id, 0) > 0:
+			v.modulate = Color(1, 0.95, 0.35)
+			need[item.data.item_id] -= 1
+		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active():
+			v.modulate = Color.WHITE
 
 
 ## 마을 판매 상태: 남은 시간, 이번 방문에 판 개수와 SP
@@ -281,11 +300,38 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var ids: Array = []
 	for i in count:
 		ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
+	var new_items: Array = []
 	# 입고 중 최소 1개는 물약으로 고정
 	for id in DungeonRules.ensure_potion(ids):
 		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
-		room.add_item(load("res://data/items/%s.tres" % id), pos)
+		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
+	_auto_store(new_items)
 	room.show_message("아이템 %d개가 입고되었습니다" % count)
+
+
+## 자동 보관 스킬: 입고된 아이템 중 레벨 x 2개를 선반 빈 칸에 넣는다 (칸이 없으면 바닥에 둔다)
+func _auto_store(items: Array) -> void:
+	var left := MetaService.auto_store_count()
+	for item: ItemInstance in items:
+		if left <= 0:
+			break
+		if _store_in_free_slot(item):
+			left -= 1
+			if room.views.has(item.instance_id):
+				room.views[item.instance_id].sync()
+
+
+func _store_in_free_slot(item: ItemInstance) -> bool:
+	for f in room.shelves:
+		var st: FacilityState = f.state
+		for slot in st.slot_count:
+			var res: Dictionary = st.store(slot, item)
+			if res["ok"]:
+				item.state = ItemInstance.State.STORED
+				item.facility_id = st.facility_id
+				item.slot_index = slot
+				return true
+	return false
 
 
 func _on_quest_result(r: Dictionary) -> void:
