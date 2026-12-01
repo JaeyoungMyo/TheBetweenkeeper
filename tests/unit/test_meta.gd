@@ -45,12 +45,12 @@ func test_dash_unlocks_and_cooldown_drops_at_level_two() -> void:
 
 func test_fail_limit_skill_reduces_collapse_drop() -> void:
 	var m = _meta()
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.5), "base 50% fall when the hero collapses")
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.6), "base 60% fall when the hero collapses")
 	m.bank(60, randi() + 1)
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.3), "two levels give 30%% (got %f)" % m.collapse_drop_ratio())
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.4), "two levels give 40%% (got %f)" % m.collapse_drop_ratio())
 	m.reset_all()
 
 
@@ -128,15 +128,15 @@ func test_floor_overflow_at_forty_items() -> void:
 	dm.start_dungeon(1)
 	im.reset_run()
 	var data := load("res://data/items/potion_hp.tres")
-	for i in 39:
+	for i in 34:
 		var it = im.create_item(data, 0)
 		it.state = ItemInstance.State.INCOMING
 	dm._process(0.0)
-	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "39 floor items: no game over")
+	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "34 floor items: no game over")
 	var it = im.create_item(data, 0)
 	it.state = ItemInstance.State.INCOMING
 	dm._process(0.0)
-	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "40 floor items: game over")
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "35 floor items reach the limit: game over")
 	im.reset_run()
 	dm.reset_run()
 
@@ -147,16 +147,16 @@ func test_floor_limit_grows_with_augment_and_skill() -> void:
 	var m = _meta()
 	m.reset_all()
 	eco.reset_run()
-	expect(dm.floor_limit() == 40, "base floor limit 40")
+	expect(dm.floor_limit() == 35, "base floor limit 35")
 	eco.augments["floor_add"] = 1
-	expect(dm.floor_limit() == 45, "augment once: 45")
+	expect(dm.floor_limit() == 40, "augment once: 40")
 	eco.augments["floor_add"] = 2
-	expect(dm.floor_limit() == 50, "augment twice: 50")
+	expect(dm.floor_limit() == 45, "augment twice: 45")
 	eco.reset_run()
 	m.bank(300, randi() + 1)
 	m.upgrade("floor_skill")
 	m.upgrade("floor_skill")
-	expect(dm.floor_limit() == 60, "skill level 2: 40 + 20 = 60 (got %d)" % dm.floor_limit())
+	expect(dm.floor_limit() == 55, "skill level 2: 35 + 20 = 55 (got %d)" % dm.floor_limit())
 	m.reset_all()
 	eco.reset_run()
 

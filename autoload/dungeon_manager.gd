@@ -7,7 +7,7 @@ signal game_over_reached(failures: int)
 ## 긴급 요청 실패: 용사가 쓰러진다 (쓰러진 횟수)
 signal hero_collapsed(count: int)
 ## 바닥에 정리되지 않은 아이템이 이 개수 이상 쌓이면 게임오버 (사용자 결정: 40개, 바닥 아이템 기준)
-const FLOOR_OVERFLOW := 40
+const FLOOR_OVERFLOW := 35
 signal floor_overflow_reached(count: int)
 signal village_visit_ready()
 signal delivery_changed()

@@ -19,7 +19,7 @@ static func is_valid(entries: Array) -> bool:
 	var prev_q := 0
 	for e: Dictionary in entries:
 		var q := int(e["quest_quantity"])
-		if q < 2 or q > 10 or q < prev_q:
+		if q < 2 or q > 12 or q < prev_q:
 			return false
 		if int(e["line_max"]) < 1 or int(e["line_max"]) > 3:
 			return false

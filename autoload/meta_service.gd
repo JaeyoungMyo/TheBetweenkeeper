@@ -126,7 +126,7 @@ func free_rerolls() -> int:
 
 ## 쓰러짐 때 바닥으로 떨어지는 비율: 기본 50%, 쓰러짐 스킬 레벨마다 -10% (최소 20%)
 func collapse_drop_ratio() -> float:
-	return maxf(0.2, 0.5 - 0.1 * level("fail_limit") - 0.1 * EconomyManager.aug_count("collapse_add"))
+	return maxf(0.2, 0.6 - 0.1 * level("fail_limit") - 0.1 * EconomyManager.aug_count("collapse_add"))
 
 
 ## 바닥 게임오버 기준 보너스 (게임오버 완화 스킬: 레벨마다 +10)

@@ -14,11 +14,11 @@ func test_floor_overflow_is_game_over_and_no_save_is_written() -> void:
 	im.reset_run()
 	dm.start_dungeon(1)
 	var data := load("res://data/items/potion_hp.tres")
-	for i in 40:
+	for i in 36:
 		var it = im.create_item(data, 0)
 		it.state = ItemInstance.State.INCOMING
 	dm._process(0.0)
-	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "40 floor items end the run (got %d)" % dm.flow.state)
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "36 floor items end the run (got %d)" % dm.flow.state)
 	expect(not ss.has_save(), "no save is written after game over")
 	ss.delete_save()
 	im.reset_run()
