@@ -7,7 +7,7 @@ var _box := VBoxContainer.new()
 
 func _ready() -> void:
 	# 내용에 맞춰 줄어든다 (빈 목록일 때 큰 빈 상자가 보이지 않도록)
-	custom_minimum_size = Vector2(200, 0)
+	custom_minimum_size = Vector2(184, 0)
 	var box_style := StyleBoxFlat.new()
 	box_style.bg_color = Color(0.12, 0.12, 0.16, 0.88)
 	box_style.set_corner_radius_all(6)
