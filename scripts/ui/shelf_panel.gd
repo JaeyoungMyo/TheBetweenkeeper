@@ -39,7 +39,7 @@ func show_for(state: FacilityState, items: Dictionary, title := "") -> void:
 		_box.add_child(hint)
 		var keys := Label.new()
 		keys.name = "shelf-keys"
-		keys.text = "1~6 넣기 · ↑↓ 칸 · ←→ 아이템 · Space 표시 · X 꺼내기"
+		keys.text = "숫자 키 넣기 · ↑↓ 칸 · ←→ 아이템 · Space 표시 · X 꺼내기"
 		keys.add_theme_font_size_override("font_size", 12)
 		keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		keys.modulate = Color(1, 1, 1, 0.7)

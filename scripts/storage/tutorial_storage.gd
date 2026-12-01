@@ -184,12 +184,12 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 [b]방향키[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 아이템 앞에서 [b]X[/b] 를 누르면 주울 수 있다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 선반 앞에서 [b]E[/b] 를 누르면 선반이 열린다옹!", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반이 열린다옹!", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반이 열린 채로 1 키로 넣기
 	s.append({"text": "[b]1. 아이템 적재[/b] 숫자 키 [b]1[/b] 을 누르면 들고 있던 아이템이 1번 칸에 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 손이 비면 선반이 자동으로 닫히고 이동이 풀린다
 	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었다냥! 손에 든 게 없으면 선반은 [b]자동으로[/b] 닫힌다옹. 선반이 열려 있는 동안엔 움직일 수 없다냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 보자냥.\n[b]X[/b] 줍기 → [b]E[/b] 열기 → 숫자 키로 넣기. 칸이 가득 차면 다른 번호 칸을 눌러 봐라옹.", "check": func() -> bool: return _all_stored()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 보자냥.\n[b]X[/b] 줍기 → [b]E[/b] 열기 → 숫자 키로 넣기. 선반 패널에 보이는 칸 (1~3번) 중 빈 곳의 번호 키를 눌러 봐라옹.", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Space 로 표시하고 X 로 꺼낸다
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] [b]E[/b] 로 선반을 열고, [b]Space[/b] 로 꺼낼 아이템 두 개 이상에 [b]✔[/b] 표시를 한 뒤\n[b]X[/b] 를 누르면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했다옹! 손에 든 아이템을 [b]1[/b] 이나 [b]2[/b] 키로 다시 넣어 보자냥. (선반이 닫혔다면 [b]E[/b] 로 다시 연다옹)", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
