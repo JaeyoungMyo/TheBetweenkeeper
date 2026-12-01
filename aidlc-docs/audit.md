@@ -1745,3 +1745,11 @@
 **Context**: 밸런스 테스트 실행
 
 ---
+
+## 결정: 판매 SP 5개당 1로 복원, 숙련 쉬움 수용
+**Timestamp**: 2026-12-01T01:56:15+00:00
+**User Input**: "1로 하자. 숙련자는 어쩔수없지뭐."
+**AI Response**: "sell_items_per_sp 8 → 5 복원. 숙련은 쉬움을 수용하고 초보 기준으로 난이도 유지. persona-results.md 결정 기록"
+**Context**: 밸런스 결정
+
+---
