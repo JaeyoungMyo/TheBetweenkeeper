@@ -31,7 +31,6 @@ signal tutorial_village_done()
 var _village_active := false
 var _village_close_timer := 0.0
 var _village_pending := 0.0
-var _shelf_hint: Label
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _guard_body: StaticBody2D
 var _guard_shape: CollisionShape2D
@@ -112,8 +111,6 @@ func _refresh_hud() -> void:
 	if _sleep.visible:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
-	_shelf_hint.visible = _near_shelf() and zone_open() and not ItemManager.carried_ids.is_empty()
-	_shelf_hint.text = "Z: 1개 넣기"
 	_refresh_quest()
 
 
@@ -606,11 +603,6 @@ func _build_zone() -> void:
 	z.size = DELIVERY_SHELF.size / 2.0
 	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room.add_child(z)
-	_shelf_hint = Label.new()
-	_shelf_hint.position = DELIVERY_SHELF.position + Vector2(DELIVERY_SHELF.size.x + 8, 40)
-	_shelf_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shelf_hint.visible = false
-	add_child(_shelf_hint)
 	_zone_label = Label.new()
 	# 영역 안 아래쪽 가운데에 이름만 (아이템은 위쪽 격자에 놓인다)
 	_zone_label.text = "전달 영역"
