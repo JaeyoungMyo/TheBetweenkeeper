@@ -2216,3 +2216,12 @@
 **User Input**: "고쳐줘"
 **AI Response**: 정각으로 적혀 있던 기록 3건의 시각을 해당 작업 커밋 시각으로 수정: 선반 하이라이트 → 2026-11-28T00:35:14 (커밋 7e87cd3), 튜토리얼 · 전달 영역 · 마을 판매 → 2026-12-01T23:28:14 (38cfd92), audit 기록 규칙 → 2026-12-01T23:29:03 (f83203b). 코드 변경 없음
 **Context**: 일반 수정 요청 (audit.md 형식 통일 후속)
+
+---
+## Traceability Check ② Construction
+**Timestamp**: 2026-12-01T00:00:00+09:00
+**User Input**: "/traceability-check construction"
+**AI Response**: "미통과. OK 35 · GAP 34 · ORPHAN 7 · Deferred 7 · N/A 11. 결과 파일 aidlc-docs/verification/phase-check-construction.md"
+**Context**: CONSTRUCTION → OPERATIONS 경계 추적 점검
+
+---
