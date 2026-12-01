@@ -1,5 +1,8 @@
 # U1 창고 · 조작 코드 생성 계획 (Code Generation Plan)
 
+> **번호 대응 (2026-12-01)**: 이 계획의 FR · NFR 번호는 작성 당시 (v1.0 ~ v1.2) requirements 번호다. 현재 (v1.3) 번호와 AC → 테스트 대응은 `code-generation-plan.md` 의 "v1.3 추적 표" 를 기준으로 한다.
+
+
 **unit**: U1 창고 · 조작 (Storage & Controls)
 **기준 (단일 기준 문서, single source of truth)**:
 - `construction/u1-storage-controls/functional-design/` (business-logic-model, business-rules, domain-entities)
@@ -22,7 +25,7 @@
 ## 단계 (Steps)
 
 ### Step 1: 프로젝트 기본 구성 (Project Structure Setup, Greenfield)
-- [x] `project.godot` 생성 (Godot 4.7, Compatibility 렌더러, 1280x720 고정, 16:9 비율 유지 설정) — FR-27, NFR-08, D-10
+- [x] `project.godot` 생성 (Godot 4.7, Compatibility 렌더러, 1280x720 고정, 16:9 비율 유지 설정) — FR-27, FR-53, D-10
 - [x] `res://` 폴더 구조 생성 (`autoload/`, `scripts/storage/`, `scenes/storage/`, `scenes/ui_storage/`, `data/items/`, `data/facilities/`, `tests/unit/`)
 - [x] 입력 맵 설정 (WASD, 방향키, 상호작용 키) — FR-01, D-16
 - [x] 기준 story: US-08 (이동 기반)

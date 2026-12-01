@@ -10,7 +10,20 @@
 - 전체 테스트: `timeout 900 $GODOT --headless --path . -s res://tests/run_tests.gd`
 - 성공 기준: 마지막 줄 `PBT seed=20261124 tests=N failed=0`, `SCRIPT ERROR` 없음
 
-## 2. 자동 테스트 결과 (2026-11-30)
+## 2. 자동 테스트 결과
+
+### 2026-12-01 (추적 점검 보완 후)
+
+| 항목 | 결과 |
+| --- | --- |
+| 전체 테스트 | 167개, failed=0 |
+| 실행 로그 | `logs/test-run-2026-12-01.log` |
+| 추가 | `test_story_gaps.gd` (AC 20개 · NFR-03 · NFR-04), `test_mouse_allowed_only_when_menu_open`, `test_closed_delivery_zone_refuses_and_drops_outside` |
+| 삭제 | `test_third_failure_is_game_over` (v1.3 과 모순) |
+| NFR-03 코드 검사 | EconomyManager 밖 run_sp 직접 대입 0건 (테스트로 검사) |
+| NFR-07 | 자동 부분 통과. 전체 루프 수동 확인은 보류 (TEST.md B-2 미체크, 사용자 수동 테스트 대기) |
+
+### 2026-11-30
 
 | 항목 | 결과 |
 | --- | --- |

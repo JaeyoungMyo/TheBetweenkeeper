@@ -1,6 +1,9 @@
 # U2 성장 · 경제 코드 생성 계획
 
-**기준**: unit-of-work.md (U2), stories.md (US-09, US-10, US-22), FR-10, 11, 19, 23, 24, D-20, NFR-04, NFR-09
+> **번호 대응 (2026-12-01)**: 이 계획의 FR · NFR 번호는 작성 당시 (v1.0 ~ v1.2) requirements 번호다. 현재 (v1.3) 번호와 AC → 테스트 대응은 `code-generation-plan.md` 의 "v1.3 추적 표" 를 기준으로 한다.
+
+
+**기준**: unit-of-work.md (U2), stories.md (US-09, US-10, US-22), FR-10, 11, 19, 23, 24, D-20, NFR-04, NFR-05
 **의존**: U1 (ItemManager, FacilityState). Functional Design 은 생략 (UG-4 A) 이므로 규칙을 이 계획에 적는다.
 **범위 밖**: 상점 방문 흐름과 구매 품목 추첨 (U4), 저장 (U5)
 

@@ -92,7 +92,7 @@ static func restore(d: Dictionary) -> void:
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
-	EconomyManager.run_sp = int(d.get("run_sp", 0))
+	EconomyManager.set_run_sp(int(d.get("run_sp", 0)))
 	# 옛 저장은 "level" 키를 썼다 (이름만 바뀜)
 	EconomyManager.augment_level = int(d.get("augment_level", d.get("level", 1)))
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))

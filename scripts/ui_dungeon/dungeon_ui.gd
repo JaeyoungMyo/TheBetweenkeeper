@@ -366,7 +366,7 @@ func _show_game_over(reason: String) -> void:
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
 	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
-	EconomyManager.run_sp = 0
+	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
 	_game_over.visible = true

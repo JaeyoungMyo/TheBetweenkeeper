@@ -44,6 +44,11 @@ func reset_run() -> void:
 
 
 ## 판 안에서 스킬 포인트를 얻는다 (전투 1, 던전 클리어 3). 퀘스트 · 판매 보상도 SP 로 준다
+## 판 SP 를 정해진 값으로 맞춘다 (저장 불러오기 · 적립 후 비우기). SP 를 바꾸는 곳은 이 파일뿐이다 (NFR-03)
+func set_run_sp(value: int) -> void:
+	run_sp = maxi(0, value)
+
+
 func add_run_sp(value: int) -> void:
 	run_sp += roundi(value * (1.0 + augment_bonus("sp_bonus")))
 

@@ -1,13 +1,8 @@
-# U3 BR-U3-16, 17
+# U3 쓰러짐 횟수 (AC-16-1)
 extends TestBase
 
 
-func test_third_failure_is_game_over() -> void:
-	var c := FailureCounter.new()
-	expect(not c.add_failure(), "1st")
-	expect(not c.add_failure(), "2nd")
-	expect(c.add_failure(), "3rd = game over")
-	expect(c.count == 3, "count 3")
+# 실패 3회 게임오버 테스트는 폐기 (v1.3 FR-26 · D-06: 실패는 쓰러짐만). 횟수 세기는 test_story_gaps.gd (AC-16-1)
 
 
 func test_reset_clears_count() -> void:

@@ -164,7 +164,7 @@ func _on_rebirth_pressed() -> void:
 		return
 	_rebirth_armed = false
 	var fresh := MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth)
-	EconomyManager.run_sp = 0
+	EconomyManager.set_run_sp(0)
 	if fresh:
 		MetaService.rebirth()
 	SaveService.delete_save()

@@ -17,6 +17,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
 	"res://tests/integration/test_keyboard_only.gd",
+	"res://tests/integration/test_story_gaps.gd",
 	"res://tests/unit/test_dungeon_rules.gd",
 	"res://tests/unit/test_quest_rules.gd",
 	"res://tests/unit/test_quest_progress.gd",

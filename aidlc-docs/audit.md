@@ -2231,3 +2231,17 @@
 **User Input**: "1-d: Space 로 여러 개 표시하고 X 로 한꺼번에 꺼낸다 -> 아이템 체크하면 글자가 잘리게 된다. / 3단계: 전달 영역에 올라가기전부터 Z:1개 넣기가 나온다. 전달 영역 위에서만 전달이 가능하게 해줘. / 6단계: 물약2, 무기1, 방어구1개가 존재하지 않을수있어. 아이템을 모두 제거하고 물약3, 무기2, 방어구2를 선반에 다 넣어서 고정시켜줘. 마을판매 창위치가 아직도 이상하게 되어있어. 직접 테스트하고 스크린샷찍어서 확인해봐. 마을판매창에 설명이 너무 많아. 팔것 목록을 아이템 목록처럼만 만들어서 전달영역에 올리면 하나씩 제거되는 형태로 만들어줘. 판매목록에 없는 아이템을 넣으면 맵에 떨어뜨려버려줘. 판매 이벤트는 뭔가 점검을 해야할게 많아보이네....현재 spec을알려주고 수정하는 방향으로 해보자."
 **AI Response**: 코드 변경 없음. 현재 마을 판매 spec (시작 · 시간 · 분류별 보관 최소치 판정 · SP · 종료 · 화면 · 튜토리얼 6단계) 을 정리하고 문제 4가지와 수정 방향 (고정 판매 목록, 창 간소화, 목록 외 아이템 튕겨내기, 튜토리얼 6단계 고정 세팅, 1-d · 3단계 수정) 을 제안. 사용자 결정 대기: 목록 단위 (분류 / 아이템), 목록 소진 시 즉시 종료 여부.
 **Context**: TEST.md B-1 (튜토리얼 1-d · 3 · 6단계), B-6 (마을 판매)
+## Traceability Check ② 보완 (Request Changes)
+**Timestamp**: 2026-12-01T00:00:00+09:00
+**User Input**: "보완 요청 진행해줘"
+**AI Response**: requirements (FR-29 · 30 · 36 · 40 · 45 갱신, FR-60~63 추가), stories.md v1.3 갱신 (AC 문구 교체, US-23~30 추가), story map, u1~u5 plan (번호 대응 주석, NFR-08 · 09 교체, U3~U5 체크), code-generation-plan "v1.3 추적 표", 테스트 `test_story_gaps.gd` 추가 (AC 20개 · NFR-03 · NFR-04), `test_third_failure_is_game_over` 삭제, main menu 테스트 6개 항목 확인, NFR-03 위반 3곳을 `EconomyManager.set_run_sp` 로 수정. 테스트 171 / 실패 0 (logs/test-run-2026-12-01.log). NFR-07 전체 루프 수동 확인은 사용자 수동 테스트 (TEST.md B-2) 로 보류. 다른 작업의 미커밋 변경 (마을 판매 목록 방식) 은 커밋하지 않음.
+**Context**: /traceability-check construction 보완 요청
+
+---
+## Traceability Check ② Construction (2회차)
+**Timestamp**: 2026-12-01T00:00:00+09:00
+**User Input**: (위 보완 요청과 같은 턴)
+**AI Response**: "미통과. OK 84 · GAP 1 (FR-31 / AC-12-3, 10번째 던전 후 판 종료 구현 없음) · ORPHAN 0 · Deferred 8 · N/A 12. 결과 파일 aidlc-docs/verification/phase-check-construction.md"
+**Context**: CONSTRUCTION → OPERATIONS 경계 추적 점검
+
+---
