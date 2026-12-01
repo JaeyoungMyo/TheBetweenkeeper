@@ -596,10 +596,14 @@ func _build_zone() -> void:
 	gv.visible = false
 	room.add_child(gv)
 	_guard_view = gv
-	var z := ColorRect.new()
+	# 전달 영역 바닥: 방 바닥 (모래) 과 구분되는 나무판 타일 (Kenney Tiny Dungeon tile_0037, CC0)
+	var z := TextureRect.new()
+	z.texture = load("res://art/floor/delivery_tile.png")
+	z.stretch_mode = TextureRect.STRETCH_TILE
+	z.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	z.scale = Vector2(2, 2)  # 16px 타일을 방 바닥처럼 크게
 	z.position = DELIVERY_SHELF.position
-	z.size = DELIVERY_SHELF.size
-	z.color = Color(0.3, 0.5, 0.8, 0.25)
+	z.size = DELIVERY_SHELF.size / 2.0
 	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room.add_child(z)
 	_shelf_hint = Label.new()
@@ -614,7 +618,9 @@ func _build_zone() -> void:
 	_zone_label.size = Vector2(DELIVERY_SHELF.size.x, 22)
 	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_zone_label.add_theme_font_size_override("font_size", 14)
-	_zone_label.add_theme_color_override("font_color", Color(0.23, 0.165, 0.1))
+	_zone_label.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	_zone_label.add_theme_color_override("font_outline_color", Color(0.12, 0.1, 0.18))
+	_zone_label.add_theme_constant_override("outline_size", 4)
 	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_zone_label)
 

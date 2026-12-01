@@ -2274,3 +2274,11 @@
 전달 영역도 비어있음은 없애고 전달 영역이라는 문구만 영역안에 넣어줘."
 **AI Response**: 시작 배너를 "마을 판매 시작!" 으로 줄이고, 배너 (_announce) 를 화면 가로 가운데 정렬로 변경 (모든 배너 공통). 전달 영역 라벨을 영역 안 아래쪽 가운데의 "전달 영역" 고정 문구로 바꾸고 내용 요약 (비어 있음 등) 과 쓰지 않게 된 _summary 함수를 삭제. 바꾼 파일: scripts/ui_dungeon/dungeon_ui.gd. 실제 실행 스크린샷으로 확인. 헤드리스 테스트 171 / 실패 0.
 **Context**: TEST.md B-6 (마을 판매), 기획서 11.4
+
+---
+
+## 전달 영역 바닥 타일 교체
+**Timestamp**: 2026-12-02T00:11:54+09:00
+**User Input**: "전달영역의 바닥을 다른 타일로 찾아서 적용해줘."
+**AI Response**: 저장소에 있는 Kenney Tiny Dungeon 팩 (assets/kenney_tiny-dungeon.zip, CC0, 방 바닥 tile_0049 와 같은 팩) 에서 회색 나무판 타일 tile_0037 을 골라 art/floor/delivery_tile.png 로 추가. 전달 영역의 반투명 파란 ColorRect 를 이 타일을 2배로 깐 TextureRect 로 바꾸고, "전달 영역" 글자는 밝은 색 + 외곽선으로 변경. 바꾼 파일: scripts/ui_dungeon/dungeon_ui.gd, art/floor/delivery_tile.png. 실제 실행 스크린샷으로 확인. 헤드리스 테스트 172 / 실패 0.
+**Context**: 일반 수정 요청 (전달 영역 화면)
