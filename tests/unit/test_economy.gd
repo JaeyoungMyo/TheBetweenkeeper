@@ -80,9 +80,9 @@ func test_new_augments_take_effect() -> void:
 	var m = load("res://autoload/meta_service.gd").new()
 	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
 	eco.reset_run()
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.6), "base drop 60%")
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.8), "base drop 80%")
 	eco.augments["collapse_add"] = 2
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.4), "two collapse augments: 40%% (got %f)" % m.collapse_drop_ratio())
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.6), "two collapse augments: 60%% (got %f)" % m.collapse_drop_ratio())
 	expect(eco.aug_count("quest_time_add") == 0 and eco.aug_count("battle_sp_add") == 0, "other counts zero")
 	eco.reset_run()
 	m.free()

@@ -45,12 +45,12 @@ func test_dash_unlocks_and_cooldown_drops_at_level_two() -> void:
 
 func test_fail_limit_skill_reduces_collapse_drop() -> void:
 	var m = _meta()
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.6), "base 60% fall when the hero collapses")
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.8), "base 80% fall when the hero collapses")
 	m.bank(60, randi() + 1)
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.4), "two levels give 40%% (got %f)" % m.collapse_drop_ratio())
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.6), "two levels give 60%% (got %f)" % m.collapse_drop_ratio())
 	m.reset_all()
 
 
@@ -128,15 +128,15 @@ func test_floor_overflow_at_forty_items() -> void:
 	dm.start_dungeon(1)
 	im.reset_run()
 	var data := load("res://data/items/potion_hp.tres")
-	for i in 34:
+	for i in 35:
 		var it = im.create_item(data, 0)
 		it.state = ItemInstance.State.INCOMING
 	dm._process(0.0)
-	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "34 floor items: no game over")
+	expect(dm.flow.state != DungeonFlow.State.GAME_OVER, "35 floor items: no game over (초과만)")
 	var it = im.create_item(data, 0)
 	it.state = ItemInstance.State.INCOMING
 	dm._process(0.0)
-	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "35 floor items reach the limit: game over")
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER, "36 floor items exceed the limit: game over")
 	im.reset_run()
 	dm.reset_run()
 

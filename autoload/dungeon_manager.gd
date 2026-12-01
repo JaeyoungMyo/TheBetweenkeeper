@@ -131,7 +131,7 @@ func floor_count() -> int:
 
 
 func _process(delta: float) -> void:
-	if flow.state != DungeonFlow.State.GAME_OVER and floor_count() >= floor_limit():
+	if flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())
 	if flow.is_ticking_quests() and quests.is_active():
