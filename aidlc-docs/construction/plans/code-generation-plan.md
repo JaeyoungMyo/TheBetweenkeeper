@@ -62,7 +62,7 @@
 
 ## v1.3 추적 표 (2026-12-01, 추적 점검 보완)
 
-stories.md v1.3 의 AC 와 NFR 를 unit, 구현, 테스트에 연결한다. 실행 근거: `construction/build-and-test/logs/test-run-2026-12-01.log` (`tests=167 failed=0`).
+stories.md v1.3 의 AC 와 NFR 를 unit, 구현, 테스트에 연결한다. 실행 근거: `construction/build-and-test/logs/test-run-2026-12-01.log` (`tests=172 failed=0`).
 테스트 경로는 `tests/` 아래 기준. `gaps` = `integration/test_story_gaps.gd`.
 
 | AC · NFR | Unit | 테스트 |
@@ -96,7 +96,7 @@ stories.md v1.3 의 AC 와 NFR 를 unit, 구현, 테스트에 연결한다. 실�
 | AC-11-4 | U3 | gaps::test_ac_11_4_battle_and_clear_give_sp |
 | AC-12-1 | U3 | unit/test_dungeon_rules.gd::test_completion_depends_only_on_battles_left |
 | AC-12-2 | U3 | integration/test_dungeon_slice.gd::test_dungeon_one_full_flow_without_scene (완료 후 수면) |
-| AC-12-3 | U3 | 없음 (구현 없음: 10번째 던전 후 판 종료) |
+| AC-12-3 | U3 | gaps::test_ac_12_3_last_dungeon_clear_ends_run (DungeonManager.run_cleared, DungeonUi._on_run_cleared) |
 | AC-13-1, AC-13-2 | U3 | gaps::test_ac_13_sleep_shows_time_and_allows_storing |
 | AC-13-3 | U3 | integration/test_dungeon_ui.gd::test_dungeon_ui_runs_to_village_handoff |
 | AC-14-1, AC-14-2 | U3 | gaps::test_ac_14_floor_items_carry_over_to_next_dungeon |

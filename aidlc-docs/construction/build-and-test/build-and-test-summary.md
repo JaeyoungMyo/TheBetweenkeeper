@@ -16,7 +16,7 @@
 
 | 항목 | 결과 |
 | --- | --- |
-| 전체 테스트 | 167개, failed=0 |
+| 전체 테스트 | 172개, failed=0 (2026-12-02 FR-31 판 종료 구현 후) |
 | 실행 로그 | `logs/test-run-2026-12-01.log` |
 | 추가 | `test_story_gaps.gd` (AC 20개 · NFR-03 · NFR-04), `test_mouse_allowed_only_when_menu_open`, `test_closed_delivery_zone_refuses_and_drops_outside` |
 | 삭제 | `test_third_failure_is_game_over` (v1.3 과 모순) |

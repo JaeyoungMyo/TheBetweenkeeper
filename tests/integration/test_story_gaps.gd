@@ -317,3 +317,30 @@ func test_ac_26_3_item_catalog_and_junk_weight() -> void:
 func test_ac_25_3_twelve_skills() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	expect(d is Dictionary and (d["skills"] as Array).size() == 12, "12 skills")
+
+
+## AC-12-3: 10번째 던전을 클리어하면 수면 · 마을 없이 판이 끝나고, SP 를 적립하고 저장을 지운다 (FR-31)
+func test_ac_12_3_last_dungeon_clear_ends_run() -> void:
+	var room = _room()
+	await _frames(3)
+	var ui = room.find_child("DungeonUi", true, false)
+	ui.run_clear_auto_return = false
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+	DungeonManager.reset_run()
+	SaveService.save_point("dungeon_clear")
+	var cleared := [false]
+	DungeonManager.run_cleared.connect(func() -> void: cleared[0] = true)
+	DungeonManager.start_dungeon(DungeonManager.LAST_DUNGEON)
+	var guard := 0
+	while not cleared[0] and guard < 12:
+		guard += 1
+		DungeonManager.start_battle()
+		DungeonManager.finish_battle()
+	expect(cleared[0], "run cleared after dungeon 10")
+	expect(DungeonManager.flow.state != DungeonFlow.State.SLEEP, "no sleep after the last dungeon")
+	expect(ui._game_over.visible and ui._game_over_label.text.contains("클리어"), "clear screen shown")
+	expect(EconomyManager.run_sp == 0 and not SaveService.has_save(), "SP banked and save removed")
+	tree.paused = false
+	room.free()
+	DungeonManager.reset_run()

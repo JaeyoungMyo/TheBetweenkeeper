@@ -1,7 +1,7 @@
 # Traceability Check 결과 — ② Construction (Construction → Operations)
 
-- **점검 시각**: 2026-12-01T00:00:00+09:00
-- **회차**: 2 (1회차 미통과 → 보완 요청 후 재점검)
+- **점검 시각**: 2026-12-02T00:00:00+09:00
+- **회차**: 3 (2회차 남은 GAP: FR-31 → 구현 후 재점검, 2026-12-02)
 - **대상 결정**: 인자 `construction`
 - **입력 파일**:
   - aidlc-docs/inception/requirements/requirements.md (v1.3, FR-01~63, NFR-01~07, 2026-12-01 보완)
@@ -10,23 +10,23 @@
   - aidlc-docs/construction/plans/code-generation-plan.md ("v1.3 추적 표"), u1~u5-code-generation-plan.md
   - aidlc-docs/construction/build-and-test/build-and-test-summary.md, logs/test-run-2026-12-01.log
   - aidlc-docs/audit.md, aidlc-docs/backlog/TODO.md
-  - tests/ 전체 (171개 테스트 함수, 모두 run_tests.gd 에 등록)
+  - tests/ 전체 (172개 테스트 함수, 모두 run_tests.gd 에 등록)
 
 ## 1. 요약
 
 | 항목 | 값 |
 | --- | --- |
-| 판정 | **미통과** (GAP 1: FR-31 / AC-12-3) |
+| 판정 | **통과** (GAP 0 · ORPHAN 0) |
 | 정방향 대상 수 | 103 (AC 95 · NFR 7 · 스토리 없는 FR 1) |
-| OK | 84 |
-| GAP | 1 |
+| OK | 85 |
+| GAP | 0 |
 | Deferred | 8 |
 | N/A | 10 (정방향) + 2 (역방향) |
 | ORPHAN (역방향) | 0 |
-| 커버리지 | ② AC → 테스트 79/80 (폐기 · 향후 · 제외 AC 15개 제외), 테스트 → 실행 통과 171/171 |
+| 커버리지 | ② AC → 테스트 80/80 (폐기 · 향후 · 제외 AC 15개 제외), 테스트 → 실행 통과 172/172 |
 
-- 실행 근거: `construction/build-and-test/logs/test-run-2026-12-01.log` 마지막 줄 `PBT seed=20261124 tests=171 failed=0`, FAIL 줄 0개.
-- 1회차 대비: GAP 34 → 1, ORPHAN 7 → 0.
+- 실행 근거: `construction/build-and-test/logs/test-run-2026-12-01.log` 마지막 줄 `PBT seed=20261124 tests=172 failed=0`, FAIL 줄 0개.
+- 1회차 대비: GAP 34 → 0, ORPHAN 7 → 0. 2회차의 FR-31 은 2026-12-02 구현 (10번째 던전 클리어 → SP 적립 · 저장 삭제 · 메인 메뉴, 엔딩 연출은 D-17 미정).
 
 ## 2. 정방향 추적 (요구 → 하위 산출물)
 
@@ -48,7 +48,7 @@ AC → 테스트 대응은 `code-generation-plan.md` 의 "v1.3 추적 표" 와 �
 | AC-10-1 ~ 10-4 | US-10 | U2 | U2 plan | test_augment_rarity, test_economy::test_shop_buy_costs_sp_and_applies_augment | PASS | OK (4) | |
 | AC-11-1 ~ 11-4 | US-11 | U3 | U3 plan | test_dungeon_rules, test_dungeon_properties, test_dungeon_slice, test_junk_policy::test_intake_always_contains_a_potion, gaps::test_ac_11_4 | PASS | OK (4) | |
 | AC-12-1, 12-2 | US-12 | U3 | U3 plan | test_dungeon_rules::test_completion_depends_only_on_battles_left, test_dungeon_slice | PASS | OK (2) | |
-| AC-12-3 | US-12 | U3 | - | - | - | **GAP** | 구현 없음: 10번째 던전 클리어 후 판 종료 (FR-31). D-17 은 엔딩 연출만 미정으로 둠 |
+| AC-12-3 | US-12 | U3 | v1.3 추적 표 | gaps::test_ac_12_3_last_dungeon_clear_ends_run | PASS | OK | 엔딩 연출은 미정 (D-17) |
 | AC-13-1 ~ 13-3 | US-13 | U3 | U3 plan | gaps::test_ac_13, test_dungeon_ui::test_dungeon_ui_runs_to_village_handoff | PASS | OK (3) | |
 | AC-14-1, 14-2 | US-14 | U3 | U3 plan | gaps::test_ac_14 | PASS | OK (2) | |
 | AC-15-1 ~ 15-3 | US-15 | U3 | U3 plan | test_tutorial_slice, test_dungeon_properties, test_quest_progress, test_junk_policy, test_quest_rules | PASS | OK (3) | |
@@ -101,7 +101,6 @@ AC → 테스트 대응은 `code-generation-plan.md` 의 "v1.3 추적 표" 와 �
 
 | 대상 | 문제 | 보완할 산출물 | 담당 stage |
 | --- | --- | --- | --- |
-| FR-31 / AC-12-3 | 10번째 던전 후 판 종료 구현 없음 | 구현 + 테스트, 또는 requirements 에서 보류 결정 기록 | Code Generation (U3) 또는 Requirements Analysis |
 | 마을 판매 새 동작 | 요구 문구와 다름 (진행 중 작업) | requirements FR-32 · 34, stories US-24 | Requirements Analysis, User Stories |
 
 ## 6. 한계

@@ -8,8 +8,12 @@ signal game_over_reached(failures: int)
 signal hero_collapsed(count: int)
 ## 바닥에 정리되지 않은 아이템이 이 개수 이상 쌓이면 게임오버 (사용자 결정: 40개, 바닥 아이템 기준)
 const FLOOR_OVERFLOW := 35
+## 이 던전을 클리어하면 판이 끝난다 (FR-31)
+const LAST_DUNGEON := 10
 signal floor_overflow_reached(count: int)
 signal village_visit_ready()
+## 마지막 던전 (LAST_DUNGEON) 을 클리어해 판이 끝났다 (FR-31). 엔딩 연출은 미정 (D-17)
+signal run_cleared()
 signal delivery_changed()
 signal quest_started()
 ## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
@@ -98,6 +102,10 @@ func finish_battle() -> void:
 		if flow.state == DungeonFlow.State.GAME_OVER:
 			return
 		quests.clear_pending()
+		# 마지막 던전: 수면 · 마을 없이 판을 끝낸다 (FR-31)
+		if flow.dungeon_no >= LAST_DUNGEON:
+			run_cleared.emit()
+			return
 		flow.begin_sleep()
 		SaveService.save_point("dungeon_clear")
 

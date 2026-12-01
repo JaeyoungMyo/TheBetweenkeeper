@@ -2257,3 +2257,10 @@
 2번도 추천"
 **AI Response**: 마을 판매를 고정 판매 목록 방식으로 변경 (VillageFlow.build_list · list_lines · rejected 신호, 목록 분류 단위, 목록 외 아이템은 맵 무작위 위치로 던지고 용사 머리 위 "이건 아니잖아!", 목록을 다 비우면 즉시 종료, 열 때 목록이 비면 즉시 종료). 판매 창을 제목 · 남은 시간 · 목록 · Enter 만 남기고 왼쪽 열 (x 16, 폭 184) 로 옮김, 내용이 줄면 창도 줄어듦. 자동 판매 스킬은 판매 목록 기준. 튜토리얼 6단계: 판매 직전 아이템을 모두 지우고 물약 3 · 검 · 단검 · 투구 2 를 선반에 고정 배치 (prepare_village), 목록을 다 팔아야 통과, 전달 영역 다시 집기 단계 삭제. 1-d: 선반 패널 ✔ 표시를 이름 앞이 아닌 오른쪽 위 배지로 바꿔 이름 잘림 해결. 3단계: 전달 영역 위에 서 있을 때만 Z 넣기 · "Z: 1개 넣기" 표시. 실제 실행 스크린샷으로 판매 창 위치 · 거부 대사 · ✔ 배지 확인. 바꾼 파일: scripts/village/village_flow.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/storage/tutorial_storage.gd, scripts/ui/shelf_panel.gd, tests/integration/test_village_flow.gd, tests/integration/test_story_gaps.gd, 기획서 6절 · 11.4 · 튜토리얼 표, TEST.md B-1 · B-6. 헤드리스 테스트 171 / 실패 0. 남은 것: 사람 재확인 (TEST.md B-1 1-d · 3 · 6단계, B-6).
 **Context**: TEST.md B-1 (튜토리얼 1-d · 3 · 6단계), B-6 (마을 판매), 기획서 6절 · 11.4
+## FR-31 판 종료 구현 및 Traceability Check ② 3회차
+**Timestamp**: 2026-12-02T00:00:00+09:00
+**User Input**: "지금 구현: 10번째 던전을 클리어하면 SP를 적립하고 메인 메뉴로 돌아갑니다. 엔딩 연출은 미정으로 둡니다."
+**AI Response**: DungeonManager 에 LAST_DUNGEON (10) 과 run_cleared 신호 추가 (마지막 던전은 수면 · 저장 없이 판 종료). DungeonUi 에 _bank_run (게임오버와 공용) 과 _on_run_cleared (적립 · 저장 삭제 · 완료 화면 · 4초 후 메인 메뉴) 추가. 테스트 gaps::test_ac_12_3_last_dungeon_clear_ends_run. 테스트 172 / 실패 0. 재점검 통과: OK 85 · GAP 0 · ORPHAN 0 · Deferred 8 · N/A 12.
+**Context**: /traceability-check construction 보완 (FR-31, US-12 AC-12-3)
+
+---

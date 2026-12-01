@@ -1,145 +1,141 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-[TUTORIAL 23:55:06] START steps=21
-[TUTORIAL 23:55:06] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] START steps=21
-[TUTORIAL 23:55:06] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] START steps=21
-[TUTORIAL 23:55:06] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] START steps=21
-[TUTORIAL 23:55:06] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
-[TUTORIAL 23:55:06] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
-[TUTORIAL 23:55:06] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?"
-[TUTORIAL 23:55:06] SHOW step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!"
-[TUTORIAL 23:55:06] SHOW step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어" | info=false has_check=true has_enter=false | paused=false panel=true dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어"
-[TUTORIAL 23:55:06] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:06] PASS step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이"
-[TUTORIAL 23:55:06] SHOW step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] PASS step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → "
-[TUTORIAL 23:55:07] SHOW step=7  "1. 여러 개 꺼내기 E 로 선반을 열고 Space 로 두 개 이상 ✔ " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:07] START steps=21
-[TUTORIAL 23:55:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
-[TUTORIAL 23:55:08] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
-[TUTORIAL 23:55:08] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:08] START steps=21
-[TUTORIAL 23:55:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:09] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:10] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:11] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:11] START steps=21
-[TUTORIAL 23:55:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:12] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:13] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:13] START steps=21
-[TUTORIAL 23:55:13] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-SCRIPT ERROR: Invalid call. Nonexistent function 'pending_sales' in base 'RefCounted (VillageFlow)'.
-   at: test_ac_24_sp_per_five_and_pending_text (res://tests/integration/test_story_gaps.gd:179)
-   GDScript backtrace (most recent call first):
-       [0] test_ac_24_sp_per_five_and_pending_text (res://tests/integration/test_story_gaps.gd:179)
-       [1] _run (res://tests/run_tests.gd:80)
-       [2] test_ac_13_sleep_shows_time_and_allows_storing (res://tests/integration/test_story_gaps.gd:143)
-       [3] _frames (res://tests/integration/test_story_gaps.gd:21)
-[TUTORIAL 23:55:14] START steps=21
-[TUTORIAL 23:55:14] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:14] START steps=21
-[TUTORIAL 23:55:14] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] START steps=21
+[TUTORIAL 00:06:59] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] START steps=21
+[TUTORIAL 00:06:59] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] START steps=21
+[TUTORIAL 00:06:59] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] START steps=21
+[TUTORIAL 00:06:59] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
+[TUTORIAL 00:06:59] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
+[TUTORIAL 00:06:59] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?"
+[TUTORIAL 00:06:59] SHOW step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!"
+[TUTORIAL 00:06:59] SHOW step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어" | info=false has_check=true has_enter=false | paused=false panel=true dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어"
+[TUTORIAL 00:06:59] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:06:59] PASS step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이"
+[TUTORIAL 00:06:59] SHOW step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] PASS step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → "
+[TUTORIAL 00:07:00] SHOW step=7  "1. 여러 개 꺼내기 E 로 선반을 열고 Space 로 두 개 이상 ✔ " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:00] START steps=21
+[TUTORIAL 00:07:00] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
+[TUTORIAL 00:07:01] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
+[TUTORIAL 00:07:01] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:01] START steps=21
+[TUTORIAL 00:07:01] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:02] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:03] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:04] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:04] START steps=21
+[TUTORIAL 00:07:04] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:05] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:06] WAIT step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:06] START steps=21
+[TUTORIAL 00:07:06] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:07] START steps=21
+[TUTORIAL 00:07:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:07] START steps=21
+[TUTORIAL 00:07:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:07] START steps=21
+[TUTORIAL 00:07:07] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
 ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
    at: parse_string (core/io/json.cpp:629)
    GDScript backtrace (most recent call first):
        [0] decode (res://scripts/save/save_codec.gd:23)
        [1] test_garbage_rejected (res://tests/unit/test_save_codec.gd:26)
        [2] _run (res://tests/run_tests.gd:80)
-       [3] test_ac_sys_04_2_main_menu_is_korean (res://tests/integration/test_story_gaps.gd:240)
-[TUTORIAL 23:55:15] START steps=21
-[TUTORIAL 23:55:15] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:15] START steps=21
-[TUTORIAL 23:55:15] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
-[TUTORIAL 23:55:16] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
-[TUTORIAL 23:55:16] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?"
-[TUTORIAL 23:55:16] SHOW step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!"
-[TUTORIAL 23:55:16] SHOW step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어" | info=false has_check=true has_enter=false | paused=false panel=true dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어"
-[TUTORIAL 23:55:16] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이"
-[TUTORIAL 23:55:16] SHOW step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
-[TUTORIAL 23:55:16] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
-[TUTORIAL 23:55:16] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
-[TUTORIAL 23:55:16] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:16] START steps=21
-[TUTORIAL 23:55:16] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:17] START steps=21
-[TUTORIAL 23:55:17] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+       [3] test_ac_12_3_last_dungeon_clear_ends_run (res://tests/integration/test_story_gaps.gd:346)
+       [4] _frames (res://tests/integration/test_story_gaps.gd:21)
+[TUTORIAL 00:07:08] START steps=21
+[TUTORIAL 00:07:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:08] START steps=21
+[TUTORIAL 00:07:08] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
+[TUTORIAL 00:07:09] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
+[TUTORIAL 00:07:09] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?"
+[TUTORIAL 00:07:09] SHOW step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=3  "1. 아이템 적재 E 키를 누르면 선반이 열린다옹!"
+[TUTORIAL 00:07:09] SHOW step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어" | info=false has_check=true has_enter=false | paused=false panel=true dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=4  "1. 아이템 적재 1 키를 누르면 들고 있는 아이템이 1번 칸에 쏙 들어"
+[TUTORIAL 00:07:09] SHOW step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=5  "1. 아이템 적재 잘 넣었다냥! 손이 비면 선반은 자동으로 닫혀. 선반이"
+[TUTORIAL 00:07:09] SHOW step=6  "1. 아이템 적재 나머지도 넣어 보자냥~ (X 줍기 → 선반 앞 E → " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
+[TUTORIAL 00:07:09] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?"
+[TUTORIAL 00:07:09] SHOW step=2  "1. 아이템 적재 잘했다냥! 이제 선반 앞 으로 가 볼까?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=1 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] START steps=21
+[TUTORIAL 00:07:09] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:09] PASS step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 "
+[TUTORIAL 00:07:09] SHOW step=1  "1. 아이템 적재 좋다옹! X 키로 아이템을 주워 볼까요?" | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:10] START steps=21
+[TUTORIAL 00:07:10] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
 ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'garbage'
    at: parse_string (core/io/json.cpp:629)
    GDScript backtrace (most recent call first):
@@ -152,11 +148,11 @@ ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', 
        [6] _run (res://tests/run_tests.gd:80)
        [7] test_continue_after_village_clear_starts_next_dungeon (res://tests/integration/test_continue_flow.gd:45)
        [8] _frames (res://tests/integration/test_continue_flow.gd:15)
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-[TUTORIAL 23:55:18] START steps=21
-[TUTORIAL 23:55:18] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
-PBT seed=20261124 tests=171 failed=0
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+[TUTORIAL 00:07:11] START steps=21
+[TUTORIAL 00:07:11] SHOW step=0  "1. 아이템 적재 반짝이는 아이템 쪽으로 가 볼까냥? 방향키 로 움직여 " | info=false has_check=true has_enter=false | paused=false panel=false dungeon_state=0 carried=0 shelves=1 shop=false village=false
+PBT seed=20261124 tests=172 failed=0
 WARNING: 31 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
 ERROR: 3 resources still in use at exit (run with --verbose for details).

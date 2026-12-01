@@ -52,6 +52,7 @@ func _ready() -> void:
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
+	DungeonManager.run_cleared.connect(_on_run_cleared)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
@@ -111,7 +112,6 @@ func _refresh_hud() -> void:
 	if _sleep.visible:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
-	_zone_label.text = "전달 영역\n" + _summary()
 	_shelf_hint.visible = _near_shelf() and zone_open() and not ItemManager.carried_ids.is_empty()
 	_shelf_hint.text = "Z: 1개 넣기"
 	_refresh_quest()
@@ -365,14 +365,43 @@ func _on_game_over(failures: int) -> void:
 	_show_game_over("요청 실패 %d / %d" % [failures, DungeonManager.failures.max_count()])
 
 
-func _show_game_over(reason: String) -> void:
+## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
+func _bank_run() -> Array:
 	SaveService.delete_save()
-	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
 	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
+	return [earned, rebirth_earned]
+
+
+## 판 완료 후 메인 메뉴로 돌아가기까지 기다리는 시간 (초)
+const RUN_CLEAR_RETURN_SEC := 4.0
+const MENU_SCENE := "res://scenes/main_menu.tscn"
+## 테스트에서는 false 로 두어 씬 전환을 막는다
+var run_clear_auto_return := true
+
+
+## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17)
+func _on_run_cleared() -> void:
+	var got := _bank_run()
+	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 메인 메뉴로 돌아갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
+	_game_over.visible = true
+	get_tree().paused = true
+	room.shelf_panel.hide()
+	_running = false
+	if run_clear_auto_return:
+		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
+			get_tree().paused = false
+			get_tree().change_scene_to_file(MENU_SCENE))
+
+
+func _show_game_over(reason: String) -> void:
+	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
+	var got := _bank_run()
+	var earned: int = got[0]
+	var rebirth_earned: int = got[1]
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
@@ -427,7 +456,7 @@ func _open_village() -> void:
 	if village.state != VillageFlow.State.SELL:
 		return  # 팔 것이 없어 바로 끝났다
 	_auto_sell(MetaService.sell_auto_count())
-	_announce("마을 판매 시작! 목록의 아이템을 전달 영역에 넣으세요", Color(0.5, 1, 0.6))
+	_announce("마을 판매 시작!", Color(0.5, 1, 0.6))
 
 
 ## 판매 목록에 없는 아이템: 용사가 맵 아무 곳에 던진다
@@ -454,7 +483,6 @@ func _float_text(pos: Vector2, text: String, color: Color) -> void:
 
 func _process_village(delta: float) -> void:
 	village.tick(delta)
-	_zone_label.text = "전달 영역\n" + _summary()
 	_refresh_quest()
 	if village.state == VillageFlow.State.DONE:
 		_village_close_timer -= delta
@@ -590,10 +618,13 @@ func _build_zone() -> void:
 	_shelf_hint.visible = false
 	add_child(_shelf_hint)
 	_zone_label = Label.new()
-	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, -56)
+	# 영역 안 아래쪽 가운데에 이름만 (아이템은 위쪽 격자에 놓인다)
+	_zone_label.text = "전달 영역"
+	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, DELIVERY_SHELF.size.y - 26)
+	_zone_label.size = Vector2(DELIVERY_SHELF.size.x, 22)
+	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_label.add_theme_font_size_override("font_size", 14)
 	_zone_label.add_theme_color_override("font_color", Color(0.23, 0.165, 0.1))
-	_zone_label.custom_minimum_size = Vector2(200, 0)
-	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_zone_label)
 
@@ -606,7 +637,10 @@ func _announce(text: String, color: Color) -> void:
 	banner.add_theme_color_override("font_color", color)
 	banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	banner.add_theme_constant_override("outline_size", 6)
-	banner.position = Vector2(380, 44)  # 방 위쪽 벽(y 90) 위에 자리 잡는다
+	# 방 위쪽 벽(y 90) 위, 화면 가로 가운데
+	banner.position = Vector2(0, 44)
+	banner.size = Vector2(1280, 0)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner)
 	var tween := create_tween()
