@@ -5,7 +5,7 @@ extends Node2D
 var item: ItemInstance
 var _box: ColorRect
 
-const SIZE := Vector2(14, 14)
+const SIZE := Vector2(28, 28)
 const COLORS := {"light": Color(0.6, 0.9, 0.5), "medium": Color(0.95, 0.8, 0.35), "heavy": Color(0.9, 0.45, 0.35)}
 
 
@@ -15,6 +15,7 @@ func setup(instance: ItemInstance) -> void:
 	if tex != null:
 		var sprite := Sprite2D.new()
 		sprite.texture = tex
+		sprite.scale = Vector2(2, 2)  # 16px 아이콘을 두 배로 (맵 안에서 잘 보이도록)
 		add_child(sprite)
 	else:
 		_box = ColorRect.new()

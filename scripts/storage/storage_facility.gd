@@ -24,11 +24,11 @@ const TIER_TOP := 22.0
 const TIER_STEP := 15.0
 const TIER_H := 12.0
 const TIER_PAD := 6.0
-const ICON_SIZE := 10.0
+const ICON_SIZE := 14.0
 ## 선반 바닥선은 position.y + FOOT 에 맞춘다 (칸 수가 바뀌어도 바닥은 그대로)
 const FOOT := 42.0
 ## 그림 배율 (원본 책장의 2/3)
-const SCALE := 2.0 / 3.0
+const SCALE := 1.0
 
 var _shape: RectangleShape2D
 var _icons: Array = []

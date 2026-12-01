@@ -10,8 +10,8 @@ const FEET_OFFSET := Vector2(0, 10)
 ## 걷기 애니메이션 (art/player/player_sheet.png: 80x144 셀 4열 x 4행)
 ## 행 0 = 앞 (아래), 행 1 = 옆 (오른쪽 보기, 왼쪽은 뒤집기), 행 3 = 뒤 (위)
 const SHEET := "res://art/player/player_sheet.png"
-const CELL := Vector2(80, 144)
-const SPRITE_SCALE := 0.4
+const CELL := Vector2(397, 330)  # 1191x1320 시트: 3열 x 4행
+const SPRITE_SCALE := 0.22
 var _sprite: AnimatedSprite2D
 
 
@@ -40,7 +40,7 @@ func _build_frames() -> SpriteFrames:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
 		frames.set_animation_speed(anim, 6.0)
-		for c in 4:
+		for c in 3:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = tex
 			atlas.region = Rect2(c * CELL.x, rows[anim] * CELL.y, CELL.x, CELL.y)
@@ -57,8 +57,9 @@ func _update_anim(v: Vector2) -> void:
 		_sprite.pause()
 		return
 	if absf(v.x) >= absf(v.y):
+		# 옆 행은 왼쪽을 보는 그림이다: 왼쪽으로 갈 때는 그대로, 오른쪽으로 갈 때는 뒤집는다
 		_sprite.animation = "side"
-		_sprite.flip_h = v.x < 0
+		_sprite.flip_h = v.x > 0
 	elif v.y > 0:
 		_sprite.animation = "down"
 		_sprite.flip_h = false

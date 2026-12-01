@@ -4,11 +4,11 @@ extends Node2D
 
 const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
-const ROOM := Rect2(24, 100, 1232, 480)  # 맵: 화면 가로를 거의 다 쓴다 (v1.1 1번 배치)
+const ROOM := Rect2(232, 100, 816, 480)  # 맵: 가운데, 왼쪽 목록 · 오른쪽 선반 창 사이 (겹치지 않음)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 1개 + 선반 추가 증강 최대 5회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
-const SHELF_POSITIONS := [Vector2(320, 175), Vector2(640, 175), Vector2(960, 175), Vector2(320, 365), Vector2(640, 365), Vector2(960, 365)]
+const SHELF_POSITIONS := [Vector2(380, 200), Vector2(640, 200), Vector2(900, 200), Vector2(380, 360), Vector2(640, 360), Vector2(900, 360)]
 
 var player: PlayerController
 var growth: GrowthUi
@@ -192,10 +192,10 @@ func _build_ui() -> void:
 	add_child(layer)
 	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
 	# 맵 왼쪽 (아이템 목록) 과 오른쪽 (선반 창) 에 맵 위쪽에 맞춰 놓는다
-	list_panel.position = Vector2(84, 90)
+	list_panel.position = Vector2(16, 100)
 	layer.add_child(list_panel)
 	shelf_panel = preload("res://scenes/ui_storage/shelf_panel.tscn").instantiate()
-	shelf_panel.position = Vector2(996, 90)
+	shelf_panel.position = Vector2(1064, 100)
 	layer.add_child(shelf_panel)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래

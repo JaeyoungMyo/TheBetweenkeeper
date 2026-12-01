@@ -2,7 +2,7 @@
 extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "scroll", "sword", "dagger", "helmet"]
-const ITEM_SPOT_Y := 262.0
+const ITEM_SPOT_Y := 300.0
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 
 ## 실행 중에는 true. 테스트에서는 false 로 두어 씬 전환을 막는다
@@ -65,7 +65,7 @@ func _ready() -> void:
 func _create_tutorial_items() -> void:
 	tutorial_items.clear()
 	for i in TUTORIAL_IDS.size():
-		var pos := Vector2(300 + i * 50, ITEM_SPOT_Y)  # 첫 선반 가까이 (선반이 맵 가운데 왼쪽에 있다)
+		var pos := Vector2(330 + i * 50, ITEM_SPOT_Y)  # 첫 선반 가까이
 		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
@@ -317,7 +317,7 @@ func _ensure_zone_item() -> void:
 	if not ItemManager.try_pick_up(it, it.world_position):
 		return
 	_zone_item = it
-	player.position = Vector2(146, 470)  # 전달 영역 앞
+	player.position = Vector2(305, 485)  # 전달 영역 안 (방 안)
 	_ui._deliver_item(it.instance_id)
 
 

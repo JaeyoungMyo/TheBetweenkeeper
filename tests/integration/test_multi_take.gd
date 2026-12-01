@@ -64,10 +64,10 @@ func test_delivered_item_can_be_taken_back_from_zone() -> void:
 	var im = room.get_node("/root/ItemManager")
 	var it = room.add_item(load("res://data/items/potion_hp.tres"), Vector2(500, 400))
 	im.try_pick_up(it, it.world_position)
-	room.player.position = Vector2(146, 470)
+	room.player.position = Vector2(305, 485)  # 전달 영역 안 (방 안)
 	ui._deliver_item(it.instance_id)
 	expect(DungeonManager.delivery.items.size() == 1 and im.carried_ids.is_empty(), "delivered into the zone")
-	room.player.position = Vector2(146, 470)
+	room.player.position = Vector2(305, 485)  # 전달 영역 안
 	expect(ui._take_from_zone(), "X at the zone takes the item back")
 	expect(im.carried_ids.size() == 1 and DungeonManager.delivery.items.is_empty(), "item is in hand again")
 	room.free()
