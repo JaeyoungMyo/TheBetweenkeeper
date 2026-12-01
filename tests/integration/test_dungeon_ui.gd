@@ -12,6 +12,8 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 	if ui == null:
 		room.free()
 		return
+	# 던전 1 의 입고는 무작위다 (보관하지 않으면 바닥 기준 40 근처까지 찬다). 흐름만 검사하므로 시드를 고정한다
+	DungeonManager.rng.seed = 1
 	ui.start_run()
 	expect(DungeonManager.flow.state == DungeonFlow.State.IN_BATTLE, "first battle started")
 	var guard := 0
