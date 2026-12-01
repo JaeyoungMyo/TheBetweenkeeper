@@ -2,7 +2,7 @@
 extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "scroll", "sword", "dagger", "helmet"]
-const ITEM_SPOT_Y := 300.0
+const ITEM_SPOT_Y := 280.0
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 
 ## 실행 중에는 true. 테스트에서는 false 로 두어 씬 전환을 막는다
@@ -317,7 +317,7 @@ func _ensure_zone_item() -> void:
 	if not ItemManager.try_pick_up(it, it.world_position):
 		return
 	_zone_item = it
-	player.position = Vector2(305, 485)  # 전달 영역 안 (방 안)
+	player.position = Vector2(305, 465)  # 전달 영역 안 (방 안)
 	_ui._deliver_item(it.instance_id)
 
 
@@ -345,7 +345,7 @@ func _grant_sp(n: int) -> void:
 	EconomyManager.add_run_sp(n)
 
 func _spawn_floor_item() -> void:
-	_floor_item = add_item(load("res://data/items/axe.tres"), Vector2(500, 430))
+	_floor_item = add_item(load("res://data/items/axe.tres"), Vector2(500, 410))
 
 
 var _floor_carried := false

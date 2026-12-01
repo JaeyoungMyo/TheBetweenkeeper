@@ -3,9 +3,9 @@ class_name DungeonUi
 extends CanvasLayer
 
 ## 전달 선반: 창고 방 오른쪽 아래 고정 위치 (U3-CG-1 = A). 플레이어가 가까이 가서 아이템을 넣는다
-const DELIVERY_SHELF := Rect2(250, 430, 110, 110)  # 전달 영역: 방 안 왼쪽 아래
+const DELIVERY_SHELF := Rect2(250, 410, 110, 110)  # 전달 영역: 방 안 왼쪽 아래
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
-const INTAKE_AREA := Rect2(380, 440, 660, 120)
+const INTAKE_AREA := Rect2(380, 420, 660, 120)
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := 16.0
 const BATTLE_GAP_SEC := 4.0
@@ -490,12 +490,12 @@ func _build_zone() -> void:
 	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room.add_child(z)
 	_shelf_hint = Label.new()
-	_shelf_hint.position = DELIVERY_SHELF.position + Vector2(-30, -26)
+	_shelf_hint.position = DELIVERY_SHELF.position + Vector2(DELIVERY_SHELF.size.x + 8, 40)
 	_shelf_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shelf_hint.visible = false
 	add_child(_shelf_hint)
 	_zone_label = Label.new()
-	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, DELIVERY_SHELF.size.y + 4)
+	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, -44)
 	_zone_label.custom_minimum_size = Vector2(200, 0)
 	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

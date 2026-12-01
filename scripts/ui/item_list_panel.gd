@@ -9,6 +9,7 @@ func _ready() -> void:
 	# 내용에 맞춰 줄어든다 (빈 목록일 때 큰 빈 상자가 보이지 않도록)
 	custom_minimum_size = Vector2(200, 0)
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_theme_constant_override("separation", 6)
 	add_child(_box)
 
 
@@ -20,6 +21,12 @@ func refresh(items: Array, capacity: int) -> void:
 	title.text = "아이템 목록 (%d / %d)" % [items.size(), capacity]
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(title)
+	if items.is_empty():
+		var empty := Label.new()
+		empty.text = "아이템 없음"
+		empty.modulate = Color(1, 1, 1, 0.55)
+		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_box.add_child(empty)
 	for item in items:
 		_box.add_child(make_entry(item))
 	# 가방 확장은 상점(C)에서만 살 수 있다 (목록에는 버튼을 두지 않는다)

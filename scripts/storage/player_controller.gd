@@ -39,8 +39,9 @@ func _build_frames() -> SpriteFrames:
 	for anim in rows:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
-		frames.set_animation_speed(anim, 6.0)
-		for c in 3:
+		frames.set_animation_speed(anim, 8.0)
+		# 걸음 순서: 가운데 자세 → 왼발 → 가운데 → 오른발 (발이 번갈아 나오도록)
+		for c in [1, 0, 1, 2]:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = tex
 			atlas.region = Rect2(c * CELL.x, rows[anim] * CELL.y, CELL.x, CELL.y)
