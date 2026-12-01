@@ -6,7 +6,8 @@ var _box := VBoxContainer.new()
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(200, 300)
+	# 내용에 맞춰 줄어든다 (빈 목록일 때 큰 빈 상자가 보이지 않도록)
+	custom_minimum_size = Vector2(200, 0)
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 

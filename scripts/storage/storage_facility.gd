@@ -51,6 +51,7 @@ func _ready() -> void:
 	label.name = "ShelfLabel"
 	label.text = data.display_name
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.position = Vector2(-22, -58)  # 선반 그림 위에 놓는다 (겹침 방지)
 	add_child(label)
 	refresh_look()
 
