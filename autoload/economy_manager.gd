@@ -11,7 +11,8 @@ var shelves_full := false
 ## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
 var free_rerolls := 0
 ## 레벨: 증강을 고를 때마다 오른다 (1에서 시작)
-var level := 1
+## 증강을 고른 횟수 (화면의 "증강 Lv." 표시). 레벨 · EXP 가 아니다
+var augment_level := 1
 ## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
 var run_rebirth := 0
 ## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다). 증강 구매와 리롤에도 쓴다
@@ -34,7 +35,7 @@ func _init() -> void:
 func reset_run() -> void:
 	augments = {}
 	shelves_full = false
-	level = 1
+	augment_level = 1
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
@@ -123,7 +124,7 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 		return false
 	run_sp -= price
 	# 증강을 고르면 레벨이 오르고, 증강 등급만큼 환생 포인트를 얻는다
-	level += 1
+	augment_level += 1
 	run_rebirth += int(config.get("rebirth_by_rarity", {}).get(a.get("rarity", "normal"), 1))
 	refresh_offers()
 	return true

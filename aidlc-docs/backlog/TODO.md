@@ -5,7 +5,7 @@
 ## 배포
 - [ ] Windows PC 에서 Godot 4.7.2 로 Windows Desktop 프리셋 내보내기 → `아공간관리인-windows.zip` 만들기 (`operations/deployment/deployment-plan.md` 참고)
 - [ ] 배포 전 검증 체크리스트 수행 후 `deployment-execution-summary.md` 작성 (아직 없는 파일)
-- [ ] 배포 빌드에 F1 디버그 메뉴 (`scripts/ui/debug_menu.gd`) 를 둘지 정한다
+- [x] 배포 빌드에 F1 디버그 메뉴 (`scripts/ui/debug_menu.gd`) 를 둘지 정한다 → 제거 (디버그 빌드에서만 생성, 2026-12-01)
 
 ## 수동 테스트 · 실제 플레이
 - [ ] `TEST.md` 항목을 실제 PC 에서 확인하고 문제는 번호와 함께 기록
@@ -34,5 +34,5 @@
 - [ ] 증강 가격 곡선 (6 + 2n, 등급 x1/x2/x3) 과 리롤 가격 (3 SP) 을 실제 플레이로 확인
 
 ## 코드 정리 (사용자 결정 필요)
-- [ ] `EconomyManager.level` 이름과 HUD `Lv.N` 표시 정리 (레벨 · EXP 는 없고 증강 구매 횟수만 센다)
-- [ ] `tests/` 의 `tmp_*.gd` 임시 파일 정리 여부
+- [x] `EconomyManager.level` 이름과 HUD `Lv.N` 표시 정리 → `augment_level` (옛 저장의 "level" 키는 읽기 호환) (2026-12-01)
+- [x] `tests/` 의 `tmp_*.gd` 임시 파일 정리 여부 → 저장소에 남은 임시 파일 없음 확인 (2026-12-01)

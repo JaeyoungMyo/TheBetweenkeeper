@@ -1585,3 +1585,11 @@
 **Context**: 문서 정리
 
 ---
+
+## 코드 정리 (백로그 5, 2)
+**Timestamp**: 2026-12-01T00:21:59+00:00
+**User Input**: "2. 디버그는 배포빌드에서 제거. 5. 코드정리 진행."
+**AI Response**: "F1 디버그 메뉴는 이미 OS.is_debug_build() 에서만 생성되므로 배포 빌드에 없음 (코드 변경 없음, 백로그 갱신). EconomyManager.level → augment_level (증강 횟수, HUD 표시, 저장 키 augment_level, 옛 level 키 읽기 호환, REQUIRED 에서 level 제거). tests/ 에 임시 파일 없음. 헤드리스 PBT seed=20261124 tests=143 failed=0"
+**Context**: 코드 정리
+
+---

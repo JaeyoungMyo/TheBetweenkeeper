@@ -24,7 +24,7 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	expect(e.buy_offer(0, m) and e.run_sp == 50 - 18, "epic costs 3x base (6) = 18 SP")
 	expect(m.capacity() == 4, "epic bag augment adds 3 (1 -> 4)")
 	expect(e.augment_price() == 8, "price rises by 2 after one purchase")
-	expect(e.level == 2 and e.run_rebirth == 3, "buying an epic augment levels up and gives 3 rebirth points")
+	expect(e.augment_level == 2 and e.run_rebirth == 3, "buying an epic augment levels up and gives 3 rebirth points")
 	e.free()
 
 
