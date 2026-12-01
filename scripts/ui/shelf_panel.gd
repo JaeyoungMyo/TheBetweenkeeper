@@ -35,6 +35,14 @@ func show_for(state: FacilityState, items: Dictionary, title := "") -> void:
 		hint.text = "%s  ·  E: 선반 닫기" % title
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_box.add_child(hint)
+		var keys := Label.new()
+		keys.name = "shelf-keys"
+		keys.text = "1~6 넣기 · ↑↓ 칸 · ←→ 아이템 · Space 표시 · X 꺼내기"
+		keys.add_theme_font_size_override("font_size", 12)
+		keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		keys.modulate = Color(1, 1, 1, 0.7)
+		keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_box.add_child(keys)
 	_order.clear()
 	_marked.clear()
 	_buttons.clear()
@@ -135,7 +143,7 @@ func _highlight() -> void:
 func _make_slot(state: FacilityState, items: Dictionary, i: int) -> Control:
 	var slot := Control.new()
 	slot.name = "shelf-slot-%d" % i
-	slot.custom_minimum_size = Vector2(180, 470.0 / state.slot_count - 10)
+	slot.custom_minimum_size = Vector2(180, 446.0 / state.slot_count - 10)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bg := ColorRect.new()
 	bg.color = Color(0.2, 0.16, 0.12)

@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		return
 	if _village_active:
 		# Enter: 지금까지 넣은 것만 팔고 마을 판매를 끝낸다
-		if Input.is_action_just_pressed("village_skip"):
+		if Input.is_action_just_pressed("village_skip") and not GrowthUi.any_open:
 			village.finish_now()
 		_process_village(delta)
 		return

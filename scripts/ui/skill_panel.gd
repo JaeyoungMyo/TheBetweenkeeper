@@ -183,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_move(0, 1)
 	elif event.is_action_pressed("ui_up"):
 		_move(0, -1)
-	elif event.is_action_pressed("ui_accept") and _sel_id != "":
+	elif GrowthUi.is_confirm_key(event) and _sel_id != "":
 		_upgrade(_sel_id)
 	else:
 		return

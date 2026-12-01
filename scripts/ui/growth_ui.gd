@@ -8,6 +8,8 @@ var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _message := ""
 var _open := false
+## 상점이 열려 있는지 (다른 화면이 같은 Enter 를 중복 처리하지 않도록)
+static var any_open := false
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
 var _sel := 0
 var _cards: Array = []
@@ -54,9 +56,14 @@ func _input(event: InputEvent) -> void:
 	elif _open and event.is_action_pressed("ui_left"):
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
-	elif _open and event.is_action_pressed("ui_accept"):
+	elif _open and is_confirm_key(event):
 		_buy(_sel)
 		get_viewport().set_input_as_handled()
+
+
+## 구매 확인은 Enter 만 (Space 는 선반 표시 키와 헷갈려 실수 구매가 나므로 제외)
+static func is_confirm_key(event: InputEvent) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER)
 
 
 func _move_sel(delta: int) -> void:
@@ -94,6 +101,7 @@ func open() -> void:
 	if EconomyManager.offers.is_empty():
 		EconomyManager.refresh_offers()
 	_open = true
+	any_open = true
 	_message = ""
 	_rebuild()
 	panel.show()
@@ -102,6 +110,7 @@ func open() -> void:
 
 func close() -> void:
 	_open = false
+	any_open = false
 	panel.hide()
 	if not _pause_menu_open():
 		get_tree().paused = false

@@ -154,7 +154,7 @@ func _start_guide() -> void:
 func _build_steps() -> Array:
 	var s := []
 	# 1. 아이템 적재
-	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 살금살금 다가가 볼까요? [b]방향키[/b] 로 움직여 볼까요~", "check": func() -> bool: return _near_any_item()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 살금살금 가 볼까요? [b]방향키[/b] 로 움직여요~ (임시 10개)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 좋아요! [b]X[/b] 키를 눌러서 아이템을 주워 볼까요?", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 잘했어요! 이제 저기 선반 [b]앞[/b] 으로 가 볼까요?", "check": func() -> bool: return _near_shelf0()})
 	s.append({"text": "[b]1. 아이템 적재[/b] 선반 앞에 도착했어요~ [b]E[/b] 키를 누르면 선반이 열려요!", "check": func() -> bool: return _ui != null and room_panel_visible()})
@@ -168,7 +168,7 @@ func _build_steps() -> Array:
 			_was_open = true
 			return false
 		return _was_open and shelf_closed_by_key})
-	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 봐요~ (집고 → 선반 앞 → E → 1·2·3 키) 손에는 [b]2개[/b] 까지 들 수 있고, 칸이 가득 차면 다른 칸 번호를 눌러 보세요!", "check": func() -> bool: return _all_stored()})
+	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 봐요~ (집고 → 선반 앞 → E → 1·2·3 키) 손에는 [b]10개[/b] 까지 들 수 있고, 칸이 가득 차면 다른 칸 번호를 눌러 보세요!", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Space 로 표시하고 X 로 꺼낸다
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 선반을 [b]E[/b] 로 열고, 꺼낼 아이템에 [b]Space[/b] 를 눌러 [b]✔[/b] 표시를 해 보세요. 두 개 이상 표시한 뒤 [b]X[/b] 를 누르면 한 번에 꺼내져요!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했어요! 이제 손에 든 아이템을 [b]1[/b] · [b]2[/b] 키로 다시 넣어 주세요. 선반이 닫혔다면 [b]E[/b] 로 다시 열어 주세요.", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
@@ -187,12 +187,8 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져요! 선반 아이템 절반이 바닥에 떨어졌어요. 바닥의 아이템을 주워서 다시 선반에 넣어 주세요 (E 로 열고 1~6 키).", "enter": func() -> void: _collapse_demo(), "check": func() -> bool: return _collapse_done()})
 	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 위쪽 [b]바닥 N/M[/b] 은 바닥에 정리되지 않은 아이템 수예요. 쓰러져서 떨어진 물건이 쌓여 M개를 넘으면 게임오버예요. 튜토리얼에서는 연습이라 게임오버가 나지 않아요. 증강과 스킬로 M을 늘릴 수 있어요!"})
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 눌러 메뉴를 열고, 한 번 더 [b]ESC[/b] 로 닫아 보세요. 메뉴에서 게임을 멈추고 조작 안내도 볼 수 있어요.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
-	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 [b]수면[/b] → [b]마을 방문[/b] 순서로 진행돼요."})
-	s.append({"info": true, "text": "[b]쓰러짐과 게임오버[/b] 긴급 요청을 시간 안에 못 채우면 용사가 쓰러지고, 선반 아이템 절반이 바닥에 떨어져요. 쓰러져도 게임오버는 아니에요! 바닥에 정리되지 않은 아이템이 [b]40개[/b] 쌓이면 게임오버예요."})
-	s.append({"info": true, "text": "[b]마을 방문과 무게[/b] 마을에서는 용사에게 판 물건 5개마다 SP 1을 받아요. 시간이 끝나면 남은 물건은 맵으로 돌아가요. 증강은 SP 로 상점에서 사요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가니까, 넘치면 다른 칸을 써 주세요!"})
-	s.append({"info": true, "text": "[b]메뉴[/b] [b]P[/b] 나 [b]ESC[/b] 는 메뉴예요. 메뉴에서 게임을 멈추고, 설정과 조작 안내도 볼 수 있어요~"})
-	s.append({"info": true, "text": "[b]스킬과 환생[/b] 판에서 모은 스킬 포인트는 판이 끝나거나 메뉴의 환생에서 쌓여요. 메인 메뉴의 스킬에서 찍으면 계속 남아요. 던전 2 에 도달하면 환생할 수 있어요."})
-	s.append({"info": true, "text": "[b]조작 요약[/b] 이동 방향키 · 줍기 X · 선반 열기 E (열면 이동이 잠겨요, 꺼내면 자동으로 닫혀요) · 칸 고르기 ↑↓ · 아이템 고르기 ←→ · 표시 Space · 꺼내기 X (표시한 것 전부) · 칸에 넣기 1~6 · 내려놓기 Z · 증강 상점 B (R 리롤) · 메뉴 P 또는 ESC. 대시 (Shift) 와 같은 아이템 찾기 (Q) 는 메인 메뉴에서 스킬을 찍어야 쓸 수 있어요. 헷갈리면 언제든 다시 봐 주세요!"})
+	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전은 전투 3~5회로 이루어져요. 전투가 끝날 때마다 아이템이 들어오니까, 바닥에 쌓이기 전에 선반에 정리해 주세요! 전투를 끝내면 SP 1, 던전을 끝내면 SP 3 을 받아요. 던전이 끝나면 수면 → 마을 방문 순서로 진행돼요. [b]쓰러짐[/b] 긴급 요청을 못 채우면 용사가 쓰러지고 선반 아이템 절반이 바닥에 떨어져요. 쓰러져도 게임오버는 아니지만, 바닥에 정리 안 된 아이템이 [b]40개[/b] 쌓이면 게임오버예요. [b]마을[/b] 판 물건 5개마다 SP 1을 받아요. 선반 칸 하나는 무게 [b]12[/b] 까지만 들어가요."})
+	s.append({"info": true, "text": "[b]메뉴와 스킬[/b] [b]P[/b] 나 [b]ESC[/b] 로 메뉴를 열면 게임을 멈추고 조작 안내도 볼 수 있어요. 판에서 모은 SP 는 판이 끝나거나 환생하면 쌓이고, 메인 메뉴의 스킬에서 찍으면 계속 남아요. [b]조작 요약[/b] 이동 방향키 · 줍기 X · 선반 열기 E (열면 이동이 잠기고, 꺼내면 자동으로 닫혀요) · 칸 ↑↓ · 아이템 ←→ · 표시 Space · 꺼내기 X · 넣기 1~6 · 전달 Z · 증강 상점 B (Enter 구매, R 리롤)."})
 	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했어요! 이제 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 봐요. 시작 버튼을 누르면 메인 메뉴로 돌아가요~"})
 	return s
 
