@@ -27,5 +27,5 @@ func test_dungeon_table_values_valid() -> void:
 	var all := DungeonTable.load_all()
 	expect(all.size() == 10, "10 dungeons in table")
 	expect(DungeonTable.is_valid(all), "Q in 2..10, non-decreasing, lines 1..3")
-	expect(int(DungeonTable.get_config(1)["intake_min"]) == 5 and int(DungeonTable.get_config(1)["intake_max"]) == 9, "intake 5..9 per battle")
+	expect(int(DungeonTable.get_config(1)["intake_min"]) == 6 and int(DungeonTable.get_config(1)["intake_max"]) == 10, "intake 6..10 per battle")
 	expect(int(DungeonTable.get_config(1)["quest_count"]) == 1, "dungeon 1 = 1 quest")

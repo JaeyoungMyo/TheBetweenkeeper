@@ -97,7 +97,7 @@ func test_rebirth_points_bank_into_skill_points() -> void:
 	m.reset_all()
 
 
-func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
+func test_time_bonus_skill_adds_five_seconds_per_level() -> void:
 	var m = _meta()
 	expect(m.quest_time_bonus() == 0.0, "no time bonus at start")
 	m.bank(100, randi() + 1)
@@ -105,7 +105,7 @@ func test_time_bonus_skill_adds_three_seconds_per_level() -> void:
 	m.upgrade("fail_limit")
 	m.upgrade("time_bonus")
 	m.upgrade("time_bonus")
-	expect(m.quest_time_bonus() == 8.0, "level 2 gives +8 seconds")
+	expect(m.quest_time_bonus() == 10.0, "level 2 gives +10 seconds")
 	m.reset_all()
 
 
