@@ -23,7 +23,7 @@ static func keep_text(config: Dictionary) -> String:
 	return "%s 는 남겨요" % " · ".join(parts) if not parts.is_empty() else "모두 팔아요"
 
 
-## 보관 최소치 (분류별): 마을에서 그 분류를 이만큼 남긴다 (물약 2 · 무기 1 · 방어구 1). 목록에 없는 분류는 전부 판다
+## 보관 최소치 (분류별, 던전마다 다름 = village.json sell_reserve_by_dungeon): 마을에서 그 분류를 이만큼 남긴다. 목록에 없는 분류는 전부 판다
 static func reserve_for(config: Dictionary, item: ItemInstance) -> int:
 	return int((config["sell_reserve_by_category"] as Dictionary).get(item.data.category, config["sell_reserve_default"]))
 

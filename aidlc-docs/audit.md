@@ -2449,3 +2449,11 @@
 **Context**: 밸런스 측정 (persona-rules.md 초보, beginner-behavior-rules.md 1~11절), dungeon_manager.gd · dungeon_flow.gd · quest_controller.gd · dungeon_ui.gd 판 흐름, balance-beginner-godot-proficiency-2026-12-02.md (신규)
 
 ---
+
+---
+
+## 이전 초보 클리어 결과 확인 · 코드 불일치 문서를 코드 기준으로 정리
+**Timestamp**: 2026-12-02T02:55:23+0000
+**User Input**: "이전에 초보자가 환생하면서 스킬찍으면 환생 10번안에 클리어가가능했는데 뭐가 바뀐거야? 코드불일치는 모두 코드기준으로 변경해줘"
+**AI Response**: 이전 초보 클리어 (환생 중앙값 8.5) 결과 (`persona-results-2026-12-01.md`) 는 실제 Godot 가 아니라 `persona-rules.md` 를 옮긴 근사 모델로 계산된 값이다. 그 모델은 자동 보관 (레벨 x 2개), 요청 물건 표시 (찾기 95%) 등 현재 게임에 없는 값을 쓴다. 현재 게임 코드에서는 찾기 기본 0%, 자동 보관 스킬은 판매 자동화로 바뀌었다. 코드 기준으로 정리: 쓰러짐 낙하 기본 비율 설명 50% → 80% (`skills.json`, `skill-points.md`, 기획서 v1.3 2곳), 판 SP 주석 1/3 → 3/9 (`economy_manager.gd`), 보관 최소치 고정 값 → 던전별 `village.json` (`persona-rules.md`, `village_rules.gd` 주석). 헤드리스 PBT 175 / 실패 0.
+**Context**: balance persona-results-2026-12-01.md (근사 모델), skills.json, economy_manager.gd, village.json, 기획서 v1.3 낙하 비율
