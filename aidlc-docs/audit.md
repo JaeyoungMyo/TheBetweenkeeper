@@ -2465,3 +2465,11 @@
 **User Input**: "낙하비율을 70프로로 낮추고 초보자를 다시 돌려봐."
 **AI Response**: 쓰러짐 낙하 기본 비율 80% → 70% (`meta_service.gd`, 스킬 설명, 기획서 v1.3 2곳, requirements FR-30, TEST.md, skill-points). 테스트 기대값 갱신 (기본 70%, 증강·스킬 2단계 50%). 헤드리스 PBT 175 / 실패 0. 이후 초보 10캠페인을 실제 Godot 헤드리스로 다시 측정 (별도 서브에이전트).
 **Context**: 쓰러짐 낙하 비율 (기획서 8.5절, FR-30), meta_service.gd `collapse_drop_ratio`
+
+---
+
+## 초보 10캠페인 실측 (쓰러짐 낙하 70%, 실제 Godot 헤드리스)
+**Timestamp**: 2026-12-02T13:05:27+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌려 클리어 시간과 결과를 측정합니다. Python 모델이나 자체 계산식은 금지입니다. 필수 조건: - Godot 실행 파일: /tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64 (헤드리스). 실행 예: G=...; timeout 1800 $G --headless --path . -s res://tests/_sim_beg70_<고유이름>.gd - 임시 드라이버는 tests/ 아래 고유 이름으로 만든다. tests/_sim_tmp.gd 는 다른 세션 파일이니 절대 쓰거나 지우지 않는다. 실행 후 드라이버와 .uid 를 삭제한다. - 게임 autoload (DungeonManager, ItemManager, EconomyManager, MetaService, SaveService) 와 DungeonManager.flow 등 실제 API 를 호출해 플레이를 흉내 낸다. - 초보 행동 규칙: aidlc-docs/balance/beginner-behavior-rules.md (1~11절, 11절 숙련도 포함) 와 persona-rules.md 의 초보 관련 값을 따른다. - 쓰러짐 낙하 비율은 이번에 기본 70% 로 바뀌었다 (MetaService.collapse_drop_ratio). - 10캠페인 = 10회 독립 실행 (시드 20261401~20261410). 환생 한도 30판. 결과 문서: aidlc-docs/balance/balance-beginner-godot-fall70-2026-12-02.md 에 새 파일로 쓴다. 기존 파일은 수정하지 않는다. aidlc-docs/audit.md 맨 끝에 이번 요청 기록을 한 개 덧붙인다. 커밋과 push 는 하지 않는다. (보고 형식: 캠페인 1~10 결과, 클리어 수, 클리어 시간 중앙값·평균·최소·최대, 환생 중앙값, 낙하 80% 실측 대비 한 줄, 한계, 임시 파일 삭제 확인)"
+**AI Response**: 초보 패르소나 10캠페인 (시드 20261401~20261410, 숙련도 11절 적용, 쓰러짐 낙하 기본 70%) 을 Godot 4.7.2 헤드리스로 실제 autoload·dungeon·storage·village 코드를 호출해 측정했다. 임시 드라이버 `tests/_sim_beg70_run.gd` 와 선반 대역 `tests/_sim_beg70_room.gd` 를 만들어 돌린 뒤 두 파일과 `.uid`, scratchpad 의 측정 메타 파일을 삭제했다. 게임 코드는 수정하지 않았다. 결과: 클리어 0/10, 환생 30 (전 캠페인 상한), 최고 도달 던전 중앙값 7 (범위 7~8), 쓰러짐 0. 낙하 80% 기록 (`balance-beginner-godot-proficiency-2026-12-02.md`) 과 비교해 쓰러짐이 두 측정 모두 0 이라 낙하 비율은 결과에 영향이 없었고, 평균 차이는 드라이버 재작성에 따른 구현 차이로 보인다. 새 파일 `aidlc-docs/balance/balance-beginner-godot-fall70-2026-12-02.md` 를 썼다. 기존 파일은 수정하지 않았다. 검증: 헤드리스 10캠페인 실행 완료 (exit 0, 오류 없음). 남은 것: 요청 실패가 측정에서 나오지 않아 초보의 실제 요청 실패율은 반영되지 않았다 (문서 8절 참고). 커밋·push 는 하지 않았다.
+**Context**: balance 초보 패르소나 실측 (beginner-behavior-rules.md 1~11절, persona-rules.md), 쓰러짐 낙하 비율 기본 70% (MetaService.collapse_drop_ratio, 기획서 쓰러짐 절)
