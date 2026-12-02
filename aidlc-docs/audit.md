@@ -2497,3 +2497,26 @@
 **User Input**: "수량 2를 넘을때 초과분을 2초로 해줘."
 **AI Response**: 요청 제한 시간의 수량 초과분 보너스를 1개당 6초에서 2초로 바꿈 (`dungeon_flow.gd quest_spec`). 기획서 v1.3 7.5절, requirements FR-27, balance/dungeon-difficulty.md, construction/difficulty-by-dungeon.md 수정. 헤드리스 PBT 175 / 실패 0. 결과: 던전 10 제한 시간 123초 → 상한 계산 (15 + 2 x 18 = 51초).
 **Context**: 기획서 v1.3 7.5절, dungeon_flow.gd `quest_spec`
+
+---
+
+## 초보 패르소나 10캠페인 실제 Godot 측정 (스킬 구매 순서 · 숙련도 적용)
+**Timestamp**: 2026-12-02T14:48:51+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로**, **스킬을 찍으면서** 돌려 클리어 시간과 결과를 측정합니다. Python 모델이나 자체 계산식은 금지입니다.
+
+필수 조건:
+- Godot 실행 파일: /tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64 (헤드리스). 임시 드라이버는 tests/_sim_final_run.gd 로 만들고 실행 후 삭제 (.uid 포함). tests/_sim_tmp.gd 는 다른 세션 파일이니 건드리지 않는다. 게임 코드는 수정하지 않는다.
+- 게임 autoload (DungeonManager, ItemManager, EconomyManager, MetaService, SaveService) 와 DungeonManager.flow 등 실제 API 를 호출해 플레이를 흉내 낸다. 필요한 API 는 scripts/dungeon/*.gd, autoload/*.gd, scripts/ui/skill_panel.gd 를 읽는다.
+- 초보 행동 규칙: aidlc-docs/balance/beginner-behavior-rules.md 전체 (1~11절). 특히 **7절 스킬 구매 순서 (판이 끝난 뒤 포인트로 찍기)** 와 **11절 숙련도** 를 적용한다. 숙련도: 캠페인 안 환생 횟수 k 에 따라 조작 시간 x (1 - 0.03k) (최소 0.6배), 보관 +k//3 (최대 +4), 찾기 성공률 +3%p per 환생 (최대 90%), 실수 -5%p per 환생 (최소 0).
+- 요청 실패는 규칙대로 발생하게 한다 (3절). 찾기 기본 성공률은 이전 측정 (aidlc-docs/balance/balance-beginner-godot-misses-2026-12-02.md) 의 값을 그대로 쓴다.
+- 현재 게임 설정 (코드 값을 그대로 쓴다): 쓰러짐 낙하 기본 50% (MetaService.collapse_drop_ratio), 긴급 요청 수량 던전별 3·3·6·6·8·9·11·12·14·20, 요청 제한 시간 = 기본 + 수량 2 초과분 1개당 **2초**, 요청 제한 시간 증강 +5초, 바닥 게임오버 35개 초과, 판 SP 전투 3 · 클리어 9.
+- 10캠페인 = 10회 독립 실행 (시드 20261601~20261610, DungeonManager.rng.seed 설정). 새 게임에서 던전 1 부터 던전 10 클리어까지. 환생 한도 30판. 판이 끝날 때마다 포인트로 스킬을 구매 (7절 순서).
+- 기록: 클리어 여부, 클리어 시간 (게임 누적 초), 환생 횟수, 쓰러짐 횟수, 요청 성공·실패, 최고 도달 던전, 판마다 찍은 스킬 레벨 합 (마지막 판 기준) 한 줄.
+- 측정 중 생기는 user://save.dat 은 캠페인마다 지운다. 실행 전 user://meta.cfg 를 백업하고 끝나면 원래 내용으로 되돌린다 (실사용 데이터 보호). 측정 후 저장 폴더에 save.dat 이 남지 않았는지 확인한다.
+- 결과 문서: aidlc-docs/balance/balance-beginner-godot-final-2026-12-02.md 에 새 파일로 쓴다 (실행 명령, 시드, 규칙 적용, 10캠페인 표, 중앙값·평균·최소·최대, 이전 측정 (낙하 80%, 요청 실패 반영 드라이버) 과 비교, 한계). 기존 파일은 수정하지 않는다.
+- aidlc-docs/audit.md 맨 끝에 기록 1개를 덧붙인다 (기존 기록 수정 금지). 커밋과 push 는 하지 않는다.
+
+보고 (한국어, 요약 표): 캠페인 1~10 결과, 클리어 수, 클리어 시간 중앙값·평균·최소·최대, 환생 중앙값, 마지막 판 스킬 합, 이전 측정 대비 한 줄, 한계, 임시 파일 · save.dat 정리 확인.
+최종 응답은 위 요약만 담으세요."
+**AI Response**: 실제 autoload (DungeonManager.flow, 퀘스트 · 수면 · 바닥 게임오버, ItemManager, EconomyManager 증강 상점, VillageFlow 마을 판매, MetaService 스킬 구매 · bank) 를 호출하는 헤드리스 드라이버로 10캠페인을 측정했다 (런처 + 본체 두 파일, -s 실행, 측정 후 삭제). 게임 코드는 수정하지 않았다. 결과: **0 / 10 클리어**, 10캠페인 모두 30판 상한 도달 (300판 전부 바닥 35개 초과 게임오버), 최고 도달 던전 5~7, 요청 성공 362 / 실패 17, 마지막 판 스킬 합 32 (전 스킬 최대). 클리어 시간 중앙값 없음. 이전 측정 (9/10) 과 크게 다르며 원인은 바닥 정리 처리량 (전투당 2~3개, 입고 6~18개) 으로 확인했다. 이전 드라이버가 삭제되어 직접 대조는 하지 못했다. 결과 문서: aidlc-docs/balance/balance-beginner-godot-final-2026-12-02.md 신규. 단위 테스트는 코드 변경이 없어 실행하지 않았다. 사용자 meta.cfg · settings.cfg 는 백업 복원 후 cmp 로 확인했고, save.dat 은 측정 전후 모두 없다. 남은 것: 바닥 정리 가정 (이동 · 선반 열기 · 전투 사이 정리) 의 검증, 이전 드라이버와의 차이 해소, 커밋 · push 는 하지 않음.
+**Context**: 밸런스 측정 (초보 패르소나, 실제 Godot 코드) · beginner-behavior-rules.md 1~11절 · balance-beginner-godot-final-2026-12-02.md (신규)
