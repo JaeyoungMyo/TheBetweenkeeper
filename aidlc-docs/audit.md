@@ -2427,3 +2427,25 @@
 **User Input**: "문서와 다른거 1. 5초로해서 모두수정 2. 35개로해서 모두수정 3. 쓰러짐은 게임오버랑 관련없음. 초보가 30번 환생해도 안되는건 숙련도가 쌓이지않아서 그런거같애. 환생마다 숙련도가 조금씩 늘어나게 페르소나를 수정해줘."
 **AI Response**: (1) 긴급 요청 제한 시간 증강 값과 공식을 5초로 맞춤 (`augments.json` 5, `dungeon_flow.gd` 는 증강 값 사용). 기획서 v1.3, requirements, balance 문서의 +3초를 +5초로 수정. (2) 게임오버 기준 40 → 35 (코드 상수 35 와 일치). 기획서, requirements, application-design, balance 문서, 주석 수정. (3) 쓰러짐 횟수로 게임오버를 내던 죽은 경로 제거 (`FailureCounter` 한도, `game_over_reached` 신호와 핸들러, `failure_bonus`). 테스트 기대값도 맞춤. (4) 초보 숙련도 규칙 추가: 캠페인 안 환생 횟수 k 에 따라 조작 시간 -3%/환생 (최소 0.6배), 보관 +1칸 per 3 환생, 찾기 성공률 +3%p/환생, 실수 -5%p/환생 (`beginner-behavior-rules.md` 11절, `personas.md`). 헤드리스 PBT 175 / 실패 0.
 **Context**: 기획서 v1.3 8.4절 · 7.5절, requirements FR-27 · FR-29 · D-06, failure_counter.gd, beginner-behavior-rules.md 11절
+
+---
+
+## 초보 숙련도 실측 (실제 Godot 헤드리스 10캠페인)
+**Timestamp**: 2026-12-02T11:33:31+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌려 클리어 시간과 결과를 측정합니다. Python 모델이나 자체 계산식은 금지입니다.
+
+필수 조건:
+- Godot 실행 파일: /tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64 (헤드리스). 실행 예: G=/tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64; timeout 1800 $G --headless --path . -s res://tests/_sim_beg_<고유이름>.gd
+- 임시 드라이버는 tests/ 아래 고유 이름 (예: tests/_sim_beg_숙련도.gd) 으로 만든다. tests/_sim_tmp.gd 는 다른 세션 파일이니 절대 쓰거나 지우지 않는다. 실행 후 드라이버와 .uid 를 삭제한다.
+- 게임 autoload (DungeonManager, ItemManager, EconomyManager, MetaService, SaveService) 와 DungeonManager.flow 등 실제 API 를 호출해 플레이를 흉내 낸다. 필요한 API 는 scripts/dungeon/*.gd, autoload/*.gd 를 읽는다.
+- 초보 행동 규칙: aidlc-docs/balance/beginner-behavior-rules.md 의 1~10절 과 persona-rules.md 의 초보 관련 값. 이번 측정에는 **11절 숙련도 (환생마다 성장) 를 반드시 적용한다**: 캠페인 안 환생 횟수 k 에 따라 조작 시간 x (1 - 0.03k) (최소 0.6배), 보관 한도 +k//3 (최대 +4), 요청 아이템 찾기 성공률 +3%p per 환생 (최대 90%), 실수 확률 -5%p per 환생 (최소 0). 숙련도는 캠페인마다 0 에서 시작한다.
+- 10캠페인 = 10회 독립 실행 (시드 20261301~20261310 등 고정, DungeonManager.rng.seed 설정). 각 캠페인은 새 게임에서 던전 1 부터 던전 10 클리어까지. 환생 한도 30판. 기록: 클리어 여부, 클리어 시간 (게임 누적 초), 환생 횟수, 쓰러짐 횟수, 최고 도달 던전, 판마다 환생 누적 (k) 추이 한 줄.
+- 측정은 실제 게임의 규칙 (쓰러짐은 게임오버가 아니다, 게임오버는 바닥 아이템 35개 초과 기준, 긴급 요청 제한 시간 증강 +5초) 을 따른다. 이 값이 게임 코드와 다르면 측정을 멈추고 보고한다.
+- 결과 문서: aidlc-docs/balance/balance-beginner-godot-proficiency-2026-12-02.md 에 새 파일로 쓴다 (실행 명령, 시드, 규칙 적용 방식, 10캠페인 표, 중앙값·평균·최소·최대, 숙련도 적용 전 (aidlc-docs/balance/balance-beginner-godot-2026-12-02.md) 과 비교, 한계). 기존 파일은 수정하지 않는다.
+
+보고 (한국어, 요약 표): 캠페인 1~10 결과, 클리어 수, 클리어 시간 중앙값 · 평균 · 최소 · 최대, 환생 중앙값, 숙련도 적용 전 대비 변화 한 줄, 한계, 임시 파일 삭제 확인.
+최종 응답은 위 요약만 담으세요."
+**AI Response**: 초보 10캠페인을 실제 Godot 헤드리스 게임 코드로 측정 (숙련도 11절 적용). 게임 코드는 수정하지 않았다. 임시 드라이버 tests/_sim_beg_숙련도.gd 는 측정 후 삭제. 결과: 클리어 0/10, 모든 캠페인이 30판 상한까지 게임오버 반복, 최고 도달 던전 6~7 (중앙값 7). 숙련도 효과만 끈 대조 실행 (같은 드라이버) 은 최고 던전 4~5 (중앙값 5). 시간 기준 값 (바닥 35 초과, 긴급 요청 +5초, 쓰러짐은 게임오버 아님) 은 게임 코드와 일치 확인 후 진행. 쓰러짐 기본 낙하 비율 (코드 0.8 vs 스킬 설명 50%) 불일치는 쓰러짐 0 이라 결과에 영향 없음, 사용자 판단 필요. 이동 속도 스킬은 드라이버에서 미반영. 문서: aidlc-docs/balance/balance-beginner-godot-proficiency-2026-12-02.md (신규). 헤드리스 PBT 미실행 (게임 코드 무변경). 커밋 · push 는 하지 않았다.
+**Context**: 밸런스 측정 (persona-rules.md 초보, beginner-behavior-rules.md 1~11절), dungeon_manager.gd · dungeon_flow.gd · quest_controller.gd · dungeon_ui.gd 판 흐름, balance-beginner-godot-proficiency-2026-12-02.md (신규)
+
+---
