@@ -2520,3 +2520,11 @@
 최종 응답은 위 요약만 담으세요."
 **AI Response**: 실제 autoload (DungeonManager.flow, 퀘스트 · 수면 · 바닥 게임오버, ItemManager, EconomyManager 증강 상점, VillageFlow 마을 판매, MetaService 스킬 구매 · bank) 를 호출하는 헤드리스 드라이버로 10캠페인을 측정했다 (런처 + 본체 두 파일, -s 실행, 측정 후 삭제). 게임 코드는 수정하지 않았다. 결과: **0 / 10 클리어**, 10캠페인 모두 30판 상한 도달 (300판 전부 바닥 35개 초과 게임오버), 최고 도달 던전 5~7, 요청 성공 362 / 실패 17, 마지막 판 스킬 합 32 (전 스킬 최대). 클리어 시간 중앙값 없음. 이전 측정 (9/10) 과 크게 다르며 원인은 바닥 정리 처리량 (전투당 2~3개, 입고 6~18개) 으로 확인했다. 이전 드라이버가 삭제되어 직접 대조는 하지 못했다. 결과 문서: aidlc-docs/balance/balance-beginner-godot-final-2026-12-02.md 신규. 단위 테스트는 코드 변경이 없어 실행하지 않았다. 사용자 meta.cfg · settings.cfg 는 백업 복원 후 cmp 로 확인했고, save.dat 은 측정 전후 모두 없다. 남은 것: 바닥 정리 가정 (이동 · 선반 열기 · 전투 사이 정리) 의 검증, 이전 드라이버와의 차이 해소, 커밋 · push 는 하지 않음.
 **Context**: 밸런스 측정 (초보 패르소나, 실제 Godot 코드) · beginner-behavior-rules.md 1~11절 · balance-beginner-godot-final-2026-12-02.md (신규)
+
+---
+
+## 초보 패르소나 10캠페인 (전 스킬 최대, 실제 Godot 코드)
+**Timestamp**: 2026-12-02T06:40:00+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌린다. 가정: **모든 스킬을 최대 레벨로 찍은 상태** (합 32). 찍는 비용은 측정에서 무시하고 캠페인 시작부터 전부 최대로 둔다. Python 모델이나 자체 계산식은 금지."
+**AI Response**: 헤드리스 Godot 드라이버 (실제 autoload 호출, 임시 파일 2개 + uid, 측정 후 삭제) 로 시드 20261701~20261710 10캠페인을 돌렸다. 전 스킬 최대 (MetaService.levels 메모리 설정). 결과: **0 / 10 클리어**, 10캠페인 모두 환생 30판 상한, 최고 던전 5~6, 요청 성공 290 / 실패 0, 쓰러짐 0, 전부 바닥 65 초과 게임오버. 기준선 (balance-beginner-godot-final-2026-12-02.md, 0/10) 과 같은 결과이며, 기준선 문서의 "스킬 없이" 설명은 실제로는 판마다 쌓인 스킬이었음을 기록했다. 결과 문서: aidlc-docs/balance/balance-beginner-allskills-2026-12-02.md (신규). 게임 코드 수정 없음. user meta.cfg · settings.cfg 는 cmp 로 원래와 같음 확인, save.dat 없음. 커밋 · push 하지 않음.
+**Context**: 밸런스 측정 (초보 패르소나, 실제 Godot 코드) · beginner-behavior-rules.md 1~11절 · balance-beginner-allskills-2026-12-02.md (신규)
