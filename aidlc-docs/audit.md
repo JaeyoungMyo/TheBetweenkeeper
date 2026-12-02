@@ -2528,3 +2528,11 @@
 **User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌린다. 가정: **모든 스킬을 최대 레벨로 찍은 상태** (합 32). 찍는 비용은 측정에서 무시하고 캠페인 시작부터 전부 최대로 둔다. Python 모델이나 자체 계산식은 금지."
 **AI Response**: 헤드리스 Godot 드라이버 (실제 autoload 호출, 임시 파일 2개 + uid, 측정 후 삭제) 로 시드 20261701~20261710 10캠페인을 돌렸다. 전 스킬 최대 (MetaService.levels 메모리 설정). 결과: **0 / 10 클리어**, 10캠페인 모두 환생 30판 상한, 최고 던전 5~6, 요청 성공 290 / 실패 0, 쓰러짐 0, 전부 바닥 65 초과 게임오버. 기준선 (balance-beginner-godot-final-2026-12-02.md, 0/10) 과 같은 결과이며, 기준선 문서의 "스킬 없이" 설명은 실제로는 판마다 쌓인 스킬이었음을 기록했다. 결과 문서: aidlc-docs/balance/balance-beginner-allskills-2026-12-02.md (신규). 게임 코드 수정 없음. user meta.cfg · settings.cfg 는 cmp 로 원래와 같음 확인, save.dat 없음. 커밋 · push 하지 않음.
 **Context**: 밸런스 측정 (초보 패르소나, 실제 Godot 코드) · beginner-behavior-rules.md 1~11절 · balance-beginner-allskills-2026-12-02.md (신규)
+
+---
+
+## 가방 스킬 레벨당 +2 · 수면 시간 스킬 추가 (레벨당 +10초)
+**Timestamp**: 2026-12-02T06:45:38+0000
+**User Input**: "스킬로 늘어나는양이 너무 적네. 스킬당 2개씩 늘어나게 해줘봐. 그렇게하고 수면시간 스킬까지 적용해서 확인해줘. 수면시간은 스킬1레벨당 10초씩 늘려줘"
+**AI Response**: 가방 확장 스킬을 레벨당 +2로 변경 (`item_manager.gd`, `skills.json`). 수면 시간 스킬 `sleep_time` 추가 (비용 8·16·24, 레벨당 +10초, `dungeon_flow.gd begin_sleep`), 아이콘 `skill_icon.gd` sleep 추가. 스킬 13종, 최대 레벨 합 35. 기획서 v1.3, requirements FR-45, skill-points, persona-rules 갱신. 테스트 기대값 12 → 13종. 헤드리스 PBT 175 / 실패 0. 다음 단계: 전 스킬 최대 (가방 6, 수면 +30초) 로 초보 실측.
+**Context**: skills.json, item_manager.gd bag_size, dungeon_flow.gd begin_sleep, 기획서 v1.3 스킬 표

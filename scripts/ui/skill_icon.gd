@@ -63,6 +63,9 @@ func _draw() -> void:
 			for i in 3:
 				draw_rect(Rect2(c + Vector2(-r + i * r * 0.7, -r * 0.2), Vector2(r * 0.55, r * 0.9)), tint)
 			draw_line(c + Vector2(-r, r * 0.8), c + Vector2(r, r * 0.8), tint, w)
+		"sleep":
+			# 수면 (초승달)
+			draw_arc(c, r * 0.85, 0.7, TAU - 0.7, 24, tint, w)
 		"bag":
 			# 가방 (손에 드는 개수)
 			draw_rect(Rect2(c + Vector2(-r, -r * 0.4), Vector2(r * 2, r * 1.5)), tint)
