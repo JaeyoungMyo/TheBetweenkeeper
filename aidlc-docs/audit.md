@@ -2379,3 +2379,11 @@
 **User Input**: "아이템 입고를 맵 위 중앙에 들어와서 바닥에 떨어지는듯한 에니메이션을 주고싶어. 만들어줄수있을까?"
 **AI Response**: 입고 아이템이 맵 위 가운데 (방 위쪽 바깥) 에서 떨어져 내려와 한 번 튀고 멈추는 연출 추가. `ItemView.play_drop` 은 그림만 움직이고 위치 판정은 그대로 둠. `StorageRoom.add_item(..., drop_in)` 과 `attach_item(item, from_world)` 로 연결, 입고 (`DungeonUi._on_intake`) 만 사용. 캡처로 낙하 중 위치 확인. 헤드리스 PBT 172 / 실패 0.
 **Context**: 일반 수정 요청 (입고 연출), item_view.gd, storage_room.gd, dungeon_ui.gd
+
+---
+
+## 새 게임 시작 시 아이템 5개 입고
+**Timestamp**: 2026-12-02T01:38:57+0000
+**User Input**: "게임 시작직후 다음아이템이 들어올때까지 유저가 할일이없어. 시작하자마자 아이템 5개를 입고시키고 시작해줘"
+**AI Response**: `DungeonUi.start_run()` (새 게임 시작 경로) 에서 던전 1 시작 직후 `_on_intake(5, [])` 호출. 입고 연출 (낙하) 과 함께 5개가 바닥에 떨어지는 것을 캡처로 확인. 이어하기 경로에는 영향 없음. 첫 전투 입고 (고정 세트) 는 그대로. 헤드리스 PBT 172 / 실패 0.
+**Context**: 일반 수정 요청 (게임 시작 직후 할 일), dungeon_ui.gd `start_run`, game_room.gd 새 게임 경로

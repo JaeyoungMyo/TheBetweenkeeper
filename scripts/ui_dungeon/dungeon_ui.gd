@@ -63,6 +63,8 @@ func _ready() -> void:
 func start_run() -> void:
 	DungeonManager.start_dungeon(1)
 	_running = true
+	# 시작하자마자 할 일이 있도록 아이템 5개를 먼저 입고한다 (첫 전투 입고와 별개)
+	_on_intake(5, [])
 	_begin_battle()
 
 
