@@ -74,9 +74,9 @@
   {
     "id": "quest_time_add",
     "name": "요청 제한시간",
-    "desc": "긴급 요청 제한 시간 +3초 (최대 3회)",
+    "desc": "긴급 요청 제한 시간 +5초 (최대 3회)",
     "max": 3,
-    "value": 3,
+    "value": 5,
     "rarity": "normal"
   },
   {

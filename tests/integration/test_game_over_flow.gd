@@ -63,7 +63,7 @@ func test_game_over_pauses_the_game_but_keeps_its_buttons() -> void:
 	await tree.process_frame
 	room.get_node_or_null("DungeonUi")
 	var ui = room.find_child("DungeonUi", true, false)
-	ui._on_game_over(3)
+	ui._on_floor_overflow(36)
 	expect(tree.paused, "game over pauses the tree")
 	expect(ui._game_over.process_mode == Node.PROCESS_MODE_ALWAYS, "game over overlay still processes its buttons")
 	tree.paused = false

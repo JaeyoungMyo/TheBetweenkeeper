@@ -9,4 +9,4 @@ func test_reset_clears_count() -> void:
 	var c := FailureCounter.new()
 	c.add_failure()
 	c.reset()
-	expect(c.count == 0 and not c.is_game_over(), "reset")
+	expect(c.count == 0, "reset")

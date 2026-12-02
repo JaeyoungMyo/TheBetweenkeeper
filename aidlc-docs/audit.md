@@ -2419,3 +2419,11 @@
 **User Input**: "게임오버 조건이 정리되지않은 아이템이 바닥에 몇개쌓였을때인데 선반아이템까지 포함되는거야? 그리고 스킬찍는곳에서 키보드로 좌우로 이동하면 메인메뉴쪽으로 하이라이트가 이동되는 버그가 있어. 초기에 아이템을 들수있는걸 1개에서 2개로 늘려줘"
 **AI Response**: (1) 게임오버 기준 바닥 개수 (`floor_count`) 는 바닥에 떨어진 아이템 (INCOMING) 만 센다. 선반 아이템은 포함하지 않는다 (코드 확인, 변경 없음). (2) 스킬 화면을 열 때 뒤의 메인 메뉴 버튼 포커스를 풀어서 ←→ 가 스킬 칸만 움직이게 함 (`skill_panel.gd show_panel`). 스킬을 찍을 수 없을 때는 기존 설계대로 뒤로 버튼에 포커스를 두되, ←→ 가 메뉴로 빠지지 않도록 이웃을 자기 자신으로 둠. 회귀 테스트 `tests/unit/test_skill_focus.gd`. (3) 기본 운반 `BASE_BAG` 1 → 2. 운반 관련 테스트 기대값과 TEST.md 를 함께 갱신. 헤드리스 PBT 175 / 실패 0.
 **Context**: 게임오버 기준 (기획서 바닥 한도), skill_panel.gd, carry_rules.gd, TEST.md 운반 항목
+
+---
+
+## 문서와 코드 불일치 정리 (긴급 요청 +5초, 게임오버 35개, 쓰러짐과 게임오버 분리) · 초보 숙련도 규칙
+**Timestamp**: 2026-12-02T02:15:07+0000
+**User Input**: "문서와 다른거 1. 5초로해서 모두수정 2. 35개로해서 모두수정 3. 쓰러짐은 게임오버랑 관련없음. 초보가 30번 환생해도 안되는건 숙련도가 쌓이지않아서 그런거같애. 환생마다 숙련도가 조금씩 늘어나게 페르소나를 수정해줘."
+**AI Response**: (1) 긴급 요청 제한 시간 증강 값과 공식을 5초로 맞춤 (`augments.json` 5, `dungeon_flow.gd` 는 증강 값 사용). 기획서 v1.3, requirements, balance 문서의 +3초를 +5초로 수정. (2) 게임오버 기준 40 → 35 (코드 상수 35 와 일치). 기획서, requirements, application-design, balance 문서, 주석 수정. (3) 쓰러짐 횟수로 게임오버를 내던 죽은 경로 제거 (`FailureCounter` 한도, `game_over_reached` 신호와 핸들러, `failure_bonus`). 테스트 기대값도 맞춤. (4) 초보 숙련도 규칙 추가: 캠페인 안 환생 횟수 k 에 따라 조작 시간 -3%/환생 (최소 0.6배), 보관 +1칸 per 3 환생, 찾기 성공률 +3%p/환생, 실수 -5%p/환생 (`beginner-behavior-rules.md` 11절, `personas.md`). 헤드리스 PBT 175 / 실패 0.
+**Context**: 기획서 v1.3 8.4절 · 7.5절, requirements FR-27 · FR-29 · D-06, failure_counter.gd, beginner-behavior-rules.md 11절

@@ -134,10 +134,6 @@ func floor_limit_bonus() -> int:
 	return 10 * level("floor_skill")
 
 
-func failure_bonus() -> int:
-	return 0
-
-
 ## 판 포인트 규칙 (data/skills/skills.json point_rules)
 func point_rule(name: String) -> int:
 	return int(POINT_RULES.get(name, 0))

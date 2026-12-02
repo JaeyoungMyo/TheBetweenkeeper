@@ -9,7 +9,7 @@
 - v1.3 변경은 다음 다섯 곳에 집중한다.
   1. **마을 판매**: 판매 퀘스트 대신 `VillageFlow` (분류별 최소치, 던전마다 증가)
   2. **긴급 요청**: 시작 판정 (`DungeonFlow.can_start_quest`), 구성 (`QuestRules`), 대기열 (`QuestController`), 시작 시 흩뿌림 (`DungeonManager._begin_quest`)
-  3. **게임오버 · 쓰러짐**: 바닥 40 기준, 요청 실패는 쓰러짐만
+  3. **게임오버 · 쓰러짐**: 바닥 35 기준, 요청 실패는 쓰러짐만
   4. **경제**: SP 하나 (`EconomyManager`), 환생 포인트 합산 적립 (`MetaService.bank`)
   5. **도감과 저장**: 도감 기록 (`MetaService`, `CodexPanel`), 저장 시점 (던전 클리어 + 마을 종료)
 

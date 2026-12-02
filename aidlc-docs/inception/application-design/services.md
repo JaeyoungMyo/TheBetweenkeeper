@@ -11,7 +11,7 @@ Godot 구현에서 서비스는 오토로드와 그 위의 흐름 (순수 클래
   4. 시작되면 `_begin_quest()`: 알림, 전달 영역 아이템 흩뿌림 (`delivery_scattered`)
   5. 결과 (성공, 실패) 를 화면에 전달
 - **오케스트레이션 (전투 종료)**: `DungeonFlow.finish_battle()` → 입고 (`intake_pool`, 물약 고정) → 전투 SP → 던전 클리어 시 `SaveService.save_point("dungeon_clear")`
-- **게임오버**: 바닥 (입고 대기) 아이템 수가 `DungeonFlow` 기준 (40 + 증강 + 스킬) 을 넘으면 `game_over` 신호
+- **게임오버**: 바닥 (입고 대기) 아이템 수가 `DungeonFlow` 기준 (35 + 증강 + 스킬) 을 넘으면 `game_over` 신호
 
 ## S2. 요청 서비스 (QuestController + QuestRules)
 - **책임**: 요청 구성, 진행, 성공 · 실패, 대기열

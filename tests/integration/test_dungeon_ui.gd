@@ -25,6 +25,5 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 	ui._process(3.0)
 	expect(ui._village_active, "village opens after the visit message")
 	expect(DungeonManager.flow.village_handoffs == 1, "village handoff exactly once")
-	expect(not DungeonManager.failures.is_game_over(), "no game over without quests")
 	tree.root.remove_child(room)
 	room.free()

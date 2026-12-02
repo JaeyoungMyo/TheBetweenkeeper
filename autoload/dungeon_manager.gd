@@ -3,10 +3,9 @@ extends Node
 
 signal intake_ready(count: int, kinds: Array)
 signal quest_result(result: Dictionary)
-signal game_over_reached(failures: int)
 ## 긴급 요청 실패: 용사가 쓰러진다 (쓰러진 횟수)
 signal hero_collapsed(count: int)
-## 바닥에 정리되지 않은 아이템이 이 개수 이상 쌓이면 게임오버 (사용자 결정: 40개, 바닥 아이템 기준)
+## 바닥에 정리되지 않은 아이템이 이 개수를 넘으면 게임오버 (35개 초과, 바닥 아이템 기준. 쓰러짐과 무관)
 const FLOOR_OVERFLOW := 35
 ## 이 던전을 클리어하면 판이 끝난다 (FR-31)
 const LAST_DUNGEON := 10
@@ -163,7 +162,7 @@ func _handle(r: Dictionary) -> void:
 	elif r["result"] == "failed":
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
 		if not no_failures:
-			failures.add_failure()
+			failures.add_failure()  # 쓰러짐 횟수만 센다 (게임오버와 무관)
 			hero_collapsed.emit(failures.count)
 	quest_result.emit(r)
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다

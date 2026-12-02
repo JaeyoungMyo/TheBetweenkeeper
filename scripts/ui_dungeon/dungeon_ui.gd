@@ -46,7 +46,6 @@ func _ready() -> void:
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.quest_result.connect(_on_quest_result)
-	DungeonManager.game_over_reached.connect(_on_game_over)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
@@ -380,13 +379,9 @@ func _fly_item(item: ItemInstance, from: Vector2, delay: float) -> void:
 		view.sync())
 
 
-## 바닥에 40개 이상 쌓이면 게임오버 (요청 실패와 같은 처리, 문구만 다르다)
+## 바닥에 35개 넘게 쌓이면 게임오버 (요청 실패로는 게임오버가 되지 않는다)
 func _on_floor_overflow(count: int) -> void:
 	_show_game_over("바닥에 정리되지 않은 아이템이 %d개 쌓였습니다" % count)
-
-
-func _on_game_over(failures: int) -> void:
-	_show_game_over("요청 실패 %d / %d" % [failures, DungeonManager.failures.max_count()])
 
 
 ## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
