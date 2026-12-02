@@ -22,7 +22,7 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	e.refresh_offers(["bag_add_epic"])
 	expect(e.offers[0]["id"] == "bag_add_epic", "requested augment is offered first")
 	expect(e.buy_offer(0, m) and e.run_sp == 50 - 18, "epic costs 3x base (6) = 18 SP")
-	expect(m.capacity() == 4, "epic bag augment adds 3 (1 -> 4)")
+	expect(m.capacity() == 5, "epic bag augment adds 3 (2 -> 5)")
 	expect(e.augment_price() == 8, "price rises by 2 after one purchase")
 	expect(e.augment_level == 2 and e.run_rebirth == 3, "buying an epic augment levels up and gives 3 rebirth points")
 	e.free()
@@ -31,9 +31,9 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 func test_epic_bag_alone_goes_two_five_eight_eleven() -> void:
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 4, "epic 1: 1 -> 4")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 7, "epic 2: 4 -> 7")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 10, "epic 3: 7 -> 10")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 5, "epic 1: 2 -> 5")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic 2: 5 -> 8")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 11, "epic 3: 8 -> 11")
 	expect(not e.choose_augment("bag_add_epic", m), "epic max 3 reached")
 	e.free()
 
@@ -58,11 +58,11 @@ func test_shop_refuses_without_sp() -> void:
 func test_augment_max_is_enforced() -> void:
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
-	expect(e.choose_augment("bag_add", m) and m.capacity() == 2, "normal +1")
-	expect(e.choose_augment("bag_add_rare", m) and m.capacity() == 4, "rare +2")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 7, "epic +3")
-	expect(e.choose_augment("bag_add_epic", m) and e.choose_augment("bag_add_epic", m) and m.capacity() == 13, "epic twice reaches 13")
-	expect(not e.choose_augment("bag_add_epic", m) and m.capacity() == 13, "epic max 3 reached")
+	expect(e.choose_augment("bag_add", m) and m.capacity() == 3, "normal +1")
+	expect(e.choose_augment("bag_add_rare", m) and m.capacity() == 5, "rare +2")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic +3")
+	expect(e.choose_augment("bag_add_epic", m) and e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic twice reaches 14")
+	expect(not e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic max 3 reached")
 	e.free()
 
 

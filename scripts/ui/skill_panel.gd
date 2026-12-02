@@ -151,14 +151,19 @@ func _centered(text: String, font_size: int) -> Label:
 func show_panel() -> void:
 	refresh()
 	show()
-	# 쓸 수 있는 첫 스킬을 고른다. 없으면 뒤로 (키보드 포커스)
+	# 쓸 수 있는 첫 스킬을 고른다. 없으면 뒤로에 포커스
 	_sel_id = ""
 	for s in MetaService.SKILLS:
 		if MetaService.can_upgrade(s["id"]):
 			_sel_id = s["id"]
 			break
+	# 뒤에 있던 메인 메뉴 버튼의 포커스를 풀어야 ←→ 가 스킬 칸만 움직인다 (메뉴 하이라이트가 따라가지 않도록)
+	get_viewport().gui_release_focus()
 	if _sel_id == "":
 		_sel_id = str(MetaService.SKILLS[0]["id"])
+		# 뒤로 버튼에서 ←→ 를 눌러도 메뉴로 빠지지 않게 자기 자신을 이웃으로 둔다
+		_back.focus_neighbor_left = _back.get_path()
+		_back.focus_neighbor_right = _back.get_path()
 		_back.call_deferred("grab_focus")
 	refresh()
 

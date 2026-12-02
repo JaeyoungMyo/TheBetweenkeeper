@@ -2411,3 +2411,11 @@
 **User Input**: "모든 결과이후 판매자동화 버그수정해줘"
 **AI Response**: `_auto_sell` 이 선반 아이템을 칸에서 빼지 않고 전달 영역에 넣어 유령 id 가 칸 무게를 차지하던 문제 수정. `StorageService.prepare_for_sale` 을 추가해 선반 아이템은 칸에서 먼저 빼고 (기존 꺼내기 로직 재사용), 바닥 아이템은 그대로 둠. 테스트 `tests/unit/test_auto_sell_shelf.gd` 2개 추가 (칸에서 제거, 바닥 아이템 불변). 헤드리스 PBT 174 / 실패 0. 같은 번호의 전역 목록 오염 (create_item) 을 피하려고 테스트는 ItemInstance 를 직접 만든다.
 **Context**: 판매 자동화 (sell_auto), dungeon_ui.gd `_auto_sell`, storage_service.gd `prepare_for_sale`
+
+---
+
+## 스킬 화면 포커스 버그 · 기본 운반 2개
+**Timestamp**: 2026-12-02T02:11:29+0000
+**User Input**: "게임오버 조건이 정리되지않은 아이템이 바닥에 몇개쌓였을때인데 선반아이템까지 포함되는거야? 그리고 스킬찍는곳에서 키보드로 좌우로 이동하면 메인메뉴쪽으로 하이라이트가 이동되는 버그가 있어. 초기에 아이템을 들수있는걸 1개에서 2개로 늘려줘"
+**AI Response**: (1) 게임오버 기준 바닥 개수 (`floor_count`) 는 바닥에 떨어진 아이템 (INCOMING) 만 센다. 선반 아이템은 포함하지 않는다 (코드 확인, 변경 없음). (2) 스킬 화면을 열 때 뒤의 메인 메뉴 버튼 포커스를 풀어서 ←→ 가 스킬 칸만 움직이게 함 (`skill_panel.gd show_panel`). 스킬을 찍을 수 없을 때는 기존 설계대로 뒤로 버튼에 포커스를 두되, ←→ 가 메뉴로 빠지지 않도록 이웃을 자기 자신으로 둠. 회귀 테스트 `tests/unit/test_skill_focus.gd`. (3) 기본 운반 `BASE_BAG` 1 → 2. 운반 관련 테스트 기대값과 TEST.md 를 함께 갱신. 헤드리스 PBT 175 / 실패 0.
+**Context**: 게임오버 기준 (기획서 바닥 한도), skill_panel.gd, carry_rules.gd, TEST.md 운반 항목

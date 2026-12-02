@@ -32,7 +32,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 이동 | `test_movement_speed.gd` | 1 | 무게와 무관한 이동 속도 (FR-06) |
 | 바닥 | `test_floor_stack.gd` | 3 | 바닥 칸 한도, 낙하 위치 |
 | 저장소 속성 | `test_storage_properties.gd` | 3 | 적재 불변식 (PBT) |
-| 운반 개수 | `test_carry_capacity.gd` | 2 | 기본 1, 증강 · 스킬 합쳐 최대 15, 범위 clamp |
+| 운반 개수 | `test_carry_capacity.gd` | 2 | 기본 2, 증강 · 스킬 합쳐 최대 15, 범위 clamp |
 | 경제 · 증강 | `test_economy.gd` | 7 | 증강 가격 (6 + 2n) × 등급, 가방 증강 상한, 구매 · 리롤, 무료 리롤 |
 | 증강 등급 | `test_augment_rarity.gd` | 4 | 등급 가중치 60 · 30 · 10, 등급 안 균등 추첨 |
 | 영구 진행 | `test_meta.gd` | 13 | 스킬 비용 · 선행 조건, 찍기, 초기화 (환급 20 SP), 판 적립 (SP + 환생 포인트 합산, 판당 1회) |
@@ -120,7 +120,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 - [ ] Space 여러 개 표시, X 로 한꺼번에 꺼낸다 (패널이 닫힌다)
 - [ ] Shift 대시 (스킬 해금 후), Q 같은 아이템 찾기 (스킬 해금 후)
 - [ ] B 증강 상점, R 리롤, P 또는 ESC 메뉴
-- [ ] 손에 든 개수가 1개일 때 두 번째 아이템을 주우면 줍지 못한다 (기본 1칸)
+- [ ] 손에 든 개수가 2개일 때 세 번째 아이템을 주우면 줍지 못한다 (기본 2칸)
 
 ### B-3. 메뉴 (P · ESC)
 - [ ] 항목: 계속하기, 전체 화면 전환, 조작 안내, 도감, 메인 메뉴로, 환생 (던전 2 이상)

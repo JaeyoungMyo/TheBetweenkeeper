@@ -6,7 +6,7 @@ const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "s
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
 const ROOM := Rect2(232, 80, 816, 480)  # 맵: 가운데, 왼쪽 목록 · 오른쪽 선반 창 사이 (겹치지 않음)
 const START_SHELVES := 3
-## 선반 최대 6개 (기본 1개 + 선반 추가 증강 최대 5회)
+## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const SHELF_POSITIONS := [Vector2(640, 180), Vector2(380, 180), Vector2(900, 180), Vector2(380, 340), Vector2(640, 340), Vector2(900, 340)]
 
