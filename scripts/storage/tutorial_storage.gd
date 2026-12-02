@@ -201,7 +201,7 @@ func _build_steps() -> Array:
 	# 4. 증강 선택
 	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 [b]B[/b] 로 증강 상점을 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 [b]B[/b] 로 증강 상점을 열 수 있다옹.\n정리가 끝나면 마을로 넘어간다냥. 빨리 넘기려면 [b]용사 깨우기[/b] 버튼을 눌러 보자옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!", "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
