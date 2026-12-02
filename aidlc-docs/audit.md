@@ -2489,3 +2489,11 @@
 **User Input**: "던전 입고량을 줄이는대신 지금 긴급퀘성공률이 너무높아. 쓰러짐이 뒤로갈수록 더 자주나와야해. 쓰러짐에서 아이템떨어지는걸 50프로로줄이고 긴급퀘에서 요구하는 아이템량을 50프로늘려줘"
 **AI Response**: 쓰러짐 낙하 기본 비율 70% → 50% (`meta_service.gd`, 스킬 설명, 기획서 v1.3, requirements FR-30, TEST.md, skill-points). 긴급 요청 수량 던전별 x1.5 반올림 (2·2·4·4·5·6·7·8·9·13 → 3·3·6·6·8·9·11·12·14·20). 수량 상한 검사 15 → 20 (`dungeon_table.gd`). 테스트 기대값 갱신 (기본 50%, 증강·스킬 2단계 30%). 헤드리스 PBT 175 / 실패 0. 주의: 요청 제한 시간 공식 (기본 + 수량 2 초과분 1개당 6초) 때문에 수량이 늘면 제한 시간도 늘어난다 (던전 10: 81초 → 123초). 이 효과는 아직 결정하지 않았다.
 **Context**: 기획서 v1.3 7.5절 (제한 시간), 8.5절 (낙하 비율), dungeons.json quest_quantity, dungeon_flow.gd `quest_spec`
+
+---
+
+## 요청 제한 시간: 수량 초과분 1개당 6초 → 2초
+**Timestamp**: 2026-12-02T04:38:10+0000
+**User Input**: "수량 2를 넘을때 초과분을 2초로 해줘."
+**AI Response**: 요청 제한 시간의 수량 초과분 보너스를 1개당 6초에서 2초로 바꿈 (`dungeon_flow.gd quest_spec`). 기획서 v1.3 7.5절, requirements FR-27, balance/dungeon-difficulty.md, construction/difficulty-by-dungeon.md 수정. 헤드리스 PBT 175 / 실패 0. 결과: 던전 10 제한 시간 123초 → 상한 계산 (15 + 2 x 18 = 51초).
+**Context**: 기획서 v1.3 7.5절, dungeon_flow.gd `quest_spec`
