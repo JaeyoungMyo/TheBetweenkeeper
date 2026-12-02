@@ -458,6 +458,8 @@ func _auto_sell(n: int) -> void:
 			continue
 		var cat: String = item.data.category
 		if int(left.get(cat, 0)) > 0:
+			if not StorageService.prepare_for_sale(item, room.shelf_of(item)):
+				continue
 			left[cat] -= 1
 			n -= 1
 			DungeonManager.put_in_delivery(item)

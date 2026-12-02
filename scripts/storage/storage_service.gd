@@ -53,6 +53,13 @@ static func place_into_facility(item: ItemInstance, facility: FacilityState, slo
 
 
 ## 선반에서 꺼내기 → carried (BR-U1-13)
+## 자동 판매 준비: 선반에 있는 아이템은 칸에서 먼저 빼야 유령 id 가 무게를 차지하지 않는다
+static func prepare_for_sale(item: ItemInstance, facility: FacilityState) -> bool:
+	if item.state == ItemInstance.State.STORED:
+		return take_out(item, facility)
+	return true
+
+
 static func take_out(item: ItemInstance, facility: FacilityState) -> bool:
 	if item.state != ItemInstance.State.STORED:
 		return false

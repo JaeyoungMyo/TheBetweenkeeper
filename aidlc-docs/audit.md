@@ -2395,3 +2395,19 @@
 **User Input**: "응 그렇게 돌려줘" (실제 Godot 헤드리스로 초보·일반·숙련 10캠페인 재측정)
 **AI Response**: 숙련 패르소나를 실제 게임 코드 (autoload, 던전 흐름 API) 로 10회 실행. 10/10 클리어, 클리어 시간 중앙값 95:42, 평균 130:34, 최소 46:09, 최대 281:28, 환생 중앙값 2.5 (목표 약 3 대비 약간 쉬움, 표본 10). 쓰러짐 0. 기록: aidlc-docs/balance/balance-expert-godot-2026-12-02.md. 단순화: 이동은 규칙 값 근사, 규칙표에 없는 동작은 0초. 초보·일반 실측은 같은 임시 경로 충돌로 별도 확인 필요. 판매 자동화 (`_auto_sell`) 가 선반 칸에서 아이템을 빼지 않는 문제를 발견 (코드 읽기로 확인, 실행 확인 안 함).
 **Context**: balance 규칙 (CLAUDE.md 밸런스 시뮬레이션), persona-rules.md 숙련 절, dungeon_ui.gd `_auto_sell`
+
+---
+
+## 일반 패르소나 Godot 실측 10캠페인
+**Timestamp**: 2026-12-02T10:59:24+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "일반" 10캠페인을 **실제 Godot 게임 코드로** 돌려 클리어 시간을 측정합니다. Python 모델이나 자체 계산식은 금지입니다 (이전 시도가 무효였습니다). ... (전체 지시는 서브에이전트 호출 원문 참조: 실행 명령 G=/tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64, 시드 10개, 기록 문서 aidlc-docs/balance/balance-regular-godot-2026-12-02.md)"
+**AI Response**: 일반 패르소나를 실제 Godot 헤드리스 (autoload · 던전 흐름 · 선반 · 마을 · 증강 · 스킬 API) 로 10회 실행. 10/10 클리어, 클리어 시간 중앙값 5784.2초 (96:24), 평균 7022.3초, 최소 2630.8초, 최대 13635.6초, 환생 중앙값 3.0 (기준 2026-12-01 일반 3.5). 쓰러짐 합 9. 기록: aidlc-docs/balance/balance-regular-godot-2026-12-02.md. 드라이버 tests/_sim_regular_tmp.gd 는 실행 후 삭제. 발견: 쓰러짐 3회로 게임오버가 나지 않음 (add_failure 반환값 미사용, game_over_reached 미발신, 코드 읽기 기준). 측정 중 같은 경로 tests/_sim_tmp.gd 가 다른 세션에 덮어써져 드라이버를 다른 이름으로 옮김. 기존 파일은 수정하지 않음 (audit 추가만). 검증: SCRIPT ERROR 0건, 종료 코드 0. 남은 것: 이동 거리 · 상점 여는 시점 · 쓰러짐 3회 게임오버 여부 확인.
+**Context**: 밸런스 시뮬레이션 (persona-rules.md 0번 일반, 0-1 ~ 0-8), dungeon_manager.gd · dungeon_ui.gd · failure_counter.gd (쓰러짐 게임오버 경로 확인)
+
+---
+
+## 판매 자동화 버그 수정 (선반 칸에서 먼저 빼기)
+**Timestamp**: 2026-12-02T02:00:55+0000
+**User Input**: "모든 결과이후 판매자동화 버그수정해줘"
+**AI Response**: `_auto_sell` 이 선반 아이템을 칸에서 빼지 않고 전달 영역에 넣어 유령 id 가 칸 무게를 차지하던 문제 수정. `StorageService.prepare_for_sale` 을 추가해 선반 아이템은 칸에서 먼저 빼고 (기존 꺼내기 로직 재사용), 바닥 아이템은 그대로 둠. 테스트 `tests/unit/test_auto_sell_shelf.gd` 2개 추가 (칸에서 제거, 바닥 아이템 불변). 헤드리스 PBT 174 / 실패 0. 같은 번호의 전역 목록 오염 (create_item) 을 피하려고 테스트는 ItemInstance 를 직접 만든다.
+**Context**: 판매 자동화 (sell_auto), dungeon_ui.gd `_auto_sell`, storage_service.gd `prepare_for_sale`
