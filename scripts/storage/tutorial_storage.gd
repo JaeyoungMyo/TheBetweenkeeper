@@ -194,9 +194,9 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] [b]E[/b] 로 선반을 열고, [b]Space[/b] 로 꺼낼 아이템 두 개 이상에 [b]✔[/b] 표시를 한 뒤\n[b]X[/b] 를 누르면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했다옹! 손에 든 아이템을 [b]1[/b] 이나 [b]2[/b] 키로 다시 넣어 보자냥. (선반이 닫혔다면 [b]E[/b] 로 다시 연다옹)", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
 	# 2. 아이템 드랍
-	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥의 아이템을 [b]X[/b] 로 주운 다음, 선반에서 조금 떨어진 곳에서 [b]Z[/b] 를 눌러 내려놓아 보자옹.", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
+	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥의 [b]도끼[/b] 를 [b]X[/b] 로 주운 다음, 선반에서 조금 떨어진 곳에서 [b]Z[/b] 를 눌러 내려놓아 보자옹.", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
 	# 3. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 왼쪽 아래에 [b]긴급 요청[/b] 이 떴다냥!\n선반을 열고 [b]↑↓[/b] 로 칸을, [b]←→[/b] 로 아이템을 골라 [b]회복약[/b] 을 [b]X[/b] 로 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
+	s.append({"text": "[b]3. 긴급 퀘스트[/b] 왼쪽 아래에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반을 열고 [b]↑↓[/b] 로 칸을, [b]←→[/b] 로 아이템을 골라 [b]회복약[/b] 을 [b]X[/b] 로 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 든 채로 왼쪽 아래 [b]파란 칸[/b] (전달 영역) 앞에서 [b]Z[/b] 를 누르면 전달된다냥.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
 	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
