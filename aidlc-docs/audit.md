@@ -2544,3 +2544,27 @@
 **User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌린다. Python 모델이나 자체 계산식은 금지. 가정: **모든 스킬을 최대 레벨** (이제 스킬 13종, 최대 합 35: 가방 확장 3레벨 = 손에 드는 개수 +6, 수면 시간 + 3레벨 = 수면 +30초). 찍는 비용은 무시하고 캠페인 시작부터 전부 최대로 둔다. 필수 조건: - Godot 실행 파일: /tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64 (헤드리스). 임시 드라이버는 tests/_sim_allskill2_run.gd 로 만들고 실행 후 삭제 (.uid 포함). tests/_sim_tmp.gd 는 다른 세션 파일이니 건드리지 않는다. 게임 코드는 수정하지 않는다. - 스킬 레벨은 data/skills/skills.json 의 costs 길이 (speed 3, fail_limit 3, dash 2, find_same 3, reroll_free 3, time_bonus 3, bag_skill 3, shelf_skill 2, slot_skill 3, floor_skill 3, sell_auto 3, quest_mark 1, sleep_time 3). MetaService 의 레벨 값을 메모리 상태로 설정 (세이브 파일에 쓰지 않는다). - 초보 행동 규칙: aidlc-docs/balance/beginner-behavior-rules.md 1~11절. 11절 숙련도 적용 (환생 k 에 따라 조작 시간 x (1 - 0.03k) 최소 0.6배, 보관 +k//3 최대 +4, 찾기 성공률 +3%p per 환생 최대 90%, 실수 -5%p per 환생 최소 0). - 수면 시간: 던전마다 수면 (정리) 시간 60초 + 수면 시간 스킬 레벨당 10초. 수면 중에도 줍기·놓기·넣기 (정리) 가 가능하다는 점을 반영한다 (게임 코드상 수면은 플레이어를 잠그지 않는다). 정리 시간 모델은 1절 조작 시간을 쓴다. - 가방: 손에 드는 개수 = 기본 2 + 가방 스킬 레벨 x 2 (코드 값). 묶어 나르기 규칙은 기존 측정 (aidlc-docs/balance/balance-beginner-allskills-2026-12-02.md) 과 같게. - 요청 실패는 3절대로 (찾기 기본 성공률은 aidlc-docs/balance/balance-beginner-godot-misses-2026-12-02.md 값). - 현재 게임 설정 그대로: 쓰러짐 낙하 기본 50%, 긴급 요청 수량 3·3·6·6·8·9·11·12·14·20, 제한 시간 초과분 1개당 2초, 요청 제한 시간 증강 +5초, 바닥 게임오버 35개 초과 (스킬 게임오버 완화 3레벨 +30 포함), 판 SP 전투 3 · 클리어 9. - 10캠페인 = 10회 독립 실행 (시드 20261801~20261810). 새 게임에서 던전 1 부터 던전 10 클리어까지. 환생 한도 30판. - 측정 전 user://meta.cfg, settings.cfg 백업, 끝나면 복원 (cmp 로 확인). user://save.dat 은 캠페인마다 지우고 마지막에 남지 않았는지 확인. - 기록: 클리어 여부, 클리어 시간 (게임 누적 초), 환생, 쓰러짐, 요청 성공·실패, 최고 도달 던전, 던전별 바닥 중앙값 한 줄. - 결과 문서: aidlc-docs/balance/balance-beginner-allskills-v2-2026-12-02.md (새 파일). 기존 파일 수정 금지 (단 audit.md 는 맨 끝에 기록 1개 추가). - 커밋·push 금지. 보고 (한국어, 요약 표): 캠페인 1~10 결과, 클리어 수, 클리어 시간 중앙값·평균·최소·최대, 환생 중앙값, 이전 측정 (가방 +1, 수면 없음, 0/10, 바닥 던전 6 중앙값 70) 과 비교 한 줄, 한계, 임시 파일 · save.dat · meta 정리 확인. 최종 응답은 위 요약만 담으세요."
 **AI Response**: 게임 코드 수정 없이 임시 드라이버 (실제 autoload · 스크립트 호출) 로 전 스킬 최대 초보 10캠페인 측정. 결과 10/10 클리어, 클리어 시간 중앙값 17,184초 (게임 누적), 환생 중앙값 11, 최고 던전 10, 요청 성공 102 / 실패 15. 같은 명령 2회 실행 결과 동일. 바뀐 파일은 새 문서 aidlc-docs/balance/balance-beginner-allskills-v2-2026-12-02.md 뿐 (이 기록 제외). 임시 드라이버와 측정 전용 meta 는 삭제, user meta · settings 는 md5 동일, save.dat 없음 확인. 게임 테스트 스위트는 돌리지 않았다 (게임 코드 무변경). 한계: 수면 효과를 분리하지 않았고 (이전 0/10 과 직접 비교 불가), 행동 시간은 가정값이다. 커밋·push 는 하지 않았다.
 **Context**: 밸런스 측정 (beginner-behavior-rules.md 1~11절, persona-rules, skills.json 13종, 게임 설정 그대로)
+
+---
+
+## 스킬 0 초보 10캠페인 실측 (증강 규칙 적용)
+**Timestamp**: 2026-12-02T16:31:23+09:00
+**User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 게임 "아공간 관리인"). 패르소나 "초보" 10캠페인을 **실제 Godot 게임 코드로** 돌린다. Python 모델이나 자체 계산식은 금지.
+
+가정: **스킬을 하나도 찍지 않은 상태** (모든 스킬 레벨 0, 수면 시간 스킬 0, 가방 스킬 0). 찍는 비용은 측정에 넣지 않는다. 증강은 규칙대로 (aidlc-docs/balance/beginner-behavior-rules.md 6절) 사용해도 된다.
+
+필수 조건:
+- Godot 실행 파일: /tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64 (헤드리스). 임시 드라이버는 tests/_sim_noskill_run.gd 로 만들고 실행 후 삭제 (.uid 포함). tests/_sim_tmp.gd 는 다른 세션 파일이니 건드리지 않는다. 게임 코드는 수정하지 않는다.
+- 스킬 레벨은 모두 0으로 두고 MetaService 메모리 상태로 설정한다 (세이브 파일에 쓰지 않는다).
+- 초보 행동 규칙: aidlc-docs/balance/beginner-behavior-rules.md 1~11절. 11절 숙련도 적용 (환생 k 에 따라 조작 시간 x (1 - 0.03k) 최소 0.6배, 보관 +k//3 최대 +4, 찾기 성공률 +3%p per 환생 최대 90%, 실수 -5%p per 환생 최소 0).
+- 현재 게임 값 그대로: 손에 드는 개수 기본 2 (가방 스킬 0), 수면 기본 60초 (수면 시간 스킬 0; 수면 중 정리 가능), 쓰러짐 낙하 기본 50%, 긴급 요청 수량 3·3·6·6·8·9·11·12·14·20, 제한 시간 초과분 1개당 2초, 요청 제한 시간 증강 +5초, 바닥 게임오버 35개 초과, 판 SP 전투 3 · 클리어 9.
+- 요청 실패는 3절대로 (찾기 기본 성공률은 aidlc-docs/balance/balance-beginner-godot-misses-2026-12-02.md 값). 이동 속도 · 대시 · 같은 아이템 찾기 · 요청 물건 표시 · 리롤은 스킬이 없으니 효과 0.
+- 10캠페인 = 10회 독립 실행 (시드 20261901~20261910). 새 게임에서 던전 1 부터 던전 10 클리어까지. 환생 한도 30판.
+- 측정 전 user://meta.cfg, settings.cfg 백업, 끝나면 복원 (cmp 로 확인). user://save.dat 은 캠페인마다 지우고 마지막에 남지 않았는지 확인.
+- 기록: 클리어 여부, 클리어 시간 (누적 게임 초), 환생, 쓰러짐, 요청 성공·실패, 최고 도달 던전, 던전별 바닥 중앙값 한 줄.
+- 결과 문서: aidlc-docs/balance/balance-beginner-noskill-2026-12-02.md (새 파일). 기존 파일 수정 금지 (audit.md 맨 끝에 기록 1개 추가만).
+- 커밋·push 금지.
+
+보고 (한국어, 요약 표): 캠페인 1~10 결과, 클리어 수, 클리어 시간 중앙값·평균·최소·최대, 환생 중앙값, 전 스킬 최대 v2 (cf5eb74 기록, 10/10) 와 비교 한 줄, 한계, 임시 파일 · save.dat · meta 정리 확인. 최종 응답은 위 요약만 담으세요."
+**AI Response**: 스킬 0 (전 스킬 레벨 0, 가방 2, 수면 60초) 초보 10캠페인을 실제 Godot 헤드리스 게임 코드로 측정. 게임 코드는 수정하지 않았다. 임시 드라이버 tests/_sim_noskill_run.gd 와 임시 씬 tests/_sim_noskill_scene.tscn 은 측정 후 삭제 (.uid 없음). 결과 0/10 클리어, 환생 30 (상한) 10캠페인 전부, 최고 도달 던전 5~6, 던전 6 바닥 중앙값 34.5 (바닥 기준 35), 요청 성공 525 / 실패 63 (쓰러짐 63). 같은 명령 두 번 실행 결과 동일. 바뀐 파일: 새 문서 aidlc-docs/balance/balance-beginner-noskill-2026-12-02.md 와 이 기록. user meta · settings 는 측정 전 백업과 cmp 동일, user://save.dat 없음 확인. 게임 테스트 스위트는 돌리지 않았다 (게임 코드 무변경). 한계: 행동 시간, 판매 절반, 보관 시간, 찾기 성공률 50% (측정 문서 값) 는 가정이며 민감도 실험은 하지 않았다. -s 로 SceneTree 스크립트를 실행하면 autoload 이름이 컴파일되지 않아 노드 스크립트를 임시 씬에 붙여 실행했다. .godot 캐시는 --import 로 재생성했다 (git 무시 대상). 커밋·push 는 하지 않았다.
+**Context**: 밸런스 측정 (beginner-behavior-rules.md 1~11절, misses 문서 찾기 값, 게임 설정 그대로, 스킬 0, 씬 방식 실행)
