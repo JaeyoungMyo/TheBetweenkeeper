@@ -229,18 +229,22 @@ func drop_to_floor(id: int) -> void:
 		ItemManager.drop_stored(ItemManager.items[id], shelf_of(ItemManager.items[id]), player.feet_position())
 
 
-func add_item(data: ItemData, pos: Vector2) -> ItemInstance:
+func add_item(data: ItemData, pos: Vector2, drop_in := false) -> ItemInstance:
 	var item: ItemInstance = ItemManager.create_item(data, 0)
 	item.world_position = ItemManager.floor_position(pos)
-	attach_item(item)
+	# drop_in: 맵 위 가운데에서 떨어져 내려온다 (입고 연출)
+	attach_item(item, Vector2(ROOM.get_center().x, ROOM.position.y - 40) if drop_in else Vector2.INF)
 	return item
 
 
 ## 이미 만들어진 아이템에 맵 표시 (상점 구매품, 출력공간에서 나온 아이템)
-func attach_item(item: ItemInstance) -> void:
+## from_world 가 INF 가 아니면 그 위치에서 떨어져 내려오는 연출을 한다
+func attach_item(item: ItemInstance, from_world := Vector2.INF) -> void:
 	var view: ItemView = preload("res://scenes/storage/item.tscn").instantiate()
 	add_child(view)
 	view.setup(item)
+	if from_world != Vector2.INF:
+		view.play_drop(from_world)
 	views[item.instance_id] = view
 
 

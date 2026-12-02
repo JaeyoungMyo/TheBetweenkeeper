@@ -2371,3 +2371,11 @@
 **User Input**: "1 2 번도수정해줘"
 **AI Response**: 앞선 3차 검증 제안 1·2번 반영. 2단계 문구에서 내려놓을 아이템을 "도끼" 로 지정 (스폰 아이템과 일치). 3단계 문구에 "선반 앞에서 E 로 선반을 열고" 를 추가. 1번 (10단계 진입 시 회복약 보충) 은 문구로 해결해 코드 변경 없음. TEST.md 2단계 · 3단계 항목 반영. 헤드리스 PBT 172 / 실패 0.
 **Context**: TEST.md B-1 2단계 · 3단계, tutorial_storage.gd `_build_steps` 2단계 · 3단계
+
+---
+
+## 입고 아이템 낙하 연출
+**Timestamp**: 2026-12-02T01:16:22+0000
+**User Input**: "아이템 입고를 맵 위 중앙에 들어와서 바닥에 떨어지는듯한 에니메이션을 주고싶어. 만들어줄수있을까?"
+**AI Response**: 입고 아이템이 맵 위 가운데 (방 위쪽 바깥) 에서 떨어져 내려와 한 번 튀고 멈추는 연출 추가. `ItemView.play_drop` 은 그림만 움직이고 위치 판정은 그대로 둠. `StorageRoom.add_item(..., drop_in)` 과 `attach_item(item, from_world)` 로 연결, 입고 (`DungeonUi._on_intake`) 만 사용. 캡처로 낙하 중 위치 확인. 헤드리스 PBT 172 / 실패 0.
+**Context**: 일반 수정 요청 (입고 연출), item_view.gd, storage_room.gd, dungeon_ui.gd

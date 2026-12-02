@@ -307,7 +307,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	# 입고 중 최소 1개는 물약으로 고정
 	for id in DungeonRules.ensure_potion(ids):
 		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
-		room.add_item(load("res://data/items/%s.tres" % id), pos)
+		room.add_item(load("res://data/items/%s.tres" % id), pos, true)
 	room.show_message("아이템 %d개가 입고되었습니다" % count)
 
 

@@ -32,5 +32,18 @@ func sync() -> void:
 	visible = item.state in [ItemInstance.State.INCOMING, ItemInstance.State.CARRIED, ItemInstance.State.DELIVERED]
 
 
+## 입고 연출: from_world (맵 위) 에서 떨어져 내려와 한 번 튀고 멈춘다. 그림만 움직이고 위치 판정은 그대로
+func play_drop(from_world: Vector2) -> void:
+	if get_child_count() == 0:
+		return
+	var visual := get_child(0) as Node2D
+	var base := visual.position
+	visual.position = base + (from_world - position)
+	var tween := create_tween()
+	tween.tween_property(visual, "position", base, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(visual, "position", base + Vector2(0, -7), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual, "position", base, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
 func hit(point: Vector2) -> bool:
 	return Rect2(position - SIZE / 2, SIZE).grow(2).has_point(point)
