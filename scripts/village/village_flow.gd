@@ -131,4 +131,5 @@ func _end() -> void:
 	for item in output.remove_all():
 		item.state = ItemInstance.State.INCOMING
 		_place.call(item)
+	EconomyManager.stat_add("sold", sold)
 	sell_finished.emit({"result": "done", "sold": sold, "sp": sp})

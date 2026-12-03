@@ -340,7 +340,9 @@ func _on_intake(count: int, kinds: Array) -> void:
 	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
 	var from := DELIVERY_SHELF.get_center()
 	var new_items: Array = []
-	for id in DungeonRules.ensure_potion(ids):
+	var intake_ids: Array = DungeonRules.ensure_potion(ids)
+	EconomyManager.stat_add("intake", intake_ids.size())
+	for id in intake_ids:
 		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
 		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
 	var last_delay := 0.0
@@ -441,6 +443,7 @@ func _bank_run() -> Array:
 ## 판 완료 후 메인 메뉴로 돌아가기까지 기다리는 시간 (초)
 const RUN_CLEAR_RETURN_SEC := 4.0
 const MENU_SCENE := "res://scenes/main_menu.tscn"
+const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 ## 테스트에서는 false 로 두어 씬 전환을 막는다
 var run_clear_auto_return := true
 
@@ -455,14 +458,14 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 func _on_run_cleared() -> void:
 	_running = false
 	var got := _bank_run()
-	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 메인 메뉴로 돌아갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
+	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
 	room.shelf_panel.hide()
 	if run_clear_auto_return:
 		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
 			get_tree().paused = false
-			get_tree().change_scene_to_file(MENU_SCENE))
+			get_tree().change_scene_to_file(ENDING_SCENE))
 
 
 func _show_game_over(reason: String) -> void:

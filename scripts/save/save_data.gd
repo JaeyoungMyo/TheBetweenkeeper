@@ -61,6 +61,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"failures": DungeonManager.failures.count,
 		"run_sp": EconomyManager.run_sp,
 		"run_rebirth": EconomyManager.run_rebirth,
+		"run_stats": EconomyManager.run_stats,
 		"free_rerolls": EconomyManager.free_rerolls,
 		"run_id": EconomyManager.run_id,
 		"augments": EconomyManager.augments.duplicate(),
@@ -94,6 +95,7 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.set_run_sp(int(d.get("run_sp", 0)))
 	# 옛 저장은 "level" 키를 썼다 (이름만 바뀜)
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
+	EconomyManager.run_stats = d.get("run_stats", {}) if d.get("run_stats", {}) is Dictionary else {}
 	EconomyManager.free_rerolls = int(d.get("free_rerolls", 0))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])

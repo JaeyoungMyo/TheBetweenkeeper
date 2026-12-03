@@ -14,6 +14,8 @@ var free_rerolls := 0
 var run_rebirth := 0
 ## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다). 증강 구매와 리롤에도 쓴다
 var run_sp := 0
+## 이번 판의 통계 (엔딩 크레딧에 보여 준다): intake 입고, stored 정리(선반에 넣기), sold 판매, quest_success · quest_failed 긴급 요청
+var run_stats: Dictionary = {}
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
 var run_id := 0
 ## 증강 상점의 현재 후보 3개
@@ -35,6 +37,7 @@ func reset_run() -> void:
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
+	run_stats = {}
 	offers = []
 	run_id = rng.randi_range(1, 2147483646)
 
@@ -43,6 +46,15 @@ func reset_run() -> void:
 ## 판 SP 를 정해진 값으로 맞춘다 (저장 불러오기 · 적립 후 비우기). SP 를 바꾸는 곳은 이 파일뿐이다 (NFR-03)
 func set_run_sp(value: int) -> void:
 	run_sp = maxi(0, value)
+
+
+## 판 통계를 한 칸 올린다 (엔딩 크레딧용)
+func stat_add(key: String, n: int = 1) -> void:
+	run_stats[key] = int(run_stats.get(key, 0)) + n
+
+
+func stat(key: String) -> int:
+	return int(run_stats.get(key, 0))
 
 
 func add_run_sp(value: int) -> void:

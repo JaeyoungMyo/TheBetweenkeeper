@@ -47,6 +47,7 @@ static func place_into_facility(item: ItemInstance, facility: FacilityState, slo
 	if not result["ok"]:
 		return result
 	item.state = ItemInstance.State.STORED
+	EconomyManager.stat_add("stored")
 	item.facility_id = facility.facility_id
 	item.slot_index = slot
 	return {"ok": true, "reason": ""}

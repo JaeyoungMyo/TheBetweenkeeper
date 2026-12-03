@@ -2997,3 +2997,11 @@ main_bg를 참고해줘"
 **User Input**: "증강은 한판마다 적용되는거라 게임오버, 마지막던전 클리어때는 필요없어. 제거해줘."
 **AI Response**: 게임오버와 마지막 던전 클리어의 증강 제안을 없앴다 (dungeon_ui.gd: _end_run_offer 제거, 두 경로는 바로 적립 후 화면 표시). 던전이 끝날 때 (수면 전) 제안은 그대로다. 기획서 2.4, 5.2, 11.1, 11.3 절과 augments.md (generate.py 재생성) 문구를 맞췄다. 테스트 쪽 제안 대기 코드 제거. 검증: 헤드리스 테스트 PBT 182 / 실패 0, SCRIPT ERROR 0.
 **Context**: 일반 수정 요청 (증강 제안 시점 정정, 기획서 · 밸런스 문서 갱신)
+
+---
+
+## 판 통계 집계와 엔딩 화면 (4컷 + 통계 크레딧)
+**Timestamp**: 2026-12-03T15:39:32+0000
+**User Input**: "판기준으로 하고 별고 엔딩화면 만들꺼야. 엔딩장면은 몇컷이 연달아나오게 할껀데 ... 4장면 ... 4장면이 지나가는동안 엔딩크레딧으로 통계가 올라가면서 보여주게. 일단은 이미지가 없으니 더미이미지를 만들어서 art에 넣고. 이미지별로 생성 프롬프트 만들어주고. 엔딩장면 만들어줘"
+**AI Response**: 판 통계 run_stats (EconomyManager, 판 초기화 · 저장 포함) 를 추가했다: intake (입고 개수, dungeon_ui _on_intake), stored (선반에 넣기, storage_service), sold (마을 판매 개수, village_flow), quest_success · quest_failed (dungeon_manager _handle). 엔딩 씬 scenes/ending/ending.tscn + scripts/ending/ending.gd: 4컷 페이드 (컷당 2.8초) 후 판 기록 크레딧이 14초 동안 올라감. Enter · Esc 로 건너뛰고, 끝나면 Enter · Esc 로 메인 메뉴. 10번째 던전 클리어 뒤 잠시 후 엔딩으로 넘어간다 (ENDING_SCENE). 더미 그림 art/ending/cut_1~4.png (1280x720, 장면 설명 글자), 생성 프롬프트 art/ending/prompt.md. 기획서 11.6절과 2.2 · 11절 엔딩 문구, TEST.md 를 갱신했다. 검증: 헤드리스 테스트 PBT 184 / 실패 0, SCRIPT ERROR 0. 엔딩 크레딧 캡처 확인. 남은 것: 컷 실제 그림, 자막 문구 확인, 가이드 캐릭터 연출 (현재 정적 그림), 엔딩 음악은 없음.
+**Context**: 일반 수정 요청 (엔딩 연출 · 판 통계, 기획서 11.6절 · TEST.md 갱신)

@@ -160,9 +160,11 @@ func _handle(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	if r["result"] == "success":
+		EconomyManager.stat_add("quest_success")
 		# 요청 보상 SP 증강: 성공 한 번에 +2 씩
 		EconomyManager.add_run_sp(int(r["sp"]) + 2 * EconomyManager.aug_count("quest_sp_add"))
 	elif r["result"] == "failed":
+		EconomyManager.stat_add("quest_failed")
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
 		if not no_failures:
 			failures.add_failure()  # 쓰러짐 횟수만 센다 (게임오버와 무관)
