@@ -101,6 +101,8 @@ func _update_flash(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_flash(delta)
+	if _intake_open > 0.0:
+		_intake_open = maxf(0.0, _intake_open - delta)
 	# 화면 표시 (긴급 요청 패널, 수면, 전달 선반) 은 튜토리얼에서도 항상 갱신한다
 	_refresh_hud()
 	_update_guard()
@@ -334,9 +336,19 @@ func _on_intake(count: int, kinds: Array) -> void:
 	for i in count:
 		ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
 	# 입고 중 최소 1개는 물약으로 고정
+	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
+	var from := DELIVERY_SHELF.get_center()
+	var new_items: Array = []
 	for id in DungeonRules.ensure_potion(ids):
 		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
-		room.add_item(load("res://data/items/%s.tres" % id), pos, true)
+		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
+	var last_delay := 0.0
+	for i in new_items.size():
+		var delay := i * INTAKE_STAGGER + randf() * 0.05
+		last_delay = maxf(last_delay, delay)
+		_fly_item(new_items[i], from, delay, 50.0 + randf() * 30.0)
+	if not new_items.is_empty():
+		_intake_open = last_delay + INTAKE_FLIGHT + 0.3
 	room.show_message("아이템 %d개가 입고되었습니다" % count)
 
 
@@ -608,8 +620,13 @@ func _place_floor(item: ItemInstance) -> void:
 
 ## 전달 영역이 열려 있는지: 마을 판매 중이거나 긴급 요청이 진행 중일 때
 func zone_open() -> bool:
-	return _zone_guide or (_village_active and village != null and village.state == VillageFlow.State.SELL) or DungeonManager.quests.is_active()
+	return _zone_guide or _intake_open > 0.0 or (_village_active and village != null and village.state == VillageFlow.State.SELL) or DungeonManager.quests.is_active()
 
+
+## 입고 연출: 전달 영역이 열려 있는 시간 (초). 0 보다 크면 열림
+var _intake_open := 0.0
+const INTAKE_STAGGER := 0.12
+const INTAKE_FLIGHT := 0.55
 
 ## 튜토리얼: 전달 영역을 열고 테두리를 깜빡여 넣을 곳을 알려 준다 (끄면 원래대로 돌아간다)
 func set_zone_guide(on: bool) -> void:
