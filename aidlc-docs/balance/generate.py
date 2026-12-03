@@ -162,8 +162,7 @@ def gen_augments():
 증강 상점 (B 키) 에서 후보 3개 중 하나를 SP 로 산다. 구매하면 상점이 닫히고 후보가 새로 뽑힌다. R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 최대 횟수까지 고를 수 있다.
 
 ## 가격
-- 기본 가격 = {eco["augment_price_base"]} + {eco["augment_price_step"]} x (지금까지 산 증강 수)
-- 등급 배수: 노말 x{eco["augment_price_by_rarity"]["normal"]} · 레어 x{eco["augment_price_by_rarity"]["rare"]} · 에픽 x{eco["augment_price_by_rarity"]["epic"]}
+- 등급별 고정 가격: 노말 {eco["augment_price_by_rarity"]["normal"]} SP · 레어 {eco["augment_price_by_rarity"]["rare"]} SP · 에픽 {eco["augment_price_by_rarity"]["epic"]} SP
 - 가방 확장은 손에 드는 칸이 늘수록 +{eco["bag_price_per_slot"]} x (가방 칸 - 2) 만큼 더 비싸진다
 - 증강을 살 때마다 등급에 따라 환생 포인트를 얻는다: 노말 {eco["rebirth_by_rarity"]["normal"]} · 레어 {eco["rebirth_by_rarity"]["rare"]} · 에픽 {eco["rebirth_by_rarity"]["epic"]} (판이 끝나면 스킬 포인트에 합쳐진다)
 
@@ -205,11 +204,11 @@ def gen_readme():
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
 | 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
-| 증강 가격 | `data/economy/economy.json` | `augment_price_base/step`, `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
+| 증강 가격 | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 {eco.get("augment_price_base")} SP (구매마다 +{eco.get("augment_price_step")}), 리롤 {eco.get("augment_reroll_price")} SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
+현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 노말 {eco["augment_price_by_rarity"]["normal"]} · 레어 {eco["augment_price_by_rarity"]["rare"]} · 에픽 {eco["augment_price_by_rarity"]["epic"]} SP, 리롤 {eco.get("augment_reroll_price")} SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
 """
 
 

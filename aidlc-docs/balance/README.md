@@ -23,7 +23,7 @@
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
 | 증강 | `data/augments/augments.json` | `max`, `value` |
 | 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
-| 증강 가격 | `data/economy/economy.json` | `augment_price_base/step`, `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
+| 증강 가격 | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
 | 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 

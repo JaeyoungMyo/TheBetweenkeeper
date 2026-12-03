@@ -10,9 +10,6 @@ var augments: Dictionary = {}
 var shelves_full := false
 ## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
 var free_rerolls := 0
-## 레벨: 증강을 고를 때마다 오른다 (1에서 시작)
-## 증강을 고른 횟수 (화면의 "증강 Lv." 표시). 레벨 · EXP 가 아니다
-var augment_level := 1
 ## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
 var run_rebirth := 0
 ## 이번 판의 스킬 포인트 (판이 끝나면 MetaService 로 옮겨진다). 증강 구매와 리롤에도 쓴다
@@ -35,7 +32,6 @@ func _init() -> void:
 func reset_run() -> void:
 	augments = {}
 	shelves_full = false
-	augment_level = 1
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
@@ -53,15 +49,9 @@ func add_run_sp(value: int) -> void:
 	run_sp += roundi(value * (1.0 + augment_bonus("sp_bonus")))
 
 
-## 증강 구매 가격: 기본 + 구매 횟수마다 증가
-func augment_price() -> int:
-	return int(config["augment_price_base"]) + int(config["augment_price_step"]) * bought_count()
-
-
-## 증강 한 장의 구매 가격: 기본 가격 x 등급 배수 (economy.json augment_price_by_rarity)
+## 증강 한 장의 구매 가격: 등급별 고정 가격 (economy.json augment_price_by_rarity: 노말 0, 레어 10, 에픽 20)
 func price_of(a: Dictionary) -> int:
-	var mult: float = float(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 1))
-	var price := roundi(augment_price() * mult)
+	var price := int(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 0))
 	# 가방 확장: 손에 드는 칸이 늘어날 때마다 가격이 오른다 (기본 2칸 기준, economy.json bag_price_per_slot)
 	if str(a.get("id", "")).begins_with("bag_add"):
 		price += int(config.get("bag_price_per_slot", 0)) * maxi(0, ItemManager.bag_size - 2)
@@ -124,12 +114,11 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 	if index < 0 or index >= offers.size():
 		return false
 	var a: Dictionary = offers[index]
-	var price := price_of(a)  # 구매 전 가격으로 낸다 (구매하면 가격이 오른다)
+	var price := price_of(a)
 	if run_sp < price or not choose_augment(a["id"], items, room):
 		return false
 	run_sp -= price
-	# 증강을 고르면 레벨이 오르고, 증강 등급만큼 환생 포인트를 얻는다
-	augment_level += 1
+	# 증강 등급만큼 환생 포인트를 얻는다
 	run_rebirth += int(config.get("rebirth_by_rarity", {}).get(a.get("rarity", "normal"), 1))
 	refresh_offers()
 	return true

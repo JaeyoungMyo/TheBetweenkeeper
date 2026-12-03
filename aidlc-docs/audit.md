@@ -2973,3 +2973,11 @@ main_bg를 참고해줘"
 **User Input**: "증강 lv도 제거해줘"
 **AI Response**: 상단 HUD 를 "SP N · [B] 증강 상점" 으로 줄임 (growth_ui.gd). 증강 레벨 값 자체(EconomyManager.augment_level)와 상점 기능은 변경 없음. 검증: 헤드리스 테스트 PBT 180 / 실패 0.
 **Context**: 일반 수정 요청 (HUD 문구 정리)
+
+---
+
+## 증강 가격 등급별 고정 + 증강 Lv 값 제거
+**Timestamp**: 2026-12-03T15:18:40+0000
+**User Input**: "증강 레벨값도 없애줘 필요없어 보이네." (앞 요청: "증강 가격 ... 일반은 sp없이 구매가능하고 레어는 10 sp. 에픽은 20 sp로")
+**AI Response**: 증강 가격을 등급별 고정값으로 바꿈 (노말 0, 레어 10, 에픽 20 SP, 가방 확장의 칸당 추가 가격은 유지). economy.json 에서 augment_price_base/step 제거, economy_manager.gd 의 augment_price() 와 구매 횟수에 따른 가격 상승 제거. augment_level 값 (EconomyManager · save_data · 테스트) 제거. 검증: 헤드리스 테스트 PBT 180 / 실패 0 (테스트 수정 1건: 5 SP 로 에픽 구매 실패 확인으로 바꿈). 남은 것: 증강 상점 B 키와 HUD "[B] 증강 상점" 제거, "던전 끝난 뒤 한 번만 증강 제시" 흐름은 미구현 (사용자 결정 대기), 튜토리얼 4단계 문구 수정 대기.
+**Context**: 일반 수정 요청 (증강 가격 · 증강 상점 정리)

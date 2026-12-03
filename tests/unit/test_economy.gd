@@ -21,10 +21,9 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	e.run_sp = 50
 	e.refresh_offers(["bag_add_epic"])
 	expect(e.offers[0]["id"] == "bag_add_epic", "requested augment is offered first")
-	expect(e.buy_offer(0, m) and e.run_sp == 50 - 18, "epic costs 3x base (6) = 18 SP")
+	expect(e.buy_offer(0, m) and e.run_sp == 50 - 20, "epic costs 20 SP")
 	expect(m.capacity() == 5, "epic bag augment adds 3 (2 -> 5)")
-	expect(e.augment_price() == 8, "price rises by 2 after one purchase")
-	expect(e.augment_level == 2 and e.run_rebirth == 3, "buying an epic augment levels up and gives 3 rebirth points")
+	expect(e.run_rebirth == 3, "buying an epic augment gives 3 rebirth points")
 	e.free()
 
 
@@ -40,7 +39,7 @@ func test_epic_bag_alone_goes_two_five_eight_eleven() -> void:
 
 func test_rarity_changes_price() -> void:
 	var e = _eco()
-	expect(e.price_of({"rarity": "normal"}) == 6 and e.price_of({"rarity": "rare"}) == 12 and e.price_of({"rarity": "epic"}) == 18, "normal 6, rare 12, epic 18")
+	expect(e.price_of({"rarity": "normal"}) == 0 and e.price_of({"rarity": "rare"}) == 10 and e.price_of({"rarity": "epic"}) == 20, "normal 0, rare 10, epic 20")
 	e.free()
 
 
@@ -48,8 +47,8 @@ func test_shop_refuses_without_sp() -> void:
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
 	e.run_sp = 5
-	e.refresh_offers()
-	expect(not e.buy_offer(0, m) and e.run_sp == 5 and e.bought_count() == 0, "5 SP cannot buy a 6 SP augment")
+	e.refresh_offers(["bag_add_epic"])
+	expect(not e.buy_offer(0, m) and e.run_sp == 5 and e.bought_count() == 0, "5 SP cannot buy a 20 SP epic augment")
 	expect(e.reroll() and e.run_sp == 2, "reroll costs 3 SP")
 	expect(not e.reroll(), "reroll refused without enough SP")
 	e.free()
