@@ -6,13 +6,26 @@ const TUTORIAL_SCENE := "res://scenes/storage/tutorial_storage.tscn"
 
 
 func _ready() -> void:
+	# 화면 전체 (배경 그림과 가운데 정렬의 기준). 부모 크기에 기대지 않고 뷰포트 크기를 쓴다
+	position = Vector2.ZERO
+	size = get_viewport_rect().size
+	set_anchors_preset(Control.PRESET_FULL_RECT)
 	KeyboardOnly.allow_mouse = true  # 메인 메뉴는 마우스로도 누를 수 있다
 	tree_exiting.connect(func() -> void: KeyboardOnly.allow_mouse = false)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.09, 0.14)
+	# 배경 그림 (화면을 꽉 채우고, 메뉴 글자가 읽히도록 어두운 막을 한 겹 덮는다)
+	var bg := TextureRect.new()
+	bg.texture = load("res://art/main_bg/main_bg.png")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.04, 0.1, 0.45)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
 	var box := VBoxContainer.new()
 	box.position = Vector2(500, 200)
 	box.custom_minimum_size = Vector2(280, 0)
