@@ -38,7 +38,7 @@
 
 ## 4. 규칙 적용 방식
 
-규칙 원본: `beginner-behavior-rules.md` 1~11절 (11절 숙련도 포함), `persona-rules.md` 의 초보 값.
+규칙 원본: `../beginner-behavior-rules.md` 1~11절 (11절 숙련도 포함), `../persona-rules.md` 의 초보 값.
 
 ### 4-1. 조작 시간 (1절, 초) 과 숙련도 배율
 
@@ -143,7 +143,7 @@
 - 판 SP: 전투 3, 던전 클리어 9 (`skills.json` point_rules). 이전 기록의 "주석 1/3" 불일치는 주석 쪽 문제이며 실행 값은 3 / 9 다.
 - 선반 칸 무게 한도 12 (`WeightRules.SLOT_WEIGHT_LIMIT`), 선반 3개 x 3칸 시작, 칸 최대 6칸.
 - 마을 판매 보관 최소치는 던전마다 늘어난다 (`village.json` sell_reserve_by_dungeon). 규칙 5절의 "물약 2 · 무기 1 · 방어구 1" 은 던전 1~2 의 값이다. 측정은 코드 값을 썼다.
-- 스킬 레벨 합의 최대는 코드 기준 32 (`skills.json` 12개 스킬의 최대 레벨 합). 규칙 문서 (`persona-rules.md` 4절) 의 "최대 28" 과 다르다. 측정 값은 이번 측정에서 32 (전부 찍음) 였다.
+- 스킬 레벨 합의 최대는 코드 기준 32 (`skills.json` 12개 스킬의 최대 레벨 합). 규칙 문서 (`../persona-rules.md` 4절) 의 "최대 28" 과 다르다. 측정 값은 이번 측정에서 32 (전부 찍음) 였다.
 
 ## 10. 기타
 

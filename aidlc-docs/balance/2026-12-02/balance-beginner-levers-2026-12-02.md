@@ -8,7 +8,7 @@
 
 - 실행 파일: `/tmp/tmp.Y3dhxDqiYy/Godot_v4.7.2-stable_linux.x86_64` (헤드리스)
 - 명령: `SIM_LEVERS=<레버> SIM_N=10 SIM_SEED0=20261500 SIM_META=<scratchpad>/_sim_meta_lever.cfg $G --headless --path . -s res://tests/_sim_lever_run.gd`
-- 기준선과 같은 드라이버 (`aidlc-docs/balance/balance-beginner-godot-misses-2026-12-02.md` 참고). 레버는 드라이버 안에서만 바꾸었다. 게임 코드는 수정하지 않았다.
+- 기준선과 같은 드라이버 (`balance-beginner-godot-misses-2026-12-02.md` 참고). 레버는 드라이버 안에서만 바꾸었다. 게임 코드는 수정하지 않았다.
 - 드라이버 · `.uid` · scratchpad 메타 파일은 실행 후 삭제했다. 원시 로그는 scratchpad (`lever_<이름>.log`).
 - 시드: 기준선과 같은 20261501 ~ 20261510.
 

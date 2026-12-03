@@ -3045,3 +3045,19 @@ main_bg를 참고해줘"
 **User Input**: "ux5 도감은 아직 열지말아줘. 문서랑 구현부는 놔두고 todo로 하고 메인메뉴에서는 빼는걸로. ux7은 튜토리얼때 설명되니 불필요한 문구는 빼려고뺏어. ux10 산만해 안넣을꺼야. 발견2 sp는 증강뿐만 아니라 스킬사는데도 쓰는거야 증강용붙이지마. 지금 ux가 너무 사용자한테 다 알려주려고하는데 어느정도는 모험을 통해 알아가는게 필요해."
 **AI Response**: 도감 버튼을 메인 메뉴와 메뉴 (P·ESC) 에서 제거하고 TODO 주석으로 표시 (구현부 codex_panel.gd · _open_codex 는 유지). 테스트 main_menu 기대값 6 → 5, TEST.md B-0 · B-3 · B-8 과 기획서 11.6 에 TODO 표시. HUD 를 "SP N" 으로 되돌림 (SP 는 증강과 스킬에 쓰임). 튜토리얼 6단계의 SP 설명 문장과 던전 흐름 증강 제안 문장을 제거 (모험으로 알게 함). UX 7 · UX 10 은 넣지 않음. 검증: 헤드리스 테스트 PBT 187 / 실패 0, SCRIPT ERROR 0.
 **Context**: 일반 수정 요청 (UX 지적 재조정, 도감 TODO, 기획서 11.6, TEST.md B-0 · B-3 · B-8)
+
+---
+
+## 증강 변경 후 초보 패르소나 측정
+**Timestamp**: 2026-12-04T07:55:28+09:00
+**User Input**: "초보자 동작시켜봐 증강을 바꿔서 뭔가 변화가있을것 같애"
+**AI Response**: 초보 패르소나 10캠페인을 실제 Godot 헤드리스로 측정했다 (서브에이전트 1개). 결과: 클리어 8/10 (기준선 2026-12-02 는 0/10, 증강 없음 대조군 3/10), 최고 도달 던전 중앙값 10. 판매 시간을 2.5초로 잡은 가정에 크게 좌우되며, 집기와 이동을 더한 민감도 측정에서는 클리어 0/10, 중앙값 8. 제안은 노말 0 SP 라 SP 가 병목이 되지 않았다. 결과 문서: aidlc-docs/balance/2026-12-03/balance-beginner-godot-augment-2026-12-03.md. 게임 코드 변경 없음. 기준선 드라이버가 삭제되어 1:1 재현은 못 했다.
+**Context**: 밸런스 측정 (persona-rules.md 초보 절, 기준선 balance-beginner-godot-final-2026-12-02.md)
+
+---
+
+## 밸런스 결과 문서 날짜별 폴더 정리
+**Timestamp**: 2026-12-04T07:55:28+09:00
+**User Input**: "밸런스쪽 결과문서가 너무많아지고있어 밸런스안에 날짜별로 폴더만들어서 모아줘"
+**AI Response**: aidlc-docs/balance/ 아래에 2026-12-01 · 2026-12-02 · 2026-12-03 폴더를 만들고 날짜가 붙은 결과 문서 24개를 옮겼다. 규칙 · 기준 문서 (persona-rules.md, personas.md, beginner-behavior-rules.md, dungeon-difficulty.md, skill-points.md, augments.md, skill-tree.json, generate.py, README.md 등) 는 루트에 그대로 뒀다. 폴더 사이의 파일명 링크는 상대 경로로 고쳤고, 깨진 링크가 없는 것을 확인했다 (남은 것은 원래부터 저장소 루트 파일을 이름만 적은 곳). README 에 폴더 규칙을 한 줄 추가. audit.md 의 과거 기록은 고치지 않았다.
+**Context**: 일반 수정 요청 (aidlc-docs/balance 정리)

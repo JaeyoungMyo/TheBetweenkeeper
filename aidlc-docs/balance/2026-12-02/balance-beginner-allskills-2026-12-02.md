@@ -14,7 +14,7 @@
 
 - 캠페인 c (1 ~ 10): 시드 = `20261700 + c` → **20261701 ~ 20261710**. `DungeonManager.rng`, `EconomyManager.rng` (+100), 드라이버 행동 난수 모두 시드로 고정.
 
-## 3. 규칙 적용 (aidlc-docs/balance/beginner-behavior-rules.md)
+## 3. 규칙 적용 (../beginner-behavior-rules.md)
 
 | 규칙 | 적용 |
 | --- | --- |

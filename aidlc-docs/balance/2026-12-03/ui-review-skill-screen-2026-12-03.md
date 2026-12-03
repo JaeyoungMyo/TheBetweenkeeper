@@ -1,6 +1,6 @@
 # UI 검토: 스킬 화면 (메인 메뉴 → 스킬)
 
-- 검토 역할: UI 담당자 (UI Reviewer), `personas.md` 의 역할 정의 기준
+- 검토 역할: UI 담당자 (UI Reviewer), `../personas.md` 의 역할 정의 기준
 - 검토 날짜: 2026-12-03
 - 대상 코드: `scripts/ui/skill_panel.gd`, `scripts/ui/main_menu.gd` (진입점 `_open_skills`), `data/skills/skills.json`
 - 대상 그림: `art/ui/skill_screen/` (node_locked / open / learned / selected, icon_*, detail_panel, pip_on / pip_off)
