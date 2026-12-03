@@ -64,8 +64,11 @@ cold blue or grey stone, bright white background
 - 닫힘: `art/floor/delivery_zone/closed.png`
 - 원본 (여러 후보) 은 `art/floor/delivery_zone/source/` 에 보관
 
-## 게임 연결 (그림이 들어온 뒤 할 일, 아직 안 함)
+## 적용 상태 (2026-12-03)
 
-- `dungeon_ui.gd` `_build_zone()`: 지금은 `delivery_tile.png` 를 타일로 깔고, 닫힘은 `Panel` 덮개로 그린다.
-  그림이 들어오면 `open.png` / `closed.png` 한 장짜리 `TextureRect` 로 바꾸고,
-  `_update_guard()` 에서 열림 상태에 따라 텍스처를 바꾼다. 덮개 `Panel` 의 배경 · 테두리는 빼고 "닫힘" 글자만 남긴다.
+- 제공 이미지 (1254 x 1254, 투명 배경) 를 `source/open_provided.png`, `source/closed_provided.png` 로 보관했다.
+- 러그 부분을 잘라 **게임 크기의 2배 (러그 = 220 x 220)** 로 줄여 저장했다. 게임은 절반 크기 (110 x 110) 로 보여 준다.
+  - `open.png` (275 x 276): 러그 밖으로 퍼지는 보라 기운을 담으려고 러그 둘레에 약 14px (게임 좌표) 여백을 두었다. 전달 영역 가운데에 맞춰 놓는다.
+  - `closed.png` (220 x 220): 러그만.
+- `dungeon_ui.gd` `_build_zone()` · `_set_zone_floor()` · `_update_guard()` 가 열림 상태에 따라 두 그림을 바꾼다. 이전의 반투명 덮개와 주황 테두리는 뺐고 "닫힘" 글자만 남겼다.
+- 이전 타일 `art/floor/delivery_tile.png` 는 더 이상 쓰지 않는다 (파일은 남겨 둠).
