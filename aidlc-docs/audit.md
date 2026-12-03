@@ -2965,3 +2965,11 @@ main_bg를 참고해줘"
 **User Input**: "환생포인트랑 선반 문구 제거해줘"
 **AI Response**: 상단 HUD 에서 "(환생 포인트 +N: 판이 끝나면 스킬 포인트)" 를 빼고 "증강 Lv · SP · [B] 증강 상점" 만 남김 (growth_ui.gd). 선반 그림 위 "선반" 라벨 노드 생성과 위치 갱신 코드를 삭제 (storage_facility.gd). 검증: 헤드리스 테스트 PBT 180 / 실패 0, 방 캡처로 라벨 제거 확인 (임시 스크립트 삭제). 남은 것: 하단 범례와 "증강 Lv" 유지 여부는 사용자 판단 대기. 장애물은 이번 범위에서 제외.
 **Context**: 일반 수정 요청 (HUD 문구 정리)
+
+---
+
+## 상단 HUD 증강 Lv 문구 제거
+**Timestamp**: 2026-12-03T15:07:12+0000
+**User Input**: "증강 lv도 제거해줘"
+**AI Response**: 상단 HUD 를 "SP N · [B] 증강 상점" 으로 줄임 (growth_ui.gd). 증강 레벨 값 자체(EconomyManager.augment_level)와 상점 기능은 변경 없음. 검증: 헤드리스 테스트 PBT 180 / 실패 0.
+**Context**: 일반 수정 요청 (HUD 문구 정리)
