@@ -1,0 +1,104 @@
+# 스킬 화면 이미지 프롬프트
+
+스킬 화면 (메인 메뉴 → 스킬) 에 필요한 이미지 목록과 각 프롬프트. 공통 색감은 메인 로고 (`art/ui/title_logo.png`) 와 메뉴 버튼 (`art/ui/menu_button/`) 과 맞춘다 (보라 · 금색 · 검은 외곽선, 반짝이는 광택).
+
+공통 네거티브 프롬프트 (지원하는 도구에서 사용):
+```
+text, letters, watermark, photo, realistic, 3d render, busy background, people, bright white
+```
+
+공통 조건: PNG, 배경 투명, 같은 외곽선 두께와 광택 방향 (왼쪽 위 빛).
+
+---
+
+## 1. 스킬 노드 프레임 (3가지 상태, 200 x 100 기준, 9-슬라이스 모서리 16px)
+
+상태: 잠김 (locked), 열림 (open, 찍을 수 있음), 찍음 (learned, 레벨이 1 이상)
+
+```
+game UI skill node frame, rounded rectangle card, {STATE} look, thin gold border, dark outline,
+glossy top edge, empty flat center for icon and text, transparent background, no text, no icon
+```
+- locked: `{STATE}` = dim grey-purple, no glow, muted border
+- open: `{STATE}` = blue-violet with a soft bright blue border
+- learned: `{STATE}` = gold-purple with a warm gold glow
+
+저장: `art/ui/skill_screen/node_locked.png`, `node_open.png`, `node_learned.png`
+
+## 2. 선택 테두리 (키보드로 고른 노드를 감싸는 링)
+
+```
+game UI selection ring, thick bright white-gold rounded outline, soft outer glow,
+transparent center and outside, no fill, no text
+```
+저장: `art/ui/skill_screen/select_ring.png`
+
+## 3. 레벨 표시 점 (채움 / 빈칸, 작은 원 2종)
+
+```
+small game UI pip, filled glowing gold circle with dark outline, transparent background, 32x32
+```
+```
+small game UI pip, empty dark purple circle with thin grey outline, transparent background, 32x32
+```
+저장: `art/ui/skill_screen/pip_on.png`, `pip_off.png`
+
+## 4. 스킬 아이콘 (13종, 각 128 x 128)
+
+현재 아이콘은 코드로 그린다 (`scripts/ui/skill_icon.gd`). 그림으로 바꿀 때 아래 13개를 같은 스타일로 만든다.
+
+| id | 이름 | 그림 키워드 |
+| --- | --- | --- |
+| speed | 이동 속도 | 날개 달린 신발 또는 세 줄 화살표 |
+| dash | 대시 | 빠르게 달리는 발자국과 먼지 |
+| find_same | 같은 아이템 찾기 | 돋보기와 반짝이는 물건 |
+| quest_mark | 요청 물건 표시 | 노란 표식이 달린 상자 |
+| fail_limit | 쓰러짐 피해 줄이기 | 방패 |
+| time_bonus | 요청 제한시간 + | 모래시계 |
+| floor_skill | 게임오버 완화 | 쌓인 상자 탑 위의 방벽 |
+| reroll_free | 리롤 무료 | 순환 화살표와 카드 |
+| bag_skill | 가방 확장 | 큰 가방 |
+| shelf_skill | 선반 추가 | 선반 세 칸 |
+| slot_skill | 선반 칸 추가 | 3x2 칸 격자 |
+| sell_auto | 판매 자동화 | 금화와 저울 |
+| sleep_time | 수면 시간 + | 초승달과 쿠션 |
+
+```
+game UI skill icon, {KEYWORD}, flat pixel-friendly vector style, gold and purple palette,
+dark outline, glossy highlight, transparent background, centered, no text
+```
+저장: `art/ui/skill_screen/icon_{id}.png` (13개)
+
+## 5. 상세 패널 배경 (오른쪽 큰 패널, 420 x 520, 9-슬라이스 40px)
+
+```
+large game UI info panel background, deep purple glossy inner area, thin gold inner border,
+dark outline, small gold corner ornaments, flat calm center for text, transparent outside corners,
+no text
+```
+저장: `art/ui/skill_screen/detail_panel.png`
+
+## 6. 열 제목 장식 (3묶음 제목 밑줄, 200 x 24)
+
+```
+thin decorative divider line for a game UI section title, gold ornament at both ends,
+small purple diamond in the middle, transparent background, no text
+```
+저장: `art/ui/skill_screen/column_divider.png`
+
+## 7. 연결선 (선행 관계 선, 세로 · 가로 2종) — 선택 사항
+
+현재 화면은 선으로 잇지 않는다 (기획서 11.5). 나중에 그리기로 할 때만 만든다.
+
+```
+thin glowing gold line segment, vertical and horizontal versions, soft glow, transparent background
+```
+저장: `art/ui/skill_screen/line_v.png`, `line_h.png`
+
+## 8. 뒤로 · 초기화 버튼
+
+메인 메뉴 버튼 (`art/ui/menu_button/`) 과 같은 이미지를 재사용한다. 새로 만들지 않는다.
+
+---
+
+저장 원칙: 원본 여러 후보는 `art/ui/skill_screen/source/` 에 보관하고, 게임에 쓰는 파일은 위 이름으로 둔다.

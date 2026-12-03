@@ -115,7 +115,7 @@ func _button(text: String, action: Callable) -> Button:
 	b.add_theme_stylebox_override("pressed", _button_style("focus"))
 	b.add_theme_stylebox_override("disabled", _button_style("disabled"))
 	b.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
-	b.add_theme_color_override("font_disabled_color", Color(0.7, 0.66, 0.75))
+	b.add_theme_color_override("font_disabled_color", Color(0.82, 0.78, 0.88))  # 비활성이지만 읽을 수 있게 (UI 담당자 발견 2)
 	b.pressed.connect(action)
 	return b
 
