@@ -155,7 +155,7 @@ func _ready() -> void:
 	hide()
 
 
-## 노드 하나: 원형 칸 (아이콘) + 이름 (레벨은 상세 카드에서 본다)
+## 노드 하나: 원형 칸과 아이콘만 (이름과 레벨은 오른쪽 상세 카드에서 본다)
 func _add_node(s: Dictionary) -> void:
 	var id := str(s["id"])
 	var c: Vector2 = POS[id]
@@ -181,14 +181,7 @@ func _add_node(s: Dictionary) -> void:
 		ph.size = Vector2(NODE_D, NODE_D)
 		ph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		panel.add_child(ph)
-	var nm := _label(str(s["name"]), 13, Color(1, 1, 1))
-	nm.name = "name"
-	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nm.position = Vector2(c.x - 65, c.y + 38)
-	nm.size = Vector2(130, 34)
-	nm.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_canvas.add_child(nm)
-	_nodes[id] = {"panel": panel, "icon": icon, "name": nm}
+	_nodes[id] = {"panel": panel, "icon": icon}
 
 
 ## 선행 관계 선: 선행 스킬을 찍었으면 금색으로 잇는다
@@ -357,8 +350,6 @@ func refresh() -> void:
 			edge = Color(1, 0.95, 0.6)
 		(n["panel"] as Panel).add_theme_stylebox_override("panel", _flat(fill, edge, bw, 34, 0))
 		(n["icon"] as TextureRect).modulate = Color(1, 1, 1) if unlocked else Color(0.4, 0.4, 0.45)
-		var nm: Label = n["name"]
-		nm.add_theme_color_override("font_color", GOLD if sel else (Color(1, 1, 1) if unlocked else Color(0.6, 0.58, 0.66)))
 	_canvas.queue_redraw()
 	_refresh_detail()
 	if not _reset_armed and _reset_label.text == "":
