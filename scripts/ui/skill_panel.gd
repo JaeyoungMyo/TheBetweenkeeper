@@ -140,7 +140,7 @@ func _make_node(s: Dictionary) -> PanelContainer:
 	var icon_box := CenterContainer.new()
 	v.add_child(icon_box)
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(48, 48)
+	icon.custom_minimum_size = Vector2(44, 44)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.name = "icon"
@@ -303,7 +303,13 @@ func _node_style(selected: bool, unlocked: bool, maxed: bool) -> StyleBoxTexture
 		kind = "learned"
 	if selected:
 		kind = "selected"
-	return _texture_style(ART + "node_%s.png" % kind, 48, 6)
+	var sb := _texture_style(ART + "node_%s.png" % kind, 48, 6)
+	# 아이콘이 테두리 밖으로 나가지 않도록 위쪽 여백을 넉넉히 둔다
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 4
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	return sb
 
 
 func _panel_style() -> StyleBoxTexture:
