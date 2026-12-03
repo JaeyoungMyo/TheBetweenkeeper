@@ -37,6 +37,9 @@ var _village_pending := 0.0
 var _guard_body: StaticBody2D
 var _guard_shape: CollisionShape2D
 var _guard_view: Control
+var _zone_floor: TextureRect
+const ZONE_OPEN_TEX := preload("res://art/floor/delivery_zone/open.png")
+const ZONE_CLOSED_TEX := preload("res://art/floor/delivery_zone/closed.png")
 var _guard_open := true
 
 
@@ -614,8 +617,17 @@ func _update_guard() -> void:
 	_guard_open = open
 	_guard_shape.set_deferred("disabled", open)
 	_guard_view.visible = not open
+	_set_zone_floor(open)
 	if not open and DELIVERY_SHELF.grow(10).has_point(room.player.position):
 		room.player.position = Vector2(DELIVERY_SHELF.end.x + 24, clampf(room.player.position.y, DELIVERY_SHELF.position.y, DELIVERY_SHELF.end.y))
+
+
+## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 그림 크기의 절반으로, 전달 영역 가운데에 맞춰 놓는다
+func _set_zone_floor(open: bool) -> void:
+	var tex: Texture2D = ZONE_OPEN_TEX if open else ZONE_CLOSED_TEX
+	_zone_floor.texture = tex
+	_zone_floor.size = tex.get_size() / 2.0
+	_zone_floor.position = DELIVERY_SHELF.get_center() - _zone_floor.size / 2.0
 
 
 func _build_zone() -> void:
@@ -632,36 +644,32 @@ func _build_zone() -> void:
 	_guard_shape.disabled = true
 	_guard_body.add_child(_guard_shape)
 	room.add_child(_guard_body)
-	# 닫힘 표시: 주황 테두리와 빗금 대신 반투명 덮개 + "닫힘" 글자
-	var gv := Panel.new()
-	gv.position = DELIVERY_SHELF.position
-	gv.size = DELIVERY_SHELF.size
-	gv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var gst := StyleBoxFlat.new()
-	gst.bg_color = Color(0.15, 0.12, 0.1, 0.55)
-	gst.border_color = Color(1.0, 0.55, 0.15)
-	gst.set_border_width_all(4)
-	gv.add_theme_stylebox_override("panel", gst)
+	# 전달 영역 바닥: 열림 (보라 소용돌이 러그) / 닫힘 (보라 러그) 두 장을 상태에 따라 바꾼다 (art/floor/delivery_zone)
+	# 그림은 2배 해상도로 저장돼 있어 절반 크기로 보여 준다. 열림 그림은 러그 밖으로 퍼지는 기운까지 담아 영역보다 조금 크다
+	_zone_floor = TextureRect.new()
+	_zone_floor.name = "delivery-floor"
+	_zone_floor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_zone_floor.stretch_mode = TextureRect.STRETCH_SCALE
+	_zone_floor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.add_child(_zone_floor)
+	_set_zone_floor(_guard_open)
+	# 닫힘 표시: 바닥 그림 위에 "닫힘" 글자만 얹는다
 	var gl := Label.new()
+	gl.name = "delivery-closed-label"
 	gl.text = "닫힘"
-	gl.add_theme_color_override("font_color", Color(1.0, 0.75, 0.4))
-	gl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gl.position = DELIVERY_SHELF.position
+	gl.size = DELIVERY_SHELF.size
+	gl.add_theme_font_size_override("font_size", 20)
+	gl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	gl.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.18))
+	gl.add_theme_constant_override("outline_size", 6)
 	gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	gv.add_child(gl)
-	gv.visible = false
-	room.add_child(gv)
-	_guard_view = gv
-	# 전달 영역 바닥: 방 바닥 (모래) 과 구분되는 나무판 타일 (Kenney Tiny Dungeon tile_0037, CC0)
-	var z := TextureRect.new()
-	z.texture = load("res://art/floor/delivery_tile.png")
-	z.stretch_mode = TextureRect.STRETCH_TILE
-	z.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	z.scale = Vector2(2, 2)  # 16px 타일을 방 바닥처럼 크게
-	z.position = DELIVERY_SHELF.position
-	z.size = DELIVERY_SHELF.size / 2.0
-	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	room.add_child(z)
+	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gl.visible = false
+	room.add_child(gl)
+	_guard_view = gl
 	_zone_label = Label.new()
 	# 영역 안 아래쪽 가운데에 이름만 (아이템은 위쪽 격자에 놓인다)
 	_zone_label.text = "전달 영역"

@@ -2824,3 +2824,11 @@ main_bg를 참고해줘"
 **User Input**: "2번으로해줘"
 **AI Response**: 작업 브랜치 ccr-b50b6248-h14d6m (커밋 5개: UI 항목 조사, 기획서 11절 갱신, 이미지 조사, 전달 영역 프롬프트 2건) 을 origin/master (스킬 화면 개편 등 4개 앞섬) 에 병합했다. aidlc-docs/audit.md 끝부분 충돌은 master 기록을 먼저, 작업 브랜치 기록을 뒤에 두어 양쪽을 모두 남겼다. 기획서와 art/floor/delivery_zone/prompt.md 는 충돌 없이 합쳐졌다. master 에 push 했다. 코드 무변경이라 테스트는 실행하지 않았다.
 **Context**: 일반 요청 (브랜치 병합, 이전 답변의 선택지 2번)
+
+---
+
+## 전달 영역 바닥 이미지 (열림 · 닫힘) 적용
+**Timestamp**: 2026-12-03T18:48:52+09:00
+**User Input**: "이게 열림과 닫힘이야 적용해줘" (이미지 2장 첨부: 보라 소용돌이 러그 = 열림, 무늬 러그 = 닫힘)
+**AI Response**: 제공 이미지를 art/floor/delivery_zone/source/ 에 보관하고, 러그 부분을 잘라 게임 크기 2배로 줄여 open.png (275x276, 퍼지는 기운 여백 약 14px 포함) · closed.png (220x220) 로 저장했다. dungeon_ui.gd 에서 Kenney 타일 · 반투명 덮개 · 주황 테두리를 빼고, _set_zone_floor() 로 열림 상태에 따라 두 그림을 바꾸며 닫힘일 때 "닫힘" 글자만 얹도록 바꿨다. 기획서 11.1 전달 영역 설명과 prompt.md 적용 상태를 갱신했다. 검증: 방 바닥 타일 위에 두 그림을 합성해 크기 · 위치가 맞는 것을 눈으로 확인했다. Godot 실행 (임포트 · 테스트) 은 이 환경에서 허용되지 않아 하지 못했다 (테스트 수 / 실패 수 미확인). 남은 것: 에디터에서 임포트 후 실제 화면 확인과 테스트 실행.
+**Context**: 기획서 11.1 전달 영역, art/floor/delivery_zone/prompt.md
