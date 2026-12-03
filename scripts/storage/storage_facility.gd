@@ -46,15 +46,6 @@ func _ready() -> void:
 	body = Node2D.new()
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(body)
-	var label := Label.new()
-	label.name = "ShelfLabel"
-	label.text = data.display_name
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.position = Vector2(-22, -58)  # 선반 그림 위에 놓는다 (겹침 방지)
-	label.add_theme_color_override("font_color", Color(1, 1, 1))
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	label.add_theme_constant_override("outline_size", 4)
-	add_child(label)
 	refresh_look()
 
 
@@ -123,9 +114,6 @@ func refresh_look() -> void:
 		body.add_child(piece)
 		x += PIECE_W
 	_draw_contents()
-	var label := get_node_or_null("ShelfLabel") as Label
-	if label:
-		label.position = Vector2(-20, FOOT - sz.y - 22)
 
 
 ## 찬 칸: 들어 있는 아이템 아이콘을 단 위에 나란히 (넘치면 겹쳐서) 놓는다
