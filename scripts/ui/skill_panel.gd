@@ -3,6 +3,7 @@
 class_name SkillPanel
 extends Control
 
+const ART := "res://art/ui/skill_screen/"  # 스킬 화면 그림 (노드 프레임 · 아이콘 · 상세 패널)
 const COLUMN_TITLES := ["이동 · 탐색", "긴급 · 생존 · 상점", "가방 · 선반 · 정리"]
 const NODE_SIZE := Vector2(200, 100)
 const GAP := Vector2(30, 8)
@@ -16,7 +17,7 @@ var _tree: Control
 var _nodes: Dictionary = {}
 var _sel_id := ""
 ## 오른쪽 상세 패널
-var _d_icon: SkillIcon
+var _d_icon: TextureRect
 var _d_name: Label
 var _d_kind: Label
 var _d_pips: Label
@@ -96,7 +97,9 @@ func _ready() -> void:
 	panel.add_child(d)
 	var icon_box := CenterContainer.new()
 	d.add_child(icon_box)
-	_d_icon = SkillIcon.new()
+	_d_icon = TextureRect.new()
+	_d_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_d_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_d_icon.custom_minimum_size = Vector2(130, 130)
 	icon_box.add_child(_d_icon)
 	_d_name = _centered("", 26)
@@ -136,10 +139,12 @@ func _make_node(s: Dictionary) -> PanelContainer:
 	node.add_child(v)
 	var icon_box := CenterContainer.new()
 	v.add_child(icon_box)
-	var icon := SkillIcon.new()
+	var icon := TextureRect.new()
 	icon.custom_minimum_size = Vector2(48, 48)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.name = "icon"
-	icon.set_kind(str(s.get("icon", s["id"])), Color.WHITE)
+	icon.texture = load(ART + "icon_%s.png" % s["id"])
 	icon_box.add_child(icon)
 	var name := _centered(str(s["name"]), 12)
 	name.name = "name"
@@ -259,12 +264,17 @@ func refresh() -> void:
 		var icon := _find_icon(node)
 		var tint := Color(0.4, 0.4, 0.45)
 		if maxed:
-			tint = Color(1.0, 0.85, 0.4)
+			tint = Color(1.0, 0.95, 0.8)
 		elif unlocked:
-			tint = Color(0.8, 0.9, 1.0)
-		icon.set_kind(str(s.get("icon", id)), tint)
+			tint = Color(1, 1, 1)
+		icon.modulate = tint
 		var pips: Label = node.find_child("pips", true, false)
 		pips.text = _pips(lv, max_lv)
+		# 노란 선택 그림 위에서는 글자를 어둡게 (읽기 쉽게)
+		var on_gold := id == _sel_id
+		var ink := Color(0.2, 0.14, 0.05) if on_gold else Color(1, 1, 1)
+		pips.add_theme_color_override("font_color", ink)
+		(node.find_child("name", true, false) as Label).add_theme_color_override("font_color", ink)
 		node.add_theme_stylebox_override("panel", _node_style(id == _sel_id, unlocked, maxed))
 	_refresh_detail()
 	if not _reset_armed and _reset_label.text == "":
@@ -273,8 +283,8 @@ func refresh() -> void:
 		_reset_label.text = "정말 초기화할까요? R 한 번 더 (비용 20 SP)"
 
 
-func _find_icon(node: Node) -> SkillIcon:
-	return node.find_child("icon", true, false) as SkillIcon
+func _find_icon(node: Node) -> TextureRect:
+	return node.find_child("icon", true, false) as TextureRect
 
 
 func _pips(lv: int, max_lv: int) -> String:
@@ -284,32 +294,35 @@ func _pips(lv: int, max_lv: int) -> String:
 	return out
 
 
-func _node_style(selected: bool, unlocked: bool, maxed: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.12, 0.12, 0.15)
-	box.border_color = Color(0.3, 0.3, 0.35)
+## 노드 프레임: 고른 노드는 선택 그림, 찍은 스킬은 금색, 열린 스킬은 파란 테두리, 잠긴 스킬은 어두운 그림
+func _node_style(selected: bool, unlocked: bool, maxed: bool) -> StyleBoxTexture:
+	var kind := "locked"
 	if unlocked:
-		box.bg_color = Color(0.15, 0.2, 0.32)
-		box.border_color = Color(0.5, 0.75, 1.0)
+		kind = "open"
 	if maxed:
-		box.bg_color = Color(0.3, 0.24, 0.1)
-		box.border_color = Color(1.0, 0.85, 0.4)
+		kind = "learned"
 	if selected:
-		box.border_color = Color(1, 1, 1)
-	box.set_border_width_all(4 if selected else 2)
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(8)
-	return box
+		kind = "selected"
+	return _texture_style(ART + "node_%s.png" % kind, 48, 6)
 
 
-func _panel_style() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.1, 0.1, 0.14, 0.96)
-	box.border_color = Color(0.45, 0.45, 0.55)
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(14)
-	box.set_content_margin_all(18)
-	return box
+func _panel_style() -> StyleBoxTexture:
+	return _texture_style(ART + "detail_panel.png", 40, 34)
+
+
+## 9-슬라이스 그림 스타일 (모서리 margin 픽셀, 안쪽 여백 pad)
+func _texture_style(path: String, margin: int, pad: int) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(path)
+	sb.texture_margin_left = margin
+	sb.texture_margin_right = margin
+	sb.texture_margin_top = margin
+	sb.texture_margin_bottom = margin
+	sb.content_margin_left = pad
+	sb.content_margin_right = pad
+	sb.content_margin_top = pad
+	sb.content_margin_bottom = pad
+	return sb
 
 
 func _refresh_detail() -> void:
@@ -320,7 +333,8 @@ func _refresh_detail() -> void:
 	var lv := MetaService.level(id)
 	var max_lv: int = (s["costs"] as Array).size()
 	var cost := MetaService.next_cost(id)
-	_d_icon.set_kind(str(s.get("icon", id)), Color(1.0, 0.9, 0.5) if lv >= max_lv else Color(0.85, 0.92, 1.0))
+	_d_icon.texture = load(ART + "icon_%s.png" % id)
+	_d_icon.modulate = Color(1.0, 0.95, 0.8) if lv >= max_lv else Color(1, 1, 1)
 	_d_name.text = str(s["name"])
 	_d_kind.text = "패시브" if s["kind"] == "passive" else "액티브"
 	_d_pips.text = _pips(lv, max_lv)
