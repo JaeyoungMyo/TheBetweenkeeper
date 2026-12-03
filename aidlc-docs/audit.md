@@ -3061,3 +3061,11 @@ main_bg를 참고해줘"
 **User Input**: "밸런스쪽 결과문서가 너무많아지고있어 밸런스안에 날짜별로 폴더만들어서 모아줘"
 **AI Response**: aidlc-docs/balance/ 아래에 2026-12-01 · 2026-12-02 · 2026-12-03 폴더를 만들고 날짜가 붙은 결과 문서 24개를 옮겼다. 규칙 · 기준 문서 (persona-rules.md, personas.md, beginner-behavior-rules.md, dungeon-difficulty.md, skill-points.md, augments.md, skill-tree.json, generate.py, README.md 등) 는 루트에 그대로 뒀다. 폴더 사이의 파일명 링크는 상대 경로로 고쳤고, 깨진 링크가 없는 것을 확인했다 (남은 것은 원래부터 저장소 루트 파일을 이름만 적은 곳). README 에 폴더 규칙을 한 줄 추가. audit.md 의 과거 기록은 고치지 않았다.
 **Context**: 일반 수정 요청 (aidlc-docs/balance 정리)
+
+---
+
+## 증강에서 SP 효과 제거
+**Timestamp**: 2026-12-04T08:00:56+09:00
+**User Input**: "sp관련내용은 증강에서 다빼줘"
+**AI Response**: SP 효과 증강 3종을 제거했다: SP 보너스 (sp_bonus), 요청 보상 SP (quest_sp_add), 전투 보상 SP (battle_sp_add). augments.json 을 12종에서 9종으로 줄였고, economy_manager.gd add_run_sp 의 보너스 계산과 dungeon_manager.gd 의 두 SP 증강 가산을 없앴다. test_codex (증강 9), test_economy 를 맞췄다. generate.py 로 augments.md 와 skill-points.md 를 다시 만들었다 (증강 SP 보너스 행 제거). TEST.md 의 증강 수를 9로. 증강 구매 가격 (SP) 과 SP 를 얻는 판매 · 긴급 요청 보상은 남겼다 (증강을 사는 재화이므로). 검증: 헤드리스 테스트 PBT 187 / 실패 0. 남은 것: 밸런스 persona-rules.md 와 personas.md 의 SP 보너스 우선 문구, requirements.md 의 증강 12종 기록은 과거 측정 기준이라 고치지 않았다.
+**Context**: 일반 수정 요청 (증강 데이터, 밸런스 생성 문서 generate.py)

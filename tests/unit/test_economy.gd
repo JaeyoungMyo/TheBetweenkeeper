@@ -82,6 +82,6 @@ func test_new_augments_take_effect() -> void:
 	expect(is_equal_approx(m.collapse_drop_ratio(), 0.5), "base drop 50%")
 	eco.augments["collapse_add"] = 2
 	expect(is_equal_approx(m.collapse_drop_ratio(), 0.3), "two collapse augments: 30%% (got %f)" % m.collapse_drop_ratio())
-	expect(eco.aug_count("quest_time_add") == 0 and eco.aug_count("battle_sp_add") == 0, "other counts zero")
+	expect(eco.aug_count("quest_time_add") == 0, "other counts zero")
 	eco.reset_run()
 	m.free()

@@ -58,7 +58,7 @@ func stat(key: String) -> int:
 
 
 func add_run_sp(value: int) -> void:
-	run_sp += roundi(value * (1.0 + augment_bonus("sp_bonus")))
+	run_sp += value
 
 
 ## 증강 한 장의 구매 가격: 등급별 고정 가격 (economy.json augment_price_by_rarity: 노말 0, 레어 10, 에픽 20)

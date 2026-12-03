@@ -8,14 +8,6 @@
     "rarity": "normal"
   },
   {
-    "id": "sp_bonus",
-    "name": "SP 보너스",
-    "desc": "획득 SP +20%",
-    "max": 5,
-    "value": 0.2,
-    "rarity": "normal"
-  },
-  {
     "id": "shelf_add",
     "name": "선반 추가",
     "desc": "선반 1개 추가 (최대 6개)",
@@ -64,14 +56,6 @@
     "rarity": "normal"
   },
   {
-    "id": "quest_sp_add",
-    "name": "요청 보상 SP",
-    "desc": "긴급 요청 성공 시 SP +2 (최대 3회)",
-    "max": 3,
-    "value": 2,
-    "rarity": "normal"
-  },
-  {
     "id": "quest_time_add",
     "name": "요청 제한시간",
     "desc": "긴급 요청 제한 시간 +5초 (최대 3회)",
@@ -86,13 +70,5 @@
     "max": 2,
     "value": 0.1,
     "rarity": "rare"
-  },
-  {
-    "id": "battle_sp_add",
-    "name": "전투 보상 SP",
-    "desc": "전투를 끝낼 때마다 SP +1 (최대 3회)",
-    "max": 3,
-    "value": 1,
-    "rarity": "normal"
   }
 ]
