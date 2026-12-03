@@ -18,6 +18,9 @@ var _ui: DungeonUi
 var _guide: CanvasLayer
 var _guide_label: RichTextLabel
 var _guide_button: Button
+var _guide_panel: PanelContainer
+var _guide_tails: Array = []
+var _guide_centered := false  # 마지막 완료 페이지: 말풍선을 화면 가운데에 둔다
 var _steps: Array = []
 var _step := 0
 ## 디버그 로그: 콘솔과 user://tutorial_log.txt 에 남긴다 (단계 진행 원인 확인용)
@@ -138,8 +141,12 @@ func _build_guide() -> void:
 		tail.polygon = PackedVector2Array([Vector2(w, 12), Vector2(w + 20, 20), Vector2(w, 28)])
 		tail_fill.polygon = PackedVector2Array([Vector2(w - 2, 15), Vector2(w + 14, 20), Vector2(w - 2, 25)])
 	panel.resized.connect(place_tail)
-	# 문구가 길어 줄이 늘어나도 아래가 잘리지 않게 화면 아래 (여백 6) 에 맞춰 위로 자란다
-	panel.resized.connect(func() -> void: panel.position.y = minf(596.0, 714.0 - panel.size.y))
+	_guide_panel = panel
+	_guide_tails = [tail, tail_fill]
+	# 문구가 길어 줄이 늘어나도 아래가 잘리지 않게 화면 아래 (여백 6) 에 맞춰 위로 자란다 (가운데 페이지는 제외)
+	panel.resized.connect(func() -> void:
+		if not _guide_centered:
+			panel.position.y = minf(596.0, 714.0 - panel.size.y))
 	place_tail.call()
 	_guide.add_child(panel)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
@@ -201,7 +208,7 @@ func _build_steps() -> Array:
 	# 4. 증강 선택
 	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 [b]B[/b] 로 증강 상점을 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥. [b]B[/b] 로 증강 상점도 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!", "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
@@ -209,7 +216,7 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 누르면 메뉴가 열린다냥. 한 번 더 [b]ESC[/b] 를 눌러 닫아 보자옹.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 물건이 들어온다냥. 바닥에 쌓이기 전에 선반에 정리해 보자옹!"})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
-	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
+	s.append({"info": true, "center": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
 	return s
 
 
@@ -251,10 +258,27 @@ func _show_step() -> void:
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
 	_guide_label.text = step["text"]
+	_set_guide_centered(step.get("center", false))
 	_guide_button.visible = step.get("info", false)
 	if _guide_button.visible:
 		_guide_button.call_deferred("grab_focus")
 	_guide_button.text = "시작" if _step == _steps.size() - 1 else "다음"
+
+
+## 말풍선 위치: 가운데 (화면 1280x720 기준) 또는 기본 (방 아래, 꼬리 표시)
+func _set_guide_centered(on: bool) -> void:
+	_guide_centered = on
+	for t in _guide_tails:
+		t.visible = not on
+	if on:
+		_center_guide_panel.call_deferred()
+	else:
+		_guide_panel.position = Vector2(290, 596)
+
+
+func _center_guide_panel() -> void:
+	if _guide_centered:
+		_guide_panel.position = Vector2((1280.0 - _guide_panel.size.x) / 2.0, (720.0 - _guide_panel.size.y) / 2.0)
 
 
 func _on_guide_next() -> void:
