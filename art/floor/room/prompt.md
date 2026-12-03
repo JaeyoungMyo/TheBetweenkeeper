@@ -45,11 +45,51 @@ no text, no letters, no windows, no doors, no characters, no items
 - 벽 모서리는 별도 조각 **20 x 20** (안쪽 모서리 · 바깥쪽 모서리 2장) 으로 만든다.
 - 벽 안쪽 가장자리 (바닥과 닿는 줄) 는 바닥보다 어둡게 그림자를 넣어, 방의 경계가 한눈에 보이도록 한다.
 
-## 3. 장애물 (나중에 따로 만듦, 이 프롬프트에서는 참고만)
+## 3. 장애물 (쌓인 상자 · 물건 더미)
 
-쌓인 상자 · 물건 더미는 **바닥 위 독립 그림**으로 만들고, 벽과 같은 화풍을 쓴다.
-- 나무 상자 (작은 · 큰), 쌓인 자루, 빈 술통 — 각 **32 x 32** ~ **64 x 64**.
-- 충돌은 그림보다 작게 (밑면 절반) 잡는다는 것을 전제로, 그림의 아래쪽에 그림자를 넣는다.
+이동을 불편하게 만드는 장애물이다. 방 바닥 위에 놓이는 독립 그림이고, 벽과 같은 화풍을 쓴다.
+게임에서는 그림 아래쪽 절반 (밑면) 만 충돌로 잡는다. 그래서 그림의 밑면 가장자리에 그림자를 넣어 바닥 위에 놓인 느낌을 준다.
+
+### 3-1. 상자 · 궤짝
+
+```
+detailed HD pixel art, top-down three-quarter view, a single sturdy wooden storage crate for a cozy fantasy storage room,
+dark warm brown planks with iron corner brackets, a brass latch, subtle wear and scratches,
+soft drop shadow at the bottom, crisp clean pixel edges, dark outline, muted brown, gold and purple accents,
+no text, no letters, no lid open, no items inside, no characters, transparent background
+```
+
+- 작은 상자 **32 x 32**, 큰 상자 **48 x 48** (두 장).
+- 투명 배경 (PNG, 알파). 그림자는 아래쪽에만.
+
+### 3-2. 쌓인 상자 더미
+
+```
+detailed HD pixel art, top-down three-quarter view, a stack of three wooden crates piled on top of each other
+in a cozy fantasy storage room, dark warm brown planks, iron corner brackets, one crate slightly tilted,
+soft drop shadow beneath the stack, crisp clean pixel edges, dark outline, muted brown, gold and purple accents,
+no text, no letters, no characters, transparent background
+```
+
+- 상자 2~3칸 쌓인 더미 **64 x 64** (한 장).
+
+### 3-3. 물건 더미 (자루 · 술통 · 짐)
+
+```
+detailed HD pixel art, top-down three-quarter view, a messy pile of burlap sacks and a small wooden barrel
+in a cozy fantasy storage room, rope ties on the sacks, a few loose bundles of cloth on the side,
+soft drop shadow beneath, crisp clean pixel edges, dark outline, muted brown, beige and purple accents,
+no text, no letters, no characters, transparent background
+```
+
+- 자루 더미 **48 x 48**, 술통 **32 x 32**, 짐 더미 **64 x 48** (각 한 장).
+
+### 3-4. 장애물 조건
+
+- 모두 투명 배경 PNG. 그림 크기는 게임 좌표와 1:1 (위 숫자 그대로). 도구에서는 2배로 만들고 줄인다 (최근접).
+- 밝기는 바닥보다 한 단계 진하게 (상자 · 더미가 바닥에서 떠 보이도록).
+- 화면에서 같은 쪽을 바라보도록 시점을 맞춘다 (모두 위에서 약간 비스듬히).
+- 충돌: 밑면 절반이 막힌다. 그림의 윗부분은 걸어서 지나갈 수 없는 물건이지만 충돌은 밑면만 잡는다 (게임 쪽에서 설정).
 
 ## 네거티브 프롬프트 (지원하는 도구에서 사용)
 
@@ -62,6 +102,7 @@ high contrast floor, glowing floor, grass, sand, orange desert tiles
 ## 저장
 
 - 바닥: `art/floor/room/floor.png` (타일 64 x 64, 이음매 확인)
+- 장애물: `art/floor/room/obstacle_crate_s.png` (32), `obstacle_crate_l.png` (48), `obstacle_stack.png` (64), `obstacle_sacks.png` (48), `obstacle_barrel.png` (32), `obstacle_bundle.png` (64 x 48)
 - 벽: `art/floor/room/wall_h.png` (가로 32 x 20), `art/floor/room/wall_v.png` (세로 20 x 32), `art/floor/room/wall_corner.png` (20 x 20)
 - 원본 후보: `art/floor/room/source/`
 - 게임 연결 (그림 완성 후): `storage_room.gd` `_build_room` 의 바닥 텍스처를 `floor.png` 로 바꾸고, `_wall` 을 벽 그림 타일로 교체한다.
