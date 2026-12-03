@@ -36,7 +36,6 @@ var _village_pending := 0.0
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _guard_body: StaticBody2D
 var _guard_shape: CollisionShape2D
-var _guard_view: Control
 var _zone_floor: TextureRect
 const ZONE_OPEN_TEX := preload("res://art/floor/delivery_zone/open.png")
 const ZONE_CLOSED_TEX := preload("res://art/floor/delivery_zone/closed.png")
@@ -616,7 +615,6 @@ func _update_guard() -> void:
 		return
 	_guard_open = open
 	_guard_shape.set_deferred("disabled", open)
-	_guard_view.visible = not open
 	_set_zone_floor(open)
 	if not open and DELIVERY_SHELF.grow(10).has_point(room.player.position):
 		room.player.position = Vector2(DELIVERY_SHELF.end.x + 24, clampf(room.player.position.y, DELIVERY_SHELF.position.y, DELIVERY_SHELF.end.y))
@@ -654,22 +652,6 @@ func _build_zone() -> void:
 	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room.add_child(_zone_floor)
 	_set_zone_floor(_guard_open)
-	# 닫힘 표시: 바닥 그림 위에 "닫힘" 글자만 얹는다
-	var gl := Label.new()
-	gl.name = "delivery-closed-label"
-	gl.text = "닫힘"
-	gl.position = DELIVERY_SHELF.position
-	gl.size = DELIVERY_SHELF.size
-	gl.add_theme_font_size_override("font_size", 20)
-	gl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
-	gl.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.18))
-	gl.add_theme_constant_override("outline_size", 6)
-	gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gl.visible = false
-	room.add_child(gl)
-	_guard_view = gl
 	_zone_label = Label.new()
 	# 영역 안 아래쪽 가운데에 이름만 (아이템은 위쪽 격자에 놓인다)
 	_zone_label.text = "전달 영역"

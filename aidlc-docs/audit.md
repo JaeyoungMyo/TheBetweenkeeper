@@ -2877,3 +2877,11 @@ main_bg를 참고해줘"
 **User Input**: "마스터에 병합해서 push해줘"
 **AI Response**: 작업 브랜치 ccr-b50b6248-h14d6m (커밋 4개: 전달 영역 바닥 이미지 교체, audit 기록 3개) 를 origin/master (다른 브랜치에서 4개 앞섬, 스킬 노드 이름 숨김 등) 에 병합했다. aidlc-docs/audit.md 끝부분 충돌은 master 기록을 먼저, 작업 브랜치 기록을 뒤에 두어 양쪽을 모두 남겼다. dungeon_ui.gd · 기획서 · art 파일은 충돌 없이 합쳐졌다. master 에 push 했다. Godot 실행 권한이 없어 테스트와 화면 확인은 하지 못한 상태로 병합했다 (사용자 지시).
 **Context**: 일반 요청 (브랜치 병합)
+
+---
+
+## 전달 영역 열림·닫힘 그림 반영, "닫힘" 글자 제거
+**Timestamp**: 2026-12-03T13:57:32+0000
+**User Input**: "구분안되. art쪽에 열린거 닫힌거 그림있어. 포탈있는게 열린거야 확인하고 제대로 반영해줘. 열림 닫힘 문구는 지워줘"
+**AI Response**: scripts/ui_dungeon/dungeon_ui.gd: 전달 영역 바닥은 art/floor/delivery_zone 의 open.png (포탈) 와 closed.png 를 상태에 따라 바꿈. "닫힘" 글자 라벨과 그 참조 (_guard_view) 제거. 캡처로 확인: 마을 판매 중 (열림) 에 포탈, 던전 중 (닫힘) 에 평범한 러그. 헤드리스 PBT tests=180 failed=0 
+**Context**: 전달 영역 (art/floor/delivery_zone), 마을 판매 (VillageFlow.State.SELL)
