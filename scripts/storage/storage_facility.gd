@@ -12,7 +12,6 @@ var shelf_index := 0
 var body: Node2D
 
 ## 선반 번호별 색 (1, 2, 3, ...)
-const TINTS := [Color(1, 1, 1), Color(0.85, 0.92, 1.0), Color(0.88, 1.0, 0.85), Color(1.0, 0.9, 0.85), Color(0.95, 0.88, 1.0), Color(1.0, 1.0, 0.85)]
 const SHEET := preload("res://art/shelf/shelf_sheet.png")
 ## 시트 안 책장 영역: 2단, 3단 (너비 48)
 const PIECE_RECTS := {2: Rect2(216, 92, 48, 70), 3: Rect2(120, 77, 48, 85)}
@@ -111,7 +110,7 @@ func refresh_look() -> void:
 	body.scale = Vector2.ONE * SCALE
 	body.position = Vector2(0, FOOT * (1.0 - SCALE))
 	(get_child(0) as CollisionShape2D).position = Vector2(0, FOOT - sz.y / 2)
-	body.modulate = TINTS[shelf_index % TINTS.size()]
+	body.modulate = Color(1, 1, 1)  # 선반은 모두 같은 색 (번호는 이름표로 구분)
 	var x := -size().x / 2
 	for tiers in combo():
 		var piece := Sprite2D.new()

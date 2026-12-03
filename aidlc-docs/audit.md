@@ -2630,3 +2630,11 @@
 **User Input**: "튜토리얼 완료문구를 세로로 중앙은 아니야. 그 위에 공지처럼 뜨는거를 옮겨달라는 얘기였어 가이드말말고"
 **AI Response**: 가이드 말풍선이 아니라, 완료 시 뜨는 공지 문구 ("튜토리얼 완료! 메인 메뉴로 돌아갑니다") 의 위치를 가로·세로 가운데로 옮김. \`storage_room.gd show_message_centered\` 를 추가하고 튜토리얼 완료에서 사용. 공지는 2초 뒤 원래 HUD 위치로 돌아간다. 캡처로 가운데 확인. 헤드리스 PBT 175 / 실패 0.
 **Context**: 튜토리얼 완료 공지, storage_room.gd show_message, tutorial_storage.gd _finish_tutorial
+
+---
+
+## 선반 색 통일
+**Timestamp**: 2026-12-03T03:36:16+0000
+**User Input**: "선반 1 2 랑 3번이랑 색이달라"
+**AI Response**: 선반마다 다르던 색조 (번호별 TINTS) 를 없애고 모든 선반을 같은 색으로 통일 (\`storage_facility.gd\`). 선반 번호는 이름표로 구분. 헤드리스 PBT 175 / 실패 0.
+**Context**: 선반 그림, storage_facility.gd
