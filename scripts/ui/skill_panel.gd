@@ -4,8 +4,8 @@ class_name SkillPanel
 extends Control
 
 const COLUMN_TITLES := ["이동 · 탐색", "긴급 · 생존 · 상점", "가방 · 선반 · 정리"]
-const NODE_SIZE := Vector2(150, 108)
-const GAP := Vector2(24, 12)
+const NODE_SIZE := Vector2(200, 100)
+const GAP := Vector2(30, 8)
 
 var _points: Label
 var _back: Button
@@ -28,21 +28,34 @@ signal closed
 
 
 func _ready() -> void:
+	# 메인 메뉴 위에 화면 전체를 덮는다 (부모 크기에 기대지 않는다)
+	top_level = true
+	position = Vector2.ZERO
+	size = get_viewport_rect().size
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.07, 0.06, 0.1, 1.0)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	# 화면 전체를 쓴다 (가장자리 여백만 둔다)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 56)
+	margin.add_theme_constant_override("margin_right", 56)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	add_child(margin)
 	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(center)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 28)
+	row.add_theme_constant_override("separation", 48)
 	center.add_child(row)
 
 	# 왼쪽: 제목, 포인트, 트리
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
+	left.add_theme_constant_override("separation", 14)
 	row.add_child(left)
 	left.add_child(_centered("스킬 트리", 32))
 	_points = _centered("", 18)
@@ -70,12 +83,11 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(160, 40)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(_close)
-	left.add_child(back)
 	_back = back
 
 	# 오른쪽: 선택한 스킬 상세
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(330, 400)
+	panel.custom_minimum_size = Vector2(420, 520)
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	row.add_child(panel)
@@ -85,9 +97,9 @@ func _ready() -> void:
 	var icon_box := CenterContainer.new()
 	d.add_child(icon_box)
 	_d_icon = SkillIcon.new()
-	_d_icon.custom_minimum_size = Vector2(110, 110)
+	_d_icon.custom_minimum_size = Vector2(130, 130)
 	icon_box.add_child(_d_icon)
-	_d_name = _centered("", 22)
+	_d_name = _centered("", 26)
 	d.add_child(_d_name)
 	_d_kind = _centered("", 14)
 	d.add_child(_d_kind)
@@ -95,19 +107,20 @@ func _ready() -> void:
 	d.add_child(_d_pips)
 	_d_desc = Label.new()
 	_d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_d_desc.custom_minimum_size = Vector2(290, 60)
+	_d_desc.custom_minimum_size = Vector2(370, 70)
 	_d_desc.add_theme_font_size_override("font_size", 16)
 	d.add_child(_d_desc)
 	_d_state = Label.new()
 	_d_state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_d_state.custom_minimum_size = Vector2(290, 0)
+	_d_state.custom_minimum_size = Vector2(370, 0)
 	_d_state.add_theme_font_size_override("font_size", 15)
 	d.add_child(_d_state)
 	_d_hint = _centered("", 13)
 	d.add_child(_d_hint)
 	_reset_label = _centered("", 14)
 	d.add_child(_reset_label)
-	left.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다.", 13))
+	d.add_child(_centered("포인트는 판을 끝내거나 환생할 때 쌓인다. 찍은 스킬은 계속 남는다.", 13))
+	d.add_child(_back)
 	hide()
 
 

@@ -2662,3 +2662,11 @@
 **User Input**: "스킬트리에 대해서 json으로 작성해줘. 그리고 변경사항모두 문서에 적용해줘."
 **AI Response**: \`aidlc-docs/balance/skill-tree.json\` 을 \`generate.py gen_skill_tree\` 로 생성 (원본 skills.json 의 col · row · requires 를 그대로 옮김, 묶음 · 선행 · 레벨별 비용 포함). 기획서 5.4 스킬 표를 3묶음 구조와 현재 선행 (쓰러짐 피해 줄이기 선행 없음, 같은 아이템 찾기 ← 대시, 요청 제한시간 + ← 쓰러짐 피해 줄이기, 선반 칸 추가 ← 선반 추가) 으로 고치고, 판매 자동화 · 요청 물건 표시 행을 추가. 기획서 11.5 열 제목과 스킬 화면 포커스 규칙 추가. requirements FR-45 와 TEST 항목 (묶음, 선행, 포커스) 갱신. 증강 문서의 가방 최대 (15) 를 생성기 원문에 반영. 헤드리스 PBT 176 / 실패 0 (변경 없음, 문서 작업).
 **Context**: 스킬 트리 (기획서 5.4 · 11.5), requirements FR-45, TEST.md, aidlc-docs/balance/generate.py, skill-tree.json
+
+---
+
+## 스킬 화면 전체 화면 배치
+**Timestamp**: 2026-12-03T08:29:54+0000
+**User Input**: "스킬창이 너무 왼쪽에 치우쳐있어 화면전체에 꽉차는형태로 이쁘게만들어줘"
+**AI Response**: 스킬 화면이 메인 메뉴 위에 화면 전체를 덮도록 바꿈 (top_level, 뷰포트 크기). 여백을 주는 MarginContainer 안에 트리와 상세 패널을 가운데 배치. 노드를 200x100 으로 키워 3열 트리가 화면 높이에 맞게 들어가도록 함. 뒤로 버튼은 상세 패널 아래로 옮기고, 포인트 안내 문구도 상세 패널 안으로 이동. 캡처로 전체 화면 배경과 배치 확인. 헤드리스 PBT 176 / 실패 0.
+**Context**: 스킬 트리 화면 배치, skill_panel.gd
