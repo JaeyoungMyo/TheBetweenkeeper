@@ -14,3 +14,24 @@ func test_showing_skill_panel_releases_menu_focus() -> void:
 	expect(Engine.get_main_loop().root.get_viewport().gui_get_focus_owner() == null, "no control keeps focus inside the menu")
 	panel.queue_free()
 	btn.queue_free()
+
+
+func test_arrows_move_skill_selection_even_with_menu_button_focused() -> void:
+	# 메인 메뉴 버튼에 포커스가 있어도 스킬 화면의 ←→ 는 스킬 칸만 움직인다 (2026-12-02)
+	var root: Window = Engine.get_main_loop().root
+	var btn := Button.new()
+	root.add_child(btn)
+	btn.grab_focus()
+	var panel := SkillPanel.new()
+	root.add_child(panel)
+	panel.show_panel()
+	var before: String = panel._sel_id
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_RIGHT
+	ev.physical_keycode = KEY_RIGHT
+	ev.pressed = true
+	panel._input(ev)
+	expect(panel._sel_id != before, "RIGHT moves the skill selection (was %s)" % before)
+	expect(not btn.has_focus(), "menu button does not keep focus after the panel opens")
+	panel.queue_free()
+	btn.queue_free()
