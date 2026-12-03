@@ -2702,3 +2702,11 @@
 **User Input**: "저장소 /home/user/TheBetweenkeeper (Godot 4.7, 키보드 전용 게임 "아공간 관리인"). 역할: "UI 담당자 (UI Reviewer)". ... 검토 대상: 메인 메뉴 화면 (scenes/main_menu.tscn, scripts/ui/main_menu.gd). 현재 문제: 메뉴 버튼이 길게 아래까지 내려와서 화면 아래쪽으로 쭉 늘어진 느낌이다. ... 추천안을 실제 코드에 적용 ... 커밋·push 는 하지 않는다."
 **AI Response**: 헤드리스 Xvfb 로 메인 메뉴를 캡처해 확인. 원인: 버튼 그림의 위아래 텍스처 마진 22+22 와 글자 높이 때문에 버튼이 48px 가 아니라 67px 가 되고, 기본 간격 4px 와 합쳐 묶음이 y 290~712 까지 내려감. 후보 3안 캡처 비교 후 추천안 A 적용: `scripts/ui/main_menu.gd` 의 버튼 위아래 텍스처 마진 22→12 (좌우 유지), 버튼 간격 8px 추가, 묶음 시작 y 290 유지. 적용 후 버튼 6개 모두 48px, 묶음 y 290~618. 위치·간격 값 외에 마진 한 쌍을 바꾼 점은 검토 문서에 명시. 검토 기록: `aidlc-docs/balance/ui-review-main-menu-2026-12-03.md`. 임시 스크립트와 .uid 삭제 확인. 헤드리스 테스트 `tests/run_tests.gd` 종료 코드 0, PBT seed=20261124 tests=176 실패 0. 커밋·push 하지 않음. 남은 것: 포커스 표시 캡처, 1280x720 네이티브 창 확인, 이어하기 비활성 글자 대비 개선 (낮음, 미적용).
 **Context**: 메인 메뉴 화면 UI 검토, main_menu.gd 버튼 간격·높이, aidlc-docs/balance/ui-review-main-menu-2026-12-03.md (UI 담당자 형식)
+
+---
+
+## 메인 메뉴 패널 배경 제거
+**Timestamp**: 2026-12-03T08:51:26+0000
+**User Input**: "메뉴패널은 없는게 좋을꺼같아. 제거해줘"
+**AI Response**: 메뉴 패널 배경 제작용 프롬프트 폴더 (\`art/ui/menu_panel/\`) 를 삭제. 메인 메뉴 코드에는 패널 배경이 적용된 적이 없어 코드 변경은 없음. 헤드리스 PBT 176 / 실패 0.
+**Context**: 메인 메뉴 패널 (art/ui/menu_panel 프롬프트)
