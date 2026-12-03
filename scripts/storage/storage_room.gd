@@ -476,7 +476,7 @@ func toggle_shelf() -> void:
 
 func _has_pickable_nearby() -> bool:
 	for v: ItemView in views.values():
-		if v.item.state == ItemInstance.State.INCOMING and player.position.distance_to(v.item.world_position) <= StorageService.PICKUP_RANGE:
+		if v.item.state == ItemInstance.State.INCOMING and player.position.distance_to(v.item.world_position) <= StorageService.pickup_range():
 			return true
 	return false
 

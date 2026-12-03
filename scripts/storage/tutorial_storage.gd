@@ -478,7 +478,7 @@ func _finish_tutorial() -> void:
 
 func _near_any_item() -> bool:
 	for it in tutorial_items:
-		if it.state == ItemInstance.State.INCOMING and player.position.distance_to(it.world_position) <= StorageService.PICKUP_RANGE:
+		if it.state == ItemInstance.State.INCOMING and player.position.distance_to(it.world_position) <= StorageService.pickup_range():
 			return true
 	return false
 

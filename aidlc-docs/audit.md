@@ -3069,3 +3069,11 @@ main_bg를 참고해줘"
 **User Input**: "sp관련내용은 증강에서 다빼줘"
 **AI Response**: SP 효과 증강 3종을 제거했다: SP 보너스 (sp_bonus), 요청 보상 SP (quest_sp_add), 전투 보상 SP (battle_sp_add). augments.json 을 12종에서 9종으로 줄였고, economy_manager.gd add_run_sp 의 보너스 계산과 dungeon_manager.gd 의 두 SP 증강 가산을 없앴다. test_codex (증강 9), test_economy 를 맞췄다. generate.py 로 augments.md 와 skill-points.md 를 다시 만들었다 (증강 SP 보너스 행 제거). TEST.md 의 증강 수를 9로. 증강 구매 가격 (SP) 과 SP 를 얻는 판매 · 긴급 요청 보상은 남겼다 (증강을 사는 재화이므로). 검증: 헤드리스 테스트 PBT 187 / 실패 0. 남은 것: 밸런스 persona-rules.md 와 personas.md 의 SP 보너스 우선 문구, requirements.md 의 증강 12종 기록은 과거 측정 기준이라 고치지 않았다.
 **Context**: 일반 수정 요청 (증강 데이터, 밸런스 생성 문서 generate.py)
+
+---
+
+## 줍기 범위 증강 추가, 증강 1회 제한, 가방 확장 2 4 6
+**Timestamp**: 2026-12-04T08:09:07+09:00
+**User Input**: "줍기범위 증가로 일반 레어 각각 만들어줘 그리고 증강은 반복획득이 불가능하게 만들아줘 항목당 1번 획득 가능이야. 가방확장을 1 2 3이 아니라 2 4 6으로 늘어나게 만들어줘"
+**AI Response**: 줍기 범위 증강 2종 추가 (pickup_range 노말 +24px, pickup_range_rare 레어 +48px). StorageService.pickup_range() 가 기본 48px 에 증강 값을 더하고, 줍기 판정 (storage_service, storage_room, tutorial_storage) 이 이 값을 쓴다. 모든 증강의 최대 횟수를 1 로 (항목당 1번). 가방 확장은 노말 +2, 레어 +4, 에픽 +6 (2 4 6). 테스트 (test_economy: 가방 값과 1회 제한, 줍기 범위 누적, test_codex 11종) 를 맞추고 188개 추가 테스트 통과. TEST.md 와 generate.py 의 증강 설명을 갱신하고 augments.md 를 다시 만들었다. 검증: 헤드리스 테스트 PBT 188 / 실패 0. 남은 것: 레어 · 에픽 가방 값과 줍기 범위의 체감 밸런스는 측정하지 않았다.
+**Context**: 일반 수정 요청 (증강 데이터, 줍기 판정, 테스트, 밸런스 생성 문서)

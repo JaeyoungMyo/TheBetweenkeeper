@@ -3,6 +3,10 @@ class_name StorageService
 extends RefCounted
 
 const PICKUP_RANGE := 48.0
+
+## 줍기 범위 = 기본 + 줍기 범위 증강 (노말 · 레어, 한 번씩)
+static func pickup_range() -> float:
+	return PICKUP_RANGE + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare")
 const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 
@@ -12,7 +16,7 @@ static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool)
 		return false
 	if item.state != ItemInstance.State.INCOMING:
 		return false
-	return item.world_position.distance_to(player_pos) <= PICKUP_RANGE
+	return item.world_position.distance_to(player_pos) <= pickup_range()
 
 
 ## 선반 테두리까지의 거리로 "선반 앞" 을 판정

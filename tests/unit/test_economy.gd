@@ -22,18 +22,16 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	e.refresh_offers(["bag_add_epic"])
 	expect(e.offers[0]["id"] == "bag_add_epic", "requested augment is offered first")
 	expect(e.buy_offer(0, m) and e.run_sp == 50 - 20, "epic costs 20 SP")
-	expect(m.capacity() == 5, "epic bag augment adds 3 (2 -> 5)")
+	expect(m.capacity() == 8, "epic bag augment adds 6 (2 -> 8)")
 	expect(e.run_rebirth == 3, "buying an epic augment gives 3 rebirth points")
 	e.free()
 
 
-func test_epic_bag_alone_goes_two_five_eight_eleven() -> void:
+func test_epic_bag_is_once_only() -> void:
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 5, "epic 1: 2 -> 5")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic 2: 5 -> 8")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 11, "epic 3: 8 -> 11")
-	expect(not e.choose_augment("bag_add_epic", m), "epic max 3 reached")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic once: 2 -> 8")
+	expect(not e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic cannot be taken twice")
 	e.free()
 
 
@@ -57,11 +55,12 @@ func test_shop_refuses_without_sp() -> void:
 func test_augment_max_is_enforced() -> void:
 	var e = _eco()
 	var m = load("res://autoload/item_manager.gd").new()
-	expect(e.choose_augment("bag_add", m) and m.capacity() == 3, "normal +1")
-	expect(e.choose_augment("bag_add_rare", m) and m.capacity() == 5, "rare +2")
-	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic +3")
-	expect(e.choose_augment("bag_add_epic", m) and e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic twice reaches 14")
-	expect(not e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic max 3 reached")
+	expect(e.choose_augment("bag_add", m) and m.capacity() == 4, "normal +2")
+	expect(e.choose_augment("bag_add_rare", m) and m.capacity() == 8, "rare +4")
+	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic +6 (2 -> 14)")
+	expect(not e.choose_augment("bag_add", m) and m.capacity() == 14, "normal cannot be taken twice")
+	expect(e.choose_augment("pickup_range", m) and e.augment_bonus("pickup_range") == 24.0, "normal pickup range +24")
+	expect(not e.choose_augment("pickup_range", m), "pickup range normal once only")
 	e.free()
 
 
@@ -85,3 +84,15 @@ func test_new_augments_take_effect() -> void:
 	expect(eco.aug_count("quest_time_add") == 0, "other counts zero")
 	eco.reset_run()
 	m.free()
+
+
+func test_pickup_range_augments_stack_once_each() -> void:
+	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
+	eco.reset_run()
+	expect(StorageService.pickup_range() == 48.0, "base pickup range is 48px")
+	eco.augments["pickup_range"] = 1
+	expect(StorageService.pickup_range() == 72.0, "normal pickup range adds 24px")
+	eco.augments["pickup_range_rare"] = 1
+	expect(StorageService.pickup_range() == 120.0, "rare pickup range adds 48px on top")
+	eco.reset_run()
+

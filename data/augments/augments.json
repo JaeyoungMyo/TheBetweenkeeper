@@ -3,7 +3,7 @@
     "id": "speed",
     "name": "이동 속도",
     "desc": "이동 속도 +10%",
-    "max": 5,
+    "max": 1,
     "value": 0.1,
     "rarity": "normal"
   },
@@ -11,7 +11,7 @@
     "id": "shelf_add",
     "name": "선반 추가",
     "desc": "선반 1개 추가 (최대 6개)",
-    "max": 5,
+    "max": 1,
     "value": 1,
     "rarity": "rare"
   },
@@ -19,56 +19,72 @@
     "id": "slot_add",
     "name": "선반 칸 추가",
     "desc": "선반 칸 1개 추가 (1번 선반부터 차례로, 선반당 최대 6칸)",
-    "max": 9,
+    "max": 1,
     "value": 1,
     "rarity": "normal"
   },
   {
     "id": "bag_add",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +1 (최대 15개)",
-    "max": 10,
-    "value": 1,
+    "desc": "손에 드는 개수 +2 (최대 15개)",
+    "max": 1,
+    "value": 2,
     "rarity": "normal"
   },
   {
     "id": "bag_add_rare",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +2 (최대 15개)",
-    "max": 5,
-    "value": 2,
+    "desc": "손에 드는 개수 +4 (최대 15개)",
+    "max": 1,
+    "value": 4,
     "rarity": "rare"
   },
   {
     "id": "bag_add_epic",
     "name": "가방 확장",
-    "desc": "손에 드는 개수 +3 (최대 15개)",
-    "max": 3,
-    "value": 3,
+    "desc": "손에 드는 개수 +6 (최대 15개)",
+    "max": 1,
+    "value": 6,
     "rarity": "epic"
   },
   {
     "id": "floor_add",
     "name": "게임오버 완화",
-    "desc": "바닥 게임오버 기준 +5개 (최대 2회)",
-    "max": 2,
+    "desc": "바닥 게임오버 기준 +5개",
+    "max": 1,
     "value": 5,
     "rarity": "normal"
   },
   {
     "id": "quest_time_add",
     "name": "요청 제한시간",
-    "desc": "긴급 요청 제한 시간 +5초 (최대 3회)",
-    "max": 3,
+    "desc": "긴급 요청 제한 시간 +5초",
+    "max": 1,
     "value": 5,
     "rarity": "normal"
   },
   {
     "id": "collapse_add",
     "name": "쓰러짐 완화",
-    "desc": "쓰러질 때 바닥 낙하 비율 -10% (최대 2회)",
-    "max": 2,
+    "desc": "쓰러질 때 바닥 낙하 비율 -10%",
+    "max": 1,
     "value": 0.1,
+    "rarity": "rare"
+  },
+  {
+    "id": "pickup_range",
+    "name": "줍기 범위",
+    "desc": "줍기 범위 +24px",
+    "max": 1,
+    "value": 24,
+    "rarity": "normal"
+  },
+  {
+    "id": "pickup_range_rare",
+    "name": "줍기 범위",
+    "desc": "줍기 범위 +48px",
+    "max": 1,
+    "value": 48,
     "rarity": "rare"
   }
 ]
