@@ -206,9 +206,9 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 왼쪽 아래에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반을 열고 [b]↑↓[/b] 로 칸을, [b]←→[/b] 로 아이템을 골라 [b]회복약[/b] 을 [b]X[/b] 로 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 든 채로 왼쪽 아래 [b]파란 칸[/b] (전달 영역) 앞에서 [b]Z[/b] 를 누르면 전달된다냥.", "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
+	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! 증강은 던전을 마치고 잠들 때 [b]1번만[/b] 고를 수 있다옹. 이번엔 연습이다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _start_augment_lesson(), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥. [b]B[/b] 로 증강 상점도 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥. 본 게임에서는 잠들 때 증강 상점이 저절로 열린다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!", "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
@@ -395,6 +395,12 @@ func _end_tutorial_village() -> void:
 
 func _grant_sp(n: int) -> void:
 	EconomyManager.add_run_sp(n)
+
+
+## 증강 단계: SP 20 과 연습용 증강 선택 1회를 준다 (본 게임에서는 수면에 들어갈 때만 생긴다)
+func _start_augment_lesson() -> void:
+	_grant_sp(20)
+	EconomyManager.open_augment_pick()
 
 func _spawn_floor_item() -> void:
 	_floor_item = add_item(load("res://data/items/axe.tres"), Vector2(500, 410))

@@ -1,4 +1,6 @@
 # 상단 HUD (SP) 와 증강 상점 (B 키). 증강은 SP 로 사고, R 키로 후보를 리롤한다. 상점이 열리면 게임이 멈춘다
+# 증강은 던전을 마치고 수면에 들어갈 때 1번만 고를 수 있다. 수면이 시작되면 상점이 저절로 열리고,
+# 닫아도 다음 던전이 시작되기 전까지 (수면 · 마을) B 로 다시 열 수 있다. 한 장 사면 다음 수면까지 열리지 않는다
 class_name GrowthUi
 extends CanvasLayer
 
@@ -13,6 +15,8 @@ static var any_open := false
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
 var _sel := 0
 var _cards: Array = []
+## 이번 선택 기회에 상점을 이미 저절로 열었는지 (닫은 뒤 다시 저절로 열리지 않도록)
+var _auto_shown := false
 
 
 func _ready() -> void:
@@ -35,13 +39,26 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	refresh_hud()
+	_auto_open()
 
 
 func refresh_hud() -> void:
-	hud.text = "증강 Lv.%d     SP %d     (환생 포인트 +%d: 판이 끝나면 스킬 포인트)     [B] 증강 상점" % [EconomyManager.augment_level, EconomyManager.run_sp, EconomyManager.run_rebirth]
+	var shop := "[B] 증강 고르기 (1회)" if EconomyManager.can_pick_augment() else "증강은 수면 때 1번"
+	hud.text = "증강 Lv.%d     SP %d     (환생 포인트 +%d: 판이 끝나면 스킬 포인트)     %s" % [EconomyManager.augment_level, EconomyManager.run_sp, EconomyManager.run_rebirth, shop]
 
 
-## 전투 중이든, 수면 중이든, 마을 방문 중이든 B 로 연다 (메뉴가 열려 있거나 게임오버일 때만 막는다)
+## 수면이 시작되어 증강을 고를 수 있게 되면 상점을 한 번 저절로 연다
+func _auto_open() -> void:
+	if not EconomyManager.can_pick_augment():
+		_auto_shown = false
+		return
+	if _auto_shown or _open or DungeonManager.flow.state != DungeonFlow.State.SLEEP or not _can_open():
+		return
+	_auto_shown = true
+	open()
+
+
+## 증강을 고를 수 있을 때 (수면 ~ 다음 던전 시작 전) B 로 연다. 메뉴가 열려 있거나 게임오버면 막는다
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shop"):
 		if _open or _can_open():
@@ -82,7 +99,7 @@ func _apply_selection() -> void:
 
 
 func _can_open() -> bool:
-	return DungeonManager.flow.state != DungeonFlow.State.GAME_OVER and not _pause_menu_open()
+	return EconomyManager.can_pick_augment() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER and not _pause_menu_open()
 
 
 func _pause_menu_open() -> bool:
@@ -124,7 +141,7 @@ func _rebuild() -> void:
 	for o in EconomyManager.offers:
 		if EconomyManager.run_sp >= EconomyManager.price_of(o):
 			any_affordable = true
-	title.text = "증강 상점      SP %d" % EconomyManager.run_sp + ("" if any_affordable else "      (SP 부족: 살 수 있는 증강 없음)")
+	title.text = "증강 고르기 (수면마다 1장)      SP %d" % EconomyManager.run_sp + ("" if any_affordable else "      (SP 부족: 살 수 있는 증강 없음)")
 	title.add_theme_font_size_override("font_size", 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
@@ -154,7 +171,7 @@ func _rebuild() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(status)
 	var hint := Label.new()
-	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · B 닫기 (다음 던전 전까지 B 로 다시 열기)"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
 
@@ -230,9 +247,9 @@ func _panel_style() -> StyleBoxFlat:
 	return box
 
 
-## 구매에 성공하면 상점을 닫는다 (증강 선택 = 한 번의 선택). 실패하면 열어 둔 채 메시지만 보여 준다
+## 구매에 성공하면 상점을 닫는다 (수면마다 한 장). 실패하면 열어 둔 채 메시지만 보여 준다
 func _buy(index: int) -> void:
-	if EconomyManager.buy_offer(index, ItemManager, room):
+	if EconomyManager.buy_pick(index, ItemManager, room):
 		_message = ""
 		close()
 	else:

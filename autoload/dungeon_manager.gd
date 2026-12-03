@@ -70,6 +70,7 @@ func _begin_quest() -> void:
 func start_dungeon(no: int) -> void:
 	quests.clear_pending()
 	flow.start(no, rng)
+	EconomyManager.close_augment_pick()
 
 
 func start_battle() -> void:
@@ -106,6 +107,8 @@ func finish_battle() -> void:
 			run_cleared.emit()
 			return
 		flow.begin_sleep()
+		# 던전을 마치고 잠들 때만 증강을 1번 고를 수 있다
+		EconomyManager.open_augment_pick()
 		SaveService.save_point("dungeon_clear")
 
 

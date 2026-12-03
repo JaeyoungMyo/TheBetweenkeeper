@@ -21,6 +21,8 @@ var run_sp := 0
 var run_id := 0
 ## 증강 상점의 현재 후보 3개
 var offers: Array = []
+## 남은 증강 선택 횟수. 던전을 마치고 수면에 들어갈 때 1회 생기고, 한 장 사거나 다음 던전이 시작되면 사라진다
+var augment_picks := 0
 var rng := RandomNumberGenerator.new()
 
 
@@ -40,6 +42,7 @@ func reset_run() -> void:
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
 	offers = []
+	augment_picks = 0
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -132,6 +135,30 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 	augment_level += 1
 	run_rebirth += int(config.get("rebirth_by_rarity", {}).get(a.get("rarity", "normal"), 1))
 	refresh_offers()
+	return true
+
+
+## 수면 진입: 증강 선택 1회를 주고 후보를 새로 뽑는다 (must: 튜토리얼 안내용 후보)
+func open_augment_pick(must: Array = []) -> void:
+	augment_picks = 1
+	refresh_offers(must)
+
+
+## 다음 던전 시작: 쓰지 않은 선택은 사라진다
+func close_augment_pick() -> void:
+	augment_picks = 0
+
+
+## 지금 증강을 고를 수 있는지 (상점을 열 수 있는지)
+func can_pick_augment() -> bool:
+	return augment_picks > 0
+
+
+## 선택 1회를 써서 후보 한 장을 산다. 선택이 없거나 SP 가 모자라면 아무 일도 없다
+func buy_pick(index: int, items: Node, room: Node = null) -> bool:
+	if augment_picks <= 0 or not buy_offer(index, items, room):
+		return false
+	augment_picks -= 1
 	return true
 
 
