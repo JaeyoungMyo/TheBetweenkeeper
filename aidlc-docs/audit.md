@@ -2933,3 +2933,11 @@ main_bg를 참고해줘"
 **User Input**: 나무 바닥 생성 이미지 첨부 "일단 바닥부터야. 이거 반복해서 붙이면 깨질꺼같으니 너가 잘 잘라서써봐"
 **AI Response**: 원본 1254x1254 에서 600x600 (300,300 ~ 900,900) 을 잘라 가장자리 60px 를 맞붙여 이음매를 없앤 뒤 128x128 로 줄여 art/floor/room/floor.png 로 저장. 2x2 반복 미리보기로 이음매 확인. storage_room.gd 바닥 텍스처를 floor.png 로 교체. 원본은 art/floor/room/source/ref_floor_sheet.png (참고 이미지와 등각 시트도 보관). 헤드리스 PBT 180 / 실패 0, 방 캡처로 확인. 벽 · 장애물은 아직 미적용.
 **Context**: 방 바닥 (art/floor/room/prompt.md 1항), storage_room.gd _build_room
+
+---
+
+## 바닥 텍스처 재가공: 잔결 노이즈 제거 (지글거림 대응)
+**Timestamp**: 2026-12-03T14:51:29+0000
+**User Input**: "반복구조가 아니라 지글지글느낌이야"
+**AI Response**: 원본 시트 영역을 면적 평균 (BOX) 으로 128px 로 줄이고, 메디안 필터와 색 수 12 로 정리한 뒤 거울 대칭 4분할로 256x256 타일을 만듦 (art/floor/room/floor.png). 정지 상태 60프레임 비교에서 바닥은 변하지 않음을 확인. 지글거림의 정확한 원인은 재현하지 못함 (퀘스트 중 붉은 깜빡임 또는 화면 배율 가능성, 사용자 확인 필요). 헤드리스 PBT tests=180 failed=0.
+**Context**: 방 바닥 (art/floor/room/prompt.md 1항)
