@@ -172,7 +172,7 @@ def gen_augments():
 
 {table(["증강", "id", "등급", "설명", "최대 횟수", "1회당 값"], rows)}
 
-- 가방 확장: 손에 드는 개수를 늘린다 (기본 2칸, 최대 12칸). 노말 +1, 레어 +2, 에픽 +3 (등급마다 별도 항목)
+- 가방 확장: 손에 드는 개수를 늘린다 (기본 2칸, 최대 15칸). 노말 +1, 레어 +2, 에픽 +3 (등급마다 별도 항목)
 - 이동 속도 · SP 보너스는 1회당 값만큼 더해진다
 - 선반 추가 · 선반 칸 추가 · 가방 확장만 있다. 운반 배수 증강과 판매 가치 증강은 제거되었다
 """
@@ -213,9 +213,50 @@ def gen_readme():
 """
 
 
+GROUPS = [
+    {"col": 0, "title": "이동 · 탐색", "ids": ["speed", "dash", "find_same", "quest_mark"]},
+    {"col": 1, "title": "긴급 · 생존 · 상점", "ids": ["fail_limit", "time_bonus", "floor_skill", "reroll_free"]},
+    {"col": 2, "title": "가방 · 선반 · 정리", "ids": ["bag_skill", "shelf_skill", "slot_skill", "sell_auto", "sleep_time"]},
+]
+
+
+def gen_skill_tree():
+    """스킬 트리 (3열 묶음) 를 JSON 으로 만든다. 원본은 data/skills/skills.json 의 col · row · requires."""
+    skills = load("data/skills/skills.json")["skills"]
+    by_id = {s["id"]: s for s in skills}
+    group_of = {}
+    for g in GROUPS:
+        for sid in g["ids"]:
+            group_of[sid] = g["title"]
+    nodes = []
+    for s in skills:
+        nodes.append({
+            "id": s["id"],
+            "name": s["name"],
+            "group": group_of.get(s["id"], "미분류"),
+            "col": s["col"],
+            "row": s["row"],
+            "max_level": len(s["costs"]),
+            "costs": s["costs"],
+            "effect": s["desc"],
+            "requires": s.get("requires"),
+            "requires_level": s.get("req_level", 0) if s.get("requires") else 0,
+        })
+    nodes.sort(key=lambda n: (n["col"], n["row"]))
+    tree = {
+        "source": "data/skills/skills.json (col · row · requires 를 그대로 옮김)",
+        "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 선행 관계는 같은 묶음 안에서만 건다.",
+        "groups": [{"col": g["col"], "title": g["title"], "skills": g["ids"]} for g in GROUPS],
+        "nodes": nodes,
+        "total_max_levels": sum(n["max_level"] for n in nodes),
+    }
+    return json.dumps(tree, ensure_ascii=False, indent=2) + "\n"
+
+
 if __name__ == "__main__":
     (OUT / "dungeon-difficulty.md").write_text(gen_dungeons(), encoding="utf-8")
     (OUT / "skill-points.md").write_text(gen_skills(), encoding="utf-8")
     (OUT / "augments.md").write_text(gen_augments(), encoding="utf-8")
     (OUT / "README.md").write_text(gen_readme(), encoding="utf-8")
+    (OUT / "skill-tree.json").write_text(gen_skill_tree(), encoding="utf-8")
     print("generated:", ", ".join(p.name for p in sorted(OUT.glob("*.md"))))
