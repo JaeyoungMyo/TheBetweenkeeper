@@ -27,17 +27,23 @@ func _ready() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	var box := VBoxContainer.new()
-	box.position = Vector2(500, 200)
+	# 타이틀 로고: 화면 위쪽 가운데 (가로 420)
+	var logo := TextureRect.new()
+	logo.name = "title-logo"
+	logo.texture = load("res://art/ui/title_logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.anchor_left = 0.5
+	logo.anchor_right = 0.5
+	logo.offset_left = -210
+	logo.offset_right = 210
+	logo.offset_top = 24
+	logo.offset_bottom = 260
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(logo)
+	box.position = Vector2(500, 290)
 	box.custom_minimum_size = Vector2(280, 0)
 	add_child(box)
-	var title := Label.new()
-	title.text = "아공간 관리인"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	box.add_child(title)
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 30)
-	box.add_child(spacer)
 	box.add_child(_button("새 게임", _new_game))
 	var cont := _button("이어하기", _continue)
 	cont.disabled = not SaveService.has_save()

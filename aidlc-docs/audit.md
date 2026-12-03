@@ -2678,3 +2678,11 @@
 **User Input**: "이거를 배경으로 써줘. 그리고 메인메뉴 ui를 꾸미기위해 필요한 이미지가 뭐가있는지 알려줘"
 **AI Response**: 제공 이미지 (1672x941) 를 16:9 중앙 크롭 후 1280x720 으로 \`art/main_bg/main_bg.png\` 에 저장 (원본은 \`art/main_bg/source/main_bg_provided.png\`). 메인 메뉴 배경을 TextureRect (화면 꽉 채움) + 어두운 막 (알파 0.45) 으로 바꿈 (\`main_menu.gd\`). 메뉴 루트가 부모 크기에 기대면 0 크기가 되어 배경이 안 보이던 문제를 뷰포트 크기로 해결. 캡처로 배경과 버튼 가독성 확인. 헤드리스 PBT 176 / 실패 0.
 **Context**: 메인 메뉴 화면, main_menu.gd, art/main_bg
+
+---
+
+## 메인 화면 타이틀 로고 배치
+**Timestamp**: 2026-12-03T08:43:43+0000
+**User Input**: "타이틀 로고야 이걸 메인화면에 배치시켜줘"
+**AI Response**: 제공 로고 (투명 배경 RGBA) 를 \`art/ui/title_logo.png\` 에 저장. 메인 메뉴의 텍스트 제목을 로고로 바꾸고 화면 위쪽 가운데 (가로 420) 에 배치 (\`main_menu.gd\`). 버튼 묶음은 로고 아래로 이동 (y 290). 캡처로 배치 확인. 헤드리스 PBT 176 / 실패 0.
+**Context**: 메인 메뉴 타이틀, main_menu.gd, art/ui
