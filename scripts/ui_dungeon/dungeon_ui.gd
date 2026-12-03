@@ -16,6 +16,8 @@ var _quest_text: RichTextLabel
 var _progress: DungeonProgressBar
 var _zone_label: Label
 var _sleep: ColorRect
+var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
+var _flash_t := 0.0
 var _sleep_label: Label
 var _game_over: ColorRect
 var _game_over_label: Label
@@ -40,6 +42,7 @@ var _guard_open := true
 
 func _ready() -> void:
 	layer = 2
+	_build_flash()
 	_build_zone()
 	_build_hud()
 	_build_sleep()
@@ -72,7 +75,27 @@ func _begin_battle() -> void:
 	_battle_timer = BATTLE_SEC
 
 
+## 긴급 요청 중 화면 가장자리에서 은은하게 붉게 깜빡인다 (눈이 편하도록 약하게, 약 0.8초 주기)
+func _build_flash() -> void:
+	_flash = ColorRect.new()
+	_flash.color = Color(0.9, 0.1, 0.1, 0.0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+
+
+func _update_flash(delta: float) -> void:
+	var target := 0.0
+	if DungeonManager.quests.is_active():
+		_flash_t += delta
+		target = 0.035 + 0.035 * (0.5 + 0.5 * sin(_flash_t * TAU * 0.8))
+	else:
+		_flash_t = 0.0
+	_flash.color.a = move_toward(_flash.color.a, target, delta * 0.5)
+
+
 func _process(delta: float) -> void:
+	_update_flash(delta)
 	# 화면 표시 (긴급 요청 패널, 수면, 전달 선반) 은 튜토리얼에서도 항상 갱신한다
 	_refresh_hud()
 	_update_guard()
