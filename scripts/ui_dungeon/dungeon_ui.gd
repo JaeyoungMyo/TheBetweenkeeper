@@ -360,12 +360,13 @@ func _on_hero_collapsed(count: int) -> void:
 			dropped += 1
 			flying.append([item, from])
 	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)
+	# 기존 바닥 아이템도 옛 자리에서 새 자리로 낮게 튀어 날아간다 (순간이동하지 않도록)
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
+			var old_pos := item.world_position
 			var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
 			item.world_position = ItemManager.floor_position(spot)
-			if room.views.has(item.instance_id):
-				room.views[item.instance_id].sync()
+			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
 		_fly_item(flying[k][0], flying[k][1], k * 0.06)
@@ -382,12 +383,13 @@ func _shelf_center(fs: FacilityState) -> Vector2:
 
 
 ## 쓰러짐 연출: 아이템 표시를 from 에서 실제 바닥 위치까지 포물선으로 날린다 (회전하며 떨어진다)
-func _fly_item(item: ItemInstance, from: Vector2, delay: float) -> void:
+func _fly_item(item: ItemInstance, from: Vector2, delay: float, height := -1.0) -> void:
 	if not room.views.has(item.instance_id):
 		return
 	var view: Node2D = room.views[item.instance_id]
 	var to := item.world_position
-	var height := 70.0 + randf() * 50.0
+	if height < 0.0:
+		height = 70.0 + randf() * 50.0
 	var spin := randf_range(-1.0, 1.0) * TAU
 	view.position = from
 	view.z_index = 20
