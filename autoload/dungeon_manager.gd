@@ -13,6 +13,8 @@ signal floor_overflow_reached(count: int)
 signal village_visit_ready()
 ## 마지막 던전 (LAST_DUNGEON) 을 클리어해 판이 끝났다 (FR-31). 엔딩 연출은 미정 (D-17)
 signal run_cleared()
+## 던전 하나가 끝나 수면으로 넘어갔다 (마지막 던전 제외). 증강 제안을 여는 자리
+signal dungeon_completed(dungeon_no: int)
 signal delivery_changed()
 signal quest_started()
 ## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
@@ -107,6 +109,7 @@ func finish_battle() -> void:
 			return
 		flow.begin_sleep()
 		SaveService.save_point("dungeon_clear")
+		dungeon_completed.emit(flow.dungeon_no)
 
 
 ## 전달 공간에 아이템을 올린다 (선반 · 바닥에서 빼는 처리는 UI 단계에서 연결)

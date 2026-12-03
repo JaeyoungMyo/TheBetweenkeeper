@@ -1,7 +1,7 @@
 # 테스트 목록 (v1.3)
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.3.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-최종 자동 테스트 결과: **143개 통과, failed=0, SCRIPT ERROR 0** (2026-11-30).
+최종 자동 테스트 결과: **182개 통과, failed=0, SCRIPT ERROR 0** (2026-12-03).
 
 이 문서는 두 부분으로 나뉜다.
 
@@ -19,7 +19,7 @@ godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=143 failed=0`, `SCRIPT ERROR` 없음.
+- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=182 failed=0`, `SCRIPT ERROR` 없음.
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 
 ### A-1. 단위 테스트 (`tests/unit/`)
@@ -61,7 +61,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 던전 흐름 | `test_dungeon_slice.gd` | 1 | 던전 1 시작부터 전투 종료까지 |
 | 던전 화면 | `test_dungeon_ui.gd` | 1 | 화면 갱신 |
 | 마을 흐름 | `test_village_flow.gd` | 2 | 분류별 판매, 제한 시간 판매, 남은 아이템 맵 복귀 |
-| 상시 상점 | `test_shop_anytime.gd` | 1 | 수면 중 · 전투 중 B 로 증강 상점 |
+| 던전 끝 증강 제안 | `test_run_end_offer.gd` | 3 | B 로 상점이 안 열림, Esc 넘기기 (SP 안 씀, 후보 버림), 구매하면 한 번만 다음 단계로 |
 | 여러 개 꺼내기 | `test_multi_take.gd` | 2 | Space 표시 후 X 로 한꺼번에, 전달 영역에서 다시 집기 |
 | 저장 흐름 | `test_save_flow.gd` | 2 | 던전 클리어 저장, 마을 종료 저장 (`village_clear`) |
 | 이어하기 | `test_continue_flow.gd` | 3 | 저장 지점에서 재개, 손상 파일 처리 |

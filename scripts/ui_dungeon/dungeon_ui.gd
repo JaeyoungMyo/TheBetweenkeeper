@@ -59,6 +59,7 @@ func _ready() -> void:
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.run_cleared.connect(_on_run_cleared)
+	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
@@ -444,14 +445,32 @@ const MENU_SCENE := "res://scenes/main_menu.tscn"
 var run_clear_auto_return := true
 
 
+## 던전이 끝나면 (수면 전) 증강 제안을 연다. 고르거나 넘기면 수면이 이어진다. 제안할 증강이 없으면 아무 일도 없다
+func _on_dungeon_completed(_dungeon_no: int) -> void:
+	if room != null and room.growth != null:
+		room.growth.open_run_end(Callable())
+
+
+## 판이 끝나면 (게임오버 · 마지막 던전 클리어) 증강 제안을 먼저 보여 준다. 고르거나 넘긴 뒤에 적립한다. 제안 창이 없으면 바로 넘어간다
+func _end_run_offer(then: Callable) -> void:
+	if room != null and room.growth != null:
+		room.growth.open_run_end(then)
+	else:
+		then.call()
+
+
 ## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17)
 func _on_run_cleared() -> void:
+	_running = false
+	_end_run_offer(_show_run_clear)
+
+
+func _show_run_clear() -> void:
 	var got := _bank_run()
 	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 메인 메뉴로 돌아갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
 	room.shelf_panel.hide()
-	_running = false
 	if run_clear_auto_return:
 		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
 			get_tree().paused = false
@@ -459,6 +478,11 @@ func _on_run_cleared() -> void:
 
 
 func _show_game_over(reason: String) -> void:
+	_running = false
+	_end_run_offer(func() -> void: _show_game_over_panel(reason))
+
+
+func _show_game_over_panel(reason: String) -> void:
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
 	var got := _bank_run()
 	var earned: int = got[0]
@@ -469,7 +493,6 @@ func _show_game_over(reason: String) -> void:
 	get_tree().paused = true
 	room.shelf_panel.hide()
 	_focus_first_button(_game_over)
-	_running = false
 
 
 ## 튜토리얼: 마을 판매를 잠들지 않고 다시 연다

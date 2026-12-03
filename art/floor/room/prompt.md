@@ -1,7 +1,7 @@
 # 방 바닥 · 벽 · 장애물 프롬프트
 
 창고 방 (`storage_room.gd` `ROOM = Rect2(232, 80, 816, 480)`) 의 바닥, 테두리 벽, 쌓인 상자 · 물건 더미 그림이다.
-지금은 주황 모래 타일 (`art/floor/floor_tile.png`) 을 `STRETCH_TILE` 로 깔고, 벽은 단색 사각형 (`_wall`) 으로만 그린다.
+지금은 절차로 만든 나무 마루 (`art/floor/room/floor.png`, 128x128) 를 `STRETCH_TILE` 로 깔고, 벽은 `wall_h` · `wall_v` 타일 (`_wall`) 과 모서리 `wall_corner` (`_corner`) 로 그린다. 장애물은 아직 없다.
 
 ## 화풍 기준: 메인 화면 배경 (`art/main_bg/main_bg.png`)
 
@@ -96,4 +96,4 @@ photo, realistic, blurry, characters, bright white background, rugs on the floor
 - 장애물: `art/floor/room/obstacle_chest_s.png` (32), `obstacle_chest_l.png` (48), `obstacle_stack.png` (64), `obstacle_sacks.png` (48), `obstacle_barrel.png` (32), `obstacle_bundle.png` (64 x 48)
 - 1차 생성물 (등각 3D, 참고용): `art/floor/room/source/` 에 보관. 게임에는 쓰지 않는다.
 - 원본 생성물 칸을 잘라 개별 파일로 만들 때 마젠타 (#FF00FF) 를 투명으로 바꾼다.
-- 게임 연결 (그림 완성 후): `storage_room.gd` `_build_room` 바닥을 `floor.png` 로, `_wall` 을 벽 그림으로 교체한다.
+- 게임 연결 (완료 2026-12-03): 바닥은 `floor.png`, 벽은 `wall_h` · `wall_v` · `wall_corner` 로 `storage_room.gd` 에 붙였다. 벽 충돌 사각형은 그대로다. 장애물 그림 (`obstacle_*`) 은 아직 만들지 않았고 충돌도 없다.

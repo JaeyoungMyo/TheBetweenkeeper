@@ -143,7 +143,6 @@ static func _ensure_actions() -> void:
 		"drop_item": [KEY_Z],
 		"dash": [KEY_SHIFT],
 		"find_same": [KEY_Q],
-		"shop": [KEY_B],
 		"mark_item": [KEY_SPACE],
 		"skill_reset": [KEY_R],
 		"village_skip": [KEY_ENTER, KEY_KP_ENTER],

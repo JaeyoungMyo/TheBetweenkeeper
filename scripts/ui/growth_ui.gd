@@ -1,4 +1,4 @@
-# 상단 HUD (SP) 와 증강 상점 (B 키). 증강은 SP 로 사고, R 키로 후보를 리롤한다. 상점이 열리면 게임이 멈춘다
+# 상단 HUD (SP) 와 던전 끝 증강 제안. 제안은 판이 끝날 때만 열리고, 고르거나 넘기면 다시 볼 수 없다. 열려 있으면 게임이 멈춘다
 class_name GrowthUi
 extends CanvasLayer
 
@@ -13,6 +13,9 @@ static var any_open := false
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
 var _sel := 0
 var _cards: Array = []
+## 던전 끝 제안이 열려 있는지, 그리고 고르거나 넘긴 뒤 부를 함수 (판 마무리)
+var _run_end := false
+var _done := Callable()
 
 
 func _ready() -> void:
@@ -38,26 +41,40 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "SP %d     [B] 증강 상점" % EconomyManager.run_sp
+	hud.text = "SP %d" % EconomyManager.run_sp
 
 
-## 전투 중이든, 수면 중이든, 마을 방문 중이든 B 로 연다 (메뉴가 열려 있거나 게임오버일 때만 막는다)
+## 던전 끝 증강 제안을 연다. 고르거나 넘기면 done 을 부른다 (구매 가능한 증강이 없으면 바로 done)
+func open_run_end(done: Callable) -> void:
+	EconomyManager.refresh_offers()
+	if EconomyManager.offers.is_empty():
+		done.call()
+		return
+	_done = done
+	_run_end = true
+	_sel = 0
+	_message = ""
+	open()
+
+
+## 제안이 열려 있을 때만 키를 받는다 (←→ 고르기, Enter 구매, R 리롤, Esc 넘기기)
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("shop"):
-		if _open or _can_open():
-			toggle()
-			get_viewport().set_input_as_handled()
-	elif _open and event.is_action_pressed("reroll"):
+	if not _open or not _run_end:
+		return
+	if event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
-	elif _open and event.is_action_pressed("ui_right"):
+	elif event.is_action_pressed("ui_right"):
 		_move_sel(1)
 		get_viewport().set_input_as_handled()
-	elif _open and event.is_action_pressed("ui_left"):
+	elif event.is_action_pressed("ui_left"):
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
-	elif _open and is_confirm_key(event):
+	elif is_confirm_key(event):
 		_buy(_sel)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_finish()
 		get_viewport().set_input_as_handled()
 
 
@@ -81,20 +98,9 @@ func _apply_selection() -> void:
 		card.add_theme_stylebox_override("panel", _card_style(rarity, i == _sel, bool(card.get_meta("affordable"))))
 
 
-func _can_open() -> bool:
-	return DungeonManager.flow.state != DungeonFlow.State.GAME_OVER and not _pause_menu_open()
-
-
 func _pause_menu_open() -> bool:
 	var pm = room.get_node_or_null("PauseMenu") if room != null else null
 	return pm != null and pm.get("_overlay") != null and pm.get("_overlay").visible
-
-
-func toggle() -> void:
-	if _open:
-		close()
-	else:
-		open()
 
 
 func open() -> void:
@@ -124,7 +130,7 @@ func _rebuild() -> void:
 	for o in EconomyManager.offers:
 		if EconomyManager.run_sp >= EconomyManager.price_of(o):
 			any_affordable = true
-	title.text = "증강 상점      SP %d" % EconomyManager.run_sp + ("" if any_affordable else "      (SP 부족: 살 수 있는 증강 없음)")
+	title.text = "던전 끝 · 증강 제안 (한 번만 고를 수 있어요)      SP %d" % EconomyManager.run_sp + ("" if any_affordable else "      (SP 부족: 살 수 있는 증강 없음)")
 	title.add_theme_font_size_override("font_size", 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
@@ -149,12 +155,18 @@ func _rebuild() -> void:
 	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
 	reroll_btn.focus_mode = Control.FOCUS_NONE
 	foot.add_child(reroll_btn)
+	var skip_btn := Button.new()
+	skip_btn.name = "skip-button"
+	skip_btn.text = "넘기기 (Esc)"
+	skip_btn.focus_mode = Control.FOCUS_NONE
+	skip_btn.pressed.connect(_finish)
+	foot.add_child(skip_btn)
 	var status := Label.new()
 	status.text = _message
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(status)
 	var hint := Label.new()
-	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · B 닫기"
+	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · Esc 넘기기 (넘기면 이 증강은 다시 못 봐요)"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
 
@@ -230,14 +242,25 @@ func _panel_style() -> StyleBoxFlat:
 	return box
 
 
-## 구매에 성공하면 상점을 닫는다 (증강 선택 = 한 번의 선택). 실패하면 열어 둔 채 메시지만 보여 준다
+## 구매에 성공하면 제안을 닫는다 (증강 선택 = 한 번의 선택). 실패하면 열어 둔 채 메시지만 보여 준다
 func _buy(index: int) -> void:
 	if EconomyManager.buy_offer(index, ItemManager, room):
 		_message = ""
-		close()
+		_finish()
 	else:
 		_message = "SP 가 모자라요"
 		_rebuild()
+
+
+## 제안을 닫고 후보를 버린다 (다시 뽑지 않는다). 판 마무리를 부른다
+func _finish() -> void:
+	close()
+	_run_end = false
+	EconomyManager.offers = []
+	var d := _done
+	_done = Callable()
+	if d.is_valid():
+		d.call()
 
 
 func _reroll() -> void:

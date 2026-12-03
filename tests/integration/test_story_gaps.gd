@@ -339,6 +339,9 @@ func test_ac_12_3_last_dungeon_clear_ends_run() -> void:
 		DungeonManager.finish_battle()
 	expect(cleared[0], "run cleared after dungeon 10")
 	expect(DungeonManager.flow.state != DungeonFlow.State.SLEEP, "no sleep after the last dungeon")
+	# 판 끝 증강 제안이 먼저 뜬다: 넘기면 클리어 화면이 나온다
+	if room.growth._open:
+		room.growth._finish()
 	expect(ui._game_over.visible and ui._game_over_label.text.contains("클리어"), "clear screen shown")
 	expect(EconomyManager.run_sp == 0 and not SaveService.has_save(), "SP banked and save removed")
 	tree.paused = false

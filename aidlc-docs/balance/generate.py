@@ -159,7 +159,7 @@ def gen_augments():
 
 > 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
-증강 상점 (B 키) 에서 후보 3개 중 하나를 SP 로 산다. 구매하면 상점이 닫히고 후보가 새로 뽑힌다. R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 최대 횟수까지 고를 수 있다.
+판이 끝나면 (클리어 · 게임오버) 증강 제안이 뜬다. 후보 3개 중 하나를 SP 로 살 수 있다. 구매하거나 Esc 로 넘기면 제안이 닫히고 후보는 다시 나오지 않는다 (B 키 상점은 없다). R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 최대 횟수까지 고를 수 있다.
 
 ## 가격
 - 등급별 고정 가격: 노말 {eco["augment_price_by_rarity"]["normal"]} SP · 레어 {eco["augment_price_by_rarity"]["rare"]} SP · 에픽 {eco["augment_price_by_rarity"]["epic"]} SP
@@ -188,7 +188,7 @@ def gen_readme():
 |---|---|---|
 | `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 긴급 SP, 마을 판매 시간 | `data/dungeons/dungeons.json` |
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
-| `augments.md` | 증강 목록, 등급, 값, 상점 가격 | `data/augments/augments.json` |
+| `augments.md` | 증강 목록, 등급, 값, 증강 가격 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
 
 ## 값을 바꾸는 법

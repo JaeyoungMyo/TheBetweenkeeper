@@ -206,9 +206,9 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 왼쪽 아래에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반을 열고 [b]↑↓[/b] 로 칸을, [b]←→[/b] 로 아이템을 골라 [b]회복약[/b] 을 [b]X[/b] 로 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 든 채로 왼쪽 아래 [b]파란 칸[/b] (전달 영역) 앞에서 [b]Z[/b] 를 누르면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done()})
 	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 상점[/b] 포인트 SP 가 모였다냥! [b]B[/b] 로 상점을 열고 [b]←→[/b] 로 카드를 고른 뒤 [b]Enter[/b] 로 사 보자옹.\n([b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20), "check": func() -> bool: return EconomyManager.bought_count() >= 1})
+	s.append({"text": "[b]4. 증강 제안[/b] 던전이 끝나면 증강 제안이 나온다냥! 지금은 연습으로 보여 준다옹. [b]←→[/b] 로 카드를 고르고 [b]Enter[/b] 로 사 보자옹.\n(고르지 않고 [b]Esc[/b] 로 넘기면 그 증강은 다시 못 본다냥. [b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20); _tut_open_offer(), "check": func() -> bool: return _tut_offer_done})
 	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥. [b]B[/b] 로 증강 상점도 열 수 있다옹.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
@@ -394,6 +394,18 @@ func _freeze_timers() -> void:
 func _end_tutorial_village() -> void:
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.finish_now()
+
+
+## 튜토리얼 4단계: 던전 끝 증강 제안을 연다. 고르거나 넘기면 다음 단계로 간다
+var _tut_offer_done := false
+
+
+func _tut_open_offer() -> void:
+	var growth = find_child("GrowthUi", true, false)
+	if growth == null:
+		_tut_offer_done = true
+		return
+	growth.open_run_end(func() -> void: _tut_offer_done = true)
 
 
 func _grant_sp(n: int) -> void:
