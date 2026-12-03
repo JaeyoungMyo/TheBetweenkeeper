@@ -2925,3 +2925,11 @@ main_bg를 참고해줘"
 **User Input**: "이미지가 3d로 나오는데ㅠㅠ 이미지보고 프롬프트 변경해서 적용해줘" (1차 생성물: 등각 3D 바닥 · 벽 · 상자 · 자루 · 술통 시트)
 **AI Response**: art/floor/room/prompt.md 를 다시 씀. 모든 프롬프트에 평면 2D · 정면 직교 · 등각 금지 조건을 고정하고, 네거티브 프롬프트에 isometric · 3d · perspective 추가. 배경은 마젠타 #FF00FF 단색으로 만들어 나중에 색으로 잘라내도록 함. 1차 생성물은 참고용 (source) 으로 보관하도록 명시. 그림 파일과 게임 코드는 변경 없음.
 **Context**: 방 바닥 · 벽 · 장애물 이미지 프롬프트 (art/floor/room/prompt.md)
+
+---
+
+## 방 바닥 적용: 생성 시트에서 타일 잘라 이음매 처리
+**Timestamp**: 2026-12-03T14:43:37+0000
+**User Input**: 나무 바닥 생성 이미지 첨부 "일단 바닥부터야. 이거 반복해서 붙이면 깨질꺼같으니 너가 잘 잘라서써봐"
+**AI Response**: 원본 1254x1254 에서 600x600 (300,300 ~ 900,900) 을 잘라 가장자리 60px 를 맞붙여 이음매를 없앤 뒤 128x128 로 줄여 art/floor/room/floor.png 로 저장. 2x2 반복 미리보기로 이음매 확인. storage_room.gd 바닥 텍스처를 floor.png 로 교체. 원본은 art/floor/room/source/ref_floor_sheet.png (참고 이미지와 등각 시트도 보관). 헤드리스 PBT 180 / 실패 0, 방 캡처로 확인. 벽 · 장애물은 아직 미적용.
+**Context**: 방 바닥 (art/floor/room/prompt.md 1항), storage_room.gd _build_room

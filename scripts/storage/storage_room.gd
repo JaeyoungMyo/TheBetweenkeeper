@@ -36,7 +36,7 @@ func _ready() -> void:
 
 func _build_room() -> void:
 	var floor_rect := TextureRect.new()
-	floor_rect.texture = load("res://art/floor/floor_tile.png")
+	floor_rect.texture = load("res://art/floor/room/floor.png")  # 나무 마루 (art/floor/room, 원본 시트에서 잘라 이음매 처리)
 	floor_rect.stretch_mode = TextureRect.STRETCH_TILE
 	floor_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	floor_rect.position = ROOM.position

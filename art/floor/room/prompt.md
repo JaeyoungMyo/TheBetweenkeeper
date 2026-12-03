@@ -91,7 +91,7 @@ photo, realistic, blurry, characters, bright white background, rugs on the floor
 
 ## 저장
 
-- 바닥: `art/floor/room/floor.png` (타일 64 x 64)
+- 바닥: `art/floor/room/floor.png` (128 x 128, 생성 시트에서 잘라 이음매 처리해 적용됨. 판자 높이가 약 18px 가 되도록 크기를 정함)
 - 벽: `art/floor/room/wall_h.png` (32 x 20), `art/floor/room/wall_v.png` (20 x 32), `art/floor/room/wall_corner.png` (20 x 20)
 - 장애물: `art/floor/room/obstacle_chest_s.png` (32), `obstacle_chest_l.png` (48), `obstacle_stack.png` (64), `obstacle_sacks.png` (48), `obstacle_barrel.png` (32), `obstacle_bundle.png` (64 x 48)
 - 1차 생성물 (등각 3D, 참고용): `art/floor/room/source/` 에 보관. 게임에는 쓰지 않는다.
