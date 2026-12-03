@@ -107,6 +107,14 @@ func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(280, 48)
+	# 버튼 그림 (일반 · 선택 · 비활성). 모서리 22px 를 9-슬라이스로 두고 가운데를 늘린다
+	b.add_theme_stylebox_override("normal", _button_style("normal"))
+	b.add_theme_stylebox_override("hover", _button_style("focus"))
+	b.add_theme_stylebox_override("focus", _button_style("focus"))
+	b.add_theme_stylebox_override("pressed", _button_style("focus"))
+	b.add_theme_stylebox_override("disabled", _button_style("disabled"))
+	b.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	b.add_theme_color_override("font_disabled_color", Color(0.7, 0.66, 0.75))
 	b.pressed.connect(action)
 	return b
 
@@ -134,3 +142,13 @@ func _tutorial() -> void:
 
 func _quit() -> void:
 	get_tree().quit()
+
+
+func _button_style(kind: String) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://art/ui/menu_button/%s.png" % kind)
+	sb.texture_margin_left = 22
+	sb.texture_margin_right = 22
+	sb.texture_margin_top = 22
+	sb.texture_margin_bottom = 22
+	return sb

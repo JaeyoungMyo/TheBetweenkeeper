@@ -2686,3 +2686,11 @@
 **User Input**: "타이틀 로고야 이걸 메인화면에 배치시켜줘"
 **AI Response**: 제공 로고 (투명 배경 RGBA) 를 \`art/ui/title_logo.png\` 에 저장. 메인 메뉴의 텍스트 제목을 로고로 바꾸고 화면 위쪽 가운데 (가로 420) 에 배치 (\`main_menu.gd\`). 버튼 묶음은 로고 아래로 이동 (y 290). 캡처로 배치 확인. 헤드리스 PBT 176 / 실패 0.
 **Context**: 메인 메뉴 타이틀, main_menu.gd, art/ui
+
+---
+
+## 메인 메뉴 버튼 이미지 적용
+**Timestamp**: 2026-12-03T08:46:49+0000
+**User Input**: "메뉴 버튼 이미지야"
+**AI Response**: 제공 이미지 (일반 · 선택 · 비활성 3줄) 를 잘라 pill 모양 투명 PNG 로 저장 (\`art/ui/menu_button/normal|focus|disabled.png\`, 280x48, 원본은 source/). 메인 메뉴 버튼에 StyleBoxTexture 9-슬라이스 (모서리 22px) 를 적용: 기본 normal, 마우스 · 포커스 · 누름 focus, 비활성 disabled. 글자색 조정. 캡처로 확인 (이어하기 비활성, 새 게임 선택). 헤드리스 PBT 176 / 실패 0.
+**Context**: 메인 메뉴 버튼, main_menu.gd _button, art/ui/menu_button
