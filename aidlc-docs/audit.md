@@ -2622,3 +2622,11 @@
 **User Input**: "긴급요청 실패시 아이템이 흩뿌려지는데 기존에 바닥에있던 아이템은 아무 느낌없이 이동되고있어. 얘도 기존위치에서 새로운 위치로 날아가는 에니메이션효과를 줘"
 **AI Response**: 쓰러짐 때 기존 바닥 아이템이 순간이동하던 것을, 옛 자리에서 새 자리로 낮게 튀어 날아가는 연출로 바꿈 (`dungeon_ui.gd _on_hero_collapsed`, `_fly_item` 에 높이 인자 추가). 높이 14~30px, 시작 지연 0~0.2초 무작위. 헤드리스 PBT 175 / 실패 0.
 **Context**: 쓰러짐 연출 (BR 낙하), dungeon_ui.gd
+
+---
+
+## 튜토리얼 완료 공지를 화면 가운데로
+**Timestamp**: 2026-12-03T03:35:26+0000
+**User Input**: "튜토리얼 완료문구를 세로로 중앙은 아니야. 그 위에 공지처럼 뜨는거를 옮겨달라는 얘기였어 가이드말말고"
+**AI Response**: 가이드 말풍선이 아니라, 완료 시 뜨는 공지 문구 ("튜토리얼 완료! 메인 메뉴로 돌아갑니다") 의 위치를 가로·세로 가운데로 옮김. \`storage_room.gd show_message_centered\` 를 추가하고 튜토리얼 완료에서 사용. 공지는 2초 뒤 원래 HUD 위치로 돌아간다. 캡처로 가운데 확인. 헤드리스 PBT 175 / 실패 0.
+**Context**: 튜토리얼 완료 공지, storage_room.gd show_message, tutorial_storage.gd _finish_tutorial

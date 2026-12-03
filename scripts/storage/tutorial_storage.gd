@@ -457,7 +457,7 @@ func _finish_tutorial() -> void:
 	completed = true
 	SaveService.mark_tutorial_done()
 	if auto_return:
-		show_message("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
+		show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
 		get_tree().create_timer(2.5, false).timeout.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 
 

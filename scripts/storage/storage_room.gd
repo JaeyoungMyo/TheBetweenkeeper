@@ -252,12 +252,28 @@ var _message_tween: Tween
 
 
 func show_message(text: String) -> void:
+	_show_message_at(text, Vector2(560, 64), HORIZONTAL_ALIGNMENT_LEFT)
+
+
+## 공지처럼 화면 가운데 (가로 · 세로) 에 띄운다 (튜토리얼 완료 등)
+func show_message_centered(text: String) -> void:
+	_show_message_at(text, Vector2(0, 340), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _show_message_at(text: String, pos: Vector2, align: HorizontalAlignment) -> void:
 	message.text = text
+	message.position = pos
+	message.size = Vector2(1280, 0) if align == HORIZONTAL_ALIGNMENT_CENTER else Vector2.ZERO
+	message.horizontal_alignment = align
 	if _message_tween != null and _message_tween.is_valid():
 		_message_tween.kill()
 	_message_tween = create_tween()
 	_message_tween.tween_interval(2.0)
-	_message_tween.tween_callback(func() -> void: message.text = "")
+	_message_tween.tween_callback(func() -> void:
+		message.text = ""
+		message.position = Vector2(560, 64)
+		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		message.size = Vector2.ZERO)
 
 
 func _process(_d: float) -> void:
