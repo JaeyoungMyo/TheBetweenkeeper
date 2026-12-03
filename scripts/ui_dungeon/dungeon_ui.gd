@@ -451,21 +451,9 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 		room.growth.open_run_end(Callable())
 
 
-## 판이 끝나면 (게임오버 · 마지막 던전 클리어) 증강 제안을 먼저 보여 준다. 고르거나 넘긴 뒤에 적립한다. 제안 창이 없으면 바로 넘어간다
-func _end_run_offer(then: Callable) -> void:
-	if room != null and room.growth != null:
-		room.growth.open_run_end(then)
-	else:
-		then.call()
-
-
-## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17)
+## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17). 증강 제안은 없다 (증강은 던전마다 적용)
 func _on_run_cleared() -> void:
 	_running = false
-	_end_run_offer(_show_run_clear)
-
-
-func _show_run_clear() -> void:
 	var got := _bank_run()
 	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 메인 메뉴로 돌아갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
@@ -479,11 +467,7 @@ func _show_run_clear() -> void:
 
 func _show_game_over(reason: String) -> void:
 	_running = false
-	_end_run_offer(func() -> void: _show_game_over_panel(reason))
-
-
-func _show_game_over_panel(reason: String) -> void:
-	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다
+	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
 	var got := _bank_run()
 	var earned: int = got[0]
 	var rebirth_earned: int = got[1]
