@@ -43,6 +43,7 @@ func _ready() -> void:
 	add_child(logo)
 	box.position = Vector2(500, 290)
 	box.custom_minimum_size = Vector2(280, 0)
+	box.add_theme_constant_override("separation", 8)  # 버튼 사이 간격 (48px 버튼 + 8px)
 	add_child(box)
 	box.add_child(_button("새 게임", _new_game))
 	var cont := _button("이어하기", _continue)
@@ -149,6 +150,6 @@ func _button_style(kind: String) -> StyleBoxTexture:
 	sb.texture = load("res://art/ui/menu_button/%s.png" % kind)
 	sb.texture_margin_left = 22
 	sb.texture_margin_right = 22
-	sb.texture_margin_top = 22
-	sb.texture_margin_bottom = 22
+	sb.texture_margin_top = 12  # 위아래는 버튼 높이를 48px 로 맞추려고 줄임 (텍스처가 1:1 로 그려지므로 모서리 변형 없음)
+	sb.texture_margin_bottom = 12
 	return sb
