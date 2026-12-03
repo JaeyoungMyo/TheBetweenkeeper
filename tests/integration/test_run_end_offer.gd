@@ -67,3 +67,43 @@ func test_buying_closes_the_offer_and_calls_back() -> void:
 	expect(EconomyManager.bought_count() == 1, "one augment was bought")
 	room.free()
 	tree.paused = false
+
+
+func _esc_event() -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ESCAPE
+	ev.physical_keycode = KEY_ESCAPE
+	ev.pressed = true
+	return ev
+
+
+func test_esc_asks_once_more_before_skipping() -> void:
+	EconomyManager.reset_run()
+	var room = _room()
+	await tree.process_frame
+	await tree.process_frame
+	var growth = room.get_node("GrowthUi")
+	EconomyManager.run_sp = 50
+	var calls := [0]
+	growth.open_run_end(func() -> void: calls[0] += 1)
+	growth._input(_esc_event())
+	expect(growth._open and calls[0] == 0, "the first Esc only asks to confirm the skip")
+	growth._input(_esc_event())
+	expect(not growth._open and calls[0] == 1, "the second Esc skips the offer")
+	room.free()
+	tree.paused = false
+
+
+func test_skip_esc_does_not_reopen_the_pause_menu() -> void:
+	EconomyManager.reset_run()
+	var room = _room()
+	await tree.process_frame
+	await tree.process_frame
+	var growth = room.get_node("GrowthUi")
+	EconomyManager.run_sp = 50
+	growth.open_run_end(func() -> void: pass)
+	growth._input(_esc_event())
+	growth._input(_esc_event())
+	expect(GrowthUi.closed_by_esc_frame == Engine.get_process_frames(), "the skip marks this frame so the pause menu ignores the same Esc")
+	room.free()
+	tree.paused = false

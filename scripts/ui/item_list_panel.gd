@@ -37,7 +37,7 @@ func refresh(items: Array, capacity: int) -> void:
 		_box.add_child(empty)
 	for item in items:
 		_box.add_child(make_entry(item))
-	# 가방 확장은 상점(C)에서만 살 수 있다 (목록에는 버튼을 두지 않는다)
+	# 목록에는 가방 확장 버튼을 두지 않는다
 
 
 static func describe(items: Array) -> String:

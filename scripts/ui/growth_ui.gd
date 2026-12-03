@@ -8,14 +8,18 @@ var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _message := ""
 var _open := false
-## 상점이 열려 있는지 (다른 화면이 같은 Enter 를 중복 처리하지 않도록)
+## 제안이 열려 있는지 (다른 화면이 같은 Enter 를 중복 처리하지 않도록)
 static var any_open := false
+## 제안을 Esc 로 넘긴 프레임 (같은 Esc 로 일시정지 메뉴가 함께 열리지 않도록 pause_menu 가 본다)
+static var closed_by_esc_frame := -1
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
 var _sel := 0
 var _cards: Array = []
 ## 던전 끝 제안이 열려 있는지, 그리고 고르거나 넘긴 뒤 부를 함수 (판 마무리)
 var _run_end := false
 var _done := Callable()
+## 넘기기 확인 대기 중인지 (Esc 한 번 → 확인, Esc 또는 Enter 한 번 더 → 넘김)
+var _skip_armed := false
 
 
 func _ready() -> void:
@@ -41,18 +45,20 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "SP %d" % EconomyManager.run_sp
+	hud.text = "SP %d (증강용) · 보유 증강 %d개" % [EconomyManager.run_sp, EconomyManager.bought_count()]
 
 
 ## 던전 끝 증강 제안을 연다. 고르거나 넘기면 done 을 부른다 (구매 가능한 증강이 없으면 바로 done)
 func open_run_end(done: Callable) -> void:
 	EconomyManager.refresh_offers()
 	if EconomyManager.offers.is_empty():
-		done.call()
+		if done.is_valid():
+			done.call()
 		return
 	_done = done
 	_run_end = true
 	_sel = 0
+	_skip_armed = false
 	_message = ""
 	open()
 
@@ -71,10 +77,13 @@ func _input(event: InputEvent) -> void:
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
 	elif is_confirm_key(event):
-		_buy(_sel)
+		if _skip_armed:
+			_finish()
+		else:
+			_buy(_sel)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_finish()
+		_request_skip()
 		get_viewport().set_input_as_handled()
 
 
@@ -86,6 +95,7 @@ static func is_confirm_key(event: InputEvent) -> bool:
 func _move_sel(delta: int) -> void:
 	if _cards.is_empty():
 		return
+	_skip_armed = false
 	_sel = posmod(_sel + delta, _cards.size())
 	_apply_selection()
 
@@ -159,7 +169,7 @@ func _rebuild() -> void:
 	skip_btn.name = "skip-button"
 	skip_btn.text = "넘기기 (Esc)"
 	skip_btn.focus_mode = Control.FOCUS_NONE
-	skip_btn.pressed.connect(_finish)
+	skip_btn.pressed.connect(_request_skip)
 	foot.add_child(skip_btn)
 	var status := Label.new()
 	status.text = _message
@@ -244,6 +254,7 @@ func _panel_style() -> StyleBoxFlat:
 
 ## 구매에 성공하면 제안을 닫는다 (증강 선택 = 한 번의 선택). 실패하면 열어 둔 채 메시지만 보여 준다
 func _buy(index: int) -> void:
+	_skip_armed = false
 	if EconomyManager.buy_offer(index, ItemManager, room):
 		_message = ""
 		_finish()
@@ -252,8 +263,20 @@ func _buy(index: int) -> void:
 		_rebuild()
 
 
+## 넘기기는 한 번 더 확인한다 (Esc 실수로 증강을 잃지 않도록). 첫 누름은 확인 문구만 보인다
+func _request_skip() -> void:
+	if not _skip_armed:
+		_skip_armed = true
+		_message = "정말 넘길까요? Esc 또는 Enter 를 한 번 더 누르세요"
+		_rebuild()
+		return
+	_finish()
+
+
 ## 제안을 닫고 후보를 버린다 (다시 뽑지 않는다). 판 마무리를 부른다
 func _finish() -> void:
+	closed_by_esc_frame = Engine.get_process_frames()
+	_skip_armed = false
 	close()
 	_run_end = false
 	EconomyManager.offers = []
@@ -264,6 +287,7 @@ func _finish() -> void:
 
 
 func _reroll() -> void:
+	_skip_armed = false
 	if EconomyManager.reroll():
 		_message = "후보를 다시 뽑았어요"
 	else:

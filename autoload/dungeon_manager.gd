@@ -26,6 +26,8 @@ var quests := QuestController.new(delivery)
 var failures := FailureCounter.new()
 ## 튜토리얼에서 켠다: 실패가 쌓여도 게임오버가 되지 않는다
 var no_failures := false
+## 걸린 시간 (ms) 의 소수점 이하를 모아 두었다가 정수로 더한다 (프레임마다 버리면 오차가 쌓인다)
+var _play_ms_acc := 0.0
 var rng := RandomNumberGenerator.new()
 
 
@@ -140,9 +142,18 @@ func floor_count() -> int:
 	return n
 
 
+## 걸린 시간 누적 (정수 ms 만 더하고 나머지는 다음 프레임으로 넘긴다)
+func _add_play_ms(delta: float) -> void:
+	_play_ms_acc += delta * 1000.0
+	var whole := int(_play_ms_acc)
+	if whole > 0:
+		EconomyManager.stat_add("play_ms", whole)
+		_play_ms_acc -= whole
+
+
 func _process(delta: float) -> void:
 	# 걸린 시간 (엔딩 크레딧): 게임이 멈춘 동안에는 이 함수가 돌지 않으므로 메뉴 · 증강 창 시간은 빠진다
-	EconomyManager.stat_add("play_ms", int(delta * 1000.0))
+	_add_play_ms(delta)
 	if not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())

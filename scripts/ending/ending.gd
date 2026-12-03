@@ -69,13 +69,12 @@ func _ready() -> void:
 	_credits.text = _credits_text()
 	_clip.add_child(_credits)
 	_hint = Label.new()
-	_hint.text = "Enter · Esc: 메인 메뉴로"
+	_hint.text = "Enter · Esc: 건너뛰기"
 	_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hint.offset_left = -360
 	_hint.offset_top = -48
-	_hint.visible = false
 	add_child(_hint)
 	_play()
 
@@ -99,9 +98,9 @@ func _credits_text() -> String:
 	lines.append("긴급 요청 성공  %d회" % ok)
 	lines.append("긴급 요청 실패  %d회" % ng)
 	lines.append("긴급 요청 성공률  %s" % ("-" if ok + ng == 0 else "%d%%" % roundi(100.0 * ok / (ok + ng))))
-	lines.append("쓰러짐  %d회" % DungeonManager.failures.count)
+	lines.append("긴급 요청 쓰러짐  %d회" % DungeonManager.failures.count)
 	lines.append("")
-	lines.append("이번 판 적립 SP  %d" % EconomyManager.stat("earned_sp"))
+	lines.append("이번 판에 모은 SP  %d" % EconomyManager.stat("earned_sp"))
 	lines.append("")
 	lines.append("")
 	lines.append("수고했어요, 용사님!")
@@ -149,7 +148,7 @@ func _finish() -> void:
 	_cut_view.texture = null
 	_caption.text = ""
 	_credits.position.y = -_credits.size.y - 40.0
-	_hint.visible = true
+	_hint.text = "Enter · Esc: 메인 메뉴로"
 
 
 func _unhandled_input(event: InputEvent) -> void:

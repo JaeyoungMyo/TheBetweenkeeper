@@ -27,3 +27,14 @@ func test_ending_scene_reads_the_run_stats() -> void:
 	expect(ending._time_text(3725000) == "1:02:05", "time shows hours when over an hour")
 	ending.queue_free()
 	eco.reset_run()
+
+
+func test_play_time_keeps_fractions_of_a_millisecond() -> void:
+	EconomyManager.reset_run()
+	var dm = load("res://autoload/dungeon_manager.gd").new()
+	for i in 600:
+		dm._add_play_ms(1.0 / 60.0)
+	var ms := EconomyManager.stat("play_ms")
+	expect(ms >= 9999 and ms <= 10001, "600 frames at 60fps add up to about 10000 ms (got %d)" % ms)
+	dm.free()
+	EconomyManager.reset_run()

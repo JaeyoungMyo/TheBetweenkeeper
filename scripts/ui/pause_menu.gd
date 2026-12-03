@@ -14,7 +14,7 @@ const CONTROL_ROWS := [
 	["칸에 넣기 (들고 있을 때)", "숫자 키 (보이는 칸 번호)"],
 	["전달 선반에 넣기", "Z"],
 	["같은 아이템 찾기 (스킬)", "Q"],
-	["증강 상점", "B (SP 로 구매 · R 리롤)"],
+	["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
 	["스킬 초기화 (스킬 화면)", "R 두 번"],
 	["메뉴", "P 또는 ESC"],
 ]
@@ -188,6 +188,9 @@ func _process(_delta: float) -> void:
 			return
 		# 선반을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
 		if Engine.get_process_frames() == ShelfPanel.closed_by_esc_frame:
+			return
+		# 증강 제안을 ESC 로 방금 넘긴 같은 입력도 메뉴를 열지 않는다
+		if Engine.get_process_frames() == GrowthUi.closed_by_esc_frame:
 			return
 		# 조작 안내가 열려 있으면 P · ESC 는 안내만 닫는다
 		if _help.visible:
