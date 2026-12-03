@@ -44,10 +44,18 @@ func _build_room() -> void:
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(floor_rect)
 	var t := 20.0
-	_wall(Rect2(ROOM.position.x - t, ROOM.position.y - t, ROOM.size.x + t * 2, t))
-	_wall(Rect2(ROOM.position.x - t, ROOM.end.y, ROOM.size.x + t * 2, t))
-	_wall(Rect2(ROOM.position.x - t, ROOM.position.y, t, ROOM.size.y))
-	_wall(Rect2(ROOM.end.x, ROOM.position.y, t, ROOM.size.y))
+	var wall_h := load("res://art/floor/room/wall_h.png") as Texture2D
+	var wall_v := load("res://art/floor/room/wall_v.png") as Texture2D
+	var wall_corner := load("res://art/floor/room/wall_corner.png") as Texture2D
+	_wall(Rect2(ROOM.position.x - t, ROOM.position.y - t, ROOM.size.x + t * 2, t), wall_h)
+	_wall(Rect2(ROOM.position.x - t, ROOM.end.y, ROOM.size.x + t * 2, t), wall_h)
+	_wall(Rect2(ROOM.position.x - t, ROOM.position.y, t, ROOM.size.y), wall_v)
+	_wall(Rect2(ROOM.end.x, ROOM.position.y, t, ROOM.size.y), wall_v)
+	# 모서리 4개: 좌우 반전으로 방향 맞춤 (충돌은 위·아래 벽이 담당)
+	_corner(Vector2(ROOM.position.x - t, ROOM.position.y - t), wall_corner, false, false)
+	_corner(Vector2(ROOM.end.x, ROOM.position.y - t), wall_corner, true, false)
+	_corner(Vector2(ROOM.position.x - t, ROOM.end.y), wall_corner, false, true)
+	_corner(Vector2(ROOM.end.x, ROOM.end.y), wall_corner, true, true)
 	# 초기 선반: 본 게임 3개 (한 던전 입고 약 108 무게). 튜토리얼은 1개 (_initial_shelf_count 재정의)
 	for i in _initial_shelf_count():
 		add_shelf()
@@ -172,7 +180,8 @@ func shelf_of(item: ItemInstance) -> FacilityState:
 	return shelf.state if shelf != null else null
 
 
-func _wall(r: Rect2) -> void:
+## 벽: 충돌 사각형 + 타일 그림 (art/floor/room/wall_*.png, 이음매 없이 반복)
+func _wall(r: Rect2, tex: Texture2D) -> void:
 	var body := StaticBody2D.new()
 	body.position = r.get_center()
 	var shape := CollisionShape2D.new()
@@ -180,13 +189,27 @@ func _wall(r: Rect2) -> void:
 	box.size = r.size
 	shape.shape = box
 	body.add_child(shape)
-	var c := ColorRect.new()
-	c.size = r.size
-	c.position = -r.size / 2
-	c.color = Color(0.4, 0.36, 0.5)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(c)
+	var art := TextureRect.new()
+	art.texture = tex
+	art.stretch_mode = TextureRect.STRETCH_TILE
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.position = -r.size / 2
+	art.size = r.size
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(art)
 	add_child(body)
+
+
+## 모서리 그림 (충돌 없음). flip_h/flip_v 로 방향을 맞춘다.
+func _corner(pos: Vector2, tex: Texture2D, flip_h: bool, flip_v: bool) -> void:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.position = pos
+	s.flip_h = flip_h
+	s.flip_v = flip_v
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(s)
 
 
 func _build_ui() -> void:
