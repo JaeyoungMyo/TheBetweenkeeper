@@ -13,7 +13,12 @@
       "col": 0,
       "row": 0,
       "req_level": 0,
-      "requires": null
+      "requires": null,
+      "effects": [
+        "이동 속도 +10%",
+        "이동 속도 +20%",
+        "이동 속도 +30%"
+      ]
     },
     {
       "id": "fail_limit",
@@ -28,7 +33,12 @@
       "col": 1,
       "row": 0,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "쓰러짐 시 바닥 낙하 40% (기본 50%)",
+        "쓰러짐 시 바닥 낙하 30%",
+        "쓰러짐 시 바닥 낙하 20%"
+      ]
     },
     {
       "id": "dash",
@@ -42,7 +52,11 @@
       "col": 0,
       "row": 1,
       "req_level": 0,
-      "requires": null
+      "requires": null,
+      "effects": [
+        "짧게 빠르게 달리기 · 쿨타임 4.0초",
+        "쿨타임 2.5초"
+      ]
     },
     {
       "id": "find_same",
@@ -57,7 +71,12 @@
       "col": 0,
       "row": 2,
       "requires": "dash",
-      "req_level": 1
+      "req_level": 1,
+      "effects": [
+        "같은 아이템 찾기 · 쿨타임 40초",
+        "쿨타임 30초",
+        "쿨타임 20초"
+      ]
     },
     {
       "id": "reroll_free",
@@ -72,7 +91,12 @@
       "col": 1,
       "row": 3,
       "req_level": 0,
-      "requires": null
+      "requires": null,
+      "effects": [
+        "판마다 리롤 무료 1회",
+        "판마다 리롤 무료 2회",
+        "판마다 리롤 무료 3회"
+      ]
     },
     {
       "id": "time_bonus",
@@ -87,7 +111,12 @@
       "col": 1,
       "row": 1,
       "requires": "fail_limit",
-      "req_level": 1
+      "req_level": 1,
+      "effects": [
+        "긴급 요청 제한 시간 +5초",
+        "긴급 요청 제한 시간 +10초",
+        "긴급 요청 제한 시간 +15초"
+      ]
     },
     {
       "id": "bag_skill",
@@ -103,7 +132,12 @@
       "col": 2,
       "row": 0,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "손에 드는 개수 +2",
+        "손에 드는 개수 +4",
+        "손에 드는 개수 +6"
+      ]
     },
     {
       "id": "shelf_skill",
@@ -118,7 +152,11 @@
       "col": 2,
       "row": 1,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "판 시작 시 선반 +1",
+        "판 시작 시 선반 +2"
+      ]
     },
     {
       "id": "slot_skill",
@@ -134,7 +172,12 @@
       "col": 2,
       "row": 2,
       "requires": "shelf_skill",
-      "req_level": 1
+      "req_level": 1,
+      "effects": [
+        "모든 선반 칸 +1 (선반당 최대 6칸)",
+        "모든 선반 칸 +2 (선반당 최대 6칸)",
+        "모든 선반 칸 +3 (선반당 최대 6칸)"
+      ]
     },
     {
       "id": "floor_skill",
@@ -150,7 +193,12 @@
       "col": 1,
       "row": 2,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "바닥 게임오버 기준 +10개",
+        "바닥 게임오버 기준 +20개",
+        "바닥 게임오버 기준 +30개"
+      ]
     },
     {
       "id": "sell_auto",
@@ -165,7 +213,12 @@
       "col": 2,
       "row": 3,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "마을 방문 시 2개씩 자동 판매",
+        "마을 방문 시 4개씩 자동 판매",
+        "마을 방문 시 6개씩 자동 판매"
+      ]
     },
     {
       "id": "quest_mark",
@@ -178,7 +231,10 @@
       "col": 0,
       "row": 3,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "긴급 요청 물건을 노랗게 표시"
+      ]
     },
     {
       "id": "sleep_time",
@@ -194,7 +250,12 @@
       "col": 2,
       "row": 4,
       "requires": null,
-      "req_level": 0
+      "req_level": 0,
+      "effects": [
+        "수면 (정리) 시간 +10초",
+        "수면 (정리) 시간 +20초",
+        "수면 (정리) 시간 +30초"
+      ]
     }
   ],
   "dash_cooldown": [

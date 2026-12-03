@@ -2758,3 +2758,11 @@
 **User Input**: "스킬트리에 스킬아이콘을 왼쪽 이름과 찍은갯수를 오른쪽으로 보내는게 어때?"
 **AI Response**: scripts/ui/skill_panel.gd `_make_node` 를 HBox 구조로 바꿈: 왼쪽 아이콘 44px, 오른쪽 이름(왼쪽 정렬, 자동 줄바꿈)과 찍은 개수(왼쪽 정렬). 헤드리스 캡처(1536x864)로 노드 테두리 안에 들어가는지 확인. 헤드리스 PBT 178 / 실패 0.
 **Context**: 스킬 화면 UI 개선 요청 (ui-review-skill-screen-2026-12-03.md 노드 레이아웃)
+
+---
+
+## 스킬 화면 전면 개편: 트리 (선 연결 노드) + 상세 카드
+**Timestamp**: 2026-12-03T09:28:58+0000
+**User Input**: "아예 완전 구조를 바꿀꺼야. 스킬트리는 첫번째 이미지 형태로 바꿀거야. 세부스킬은 보기좋게 두번째이미지 형태로 바꿀꺼야"
+**AI Response**: scripts/ui/skill_panel.gd 를 새로 작성. 트리: 원형 노드를 묶음별 위치에 배치하고 선행 관계를 선으로 연결 (선행을 찍으면 금색). 방향키는 가장 가까운 노드로 이동. 상세: 아이콘 · 이름 · 패시브/액티브 태그 · Lv · 현재 효과 · 다음 레벨 효과 · 필요 포인트 · 상태 문구 · 스킬 강화 버튼 (Enter, 포커스 없음) · 초기화 안내 · 뒤로 (ESC). data/skills/skills.json 각 스킬에 레벨별 효과 문구 `effects` 추가. 1536x864 와 1280x720 캡처로 카드·노드가 화면 안에 들어가는지 확인. 헤드리스 PBT 178 / 실패 0. 더 이상 쓰지 않는 그림: art/ui/skill_screen/node_*.png, detail_panel.png, pip_on/off.png, column_divider.png.
+**Context**: 스킬 화면 UI 개편 (ui-review-skill-screen-2026-12-03.md 후속). 참고 이미지는 사용자 제공 (구조만 참고, 에셋은 사용하지 않음)
