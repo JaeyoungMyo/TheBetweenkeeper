@@ -210,12 +210,12 @@ func _build_steps() -> Array:
 	# 5. 수면
 	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 들고 있는 아이템을 [b]Z[/b] 로 바닥에 뿌리고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!\n팔 때마다 SP 가 조금씩 생긴다냥. SP 는 증강을 사는 돈이다옹.", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 왼쪽 아래 [b]판매 목록[/b] 에 있는 물건을 선반에서 꺼내,\n[b]전달 영역[/b] 에서 [b]Z[/b] 로 넣으면 팔린다옹. 목록에 없는 물건은 용사가 버린다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
 	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 아래 진행 바의 [b]바닥[/b] 숫자는 바닥에 떨어진 물건 수다옹.\n이 숫자가 너무 많이 쌓이면 게임오버다냥. (튜토리얼은 연습이라 게임오버가 안 된다옹)"})
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 누르면 메뉴가 열린다냥. 한 번 더 [b]ESC[/b] 를 눌러 닫아 보자옹.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 물건이 들어온다냥. 바닥에 쌓이기 전에 선반에 정리해 보자옹!"})
-	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 증강 제안 → 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
+	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
 	s.append({"info": true, "center": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
 	return s
 

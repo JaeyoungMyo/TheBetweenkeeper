@@ -52,8 +52,7 @@ func _ready() -> void:
 	_skill_button = _button("", _open_skills)
 	box.add_child(_skill_button)
 	_refresh_skill_button()
-	_codex_button = _button("도감", _open_codex)
-	box.add_child(_codex_button)
+	# TODO: 도감은 아직 열지 않는다 (메인 메뉴 버튼 숨김). 구현부 (_open_codex) 는 그대로 둔다
 	var done := "  ✔ 완료" if SaveService.tutorial_done_saved() else ""
 	box.add_child(_button("튜토리얼" + done, _tutorial))
 	box.add_child(_button("게임 종료", _quit))

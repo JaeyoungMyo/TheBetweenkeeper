@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 
 
 func refresh_hud() -> void:
-	hud.text = "SP %d (증강용) · 보유 증강 %d개" % [EconomyManager.run_sp, EconomyManager.bought_count()]
+	hud.text = "SP %d" % EconomyManager.run_sp
 
 
 ## 던전 끝 증강 제안을 연다. 고르거나 넘기면 done 을 부른다 (구매 가능한 증강이 없으면 바로 done)
