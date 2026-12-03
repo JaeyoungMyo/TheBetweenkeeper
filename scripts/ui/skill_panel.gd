@@ -3,7 +3,7 @@
 class_name SkillPanel
 extends Control
 
-const COLUMN_TITLES := ["이동 · 생존", "탐색 · 대시", "준비"]
+const COLUMN_TITLES := ["이동 · 탐색", "긴급 · 생존 · 상점", "가방 · 선반 · 정리"]
 const NODE_SIZE := Vector2(150, 108)
 const GAP := Vector2(24, 12)
 
