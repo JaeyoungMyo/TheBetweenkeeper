@@ -194,6 +194,10 @@ func _close() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event.is_action_pressed("ui_cancel"):
+		_close()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("skill_reset"):
 		_on_reset_pressed()
 		get_viewport().set_input_as_handled()

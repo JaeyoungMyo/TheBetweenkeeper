@@ -2742,3 +2742,11 @@
 **User Input**: "ui담당자가 스킬아이콘이 삐져나간건 검토를 안해? 그리고 동작은 왜체크해 ui담당자가..."
 **AI Response**: 노드 아이콘이 테두리 밖으로 나가 있던 문제를 위쪽 여백 12px, 아이콘 44px 로 고침 (skill_panel.gd). 캡처로 확인. UI 검토 기록에 누락 항목을 정정으로 추가하고, ESC · R 키 같은 동작 항목은 UI 검토 범위가 아니므로 QA · UX 항목으로 옮김을 명시. 헤드리스 PBT 176 / 실패 0.
 **Context**: 스킬 화면, ui-review-skill-screen-2026-12-03.md 정정
+
+---
+
+## 스킬 화면 ESC 닫기 · R 키 메인 메뉴 등록 · UI 담당자 페르소나 보강
+**Timestamp**: 2026-12-03T09:11:40+0000
+**User Input**: "이번에 놓친건 ui담당자 실수야. 이런 실수가없게 ui담당자 페르소나를 잘 수정해줘. ui적으로 스크린샷을 보면서 이상한점을 판단할수있게. 그리고 1 2번은 별개로 수정해줘"
+**AI Response**: (1) 스킬 화면에서 ESC(ui_cancel) 로 닫히도록 scripts/ui/skill_panel.gd `_input` 에 처리 추가. (2) skill_reset 액션이 게임 씬에서만 등록되던 문제를 autoload/keyboard_only.gd `_ready` 에서 PlayerController._ensure_actions() 를 호출해 메인 메뉴에서도 등록. (3) aidlc-docs/balance/personas.md 의 UI 담당자 섹션을 스크린샷 기반 검토로 보강 (두 해상도, 모든 상태 캡처, 요소별 넘침·잘림·겹침·정렬 점검표, 키 동작은 QA/UX 범위로 분리). 테스트 파일 tests/unit/test_skill_keys.gd 추가 (ESC 닫힘, skill_reset · ui_cancel 액션 등록), tests/run_tests.gd 에 등록. 헤드리스 PBT 178 / 실패 0.
+**Context**: 스킬 화면 UI 검토 후속 (ui-review-skill-screen-2026-12-03.md 항목 1·2), 페르소나 정의 (personas.md UI 담당자)
