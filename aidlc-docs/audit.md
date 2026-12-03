@@ -2885,3 +2885,11 @@ main_bg를 참고해줘"
 **User Input**: "구분안되. art쪽에 열린거 닫힌거 그림있어. 포탈있는게 열린거야 확인하고 제대로 반영해줘. 열림 닫힘 문구는 지워줘"
 **AI Response**: scripts/ui_dungeon/dungeon_ui.gd: 전달 영역 바닥은 art/floor/delivery_zone 의 open.png (포탈) 와 closed.png 를 상태에 따라 바꿈. "닫힘" 글자 라벨과 그 참조 (_guard_view) 제거. 캡처로 확인: 마을 판매 중 (열림) 에 포탈, 던전 중 (닫힘) 에 평범한 러그. 헤드리스 PBT tests=180 failed=0 
 **Context**: 전달 영역 (art/floor/delivery_zone), 마을 판매 (VillageFlow.State.SELL)
+
+---
+
+## 전달 영역 문구 제거, 튜토리얼 전달 단계에서 영역 열림 + 깜빡임 하이라이트
+**Timestamp**: 2026-12-03T14:00:15+0000
+**User Input**: "전달영역 문구도 지워줘. 튜토리얼에서 전달영역에 아이템넣는 튜토리얼할때 전달영역을 열고 하이라이트로 깜빡이게해서 사용자가 알게해줘"
+**AI Response**: scripts/ui_dungeon/dungeon_ui.gd: 맵의 "전달 영역" 글자 라벨 제거. set_zone_guide(on) 추가: 켜면 영역을 열고 노란 테두리를 깜빡임 (끄면 원래대로). scripts/storage/tutorial_storage.gd: 긴급 퀘스트 전달 단계 (3) 와 마을 판매 단계 (6) 에 "zone": true, _show_step 에서 해당 단계일 때만 켬. 캡처로 영역 열림과 테두리 확인. 헤드리스 PBT 180 / 실패 0. 깜빡임 자체는 캡처로 확인 불가 (정지 화면).
+**Context**: 튜토리얼 B-1 (전달 영역 단계), 전달 영역 표시

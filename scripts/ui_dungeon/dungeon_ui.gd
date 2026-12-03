@@ -14,7 +14,10 @@ var room: StorageRoom
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
 var _progress: DungeonProgressBar
-var _zone_label: Label
+var _zone_glow: Panel
+var _zone_glow_tw: Tween
+## 튜토리얼이 전달 영역을 알려 줄 때: 영역을 열고 테두리를 깜빡인다
+var _zone_guide := false
 var _sleep: ColorRect
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _flash_t := 0.0
@@ -605,7 +608,24 @@ func _place_floor(item: ItemInstance) -> void:
 
 ## 전달 영역이 열려 있는지: 마을 판매 중이거나 긴급 요청이 진행 중일 때
 func zone_open() -> bool:
-	return (_village_active and village != null and village.state == VillageFlow.State.SELL) or DungeonManager.quests.is_active()
+	return _zone_guide or (_village_active and village != null and village.state == VillageFlow.State.SELL) or DungeonManager.quests.is_active()
+
+
+## 튜토리얼: 전달 영역을 열고 테두리를 깜빡여 넣을 곳을 알려 준다 (끄면 원래대로 돌아간다)
+func set_zone_guide(on: bool) -> void:
+	if on == _zone_guide:
+		return
+	_zone_guide = on
+	_zone_glow.visible = on
+	if _zone_glow_tw != null:
+		_zone_glow_tw.kill()
+		_zone_glow_tw = null
+	if on:
+		_zone_glow.modulate.a = 1.0
+		_zone_glow_tw = create_tween().set_loops()
+		_zone_glow_tw.tween_property(_zone_glow, "modulate:a", 0.15, 0.45)
+		_zone_glow_tw.tween_property(_zone_glow, "modulate:a", 1.0, 0.45)
+	_update_guard()
 
 
 ## 가드 상태를 맞춘다. 닫힐 때 플레이어가 영역 안에 있으면 오른쪽 밖으로 내보낸다
@@ -652,18 +672,19 @@ func _build_zone() -> void:
 	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room.add_child(_zone_floor)
 	_set_zone_floor(_guard_open)
-	_zone_label = Label.new()
-	# 영역 안 아래쪽 가운데에 이름만 (아이템은 위쪽 격자에 놓인다)
-	_zone_label.text = "전달 영역"
-	_zone_label.position = DELIVERY_SHELF.position + Vector2(0, DELIVERY_SHELF.size.y - 26)
-	_zone_label.size = Vector2(DELIVERY_SHELF.size.x, 22)
-	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_zone_label.add_theme_font_size_override("font_size", 14)
-	_zone_label.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
-	_zone_label.add_theme_color_override("font_outline_color", Color(0.12, 0.1, 0.18))
-	_zone_label.add_theme_constant_override("outline_size", 4)
-	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_zone_label)
+	_zone_glow = Panel.new()
+	_zone_glow.name = "delivery-glow"
+	_zone_glow.position = DELIVERY_SHELF.position - Vector2(4, 4)
+	_zone_glow.size = DELIVERY_SHELF.size + Vector2(8, 8)
+	var glow_style := StyleBoxFlat.new()
+	glow_style.bg_color = Color(0, 0, 0, 0)
+	glow_style.border_color = Color(1.0, 0.9, 0.3)
+	glow_style.set_border_width_all(4)
+	glow_style.set_corner_radius_all(6)
+	_zone_glow.add_theme_stylebox_override("panel", glow_style)
+	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_glow.visible = false
+	room.add_child(_zone_glow)
 
 
 ## 큰 글씨 알림 (약 2초 표시 후 사라짐). 퀘스트 발생을 놓치지 않도록 한다
