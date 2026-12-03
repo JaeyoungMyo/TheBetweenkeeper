@@ -19,6 +19,9 @@ func test_dash_needs_skill_and_has_cooldown() -> void:
 	var room = _room()
 	await tree.process_frame
 	expect(not room.player.try_dash(), "no dash before buying the skill")
+	MetaService.levels["sp_gain"] = 1  # 획득 SP 증가 (트리 루트) 를 먼저 찍은 상태
+	for id in ["sp_gain", "speed"]:
+		MetaService.levels[id] = 1  # 선행 체인 (트리 루트부터)
 	MetaService.upgrade("dash")
 	expect(room.player.try_dash(), "dash works after buying")
 	expect(not room.player.try_dash(), "second dash is blocked during cooldown")

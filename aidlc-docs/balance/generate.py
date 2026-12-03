@@ -215,8 +215,8 @@ def gen_readme():
 
 GROUPS = [
     {"col": 0, "title": "이동 · 탐색", "ids": ["speed", "dash", "find_same", "quest_mark"]},
-    {"col": 1, "title": "긴급 · 생존 · 상점", "ids": ["fail_limit", "time_bonus", "floor_skill", "reroll_free"]},
-    {"col": 2, "title": "가방 · 선반 · 정리", "ids": ["bag_skill", "shelf_skill", "slot_skill", "sell_auto", "sleep_time"]},
+    {"col": 1, "title": "루트 · 긴급 · 생존", "ids": ["sp_gain", "fail_limit", "time_bonus", "floor_skill", "sleep_time"]},
+    {"col": 2, "title": "가방 · 선반 · 정리", "ids": ["bag_skill", "shelf_skill", "slot_skill", "sell_auto", "reroll_free"]},
 ]
 
 
@@ -245,7 +245,7 @@ def gen_skill_tree():
     nodes.sort(key=lambda n: (n["col"], n["row"]))
     tree = {
         "source": "data/skills/skills.json (col · row · requires 를 그대로 옮김)",
-        "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 선행 관계는 같은 묶음 안에서만 건다.",
+        "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 루트는 획득 SP 증가 하나이고, 모든 스킬이 선행 관계로 이어진다. 묶음은 표시용이다.",
         "groups": [{"col": g["col"], "title": g["title"], "skills": g["ids"]} for g in GROUPS],
         "nodes": nodes,
         "total_max_levels": sum(n["max_level"] for n in nodes),

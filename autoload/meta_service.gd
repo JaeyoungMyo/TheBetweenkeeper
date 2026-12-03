@@ -99,7 +99,7 @@ func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0) -> bool:
 	banked_runs.append(run_id)
 	if banked_runs.size() > 50:
 		banked_runs.pop_front()
-	points += run_sp + rebirth_pts
+	points += run_sp + sp_gain_bonus(run_sp) + rebirth_pts
 	save_meta()
 	return true
 
@@ -132,6 +132,14 @@ func collapse_drop_ratio() -> float:
 ## 바닥 게임오버 기준 보너스 (게임오버 완화 스킬: 레벨마다 +10)
 func floor_limit_bonus() -> int:
 	return 10 * level("floor_skill")
+
+
+## 획득 SP 증가 (sp_gain): 판 SP 를 레벨 x 10% 만큼 더 받는다 (올림, 최소 1)
+func sp_gain_bonus(run_sp: int) -> int:
+	var lv := level("sp_gain")
+	if lv <= 0 or run_sp <= 0:
+		return 0
+	return ceili(run_sp * 0.1 * lv)
 
 
 ## 판 포인트 규칙 (data/skills/skills.json point_rules)

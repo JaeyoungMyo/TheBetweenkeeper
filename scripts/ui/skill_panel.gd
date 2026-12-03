@@ -1,19 +1,19 @@
-# 스킬 트리 화면 (메인 메뉴). 노드를 선으로 이은 트리에서 키보드로 고르고, 오른쪽 카드에서 효과와 강화 버튼을 본다.
+# 스킬 트리 화면 (메인 메뉴). 루트 스킬부터 선으로 이어진 트리에서 키보드로 고르고, 오른쪽 카드에서 효과와 강화 버튼을 본다.
 # 선행 스킬을 찍어야 다음 스킬이 열린다. 판 중에는 열리지 않는다 (메인 메뉴에서만)
 class_name SkillPanel
 extends Control
 
 const ART := "res://art/ui/skill_screen/"  # 스킬 아이콘
-const CANVAS := Vector2(780, 600)
+const CANVAS := Vector2(780, 580)
 const NODE_D := 68.0
-## 노드 중심 위치 (트리 캔버스 기준). 묶음 제목은 위쪽에 따로 쓴다
+## 노드 중심 위치 (트리 캔버스 기준). 루트 = 획득 SP 증가, 행 간격 105px
 const POS := {
-	"speed": Vector2(130, 90), "dash": Vector2(130, 250), "find_same": Vector2(130, 410), "quest_mark": Vector2(60, 500),
-	"fail_limit": Vector2(390, 90), "time_bonus": Vector2(390, 240), "reroll_free": Vector2(320, 400), "floor_skill": Vector2(460, 400),
-	"bag_skill": Vector2(660, 90), "shelf_skill": Vector2(660, 240), "slot_skill": Vector2(660, 390),
-	"sell_auto": Vector2(560, 490), "sleep_time": Vector2(720, 490),
+	"sp_gain": Vector2(350, 55),
+	"speed": Vector2(100, 160), "fail_limit": Vector2(350, 160), "bag_skill": Vector2(600, 160),
+	"dash": Vector2(100, 265), "time_bonus": Vector2(350, 265), "shelf_skill": Vector2(520, 265), "sell_auto": Vector2(680, 265),
+	"find_same": Vector2(100, 370), "floor_skill": Vector2(350, 370), "slot_skill": Vector2(520, 370), "reroll_free": Vector2(680, 370),
+	"quest_mark": Vector2(100, 475), "sleep_time": Vector2(350, 475),
 }
-const CLUSTERS := [["이동 · 탐색", 130.0], ["긴급 · 생존 · 상점", 390.0], ["가방 · 선반 · 정리", 660.0]]
 const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)
 const LINE_OFF := Color(0.3, 0.27, 0.33)
@@ -83,11 +83,6 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_lines)
 	left.add_child(_canvas)
-	for c in CLUSTERS:
-		var t := _label(str(c[0]), 15, Color(0.7, 0.66, 0.8))
-		t.position = Vector2(float(c[1]) - 120, 0)
-		t.size = Vector2(240, 22)
-		_canvas.add_child(t)
 	for s in MetaService.SKILLS:
 		_add_node(s)
 
@@ -160,7 +155,7 @@ func _ready() -> void:
 	hide()
 
 
-## 노드 하나: 원형 칸 (아이콘) + 이름 + 찍은 개수
+## 노드 하나: 원형 칸 (아이콘) + 이름 (레벨은 상세 카드에서 본다)
 func _add_node(s: Dictionary) -> void:
 	var id := str(s["id"])
 	var c: Vector2 = POS[id]
@@ -172,13 +167,20 @@ func _add_node(s: Dictionary) -> void:
 	_canvas.add_child(panel)
 	var icon := TextureRect.new()
 	icon.name = "icon"
-	icon.texture = load(ART + "icon_%s.png" % id)
+	icon.texture = load(ART + "icon_%s.png" % id) if ResourceLoader.exists(ART + "icon_%s.png" % id) else null
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.position = Vector2(12, 12)
 	icon.size = Vector2(44, 44)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(icon)
+	if icon.texture == null:
+		# 아이콘 그림이 아직 없으면 글자로 대신한다
+		var ph := _label("SP", 16, GOLD)
+		ph.position = Vector2(0, 0)
+		ph.size = Vector2(NODE_D, NODE_D)
+		ph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		panel.add_child(ph)
 	var nm := _label(str(s["name"]), 13, Color(1, 1, 1))
 	nm.name = "name"
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -186,12 +188,7 @@ func _add_node(s: Dictionary) -> void:
 	nm.size = Vector2(130, 34)
 	nm.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_canvas.add_child(nm)
-	var pips := _label("", 14, LAVENDER)
-	pips.name = "pips"
-	pips.position = Vector2(c.x - 65, c.y + 74)
-	pips.size = Vector2(130, 18)
-	_canvas.add_child(pips)
-	_nodes[id] = {"panel": panel, "icon": icon, "name": nm, "pips": pips}
+	_nodes[id] = {"panel": panel, "icon": icon, "name": nm}
 
 
 ## 선행 관계 선: 선행 스킬을 찍었으면 금색으로 잇는다
@@ -236,13 +233,6 @@ func _flat(bg: Color, border: Color, bw: int, radius: int, pad: int) -> StyleBox
 	sb.set_corner_radius_all(radius)
 	sb.set_content_margin_all(pad)
 	return sb
-
-
-func _pips(lv: int, max_lv: int) -> String:
-	var out := ""
-	for i in max_lv:
-		out += "●" if i < lv else "○"
-	return out
 
 
 func show_panel() -> void:
@@ -367,7 +357,6 @@ func refresh() -> void:
 			edge = Color(1, 0.95, 0.6)
 		(n["panel"] as Panel).add_theme_stylebox_override("panel", _flat(fill, edge, bw, 34, 0))
 		(n["icon"] as TextureRect).modulate = Color(1, 1, 1) if unlocked else Color(0.4, 0.4, 0.45)
-		(n["pips"] as Label).text = _pips(lv, max_lv)
 		var nm: Label = n["name"]
 		nm.add_theme_color_override("font_color", GOLD if sel else (Color(1, 1, 1) if unlocked else Color(0.6, 0.58, 0.66)))
 	_canvas.queue_redraw()
@@ -387,7 +376,7 @@ func _refresh_detail() -> void:
 	var max_lv: int = (s["costs"] as Array).size()
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s.get("effects", [])
-	_d_icon.texture = load(ART + "icon_%s.png" % id)
+	_d_icon.texture = load(ART + "icon_%s.png" % id) if ResourceLoader.exists(ART + "icon_%s.png" % id) else null
 	_d_name.text = str(s["name"])
 	var passive := str(s["kind"]) == "passive"
 	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"

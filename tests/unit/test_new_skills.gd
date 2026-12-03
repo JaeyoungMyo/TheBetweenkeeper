@@ -11,6 +11,8 @@ func test_sell_auto_count_follows_level() -> void:
 	m.reset_all()
 	expect(m.sell_auto_count() == 0, "no sell auto before buying")
 	m.bank(200, randi() + 1)
+	for id in ["sp_gain", "bag_skill"]:
+		m.levels[id] = 1  # 선행 체인 (트리 루트부터)
 	m.upgrade("sell_auto")
 	expect(m.sell_auto_count() == 2, "level 1 sells 2")
 	m.upgrade("sell_auto")
@@ -24,6 +26,8 @@ func test_quest_mark_turns_on_after_buying() -> void:
 	m.reset_all()
 	expect(not m.quest_mark_on(), "off before buying")
 	m.bank(50, randi() + 1)
+	for id in ["sp_gain", "speed", "dash", "find_same"]:
+		m.levels[id] = 1  # 선행 체인 (트리 루트부터)
 	m.upgrade("quest_mark")
 	expect(m.quest_mark_on(), "on after buying")
 	m.reset_all()

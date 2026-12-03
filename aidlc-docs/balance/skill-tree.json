@@ -1,6 +1,6 @@
 {
   "source": "data/skills/skills.json (col · row · requires 를 그대로 옮김)",
-  "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 선행 관계는 같은 묶음 안에서만 건다.",
+  "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 루트는 획득 SP 증가 하나이고, 모든 스킬이 선행 관계로 이어진다. 묶음은 표시용이다.",
   "groups": [
     {
       "col": 0,
@@ -14,12 +14,13 @@
     },
     {
       "col": 1,
-      "title": "긴급 · 생존 · 상점",
+      "title": "루트 · 긴급 · 생존",
       "skills": [
+        "sp_gain",
         "fail_limit",
         "time_bonus",
         "floor_skill",
-        "reroll_free"
+        "sleep_time"
       ]
     },
     {
@@ -30,7 +31,7 @@
         "shelf_skill",
         "slot_skill",
         "sell_auto",
-        "sleep_time"
+        "reroll_free"
       ]
     }
   ],
@@ -40,7 +41,7 @@
       "name": "이동 속도",
       "group": "이동 · 탐색",
       "col": 0,
-      "row": 0,
+      "row": 1,
       "max_level": 3,
       "costs": [
         4,
@@ -48,30 +49,30 @@
         12
       ],
       "effect": "이동 속도 +10% (레벨마다)",
-      "requires": null,
-      "requires_level": 0
+      "requires": "sp_gain",
+      "requires_level": 1
     },
     {
       "id": "dash",
       "name": "대시 (Shift)",
       "group": "이동 · 탐색",
       "col": 0,
-      "row": 1,
+      "row": 2,
       "max_level": 2,
       "costs": [
         8,
         16
       ],
       "effect": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다",
-      "requires": null,
-      "requires_level": 0
+      "requires": "speed",
+      "requires_level": 1
     },
     {
       "id": "find_same",
       "name": "같은 아이템 찾기 (Q)",
       "group": "이동 · 탐색",
       "col": 0,
-      "row": 2,
+      "row": 3,
       "max_level": 3,
       "costs": [
         8,
@@ -87,21 +88,37 @@
       "name": "요청 물건 표시",
       "group": "이동 · 탐색",
       "col": 0,
-      "row": 3,
+      "row": 4,
       "max_level": 1,
       "costs": [
         16
       ],
       "effect": "긴급 요청에 필요한 바닥 아이템을 노랗게 표시한다 (한 번 찍으면 계속 켜진다)",
+      "requires": "find_same",
+      "requires_level": 1
+    },
+    {
+      "id": "sp_gain",
+      "name": "획득 SP 증가",
+      "group": "루트 · 긴급 · 생존",
+      "col": 1,
+      "row": 0,
+      "max_level": 3,
+      "costs": [
+        1,
+        2,
+        3
+      ],
+      "effect": "판이 끝날 때 얻는 SP 를 레벨 x 10% 만큼 더 받는다 (올림, 최소 1)",
       "requires": null,
       "requires_level": 0
     },
     {
       "id": "fail_limit",
       "name": "쓰러짐 피해 줄이기",
-      "group": "긴급 · 생존 · 상점",
+      "group": "루트 · 긴급 · 생존",
       "col": 1,
-      "row": 0,
+      "row": 1,
       "max_level": 3,
       "costs": [
         12,
@@ -109,15 +126,15 @@
         36
       ],
       "effect": "쓰러질 때 바닥에 떨어지는 아이템 비율 -10% (레벨마다, 기본 50%)",
-      "requires": null,
-      "requires_level": 0
+      "requires": "sp_gain",
+      "requires_level": 1
     },
     {
       "id": "time_bonus",
       "name": "요청 제한시간 +",
-      "group": "긴급 · 생존 · 상점",
+      "group": "루트 · 긴급 · 생존",
       "col": 1,
-      "row": 1,
+      "row": 2,
       "max_level": 3,
       "costs": [
         6,
@@ -131,9 +148,9 @@
     {
       "id": "floor_skill",
       "name": "게임오버 완화 (스킬)",
-      "group": "긴급 · 생존 · 상점",
+      "group": "루트 · 긴급 · 생존",
       "col": 1,
-      "row": 2,
+      "row": 3,
       "max_level": 3,
       "costs": [
         10,
@@ -141,14 +158,77 @@
         30
       ],
       "effect": "바닥 게임오버 기준 +10개 (레벨마다, 최대 3단계)",
-      "requires": null,
-      "requires_level": 0
+      "requires": "time_bonus",
+      "requires_level": 1
+    },
+    {
+      "id": "sleep_time",
+      "name": "수면 시간 +",
+      "group": "루트 · 긴급 · 생존",
+      "col": 1,
+      "row": 4,
+      "max_level": 3,
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "effect": "수면 (정리) 시간 +10초 (레벨마다)",
+      "requires": "floor_skill",
+      "requires_level": 1
+    },
+    {
+      "id": "bag_skill",
+      "name": "가방 확장 (스킬)",
+      "group": "가방 · 선반 · 정리",
+      "col": 2,
+      "row": 1,
+      "max_level": 3,
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "effect": "손에 드는 개수 +2 (레벨마다)",
+      "requires": "sp_gain",
+      "requires_level": 1
+    },
+    {
+      "id": "shelf_skill",
+      "name": "선반 추가 (스킬)",
+      "group": "가방 · 선반 · 정리",
+      "col": 2,
+      "row": 2,
+      "max_level": 2,
+      "costs": [
+        12,
+        24
+      ],
+      "effect": "판을 시작할 때 선반 +1 (레벨마다)",
+      "requires": "bag_skill",
+      "requires_level": 1
+    },
+    {
+      "id": "sell_auto",
+      "name": "판매 자동화",
+      "group": "가방 · 선반 · 정리",
+      "col": 2,
+      "row": 2,
+      "max_level": 3,
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "effect": "마을 방문 때 최소 수량을 넘는 물건을 레벨 x 2개씩 자동으로 판다 (판매 SP 는 같다)",
+      "requires": "bag_skill",
+      "requires_level": 1
     },
     {
       "id": "reroll_free",
       "name": "리롤 무료",
-      "group": "긴급 · 생존 · 상점",
-      "col": 1,
+      "group": "가방 · 선반 · 정리",
+      "col": 2,
       "row": 3,
       "max_level": 3,
       "costs": [
@@ -157,46 +237,15 @@
         24
       ],
       "effect": "판마다 리롤 무료 횟수 (레벨 1·2·3 = 1·2·3회)",
-      "requires": null,
-      "requires_level": 0
-    },
-    {
-      "id": "bag_skill",
-      "name": "가방 확장 (스킬)",
-      "group": "가방 · 선반 · 정리",
-      "col": 2,
-      "row": 0,
-      "max_level": 3,
-      "costs": [
-        8,
-        16,
-        24
-      ],
-      "effect": "손에 드는 개수 +2 (레벨마다)",
-      "requires": null,
-      "requires_level": 0
-    },
-    {
-      "id": "shelf_skill",
-      "name": "선반 추가 (스킬)",
-      "group": "가방 · 선반 · 정리",
-      "col": 2,
-      "row": 1,
-      "max_level": 2,
-      "costs": [
-        12,
-        24
-      ],
-      "effect": "판을 시작할 때 선반 +1 (레벨마다)",
-      "requires": null,
-      "requires_level": 0
+      "requires": "sell_auto",
+      "requires_level": 1
     },
     {
       "id": "slot_skill",
       "name": "선반 칸 추가 (스킬)",
       "group": "가방 · 선반 · 정리",
       "col": 2,
-      "row": 2,
+      "row": 3,
       "max_level": 3,
       "costs": [
         8,
@@ -206,39 +255,7 @@
       "effect": "판을 시작할 때 모든 선반 칸 +1 (레벨마다, 선반당 최대 6칸)",
       "requires": "shelf_skill",
       "requires_level": 1
-    },
-    {
-      "id": "sell_auto",
-      "name": "판매 자동화",
-      "group": "가방 · 선반 · 정리",
-      "col": 2,
-      "row": 3,
-      "max_level": 3,
-      "costs": [
-        10,
-        20,
-        30
-      ],
-      "effect": "마을 방문 때 최소 수량을 넘는 물건을 레벨 x 2개씩 자동으로 판다 (판매 SP 는 같다)",
-      "requires": null,
-      "requires_level": 0
-    },
-    {
-      "id": "sleep_time",
-      "name": "수면 시간 +",
-      "group": "가방 · 선반 · 정리",
-      "col": 2,
-      "row": 4,
-      "max_level": 3,
-      "costs": [
-        8,
-        16,
-        24
-      ],
-      "effect": "수면 (정리) 시간 +10초 (레벨마다)",
-      "requires": null,
-      "requires_level": 0
     }
   ],
-  "total_max_levels": 35
+  "total_max_levels": 38
 }

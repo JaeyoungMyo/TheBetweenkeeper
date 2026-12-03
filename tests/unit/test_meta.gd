@@ -14,6 +14,7 @@ func _meta():
 func test_upgrade_spends_points_and_raises_level() -> void:
 	var m = _meta()
 	m.bank(20, randi() + 1)
+	_chain(m, ["sp_gain"])  # 트리 루트 (획득 SP 증가) 를 먼저 찍은 상태
 	expect(m.points == 20, "bank adds points")
 	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 4")
 	expect(m.level("speed") == 1 and m.points == 16, "4 points spent")
@@ -26,6 +27,7 @@ func test_upgrade_spends_points_and_raises_level() -> void:
 func test_speed_bonus_and_max_level() -> void:
 	var m = _meta()
 	m.bank(30, randi() + 1)
+	_chain(m, ["sp_gain"])
 	m.upgrade("speed")
 	m.upgrade("speed")
 	m.upgrade("speed")
@@ -37,6 +39,7 @@ func test_dash_unlocks_and_cooldown_drops_at_level_two() -> void:
 	var m = _meta()
 	m.bank(30, randi() + 1)
 	expect(not m.has_dash(), "no dash before buying")
+	_chain(m, ["sp_gain", "speed"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("dash")
 	expect(m.has_dash() and m.dash_cooldown() == 4.0, "dash level 1 cooldown 4s")
 	m.upgrade("dash")
@@ -47,6 +50,7 @@ func test_fail_limit_skill_reduces_collapse_drop() -> void:
 	var m = _meta()
 	expect(is_equal_approx(m.collapse_drop_ratio(), 0.5), "base 50% fall when the hero collapses")
 	m.bank(60, randi() + 1)
+	_chain(m, ["sp_gain"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
@@ -58,6 +62,7 @@ func test_find_same_unlock_and_rebirth() -> void:
 	var m = _meta()
 	m.bank(30, randi() + 1)
 	expect(not m.has_find_same(), "find-same locked at start")
+	_chain(m, ["sp_gain", "speed", "dash"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("dash")
 	m.upgrade("find_same")
 	expect(m.has_find_same(), "find-same unlocked")
@@ -69,6 +74,7 @@ func test_find_same_unlock_and_rebirth() -> void:
 func test_meta_survives_reload() -> void:
 	var m = _meta()
 	m.bank(17, randi() + 1)
+	_chain(m, ["sp_gain"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("speed")
 	m.rebirth()
 	m.load_meta()
@@ -101,6 +107,7 @@ func test_time_bonus_skill_adds_five_seconds_per_level() -> void:
 	var m = _meta()
 	expect(m.quest_time_bonus() == 0.0, "no time bonus at start")
 	m.bank(100, randi() + 1)
+	_chain(m, ["sp_gain", "fail_limit"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("time_bonus")
@@ -113,6 +120,7 @@ func test_skill_tree_prerequisites_and_find_same_cooldown() -> void:
 	var m = _meta()
 	m.bank(500, randi() + 1)
 	expect(not m.upgrade("find_same"), "find-same locked before dash")
+	_chain(m, ["sp_gain", "speed"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("dash")
 	expect(m.upgrade("find_same"), "find-same unlocks after dash")
 	expect(m.find_same_cooldown() == 40.0, "level 1 = 40 s (got %f)" % m.find_same_cooldown())
@@ -154,6 +162,7 @@ func test_floor_limit_grows_with_augment_and_skill() -> void:
 	expect(dm.floor_limit() == 45, "augment twice: 45")
 	eco.reset_run()
 	m.bank(300, randi() + 1)
+	_chain(m, ["sp_gain", "fail_limit", "time_bonus"])  # 선행 스킬을 찍은 상태 (트리 루트부터)
 	m.upgrade("floor_skill")
 	m.upgrade("floor_skill")
 	expect(dm.floor_limit() == 55, "skill level 2: 35 + 20 = 55 (got %d)" % dm.floor_limit())
@@ -166,11 +175,18 @@ func test_skill_reset_refunds_spent_points_minus_fee() -> void:
 	var m = _meta()
 	m.reset_all()
 	m.bank(100, randi() + 1)
+	expect(m.upgrade("sp_gain"), "root skill costs 1")
 	m.upgrade("speed")
 	m.upgrade("speed")
-	expect(m.points == 88, "12 spent, 88 left (got %d)" % m.points)
-	expect(m.reset_skills(20) and m.level("speed") == 0 and m.points == 80, "reset: refund 12, fee 20 -> 80 (got %d)" % m.points)
+	expect(m.points == 87, "1 + 4 + 8 spent, 87 left (got %d)" % m.points)
+	expect(m.reset_skills(20) and m.level("speed") == 0 and m.points == 80, "reset: refund 13, fee 20 -> 80 (got %d)" % m.points)
 	m.reset_all()
 	m.bank(5, randi() + 1)
 	expect(not m.reset_skills(20), "not enough points for the fee")
 	m.reset_all()
+
+
+## 선행 스킬을 레벨 1 로 찍어 둔 상태를 만든다 (포인트는 쓰지 않는다). 트리: 획득 SP 증가 → 이동 속도 → 대시 → 같은 아이템 찾기 ...
+func _chain(m, ids: Array) -> void:
+	for id in ids:
+		m.levels[id] = 1
