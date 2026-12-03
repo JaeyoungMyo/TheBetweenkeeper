@@ -141,6 +141,8 @@ func floor_count() -> int:
 
 
 func _process(delta: float) -> void:
+	# 걸린 시간 (엔딩 크레딧): 게임이 멈춘 동안에는 이 함수가 돌지 않으므로 메뉴 · 증강 창 시간은 빠진다
+	EconomyManager.stat_add("play_ms", int(delta * 1000.0))
 	if not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())

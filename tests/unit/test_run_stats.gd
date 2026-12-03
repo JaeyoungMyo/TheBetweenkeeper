@@ -23,5 +23,7 @@ func test_ending_scene_reads_the_run_stats() -> void:
 	Engine.get_main_loop().root.add_child(ending)
 	expect(ending._credits_text().contains("마을에서 판매  7개"), "credits show the sold count")
 	expect(ending._credits_text().contains("긴급 요청 성공  2회"), "credits show the quest success count")
+	expect(ending._time_text(125000) == "02:05", "time shows minutes and seconds")
+	expect(ending._time_text(3725000) == "1:02:05", "time shows hours when over an hour")
 	ending.queue_free()
 	eco.reset_run()

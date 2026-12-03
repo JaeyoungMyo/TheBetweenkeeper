@@ -434,6 +434,7 @@ func _bank_run() -> Array:
 	SaveService.delete_save()
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
+	EconomyManager.stat_add("earned_sp", earned)
 	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0

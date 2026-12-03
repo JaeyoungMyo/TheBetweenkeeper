@@ -51,6 +51,7 @@ func begin_battle() -> int:
 func finish_battle() -> Dictionary:
 	if state != State.IN_BATTLE:
 		return {"intake": 0, "completed": false, "fixed_kinds": []}  # 전투 중이 아니면 아무 일도 없다
+	EconomyManager.stat_add("battles")
 	var intake := DungeonRules.roll_intake(rng, int(config["intake_min"]), int(config["intake_max"]))
 	if battle_index == 1 and config.has("fixed_intake_battle1"):
 		intake = (config["fixed_intake_battle1"] as Array).size()  # 고정 입고 (던전 1, 첫 전투)

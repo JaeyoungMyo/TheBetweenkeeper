@@ -3005,3 +3005,11 @@ main_bg를 참고해줘"
 **User Input**: "판기준으로 하고 별고 엔딩화면 만들꺼야. 엔딩장면은 몇컷이 연달아나오게 할껀데 ... 4장면 ... 4장면이 지나가는동안 엔딩크레딧으로 통계가 올라가면서 보여주게. 일단은 이미지가 없으니 더미이미지를 만들어서 art에 넣고. 이미지별로 생성 프롬프트 만들어주고. 엔딩장면 만들어줘"
 **AI Response**: 판 통계 run_stats (EconomyManager, 판 초기화 · 저장 포함) 를 추가했다: intake (입고 개수, dungeon_ui _on_intake), stored (선반에 넣기, storage_service), sold (마을 판매 개수, village_flow), quest_success · quest_failed (dungeon_manager _handle). 엔딩 씬 scenes/ending/ending.tscn + scripts/ending/ending.gd: 4컷 페이드 (컷당 2.8초) 후 판 기록 크레딧이 14초 동안 올라감. Enter · Esc 로 건너뛰고, 끝나면 Enter · Esc 로 메인 메뉴. 10번째 던전 클리어 뒤 잠시 후 엔딩으로 넘어간다 (ENDING_SCENE). 더미 그림 art/ending/cut_1~4.png (1280x720, 장면 설명 글자), 생성 프롬프트 art/ending/prompt.md. 기획서 11.6절과 2.2 · 11절 엔딩 문구, TEST.md 를 갱신했다. 검증: 헤드리스 테스트 PBT 184 / 실패 0, SCRIPT ERROR 0. 엔딩 크레딧 캡처 확인. 남은 것: 컷 실제 그림, 자막 문구 확인, 가이드 캐릭터 연출 (현재 정적 그림), 엔딩 음악은 없음.
 **Context**: 일반 수정 요청 (엔딩 연출 · 판 통계, 기획서 11.6절 · TEST.md 갱신)
+
+---
+
+## 엔딩 크레딧 항목 추가, 컷과 함께 올라가게 변경
+**Timestamp**: 2026-12-03T15:45:06+0000
+**User Input**: "기록 크레딧에 들어갈 항목을 알아서 선택해서 더 넣어주고(걸린 시간등) 이미지가 나오는동안 크레딧이 올라가게 해줘"
+**AI Response**: 크레딧 항목 추가: 걸린 시간 (DungeonManager._process 에서 play_ms 누적, 멈춘 동안 제외), 전투 횟수 (DungeonFlow.finish_battle), 증강 선택 수 (bought_count), 긴급 요청 성공률, 이번 판 적립 SP (_bank_run). 크레딧은 오른쪽 띠에서 4컷 재생 시간 (약 15.2초) 동안 아래에서 위로 올라가고, 컷이 끝나면 멈춘다. Enter · Esc 는 첫 번째 누름에 컷과 크레딧을 바로 끝내고, 두 번째에 메인 메뉴로 간다. 기획서 11.6절 갱신. 새 PNG 의 .import 파일을 생성했다. 검증: 헤드리스 테스트 PBT 184 / 실패 0, SCRIPT ERROR 0, 컷 재생 중 캡처로 레이아웃 확인 (캡션 줄바꿈과 크레딧 띠 겹침 수정). 남은 것: 실제 컷 그림, 증강 선택 수 연출.
+**Context**: 일반 수정 요청 (엔딩 크레딧, 기획서 11.6절)
