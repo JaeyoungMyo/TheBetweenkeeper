@@ -133,26 +133,36 @@ func _make_node(s: Dictionary) -> PanelContainer:
 	node.custom_minimum_size = NODE_SIZE
 	node.position = Vector2(int(s.get("col", 0)) * (NODE_SIZE.x + GAP.x), int(s.get("row", 0)) * (NODE_SIZE.y + GAP.y))
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 4)
-	node.add_child(v)
-	var icon_box := CenterContainer.new()
-	v.add_child(icon_box)
+	# 왼쪽: 아이콘, 오른쪽: 이름 (위) · 찍은 개수 (아래)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.add_child(h)
 	var icon := TextureRect.new()
 	icon.custom_minimum_size = Vector2(44, 44)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.name = "icon"
 	icon.texture = load(ART + "icon_%s.png" % s["id"])
-	icon_box.add_child(icon)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(icon)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 4)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
 	var name := _centered(str(s["name"]), 12)
 	name.name = "name"
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name.custom_minimum_size = Vector2(NODE_SIZE.x - 16, 0)
+	name.custom_minimum_size = Vector2(NODE_SIZE.x - 28 - 44 - 10, 0)
 	v.add_child(name)
 	var pips := _centered("", 16)
 	pips.name = "pips"
+	pips.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	v.add_child(pips)
 	return node
 

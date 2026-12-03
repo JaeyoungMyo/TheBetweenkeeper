@@ -2750,3 +2750,11 @@
 **User Input**: "이번에 놓친건 ui담당자 실수야. 이런 실수가없게 ui담당자 페르소나를 잘 수정해줘. ui적으로 스크린샷을 보면서 이상한점을 판단할수있게. 그리고 1 2번은 별개로 수정해줘"
 **AI Response**: (1) 스킬 화면에서 ESC(ui_cancel) 로 닫히도록 scripts/ui/skill_panel.gd `_input` 에 처리 추가. (2) skill_reset 액션이 게임 씬에서만 등록되던 문제를 autoload/keyboard_only.gd `_ready` 에서 PlayerController._ensure_actions() 를 호출해 메인 메뉴에서도 등록. (3) aidlc-docs/balance/personas.md 의 UI 담당자 섹션을 스크린샷 기반 검토로 보강 (두 해상도, 모든 상태 캡처, 요소별 넘침·잘림·겹침·정렬 점검표, 키 동작은 QA/UX 범위로 분리). 테스트 파일 tests/unit/test_skill_keys.gd 추가 (ESC 닫힘, skill_reset · ui_cancel 액션 등록), tests/run_tests.gd 에 등록. 헤드리스 PBT 178 / 실패 0.
 **Context**: 스킬 화면 UI 검토 후속 (ui-review-skill-screen-2026-12-03.md 항목 1·2), 페르소나 정의 (personas.md UI 담당자)
+
+---
+
+## 스킬 노드 레이아웃: 아이콘 왼쪽, 이름·찍은 개수 오른쪽
+**Timestamp**: 2026-12-03T09:19:55+0000
+**User Input**: "스킬트리에 스킬아이콘을 왼쪽 이름과 찍은갯수를 오른쪽으로 보내는게 어때?"
+**AI Response**: scripts/ui/skill_panel.gd `_make_node` 를 HBox 구조로 바꿈: 왼쪽 아이콘 44px, 오른쪽 이름(왼쪽 정렬, 자동 줄바꿈)과 찍은 개수(왼쪽 정렬). 헤드리스 캡처(1536x864)로 노드 테두리 안에 들어가는지 확인. 헤드리스 PBT 178 / 실패 0.
+**Context**: 스킬 화면 UI 개선 요청 (ui-review-skill-screen-2026-12-03.md 노드 레이아웃)
