@@ -59,7 +59,7 @@ func test_augment_max_is_enforced() -> void:
 	expect(e.choose_augment("bag_add_rare", m) and m.capacity() == 8, "rare +4")
 	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 14, "epic +6 (2 -> 14)")
 	expect(not e.choose_augment("bag_add", m) and m.capacity() == 14, "normal cannot be taken twice")
-	expect(e.choose_augment("pickup_range", m) and e.augment_bonus("pickup_range") == 24.0, "normal pickup range +24")
+	expect(e.choose_augment("pickup_range", m) and e.augment_bonus("pickup_range") == 0.5, "normal pickup range +50%")
 	expect(not e.choose_augment("pickup_range", m), "pickup range normal once only")
 	e.free()
 
