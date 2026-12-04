@@ -216,7 +216,7 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 누르면 메뉴가 열린다냥. 한 번 더 [b]ESC[/b] 를 눌러 닫아 보자옹.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 물건이 들어온다냥. 바닥에 쌓이기 전에 선반에 정리해 보자옹!"})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
-	s.append({"info": true, "center": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
+	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
 	return s
 
 
