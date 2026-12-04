@@ -50,6 +50,14 @@ func tutorial_done_saved() -> bool:
 	return bool(cfg.get_value("progress", "tutorial_done", false))
 
 
+## 디버그 완전 초기화용: 튜토리얼 완료 표시를 지운다
+func clear_tutorial_done() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("progress", "tutorial_done", false)
+	cfg.save(SETTINGS_PATH)
+
+
 func mark_tutorial_done() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)

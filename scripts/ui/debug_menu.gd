@@ -26,6 +26,8 @@ func _ready() -> void:
 	_add("쓰러짐 발생 (낙하 테스트)", func() -> void: DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1))
 	_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
 	_add("마을 방문 열기", func() -> void: room.find_child("DungeonUi", true, false)._on_village_visit())
+	# 완전 초기화: 스킬 · 환생 · 도감 · 저장 · 튜토리얼 표시를 모두 처음으로 (메인 메뉴로 돌아간다)
+	_add("완전 초기화 (메인 메뉴로)", full_reset)
 
 
 func _process(_delta: float) -> void:
@@ -52,6 +54,19 @@ func clear_floor() -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
 			ItemManager.mark_sold(item)
+
+
+## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 표시를 모두 지우고 메인 메뉴로 간다
+func full_reset() -> void:
+	MetaService.reset_all()
+	SaveService.delete_save()
+	SaveService.clear_tutorial_done()
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+	GameSession.continue_requested = false
+	room.get_tree().paused = false
+	room.get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 ## 디버그 던전: 새 판을 시작한다 (세이브를 지우고 진행 값을 처음으로)
