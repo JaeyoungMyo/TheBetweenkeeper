@@ -24,11 +24,11 @@ func test_default_capacity_is_two() -> void:
 	expect(not mgr.try_pick_up(c, Vector2.ZERO), "third pick fails (default capacity 2)")
 
 
-func test_pickup_range_48() -> void:
-	var item := _incoming(1, 3, Vector2(48, 0))
-	expect(StorageService.can_pick_up(item, Vector2.ZERO, true), "distance 48 must be pickable")
-	var far := _incoming(2, 3, Vector2(49, 0))
-	expect(not StorageService.can_pick_up(far, Vector2.ZERO, true), "distance 49 must not be pickable")
+func test_pickup_range_24() -> void:
+	var item := _incoming(1, 3, Vector2(24, 0))
+	expect(StorageService.can_pick_up(item, Vector2.ZERO, true), "distance 24 must be pickable")
+	var far := _incoming(2, 3, Vector2(25, 0))
+	expect(not StorageService.can_pick_up(far, Vector2.ZERO, true), "distance 25 must not be pickable")
 
 
 func test_overweight_stays_in_hand() -> void:

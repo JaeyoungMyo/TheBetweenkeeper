@@ -114,6 +114,11 @@ func speed_bonus() -> float:
 	return 0.1 * level("speed")
 
 
+## 줍기 범위 보너스 (비율): 스킬 레벨 x 25%
+func pickup_bonus() -> float:
+	return 0.25 * level("pickup_skill")
+
+
 ## 긴급 요청 제한 시간 보너스 (초): 스킬 레벨 x 3
 func quest_time_bonus() -> float:
 	return 5.0 * level("time_bonus")

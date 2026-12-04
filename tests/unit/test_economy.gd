@@ -89,10 +89,23 @@ func test_new_augments_take_effect() -> void:
 func test_pickup_range_augments_stack_once_each() -> void:
 	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
 	eco.reset_run()
-	expect(StorageService.pickup_range() == 48.0, "base pickup range is 48px")
+	expect(StorageService.pickup_range() == 24.0, "base pickup range is 24px")
 	eco.augments["pickup_range"] = 1
-	expect(StorageService.pickup_range() == 72.0, "normal pickup range adds 24px")
+	expect(StorageService.pickup_range() == 36.0, "normal pickup range +50%")
 	eco.augments["pickup_range_rare"] = 1
-	expect(StorageService.pickup_range() == 120.0, "rare pickup range adds 48px on top")
+	expect(StorageService.pickup_range() == 60.0, "rare pickup range +100% on top (x2.5)")
+	eco.reset_run()
+
+
+func test_pickup_skill_adds_25_percent_per_level() -> void:
+	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
+	var meta = Engine.get_main_loop().root.get_node("MetaService")
+	eco.reset_run()
+	var saved: Dictionary = meta.levels.duplicate()
+	meta.levels["pickup_skill"] = 2
+	expect(StorageService.pickup_range() == 36.0, "skill level 2 gives +50% (24 -> 36)")
+	meta.levels["pickup_skill"] = 4
+	expect(StorageService.pickup_range() == 48.0, "skill level 4 gives +100% (24 -> 48)")
+	meta.levels = saved
 	eco.reset_run()
 

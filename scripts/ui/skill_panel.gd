@@ -12,7 +12,7 @@ const POS := {
 	"speed": Vector2(100, 160), "fail_limit": Vector2(350, 160), "bag_skill": Vector2(600, 160),
 	"dash": Vector2(100, 265), "time_bonus": Vector2(350, 265), "shelf_skill": Vector2(520, 265), "sell_auto": Vector2(680, 265),
 	"find_same": Vector2(100, 370), "floor_skill": Vector2(350, 370), "slot_skill": Vector2(520, 370), "reroll_free": Vector2(680, 370),
-	"quest_mark": Vector2(100, 475), "sleep_time": Vector2(350, 475),
+	"quest_mark": Vector2(100, 475), "sleep_time": Vector2(350, 475), "pickup_skill": Vector2(520, 475),
 }
 const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)

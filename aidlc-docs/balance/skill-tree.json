@@ -255,7 +255,24 @@
       "effect": "판을 시작할 때 모든 선반 칸 +1 (레벨마다, 선반당 최대 6칸)",
       "requires": "shelf_skill",
       "requires_level": 1
+    },
+    {
+      "id": "pickup_skill",
+      "name": "줍기 범위",
+      "group": "미분류",
+      "col": 2,
+      "row": 4,
+      "max_level": 4,
+      "costs": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "effect": "줍기 범위 +25% (레벨마다)",
+      "requires": "slot_skill",
+      "requires_level": 1
     }
   ],
-  "total_max_levels": 38
+  "total_max_levels": 42
 }
