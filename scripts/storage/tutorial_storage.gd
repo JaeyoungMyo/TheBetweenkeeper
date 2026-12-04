@@ -381,7 +381,7 @@ func _menu_done() -> bool:
 func _freeze_timers() -> void:
 	var q = DungeonManager.quests.quest
 	if _collapse_quest:
-		# 쓰러짐 연습 요청: 던전 흐름이 요청 시간을 돌리지 않는 때라도 여기서 1초를 흘려 실패시킨다
+		# 쓰러짐 연습 요청: 던전 흐름이 요청 시간을 돌리지 않는 때라도 여기서 3초를 흘려 실패시킨다
 		if DungeonManager.quests.is_active() and not DungeonManager.flow.is_ticking_quests():
 			DungeonManager._handle(DungeonManager.quests.tick(get_process_delta_time()))
 	elif q != null and DungeonManager.quests.is_active():
@@ -458,7 +458,7 @@ func _on_quest_result(r: Dictionary) -> void:
 		DungeonManager.no_failures = true
 		_collapse_fired = true
 		if r.get("result") != "failed":
-			DungeonManager.hero_collapsed.emit(1)  # 1초 안에 채워 버린 경우에도 연습은 보여 준다
+			DungeonManager.hero_collapsed.emit(1)  # 3초 안에 채워 버린 경우에도 연습은 보여 준다
 		return
 	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_spawn_potion_quest.call_deferred()
@@ -498,15 +498,15 @@ var _collapse_fired := false
 var _collapse_quest := false
 
 
-## 1초짜리 긴급 요청 (회복약 1개) 을 내서 일부러 실패시킨다 → 진짜 쓰러짐 처리로 선반 아이템이 날아간다
+## 3초짜리 긴급 요청 (회복약 1개) 을 내서 일부러 실패시킨다 (1초는 너무 짧아 떳다가 바로 사라져 보였다) → 진짜 쓰러짐 처리로 선반 아이템이 날아간다
 func _collapse_demo() -> void:
 	_ensure_on_shelf("potion_hp")
 	_store_new("potion_hp")
 	_store_new("scroll")
 	_quest_kind = "collapse"
 	_collapse_quest = true
-	DungeonManager.no_failures = false  # 이 요청의 실패만 쓰러짐으로 이어진다 (1초 동안만, 끝나면 다시 true)
-	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 1.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	DungeonManager.no_failures = false  # 이 요청의 실패만 쓰러짐으로 이어진다 (3초 동안만, 끝나면 다시 true)
+	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 3.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 
 
 ## 쓰러짐 연습 완료: 연습을 시작했고, 바닥에 떨어진 아이템을 모두 다시 넣었다
