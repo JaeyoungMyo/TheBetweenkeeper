@@ -3205,3 +3205,11 @@ main_bg를 참고해줘"
 **User Input**: "자 ui담당자님 각 설정창 분석해서 어떻게 바꾸면좋을지 의견주세요 ux담당자님이랑 qa도 설정창 체크해줘요"
 **AI Response**: 담당자별 서브에이전트 3개로 점검했다. 코드는 고치지 않았다. UI 29건 (높음 7: 하단 버튼 강조 · 톤, 미적용 표시, 탭 여백, 포커스 테두리, 그래픽 정렬, 고정 키 목록 숨김, 키 입력 대기 표시), UX 11건 (높음 3: 미적용 변경 경고 없이 버림, 탭 전환 키 안내 없음, 탭 전환 후 포커스 상실 가능 (코드 추론)), QA 7건 (높음 S-1: 메뉴에서 메인 메뉴로 나가도 사이렌이 계속 울림 (재현), 중간 S-2: settings.cfg 형 오류 시 설정 전체 소실 (재현), S-4: test_tutorial_slice 가 실제 settings.cfg 에 tutorial_done 을 씀). 보고서: aidlc-docs/balance/2026-12-05/review-ui-settings · review-ux-settings · review-qa-settings-2026-12-05.md. 남은 것: 수정 범위 사용자 결정.
 **Context**: 일반 요청 (설정창 검토, construction/settings-window)
+
+---
+
+## 설정창 v3 (UI · UX · QA 점검 반영)
+**Timestamp**: 2026-12-06T00:51:46+09:00
+**User Input**: "aidlc로 1~3 모두 진행해줘"
+**AI Response**: 수정 계획 (aidlc-docs/construction/settings-window/fix-plan-v3.md) 을 쓰고 이 요청을 승인으로 보고 모두 구현했다. QA: 메뉴에서 메인 메뉴로 나갈 때 긴급 요청 정리 (S-1, pause_menu.gd), 설정 파일 값의 형 오류 · NaN 을 기본값으로 (S-2, S-3), SaveService.settings_path 를 바꿀 수 있게 하고 테스트 러너가 테스트 경로를 씀 (S-4), keys 섹션을 다시 써서 없어진 동작 제거 (S-7), 조작 안내 선반 고르기가 이동 키를 따름 (S-6). UX: 미적용 표시, 닫기 확인 (적용 후 닫기 / 버리고 닫기 / 돌아가기, 확인 중 ESC = 돌아가기), Ctrl+Tab 탭 전환과 안내 줄, 탭 첫 항목 포커스, 재지정 결과 문구에 키 이름. UI: UiStyle.menu_button 으로 하단 버튼을 메인 메뉴 그림 버튼으로 통일하고 적용을 금색 글자로, 탭 안쪽 여백, 라벨 | 컨트롤 2열, 컨트롤이 늘어나지 않게, 키보드 탭 좌우 배치, 입력 대기 호박색. 영어 표 추가. 기획서 11.7 · 변경 기록, TEST.md 갱신. 검증: PBT 209 / 실패 0 (테스트 6개 추가), Xvfb 캡처로 화면 확인. 미확인: 손으로 Ctrl+Tab · Tab 포커스 이동. 다루지 않음: QA S-5 (문법이 깨진 파일 위 저장 시 progress 소실), 나머지 UI · UX 중간 · 낮음 항목 일부 (미리듣기, 슬라이더 단계).
+**Context**: AI-DLC construction/settings-window fix-plan-v3, 점검 보고서 aidlc-docs/balance/2026-12-05/review-*-settings-2026-12-05.md

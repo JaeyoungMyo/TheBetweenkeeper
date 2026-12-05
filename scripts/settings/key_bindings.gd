@@ -66,7 +66,8 @@ static func sanitize(binds: Dictionary) -> Dictionary:
 	for action in DEFAULTS:
 		if not binds.has(action):
 			continue
-		var key := int(binds[action])
+		var v: Variant = binds[action]
+		var key := int(v) if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT else 0
 		if key <= 0 or FIXED_KEYS.has(key) or used.has(key):
 			continue
 		out[action] = key

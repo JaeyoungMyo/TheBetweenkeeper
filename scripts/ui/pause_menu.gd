@@ -12,7 +12,7 @@ static func control_rows() -> Array:
 		["대시 (스킬)", n.call("dash")],
 		["줍기 · 선반에서 꺼내기", n.call("interact")],
 		["선반 열기 · 닫기", n.call("open_shelf")],
-		["선반 고르기", "↑↓ 칸 · ←→ 아이템"],
+		["선반 고르기", "%s%s %s · %s%s %s" % [n.call("move_up"), n.call("move_down"), TranslationServer.translate("칸"), n.call("move_left"), n.call("move_right"), TranslationServer.translate("아이템")]],
 		["선반에서 표시", "%s (%s)" % [n.call("mark_item"), TranslationServer.translate("표시한 것은 한꺼번에")]],
 		["칸에 넣기 (들고 있을 때)", "숫자 키 (보이는 칸 번호)"],
 		["전달 선반에 넣기", n.call("drop_item")],
@@ -183,6 +183,10 @@ func _on_rebirth_pressed() -> void:
 
 
 func go_to_menu() -> void:
+	# 진행 중 · 대기 중 긴급 요청을 정리한다 (사이렌 · 요청 타이머 · 실패 소리가 메인 메뉴로 넘어가지 않게, QA S-1).
+	# 판 진행은 마지막 저장에서 이어지므로 여기서 지워도 된다
+	DungeonManager.quests.clear_pending()
+	DungeonManager.quests.quest = null
 	_user_paused = false
 	KeyboardOnly.allow_mouse = false
 	get_tree().paused = false

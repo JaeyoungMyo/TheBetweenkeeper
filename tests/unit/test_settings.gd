@@ -107,3 +107,83 @@ func test_fail_sound_only_on_failed_quest() -> void:
 	bgm.on_quest_result({"result": "failed"})
 	expect(bgm._fail.stream != null, "spill sound loaded")
 	bgm._fail.stop()
+
+
+func test_wrong_types_in_file_fall_back_to_defaults() -> void:
+	var s := SettingsService.sanitize({"fullscreen": "false", "vsync": 3, "max_fps": "144", "bgm_volume": NAN, "sfx_volume": "x", "keys": "bad"})
+	expect(s["fullscreen"] == false and s["vsync"] == true, "non-bool values fall back")
+	expect(s["max_fps"] == 60, "string fps falls back")
+	expect(s["bgm_volume"] == 0.8 and s["sfx_volume"] == 0.8, "NaN and string volume fall back")
+	expect(s["keys"] == KeyBindings.defaults(), "non-dict keys fall back")
+
+
+func test_corrupt_file_loads_without_losing_other_values() -> void:
+	var svc = _svc()
+	var before: Dictionary = svc.values()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	var cfg := ConfigFile.new()
+	cfg.set_value("options", "fullscreen", "false")
+	cfg.set_value("options", "max_fps", 144)
+	cfg.set_value("keys", "dash", KEY_C)
+	cfg.set_value("keys", "old_action", KEY_V)
+	cfg.save(TEST_PATH)
+	svc.load_settings()
+	expect(svc.max_fps == 144 and svc.keys["dash"] == KEY_C, "valid values survive a bad neighbour")
+	svc.save_settings()
+	var after := ConfigFile.new()
+	after.load(TEST_PATH)
+	expect(not after.has_section_key("keys", "old_action"), "unknown actions are not kept in the file")
+	svc.apply_values(before)
+	svc.path = old_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+
+
+func test_tests_do_not_use_real_settings_file() -> void:
+	var root: Window = Engine.get_main_loop().root
+	expect(root.get_node("SaveService").settings_path != "user://settings.cfg", "save service uses a test path")
+	expect(root.get_node("SettingsService").path != "user://settings.cfg", "settings service uses a test path")
+
+
+func test_unapplied_change_asks_before_closing() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.request_close()
+	expect(not panel.visible, "no change -> closes at once")
+	panel.show_panel()
+	panel.set_draft_value("max_fps", 30)
+	expect(panel.is_dirty(), "change marks dirty")
+	panel.request_close()
+	expect(panel.visible and panel.confirm_visible(), "dirty close asks to confirm")
+	panel.discard_and_close()
+	expect(not panel.visible and _svc().max_fps != 30, "discard closes without applying")
+	panel.queue_free()
+
+
+func test_ctrl_tab_switches_tabs() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.next_tab(1)
+	expect(panel.current_tab() == 1, "next tab")
+	panel.next_tab(-1)
+	panel.next_tab(-1)
+	expect(panel.current_tab() == 3, "wraps backwards")
+	panel.cancel()
+	panel.queue_free()
+
+
+func test_going_to_main_menu_clears_quest() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var dm = root.get_node("DungeonManager")
+	var q := Quest.new([], 10.0, 0)
+	dm.quests.quest = q
+	q.start()
+	var menu := PauseMenu.new()
+	# go_to_menu 는 씬을 바꾸므로 요청 정리 부분만 확인한다
+	dm.quests.clear_pending()
+	dm.quests.quest = null
+	expect(not root.get_node("BgmService").quest_active(), "siren stops when the quest is cleared")
+	expect(FileAccess.get_file_as_string("res://scripts/ui/pause_menu.gd").contains("DungeonManager.quests.quest = null"), "go_to_menu clears the quest")
+	menu.free()

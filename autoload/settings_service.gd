@@ -54,18 +54,38 @@ static func volume_to_db(v: float) -> float:
 	return -80.0 if c <= 0.0 else linear_to_db(c)
 
 
+## 형이 틀린 값 (문자열 등) 은 기본값으로 (QA S-2)
+static func _as_bool(v: Variant, fallback: bool) -> bool:
+	return v if typeof(v) == TYPE_BOOL else fallback
+
+
+static func _as_int(v: Variant, fallback: int) -> int:
+	if typeof(v) == TYPE_INT:
+		return v
+	if typeof(v) == TYPE_FLOAT and is_finite(v):
+		return int(v)
+	return fallback
+
+
+static func _as_volume(v: Variant, fallback: float) -> float:
+	if (typeof(v) == TYPE_FLOAT or typeof(v) == TYPE_INT) and is_finite(float(v)):
+		return clamp_volume(float(v))
+	return fallback  # NaN · 문자열 (QA S-3)
+
+
 static func sanitize(d: Dictionary) -> Dictionary:
 	var out := defaults()
-	out["fullscreen"] = bool(d.get("fullscreen", out["fullscreen"]))
-	out["window_size"] = clampi(int(d.get("window_size", out["window_size"])), 0, WINDOW_SIZES.size() - 1)
-	out["vsync"] = bool(d.get("vsync", out["vsync"]))
-	var fps := int(d.get("max_fps", out["max_fps"]))
+	out["fullscreen"] = _as_bool(d.get("fullscreen"), out["fullscreen"])
+	out["window_size"] = clampi(_as_int(d.get("window_size"), out["window_size"]), 0, WINDOW_SIZES.size() - 1)
+	out["vsync"] = _as_bool(d.get("vsync"), out["vsync"])
+	var fps := _as_int(d.get("max_fps"), out["max_fps"])
 	out["max_fps"] = fps if FPS_CHOICES.has(fps) else 60
 	for k in ["master_volume", "bgm_volume", "sfx_volume"]:
-		out[k] = clamp_volume(float(d.get(k, out[k])))
+		out[k] = _as_volume(d.get(k), out[k])
 	var lang := str(d.get("language", "ko"))
 	out["language"] = lang if LANGUAGES.has(lang) else "ko"
-	out["keys"] = KeyBindings.sanitize(d.get("keys", {}))
+	var k_in: Variant = d.get("keys", {})
+	out["keys"] = KeyBindings.sanitize(k_in if typeof(k_in) == TYPE_DICTIONARY else {})
 	return out
 
 
@@ -172,6 +192,8 @@ func save_settings() -> void:
 			cfg.set_value(SECTION, k, d[k])
 	if cfg.has_section_key(SECTION, "bgm_on"):
 		cfg.erase_section_key(SECTION, "bgm_on")  # v1 값 (SND-04 로 없앰)
+	if cfg.has_section(KEY_SECTION):
+		cfg.erase_section(KEY_SECTION)  # 없어진 동작의 키가 남지 않게 (QA S-7)
 	for action in keys:
 		cfg.set_value(KEY_SECTION, action, keys[action])
 	cfg.save(path)

@@ -60,6 +60,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 실제 사용자 설정 파일 (user://settings.cfg) 을 건드리지 않도록 테스트용 경로를 쓴다 (QA S-4)
+	root.get_node("SaveService").settings_path = "user://test_run_settings.cfg"
+	root.get_node("SettingsService").path = "user://test_run_settings.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_run_settings.cfg"))
 	# 테스트마다 이전 저장을 지운다 (튜토리얼이 이어하기 화면으로 가지 않도록)
 	root.get_node("SaveService").delete_save()
 	var total := 0
