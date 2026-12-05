@@ -3149,3 +3149,11 @@ main_bg를 참고해줘"
 **User Input**: "aidlc로 설정창 변경 계획을 진행해줗"
 **AI Response**: AI-DLC Requirements Analysis 단계로 설정창 변경 요구사항 질문 8개를 만들었다 (aidlc-docs/construction/settings-window/requirements-questions.md: 그래픽 항목, 사운드 구성, 키 재지정, 언어, 적용 방식, 키보드 조작, 디자인, 기본값 버튼). 기준선은 커밋 43fd41f 의 1차 구현. 코드는 바꾸지 않았다. 남은 것: 사용자 답변 후 requirements.md · plan.md 갱신, 승인 후 구현.
 **Context**: AI-DLC Requirements Analysis (construction/settings-window)
+
+---
+
+## 설정창 요구사항 답변 반영 (요구사항 v2 · 구현 계획)
+**Timestamp**: 2026-12-06T00:10:27+09:00
+**User Input**: "답변완료 (Q1: a b c d(30 60 144), Q2: b, Q3: c. 같은키가 겹치면 교환한다, Q4: c, Q5: b, Q6: a, Q7: a. 필요한 이미지들을 art쪽에 프롬프트용 md를 추가함, Q8: a)"
+**AI Response**: 답변을 requirements-questions.md 에 적고 requirements.md 를 v2 로 바꿨다 (그래픽 4항목 · FPS 30/60/144, 사운드 전체 · 배경음 · 효과음 버스, 키 재지정 + 겹치면 교환 + 고정 키 거부, 메뉴 · 설정창 영어 번역, 적용 · 취소, 기본값 버튼 하나, art/ui/settings/prompt.md). plan.md 를 10단계 구현 계획으로 바꿨다. 코드는 바꾸지 않았다. 남은 것: 계획 승인 후 구현.
+**Context**: AI-DLC Requirements Analysis → Code Generation Plan (construction/settings-window)

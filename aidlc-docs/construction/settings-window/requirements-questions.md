@@ -26,7 +26,7 @@ E) 메뉴 뒤 화면 흐림 (블러) 켜기/끄기
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, B, C, D (FPS 선택지는 30 · 60 · 144)
 
 ---
 
@@ -40,7 +40,7 @@ C) 전체 음량 + 배경음 음량 (효과음은 효과음을 넣을 때 추가
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ---
 
@@ -54,7 +54,7 @@ C) 키 재지정 + 같은 키가 두 동작에 겹치면 경고하고 막는다
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C. 같은 키가 겹치면 두 동작의 키를 교환한다
 
 ---
 
@@ -68,7 +68,7 @@ C) 우선 메뉴 · 설정창 문구만 영어로 바뀌게 하고, 나머지는
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C
 
 ---
 
@@ -82,7 +82,7 @@ C) 즉시 적용하되, 창 크기 · 전체 화면 변경만 10초 안에 확�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ---
 
@@ -94,7 +94,7 @@ B) 키보드 전용 게임에 맞춰 Q · E (또는 ←→) 로 탭 전환, ↑�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -106,7 +106,7 @@ B) 메인 메뉴 버튼과 같은 그림 스타일 (9-슬라이스 패널, 탭�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. 필요한 이미지는 art 쪽에 생성 프롬프트용 md 를 추가한다
 
 ---
 
@@ -120,4 +120,4 @@ C) 두지 않는다
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
