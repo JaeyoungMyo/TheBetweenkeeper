@@ -63,6 +63,7 @@ func _ready() -> void:
 	_resume_button = _add_button("계속하기 (P)", toggle)
 	_add_button("전체 화면 전환", func() -> void: _toggle_fullscreen())
 	_add_button("조작 안내", _show_help)
+	_add_button("설정", _open_settings)
 	# TODO: 도감은 아직 열지 않는다 (메뉴 버튼 숨김). 구현부 (_open_codex) 는 그대로 둔다
 	# 메인 메뉴로: 진행은 마지막 저장 지점에서 이어진다 (튜토리얼에서도 나갈 수 있다)
 	_add_button("메인 메뉴로", go_to_menu)
@@ -182,6 +183,9 @@ func _process(_delta: float) -> void:
 	# 도감이 열려 있으면 도감이 입력을 받는다
 	if _codex != null and _codex.visible:
 		return
+	# 설정창이 열려 있으면 설정창이 입력을 받는다
+	if _settings != null and _settings.visible:
+		return
 	if Input.is_action_just_pressed("pause"):
 		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
 		if Engine.get_process_frames() == _codex_closed_frame:
@@ -191,6 +195,9 @@ func _process(_delta: float) -> void:
 			return
 		# 증강 제안을 ESC 로 방금 넘긴 같은 입력도 메뉴를 열지 않는다
 		if Engine.get_process_frames() == GrowthUi.closed_by_esc_frame:
+			return
+		# 설정창을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
+		if Engine.get_process_frames() == SettingsPanel.closed_by_esc_frame:
 			return
 		# 조작 안내가 열려 있으면 P · ESC 는 안내만 닫는다
 		if _help.visible:
@@ -209,6 +216,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+var _settings: SettingsPanel
+
+
+func _open_settings() -> void:
+	if _settings == null:
+		_settings = SettingsPanel.new()
+		add_child(_settings)
+		_settings.closed.connect(func() -> void: _resume_button.call_deferred("grab_focus"))
+	_settings.show_panel()
 
 
 func _open_codex() -> void:

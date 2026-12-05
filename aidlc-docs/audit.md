@@ -3133,3 +3133,11 @@ main_bg를 참고해줘"
 **User Input**: "지금 스킬을 찍은상태여서 완전 초기화가안되는데 디버그에서 완전 초기화를 만들어줘"
 **AI Response**: 디버그 메뉴 (F1) 에 "완전 초기화 (메인 메뉴로)" 를 추가했다 (debug_menu.gd full_reset). MetaService.reset_all (포인트, 스킬 레벨, 환생, 적립, 도감), 저장 삭제, 튜토리얼 완료 표시 해제 (SaveService.clear_tutorial_done 신설), 판 진행 초기화 후 메인 메뉴로 간다. 헤드리스 테스트 PBT 189 / 실패 0. 미확인: 디버그 메뉴 버튼을 실제로 눌러 보지는 않았다. 테스트는 실제 사용자 저장 파일을 건드리지 않도록 이 경로를 넣지 않았다.
 **Context**: 일반 수정 요청 (디버그 메뉴, 진행 초기화)
+
+---
+
+## 설정창 (그래픽 · 사운드 · 키보드 · 언어) + 배경음악 추가
+**Timestamp**: 2026-12-06T00:01:43+09:00
+**User Input**: "@/root/.claude/uploads/08ad485e-6304-50fc-b708-5c039b94e22f/62256bbe-agon_space_warehouse_piano_flute_bell.mid 이거를 배경음으로 반복해서 재생되게 깔아줘. 그리고 이제 설정창이 생겨야할꺼같아. 메뉴에 설정창을 두고 설정에서 그래픽, 사운드, 키보드, 언어 이렇게 4개를 넣어주게 작업해줘. aidlc를 통해서 해줘 설정창은"
+**AI Response**: MIDI 는 트랙 1 · 2 의 메타 이벤트 길이 바이트가 1씩 크게 적혀 있어 fluidsynth 가 거부했다. 길이만 고쳐 (복사본, 원본 유지) FluidR3_GM 으로 렌더링해 audio/bgm/main_theme.ogg (약 63.5초) 로 만들었다. BgmService (오토로드) 가 루프 재생하고, SettingsService (오토로드, user://settings.cfg options 섹션) 가 전체 화면 · 배경음 켜기 · 음량을 저장한다. SettingsPanel 은 탭 4개 (그래픽: 전체 화면, 사운드: 배경음 켜기 · 음량, 키보드: 조작 안내 읽기 전용, 언어: 한국어만) 이고 ESC 로 닫는다. 메인 메뉴와 메뉴 (P · ESC) 에 "설정" 버튼을 넣었다. AI-DLC 요구사항 · 계획은 aidlc-docs/construction/settings-window/ 에 두었다. 기획서 11.7 · 14.1 과 변경 기록, TEST.md B-10-1 을 맞췄다. 테스트: 헤드리스 PBT 191 / 실패 0 (메인 메뉴 항목 수 테스트를 6개로 고쳤고, test_settings.gd 를 추가했다). 미확인: 실제 화면에서 배경음 재생과 설정창 레이아웃은 직접 보지 않았다. 남은 것: 키 재지정, 다른 언어, 음악 길이가 짧다 (63.5초, 루프 이음새 소리는 듣고 판단 필요).
+**Context**: AI-DLC construction/settings-window (요구 SET-01~07, BGM-01~02), 기획서 11.7 · 14.1, TEST.md B-10-1

@@ -17,6 +17,8 @@ DungeonManager="*res://autoload/dungeon_manager.gd"
 SaveService="*res://autoload/save_service.gd"
 KeyboardOnly="*res://autoload/keyboard_only.gd"
 MetaService="*res://autoload/meta_service.gd"
+SettingsService="*res://autoload/settings_service.gd"
+BgmService="*res://autoload/bgm_service.gd"
 
 [display]
 

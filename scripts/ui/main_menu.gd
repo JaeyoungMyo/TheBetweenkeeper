@@ -55,6 +55,8 @@ func _ready() -> void:
 	# TODO: 도감은 아직 열지 않는다 (메인 메뉴 버튼 숨김). 구현부 (_open_codex) 는 그대로 둔다
 	var done := "  ✔ 완료" if SaveService.tutorial_done_saved() else ""
 	box.add_child(_button("튜토리얼" + done, _tutorial))
+	_settings_button = _button("설정", _open_settings)
+	box.add_child(_settings_button)
 	box.add_child(_button("게임 종료", _quit))
 	_focus_first_button(box)
 
@@ -96,6 +98,19 @@ func _open_codex() -> void:
 		add_child(_codex)
 		_codex.closed.connect(func() -> void: _codex_button.call_deferred("grab_focus"))
 	_codex.show_panel()
+
+
+## 설정창: 메인 메뉴 위에 덮어서 연다
+var _settings: SettingsPanel
+var _settings_button: Button
+
+
+func _open_settings() -> void:
+	if _settings == null:
+		_settings = SettingsPanel.new()
+		add_child(_settings)
+		_settings.closed.connect(func() -> void: _settings_button.call_deferred("grab_focus"))
+	_settings.show_panel()
 
 
 func _on_skills_closed() -> void:
