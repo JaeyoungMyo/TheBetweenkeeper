@@ -3181,3 +3181,11 @@ main_bg를 참고해줘"
 **User Input**: "스킬 초기화는 단축키빼줘. 직접 선택으로만 가능하도록"
 **AI Response**: skill_reset 입력 액션 (R) 을 없애고, 스킬 화면에 "스킬 초기화" 버튼을 넣었다. 마우스로 누르거나 맨 아래 스킬에서 ↓ 로 버튼을 골라 Enter (↑ 로 돌아감), 두 번 눌러야 확정된다 (skill_panel.gd, player_controller.gd). 조작 안내 표 · 설정창 고정 키 표 (R = 리롤만) · 영어 표, 기획서 (조작 표, 스킬 표, 변경 기록), 요구사항 FR-46, 설정창 KEY-02, TEST.md 를 맞췄다. 테스트: R 로 아무 일도 안 일어나고 한 번 누르면 확인만 되는지 검사하도록 test_skill_keys 를 바꿨다. PBT 202 / 실패 0. 미확인: 스킬 화면에서 ↓ 이동과 버튼 강조를 실제 화면으로 보지는 않았다.
 **Context**: 일반 수정 요청 (기획서 5.4 스킬 초기화, FR-46)
+
+---
+
+## 긴급 요청 실패 효과음 (아이템 쏟아짐)
+**Timestamp**: 2026-12-06T00:38:32+09:00
+**User Input**: "@\"/root/.claude/uploads/08ad485e-6304-50fc-b708-5c039b94e22f/2b84300a-agon_collapse_item_spill_sfx_v6.wav\" 긴급퀘 실패시 이 사운드를 써줘 아이템 떨어지는듯한 사운드야"
+**AI Response**: WAV (2.15초) 를 audio/sfx/quest_fail_spill.ogg 로 넣었다. BgmService 가 DungeonManager.quest_result 에서 result 가 failed 일 때 SFX 버스로 한 번 재생한다 (사이렌은 요청이 끝나면서 꺼진다). 성공에는 나지 않는다. 기획서 14.1, TEST.md B-10-1 갱신, 테스트 추가. PBT 203 / 실패 0. 미확인: 실제로 들어 보지는 못했다.
+**Context**: 일반 수정 요청 (효과음, 설정창 효과음 음량)

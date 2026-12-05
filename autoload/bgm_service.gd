@@ -4,9 +4,12 @@ extends Node
 
 const STREAM_PATH := "res://audio/bgm/main_theme.ogg"
 const SIREN_PATH := "res://audio/bgm/emergency_siren.ogg"
+## 긴급 요청 실패 (용사 쓰러짐, 아이템이 쏟아지는 소리). 한 번만 재생
+const FAIL_PATH := "res://audio/sfx/quest_fail_spill.ogg"
 
 var _player: AudioStreamPlayer
 var _siren: AudioStreamPlayer
+var _fail: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -16,7 +19,25 @@ func _ready() -> void:
 	# 사이렌은 게임이 멈추면 (메뉴 · 증강 선택) 같이 멈춘다
 	_siren = _make_player(SIREN_PATH, "SFX")
 	_siren.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_fail = AudioStreamPlayer.new()
+	_fail.bus = "SFX"
+	_fail.stream = load(FAIL_PATH)
+	_fail.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_fail)
+	var dm := get_node_or_null("/root/DungeonManager")
+	if dm != null:
+		dm.quest_result.connect(on_quest_result)
 	_player.play()
+
+
+## 긴급 요청이 실패하면 쏟아지는 소리를 낸다 (사이렌은 _process 가 끈다)
+func on_quest_result(r: Dictionary) -> void:
+	if str(r.get("result", "")) == "failed":
+		_fail.play()
+
+
+func fail_sound_playing() -> bool:
+	return _fail != null and _fail.playing
 
 
 func _make_player(path: String, bus: String) -> AudioStreamPlayer:

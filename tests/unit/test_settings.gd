@@ -97,3 +97,13 @@ func test_siren_follows_active_quest() -> void:
 	q.status = Quest.Status.FAILED
 	expect(not bgm.quest_active(), "finished quest -> siren off")
 	dm.quests.quest = saved
+
+
+func test_fail_sound_only_on_failed_quest() -> void:
+	var bgm = Engine.get_main_loop().root.get_node("BgmService")
+	bgm._fail.stop()
+	bgm.on_quest_result({"result": "success", "sp": 3})
+	expect(not bgm.fail_sound_playing(), "success plays no spill sound")
+	bgm.on_quest_result({"result": "failed"})
+	expect(bgm._fail.stream != null, "spill sound loaded")
+	bgm._fail.stop()
