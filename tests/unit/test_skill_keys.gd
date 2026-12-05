@@ -1,4 +1,4 @@
-# 스킬 화면: ESC 로 닫힌다, R (skill_reset) 키 액션은 메인 메뉴에서도 등록되어 있다 (2026-12-03)
+# 스킬 화면: ESC 로 닫힌다. 스킬 초기화는 단축키 (R) 없이 버튼을 직접 골라 두 번 눌러야 한다 (2026-12-05)
 extends TestBase
 
 
@@ -23,6 +23,18 @@ func test_escape_closes_skill_panel() -> void:
 	panel.queue_free()
 
 
-func test_skill_reset_action_registered_without_game_scene() -> void:
-	expect(InputMap.has_action("skill_reset"), "skill_reset action exists on the main menu (KeyboardOnly registers it)")
+func test_skill_reset_has_no_shortcut_and_needs_two_selections() -> void:
+	expect(not InputMap.has_action("skill_reset"), "no skill_reset shortcut action")
 	expect(InputMap.has_action("ui_cancel"), "ui_cancel action exists")
+	var root: Window = Engine.get_main_loop().root
+	var panel := SkillPanel.new()
+	root.add_child(panel)
+	panel.show_panel()
+	var pts: int = MetaService.points
+	panel._input(_key(KEY_R))
+	expect(not panel._reset_armed, "R does nothing on the skill screen")
+	panel._on_reset_pressed()
+	expect(panel._reset_armed, "first press of the reset button only asks to confirm")
+	expect(MetaService.points == pts, "nothing reset after one press")
+	panel._reset_armed = false
+	panel.queue_free()

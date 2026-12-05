@@ -7,7 +7,7 @@ var allow_mouse := false
 
 
 func _ready() -> void:
-	# 입력 액션 (skill_reset 등) 은 게임 씬에서만 등록되므로 오토로드에서 미리 등록한다
+	# 입력 액션 (pause 등) 은 게임 씬에서만 등록되므로 오토로드에서 미리 등록한다
 	PlayerController._ensure_actions()
 
 

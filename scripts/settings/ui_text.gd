@@ -35,7 +35,7 @@ const EN := {
 	"던전 끝 증강 제안 (자동)": "Dungeon-end augment offer (auto)",
 	"←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기": "←→ choose · Enter buy · R reroll · Esc skip",
 	"스킬 초기화 (스킬 화면)": "Reset skills (skill screen)",
-	"R 두 번": "R twice",
+	"초기화 버튼 두 번 (단축키 없음)": "Reset button twice (no shortcut)",
 	"P 또는 ESC": "P or ESC",
 	"표시한 것은 한꺼번에": "marked items all at once",
 	# 설정창
@@ -74,7 +74,7 @@ const EN := {
 	"같은 아이템 찾기 (스킬)": "Find same item (skill)",
 	"선반에서 표시": "Mark on shelf",
 	"칸에 넣기": "Put in slot",
-	"리롤 · 스킬 초기화": "Reroll · reset skills",
+	"리롤": "Reroll",
 	"넘기기 · 구매": "Skip · buy",
 	"개발용 메뉴": "Debug menu",
 }

@@ -23,6 +23,9 @@ var _points: Label
 var _back: Button
 var _buy: Button
 var _reset_label: Label
+var _reset_button: Button
+## 방향키 선택이 초기화 버튼 위에 있는가
+var _reset_selected := false
 ## 초기화 두 번 누르기: 첫 번째 누르면 확인 상태가 된다
 var _reset_armed := false
 var _canvas: Control
@@ -143,6 +146,12 @@ func _ready() -> void:
 	_buy.add_theme_color_override("font_disabled_color", Color(0.6, 0.58, 0.66))
 	_buy.pressed.connect(_on_buy_pressed)
 	d.add_child(_buy)
+	# 스킬 초기화: 단축키 없이 직접 고른다 (마우스로 누르거나, 맨 아래 스킬에서 ↓ 로 옮겨 Enter). 두 번 눌러 확정
+	_reset_button = Button.new()
+	_reset_button.focus_mode = Control.FOCUS_NONE
+	_reset_button.custom_minimum_size = Vector2(0, 40)
+	_reset_button.pressed.connect(_on_reset_pressed)
+	d.add_child(_reset_button)
 	_reset_label = _wrapped(_label("", 13, Color(0.8, 0.78, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
 	d.add_child(_reset_label)
 	d.add_child(_wrapped(_label("포인트는 판을 끝내거나 환생할 때 쌓인다.", 12, Color(0.6, 0.58, 0.7))))
@@ -229,6 +238,8 @@ func _flat(bg: Color, border: Color, bw: int, radius: int, pad: int) -> StyleBox
 
 
 func show_panel() -> void:
+	_reset_selected = false
+	_reset_armed = false
 	refresh()
 	show()
 	# 쓸 수 있는 첫 스킬을 고른다. 없으면 뒤로에 포커스
@@ -259,8 +270,16 @@ func _input(event: InputEvent) -> void:
 		_close()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("skill_reset"):
-		_on_reset_pressed()
+	if _reset_selected:
+		if event.is_action_pressed("ui_up"):
+			_reset_selected = false
+			_reset_armed = false
+			_reset_label.text = ""
+			refresh()
+		elif GrowthUi.is_confirm_key(event):
+			_on_reset_pressed()
+		else:
+			return
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_right"):
@@ -303,9 +322,13 @@ func _move(dir: Vector2) -> void:
 	if best != "":
 		_sel_id = best
 		refresh()
+	elif dir == Vector2.DOWN:
+		# 아래에 스킬이 없으면 초기화 버튼을 고른다
+		_reset_selected = true
+		refresh()
 
 
-## R: 한 번 누르면 확인, 한 번 더 누르면 초기화 (찍은 포인트 전부 환급, 비용 20 SP)
+## 초기화 버튼: 한 번 누르면 확인, 한 번 더 누르면 초기화 (찍은 포인트 전부 환급, 비용 20 SP)
 func _on_reset_pressed() -> void:
 	if not _reset_armed:
 		_reset_armed = true
@@ -352,10 +375,13 @@ func refresh() -> void:
 		(n["icon"] as TextureRect).modulate = Color(1, 1, 1) if unlocked else Color(0.4, 0.4, 0.45)
 	_canvas.queue_redraw()
 	_refresh_detail()
-	if not _reset_armed and _reset_label.text == "":
-		_reset_label.text = "R: 스킬 초기화 (비용 20 SP, 찍은 포인트 환급)"
-	elif _reset_armed:
-		_reset_label.text = "정말 초기화할까요? R 한 번 더 (비용 20 SP)"
+	_reset_button.text = "정말 초기화? 한 번 더 누르기 (20 SP)" if _reset_armed else "스킬 초기화 (20 SP, 포인트 환급)"
+	var hi := _reset_selected or _reset_armed
+	_reset_button.add_theme_stylebox_override("normal", _flat(Color(0.42, 0.2, 0.22) if hi else Color(0.22, 0.16, 0.24), Color(1, 0.95, 0.6) if _reset_selected else Color(0.6, 0.4, 0.45), 4 if _reset_selected else 2, 12, 8))
+	_reset_button.add_theme_stylebox_override("hover", _flat(Color(0.42, 0.2, 0.22), Color(1, 0.95, 0.6), 3, 12, 8))
+	_reset_button.add_theme_color_override("font_color", Color(1, 0.95, 0.9))
+	if _reset_selected and not _reset_armed and _reset_label.text == "":
+		_reset_label.text = "Enter: 초기화 선택 · ↑: 스킬로 돌아가기"
 
 
 func _refresh_detail() -> void:

@@ -3173,3 +3173,11 @@ main_bg를 참고해줘"
 **User Input**: "aidlc는 모두 승인함"
 **AI Response**: 요구사항 v2 · 구현 계획을 승인받아 구현했다. SettingsService v2 (그래픽: 전체 화면 · 창 크기 3종 · VSync · 최대 FPS 30/60/144, 음량: Master · BGM · SFX 버스, 언어, 키 설정, 적용 · 저장 · 범위 보정), KeyBindings (재지정 가능 10동작, 고정 키 거부, 겹치면 교환, 이동 → 선반 이동 동기화, 저장값 정리), UiText (영어 표, 키 = 한국어 원문, 대체 언어 ko), SettingsPanel v2 (사본 편집, 적용 · 취소 (ESC) · 기본값으로, 키 입력 대기), 조작 안내 표가 현재 키를 보여 줌, 메뉴의 전체 화면 전환도 설정에 저장, BgmService 를 BGM · SFX 버스로 (사이렌 = 효과음). art/ui/settings/prompt.md 에 그림 프롬프트. 계획과 달리 버스는 tres 대신 실행 시 만들고, 번역은 CSV 대신 스크립트 표로 했다 (plan.md 에 기록). 기획서 11.7 · 14.1 · 변경 기록, TEST.md B-10-1 갱신. 검증: 헤드리스 PBT 202 / 실패 0 (test_settings 7, test_key_bindings 6 추가). Xvfb 화면 캡처로 4탭 · 영어 전환 · 키 입력 대기를 확인했고, 그 과정에서 설정창이 화면을 다 덮지 않는 문제를 찾아 고쳤다. 미확인: 실제 창에서 창 크기 · VSync 변경, 소리 크기 체감. 남은 것: 설정창 그림 제작, HUD · 튜토리얼 등 나머지 영어 번역, 튜토리얼 문구 속 키 이름은 바꾼 키를 따르지 않는다.
 **Context**: AI-DLC Code Generation (construction/settings-window plan.md 1~10단계), 기획서 11.7 · 14.1, TEST.md B-10-1
+
+---
+
+## 스킬 초기화 단축키 제거 (직접 선택만)
+**Timestamp**: 2026-12-06T00:20:51+09:00
+**User Input**: "스킬 초기화는 단축키빼줘. 직접 선택으로만 가능하도록"
+**AI Response**: skill_reset 입력 액션 (R) 을 없애고, 스킬 화면에 "스킬 초기화" 버튼을 넣었다. 마우스로 누르거나 맨 아래 스킬에서 ↓ 로 버튼을 골라 Enter (↑ 로 돌아감), 두 번 눌러야 확정된다 (skill_panel.gd, player_controller.gd). 조작 안내 표 · 설정창 고정 키 표 (R = 리롤만) · 영어 표, 기획서 (조작 표, 스킬 표, 변경 기록), 요구사항 FR-46, 설정창 KEY-02, TEST.md 를 맞췄다. 테스트: R 로 아무 일도 안 일어나고 한 번 누르면 확인만 되는지 검사하도록 test_skill_keys 를 바꿨다. PBT 202 / 실패 0. 미확인: 스킬 화면에서 ↓ 이동과 버튼 강조를 실제 화면으로 보지는 않았다.
+**Context**: 일반 수정 요청 (기획서 5.4 스킬 초기화, FR-46)
