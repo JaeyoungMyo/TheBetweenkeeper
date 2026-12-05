@@ -3157,3 +3157,11 @@ main_bg를 참고해줘"
 **User Input**: "답변완료 (Q1: a b c d(30 60 144), Q2: b, Q3: c. 같은키가 겹치면 교환한다, Q4: c, Q5: b, Q6: a, Q7: a. 필요한 이미지들을 art쪽에 프롬프트용 md를 추가함, Q8: a)"
 **AI Response**: 답변을 requirements-questions.md 에 적고 requirements.md 를 v2 로 바꿨다 (그래픽 4항목 · FPS 30/60/144, 사운드 전체 · 배경음 · 효과음 버스, 키 재지정 + 겹치면 교환 + 고정 키 거부, 메뉴 · 설정창 영어 번역, 적용 · 취소, 기본값 버튼 하나, art/ui/settings/prompt.md). plan.md 를 10단계 구현 계획으로 바꿨다. 코드는 바꾸지 않았다. 남은 것: 계획 승인 후 구현.
 **Context**: AI-DLC Requirements Analysis → Code Generation Plan (construction/settings-window)
+
+---
+
+## 긴급 요청 사이렌 효과음 (배경음 위 반복)
+**Timestamp**: 2026-12-06T00:13:02+09:00
+**User Input**: "@\"/root/.claude/uploads/08ad485e-6304-50fc-b708-5c039b94e22f/129a6749-agon_emergency_siren_plus_tick.wav\" 긴급퀘스트시에 해당 사운드를 배경음위로 올려줘. 마찬가지로 사운드가 동일하게 반복되게 음악들어보고 필요하면 잘라서 해줘"
+**AI Response**: WAV (12초) 를 분석했다. 사이렌 주기가 정확히 2.9초 (127890 샘플) 이고, 원본 끝 0.4초는 다음 주기가 시작하다 잘린 부분이라 그대로 반복하면 툭 끊긴다. 4주기 (11.6초) 로 잘랐고 시작 · 끝이 모두 0 샘플이라 이음새가 없다. audio/bgm/emergency_siren.ogg 로 넣고, BgmService 가 긴급 요청 진행 중 (QuestController.is_active) 에만 배경음 위에 겹쳐 반복한다. 게임이 멈추면 (메뉴 · 증강 선택) 사이렌도 멈춘다. 음량은 배경음 설정을 따른다 (설정창 v2 계획에서 효과음 버스로 옮길 예정). 기획서 14.1, TEST.md B-10-1 갱신, 테스트 추가. 테스트: PBT 192 / 실패 0. 미확인: 실제로 귀로 들어 보지는 못했다 (파형 분석만).
+**Context**: 일반 수정 요청 (배경음 · 효과음, 설정창 v2 계획 SND-03 과 연결)

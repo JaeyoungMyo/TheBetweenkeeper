@@ -665,7 +665,7 @@ SP 보너스 증강 (+20%, 최대 5회) 은 획득 SP를 늘린다.
   GameSession        메인 메뉴와 씬 사이의 상태 (이어하기, 디버그 던전)
   KeyboardOnly       키보드 전용 입력 처리
   SettingsService    설정 저장 (`user://settings.cfg` 의 options: 전체 화면, 배경음 켜기, 음량)
-  BgmService         배경음 루프 재생 (`audio/bgm/main_theme.ogg`, 업로드 MIDI 를 GM 음색으로 렌더링한 파일)
+  BgmService         배경음 루프 재생 (`audio/bgm/main_theme.ogg`, 업로드 MIDI 를 GM 음색으로 렌더링한 파일). 긴급 요청 진행 중에는 사이렌 (`emergency_siren.ogg`, 2.9초 주기 4번 = 11.6초) 을 배경음 위에 겹쳐 반복하고, 요청이 끝나거나 게임이 멈추면 멈춘다
 
 ## 14.2 주요 스크립트
 

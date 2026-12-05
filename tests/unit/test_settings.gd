@@ -12,3 +12,19 @@ func test_zero_volume_is_silent_and_full_is_zero_db() -> void:
 	expect(SettingsService.volume_to_db(0.0) <= -80.0, "zero volume is silent")
 	expect(is_equal_approx(SettingsService.volume_to_db(1.0), 0.0), "full volume is 0 dB")
 	expect(SettingsService.volume_to_db(0.5) < 0.0, "half volume is below 0 dB")
+
+
+func test_siren_follows_active_quest() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var bgm = root.get_node("BgmService")
+	var dm = root.get_node("DungeonManager")
+	var saved = dm.quests.quest
+	dm.quests.quest = null
+	expect(not bgm.quest_active(), "no quest -> siren off")
+	var q := Quest.new([], 10.0, 0)
+	dm.quests.quest = q
+	q.start()
+	expect(bgm.quest_active(), "active quest -> siren on")
+	q.status = Quest.Status.FAILED
+	expect(not bgm.quest_active(), "finished quest -> siren off")
+	dm.quests.quest = saved
