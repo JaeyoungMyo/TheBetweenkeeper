@@ -1,4 +1,4 @@
-# 배경음 (오토로드). 업로드한 MIDI 를 렌더링한 OGG 를 무한 반복한다 (설정의 켜기 · 음량 반영)
+# 배경음 (오토로드). 업로드한 MIDI 를 렌더링한 OGG 를 BGM 버스로 무한 반복한다 (음량은 설정의 버스 음량)
 # 긴급 요청이 진행 중이면 사이렌 (2.9초 주기 × 4 = 11.6초, 이음새 없이 자른 것) 을 배경음 위에 겹쳐 반복한다
 extends Node
 
@@ -10,19 +10,18 @@ var _siren: AudioStreamPlayer
 
 
 func _ready() -> void:
-	_player = _make_player(STREAM_PATH)
+	SettingsService.ensure_buses()
+	_player = _make_player(STREAM_PATH, "BGM")
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	# 사이렌은 게임이 멈추면 (메뉴 · 증강 선택) 같이 멈춘다
-	_siren = _make_player(SIREN_PATH)
+	_siren = _make_player(SIREN_PATH, "SFX")
 	_siren.process_mode = Node.PROCESS_MODE_PAUSABLE
-	SettingsService.changed.connect(_apply)
-	_apply()
 	_player.play()
 
 
-func _make_player(path: String) -> AudioStreamPlayer:
+func _make_player(path: String, bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
-	p.bus = "Master"
+	p.bus = bus
 	var stream := load(path) as AudioStreamOggVorbis
 	if stream != null:
 		stream.loop = true
@@ -52,12 +51,3 @@ func is_playing() -> bool:
 func siren_playing() -> bool:
 	return _siren != null and _siren.playing
 
-
-func _apply() -> void:
-	if _player == null:
-		return
-	var db := SettingsService.volume_to_db(SettingsService.bgm_volume)
-	_player.volume_db = db
-	_player.stream_paused = not SettingsService.bgm_on
-	_siren.volume_db = db
-	_siren.stream_paused = not SettingsService.bgm_on

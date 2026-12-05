@@ -3,27 +3,31 @@
 class_name PauseMenu
 extends CanvasLayer
 
-## 조작 안내 표 (왼쪽: 동작, 오른쪽: 키)
-const CONTROL_ROWS := [
-	["이동", "방향키"],
-	["대시 (스킬)", "Shift"],
-	["줍기", "X"],
-	["선반 열기 · 닫기", "E"],
-	["선반 고르기", "↑↓ 칸 · ←→ 아이템"],
-	["선반에서 꺼내기", "X (Space 로 표시한 것은 한꺼번에)"],
-	["칸에 넣기 (들고 있을 때)", "숫자 키 (보이는 칸 번호)"],
-	["전달 선반에 넣기", "Z"],
-	["같은 아이템 찾기 (스킬)", "Q"],
-	["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
-	["스킬 초기화 (스킬 화면)", "R 두 번"],
-	["메뉴", "P 또는 ESC"],
-]
+## 조작 안내 표 (왼쪽: 동작, 오른쪽: 키). 다시 정한 키를 반영해서 매번 만든다 (KEY-06)
+static func control_rows() -> Array:
+	var k: Dictionary = SettingsService.keys if not SettingsService.keys.is_empty() else KeyBindings.defaults()
+	var n := func(action: String) -> String: return KeyBindings.key_name(int(k[action]))
+	return [
+		["이동", "%s %s %s %s" % [n.call("move_up"), n.call("move_down"), n.call("move_left"), n.call("move_right")]],
+		["대시 (스킬)", n.call("dash")],
+		["줍기 · 선반에서 꺼내기", n.call("interact")],
+		["선반 열기 · 닫기", n.call("open_shelf")],
+		["선반 고르기", "↑↓ 칸 · ←→ 아이템"],
+		["선반에서 표시", "%s (%s)" % [n.call("mark_item"), TranslationServer.translate("표시한 것은 한꺼번에")]],
+		["칸에 넣기 (들고 있을 때)", "숫자 키 (보이는 칸 번호)"],
+		["전달 선반에 넣기", n.call("drop_item")],
+		["같은 아이템 찾기 (스킬)", n.call("find_same")],
+		["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
+		["스킬 초기화 (스킬 화면)", "R 두 번"],
+		["메뉴", "P 또는 ESC"],
+	]
 
 var _user_paused := false
 var _overlay: ColorRect
 var _hint: Label
 var _buttons: VBoxContainer
 var _help: ScrollContainer
+var _grid: GridContainer
 var _codex: CodexPanel
 var _codex_closed_frame := -1
 var _back: Button
@@ -76,21 +80,13 @@ func _ready() -> void:
 	_help.focus_mode = Control.FOCUS_NONE
 	_help.visible = false
 	column.add_child(_help)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.custom_minimum_size = Vector2(600, 0)
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 6)
-	_help.add_child(grid)
-	for row in CONTROL_ROWS:
-		var k := Label.new()
-		k.text = row[0]
-		k.add_theme_font_size_override("font_size", 18)
-		grid.add_child(k)
-		var v := Label.new()
-		v.text = row[1]
-		v.add_theme_font_size_override("font_size", 18)
-		grid.add_child(v)
+	_grid = GridContainer.new()
+	_grid.columns = 2
+	_grid.custom_minimum_size = Vector2(600, 0)
+	_grid.add_theme_constant_override("h_separation", 24)
+	_grid.add_theme_constant_override("v_separation", 6)
+	_help.add_child(_grid)
+	_fill_help()
 	_back = Button.new()
 	_back.text = "뒤로"
 	_back.custom_minimum_size = Vector2(160, 44)
@@ -132,7 +128,22 @@ func _add_button(text: String, action: Callable) -> Button:
 	return b
 
 
+func _fill_help() -> void:
+	for c in _grid.get_children():
+		c.queue_free()
+	for row in control_rows():
+		var k := Label.new()
+		k.text = row[0]
+		k.add_theme_font_size_override("font_size", 18)
+		_grid.add_child(k)
+		var v := Label.new()
+		v.text = row[1]
+		v.add_theme_font_size_override("font_size", 18)
+		_grid.add_child(v)
+
+
 func _show_help() -> void:
+	_fill_help()
 	_buttons.visible = false
 	_help.visible = true
 	_back.visible = true
@@ -147,8 +158,7 @@ func _hide_help() -> void:
 
 
 func _toggle_fullscreen() -> void:
-	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	SettingsService.toggle_fullscreen()  # 설정 (그래픽) 과 같은 값을 쓰고 저장한다
 
 
 ## 환생은 두 번 눌러 확정한다 (실수로 판을 잃지 않게)

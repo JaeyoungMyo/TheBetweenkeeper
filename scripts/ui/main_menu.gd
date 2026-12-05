@@ -53,8 +53,11 @@ func _ready() -> void:
 	box.add_child(_skill_button)
 	_refresh_skill_button()
 	# TODO: 도감은 아직 열지 않는다 (메인 메뉴 버튼 숨김). 구현부 (_open_codex) 는 그대로 둔다
-	var done := "  ✔ 완료" if SaveService.tutorial_done_saved() else ""
-	box.add_child(_button("튜토리얼" + done, _tutorial))
+	_tutorial_button = _button("", _tutorial)
+	box.add_child(_tutorial_button)
+	_refresh_texts()
+	SettingsService.changed.connect(_refresh_texts)
+	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
 	_settings_button = _button("설정", _open_settings)
 	box.add_child(_settings_button)
 	box.add_child(_button("게임 종료", _quit))
@@ -73,10 +76,18 @@ var _skills: SkillPanel
 
 
 var _skill_button: Button
+var _tutorial_button: Button
+
+
+## 언어를 바꾸면 조합한 문구 (포인트 수, 완료 표시) 를 다시 만든다
+func _refresh_texts() -> void:
+	_refresh_skill_button()
+	var done := tr("  ✔ 완료") if SaveService.tutorial_done_saved() else ""
+	_tutorial_button.text = tr("튜토리얼") + done
 
 
 func _refresh_skill_button() -> void:
-	_skill_button.text = "스킬 (포인트 %d)" % MetaService.points
+	_skill_button.text = tr("스킬 (포인트 %d)") % MetaService.points
 
 
 func _open_skills() -> void:

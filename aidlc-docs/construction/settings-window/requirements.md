@@ -49,7 +49,7 @@
 |----|------|
 | LNG-01 | 언어 선택: 한국어 · English |
 | LNG-02 | 이번 범위의 영어 번역: 메인 메뉴, 메뉴 (P · ESC), 설정창, 조작 안내 표. 그 밖 (HUD, 튜토리얼, 아이템, 엔딩 등) 은 한국어로 남고 단계적으로 옮긴다 |
-| LNG-03 | Godot 번역 (`TranslationServer`, CSV `translations/ui.csv`) 을 쓴다. 문구는 키로 바꾼다 |
+| LNG-03 | Godot 번역 (`TranslationServer`) 을 쓴다. 키는 한국어 원문이고 영어 표는 `scripts/settings/ui_text.gd`. 대체 언어는 ko |
 
 ## 범위 밖
 

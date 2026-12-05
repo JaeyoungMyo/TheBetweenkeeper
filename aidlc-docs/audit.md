@@ -3165,3 +3165,11 @@ main_bg를 참고해줘"
 **User Input**: "@\"/root/.claude/uploads/08ad485e-6304-50fc-b708-5c039b94e22f/129a6749-agon_emergency_siren_plus_tick.wav\" 긴급퀘스트시에 해당 사운드를 배경음위로 올려줘. 마찬가지로 사운드가 동일하게 반복되게 음악들어보고 필요하면 잘라서 해줘"
 **AI Response**: WAV (12초) 를 분석했다. 사이렌 주기가 정확히 2.9초 (127890 샘플) 이고, 원본 끝 0.4초는 다음 주기가 시작하다 잘린 부분이라 그대로 반복하면 툭 끊긴다. 4주기 (11.6초) 로 잘랐고 시작 · 끝이 모두 0 샘플이라 이음새가 없다. audio/bgm/emergency_siren.ogg 로 넣고, BgmService 가 긴급 요청 진행 중 (QuestController.is_active) 에만 배경음 위에 겹쳐 반복한다. 게임이 멈추면 (메뉴 · 증강 선택) 사이렌도 멈춘다. 음량은 배경음 설정을 따른다 (설정창 v2 계획에서 효과음 버스로 옮길 예정). 기획서 14.1, TEST.md B-10-1 갱신, 테스트 추가. 테스트: PBT 192 / 실패 0. 미확인: 실제로 귀로 들어 보지는 못했다 (파형 분석만).
 **Context**: 일반 수정 요청 (배경음 · 효과음, 설정창 v2 계획 SND-03 과 연결)
+
+---
+
+## 설정창 v2 계획 승인 및 구현
+**Timestamp**: 2026-12-06T00:19:13+09:00
+**User Input**: "aidlc는 모두 승인함"
+**AI Response**: 요구사항 v2 · 구현 계획을 승인받아 구현했다. SettingsService v2 (그래픽: 전체 화면 · 창 크기 3종 · VSync · 최대 FPS 30/60/144, 음량: Master · BGM · SFX 버스, 언어, 키 설정, 적용 · 저장 · 범위 보정), KeyBindings (재지정 가능 10동작, 고정 키 거부, 겹치면 교환, 이동 → 선반 이동 동기화, 저장값 정리), UiText (영어 표, 키 = 한국어 원문, 대체 언어 ko), SettingsPanel v2 (사본 편집, 적용 · 취소 (ESC) · 기본값으로, 키 입력 대기), 조작 안내 표가 현재 키를 보여 줌, 메뉴의 전체 화면 전환도 설정에 저장, BgmService 를 BGM · SFX 버스로 (사이렌 = 효과음). art/ui/settings/prompt.md 에 그림 프롬프트. 계획과 달리 버스는 tres 대신 실행 시 만들고, 번역은 CSV 대신 스크립트 표로 했다 (plan.md 에 기록). 기획서 11.7 · 14.1 · 변경 기록, TEST.md B-10-1 갱신. 검증: 헤드리스 PBT 202 / 실패 0 (test_settings 7, test_key_bindings 6 추가). Xvfb 화면 캡처로 4탭 · 영어 전환 · 키 입력 대기를 확인했고, 그 과정에서 설정창이 화면을 다 덮지 않는 문제를 찾아 고쳤다. 미확인: 실제 창에서 창 크기 · VSync 변경, 소리 크기 체감. 남은 것: 설정창 그림 제작, HUD · 튜토리얼 등 나머지 영어 번역, 튜토리얼 문구 속 키 이름은 바꾼 키를 따르지 않는다.
+**Context**: AI-DLC Code Generation (construction/settings-window plan.md 1~10단계), 기획서 11.7 · 14.1, TEST.md B-10-1
