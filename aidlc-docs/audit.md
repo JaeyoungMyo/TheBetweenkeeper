@@ -3189,3 +3189,11 @@ main_bg를 참고해줘"
 **User Input**: "@\"/root/.claude/uploads/08ad485e-6304-50fc-b708-5c039b94e22f/2b84300a-agon_collapse_item_spill_sfx_v6.wav\" 긴급퀘 실패시 이 사운드를 써줘 아이템 떨어지는듯한 사운드야"
 **AI Response**: WAV (2.15초) 를 audio/sfx/quest_fail_spill.ogg 로 넣었다. BgmService 가 DungeonManager.quest_result 에서 result 가 failed 일 때 SFX 버스로 한 번 재생한다 (사이렌은 요청이 끝나면서 꺼진다). 성공에는 나지 않는다. 기획서 14.1, TEST.md B-10-1 갱신, 테스트 추가. PBT 203 / 실패 0. 미확인: 실제로 들어 보지는 못했다.
 **Context**: 일반 수정 요청 (효과음, 설정창 효과음 음량)
+
+---
+
+## 설정창 페이지별 스크린샷
+**Timestamp**: 2026-12-06T00:39:35+09:00
+**User Input**: "설정에 각 페이지별로 스크린샷을 보내줘"
+**AI Response**: Xvfb 에서 설정창 4탭 (그래픽 · 사운드 · 키보드 · 언어) 을 캡처해 보냈다. 캡처 중 사운드 탭 안내 문구가 사이렌만 말하고 있어 실패 소리도 포함하도록 고쳤다 (settings_panel.gd, ui_text.gd). PBT 203 / 실패 0.
+**Context**: 일반 요청 (설정창 확인)

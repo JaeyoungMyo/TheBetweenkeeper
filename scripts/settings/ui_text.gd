@@ -50,7 +50,7 @@ const EN := {
 	"전체 음량": "Master volume",
 	"배경음 음량": "Music volume",
 	"효과음 음량": "Effects volume",
-	"효과음은 지금 긴급 요청 사이렌에 쓰인다": "Effects volume currently applies to the emergency siren",
+	"효과음: 긴급 요청 사이렌 · 실패 (아이템 쏟아짐) 소리": "Effects: emergency siren and failure (item spill) sound",
 	"바꿀 동작을 고르고 새 키를 누른다. 다른 동작이 쓰던 키면 서로 바뀐다.": "Pick an action and press a new key. If another action uses it, the keys are swapped.",
 	"바꿀 수 없는 키": "Fixed keys",
 	"키를 누르세요 (ESC 취소)": "Press a key (ESC cancels)",

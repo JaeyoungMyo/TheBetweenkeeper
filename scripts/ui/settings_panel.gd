@@ -172,7 +172,7 @@ func _build_sound() -> void:
 		_slider_labels[key] = pct
 		page.add_child(row)
 	var note := Label.new()
-	note.text = "효과음은 지금 긴급 요청 사이렌에 쓰인다"
+	note.text = "효과음: 긴급 요청 사이렌 · 실패 (아이템 쏟아짐) 소리"
 	note.add_theme_font_size_override("font_size", 15)
 	page.add_child(note)
 
