@@ -3213,3 +3213,11 @@ main_bg를 참고해줘"
 **User Input**: "aidlc로 1~3 모두 진행해줘"
 **AI Response**: 수정 계획 (aidlc-docs/construction/settings-window/fix-plan-v3.md) 을 쓰고 이 요청을 승인으로 보고 모두 구현했다. QA: 메뉴에서 메인 메뉴로 나갈 때 긴급 요청 정리 (S-1, pause_menu.gd), 설정 파일 값의 형 오류 · NaN 을 기본값으로 (S-2, S-3), SaveService.settings_path 를 바꿀 수 있게 하고 테스트 러너가 테스트 경로를 씀 (S-4), keys 섹션을 다시 써서 없어진 동작 제거 (S-7), 조작 안내 선반 고르기가 이동 키를 따름 (S-6). UX: 미적용 표시, 닫기 확인 (적용 후 닫기 / 버리고 닫기 / 돌아가기, 확인 중 ESC = 돌아가기), Ctrl+Tab 탭 전환과 안내 줄, 탭 첫 항목 포커스, 재지정 결과 문구에 키 이름. UI: UiStyle.menu_button 으로 하단 버튼을 메인 메뉴 그림 버튼으로 통일하고 적용을 금색 글자로, 탭 안쪽 여백, 라벨 | 컨트롤 2열, 컨트롤이 늘어나지 않게, 키보드 탭 좌우 배치, 입력 대기 호박색. 영어 표 추가. 기획서 11.7 · 변경 기록, TEST.md 갱신. 검증: PBT 209 / 실패 0 (테스트 6개 추가), Xvfb 캡처로 화면 확인. 미확인: 손으로 Ctrl+Tab · Tab 포커스 이동. 다루지 않음: QA S-5 (문법이 깨진 파일 위 저장 시 progress 소실), 나머지 UI · UX 중간 · 낮음 항목 일부 (미리듣기, 슬라이더 단계).
 **Context**: AI-DLC construction/settings-window fix-plan-v3, 점검 보고서 aidlc-docs/balance/2026-12-05/review-*-settings-2026-12-05.md
+
+---
+
+## 설정창 최종판 기준 그림 프롬프트 갱신
+**Timestamp**: 2026-12-06T00:54:54+09:00
+**User Input**: "최종판 기준으로 필요한것들 다시 프롬프트로 art에 지정"
+**AI Response**: art/ui/settings/prompt.md 를 설정창 v3 화면 기준으로 다시 썼다. 하단 · 확인 버튼은 기존 menu_button 그림을 쓰므로 제외하고, 새로 필요한 그림 11종 (탭 내용 판, 탭 3상태, 키 버튼 일반 · 포커스 · 입력 대기, 체크 상자 3상태, 드롭다운 본체 · 화살표 · 펼친 목록, 음량 슬라이더 막대 · 채움 · 손잡이, 미적용 점, 탭 아이콘, 자물쇠) 의 파일명 · 크기 · 9-슬라이스 모서리 · 쓰는 곳 · 지금 모양과 프롬프트를 적었다. 코드 변경 없음.
+**Context**: 일반 요청 (SET-10, construction/settings-window)
