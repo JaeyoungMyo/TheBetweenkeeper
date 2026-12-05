@@ -3197,3 +3197,11 @@ main_bg를 참고해줘"
 **User Input**: "설정에 각 페이지별로 스크린샷을 보내줘"
 **AI Response**: Xvfb 에서 설정창 4탭 (그래픽 · 사운드 · 키보드 · 언어) 을 캡처해 보냈다. 캡처 중 사운드 탭 안내 문구가 사이렌만 말하고 있어 실패 소리도 포함하도록 고쳤다 (settings_panel.gd, ui_text.gd). PBT 203 / 실패 0.
 **Context**: 일반 요청 (설정창 확인)
+
+---
+
+## 설정창 UI · UX · QA 점검
+**Timestamp**: 2026-12-06T00:44:25+09:00
+**User Input**: "자 ui담당자님 각 설정창 분석해서 어떻게 바꾸면좋을지 의견주세요 ux담당자님이랑 qa도 설정창 체크해줘요"
+**AI Response**: 담당자별 서브에이전트 3개로 점검했다. 코드는 고치지 않았다. UI 29건 (높음 7: 하단 버튼 강조 · 톤, 미적용 표시, 탭 여백, 포커스 테두리, 그래픽 정렬, 고정 키 목록 숨김, 키 입력 대기 표시), UX 11건 (높음 3: 미적용 변경 경고 없이 버림, 탭 전환 키 안내 없음, 탭 전환 후 포커스 상실 가능 (코드 추론)), QA 7건 (높음 S-1: 메뉴에서 메인 메뉴로 나가도 사이렌이 계속 울림 (재현), 중간 S-2: settings.cfg 형 오류 시 설정 전체 소실 (재현), S-4: test_tutorial_slice 가 실제 settings.cfg 에 tutorial_done 을 씀). 보고서: aidlc-docs/balance/2026-12-05/review-ui-settings · review-ux-settings · review-qa-settings-2026-12-05.md. 남은 것: 수정 범위 사용자 결정.
+**Context**: 일반 요청 (설정창 검토, construction/settings-window)
