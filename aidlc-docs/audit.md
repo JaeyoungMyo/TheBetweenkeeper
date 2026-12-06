@@ -3269,3 +3269,11 @@ main_bg를 참고해줘"
 **User Input**: "1번 현상이 나는 안보이는거같은데...test.md에 내용 적어줘."
 **AI Response**: 목록 아래쪽 이중 테두리는 1x 화면에서 보이지 않아 보류로 두었다. 선택 줄 오른쪽 끝은 확인 필요로 남겼다. 프로젝트 루트에 test.md 를 새로 만들어 두 항목을 적었다. 코드와 그림은 바꾸지 않았다.
 **Context**: 일반 수정 요청, 드롭다운 목록 (settings-window UI 확인)
+
+---
+
+## 아이템 줍기 · 창고 넣기 · 꺼내기 애니메이션 가능 여부 질문
+**Timestamp**: 2026-12-06T23:49:08+09:00
+**User Input**: "아이템을 주울때나 창고에서 넣을때, 창고에서 꺼낼때도 에니메이션으로 움직이게할수있어? 케릭터 가방으로 들어오고 나오고 하는 느낌이나게"
+**AI Response**: 가능하다고 답했다. 줍기 (StorageService.pick_up · ItemManager.try_pick_up), 넣기 (StorageRoom.store_in_slot · ItemManager.place_carried), 꺼내기 (StorageRoom._on_take_out · ItemManager.take_out) 의 로직은 그대로 두고, 아이템 그림을 복제해 Tween 으로 곡선을 그리며 캐릭터 (줍기 · 꺼내기 도착) 나 선반 칸 (넣기) 으로 날아가고 축소 · 페이드되는 연출만 덧붙이는 방식을 제안했다. 코드 변경은 하지 않았다. 확인 질문 2가지 (연출 대상 · 지속 시간 · 게임 진행 막힘 여부) 를 남겼다.
+**Context**: 일반 질문 (기획 · 연출 검토), 관련 코드 scripts/storage/storage_room.gd, scripts/storage/storage_service.gd, autoload/item_manager.gd
