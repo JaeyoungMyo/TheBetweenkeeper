@@ -8,6 +8,7 @@ const ROOM := Rect2(232, 80, 816, 480)  # 맵: 가운데, 왼쪽 목록 · 오�
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
+const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
 const SHELF_POSITIONS := [Vector2(640, 180), Vector2(380, 180), Vector2(900, 180), Vector2(380, 340), Vector2(640, 340), Vector2(900, 340)]
 
 var player: PlayerController
@@ -411,6 +412,30 @@ func drop_first() -> void:
 		drop_to_floor(ItemManager.carried_ids[0])
 
 
+## 아이템 그림이 한 점에서 다른 점으로 곡선을 그리며 날아간다 (가방 · 선반 사이). 로직 판정과 무관한 연출이다
+func _fly_icon(item: ItemInstance, from_world: Vector2, to_world: Vector2) -> void:
+	var tex := item.data.icon()
+	if tex == null:
+		return
+	var sprite := Sprite2D.new()
+	sprite.texture = tex
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2(1.25, 1.25)
+	sprite.z_index = 20
+	var from := to_local(from_world)
+	var to := to_local(to_world)
+	var mid := (from + to) / 2.0 + Vector2(0, -36)
+	sprite.position = from
+	add_child(sprite)
+	var tween := create_tween()
+	tween.tween_method(func(t: float) -> void:
+		sprite.position = from.lerp(mid, t).lerp(mid.lerp(to, t), t)
+	, 0.0, 1.0, FLY_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(sprite, "scale", Vector2(0.4, 0.4), FLY_SECONDS)
+	tween.parallel().tween_property(sprite, "modulate:a", 0.0, FLY_SECONDS).set_delay(FLY_SECONDS * 0.6)
+	tween.tween_callback(sprite.queue_free)
+
+
 ## 숫자 키 1~6: 패널이 열려 있으면 목록 맨 위 아이템을 해당 칸에 적재
 ## 숫자 키 1~6 (선반 열림 상태): 들고 있는 맨 위 아이템을 그 칸에 넣는다 (꺼내기는 ←→ 고른 뒤 X)
 func store_in_slot(slot: int) -> void:
@@ -418,7 +443,12 @@ func store_in_slot(slot: int) -> void:
 		return
 	if ItemManager.carried_ids.is_empty():
 		return  # 빈 손이면 조용히 무시한다 (메시지 없음)
-	ItemManager.place_carried(ItemManager.carried_ids[0], shelf.state, slot)
+	var item_id: int = ItemManager.carried_ids[0]
+	var from_bag := player.bag_world_position()
+	var to_shelf := shelf.bounds().get_center()
+	var result := ItemManager.place_carried(item_id, shelf.state, slot)
+	if result.get("ok", false):
+		_fly_icon(ItemManager.items[item_id], from_bag, to_shelf)
 	# 손이 비면 선반을 닫는다 (이동 잠금 해제). 빈 손으로 연 선반은 이 줄에 오지 않으므로 열린 채 유지된다
 	if ItemManager.carried_ids.is_empty() and shelf_panel.visible:
 		shelf_panel.clear_marks()
@@ -487,7 +517,13 @@ func _pick_nearest() -> bool:
 		if StorageService.can_pick_up(v.item, player.position, ItemManager.has_room()):
 			if best == null or v.item.world_position.distance_to(player.position) < best.world_position.distance_to(player.position):
 				best = v.item
-	return best != null and ItemManager.try_pick_up(best, player.position)
+	if best == null:
+		return false
+	var from_world := best.world_position
+	if not ItemManager.try_pick_up(best, player.position):
+		return false
+	_fly_icon(best, from_world, player.bag_world_position())
+	return true
 
 
 ## X: 표시한 아이템 (또는 고른 아이템 하나)을 한 번에 꺼낸다. 손이 차면 들 수 있는 만큼만 꺼내고 패널을 닫는다
@@ -497,8 +533,11 @@ func _take_out_targets() -> void:
 	for id in targets:
 		if not ItemManager.items.has(id):
 			continue
-		if not ItemManager.take_out(ItemManager.items[id], shelf_of(ItemManager.items[id])):
+		var item: ItemInstance = ItemManager.items[id]
+		var from_shelf := _shelf_center_of(item)
+		if not ItemManager.take_out(item, shelf_of(item)):
 			break
+		_fly_icon(item, from_shelf, player.bag_world_position())
 		taken += 1
 	shelf_panel.clear_marks()
 	if taken == 0:
@@ -511,10 +550,21 @@ func _take_out_targets() -> void:
 
 
 func _on_take_out(id: int) -> void:
-	if not ItemManager.take_out(ItemManager.items[id], shelf_of(ItemManager.items[id])):
+	var item: ItemInstance = ItemManager.items[id]
+	var from_shelf := _shelf_center_of(item)
+	if not ItemManager.take_out(item, shelf_of(item)):
 		show_message("더 들 수 없습니다")
 	else:
+		_fly_icon(item, from_shelf, player.bag_world_position())
 		on_take_out_done()
+
+
+## 아이템이 들어 있는 선반의 중심 (월드 좌표). 연출 시작점/도착점에 쓴다
+func _shelf_center_of(item: ItemInstance) -> Vector2:
+	for s in shelves:
+		if s.state.facility_id == item.facility_id:
+			return s.bounds().get_center()
+	return player.bag_world_position()
 
 
 func _on_weight_rejected(_facility_id: String, text: String) -> void:

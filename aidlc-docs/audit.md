@@ -3277,3 +3277,11 @@ main_bg를 참고해줘"
 **User Input**: "아이템을 주울때나 창고에서 넣을때, 창고에서 꺼낼때도 에니메이션으로 움직이게할수있어? 케릭터 가방으로 들어오고 나오고 하는 느낌이나게"
 **AI Response**: 가능하다고 답했다. 줍기 (StorageService.pick_up · ItemManager.try_pick_up), 넣기 (StorageRoom.store_in_slot · ItemManager.place_carried), 꺼내기 (StorageRoom._on_take_out · ItemManager.take_out) 의 로직은 그대로 두고, 아이템 그림을 복제해 Tween 으로 곡선을 그리며 캐릭터 (줍기 · 꺼내기 도착) 나 선반 칸 (넣기) 으로 날아가고 축소 · 페이드되는 연출만 덧붙이는 방식을 제안했다. 코드 변경은 하지 않았다. 확인 질문 2가지 (연출 대상 · 지속 시간 · 게임 진행 막힘 여부) 를 남겼다.
 **Context**: 일반 질문 (기획 · 연출 검토), 관련 코드 scripts/storage/storage_room.gd, scripts/storage/storage_service.gd, autoload/item_manager.gd
+
+---
+
+## 줍기 · 넣기 · 꺼내기 아이템 날아가는 연출 (등짐 위치)
+**Timestamp**: 2026-12-06T23:53:00+09:00
+**User Input**: "케릭터 확인해보면 케릭터등에 가방이있어. 그 위치로"
+**AI Response**: 그림에서 등짐 위치를 방향별로 잡아 PlayerController.bag_world_position() 을 만들었다 (아래 · 옆 · 위, 옆 방향은 좌우 반전). StorageRoom 에 _fly_icon() 을 추가해 줍기 (바닥 → 등짐), 넣기 (등짐 → 선반 중심), 꺼내기 (선반 → 등짐, 단건 · 일괄) 때 아이템 그림이 곡선으로 0.3 초 동안 날아가 작아지며 사라지게 했다. 판정 로직은 그대로 두었다. 연출 도착점은 선반 중심 (칸 위치가 아님) 이라 정확한 칸 위치로 맞추는 것은 다음 과제다. 테스트 209 / 실패 0. 등짐 위치는 스크린샷 점으로 확인했다.
+**Context**: 일반 수정 요청, scripts/storage/player_controller.gd, scripts/storage/storage_room.gd (아이템 이동 연출 요청의 후속)

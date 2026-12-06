@@ -69,6 +69,18 @@ func _update_anim(v: Vector2) -> void:
 	_sprite.play()
 
 
+## 등짐 (가방) 의 위치: 그림 셀 중심 기준 오프셋 (그림 축척 0.3, 행마다 다름). 옆 방향은 flip_h 에 따라 x 를 뒤집는다
+const BAG_OFFSETS := {"down": Vector2(0, -38.8), "side": Vector2(3.6, -46.3), "up": Vector2(-2.4, -41.8)}
+
+
+## 가방이 있는 화면 (월드) 좌표. 줍기 · 꺼내기 연출의 도착점
+func bag_world_position() -> Vector2:
+	var off: Vector2 = BAG_OFFSETS.get(_sprite.animation if _sprite != null else "down", BAG_OFFSETS["down"])
+	if _sprite != null and _sprite.flip_h:
+		off.x = -off.x
+	return global_position + off
+
+
 ## 선반 패널이 열려 있는 동안 true: 이동을 멈춘다
 var locked := false
 ## 대시 (환생 스킬): 남은 돌진 시간, 쿨타임, 돌진 방향, 마지막으로 향한 방향
