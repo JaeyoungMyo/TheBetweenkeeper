@@ -1,7 +1,7 @@
 # 튜토리얼 (7단계): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
 extends StorageRoom
 
-const TUTORIAL_IDS := ["potion_hp", "scroll", "sword", "dagger", "helmet"]
+const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
 const ITEM_SPOT_Y := 280.0
 const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
@@ -502,7 +502,7 @@ var _collapse_quest := false
 func _collapse_demo() -> void:
 	_ensure_on_shelf("potion_hp")
 	_store_new("potion_hp")
-	_store_new("scroll")
+	_store_new("bread")
 	_quest_kind = "collapse"
 	_collapse_quest = true
 	DungeonManager.no_failures = false  # 이 요청의 실패만 쓰러짐으로 이어진다 (3초 동안만, 끝나면 다시 true)

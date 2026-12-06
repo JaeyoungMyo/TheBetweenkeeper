@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 
 ## 무게와 무관 (BR-U1-09). 이동 속도 증강만 반영
 func current_speed() -> float:
-	return WeightRules.carry_speed(move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()), 0)
+	return WeightRules.carry_speed(move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul(), 0)
 
 
 ## 대시를 쓸 수 있으면 0, 아니면 남은 쿨타임 (초)

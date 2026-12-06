@@ -35,7 +35,7 @@ func reset_run() -> void:
 
 
 func capacity() -> int:
-	return CarryRules.capacity(bag_size)
+	return CarryRules.capacity(bag_size) + MagicService.bag_bonus()
 
 
 ## 가방 확장 증강: 손에 드는 개수를 amount 만큼 늘린다 (최대 12). 늘었으면 true
@@ -60,6 +60,32 @@ func floor_position(pos: Vector2) -> Vector2:
 		var half := Vector2(ITEM_HALF, ITEM_HALF)
 		clamped = pos.clamp(floor_bounds.position + half, floor_bounds.end - half)
 	return FloorRules.resolve(clamped, counts, floor_bounds, floor_blocked)
+
+
+## 주문서 정리: 바닥(INCOMING) 아이템을 가방에 들어갈 만큼 옮긴다. 옮긴 개수를 돌려준다 (SCR-06)
+func gather_floor() -> int:
+	var moved := 0
+	var ids := items.keys()
+	ids.sort()
+	for id in ids:
+		if not has_room():
+			break
+		var item: ItemInstance = items[id]
+		if item.state != ItemInstance.State.INCOMING:
+			continue
+		item.state = ItemInstance.State.CARRIED
+		carried_ids.append(item.instance_id)
+		item_state_changed.emit(item.instance_id, item.state)
+		moved += 1
+	return moved
+
+
+## 주문서는 줍는 즉시 사라진다 (창고 · 가방 · 무게를 차지하지 않는다)
+func consume_scroll(item: ItemInstance) -> void:
+	item.state = ItemInstance.State.SOLD
+	item.facility_id = ""
+	item.slot_index = -1
+	item_state_changed.emit(item.instance_id, item.state)
 
 
 func has_room() -> bool:

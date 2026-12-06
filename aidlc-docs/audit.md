@@ -3317,3 +3317,11 @@ main_bg를 참고해줘"
 **User Input**: "aidlc에 한번 맡겨줘"
 **AI Response**: 주문서 마법 기능을 AI-DLC 방식으로 진행했다. 요구사항 (SCR-01 ~ SCR-17, 제외 범위, 비기능 요구, 가정) 과 구현 계획 (작업 단위 U6, 변경 파일, 구현 순서 8단계, 테스트 계획, 위험, 완료 기준) 을 aidlc-docs/construction/scroll-magic/ 에 작성했다. 계획 승인 전이라 코드는 바꾸지 않았다.
 **Context**: AI-DLC Construction (U6 주문서 마법): Requirements · Workflow Planning 단계, design.md 확정 규칙 기반
+
+---
+
+## 주문서 마법 구현 (U6, 승인 후)
+**Timestamp**: 2026-12-07T05:37:33+09:00
+**User Input**: "승인, 구현 시작해"
+**AI Response**: 계획대로 주문서 마법을 구현했다. 효과 표와 추첨 (ScrollEffects), 지속 효과 서비스 (MagicService, 오토로드 등록), 줍기 즉시 발동, 정리 (바닥만), 지혜, 정돈, 속도 · 줍기 범위 배율, 입고 1% 추첨을 넣었다. 테스트 9개를 추가해 전체 218개 통과, 실패 0. 계획과 다른 점: 가벼운 짐은 무게 효과가 없어 가방 칸 +3 으로 바꿨다. 튜토리얼의 주문서는 빵으로 바꿨다. 미구현: HUD 아이콘 (SCR-15), 경고음 (SCR-16), 튜토리얼 주문서 보장 (SCR-17), 밸런스 시뮬레이션.
+**Context**: AI-DLC Construction U6 주문서 마법 (requirements.md SCR-01 ~ SCR-17, plan.md 3절)

@@ -25,6 +25,7 @@ var extra_blocked: Array = []
 
 
 func _ready() -> void:
+	_magic_rng.randomize()
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	ItemManager.floor_bounds = ROOM
@@ -304,6 +305,7 @@ func _process(_d: float) -> void:
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
+	MagicService.frozen = shelf_panel.visible  # 선반 패널이 열려 있는 동안 효과 시간 정지 (SCR-12)
 	if shelf_panel.visible and not _near_any_shelf():
 		shelf_panel.hide()
 	# X: 선반이 열려 있고 고른 아이템이 있으면 그것을 꺼내고, 아니면 가까운 아이템을 줍는다
@@ -512,6 +514,11 @@ func _has_pickable_nearby() -> bool:
 
 
 func _pick_nearest() -> bool:
+	# 주문서는 가방이 가득 차도 줍는 즉시 발동한다 (SCR-02)
+	for v: ItemView in views.values():
+		if v.item.data.item_id == ScrollEffects.SCROLL_ITEM_ID and v.item.state == ItemInstance.State.INCOMING and player.position.distance_to(v.item.world_position) <= StorageService.pickup_range():
+			_use_scroll(v.item)
+			return true
 	var best: ItemInstance = null
 	for v: ItemView in views.values():
 		if StorageService.can_pick_up(v.item, player.position, ItemManager.has_room()):
@@ -524,6 +531,31 @@ func _pick_nearest() -> bool:
 		return false
 	_fly_icon(best, from_world, player.bag_world_position())
 	return true
+
+
+## 주문서 발동 (SCR-02, SCR-03): 지속 효과는 MagicService 가, 즉시 효과는 여기서 처리한다
+## 주문서 효과 추첨용
+var _magic_rng := RandomNumberGenerator.new()
+
+
+func _use_scroll(item: ItemInstance) -> void:
+	ItemManager.consume_scroll(item)
+	var e := MagicService.cast(_magic_rng)
+	match e["id"]:
+		"floor_clear":
+			var moved := ItemManager.gather_floor()
+			show_message("정리: 바닥 아이템 %d개를 가방에 넣었어요" % moved if moved > 0 else "정리: 옮길 바닥 아이템이 없어요")
+		"sp_gain":
+			EconomyManager.add_run_sp(int(e["sp"]))
+			show_message("지혜: SP +%d" % int(e["sp"]))
+		"shelf_sort":
+			for s in shelves:
+				s.state.sort_by_weight()
+			_refresh()
+			show_message("정돈: 선반을 무게 순으로 정리했어요")
+		_:
+			var secs := int(e.get("seconds", 0))
+			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])
 
 
 ## X: 표시한 아이템 (또는 고른 아이템 하나)을 한 번에 꺼낸다. 손이 차면 들 수 있는 만큼만 꺼내고 패널을 닫는다

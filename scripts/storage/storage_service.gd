@@ -6,7 +6,7 @@ const PICKUP_RANGE := 24.0
 
 ## 줍기 범위 = 기본 x (1 + 스킬 비율 + 줍기 범위 증강 비율). 스킬 최대 +100%, 증강 노말 +50% · 레어 +100% (각 한 번씩)
 static func pickup_range() -> float:
-	return PICKUP_RANGE * (1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare"))
+	return PICKUP_RANGE * (1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare")) * MagicService.pickup_mul()
 const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 

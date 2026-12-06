@@ -11,6 +11,14 @@ const BATTLE_SEC := 16.0
 const BATTLE_GAP_SEC := 4.0
 
 var room: StorageRoom
+## 주문서 추첨용 (입고 때마다 쓴다)
+var _magic_rng: RandomNumberGenerator = _make_rng()
+
+
+static func _make_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
 var _progress: DungeonProgressBar
@@ -335,7 +343,11 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var pool: Array = DungeonManager.flow.intake_pool()
 	var ids: Array = []
 	for i in count:
-		ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
+		if i >= kinds.size() and ScrollEffects.is_scroll_roll(_magic_rng):
+			# 주문서 (SCR-01): 요청 아이템 자리가 아닌 입고 한 개마다 1%
+			ids.append(ScrollEffects.SCROLL_ITEM_ID)
+		else:
+			ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
 	# 입고 중 최소 1개는 물약으로 고정
 	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
 	var from := DELIVERY_SHELF.get_center()

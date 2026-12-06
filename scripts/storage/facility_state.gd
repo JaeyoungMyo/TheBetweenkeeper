@@ -50,6 +50,22 @@ func store(slot_index: int, item: ItemInstance) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 정돈 (주문서): 칸마다 무게 가벼운 순으로 다시 세운다. 칸 안에서만 순서를 바꾼다 (SCR-07)
+func sort_by_weight() -> void:
+	for i in slot_count:
+		var pairs: Array = []
+		for k in slot_items[i].size():
+			pairs.append([slot_items[i][k], slot_weights[i][k]])
+		pairs.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) < int(b[1]))
+		var ids: Array = []
+		var ws: Array = []
+		for p in pairs:
+			ids.append(p[0])
+			ws.append(p[1])
+		slot_items[i] = ids
+		slot_weights[i] = ws
+
+
 ## 꺼내기 (BR-U1-13). 목록에서 제거하면 합계에서도 빠진다.
 func remove(item: ItemInstance) -> bool:
 	if item.facility_id != facility_id or item.slot_index < 0:
