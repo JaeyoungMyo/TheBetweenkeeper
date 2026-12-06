@@ -386,7 +386,7 @@ static func _tex(name: String, margin: Vector4, pad := Vector2(10, 4)) -> StyleB
 ## 설정창 그림 입히기 (탭 판 · 탭 · 체크 · 드롭다운 · 슬라이더 · 키 버튼 · 아이콘)
 func _skin() -> void:
 	var none := StyleBoxEmpty.new()
-	_tabs.add_theme_stylebox_override("panel", _tex("settings_panel_bg", Vector4(28, 28, 28, 28), Vector2(12, 8)))
+	_tabs.add_theme_stylebox_override("panel", _tex("settings_panel_bg", Vector4(34, 34, 34, 34), Vector2(14, 10)))
 	_tabs.add_theme_stylebox_override("tab_unselected", _tex("tab_normal", Vector4(16, 14, 16, 8), Vector2(18, 8)))
 	_tabs.add_theme_stylebox_override("tab_hovered", _tex("tab_hover", Vector4(16, 14, 16, 8), Vector2(18, 8)))
 	_tabs.add_theme_stylebox_override("tab_selected", _tex("tab_selected", Vector4(16, 14, 16, 8), Vector2(18, 8)))

@@ -3229,3 +3229,11 @@ main_bg를 참고해줘"
 **User Input**: "(그림 시트 첨부) 이거 가지고 세팅만들어봐 부족한게 뭔지도 찾아보고"
 **AI Response**: 시트를 부품 25개로 잘라 (검은 외곽선 바깥 배경을 투명 처리, 빛나는 상태는 기본 상태 마스크로 자름, 슬라이더 채움은 끝 모양을 만들어 붙임, 체크된 채 포커스는 합성) 화면 크기로 줄여 art/ui/settings/ 에 넣고, 원본은 source_sheet_v1.png 로 두었다. settings_panel.gd 에 _skin() 을 추가해 탭 판 · 탭 3상태 · 탭 아이콘, 체크 상자 (포커스 포함), 드롭다운 3상태와 펼친 목록, 음량 슬라이더 (막대 · 채움 · 손잡이 · 포커스), 키 버튼 일반 · 포커스 · 입력 대기, 미적용 점, 자물쇠를 입혔다. 캡처 중 슬라이더가 안 보이고 (스타일 높이 0) 키보드 탭이 넘쳐 버튼이 밀리는 것을 찾아 고쳤다. 부족한 그림 8가지를 prompt.md 에 적었다. PBT 209 / 실패 0. 미확인: 1280x720, 영어 화면, 드롭다운을 펼친 모습.
 **Context**: 일반 요청 (SET-10, art/ui/settings)
+
+---
+
+## 설정창 그림을 투명 시트로 교체
+**Timestamp**: 2026-12-06T22:35:08+09:00
+**User Input**: "이 시트로 교체해줘"
+**AI Response**: 투명 시트 (art/ui/settings/source_sheet_v2.png) 에서 설정창 부품 PNG 를 모두 다시 잘라 교체했다 (초록 despill, premultiplied 축소, 빛 번짐 유지). settings_panel.gd 의 판 9-슬라이스 여백을 34px 로 바꿨다. prompt.md 적용 기록을 갱신했다. 테스트 209 / 실패 0. 화면 스크린샷 확인. 이어 받은 보충 시트 (불투명) 는 내용 확인만 하고 아직 적용하지 않았다.
+**Context**: 일반 수정 요청, art/ui/settings/prompt.md, aidlc-docs/construction/settings-window
