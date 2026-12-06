@@ -112,7 +112,8 @@ text, letters, logo, watermark, photo, realistic, 3d render, busy pattern in cen
 - 원본 시트 크기는 화면보다 약 2배라 부품별로 0.22~0.55 배로 줄였다.
 
 - 2차: 투명 시트 `source_sheet_v2.png` 로 모든 부품을 다시 잘랐다. 투명 부분 아래 숨은 초록 (0,250,0) 이 가장자리에 번지지 않게 despill 하고, premultiplied alpha 로 줄였다. 바깥 빛 번짐이 살아 있다. 판은 0.6 배 (503x246, 모서리 34px).
-- 보충 시트 (불투명 배경, 2026-12-06 받음) 에는 체크 비활성 · 드롭다운 강조 줄 · 스크롤바 · 비활성 탭 · 탭 포커스 · 회색 자물쇠 · 회색 점이 있다. 아직 적용하지 않았다.
+- 보충 시트 (2026-12-06 받음, `4a94a6db` 원본) 에서 잘라 넣었다: `dropdown_popup_highlight.png` (펼친 목록 선택 줄, 드롭다운 PopupMenu hover 로 적용), `checkbox_disabled_off/on.png`, `scrollbar_vertical.png`, `lock_icon_disabled.png`. 체크 비활성 · 스크롤바 · 회색 자물쇠는 아직 코드에 연결하지 않았다 (쓸 자리가 없음: 체크 상자는 비활성 상태가 없고, 목록은 짧아 스크롤바가 안 나온다, 제목 자물쇠는 금색 유지).
+- 아직 없는 것: 비활성 탭, 탭 포커스 (보충 시트 아래쪽 탭 변형은 아이콘만 다르고 상태가 아니라서 넣지 않았다).
 
 ## 다음에 그리면 좋은 것 (시트에 없거나 부족한 것)
 

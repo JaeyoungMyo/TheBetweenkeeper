@@ -3237,3 +3237,11 @@ main_bg를 참고해줘"
 **User Input**: "이 시트로 교체해줘"
 **AI Response**: 투명 시트 (art/ui/settings/source_sheet_v2.png) 에서 설정창 부품 PNG 를 모두 다시 잘라 교체했다 (초록 despill, premultiplied 축소, 빛 번짐 유지). settings_panel.gd 의 판 9-슬라이스 여백을 34px 로 바꿨다. prompt.md 적용 기록을 갱신했다. 테스트 209 / 실패 0. 화면 스크린샷 확인. 이어 받은 보충 시트 (불투명) 는 내용 확인만 하고 아직 적용하지 않았다.
 **Context**: 일반 수정 요청, art/ui/settings/prompt.md, aidlc-docs/construction/settings-window
+
+---
+
+## 보충 시트 일부 적용 (드롭다운 선택 줄)
+**Timestamp**: 2026-12-06T22:50:00+09:00
+**User Input**: "적용해줘 보충시트로"
+**AI Response**: 보충 시트에서 드롭다운 펼친 목록의 선택 줄 (`dropdown_popup_highlight.png`) 을 잘라 PopupMenu hover 스타일로 연결했다. 체크 비활성 (`checkbox_disabled_off/on.png`), 스크롤바 (`scrollbar_vertical.png`), 회색 자물쇠 (`lock_icon_disabled.png`) 도 잘라 넣었으나 연결할 자리가 없어 코드에는 쓰지 않았다. 테스트 209 / 실패 0. prompt.md 적용 기록을 갱신했다. 남은 것: 비활성 탭, 탭 포커스.
+**Context**: 일반 수정 요청, art/ui/settings/prompt.md 적용 기록, 설정창 v3 그림 교체 후속
