@@ -2,6 +2,8 @@
 extends Node
 
 signal triggered(effect: Dictionary)
+## 가방 칸 보너스 등 목록 표시에 영향이 있는 변화 (시작 · 끝)
+signal changed
 
 ## 그룹별 현재 지속 효과: {"id": String, "left": float, "effect": Dictionary}
 var _active := {}
@@ -22,6 +24,7 @@ func cast(rng: RandomNumberGenerator) -> Dictionary:
 	if e["kind"] == "timed":
 		_apply_timed(e)
 	triggered.emit(e)
+	changed.emit()
 	return e
 
 
@@ -45,6 +48,7 @@ func _process(delta: float) -> void:
 		cur["left"] = float(cur["left"]) - delta
 		if float(cur["left"]) <= 0.0:
 			_active.erase(group)
+			changed.emit()
 
 
 ## 던전 종료 · 마을 방문 · 런 종료: 지속 효과를 모두 끊는다 (SCR-11, SCR-13)

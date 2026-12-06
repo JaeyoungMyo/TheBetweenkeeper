@@ -187,6 +187,7 @@ func go_to_menu() -> void:
 	# 판 진행은 마지막 저장에서 이어지므로 여기서 지워도 된다
 	DungeonManager.quests.clear_pending()
 	DungeonManager.quests.quest = null
+	MagicService.clear()  # 메인 메뉴로 나가면 지속 효과도 끊는다 (QA M-1)
 	_user_paused = false
 	KeyboardOnly.allow_mouse = false
 	get_tree().paused = false

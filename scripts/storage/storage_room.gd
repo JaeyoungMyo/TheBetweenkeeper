@@ -26,6 +26,7 @@ var extra_blocked: Array = []
 
 func _ready() -> void:
 	_magic_rng.randomize()
+	MagicService.changed.connect(_refresh)
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	ItemManager.floor_bounds = ROOM
@@ -541,6 +542,7 @@ var _magic_rng := RandomNumberGenerator.new()
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
 	var e := MagicService.cast(_magic_rng)
+	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)
 	match e["id"]:
 		"floor_clear":
 			var states: Array = []

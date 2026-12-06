@@ -3333,3 +3333,11 @@ main_bg를 참고해줘"
 **User Input**: "주문서도 나올 비율이있는거지? 정리는 그중에서도 낮은비율로나오게하고 바닥에있는 아이템을 모두 선반으로 정리되게해줘. 가방말고."
 **AI Response**: 주문서 출현은 입고 한 개마다 1% 로 이미 적용되어 있음을 확인했다. 정리 가중치를 15 → 5 로 낮추고 질풍 25, 지혜 15 로 재배분 (합계 100). 정리는 바닥 아이템을 선반 칸에 모두 넣도록 바꿨다 (ItemManager.floor_to_shelves, 칸이 모자라면 바닥에 남김, 가방 미사용). 테스트 220 통과, 실패 0. 설계 · 요구사항 문서를 갱신했다.
 **Context**: AI-DLC U6 주문서 마법 개정 (design.md, requirements.md SCR-06)
+
+---
+
+## 주문서 마법 QA 결과 반영 (M-1, M-2)
+**Timestamp**: 2026-12-07T06:14:50+09:00
+**User Input**: "qa한테 해당 기능을 맡겨봐"
+**AI Response**: QA 담당자가 검증 보고서 (aidlc-docs/verification/scroll-magic-qa.md) 를 냈다. 테스트 220 통과, 중간 3건 (M-1 지속 효과가 새 게임 · 메뉴 복귀 후 남음, M-2 가벼운 짐 후 가방 칸 표시가 늦게 바뀜, M-3 가벼운 짐을 칸 +3 으로 바꾼 것이 기획과 다름). M-1 은 reset_run 과 메뉴 복귀에서 MagicService.clear() 를 호출해 고쳤다. M-2 는 MagicService 의 changed 신호로 목록을 다시 그리게 고쳤다. M-3 은 사용자 결정이 필요해 그대로 두었다. 테스트 220 통과, 실패 0.
+**Context**: AI-DLC U6 주문서 마법 QA 후속 (verification/scroll-magic-qa.md)

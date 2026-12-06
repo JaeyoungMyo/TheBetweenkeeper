@@ -27,6 +27,7 @@ func create_item(data: ItemData, stage_id: int) -> ItemInstance:
 
 ## 새 게임: 아이템과 가방 상태를 처음으로 되돌린다
 func reset_run() -> void:
+	MagicService.clear()  # 새 판에 이전 지속 효과를 넘기지 않는다 (QA M-1)
 	items.clear()
 	carried_ids.clear()
 	bag_size = CarryRules.BASE_BAG + 2 * MetaService.level("bag_skill")
