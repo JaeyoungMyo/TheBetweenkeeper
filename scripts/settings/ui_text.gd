@@ -66,7 +66,7 @@ const EN := {
 	"버리고 닫기": "Discard and close",
 	"돌아가기": "Go back",
 	"적용하지 않은 변경이 있어요. 어떻게 할까요?": "You have unapplied changes. What do you want to do?",
-	"● 적용하지 않은 변경 있음": "● Unapplied changes",
+	"적용하지 않은 변경 있음": "Unapplied changes",
 	"%s: %s 키로 정했다": "%s: set to %s",
 	"%s 키는 %s 가 쓰던 키라 서로 바꿨다": "%s was used by %s, so the keys were swapped",
 	"%s 키는 고정 키라 쓸 수 없다": "%s is reserved and cannot be used",

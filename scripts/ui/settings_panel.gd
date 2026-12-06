@@ -9,7 +9,6 @@ const TABS := ["그래픽", "사운드", "키보드", "언어"]
 const DIM := Color(0.75, 0.72, 0.82)
 const WARN := Color(1, 0.8, 0.45)
 const OK_COLOR := Color(0.6, 0.95, 0.65)
-const CAPTURE_BG := Color(0.75, 0.48, 0.12)
 
 ## 닫힌 프레임 (같은 프레임에 메뉴가 ESC 입력을 다시 받아 열리지 않도록)
 static var closed_by_esc_frame := -1
@@ -36,6 +35,11 @@ var _buttons_row: HBoxContainer
 var _confirm_row: HBoxContainer
 var _apply_button: Button
 var _confirm_first: Button
+var _dirty_dot: TextureRect
+
+## 설정창 그림 (art/ui/settings, 시트에서 잘라 화면 크기로 줄인 것)
+const ART := "res://art/ui/settings/"
+const TAB_ICONS := ["icon_graphics", "icon_sound", "icon_keyboard", "icon_language"]
 
 
 func _ready() -> void:
@@ -73,10 +77,20 @@ func _ready() -> void:
 	_build_sound()
 	_build_keyboard()
 	_build_language()
+	# 상태 줄: (미적용 점) + 문구
+	var status_row := HBoxContainer.new()
+	status_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	status_row.custom_minimum_size = Vector2(0, 26)
+	status_row.add_theme_constant_override("separation", 8)
+	column.add_child(status_row)
+	_dirty_dot = TextureRect.new()
+	_dirty_dot.texture = load(ART + "dirty_dot.png")
+	_dirty_dot.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_dirty_dot.visible = false
+	status_row.add_child(_dirty_dot)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.custom_minimum_size = Vector2(0, 26)
-	column.add_child(_status)
+	status_row.add_child(_status)
 	_buttons_row = _row_of_buttons(column)
 	_buttons_row.add_child(_bottom_button("기본값으로", reset_defaults))
 	_buttons_row.add_child(_bottom_button("취소 (ESC)", request_close))
@@ -92,6 +106,7 @@ func _ready() -> void:
 	_confirm_row.add_child(_bottom_button("버리고 닫기", func() -> void: discard_and_close()))
 	_confirm_row.add_child(_bottom_button("돌아가기", func() -> void: _hide_confirm()))
 	_confirm_row.visible = false
+	_skin()
 	hide()
 
 
@@ -129,7 +144,7 @@ func confirm_visible() -> bool:
 
 func set_draft_value(key: String, value: Variant) -> void:
 	_draft[key] = value
-	_status.text = ""
+	_set_status("", Color.WHITE)
 	_refresh()
 
 
@@ -137,7 +152,7 @@ func reset_defaults() -> void:
 	_draft = SettingsService.defaults()
 	_capturing = ""
 	_key_message.text = ""
-	_status.text = ""
+	_set_status("", Color.WHITE)
 	_refresh()
 
 
@@ -173,7 +188,7 @@ func cancel() -> void:
 func _hide_confirm() -> void:
 	_confirm_row.visible = false
 	_buttons_row.visible = true
-	_status.text = ""
+	_set_status("", Color.WHITE)
 	_refresh()
 	_focus_tab(_tabs.current_tab)
 
@@ -190,7 +205,7 @@ func rebind(action: String, key: int) -> Dictionary:
 			_key_message.text = tr("%s 키는 %s 가 쓰던 키라 서로 바꿨다") % [key_label, tr(KeyBindings.LABELS[r["swapped"]])]
 	else:
 		_key_message.text = tr("%s 키는 고정 키라 쓸 수 없다") % key_label
-	_status.text = ""
+	_set_status("", Color.WHITE)
 	_refresh()
 	return r
 
@@ -294,7 +309,14 @@ func _build_keyboard() -> void:
 	var fixed_title := Label.new()
 	fixed_title.text = "바꿀 수 없는 키"
 	fixed_title.add_theme_color_override("font_color", DIM)
-	fixed.add_child(fixed_title)
+	var lock := TextureRect.new()
+	lock.texture = load(ART + "lock_icon.png")
+	lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	var title_box := HBoxContainer.new()
+	title_box.add_theme_constant_override("separation", 6)
+	title_box.add_child(lock)
+	title_box.add_child(fixed_title)
+	fixed.add_child(title_box)
 	fixed.add_child(Control.new())
 	for row in KeyBindings.FIXED_ROWS:
 		for t in row:
@@ -336,30 +358,95 @@ func _refresh() -> void:
 		var waiting: bool = action == _capturing
 		b.text = tr("키를 누르세요 (ESC 취소)") if waiting else KeyBindings.key_name(int(_draft["keys"][action]))
 		# 입력 대기 버튼은 호박색으로 강조 (UI K2)
-		for state in ["normal", "hover", "focus", "pressed"]:
-			if waiting:
-				b.add_theme_stylebox_override(state, _capture_style())
-			else:
-				b.remove_theme_stylebox_override(state)
+		_skin_key(b, waiting)
 	_language.select(SettingsService.LANGUAGES.find(_draft["language"]))
 	for i in TABS.size():
 		_tabs.set_tab_title(i, tr(TABS[i]))
 	# 적용하지 않은 변경 표시 (UX 높음 1, UI C2). "적용함" 은 다음 변경에서 지운다
 	if not _confirm_row.visible and _status.text == "":
 		if is_dirty():
-			_set_status(tr("● 적용하지 않은 변경 있음"), WARN)
+			_set_status(tr("적용하지 않은 변경 있음"), WARN)
 
 
-func _capture_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = CAPTURE_BG
-	sb.set_corner_radius_all(6)
-	sb.set_border_width_all(2)
-	sb.border_color = Color(1, 0.85, 0.4)
+## 그림 9-슬라이스. margin: 늘어나지 않는 모서리 폭, pad: 글자 안쪽 여백
+static func _tex(name: String, margin: Vector4, pad := Vector2(10, 4)) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(ART + name + ".png")
+	sb.texture_margin_left = margin.x
+	sb.texture_margin_top = margin.y
+	sb.texture_margin_right = margin.z
+	sb.texture_margin_bottom = margin.w
+	sb.content_margin_left = pad.x
+	sb.content_margin_right = pad.x
+	sb.content_margin_top = pad.y
+	sb.content_margin_bottom = pad.y
 	return sb
 
 
+## 설정창 그림 입히기 (탭 판 · 탭 · 체크 · 드롭다운 · 슬라이더 · 키 버튼 · 아이콘)
+func _skin() -> void:
+	var none := StyleBoxEmpty.new()
+	_tabs.add_theme_stylebox_override("panel", _tex("settings_panel_bg", Vector4(28, 28, 28, 28), Vector2(12, 8)))
+	_tabs.add_theme_stylebox_override("tab_unselected", _tex("tab_normal", Vector4(16, 14, 16, 8), Vector2(18, 8)))
+	_tabs.add_theme_stylebox_override("tab_hovered", _tex("tab_hover", Vector4(16, 14, 16, 8), Vector2(18, 8)))
+	_tabs.add_theme_stylebox_override("tab_selected", _tex("tab_selected", Vector4(16, 14, 16, 8), Vector2(18, 8)))
+	_tabs.add_theme_stylebox_override("tab_focus", none)
+	_tabs.add_theme_color_override("font_selected_color", Color(1, 0.92, 0.6))
+	_tabs.add_theme_color_override("font_unselected_color", DIM)
+	_tabs.add_theme_constant_override("icon_separation", 6)
+	for i in TAB_ICONS.size():
+		_tabs.set_tab_icon(i, load(ART + TAB_ICONS[i] + ".png"))
+	for cb: CheckBox in [_fullscreen, _vsync]:
+		cb.add_theme_icon_override("unchecked", load(ART + "checkbox_off.png"))
+		cb.add_theme_icon_override("checked", load(ART + "checkbox_on.png"))
+		for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+			cb.add_theme_stylebox_override(state, none)
+		cb.focus_entered.connect(_skin_check.bind(cb, true))
+		cb.focus_exited.connect(_skin_check.bind(cb, false))
+	var arrow := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))  # 화살표는 바탕 그림에 들어 있다
+	for ob: OptionButton in [_window_size, _fps, _language]:
+		ob.custom_minimum_size = Vector2(170, 40)
+		ob.add_theme_stylebox_override("normal", _tex("dropdown_bg", Vector4(14, 14, 36, 14), Vector2(14, 4)))
+		for state in ["hover", "focus", "pressed"]:
+			ob.add_theme_stylebox_override(state, _tex("dropdown_focus", Vector4(14, 14, 36, 14), Vector2(14, 4)))
+		ob.add_theme_stylebox_override("disabled", _tex("dropdown_disabled", Vector4(14, 14, 36, 14), Vector2(14, 4)))
+		ob.add_theme_icon_override("arrow", arrow)
+		ob.get_popup().add_theme_stylebox_override("panel", _tex("dropdown_popup_bg", Vector4(16, 16, 16, 16), Vector2(10, 10)))
+	for key in _sliders:
+		var sl: HSlider = _sliders[key]
+		sl.add_theme_stylebox_override("slider", _tex("slider_track", Vector4(12, 8, 12, 8), Vector2(0, 10)))
+		sl.add_theme_stylebox_override("grabber_area", _tex("slider_fill", Vector4(10, 7, 10, 7), Vector2(0, 9)))
+		sl.add_theme_stylebox_override("grabber_area_highlight", _tex("slider_fill", Vector4(10, 7, 10, 7), Vector2(0, 9)))
+		sl.add_theme_stylebox_override("focus", none)
+		sl.add_theme_icon_override("grabber", load(ART + "slider_grabber.png"))
+		sl.add_theme_icon_override("grabber_highlight", load(ART + "slider_grabber_focus.png"))
+		sl.focus_entered.connect(func() -> void: sl.add_theme_icon_override("grabber", load(ART + "slider_grabber_focus.png")))
+		sl.focus_exited.connect(func() -> void: sl.add_theme_icon_override("grabber", load(ART + "slider_grabber.png")))
+	for action in _key_buttons:
+		_skin_key(_key_buttons[action], false)
+
+
+## 체크 상자 포커스: 포커스 그림 (체크된 것은 합성한 그림)
+func _skin_check(cb: CheckBox, focused: bool) -> void:
+	cb.add_theme_icon_override("unchecked", load(ART + ("checkbox_focus.png" if focused else "checkbox_off.png")))
+	cb.add_theme_icon_override("checked", load(ART + ("checkbox_on_focus.png" if focused else "checkbox_on.png")))
+
+
+## 키 버튼: 일반 · 포커스 · 입력 대기 (호박색)
+func _skin_key(b: Button, waiting: bool) -> void:
+	var m := Vector4(12, 10, 12, 10)
+	var normal := _tex("key_cap_waiting" if waiting else "key_cap_normal", m, Vector2(10, 2))
+	var focus := _tex("key_cap_waiting" if waiting else "key_cap_focus", m, Vector2(10, 2))
+	b.add_theme_stylebox_override("normal", normal)
+	for state in ["hover", "focus", "pressed"]:
+		b.add_theme_stylebox_override(state, focus)
+	b.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
+	b.add_theme_color_override("font_focus_color", Color(1, 0.92, 0.6))
+	b.add_theme_color_override("font_hover_color", Color(1, 0.92, 0.6))
+
+
 func _set_status(text: String, color: Color) -> void:
+	_dirty_dot.visible = text == tr("적용하지 않은 변경 있음")
 	_status.text = text
 	_status.add_theme_color_override("font_color", color)
 
@@ -367,7 +454,7 @@ func _set_status(text: String, color: Color) -> void:
 func _start_capture(action: String) -> void:
 	_capturing = action
 	_key_message.text = ""
-	_status.text = ""
+	_set_status("", Color.WHITE)
 	_refresh()
 
 
