@@ -3245,3 +3245,11 @@ main_bg를 참고해줘"
 **User Input**: "적용해줘 보충시트로"
 **AI Response**: 보충 시트에서 드롭다운 펼친 목록의 선택 줄 (`dropdown_popup_highlight.png`) 을 잘라 PopupMenu hover 스타일로 연결했다. 체크 비활성 (`checkbox_disabled_off/on.png`), 스크롤바 (`scrollbar_vertical.png`), 회색 자물쇠 (`lock_icon_disabled.png`) 도 잘라 넣었으나 연결할 자리가 없어 코드에는 쓰지 않았다. 테스트 209 / 실패 0. prompt.md 적용 기록을 갱신했다. 남은 것: 비활성 탭, 탭 포커스.
 **Context**: 일반 수정 요청, art/ui/settings/prompt.md 적용 기록, 설정창 v3 그림 교체 후속
+
+---
+
+## 드롭다운 선택 줄 여백 조정
+**Timestamp**: 2026-12-06T23:10:00+09:00
+**User Input**: "고쳐줘"
+**AI Response**: 드롭다운 펼친 목록의 선택 줄 (`dropdown_popup_highlight`) 테두리 여백을 12px 에서 4px (세로 6px) 로 줄여 라디오 버튼과 겹치지 않게 했다. 스크린샷 (창 크기 펼침) 으로 확인했다. 테스트 209 / 실패 0. 위치 이상은 캡처 스크립트가 popup_centered 로 열었기 때문이었고 게임 코드 문제는 아니었다 (show_popup 으로 재촬영).
+**Context**: 일반 수정 요청, scripts/ui/settings_panel.gd 드롭다운 스타일

@@ -412,7 +412,7 @@ func _skin() -> void:
 		ob.add_theme_stylebox_override("disabled", _tex("dropdown_disabled", Vector4(14, 14, 36, 14), Vector2(14, 4)))
 		ob.add_theme_icon_override("arrow", arrow)
 		ob.get_popup().add_theme_stylebox_override("panel", _tex("dropdown_popup_bg", Vector4(16, 16, 16, 16), Vector2(10, 10)))
-		ob.get_popup().add_theme_stylebox_override("hover", _tex("dropdown_popup_highlight", Vector4(12, 12, 12, 12), Vector2(10, 4)))
+		ob.get_popup().add_theme_stylebox_override("hover", _tex("dropdown_popup_highlight", Vector4(4, 6, 4, 6), Vector2(10, 4)))
 	for key in _sliders:
 		var sl: HSlider = _sliders[key]
 		sl.add_theme_stylebox_override("slider", _tex("slider_track", Vector4(12, 8, 12, 8), Vector2(0, 10)))
