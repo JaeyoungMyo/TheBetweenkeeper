@@ -125,3 +125,12 @@ text, letters, logo, watermark, photo, realistic, 3d render, busy pattern in cen
 6. 비활성 체크 상자, 비활성 탭
 7. 탭 포커스 (키보드로 탭에 포커스가 있을 때)
 8. 키 버튼 마우스 올림 상태 (지금은 포커스 그림을 같이 쓴다)
+
+## 적용 기록 (드롭다운 시트, 2026-12-06 · 2차)
+
+- 받은 시트 두 장 (`e91ec1de` · `bdef9a23`, 둘 다 투명 배경 RGBA) 에서 드롭다운 부품을 잘라 넣었다.
+- 본체: `dropdown_bg` (시트 A 왼쪽 위), `dropdown_focus` (시트 B 가운데, 빛 번짐 없는 것), `dropdown_disabled` (시트 A 회색).
+- 펼친 목록: `dropdown_popup_bg` (시트 B 가운데 큰 판), `dropdown_popup_highlight` (시트 B 보라 막대), 라디오 `radio_unchecked` · `radio_checked` (시트 B 오른쪽 원).
+- 화살표는 본체 그림 안에 들어 있어 `dropdown_arrow.png` 는 참고용으로만 두었다.
+- 스크롤바 (`scrollbar_vertical.png`) 는 잘라 두었지만 목록이 짧아 아직 연결하지 않았다.
+- 남은 것: 팝업 아래쪽 테두리가 두 줄로 보이는 부분 (원본 그림의 문제), 선택 줄 오른쪽 끝의 뾰족한 모양.

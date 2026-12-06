@@ -406,13 +406,15 @@ func _skin() -> void:
 	var arrow := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))  # 화살표는 바탕 그림에 들어 있다
 	for ob: OptionButton in [_window_size, _fps, _language]:
 		ob.custom_minimum_size = Vector2(170, 40)
-		ob.add_theme_stylebox_override("normal", _tex("dropdown_bg", Vector4(14, 14, 36, 14), Vector2(14, 4)))
+		ob.add_theme_stylebox_override("normal", _tex("dropdown_bg", Vector4(20, 20, 44, 20), Vector2(14, 4)))
 		for state in ["hover", "focus", "pressed"]:
-			ob.add_theme_stylebox_override(state, _tex("dropdown_focus", Vector4(14, 14, 36, 14), Vector2(14, 4)))
-		ob.add_theme_stylebox_override("disabled", _tex("dropdown_disabled", Vector4(14, 14, 36, 14), Vector2(14, 4)))
+			ob.add_theme_stylebox_override(state, _tex("dropdown_focus", Vector4(20, 20, 44, 20), Vector2(14, 4)))
+		ob.add_theme_stylebox_override("disabled", _tex("dropdown_disabled", Vector4(20, 20, 44, 20), Vector2(14, 4)))
 		ob.add_theme_icon_override("arrow", arrow)
-		ob.get_popup().add_theme_stylebox_override("panel", _tex("dropdown_popup_bg", Vector4(16, 16, 16, 16), Vector2(10, 10)))
-		ob.get_popup().add_theme_stylebox_override("hover", _tex("dropdown_popup_highlight", Vector4(4, 6, 4, 6), Vector2(10, 4)))
+		ob.get_popup().add_theme_stylebox_override("panel", _tex("dropdown_popup_bg", Vector4(14, 14, 14, 14), Vector2(10, 10)))
+		ob.get_popup().add_theme_icon_override("radio_unchecked", load(ART + "radio_unchecked.png"))
+		ob.get_popup().add_theme_icon_override("radio_checked", load(ART + "radio_checked.png"))
+		ob.get_popup().add_theme_stylebox_override("hover", _tex("dropdown_popup_highlight", Vector4(16, 16, 16, 16), Vector2(10, 2)))
 	for key in _sliders:
 		var sl: HSlider = _sliders[key]
 		sl.add_theme_stylebox_override("slider", _tex("slider_track", Vector4(12, 8, 12, 8), Vector2(0, 10)))
