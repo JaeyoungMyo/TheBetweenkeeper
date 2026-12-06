@@ -29,7 +29,7 @@ func test_roll_distribution_matches_weights() -> void:
 		counts[id] = int(counts.get(id, 0)) + 1
 	var bad := int(counts.get("speed_half", 0)) + int(counts.get("slow_pickup", 0))
 	expect(absf(float(bad) / n - 0.10) < 0.01, "bad share ~10%% (got %.4f)" % (float(bad) / n))
-	expect(absf(float(counts.get("speed_x2", 0)) / n - 0.20) < 0.01, "speed_x2 ~20%%")
+	expect(absf(float(counts.get("speed_x2", 0)) / n - 0.25) < 0.01, "speed_x2 ~25%%")
 
 
 func test_scroll_appears_about_one_percent_per_intake() -> void:
@@ -92,3 +92,22 @@ func test_sort_by_weight_within_slot() -> void:
 	fs.sort_by_weight()
 	expect(fs.slot_items[0] == [2, 3, 1], "sorted ids %s" % str(fs.slot_items[0]))
 	expect(fs.slot_weights[0] == [1, 2, 4], "sorted weights %s" % str(fs.slot_weights[0]))
+
+
+func test_floor_clear_is_rare() -> void:
+	expect(ScrollEffects.find("floor_clear")["weight"] == 5, "정리 is 5 of 100")
+
+
+func test_floor_to_shelves_moves_floor_items_not_bag() -> void:
+	ItemManager.reset_run()
+	var data: ItemData = load("res://data/items/potion_hp.tres")
+	var a := ItemManager.create_item(data, 0)
+	var b := ItemManager.create_item(data, 0)
+	a.state = ItemInstance.State.INCOMING
+	b.state = ItemInstance.State.INCOMING
+	var fs := FacilityState.new("shelf_floor_test", 1, 12)
+	var moved := ItemManager.floor_to_shelves([fs])
+	expect(moved == 2, "both floor items moved to shelf (got %d)" % moved)
+	expect(a.state == ItemInstance.State.STORED and b.state == ItemInstance.State.STORED, "items stored on shelf")
+	expect(ItemManager.carried_ids.is_empty(), "bag untouched")
+	ItemManager.reset_run()

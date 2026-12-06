@@ -543,8 +543,12 @@ func _use_scroll(item: ItemInstance) -> void:
 	var e := MagicService.cast(_magic_rng)
 	match e["id"]:
 		"floor_clear":
-			var moved := ItemManager.gather_floor()
-			show_message("정리: 바닥 아이템 %d개를 가방에 넣었어요" % moved if moved > 0 else "정리: 옮길 바닥 아이템이 없어요")
+			var states: Array = []
+			for s in shelves:
+				states.append(s.state)
+			var moved := ItemManager.floor_to_shelves(states)
+			_refresh()
+			show_message("정리: 바닥 아이템 %d개를 선반에 넣었어요" % moved if moved > 0 else "정리: 선반에 넣을 바닥 아이템이 없어요")
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			show_message("지혜: SP +%d" % int(e["sp"]))

@@ -62,21 +62,29 @@ func floor_position(pos: Vector2) -> Vector2:
 	return FloorRules.resolve(clamped, counts, floor_bounds, floor_blocked)
 
 
-## 주문서 정리: 바닥(INCOMING) 아이템을 가방에 들어갈 만큼 옮긴다. 옮긴 개수를 돌려준다 (SCR-06)
-func gather_floor() -> int:
+## 주문서 정리: 바닥(INCOMING) 아이템을 선반 칸에 들어갈 만큼 모두 넣는다. 가방은 건드리지 않는다 (SCR-06 개정)
+## facilities: FacilityState 배열. 넣은 개수를 돌려준다. 칸이 모자란 아이템은 바닥에 남는다
+func floor_to_shelves(facilities: Array) -> int:
 	var moved := 0
 	var ids := items.keys()
 	ids.sort()
 	for id in ids:
-		if not has_room():
-			break
 		var item: ItemInstance = items[id]
 		if item.state != ItemInstance.State.INCOMING:
 			continue
-		item.state = ItemInstance.State.CARRIED
-		carried_ids.append(item.instance_id)
-		item_state_changed.emit(item.instance_id, item.state)
-		moved += 1
+		var placed := false
+		for facility in facilities:
+			for slot in facility.slot_count:
+				item.state = ItemInstance.State.CARRIED  # place_into_facility 는 들고 있는 아이템만 받는다
+				if StorageService.place_into_facility(item, facility, slot)["ok"]:
+					placed = true
+					break
+				item.state = ItemInstance.State.INCOMING
+			if placed:
+				break
+		if placed:
+			item_state_changed.emit(item.instance_id, item.state)
+			moved += 1
 	return moved
 
 
