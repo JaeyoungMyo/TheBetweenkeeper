@@ -3389,3 +3389,12 @@ main_bg를 참고해줘"
 **User Input**: "이미지 만드는 프롬프트 요청은 항상 배경없이 png로 만들어달라는 요청을 넣게 rule에 추가해줘. 그리고 코드를 만들기전에는 항상 master 최신으로 pull해서 만들게해줘"
 **AI Response**: CLAUDE.md 에 두 규칙을 추가했다. (1) 이미지 프롬프트에는 항상 배경 없는 (투명) PNG 요청을 넣는다. (2) 코드를 만들기 전에 master 최신을 받아 작업 브랜치에 병합한다. 확인 시점에 origin/master 는 이미 HEAD 에 포함되어 있었다.
 **Context**: 일반 규칙 수정 (CLAUDE.md)
+
+---
+
+## 아이콘 zip 전달 방식 질문 답변 (시계 원형 배지 충돌 확인)
+**Timestamp**: 2026-12-07T23:14:30+09:00
+**User Input**: "@.../3fadc4a5-magic_icons_individual_pngs.zip 이렇게 주면되는거야?"
+**AI Response**: 전달 방식 (개별 투명 PNG 8장 + 스프라이트 시트) 은 적합하다고 답했다. 다만 각 그림에 원형 배지 테두리가 이미 있어 코드가 그리는 시계 테두리와 겹치고, 프롬프트의 "배경 없음" 요청과도 어긋난다. 파일 이름도 계획과 다르다 (06 창고 그림은 icon_shelf_sort 로 매핑이 모호). 가운데 그림만 잘라 시계 안에 넣는 안 (미리보기 scratchpad/icons_crop_preview.png) 과 배지 없이 재생성하는 안 중 선택을 요청했다. 프로젝트 파일은 바꾸지 않았다.
+**Context**: 일반 아트 요청 (art/ui/magic_icon/prompt.md, scripts/magic/magic_icon.gd)
+
