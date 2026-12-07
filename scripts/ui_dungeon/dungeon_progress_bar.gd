@@ -12,11 +12,13 @@ const LEGEND := "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색
 ## 가로: 왼쪽 0.31, 오른쪽 0.73 (9번 그림이 가장 좁음). 세로: 위 0.27 ~ 아래 0.72 (9번 그림이 가장 낮음)
 const PLATE_L := 0.31
 const PLATE_R := 0.73
-const TEXT_TOP := 0.27  # 글자 줄 (한 줄): 제목 · 단계 · 기록
+const TEXT_TOP := 0.30  # 글자 줄 (한 줄): 제목 · 단계 · 기록
 const TEXT_H := 0.20  # 글자 줄 높이 (바 크기 비율)
-const BAR_TOP := 0.56  # 칸 막대 위치 (바 높이의 비율)
-const BAR_H := 0.16
+const BAR_TOP := 0.60  # 칸 막대 위치 (바 높이의 비율)
+const BAR_H := 0.13
 const PAD := 10.0
+## 그림의 장식 (투명하지 않은 부분) 이 화면에서 차지하는 가로 폭. 던전마다 그림의 여백이 달라서 이 폭에 맞춰 배율을 정한다
+const ART_WIDTH := 950.0
 
 var _title: Label
 var _phase: Label
@@ -28,6 +30,7 @@ var _fill := 0.0
 var _phase_color := Color(1, 0.5, 0.3)
 var _bg: Texture2D = null
 var _bg_path := ""
+var _art_used := Rect2()  # 그림에서 투명하지 않은 부분 (그림 픽셀 좌표)
 
 
 func _ready() -> void:
@@ -96,12 +99,20 @@ func set_background(path: String) -> void:
 		return
 	_bg_path = path
 	_bg = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_art_used = Rect2(Vector2.ZERO, _bg.get_size()) if _bg != null else Rect2()
+	if _bg != null:
+		var used := _bg.get_image().get_used_rect()
+		if used.size.x > 0:
+			_art_used = Rect2(used.position, used.size)
 	queue_redraw()
 
 
 func _draw() -> void:
 	if _bg != null:
-		draw_texture_rect(_bg, Rect2(Vector2.ZERO, size), false)
+		# 장식 폭이 ART_WIDTH 가 되도록 배율을 정하고, 장식 가운데를 바 가운데에 맞춘다
+		var k := ART_WIDTH / _art_used.size.x
+		var origin := size * 0.5 - (_art_used.position + _art_used.size * 0.5) * k
+		draw_texture_rect(_bg, Rect2(origin, _bg.get_size() * k), false)
 	else:
 		draw_rect(Rect2(Vector2.ZERO, size), TRACK)
 	if _total <= 0:
