@@ -3506,3 +3506,12 @@ main_bg를 참고해줘"
 **AI Response**: 던전 이름을 설정에 넣었다 (dungeons.json 의 name). 1 마을 앞, 9 마왕성 입구, 10 마왕성은 요청대로이고, 2~8 은 내가 정했다 (초원 길, 어두운 숲, 오래된 광산, 고대 유적, 얼음 동굴, 황야 협곡, 용암 골짜기). 화면 제목, 던전 시작 메시지, 클리어 문구, 엔딩 크레딧에 이름을 쓴다. 던전별 입고 목록은 data/dungeons/dungeon_items.json 에 누적 목록으로 만들었고, 입고 풀은 여기서 읽는다 (DungeonTable.items_for). 기존 전역 INTAKE_ORDER 는 없앴다. 목록 길이는 intake_kinds 와 같다 (3, 5, 8, ... 29). 사람이 읽는 표는 aidlc-docs/construction/dungeon-items.md. 기획서 8.2 와 13.2 를 고쳤다. 검증: 테스트 221 통과 / 실패 0. 남은 것: 중간 던전 이름과 목록은 임시안이라 확인이 필요하고, 진행 바 제목 길이는 실제 화면에서 봐야 한다.
 **Context**: 던전 이름과 입고 풀 데이터화 (data/dungeons/, scripts/dungeon/, scripts/ui_dungeon/dungeon_ui.gd, scripts/ending/ending.gd, aidlc-docs/construction/dungeon-items.md)
 
+
+---
+
+## 던전 이름 화면 캡처 확인 (1, 5, 9, 10)
+**Timestamp**: 2026-12-08T08:11:07+09:00
+**User Input**: "던전이름별 캡쳐확인"
+**AI Response**: 게임 화면을 던전 1, 5, 9, 10 으로 각각 띄워 하단 진행 바를 캡처했다. 제목은 "1. 마을 앞", "5. 고대 유적", "9. 마왕성 입구", "10. 마왕성" 으로 나오고 진행 바 안에 들어갔다. 코드는 바꾸지 않았다.
+**Context**: 던전 이름 확인 (scripts/ui_dungeon/dungeon_ui.gd 진행 바)
+
