@@ -13,7 +13,7 @@
     "fixed_intake_battle1": [
       "potion_hp",
       "potion_hp",
-      "scroll",
+      "dagger",
       "sword",
       "sword"
     ],
@@ -150,7 +150,7 @@
     "quest_time_limit_sec": 15,
     "intake_min": 14,
     "intake_max": 18,
-    "intake_kinds": 30,
+    "intake_kinds": 29,
     "quest_reward_sp": 9
   }
 ]

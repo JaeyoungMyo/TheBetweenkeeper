@@ -3488,3 +3488,12 @@ main_bg를 참고해줘"
 **AI Response**: scripts/storage/storage_room.gd 에 영감 발동 시 플레이어 머리 위에 반짝이 별 2개와 "SP +N" 글자를 띄우는 연출을 넣었다. 글자는 팝 (커졌다가 제자리) 후 위로 떠오르며 약 1.2초에 사라진다. 별은 천천히 돈다. 얻은 수치는 실제 굴린 값과 같다. 지혜 (즉시 SP) 에는 넣지 않았다. 검증: 테스트 221 통과 / 실패 0. 캡처로 위치와 모양을 확인했다.
 **Context**: 주문서 연출 추가 (scripts/storage/storage_room.gd, 영감 sp_random)
 
+
+---
+
+## 주문서를 입고 아이템 풀에서 제거
+**Timestamp**: 2026-12-08T07:25:16+09:00
+**User Input**: "주문서는 아이템풀에서 제거."
+**AI Response**: scripts/dungeon/dungeon_rules.gd 의 INTAKE_ORDER 에서 scroll 을 뺐다. 주문서는 1.5% 추첨으로만 나온다. 던전 1 의 첫 전투 고정 입고 (data/dungeons/dungeons.json fixed_intake_battle1) 에 있던 주문서는 단검으로 바꿨다. 풀이 줄어 던전 10 의 입고 종류 수를 30 에서 29 로 바꿨고 (intake_kinds), 테스트 기대값도 맞췄다. 기획서 (4.5, 8.2, 11.6, 16, 17절, 변경 기록) 와 scroll-magic 문서 (design 6절, requirements 5절, plan) 를 함께 고쳤다. 검증: 테스트 221 통과 / 실패 0.
+**Context**: 주문서 입고 풀 제거 (scripts/dungeon/dungeon_rules.gd, data/dungeons/dungeons.json, tests/unit/test_edge_cases.gd, 기획서, aidlc-docs/construction/scroll-magic/)
+

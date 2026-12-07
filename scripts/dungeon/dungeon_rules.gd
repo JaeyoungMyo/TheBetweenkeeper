@@ -20,7 +20,8 @@ static func ensure_potion(ids: Array) -> Array:
 	return out
 
 
-const INTAKE_ORDER := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
+# 주문서는 입고 풀에서 뺐다 (2026-12-07). 주문서는 1.5% 추첨 (dungeon_ui.gd `_on_intake`) 으로만 나온다
+const INTAKE_ORDER := ["potion_hp", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato",
 	"jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
 
