@@ -10,13 +10,13 @@ const GAP := 6.0
 const LEGEND := "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
 ## 글자와 막대를 올리는 판 (바 크기의 비율). 던전 1~10 그림의 안쪽 어두운 판을 재서 모두 들어가는 범위로 잡았다.
 ## 가로: 왼쪽 0.31, 오른쪽 0.73 (9번 그림이 가장 좁음). 세로: 위 0.27 ~ 아래 0.72 (9번 그림이 가장 낮음)
-const PLATE_L := 0.31
-const PLATE_R := 0.73
+const PLATE_L := 0.32
+const PLATE_R := 0.68
 const TEXT_TOP := 0.30  # 글자 줄 (한 줄): 제목 · 단계 · 기록
 const TEXT_H := 0.20  # 글자 줄 높이 (바 크기 비율)
 const BAR_TOP := 0.60  # 칸 막대 위치 (바 높이의 비율)
 const BAR_H := 0.13
-const PAD := 10.0
+const PAD := 8.0
 ## 그림의 장식 (투명하지 않은 부분) 이 화면에서 차지하는 가로 폭. 던전마다 그림의 여백이 달라서 이 폭에 맞춰 배율을 정한다
 const ART_WIDTH := 950.0
 
@@ -101,10 +101,28 @@ func set_background(path: String) -> void:
 	_bg = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	_art_used = Rect2(Vector2.ZERO, _bg.get_size()) if _bg != null else Rect2()
 	if _bg != null:
-		var used := _bg.get_image().get_used_rect()
-		if used.size.x > 0:
-			_art_used = Rect2(used.position, used.size)
+		_art_used = _visible_extent(_bg.get_image())
 	queue_redraw()
+
+
+## 눈에 보이는 장식의 범위 (알파 0.2 이상). 흐릿한 안개 픽셀은 무시해서 그림마다 폭을 같게 잰다
+func _visible_extent(img: Image) -> Rect2:
+	var w := img.get_width()
+	var h := img.get_height()
+	var left := w
+	var right := -1
+	var top := h
+	var bottom := -1
+	for x in w:
+		for y in h:
+			if img.get_pixel(x, y).a >= 0.2:
+				left = mini(left, x)
+				right = maxi(right, x)
+				top = mini(top, y)
+				bottom = maxi(bottom, y)
+	if right < 0:
+		return Rect2(Vector2.ZERO, Vector2(w, h))
+	return Rect2(Vector2(left, top), Vector2(right - left + 1, bottom - top + 1))
 
 
 func _draw() -> void:
