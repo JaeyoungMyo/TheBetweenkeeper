@@ -7,9 +7,10 @@ const TRACK := Color(0.12, 0.1, 0.16, 0.9)
 const DONE := Color(0.95, 0.78, 0.3)
 const TODO := Color(0.42, 0.4, 0.5)  # 남은 칸도 배경과 구분되게
 const GAP := 6.0
-## 배경 그림의 판 (가운데 글자 자리) 이 그림 가로의 이 비율 안에 있다 (1360 기준 250 ~ 1110)
-const PLATE_L := 250.0 / 1360.0
-const PLATE_R := 1110.0 / 1360.0
+## 글자와 막대를 올리는 판의 가로 범위 (바 가로의 비율). 던전 1~10 그림의 판을 재 보니 왼쪽 0.26~0.31, 오른쪽 0.72~0.77 이었다.
+## 장식이 가장 넓은 그림 (9번) 에 맞춰 안쪽 범위를 쓴다
+const PLATE_L := 0.32
+const PLATE_R := 0.70
 const PAD := 14.0
 
 var _title: Label
@@ -27,10 +28,10 @@ var _bg_path := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 22)
-	_phase = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER, 22)
-	_info = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_RIGHT, 17)
-	_legend = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 12)
+	_title = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 20)
+	_phase = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER, 20)
+	_info = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_RIGHT, 15)
+	_legend = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 11)
 	_legend.text = "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
 	_legend.add_theme_color_override("font_color", Color(0.7, 0.68, 0.78))
 	resized.connect(_layout)
@@ -57,16 +58,17 @@ func _plate_right() -> float:
 
 
 func _layout() -> void:
+	# 줄 1: 제목 (왼쪽) · 쓰러짐과 바닥 (오른쪽), 줄 2: 단계 (가운데), 줄 3: 칸 막대, 줄 4: 설명
 	var h := size.y
-	var top := h * 0.11
-	_title.position = Vector2(_plate_left(), top)
-	_title.size = Vector2(size.x * 0.3, 30)
-	_phase.position = Vector2(0, top)
-	_phase.size = Vector2(size.x, 30)
-	_info.position = Vector2(_plate_left(), top + 2)
-	_info.size = Vector2(_plate_right() - _plate_left(), 26)
-	_legend.position = Vector2(_plate_left(), h * 0.79)
-	_legend.size = Vector2(_plate_right() - _plate_left(), 16)
+	var pw := _plate_right() - _plate_left()
+	_title.position = Vector2(_plate_left(), h * 0.08)
+	_title.size = Vector2(pw, 28)
+	_info.position = Vector2(_plate_left(), h * 0.08 + 3)
+	_info.size = Vector2(pw, 26)
+	_phase.position = Vector2(_plate_left(), h * 0.36)
+	_phase.size = Vector2(pw, 26)
+	_legend.position = Vector2(_plate_left(), h * 0.80)
+	_legend.size = Vector2(pw, 16)
 
 
 ## view: title (왼쪽 글자), phase (가운데 글자), info (오른쪽 글자), total (전투 수), done (끝난 전투 수),
@@ -102,8 +104,8 @@ func _draw() -> void:
 		return
 	var x0 := _plate_left()
 	var width := _plate_right() - x0
-	var bar_top := size.y * 0.42
-	var bar_h := size.y * 0.18
+	var bar_top := size.y * 0.58
+	var bar_h := size.y * 0.15
 	var seg := (width - GAP * (_total - 1)) / _total
 	for i in _total:
 		var rect := Rect2(x0 + i * (seg + GAP), bar_top, seg, bar_h)
