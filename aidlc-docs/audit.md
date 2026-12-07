@@ -3560,3 +3560,12 @@ main_bg를 참고해줘"
 **AI Response**: DungeonTable.bar_background_path(no) 를 추가하고 (10 이후는 10번), DungeonProgressBar.set_background 로 배경 그림을 그린다. 던전 화면의 _refresh_progress 가 던전마다 경로를 넘긴다. 검증: 테스트 221 통과 / 실패 0. 캡처 (던전 1, 5, 9, 10) 로 확인했더니 문제가 있다. 그림은 1360x128 이고 가운데 판이 가로 약 430px (1x) 뿐인데, 진행 바는 680x64 이라 제목, 단계, 쓰러짐 글자가 장식 위에 올라간다. 그림을 그대로 줄이면 장식이 글자와 겹친다. 해결 방법은 두 가지 (그림을 680x64 에 맞게 다시 만들기, 또는 진행 바를 키우고 글자 자리를 다시 짜기) 이고, 사용자 결정이 필요하다.
 **Context**: 던전 진행 바 배경 연결 (scripts/ui_dungeon/dungeon_progress_bar.gd, scripts/dungeon/dungeon_table.gd, scripts/ui_dungeon/dungeon_ui.gd)
 
+
+---
+
+## 진행 바 배경 크기 문제: 프롬프트 md 의 영역 나눔 오류 인정
+**Timestamp**: 2026-12-08T08:26:58+09:00
+**User Input**: "아니 너가 저렇게 프롬프트에 부탁하라매"
+**AI Response**: 원인은 내가 쓴 프롬프트 md 에 있다. 영역 나눔을 글자 자리 없이 정해서, 680x64 진행 바에서는 글자와 장식이 겹친다. art/dungeon_bar/prompt.md 에 1-1절을 더해 실제 크기 제약을 적었다. 해결은 진행 바를 키우고 그림을 다시 그리는 것 (권장) 또는 장식을 40px 안쪽으로 줄이는 것이다. 코드는 바꾸지 않았다.
+**Context**: 던전 진행 바 아트 프롬프트 수정 (art/dungeon_bar/prompt.md)
+
