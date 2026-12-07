@@ -19,6 +19,8 @@ var _done := 0
 var _active := -1
 var _fill := 0.0
 var _phase_color := Color(1, 0.5, 0.3)
+var _bg: Texture2D = null
+var _bg_path := ""
 
 
 func _ready() -> void:
@@ -65,8 +67,20 @@ func set_view(title: String, phase: String, info: String, total: int, done: int,
 	queue_redraw()
 
 
+## 배경 그림 (던전마다 다름). 같은 경로면 다시 읽지 않는다. 경로가 없으면 기본 어두운 바탕
+func set_background(path: String) -> void:
+	if path == _bg_path:
+		return
+	_bg_path = path
+	_bg = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), TRACK)
+	if _bg != null:
+		draw_texture_rect(_bg, Rect2(Vector2.ZERO, size), false)
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), TRACK)
 	if _total <= 0:
 		return
 	var x0 := 14.0

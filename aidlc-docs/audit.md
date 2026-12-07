@@ -3551,3 +3551,12 @@ main_bg를 참고해줘"
 **AI Response**: zip 의 bg_dungeon_01 ~ 10.png 10장을 art/dungeon_bar/ 에 그대로 넣었다. 모두 1360x128 RGBA 이고 바깥은 투명하다 (알파 0 확인). 접촉 시트로 던전 순서와 장식 (울타리, 꽃, 숲, 광산, 석조 문, 얼음, 붉은 바위, 용암, 철문, 마법 탑) 을 확인했다. 코드는 아직 연결하지 않았다. 남은 것: DungeonProgressBar 가 던전 번호로 배경을 고르고, 강조색 막대와 글자를 올리는 연결 작업.
 **Context**: 던전 진행 바 아트 적용 (art/dungeon_bar/)
 
+
+---
+
+## 진행 바에 던전별 배경 그림 연결 (크기 문제 미해결)
+**Timestamp**: 2026-12-08T08:23:48+09:00
+**User Input**: "진행 바에 배경 연결해줘"
+**AI Response**: DungeonTable.bar_background_path(no) 를 추가하고 (10 이후는 10번), DungeonProgressBar.set_background 로 배경 그림을 그린다. 던전 화면의 _refresh_progress 가 던전마다 경로를 넘긴다. 검증: 테스트 221 통과 / 실패 0. 캡처 (던전 1, 5, 9, 10) 로 확인했더니 문제가 있다. 그림은 1360x128 이고 가운데 판이 가로 약 430px (1x) 뿐인데, 진행 바는 680x64 이라 제목, 단계, 쓰러짐 글자가 장식 위에 올라간다. 그림을 그대로 줄이면 장식이 글자와 겹친다. 해결 방법은 두 가지 (그림을 680x64 에 맞게 다시 만들기, 또는 진행 바를 키우고 글자 자리를 다시 짜기) 이고, 사용자 결정이 필요하다.
+**Context**: 던전 진행 바 배경 연결 (scripts/ui_dungeon/dungeon_progress_bar.gd, scripts/dungeon/dungeon_table.gd, scripts/ui_dungeon/dungeon_ui.gd)
+

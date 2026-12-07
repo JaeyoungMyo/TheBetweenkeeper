@@ -192,6 +192,7 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		fill = 1.0 - _gap_timer / BATTLE_GAP_SEC
 		phase = "정비 · 다음 전투까지 %d초" % ceili(_gap_timer)
 		color = Color(0.45, 0.75, 1)
+	_progress.set_background(DungeonTable.bar_background_path(flow.dungeon_no))
 	_progress.set_view(title, phase, info, total, done, active, fill, color)
 
 
