@@ -3479,3 +3479,12 @@ main_bg를 참고해줘"
 **AI Response**: 기획서 (v1.3 안) 에 v1.3 수정 (2026-12-07) 기록을 넣고, 4.1 주문서 행을 고쳤고, 4.5절 (주문서 즉시 사용 마법: 출현, 발동, 효과 9종 표, 지속 효과 규칙, 표시) 을 새로 썼다. 11.6 엔딩 (자막 없음, 주문서 사용 줄, 관리인님 문구, 완성 그림), 14.1 (MagicService), 14.2, 15 (221 통과), 16 · 17 (주문서 줄, 입고 풀 미해결) 을 현재 코드에 맞췄다. aidlc-docs/construction/scroll-magic/ 의 design.md 는 현재 구현으로 다시 썼고, requirements.md 는 SCR-01 ~ SCR-18 현재 상태로 고쳤다. plan.md 는 과거 기록은 두고 끝에 현재 상태를 덧붙였다. TEST.md 에 주문서 테스트 행 (12개) 을 추가했다. art/ending/prompt.md 와 art/ui/magic_icon/prompt.md 는 자막 없음, 배지 그림 사용을 반영했다. 발견한 불일치: 입고 풀 INTAKE_ORDER 에 scroll 이 있어 설계 1.5% 외에 풀 추첨으로도 주문서가 나온다 (던전 1 은 풀 3종). 코드는 바꾸지 않았고 사용자 결정 대기로 두었다. 바꾸지 않은 문서: 역사 기록 (inception, balance, verification QA 보고서, current-state 2026-11-29, audit). 검증: 테스트 221 통과 / 실패 0.
 **Context**: 문서 갱신 (기획서 v1.3, aidlc-docs/construction/scroll-magic/, TEST.md, art 프롬프트)
 
+
+---
+
+## 영감 발동 시 머리 위 SP 팝업 (반짝이 + SP +N)
+**Timestamp**: 2026-12-08T07:23:08+09:00
+**User Input**: "영감을 얻으면 주문서위에 뭔가 뾰롱하면서 sp +5 이런 효과가 보이게 해줘"
+**AI Response**: scripts/storage/storage_room.gd 에 영감 발동 시 플레이어 머리 위에 반짝이 별 2개와 "SP +N" 글자를 띄우는 연출을 넣었다. 글자는 팝 (커졌다가 제자리) 후 위로 떠오르며 약 1.2초에 사라진다. 별은 천천히 돈다. 얻은 수치는 실제 굴린 값과 같다. 지혜 (즉시 SP) 에는 넣지 않았다. 검증: 테스트 221 통과 / 실패 0. 캡처로 위치와 모양을 확인했다.
+**Context**: 주문서 연출 추가 (scripts/storage/storage_room.gd, 영감 sp_random)
+
