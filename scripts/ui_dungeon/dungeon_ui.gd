@@ -774,13 +774,14 @@ func _build_hud() -> void:
 	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_box.add_child(_quest_text)
 	add_child(_quest_box)
-	# 내용이 길어지면 위로 자라도록 아래쪽 (화면 하단 여백 8) 에 맞춘다. 아래가 잘리지 않게
-	_quest_box.resized.connect(func() -> void: _quest_box.position.y = 712.0 - _quest_box.size.y)
+	# 내용이 길어지면 위로 자라도록 진행 바 위쪽 (바 위 여백 8) 에 맞춘다. 바와 겹치지 않게
+	_quest_box.resized.connect(func() -> void: _quest_box.position.y = 582.0 - _quest_box.size.y)
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	_progress.position = Vector2(40, 600)
-	_progress.size = Vector2(1200, 113)  # 배경 그림 1360x128 과 같은 비율 (113 ≈ 1200 / 10.6)
+	# 화면 가로 전체 (1280). 배경 그림 1360x128 과 같은 비율 (120 ≈ 1280 / 10.6). 이보다 넓으면 화면 밖으로 나간다
+	_progress.position = Vector2(0, 590)
+	_progress.size = Vector2(1280, 120)
 	add_child(_progress)
 
 

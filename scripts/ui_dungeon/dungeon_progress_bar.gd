@@ -7,16 +7,20 @@ const TRACK := Color(0.12, 0.1, 0.16, 0.9)
 const DONE := Color(0.95, 0.78, 0.3)
 const TODO := Color(0.42, 0.4, 0.5)  # 남은 칸도 배경과 구분되게
 const GAP := 6.0
-## 글자와 막대를 올리는 판의 가로 범위 (바 가로의 비율). 던전 1~10 그림의 판을 재 보니 왼쪽 0.26~0.31, 오른쪽 0.72~0.77 이었다.
-## 장식이 가장 넓은 그림 (9번) 에 맞춰 안쪽 범위를 쓴다
-const PLATE_L := 0.32
-const PLATE_R := 0.70
-const PAD := 14.0
+const LEGEND := "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
+## 글자와 막대를 올리는 판 (바 크기의 비율). 던전 1~10 그림의 안쪽 어두운 판을 재서 모두 들어가는 범위로 잡았다.
+## 가로: 왼쪽 0.31, 오른쪽 0.73 (9번 그림이 가장 좁음). 세로: 위 0.27 ~ 아래 0.72 (9번 그림이 가장 낮음)
+const PLATE_L := 0.31
+const PLATE_R := 0.73
+const TEXT_TOP := 0.27  # 글자 줄 (한 줄): 제목 · 단계 · 기록
+const TEXT_H := 0.20  # 글자 줄 높이 (바 크기 비율)
+const BAR_TOP := 0.56  # 칸 막대 위치 (바 높이의 비율)
+const BAR_H := 0.16
+const PAD := 10.0
 
 var _title: Label
 var _phase: Label
 var _info: Label
-var _legend: Label
 var _total := 0
 var _done := 0
 var _active := -1
@@ -27,28 +31,27 @@ var _bg_path := ""
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 20)
-	_phase = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER, 20)
-	_info = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_RIGHT, 15)
-	_legend = _make_label(Vector2.ZERO, HORIZONTAL_ALIGNMENT_LEFT, 11)
-	_legend.text = "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
-	_legend.add_theme_color_override("font_color", Color(0.7, 0.68, 0.78))
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	tooltip_text = LEGEND
+	_title = _make_label(HORIZONTAL_ALIGNMENT_LEFT, 16)
+	_phase = _make_label(HORIZONTAL_ALIGNMENT_CENTER, 16)
+	_info = _make_label(HORIZONTAL_ALIGNMENT_RIGHT, 14)
+	_info.add_theme_color_override("font_color", Color(0.85, 0.83, 0.92))
 	resized.connect(_layout)
 	_layout()
 
 
-func _make_label(pos: Vector2, align: HorizontalAlignment, font_size: int) -> Label:
+func _make_label(align: HorizontalAlignment, font_size: int) -> Label:
 	var l := Label.new()
-	l.position = pos
 	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	return l
 
 
-## 글자와 막대의 자리: 판 (PLATE_L ~ PLATE_R) 안에 둔다. 세로는 높이 비율
+## 판의 가로 범위 (글자와 막대는 이 안에만 둔다)
 func _plate_left() -> float:
 	return size.x * PLATE_L + PAD
 
@@ -58,17 +61,18 @@ func _plate_right() -> float:
 
 
 func _layout() -> void:
-	# 줄 1: 제목 (왼쪽) · 쓰러짐과 바닥 (오른쪽), 줄 2: 단계 (가운데), 줄 3: 칸 막대, 줄 4: 설명
+	# 한 줄: 제목 (왼쪽) · 단계 (가운데) · 쓰러짐과 바닥 (오른쪽), 그 아래: 칸 막대
 	var h := size.y
-	var pw := _plate_right() - _plate_left()
-	_title.position = Vector2(_plate_left(), h * 0.08)
-	_title.size = Vector2(pw, 28)
-	_info.position = Vector2(_plate_left(), h * 0.08 + 3)
-	_info.size = Vector2(pw, 26)
-	_phase.position = Vector2(_plate_left(), h * 0.36)
-	_phase.size = Vector2(pw, 26)
-	_legend.position = Vector2(_plate_left(), h * 0.80)
-	_legend.size = Vector2(pw, 16)
+	var x0 := _plate_left()
+	var pw := _plate_right() - x0
+	var row := Vector2(x0, h * TEXT_TOP)
+	var row_size := Vector2(pw, h * TEXT_H)
+	_title.position = row
+	_title.size = row_size
+	_phase.position = row
+	_phase.size = row_size
+	_info.position = row
+	_info.size = row_size
 
 
 ## view: title (왼쪽 글자), phase (가운데 글자), info (오른쪽 글자), total (전투 수), done (끝난 전투 수),
@@ -104,8 +108,8 @@ func _draw() -> void:
 		return
 	var x0 := _plate_left()
 	var width := _plate_right() - x0
-	var bar_top := size.y * 0.58
-	var bar_h := size.y * 0.15
+	var bar_top := size.y * BAR_TOP
+	var bar_h := size.y * BAR_H
 	var seg := (width - GAP * (_total - 1)) / _total
 	for i in _total:
 		var rect := Rect2(x0 + i * (seg + GAP), bar_top, seg, bar_h)
