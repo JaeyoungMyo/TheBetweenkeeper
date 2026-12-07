@@ -3470,3 +3470,12 @@ main_bg를 참고해줘"
 **AI Response**: 주문서 출현 확률을 1% 에서 1.5% 로 올렸다 (ScrollEffects.SCROLL_CHANCE). 즉시 효과 "영감" (sp_random) 을 추가했다. 발동하면 SP 1~10 을 무작위로 얻고 가중치는 20 이다. 나머지 가중치는 합 100 을 유지하도록 조절했다: 질풍 25→20, 날쌘 손 20→15, 가벼운 짐 15→12, 지혜 15→10, 정돈 10→8 (정리 5, 둔화 5, 무거운 손 5 는 그대로). 좋은 효과 90, 나쁜 효과 10 은 그대로다. storage_room.gd 에서 영감의 SP 를 굴려 적립하고 메시지를 보인다. 테스트: 질풍 비율 기대값을 20% 로, 주문서 비율 기대값을 1.5% 로 고쳤고, 영감 테스트 1개를 추가했다. 검증: 테스트 221 통과 / 실패 0. 남은 것: 기획서 (SCR-01 등) 의 1% 와 효과 표 숫자는 아직 옛 값이다. 필요하면 맞춘다.
 **Context**: 주문서 기능 조정 (scripts/magic/scroll_effects.gd, scripts/storage/storage_room.gd, tests/unit/test_scroll_effects.gd)
 
+
+---
+
+## 기획서와 문서를 코드 기준으로 갱신 (주문서 · 엔딩 · 아이콘)
+**Timestamp**: 2026-12-08T07:21:20+09:00
+**User Input**: "기획서랑 문서를 코드기준으로 모두 업데이트해줘"
+**AI Response**: 기획서 (v1.3 안) 에 v1.3 수정 (2026-12-07) 기록을 넣고, 4.1 주문서 행을 고쳤고, 4.5절 (주문서 즉시 사용 마법: 출현, 발동, 효과 9종 표, 지속 효과 규칙, 표시) 을 새로 썼다. 11.6 엔딩 (자막 없음, 주문서 사용 줄, 관리인님 문구, 완성 그림), 14.1 (MagicService), 14.2, 15 (221 통과), 16 · 17 (주문서 줄, 입고 풀 미해결) 을 현재 코드에 맞췄다. aidlc-docs/construction/scroll-magic/ 의 design.md 는 현재 구현으로 다시 썼고, requirements.md 는 SCR-01 ~ SCR-18 현재 상태로 고쳤다. plan.md 는 과거 기록은 두고 끝에 현재 상태를 덧붙였다. TEST.md 에 주문서 테스트 행 (12개) 을 추가했다. art/ending/prompt.md 와 art/ui/magic_icon/prompt.md 는 자막 없음, 배지 그림 사용을 반영했다. 발견한 불일치: 입고 풀 INTAKE_ORDER 에 scroll 이 있어 설계 1.5% 외에 풀 추첨으로도 주문서가 나온다 (던전 1 은 풀 3종). 코드는 바꾸지 않았고 사용자 결정 대기로 두었다. 바꾸지 않은 문서: 역사 기록 (inception, balance, verification QA 보고서, current-state 2026-11-29, audit). 검증: 테스트 221 통과 / 실패 0.
+**Context**: 문서 갱신 (기획서 v1.3, aidlc-docs/construction/scroll-magic/, TEST.md, art 프롬프트)
+

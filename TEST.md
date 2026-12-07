@@ -63,6 +63,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 마을 흐름 | `test_village_flow.gd` | 2 | 분류별 판매, 제한 시간 판매, 남은 아이템 맵 복귀 |
 | 던전 끝 증강 제안 | `test_run_end_offer.gd` | 3 | B 키는 아무것도 안 열림, Esc 는 한 번 더 확인 후 넘김 (SP 안 씀, 후보 버림, 메뉴 안 열림), 구매하면 한 번만 다음 단계로, 걸린 시간 소수점 누적 |
 | 판 통계 · 엔딩 | `test_run_stats.gd` | 2 | 통계 올리기 · 판 초기화, 엔딩 크레딧이 판 통계를 보여 줌 |
+| 주문서 마법 | `test_scroll_effects.gd` | 12 | 가중치 합 100 (좋음 90 · 나쁨 10), 제거된 효과 없음, 추첨 분포, 출현 1.5%, 지속 효과 갱신 · 상한 60초 · 속도 우선 · 만료 · 일시정지, 해제, 정돈 정렬, 정리는 바닥만, 영감 1~10 (가중치 20) |
 | 여러 개 꺼내기 | `test_multi_take.gd` | 2 | Space 표시 후 X 로 한꺼번에, 전달 영역에서 다시 집기 |
 | 저장 흐름 | `test_save_flow.gd` | 2 | 던전 클리어 저장, 마을 종료 저장 (`village_clear`) |
 | 이어하기 | `test_continue_flow.gd` | 3 | 저장 지점에서 재개, 손상 파일 처리 |
