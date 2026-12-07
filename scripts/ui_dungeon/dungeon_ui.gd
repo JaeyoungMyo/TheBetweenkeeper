@@ -779,8 +779,8 @@ func _build_hud() -> void:
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	_progress.position = Vector2(300, 648)
-	_progress.size = Vector2(680, 64)
+	_progress.position = Vector2(220, 614)
+	_progress.size = Vector2(1040, 98)  # 배경 그림 1360x128 과 같은 비율 (98 ≈ 1040 / 10.6)
 	add_child(_progress)
 
 
