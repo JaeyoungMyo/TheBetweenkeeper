@@ -758,7 +758,7 @@ func _announce(text: String, color: Color) -> void:
 func _build_hud() -> void:
 	_quest_box = PanelContainer.new()
 	# 아이템 목록과 같은 왼쪽 열 (x 16, 폭 184): 방 테두리 (x 212) 를 넘지 않게
-	_quest_box.position = Vector2(16, 560)
+	_quest_box.position = Vector2(16, 380)  # 진행 바를 넓히면서 왼쪽 아래에서 위로 올렸다
 	_quest_box.custom_minimum_size = Vector2(184, 0)
 	_quest_box.visible = false
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -779,8 +779,8 @@ func _build_hud() -> void:
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	_progress.position = Vector2(220, 614)
-	_progress.size = Vector2(1040, 98)  # 배경 그림 1360x128 과 같은 비율 (98 ≈ 1040 / 10.6)
+	_progress.position = Vector2(40, 600)
+	_progress.size = Vector2(1200, 113)  # 배경 그림 1360x128 과 같은 비율 (113 ≈ 1200 / 10.6)
 	add_child(_progress)
 
 
