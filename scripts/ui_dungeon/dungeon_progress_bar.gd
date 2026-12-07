@@ -8,21 +8,23 @@ const DONE := Color(0.95, 0.78, 0.3)
 const TODO := Color(0.42, 0.4, 0.5)  # 남은 칸도 배경과 구분되게
 const GAP := 6.0
 const LEGEND := "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
-## 글자와 막대를 올리는 판 (바 크기의 비율). 던전 1~10 그림의 안쪽 어두운 판을 재서 모두 들어가는 범위로 잡았다.
-## 가로: 왼쪽 0.31, 오른쪽 0.73 (9번 그림이 가장 좁음). 세로: 위 0.27 ~ 아래 0.72 (9번 그림이 가장 낮음)
+const OUTLINE := Color(0, 0, 0, 0.85)
+## 글자와 막대를 올리는 판 (바 크기의 비율). 던전 1~10 그림의 안쪽 어두운 판을 재서 모두 들어가는 범위로 잡았다 (v2 그림 기준)
 const PLATE_L := 0.32
 const PLATE_R := 0.68
-const TEXT_TOP := 0.30  # 글자 줄 (한 줄): 제목 · 단계 · 기록
-const TEXT_H := 0.20  # 글자 줄 높이 (바 크기 비율)
-const BAR_TOP := 0.60  # 칸 막대 위치 (바 높이의 비율)
-const BAR_H := 0.13
 const PAD := 8.0
+## 줄 위치 (바 높이의 비율): 제목 줄, 단계 줄, 칸 막대
+const TITLE_TOP := 0.20
+const TITLE_H := 0.22
+const PHASE_TOP := 0.43
+const PHASE_H := 0.19
+const BAR_TOP := 0.66
+const BAR_H := 0.13
 ## 그림의 장식 (투명하지 않은 부분) 이 화면에서 차지하는 가로 폭. 던전마다 그림의 여백이 달라서 이 폭에 맞춰 배율을 정한다
 const ART_WIDTH := 950.0
 
 var _title: Label
 var _phase: Label
-var _info: Label
 var _total := 0
 var _done := 0
 var _active := -1
@@ -30,25 +32,26 @@ var _fill := 0.0
 var _phase_color := Color(1, 0.5, 0.3)
 var _bg: Texture2D = null
 var _bg_path := ""
-var _art_used := Rect2()  # 그림에서 투명하지 않은 부분 (그림 픽셀 좌표)
+var _art_used := Rect2()  # 그림에서 눈에 보이는 장식 부분 (그림 픽셀 좌표)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = LEGEND
-	_title = _make_label(HORIZONTAL_ALIGNMENT_LEFT, 16)
-	_phase = _make_label(HORIZONTAL_ALIGNMENT_CENTER, 16)
-	_info = _make_label(HORIZONTAL_ALIGNMENT_RIGHT, 14)
-	_info.add_theme_color_override("font_color", Color(0.85, 0.83, 0.92))
+	_title = _make_label(18, Color(0.97, 0.96, 1.0))
+	_phase = _make_label(15, Color(1, 1, 1))
 	resized.connect(_layout)
 	_layout()
 
 
-func _make_label(align: HorizontalAlignment, font_size: int) -> Label:
+func _make_label(font_size: int, color: Color) -> Label:
 	var l := Label.new()
-	l.horizontal_alignment = align
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", OUTLINE)
+	l.add_theme_constant_override("outline_size", 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	return l
@@ -64,27 +67,22 @@ func _plate_right() -> float:
 
 
 func _layout() -> void:
-	# 한 줄: 제목 (왼쪽) · 단계 (가운데) · 쓰러짐과 바닥 (오른쪽), 그 아래: 칸 막대
+	# 가운데 정렬: 제목 (위), 단계 (가운데 줄), 그 아래 칸 막대
 	var h := size.y
 	var x0 := _plate_left()
 	var pw := _plate_right() - x0
-	var row := Vector2(x0, h * TEXT_TOP)
-	var row_size := Vector2(pw, h * TEXT_H)
-	_title.position = row
-	_title.size = row_size
-	_phase.position = row
-	_phase.size = row_size
-	_info.position = row
-	_info.size = row_size
+	_title.position = Vector2(x0, h * TITLE_TOP)
+	_title.size = Vector2(pw, h * TITLE_H)
+	_phase.position = Vector2(x0, h * PHASE_TOP)
+	_phase.size = Vector2(pw, h * PHASE_H)
 
 
-## view: title (왼쪽 글자), phase (가운데 글자), info (오른쪽 글자), total (전투 수), done (끝난 전투 수),
+## view: title (제목), phase (단계 글자), total (전투 수), done (끝난 전투 수),
 ## active (진행 중인 칸 번호, -1 이면 없음), fill (진행 중인 칸이 찬 비율 0~1), color (진행 중인 칸 색)
-func set_view(title: String, phase: String, info: String, total: int, done: int, active: int, fill: float, color: Color) -> void:
+func set_view(title: String, phase: String, total: int, done: int, active: int, fill: float, color: Color) -> void:
 	_title.text = title
 	_phase.text = phase
 	_phase.add_theme_color_override("font_color", color)
-	_info.text = info
 	_total = total
 	_done = done
 	_active = active

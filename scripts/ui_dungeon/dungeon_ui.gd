@@ -157,7 +157,6 @@ func _refresh_hud() -> void:
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "%d. %s" % [flow.dungeon_no, DungeonTable.name_for(flow.dungeon_no)]
-	var info := "쓰러짐 %d회 · 바닥 %d/%d" % [DungeonManager.failures.count, DungeonManager.floor_count(), DungeonManager.floor_limit()]
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
@@ -193,7 +192,7 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		phase = "정비 · 다음 전투까지 %d초" % ceili(_gap_timer)
 		color = Color(0.45, 0.75, 1)
 	_progress.set_background(DungeonTable.bar_background_path(flow.dungeon_no))
-	_progress.set_view(title, phase, info, total, done, active, fill, color)
+	_progress.set_view(title, phase, total, done, active, fill, color)
 
 
 ## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)
