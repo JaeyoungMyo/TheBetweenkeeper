@@ -3533,3 +3533,12 @@ main_bg를 참고해줘"
 **AI Response**: 사용자 시안은 무시하고 10장을 직접 만들었다. art/dungeon_bar/make_bars.py (PIL, 절차적으로 그림) 로 bg_dungeon_01.png ~ bg_dungeon_10.png (1360x128, 투명 배경) 을 만들었다. 가운데 판 (x 250~1110) 은 글자 자리로 비우고 어둡게 했고, 좌우 장식 폭은 프롬프트 md 표 (180~320) 를 따랐다. 던전마다 판 색과 강조색, 장식 (울타리, 풀, 숲, 광산 지지대, 돌기둥, 얼음, 바위, 화산, 철문, 마법 탑) 이 다르다. 접촉 시트로 10장을 확인했다. 장식은 단순한 도형이라 그림 도구로 다시 그리는 것이 좋을 수 있다. art/dungeon_bar/prompt.md 의 현재 상태 줄을 고쳤다. 코드는 바꾸지 않았다.
 **Context**: 아트 제작 (art/dungeon_bar/)
 
+
+---
+
+## 던전 진행 바 배경: md 만 남기고 임시 그림 제거
+**Timestamp**: 2026-12-08T08:19:28+09:00
+**User Input**: "아니...md로 만들어달라고ㅋㅋㅋㅋㅋ"
+**AI Response**: 사용자는 그림이 아니라 md 를 원했다. 앞 턴에서 만든 bg_dungeon_01~10.png 와 make_bars.py 를 지웠다 (git 기록에는 남는다). art/dungeon_bar/prompt.md 만 남기고 현재 상태 문구를 "그림은 따로 만든다" 로 바꿨다. 코드는 바꾸지 않았다.
+**Context**: 아트 프롬프트 정리 (art/dungeon_bar/)
+
