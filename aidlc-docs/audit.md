@@ -3398,3 +3398,12 @@ main_bg를 참고해줘"
 **AI Response**: 전달 방식 (개별 투명 PNG 8장 + 스프라이트 시트) 은 적합하다고 답했다. 다만 각 그림에 원형 배지 테두리가 이미 있어 코드가 그리는 시계 테두리와 겹치고, 프롬프트의 "배경 없음" 요청과도 어긋난다. 파일 이름도 계획과 다르다 (06 창고 그림은 icon_shelf_sort 로 매핑이 모호). 가운데 그림만 잘라 시계 안에 넣는 안 (미리보기 scratchpad/icons_crop_preview.png) 과 배지 없이 재생성하는 안 중 선택을 요청했다. 프로젝트 파일은 바꾸지 않았다.
 **Context**: 일반 아트 요청 (art/ui/magic_icon/prompt.md, scripts/magic/magic_icon.gd)
 
+
+---
+
+## 주문서 아이콘 배지 그림 연결 (원형 포함 그대로 사용)
+**Timestamp**: 2026-12-07T23:18:27+09:00
+**User Input**: "응 그대로써줘"
+**AI Response**: 배지가 있는 아이콘 8장을 art/ui/magic_icon/ 에 계획한 이름 (icon_speed_up, icon_pickup_range, icon_bag_light, icon_floor_clear, icon_sp_gain, icon_shelf_sort, icon_speed_down, icon_pickup_down) 으로 복사했다. magic_icon.gd 는 그림을 그대로 그리고, 바깥 시계 테두리와 바탕 원은 빼고, 남은 호와 바늘만 위에 얹었다. 시간이 줄면 그림이 회색으로 바랜다. storage_room.gd 는 효과 id 를 아이콘에 넘긴다. 검증: 테스트 220 통과 / 실패 0. HUD 캡처 (0초, 12초, 26초) 로 그림이 바래는 것을 확인했다. 남은 것: 실제 플레이 확인, 06 창고 그림을 정돈 (icon_shelf_sort) 으로 쓰는 것이 맞는지 확인.
+**Context**: 일반 아트 연결 요청 (art/ui/magic_icon/prompt.md, scripts/magic/magic_icon.gd, scripts/storage/storage_room.gd)
+

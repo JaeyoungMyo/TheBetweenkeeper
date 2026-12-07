@@ -576,7 +576,7 @@ func _update_magic_label() -> void:
 		var line: HBoxContainer = magic_box.get_child(i)
 		var icon: MagicIcon = line.get_node("Icon")
 		var label: Label = line.get_node("Text")
-		icon.set_state(float(r["frac"]), bool(r["good"]))
+		icon.set_state(float(r["frac"]), bool(r["good"]), String(r["id"]))
 		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
 		label.visible = _magic_text_left > 0.0  # 글은 2초만, 아이콘은 계속 보인다
 		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
