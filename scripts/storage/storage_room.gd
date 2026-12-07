@@ -589,6 +589,7 @@ var _magic_rng := RandomNumberGenerator.new()
 
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
+	EconomyManager.stat_add("scroll")  # 크레딧: 주문서 먹은 횟수
 	var e := MagicService.cast(_magic_rng)
 	_magic_text_left = MAGIC_TEXT_SECONDS  # 먹은 직후 2초 동안 이름과 남은 초를 보인다
 	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)

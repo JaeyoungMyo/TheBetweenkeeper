@@ -80,6 +80,7 @@ func _credits_text() -> String:
 	lines.append("정리한 아이템  %d개" % EconomyManager.stat("stored"))
 	lines.append("마을에서 판매  %d개" % EconomyManager.stat("sold"))
 	lines.append("증강 선택  %d개" % EconomyManager.bought_count())
+	lines.append("주문서 사용  %d회" % EconomyManager.stat("scroll"))
 	lines.append("")
 	var ok := EconomyManager.stat("quest_success")
 	var ng := EconomyManager.stat("quest_failed")
@@ -91,7 +92,7 @@ func _credits_text() -> String:
 	lines.append("이번 판에 모은 SP  %d" % EconomyManager.stat("earned_sp"))
 	lines.append("")
 	lines.append("")
-	lines.append("수고했어요, 용사님!")
+	lines.append("수고했어요, 관리인님!")
 	return "\n".join(lines)
 
 
