@@ -30,6 +30,12 @@ func _ready() -> void:
 	_player.play()
 
 
+## 나쁜 주문서 효과 경고음 (SCR-16). 쏟아지는 소리를 짧게 재사용한다
+func play_warning() -> void:
+	if _fail != null:
+		_fail.play()
+
+
 ## 긴급 요청이 실패하면 쏟아지는 소리를 낸다 (사이렌은 _process 가 끈다)
 func on_quest_result(r: Dictionary) -> void:
 	if str(r.get("result", "")) == "failed":

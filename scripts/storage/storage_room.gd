@@ -20,6 +20,8 @@ var views: Dictionary = {}
 var list_panel: ItemListPanel
 var shelf_panel: ShelfPanel
 var message: Label
+## 지속 주문서 효과 표시 (남은 초)
+var magic_label: RichTextLabel
 ## 선반 말고도 아이템이 떨어지면 안 되는 영역 (전달 영역). 던전 UI 가 채운다
 var extra_blocked: Array = []
 
@@ -218,6 +220,16 @@ func _corner(pos: Vector2, tex: Texture2D, flip_h: bool, flip_v: bool) -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	# 지속 주문서 효과 목록: 이름과 남은 초를 계속 보여준다 (SCR-15)
+	magic_label = RichTextLabel.new()
+	magic_label.bbcode_enabled = true
+	magic_label.fit_content = true
+	magic_label.scroll_active = false
+	magic_label.custom_minimum_size = Vector2(200, 0)
+	magic_label.position = Vector2(1060, 56)  # 맵 오른쪽 위 (화면 기준 1280x720, 메뉴 안내 아래)
+	magic_label.add_theme_font_size_override("normal_font_size", 14)
+	magic_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(magic_label)
 	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
 	# 맵 왼쪽 (아이템 목록) 과 오른쪽 (선반 창) 에 맵 위쪽에 맞춰 놓는다
 	list_panel.position = Vector2(16, 80)
@@ -307,6 +319,7 @@ func _process(_d: float) -> void:
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
 	MagicService.frozen = shelf_panel.visible  # 선반 패널이 열려 있는 동안 효과 시간 정지 (SCR-12)
+	_update_magic_label()
 	if shelf_panel.visible and not _near_any_shelf():
 		shelf_panel.hide()
 	# X: 선반이 열려 있고 고른 아이템이 있으면 그것을 꺼내고, 아니면 가까운 아이템을 줍는다
@@ -534,6 +547,21 @@ func _pick_nearest() -> bool:
 	return true
 
 
+## 지속 효과 목록 갱신: "질풍 23초" 식으로 한 줄씩 (좋은 효과 금색, 나쁜 효과 붉은색)
+func _update_magic_label() -> void:
+	if magic_label == null:
+		return
+	var rows: Array = MagicService.active_list()
+	if rows.is_empty():
+		magic_label.text = ""
+		return
+	var lines: Array = []
+	for r in rows:
+		var color := "#ffd84d" if r["good"] else "#ff8a7a"
+		lines.append("[right][color=%s]%s %d초[/color][/right]" % [color, r["name"], ceili(float(r["left"]))])
+	magic_label.text = "\n".join(lines)
+
+
 ## 주문서 발동 (SCR-02, SCR-03): 지속 효과는 MagicService 가, 즉시 효과는 여기서 처리한다
 ## 주문서 효과 추첨용
 var _magic_rng := RandomNumberGenerator.new()
@@ -543,6 +571,10 @@ func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
 	var e := MagicService.cast(_magic_rng)
 	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)
+	if not e["good"]:
+		var bgm := get_node_or_null("/root/BgmService")
+		if bgm != null:
+			bgm.play_warning()  # 나쁜 효과 경고음 (SCR-16)
 	match e["id"]:
 		"floor_clear":
 			var states: Array = []
