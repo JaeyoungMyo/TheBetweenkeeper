@@ -365,7 +365,6 @@ func _on_intake(count: int, kinds: Array) -> void:
 		_fly_item(new_items[i], from, delay, 50.0 + randf() * 30.0)
 	if not new_items.is_empty():
 		_intake_open = last_delay + INTAKE_FLIGHT + 0.3
-	room.show_message("아이템 %d개가 입고되었습니다" % count)
 
 
 func _on_quest_result(r: Dictionary) -> void:
