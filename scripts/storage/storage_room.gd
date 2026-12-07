@@ -23,6 +23,9 @@ var message: Label
 ## 지속 주문서 효과 아이콘 목록
 var magic_box: VBoxContainer
 var _magic_ids: Array = []
+## 이름과 남은 초를 보여 줄 남은 시간 (주문서를 먹은 뒤 2초). 아이콘은 항상 보인다
+const MAGIC_TEXT_SECONDS := 2.0
+var _magic_text_left := 0.0
 ## 선반 말고도 아이템이 떨어지면 안 되는 영역 (전달 영역). 던전 UI 가 채운다
 var extra_blocked: Array = []
 
@@ -316,6 +319,7 @@ func _process(_d: float) -> void:
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
 	MagicService.frozen = shelf_panel.visible  # 선반 패널이 열려 있는 동안 효과 시간 정지 (SCR-12)
+	_magic_text_left = maxf(0.0, _magic_text_left - _d)
 	_update_magic_label()
 	if shelf_panel.visible and not _near_any_shelf():
 		shelf_panel.hide()
@@ -574,6 +578,7 @@ func _update_magic_label() -> void:
 		var label: Label = line.get_node("Text")
 		icon.set_state(float(r["frac"]), bool(r["good"]))
 		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
+		label.visible = _magic_text_left > 0.0  # 글은 2초만, 아이콘은 계속 보인다
 		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
 
 
@@ -585,6 +590,7 @@ var _magic_rng := RandomNumberGenerator.new()
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
 	var e := MagicService.cast(_magic_rng)
+	_magic_text_left = MAGIC_TEXT_SECONDS  # 먹은 직후 2초 동안 이름과 남은 초를 보인다
 	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)
 	if not e["good"]:
 		var bgm := get_node_or_null("/root/BgmService")
