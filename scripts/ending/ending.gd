@@ -1,4 +1,4 @@
-# 엔딩: 4컷이 연달아 나오는 동안 판 기록 크레딧이 오른쪽에서 위로 올라간다. 컷이 끝나면 크레딧도 끝난다.
+# 엔딩: 자막 없이 4컷이 연달아 나오는 동안 판 기록 크레딧이 오른쪽에서 위로 올라간다. 컷이 끝나면 크레딧도 끝난다.
 # Enter · Esc: 처음에는 바로 끝까지 넘어가고, 끝난 뒤에는 메인 메뉴로 간다
 extends Control
 
@@ -6,17 +6,16 @@ const MENU_SCENE := "res://scenes/main_menu.tscn"
 const CUT_HOLD_SEC := 2.8
 const CUT_FADE_SEC := 0.5
 const CUTS := [
-	{"img": "res://art/ending/cut_1.png", "text": "용사는 아공간에서 낡은 양피지 편지를 꺼냈다."},
-	{"img": "res://art/ending/cut_2.png", "text": "꼬부랑 글씨를 읽던 용사의 얼굴이 굳는다... 사직서?!"},
-	{"img": "res://art/ending/cut_3.png", "text": "편지를 구기며 버럭! \"정리는 나 혼자 하라고?!\""},
-	{"img": "res://art/ending/cut_4.png", "text": "그 시각, 가이드는 해변 선베드에 누워 휴식 중이었다."},
+	{"img": "res://art/ending/cut_1.png"},
+	{"img": "res://art/ending/cut_2.png"},
+	{"img": "res://art/ending/cut_3.png"},
+	{"img": "res://art/ending/cut_4.png"},
 ]
 ## 크레딧 패널 (오른쪽 세로 띠)
 const PANEL_X := 880.0
 const PANEL_W := 360.0
 
 var _cut_view: TextureRect
-var _caption: Label
 var _panel: ColorRect
 var _clip: Control
 var _credits: Label
@@ -38,17 +37,6 @@ func _ready() -> void:
 	_cut_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cut_view.modulate.a = 0.0
 	add_child(_cut_view)
-	_caption = Label.new()
-	_caption.position = Vector2(40, 580)
-	_caption.size = Vector2(PANEL_X - 80, 100)
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption.add_theme_font_size_override("font_size", 28)
-	_caption.add_theme_color_override("font_outline_color", Color.BLACK)
-	_caption.add_theme_constant_override("outline_size", 6)
-	_caption.modulate.a = 0.0
-	add_child(_caption)
 	# 크레딧 패널: 오른쪽 세로 띠. 안쪽 글은 패널 밖으로 나가지 않게 잘라낸다
 	_panel = ColorRect.new()
 	_panel.color = Color(0, 0, 0, 0.6)
@@ -131,14 +119,10 @@ func _play() -> void:
 	_scroll.tween_property(_credits, "position:y", -_credits.size.y - 40.0, _cut_total_sec()).from(720.0)
 	for cut: Dictionary in CUTS:
 		var tex := load(str(cut["img"])) as Texture2D
-		_tween.tween_callback(func() -> void:
-			_cut_view.texture = tex
-			_caption.text = str(cut["text"]))
+		_tween.tween_callback(func() -> void: _cut_view.texture = tex)
 		_tween.tween_property(_cut_view, "modulate:a", 1.0, CUT_FADE_SEC)
-		_tween.parallel().tween_property(_caption, "modulate:a", 1.0, CUT_FADE_SEC)
 		_tween.tween_interval(CUT_HOLD_SEC)
 		_tween.tween_property(_cut_view, "modulate:a", 0.0, CUT_FADE_SEC)
-		_tween.parallel().tween_property(_caption, "modulate:a", 0.0, CUT_FADE_SEC)
 	_tween.tween_callback(_finish)
 
 
@@ -146,7 +130,6 @@ func _play() -> void:
 func _finish() -> void:
 	_done = true
 	_cut_view.texture = null
-	_caption.text = ""
 	_credits.position.y = -_credits.size.y - 40.0
 	_hint.text = "Enter · Esc: 메인 메뉴로"
 
