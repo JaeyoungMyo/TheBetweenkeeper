@@ -29,7 +29,7 @@ func test_roll_distribution_matches_weights() -> void:
 		counts[id] = int(counts.get(id, 0)) + 1
 	var bad := int(counts.get("speed_half", 0)) + int(counts.get("slow_pickup", 0))
 	expect(absf(float(bad) / n - 0.10) < 0.01, "bad share ~10%% (got %.4f)" % (float(bad) / n))
-	expect(absf(float(counts.get("speed_x2", 0)) / n - 0.25) < 0.01, "speed_x2 ~25%%")
+	expect(absf(float(counts.get("speed_x2", 0)) / n - 0.20) < 0.01, "speed_x2 ~20%%")
 
 
 func test_scroll_appears_about_one_percent_per_intake() -> void:
@@ -41,7 +41,7 @@ func test_scroll_appears_about_one_percent_per_intake() -> void:
 		if ScrollEffects.is_scroll_roll(rng):
 			hits += 1
 	var rate := float(hits) / n
-	expect(absf(rate - 0.01) < 0.002, "scroll rate ~1%% (got %.4f)" % rate)
+	expect(absf(rate - 0.015) < 0.002, "scroll rate ~1.5%% (got %.4f)" % rate)
 
 
 func test_same_effect_refresh_is_capped_at_60() -> void:
@@ -111,3 +111,11 @@ func test_floor_to_shelves_moves_floor_items_not_bag() -> void:
 	expect(a.state == ItemInstance.State.STORED and b.state == ItemInstance.State.STORED, "items stored on shelf")
 	expect(ItemManager.carried_ids.is_empty(), "bag untouched")
 	ItemManager.reset_run()
+
+
+func test_sp_random_is_1_to_10_with_weight_20() -> void:
+	var e := ScrollEffects.find("sp_random")
+	expect(int(e["weight"]) == 20, "영감 weight 20")
+	expect(int(e["sp_min"]) == 1 and int(e["sp_max"]) == 10, "영감 range 1..10")
+	expect(e["kind"] == "instant", "영감 is instant")
+	expect(ScrollEffects.total_weight() == 100, "weights still 100")

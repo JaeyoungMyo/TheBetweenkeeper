@@ -608,6 +608,10 @@ func _use_scroll(item: ItemInstance) -> void:
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			show_message("지혜: SP +%d" % int(e["sp"]))
+		"sp_random":
+			var n := _magic_rng.randi_range(int(e["sp_min"]), int(e["sp_max"]))
+			EconomyManager.add_run_sp(n)
+			show_message("영감: SP +%d" % n)
 		"shelf_sort":
 			for s in shelves:
 				s.state.sort_by_weight()
