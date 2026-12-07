@@ -20,8 +20,9 @@ var views: Dictionary = {}
 var list_panel: ItemListPanel
 var shelf_panel: ShelfPanel
 var message: Label
-## 지속 주문서 효과 표시 (남은 초)
-var magic_label: RichTextLabel
+## 지속 주문서 효과 아이콘 목록
+var magic_box: VBoxContainer
+var _magic_ids: Array = []
 ## 선반 말고도 아이템이 떨어지면 안 되는 영역 (전달 영역). 던전 UI 가 채운다
 var extra_blocked: Array = []
 
@@ -220,16 +221,12 @@ func _corner(pos: Vector2, tex: Texture2D, flip_h: bool, flip_v: bool) -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	# 지속 주문서 효과 목록: 이름과 남은 초를 계속 보여준다 (SCR-15)
-	magic_label = RichTextLabel.new()
-	magic_label.bbcode_enabled = true
-	magic_label.fit_content = true
-	magic_label.scroll_active = false
-	magic_label.custom_minimum_size = Vector2(120, 0)
-	magic_label.position = Vector2(246, 92)  # 맵 안 왼쪽 위 (아이템 목록 패널 오른쪽, 선반과 겹치지 않는 자리)
-	magic_label.add_theme_font_size_override("normal_font_size", 13)
-	magic_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(magic_label)
+	# 지속 주문서 효과: 시계 아이콘 (바늘이 돌고, 남은 시간이 줄면 회색으로 바랜다) + 이름과 남은 초 (SCR-15)
+	magic_box = VBoxContainer.new()
+	magic_box.position = Vector2(246, 92)  # 맵 안 왼쪽 위 (아이템 목록 패널 오른쪽)
+	magic_box.add_theme_constant_override("separation", 4)
+	magic_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(magic_box)
 	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
 	# 맵 왼쪽 (아이템 목록) 과 오른쪽 (선반 창) 에 맵 위쪽에 맞춰 놓는다
 	list_panel.position = Vector2(16, 80)
@@ -547,19 +544,37 @@ func _pick_nearest() -> bool:
 	return true
 
 
-## 지속 효과 목록 갱신: "질풍 23초" 식으로 한 줄씩 (좋은 효과 금색, 나쁜 효과 붉은색)
+## 지속 효과 아이콘 갱신: 목록이 바뀔 때만 행을 새로 만들고, 매 프레임 남은 시간을 반영한다
 func _update_magic_label() -> void:
-	if magic_label == null:
+	if magic_box == null:
 		return
 	var rows: Array = MagicService.active_list()
-	if rows.is_empty():
-		magic_label.text = ""
-		return
-	var lines: Array = []
-	for r in rows:
-		var color := "#ffd84d" if r["good"] else "#ff8a7a"
-		lines.append("[color=%s]%s %d초[/color]" % [color, r["name"], ceili(float(r["left"]))])
-	magic_label.text = "\n".join(lines)
+	var ids: Array = rows.map(func(r: Dictionary) -> String: return r["id"])
+	if ids != _magic_ids:
+		_magic_ids = ids
+		for child in magic_box.get_children():
+			child.queue_free()
+		for r in rows:
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 6)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var icon := MagicIcon.new()
+			icon.name = "Icon"
+			line.add_child(icon)
+			var label := Label.new()
+			label.name = "Text"
+			label.add_theme_font_size_override("font_size", 13)
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			line.add_child(label)
+			magic_box.add_child(line)
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		var line: HBoxContainer = magic_box.get_child(i)
+		var icon: MagicIcon = line.get_node("Icon")
+		var label: Label = line.get_node("Text")
+		icon.set_state(float(r["frac"]), bool(r["good"]))
+		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
+		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
 
 
 ## 주문서 발동 (SCR-02, SCR-03): 지속 효과는 MagicService 가, 즉시 효과는 여기서 처리한다

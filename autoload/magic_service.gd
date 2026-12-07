@@ -35,9 +35,11 @@ func _apply_timed(e: Dictionary) -> void:
 	if not cur.is_empty() and cur["id"] == e["id"]:
 		# 같은 효과 재발동: 남은 시간에 더하되 상한을 넘지 않는다 (SCR-09)
 		cur["left"] = minf(float(cur["left"]) + seconds, ScrollEffects.MAX_REMAIN)
+		cur["max"] = maxf(float(cur["max"]), float(cur["left"]))
 		return
 	# 다른 효과가 같은 그룹이면 마지막 것만 남긴다 (SCR-10)
-	_active[group] = {"id": e["id"], "left": minf(seconds, ScrollEffects.MAX_REMAIN), "effect": e}
+	var left := minf(seconds, ScrollEffects.MAX_REMAIN)
+	_active[group] = {"id": e["id"], "left": left, "max": left, "effect": e}
 
 
 func _process(delta: float) -> void:
@@ -84,5 +86,6 @@ func active_list() -> Array:
 	var out: Array = []
 	for group in _active.keys():
 		var cur: Dictionary = _active[group]
-		out.append({"name": cur["effect"]["name"], "left": cur["left"], "good": cur["effect"]["good"]})
+		var mx := maxf(float(cur["max"]), 0.001)
+		out.append({"id": cur["id"], "name": cur["effect"]["name"], "left": cur["left"], "frac": clampf(float(cur["left"]) / mx, 0.0, 1.0), "good": cur["effect"]["good"]})
 	return out
