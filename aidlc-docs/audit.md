@@ -3407,3 +3407,12 @@ main_bg를 참고해줘"
 **AI Response**: 배지가 있는 아이콘 8장을 art/ui/magic_icon/ 에 계획한 이름 (icon_speed_up, icon_pickup_range, icon_bag_light, icon_floor_clear, icon_sp_gain, icon_shelf_sort, icon_speed_down, icon_pickup_down) 으로 복사했다. magic_icon.gd 는 그림을 그대로 그리고, 바깥 시계 테두리와 바탕 원은 빼고, 남은 호와 바늘만 위에 얹었다. 시간이 줄면 그림이 회색으로 바랜다. storage_room.gd 는 효과 id 를 아이콘에 넘긴다. 검증: 테스트 220 통과 / 실패 0. HUD 캡처 (0초, 12초, 26초) 로 그림이 바래는 것을 확인했다. 남은 것: 실제 플레이 확인, 06 창고 그림을 정돈 (icon_shelf_sort) 으로 쓰는 것이 맞는지 확인.
 **Context**: 일반 아트 연결 요청 (art/ui/magic_icon/prompt.md, scripts/magic/magic_icon.gd, scripts/storage/storage_room.gd)
 
+
+---
+
+## 주문서 아이콘 정리: 내부 흑백 · 시계바늘 제거, 바깥 원형 호만 남김
+**Timestamp**: 2026-12-07T23:22:06+09:00
+**User Input**: "내부 흑백처리없애주고 내부 시계바늘도없애주고 외부에 원형으로 도는거만 남겨줘"
+**AI Response**: scripts/magic/magic_icon.gd 에서 그림의 회색 처리와 시계 바늘을 뺐다. 그림은 원래 색으로 그리고, 남은 시간은 바깥 원형 호 하나로만 보여준다. 호는 남은 시간에 따라 줄고 색은 기존대로 바랜다. 검증: 테스트 220 통과 / 실패 0. HUD 캡처 (0초, 12초, 26초) 로 바깥 호만 줄어드는 것을 확인했다.
+**Context**: 일반 아트 연결 수정 (scripts/magic/magic_icon.gd)
+
