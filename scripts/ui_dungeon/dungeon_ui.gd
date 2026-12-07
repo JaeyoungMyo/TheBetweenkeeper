@@ -156,7 +156,7 @@ func _refresh_hud() -> void:
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
-	var title := "던전 %d" % flow.dungeon_no
+	var title := "%d. %s" % [flow.dungeon_no, DungeonTable.name_for(flow.dungeon_no)]
 	var info := "쓰러짐 %d회 · 바닥 %d/%d" % [DungeonManager.failures.count, DungeonManager.floor_count(), DungeonManager.floor_limit()]
 	var total := flow.battle_total
 	var done := 0
@@ -471,7 +471,7 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 func _on_run_cleared() -> void:
 	_running = false
 	var got := _bank_run()
-	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
+	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
 	room.shelf_panel.hide()
@@ -614,7 +614,7 @@ func _finish_village() -> void:
 	DungeonManager.start_dungeon(DungeonManager.flow.dungeon_no + 1)
 	_running = true
 	_begin_battle()
-	room.show_message("던전 %d 시작" % DungeonManager.flow.dungeon_no)
+	room.show_message("%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no))
 
 
 func _on_delivery_changed() -> void:

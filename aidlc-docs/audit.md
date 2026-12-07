@@ -3497,3 +3497,12 @@ main_bg를 참고해줘"
 **AI Response**: scripts/dungeon/dungeon_rules.gd 의 INTAKE_ORDER 에서 scroll 을 뺐다. 주문서는 1.5% 추첨으로만 나온다. 던전 1 의 첫 전투 고정 입고 (data/dungeons/dungeons.json fixed_intake_battle1) 에 있던 주문서는 단검으로 바꿨다. 풀이 줄어 던전 10 의 입고 종류 수를 30 에서 29 로 바꿨고 (intake_kinds), 테스트 기대값도 맞췄다. 기획서 (4.5, 8.2, 11.6, 16, 17절, 변경 기록) 와 scroll-magic 문서 (design 6절, requirements 5절, plan) 를 함께 고쳤다. 검증: 테스트 221 통과 / 실패 0.
 **Context**: 주문서 입고 풀 제거 (scripts/dungeon/dungeon_rules.gd, data/dungeons/dungeons.json, tests/unit/test_edge_cases.gd, 기획서, aidlc-docs/construction/scroll-magic/)
 
+
+---
+
+## 던전 이름 부여와 던전별 입고 아이템 목록 (JSON · 문서)
+**Timestamp**: 2026-12-08T07:29:14+09:00
+**User Input**: "던전이름과 나오는 아이템을 다 바꾸려고해. 일단 던전1:마을앞 ..... 던전9:마왕성입구 던전10:마왕성. 중간에 넣는건 적당히 넣어줘봐. 던전별 아이템 리스트는 따로 문서와 json으로 만들어줘"
+**AI Response**: 던전 이름을 설정에 넣었다 (dungeons.json 의 name). 1 마을 앞, 9 마왕성 입구, 10 마왕성은 요청대로이고, 2~8 은 내가 정했다 (초원 길, 어두운 숲, 오래된 광산, 고대 유적, 얼음 동굴, 황야 협곡, 용암 골짜기). 화면 제목, 던전 시작 메시지, 클리어 문구, 엔딩 크레딧에 이름을 쓴다. 던전별 입고 목록은 data/dungeons/dungeon_items.json 에 누적 목록으로 만들었고, 입고 풀은 여기서 읽는다 (DungeonTable.items_for). 기존 전역 INTAKE_ORDER 는 없앴다. 목록 길이는 intake_kinds 와 같다 (3, 5, 8, ... 29). 사람이 읽는 표는 aidlc-docs/construction/dungeon-items.md. 기획서 8.2 와 13.2 를 고쳤다. 검증: 테스트 221 통과 / 실패 0. 남은 것: 중간 던전 이름과 목록은 임시안이라 확인이 필요하고, 진행 바 제목 길이는 실제 화면에서 봐야 한다.
+**Context**: 던전 이름과 입고 풀 데이터화 (data/dungeons/, scripts/dungeon/, scripts/ui_dungeon/dungeon_ui.gd, scripts/ending/ending.gd, aidlc-docs/construction/dungeon-items.md)
+

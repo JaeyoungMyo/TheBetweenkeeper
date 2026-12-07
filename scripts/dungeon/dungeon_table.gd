@@ -3,6 +3,7 @@ class_name DungeonTable
 extends RefCounted
 
 const PATH := "res://data/dungeons/dungeons.json"
+const ITEMS_PATH := "res://data/dungeons/dungeon_items.json"
 
 
 static func load_all() -> Array:
@@ -12,6 +13,21 @@ static func load_all() -> Array:
 static func get_config(no: int) -> Dictionary:
 	var all := load_all()
 	return all[clampi(no - 1, 0, all.size() - 1)]
+
+
+## 던전 이름 (예: "마을 앞"). 설정의 name 을 쓴다
+static func name_for(no: int) -> String:
+	return str(get_config(no).get("name", "던전 %d" % no))
+
+
+## 던전별 입고 아이템 목록 (누적, 앞에서부터 입고 풀). 없으면 빈 배열
+static func items_for(no: int) -> Array:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
+	var list: Array = table["dungeons"]
+	if list.is_empty():
+		return []
+	var entry: Dictionary = list[clampi(no - 1, 0, list.size() - 1)]
+	return entry["items"]
 
 
 ## BR-U3-18: 퀘스트 총 수량 Q 는 2~10, 줄 수 1~3, 던전 번호에 따라 비감소

@@ -72,7 +72,7 @@ func _credits_text() -> String:
 	var lines := PackedStringArray()
 	lines.append("판 기록")
 	lines.append("")
-	lines.append("던전 %d 클리어" % DungeonManager.LAST_DUNGEON)
+	lines.append("%s 클리어" % DungeonTable.name_for(DungeonManager.LAST_DUNGEON))
 	lines.append("걸린 시간  %s" % _time_text(EconomyManager.stat("play_ms")))
 	lines.append("전투 횟수  %d회" % EconomyManager.stat("battles"))
 	lines.append("")

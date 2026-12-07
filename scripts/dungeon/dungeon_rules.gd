@@ -20,16 +20,6 @@ static func ensure_potion(ids: Array) -> Array:
 	return out
 
 
-# 주문서는 입고 풀에서 뺐다 (2026-12-07). 주문서는 1.5% 추첨 (dungeon_ui.gd `_on_intake`) 으로만 나온다
-const INTAKE_ORDER := ["potion_hp", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
-	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato",
-	"jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
-
-
-static func intake_pool(kind_count: int) -> Array:
-	return INTAKE_ORDER.slice(0, clampi(kind_count, 1, INTAKE_ORDER.size()))
-
-
 ## 전투 한 번에 들어오는 신규 아이템 수 (사용자 확정: 전투마다 5~10개)
 static func roll_intake(rng: RandomNumberGenerator, min_n: int, max_n: int) -> int:
 	return rng.randi_range(min_n, max_n)
