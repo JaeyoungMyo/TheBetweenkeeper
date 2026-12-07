@@ -225,9 +225,9 @@ func _build_ui() -> void:
 	magic_label.bbcode_enabled = true
 	magic_label.fit_content = true
 	magic_label.scroll_active = false
-	magic_label.custom_minimum_size = Vector2(200, 0)
-	magic_label.position = Vector2(1060, 56)  # 맵 오른쪽 위 (화면 기준 1280x720, 메뉴 안내 아래)
-	magic_label.add_theme_font_size_override("normal_font_size", 14)
+	magic_label.custom_minimum_size = Vector2(120, 0)
+	magic_label.position = Vector2(246, 92)  # 맵 안 왼쪽 위 (아이템 목록 패널 오른쪽, 선반과 겹치지 않는 자리)
+	magic_label.add_theme_font_size_override("normal_font_size", 13)
 	magic_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(magic_label)
 	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
@@ -558,7 +558,7 @@ func _update_magic_label() -> void:
 	var lines: Array = []
 	for r in rows:
 		var color := "#ffd84d" if r["good"] else "#ff8a7a"
-		lines.append("[right][color=%s]%s %d초[/color][/right]" % [color, r["name"], ceili(float(r["left"]))])
+		lines.append("[color=%s]%s %d초[/color]" % [color, r["name"], ceili(float(r["left"]))])
 	magic_label.text = "\n".join(lines)
 
 
