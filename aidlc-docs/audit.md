@@ -3542,3 +3542,12 @@ main_bg를 참고해줘"
 **AI Response**: 사용자는 그림이 아니라 md 를 원했다. 앞 턴에서 만든 bg_dungeon_01~10.png 와 make_bars.py 를 지웠다 (git 기록에는 남는다). art/dungeon_bar/prompt.md 만 남기고 현재 상태 문구를 "그림은 따로 만든다" 로 바꿨다. 코드는 바꾸지 않았다.
 **Context**: 아트 프롬프트 정리 (art/dungeon_bar/)
 
+
+---
+
+## 던전 진행 바 배경 그림 10장 (사용자 제공) 배치
+**Timestamp**: 2026-12-08T08:22:11+09:00
+**User Input**: "@ .../3a1a50a8-dungeon_bar_assets.zip" (던전 진행 바 배경 10장 zip)
+**AI Response**: zip 의 bg_dungeon_01 ~ 10.png 10장을 art/dungeon_bar/ 에 그대로 넣었다. 모두 1360x128 RGBA 이고 바깥은 투명하다 (알파 0 확인). 접촉 시트로 던전 순서와 장식 (울타리, 꽃, 숲, 광산, 석조 문, 얼음, 붉은 바위, 용암, 철문, 마법 탑) 을 확인했다. 코드는 아직 연결하지 않았다. 남은 것: DungeonProgressBar 가 던전 번호로 배경을 고르고, 강조색 막대와 글자를 올리는 연결 작업.
+**Context**: 던전 진행 바 아트 적용 (art/dungeon_bar/)
+
