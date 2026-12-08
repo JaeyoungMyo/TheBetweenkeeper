@@ -3578,3 +3578,11 @@ main_bg를 참고해줘"
 **User Input**: "아니야 하나의 midi에서 상황이 바뀌면 악기만 바뀌는 형태야"
 **AI Response**: 직전 구현 (긴급 요청 중 다른 곡으로 교차) 을 고쳤다. tools/render_bgm.py: MIDI 한 곡을 장면 5개 (메인 · 던전 · 수면 · 긴급 · 엔딩) 로 렌더링. 트랙의 원래 악기를 장면 배치 표에서 쓰면 그대로, 안 쓰면 대신할 악기 순서로 바꾸고 (예: 수면 피아노 → 하프, 첼로 → 하프, 스트링 → 플루트), 선택적 사용 악기면 세기 0.6배, 대신할 악기가 없으면 (퍼커션) 뺌. 5개 모두 60.00초로 같고 잔향 꼬리를 앞에 겹쳐 이음새 없는 반복. 음량은 장면마다 기존 main_theme 크기에 맞추고 수면 -5 dB, 긴급 +1.5 dB. 결과 audio/bgm/theme_main · dungeon · sleep · urgent · ending.ogg (urgent_quest.ogg 삭제). BgmService: 5개를 동시에 반복 재생하고 지금 장면 (엔딩 화면 > 게임 밖 = 메인 > 긴급 요청 > 수면 > 던전) 만 들리게 1초 교차 → 곡 위치 · 박자가 이어지고 악기만 바뀜. 예전 main_theme.ogg 는 재생하지 않음 (음량 기준으로만 남김). 테스트 test_bgm_changes_only_instruments_by_situation 으로 교체 (5개 길이 같음, 장면 판정, 교차). 검증: 전체 248개 / 실패 0. 문서: audio/bgm/source/README.md (장면별 트랙 악기 표), 기획서 13절 BgmService · 변경 기록. 남은 것: 실제 소리 확인 (사람 귀), 사이렌 유지 여부 결정.
 **Context**: 기획서 13절 (BgmService), 일반 수정 요청
+
+---
+
+## 던전 바 10종 스크린샷 · 크기 통일 · UI 담당자 검토
+**Timestamp**: 2026-12-08T23:48:52+09:00
+**User Input**: "그리고 던전 10장넣은 이미지별 스크린샷도 다찍어주고 그 스크린샷을 ui담당자가 검토하게 해줘" / "던전부분 가로사이즈가 다동일한지, 세로사이즈가 다동일한지, 글자는 잘들어가있는지를 봐줘야해" / "가로사이즈가 왜 다달라...가로사이즈 다 똑같은 이미지 주지않았어? 너도 다 똑같은걸로 만들라매" / "바 사이즈가 왜 다달라? 바 사이즈도 다 동일하게 해야지 당연한거아냐?"
+**AI Response**: 던전 1~10 실제 게임 화면 스크린샷 (전체 · 바 확대 · 모음) 을 aidlc-docs/verification/dungeon-bar-screens/ 에 남겼다. 원인: 시트에서 그림마다 그려진 영역에 딱 맞게 잘라 크기가 974~1004 x 102~124 로 달랐고, 94 높이 상자에 비율 맞춤으로 넣어 표시 가로가 760~906 으로 달랐다. 수정: art/ui/dungeon_bar/bar_01..10.png 를 시트의 같은 좌우 범위로 다시 잘라 10장 모두 1004x125 캔버스로 맞추고 (가운데 판 세로 중심 정렬), 진행 바 상자를 그림 비율과 같은 880x110 (x200, y610) 으로 바꿨다 (scripts/ui_dungeon/dungeon_ui.gd). 글자 · 칸 막대 자리를 던전별 값 대신 10개 판이 모두 겹치는 영역 THEME_INNER = Rect2(227,50,555,53) 하나로 통일해 바 크기 · 위치도 10개 모두 같다 (scripts/ui_dungeon/dungeon_progress_bar.gd, THEME_SIZE 추가). 테스트 test_progress_bar_uses_dungeon_theme_frame 에 그림 크기 · 틀 크기 · 바 영역 동일, 가장 긴 문구 폭 · 높이 들어감 검사 추가. art/ui/dungeon_bar/prompt.md 갱신. 전체 테스트 248개 / 실패 0. UI 담당자 서브에이전트 검토 (aidlc-docs/verification/dungeon-bar-ui-review.md) 는 진행 중.
+**Context**: 일반 수정 요청 (기획서 §11 HUD, art/ui/dungeon_bar)

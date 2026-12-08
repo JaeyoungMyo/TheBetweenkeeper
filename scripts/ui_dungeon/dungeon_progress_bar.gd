@@ -11,13 +11,12 @@ const BAR_TOP := 32.0
 const BAR_H := 15.0
 ## 던전 테마 틀 그림 (던전 1 ~ 10). 틀 가운데 어두운 판 안에 글자와 칸 막대를 그린다
 const THEME_PATH := "res://art/ui/dungeon_bar/bar_%02d.png"
-## 그림마다 가운데 어두운 판의 자리 (그림 픽셀 좌표, art/ui/dungeon_bar 에서 잰 값)
-const THEME_INNER := {
-	1: Rect2(182, 31, 616, 59), 2: Rect2(184, 26, 617, 65), 3: Rect2(181, 36, 631, 65),
-	4: Rect2(193, 31, 618, 60), 5: Rect2(219, 31, 581, 61), 6: Rect2(226, 35, 555, 58),
-	7: Rect2(205, 30, 594, 64), 8: Rect2(212, 34, 604, 60), 9: Rect2(203, 35, 604, 70),
-	10: Rect2(213, 42, 592, 63),
-}
+## 그림 10장은 모두 같은 크기 (THEME_SIZE) 캔버스다: 시트의 같은 좌우 범위로 자르고, 가운데 판의 세로 중심을 맞췄다
+const THEME_SIZE := Vector2(1004, 125)
+## 글자와 칸 막대를 놓는 자리 (그림 픽셀 좌표). 10장 모두 같은 자리를 써서 바 크기 · 위치가 던전마다 같다.
+## 10장의 가운데 판이 모두 겹치는 영역이다 (가장 좁은 판 = 던전 6 얼음의 좌우, 던전 3 숲 덩굴 아래).
+## 그림을 바꾸면 이 영역이 모든 판 안에 드는지 다시 잰다
+const THEME_INNER := Rect2(227, 50, 555, 53)
 const THEME_PAD := Vector2(10, 4)
 const THEME_BAR_H := 11.0
 
@@ -109,7 +108,7 @@ func inner_rect() -> Rect2:
 		return Rect2(Vector2.ZERO, size)
 	var d := theme_rect()
 	var k := d.size.x / _theme.get_size().x
-	var r: Rect2 = THEME_INNER.get(_theme_no, Rect2(Vector2.ZERO, _theme.get_size()))
+	var r: Rect2 = THEME_INNER
 	return Rect2(d.position + r.position * k + THEME_PAD, r.size * k - THEME_PAD * 2)
 
 
