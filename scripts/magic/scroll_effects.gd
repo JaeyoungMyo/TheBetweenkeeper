@@ -11,9 +11,9 @@ const MAX_REMAIN := 60.0
 ## kind: "timed" (지속) 또는 "instant" (즉시). group: 같은 그룹은 마지막 효과 하나만 적용 (SCR-10)
 ## mul: 지속 효과의 배율 (속도 · 줍기 범위), bag: 가방 칸 보너스, good: 좋은 효과 여부
 const EFFECTS := [
-	{"id": "speed_x2", "name": "질풍", "kind": "timed", "group": "speed", "mul": 2.0, "seconds": 30.0, "weight": 20, "good": true},
-	{"id": "pickup_range_x2", "name": "날쌘 손", "kind": "timed", "group": "pickup", "mul": 2.0, "seconds": 20.0, "weight": 15, "good": true},
-	{"id": "bag_light", "name": "가벼운 짐", "kind": "timed", "group": "bag", "bag": 3, "seconds": 30.0, "weight": 12, "good": true},
+	{"id": "speed_x2", "name": "질풍", "kind": "timed", "group": "speed", "mul": 2.0, "seconds": 30.0, "weight": 23, "good": true},
+	{"id": "pickup_range_x2", "name": "날쌘 손", "kind": "timed", "group": "pickup", "mul": 2.0, "seconds": 20.0, "weight": 17, "good": true},
+	{"id": "bag_light", "name": "가벼운 짐", "kind": "timed", "group": "bag", "bag": 3, "seconds": 30.0, "weight": 15, "good": true},
 	{"id": "floor_clear", "name": "정리", "kind": "instant", "weight": 5, "good": true},
 	{"id": "sp_gain", "name": "지혜", "kind": "instant", "sp": 3, "weight": 10, "good": true},
 	{"id": "sp_random", "name": "영감", "kind": "instant", "sp_min": 1, "sp_max": 10, "weight": 20, "good": true},

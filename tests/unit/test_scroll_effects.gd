@@ -2,9 +2,9 @@
 extends TestBase
 
 
-func test_weights_sum_to_92_with_82_good_10_bad() -> void:
-	# 정돈 (INV-34) 을 없애고, 어제 추가한 영감 (20) 을 넣은 가중치 합계 92
-	expect(ScrollEffects.total_weight() == 92, "weights sum 92 (got %d)" % ScrollEffects.total_weight())
+func test_weights_sum_to_100_with_90_good_10_bad() -> void:
+	# 정돈 (INV-34) 을 없앤 8 을 질풍 +3 · 날쌘 손 +2 · 가벼운 짐 +3 에 나눠 합계 100
+	expect(ScrollEffects.total_weight() == 100, "weights sum 100 (got %d)" % ScrollEffects.total_weight())
 	var good := 0
 	var bad := 0
 	for e in ScrollEffects.EFFECTS:
@@ -12,7 +12,7 @@ func test_weights_sum_to_92_with_82_good_10_bad() -> void:
 			good += int(e["weight"])
 		else:
 			bad += int(e["weight"])
-	expect(good == 82 and bad == 10, "good 82 / bad 10 (got %d / %d)" % [good, bad])
+	expect(good == 90 and bad == 10, "good 90 / bad 10 (got %d / %d)" % [good, bad])
 
 
 func test_removed_effects_are_gone() -> void:
@@ -30,9 +30,8 @@ func test_roll_distribution_matches_weights() -> void:
 		var id: String = ScrollEffects.roll(rng)["id"]
 		counts[id] = int(counts.get(id, 0)) + 1
 	var bad := int(counts.get("speed_half", 0)) + int(counts.get("slow_pickup", 0))
-	# 정돈 (8) 은 보자기 작업에서 빼서 합계 92
-	expect(absf(float(bad) / n - 10.0 / 92.0) < 0.01, "bad share ~10.9%% (got %.4f)" % (float(bad) / n))
-	expect(absf(float(counts.get("speed_x2", 0)) / n - 20.0 / 92.0) < 0.01, "speed_x2 ~21.7%%")
+	expect(absf(float(bad) / n - 10.0 / 100.0) < 0.01, "bad share ~10%% (got %.4f)" % (float(bad) / n))
+	expect(absf(float(counts.get("speed_x2", 0)) / n - 23.0 / 100.0) < 0.01, "speed_x2 ~23%%")
 
 
 func test_scroll_appears_about_one_percent_per_intake() -> void:
@@ -153,4 +152,4 @@ func test_sp_random_is_1_to_10_with_weight_20() -> void:
 	expect(int(e["weight"]) == 20, "영감 weight 20")
 	expect(int(e["sp_min"]) == 1 and int(e["sp_max"]) == 10, "영감 range 1..10")
 	expect(e["kind"] == "instant", "영감 is instant")
-	expect(ScrollEffects.total_weight() == 92, "weights total 92 (정돈 제외)")
+	expect(ScrollEffects.total_weight() == 100, "weights total 100")

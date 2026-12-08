@@ -3927,3 +3927,11 @@ main_bg를 참고해줘"
 **User Input**: "ui최종은 오늘께 더 맘에 들어 이걸로 해줘. 그리고 항상 master에 합치도록 rule에 추가해줘." (첨부: 오늘 버전 진행 바 10종 모음 스크린샷)
 **AI Response**: 던전 진행 바를 오늘 (12-08) 버전으로 되돌렸다: scripts/ui_dungeon/dungeon_progress_bar.gd 와 art/ui/dungeon_bar (10장 모두 1004x125, 공통 THEME_INNER) 를 7f77b02 에서 가져오고, dungeon_ui.gd 의 진행 바 위치 · 크기를 (200, 610, 880x110) 으로, set_background 대신 set_dungeon 을 쓰게 했다. 제목은 어제 추가한 던전 이름 ("N. 이름") 을 유지했다. 어제 v4 그림 art/dungeon_bar, DungeonTable.bar_background_path, tools/capture_dungeon_bar.* 는 지웠다. 테스트 test_progress_bar_uses_dungeon_theme_frame 을 되살렸다. 스크린샷 10장을 다시 찍었다 (aidlc-docs/verification/dungeon-bar-screens). 기획서 진행 바 설명 (변경 기록, 11.1 표, 진행 바 틀 항목) 을 고쳤다. CLAUDE.md 에 "master 합치기 규칙" 절 추가 (커밋 · push 후 항상 master 로 fast-forward push, 강제 push 금지, 안 합쳐진 다른 브랜치는 알리고 합침). 전체 테스트 249개 / 실패 0. 이 브랜치를 master 에 합쳤다.
 **Context**: 일반 수정 요청 (기획서 §11.1 HUD, CLAUDE.md)
+
+---
+
+## 주문서 가중치 합 100 으로 맞춤
+**Timestamp**: 2026-12-08T23:57:56+09:00
+**User Input**: "주문서 가중치는 100으로 맞춰줘 적당히."
+**AI Response**: 정돈 제거로 92 였던 가중치 합을 100 으로 맞췄다. 빠진 8 을 지속 효과에 나눴다: 질풍 20 → 23, 날쌘 손 15 → 17, 가벼운 짐 12 → 15 (scripts/magic/scroll_effects.gd). 좋은 효과 90 · 나쁜 효과 10 비율은 원래 설계와 같다. tests/unit/test_scroll_effects.gd 기대값 (합 100, 좋음 90, 질풍 23%) 갱신, TEST.md 표, 기획서 4.5 효과 표 (가중치, 정돈 행 삭제) 와 변경 기록 갱신. 전체 테스트 249개 / 실패 0. master 에 합쳤다.
+**Context**: 일반 수정 요청 (기획서 4.5 주문서)
