@@ -162,6 +162,24 @@ func take_out(item: ItemInstance, facility: FacilityState) -> bool:
 	return true
 
 
+## 같은 선반 안에서 다른 칸으로 옮기기 (INV-21). 칸이 가득 차면 {"ok": false, "reason": "slot_full"}
+func move_stored(item: ItemInstance, facility: FacilityState, to_slot: int) -> Dictionary:
+	if item.state != ItemInstance.State.STORED or item.facility_id != facility.facility_id:
+		return {"ok": false, "reason": "not_stored"}
+	if to_slot < 0 or to_slot >= facility.slot_count:
+		return {"ok": false, "reason": "invalid_slot"}
+	if to_slot == item.slot_index:
+		return {"ok": false, "reason": "same_slot"}
+	var check := SlotRules.check_slot(facility.slot_items[to_slot], facility.slot_limit)
+	if not check["ok"]:
+		return check
+	facility.remove(item)
+	facility.slot_items[to_slot].append(item.instance_id)
+	item.slot_index = to_slot
+	item_state_changed.emit(item.instance_id, item.state)
+	return {"ok": true, "reason": ""}
+
+
 ## 선반에서 바닥으로 바로 떨어뜨리기 (운반 여유 불필요)
 func drop_stored(item: ItemInstance, facility: FacilityState, feet_pos: Vector2) -> bool:
 	if not StorageService.take_out(item, facility):

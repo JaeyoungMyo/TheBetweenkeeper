@@ -7,6 +7,9 @@ extends Control
 
 const PANEL_RECT := Rect2(16, 80, 400, 480)  # 화면 왼쪽 (설계 해상도 1280 x 720)
 const ZONE_RECT := Rect2(864, 80, 400, 480)  # 전달 모드의 오른쪽 자리 (5단계에서 포탈로 채운다)
+const SHELF_RECT := Rect2(864, 80, 400, 480)  # 선반 모드의 오른쪽 (INV-06)
+const SHELF_CELL := Vector2(48, 48)
+const SHELF_SLOTS_SHOWN := 6  # 선반은 항상 6칸을 그린다. 못 쓰는 칸은 거미줄
 const MAP_RECT := Rect2(432, 0, 848, 720)  # 보자기 모드에서 끌어 놓으면 발 아래에 버리는 오른쪽 맵 자리 (INV-23)
 const SLOT_SIZE := Vector2(64, 64)
 const COLUMNS := 5
@@ -18,6 +21,9 @@ var _grid: GridContainer
 var _zone_panel: PanelContainer
 var _zone_label: Label
 var _map_drop: DropArea
+var _shelf_panel: PanelContainer
+var _shelf_title: Label
+var _shelf_rows: VBoxContainer
 var _bag_drop: DropArea
 ## 고른 아이템 (Ctrl + 클릭, INV-24) 과 그 출처 ("bag" 등)
 var _selected: Array = []
@@ -84,6 +90,7 @@ func _ready() -> void:
 	_zone_panel.add_child(_zone_label)
 	_zone_panel.visible = false
 	add_child(_zone_panel)
+	_build_shelf_panel()
 	visible = false
 
 
@@ -102,6 +109,7 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	mode = m
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
+	_shelf_panel.visible = m == InventoryMode.Mode.SHELF
 	_zone_label.text = "전달구역 포탈\n(%s)" % ("열림" if zone_open else "닫힘")
 	match m:
 		InventoryMode.Mode.BAG:
@@ -127,6 +135,97 @@ func refresh(items: Array, capacity: int) -> void:
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i)
+
+
+## ---- 선반 (4단계, INV-06 · 20 · 21) ----
+
+func _build_shelf_panel() -> void:
+	_shelf_panel = PanelContainer.new()
+	_shelf_panel.name = "ShelfPanel"
+	_shelf_panel.position = SHELF_RECT.position
+	_shelf_panel.size = SHELF_RECT.size
+	_shelf_panel.add_theme_stylebox_override("panel", _style(Color(0.20, 0.15, 0.10, 0.95)))
+	_shelf_panel.visible = false
+	add_child(_shelf_panel)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 10)
+	_shelf_panel.add_child(box)
+	_shelf_title = Label.new()
+	_shelf_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shelf_title.add_theme_font_size_override("font_size", 20)
+	box.add_child(_shelf_title)
+	_shelf_rows = VBoxContainer.new()
+	_shelf_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shelf_rows.add_theme_constant_override("separation", 8)
+	box.add_child(_shelf_rows)
+
+
+## 선반 6칸을 그린다. 칸 k 는 줄 하나 (아이템 6개 자리). 쓸 수 없는 칸 (k >= slot_count) 은 거미줄로 덮는다
+func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
+	_shelf_title.text = title
+	for c in _shelf_rows.get_children():
+		_shelf_rows.remove_child(c)
+		c.queue_free()
+	var on_shelf: Array = []
+	for k in SHELF_SLOTS_SHOWN:
+		var row := Control.new()
+		row.name = "ShelfRow%d" % k
+		row.custom_minimum_size = Vector2(368, SHELF_CELL.y)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_shelf_rows.add_child(row)
+		var label := Label.new()
+		label.text = "칸 %d" % (k + 1)
+		label.position = Vector2(0, 12)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(label)
+		if k >= state.slot_count:
+			var web := Cobweb.new()
+			web.name = "Cobweb%d" % k
+			web.position = Vector2(44, 0)
+			web.size = Vector2(324, SHELF_CELL.y)
+			row.add_child(web)
+			continue
+		# 줄 전체가 놓는 자리 (칸 사이 틈에 놓아도 그 칸으로)
+		var drop := DropArea.new()
+		drop.setup(self, "shelf:%d" % k)
+		drop.position = Vector2(44, 0)
+		drop.size = Vector2(324, SHELF_CELL.y)
+		row.add_child(drop)
+		var ids: Array = state.slot_items[k]
+		for i in state.slot_limit:
+			var item: ItemInstance = items.get(ids[i]) if i < ids.size() else null
+			if item != null:
+				on_shelf.append(item.instance_id)
+			var cell := ItemSlot.new()
+			drop.add_child(cell)
+			cell.setup(self, "shelf:%d" % k, item, i, SHELF_CELL)
+			cell.position = Vector2(i * (SHELF_CELL.x + 4), 0)
+	if _selected_from == "shelf":
+		_selected = _selected.filter(func(id: int) -> bool: return id in on_shelf)
+	_update_slot_looks()
+
+
+## 선반 칸 k 에 보이는 아이템 id (테스트 확인용)
+func shelf_row_ids(k: int) -> Array:
+	var out := []
+	for slot: ItemSlot in _all_slots():
+		if slot.target == "shelf:%d" % k and slot.item_id >= 0 and slot.is_inside_tree() and not slot.is_queued_for_deletion():
+			out.append(slot.item_id)
+	return out
+
+
+func shelf_cell(k: int, i: int) -> ItemSlot:
+	var row := _shelf_rows.get_node_or_null("ShelfRow%d" % k)
+	if row == null or row.get_child_count() < 2 or not (row.get_child(1) is DropArea):
+		return null
+	var drop: DropArea = row.get_child(1)
+	return drop.get_child(i) if i < drop.get_child_count() else null
+
+
+func has_cobweb(k: int) -> bool:
+	var row := _shelf_rows.get_node_or_null("ShelfRow%d" % k)
+	return row != null and row.get_node_or_null("Cobweb%d" % k) != null
 
 
 ## ---- 고르기 (Ctrl + 클릭, INV-24) ----
@@ -166,7 +265,7 @@ func _source_of(id: int) -> String:
 
 
 func _all_slots() -> Array:
-	return find_children("*", "ItemSlot", true, false)
+	return find_children("*", "ItemSlot", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 
 
 func _update_slot_looks(blocked_targets: Array = []) -> void:

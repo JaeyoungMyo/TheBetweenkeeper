@@ -548,6 +548,13 @@ func close_inventory() -> void:
 	if shelf_panel != null and shelf_panel.visible:
 		shelf_panel.clear_marks()
 		shelf_panel.hide()
+	if shelf_panel != null:
+		shelf_panel.modulate.a = 1.0
+
+
+func _show_inventory_shelf() -> void:
+	if shelf != null and inventory != null:
+		inventory.show_shelf(shelf.state, ItemManager.items, "선반 %d" % (shelves.find(shelf) + 1))
 
 
 func _on_zone() -> bool:
@@ -562,7 +569,11 @@ func _pick_inventory_mode() -> InventoryMode.Mode:
 func _apply_inventory_mode(m: InventoryMode.Mode) -> void:
 	inventory.set_mode(m, zone_open_check.is_valid() and zone_open_check.call())
 	if m == InventoryMode.Mode.SHELF:
-		open_panel()  # 4단계 전까지 오른쪽은 옛 선반 패널
+		# 오른쪽은 새 선반 그림 (6칸, 거미줄). 옛 선반 패널은 키보드 조작 (숫자 키 · Space · X) 이 남아 있는 동안
+		# 보이지 않게 열어 둔다 (6단계에서 키보드 선반 조작과 함께 없앤다)
+		open_panel()
+		shelf_panel.modulate.a = 0.0
+		_show_inventory_shelf()
 	elif shelf_panel.visible:
 		shelf_panel.clear_marks()
 		shelf_panel.hide()
@@ -586,11 +597,22 @@ func _update_inventory() -> void:
 				close_inventory()
 
 
-## E 창 끌어 놓기 규칙 (3단계: 보자기 → 맵). 선반 (4단계) · 포탈 (5단계) 은 여기에 더한다
+## E 창 끌어 놓기 규칙. 3단계: 보자기 → 맵. 4단계: 보자기 ↔ 선반 칸, 선반 칸 → 다른 칸. 포탈 (5단계) 은 여기에 더한다
 func _inventory_accepts(target: String, data: Dictionary) -> bool:
-	match target:
-		"map":
-			return data["from"] == "bag" and inventory.mode == InventoryMode.Mode.BAG
+	var from := str(data["from"]).get_slice(":", 0)
+	if target == "map":
+		return from == "bag" and inventory.mode == InventoryMode.Mode.BAG
+	if target.begins_with("shelf:"):
+		if inventory.mode != InventoryMode.Mode.SHELF or shelf == null:
+			return false
+		var k := int(target.get_slice(":", 1))
+		if k >= shelf.state.slot_count or shelf.state.slot_items[k].size() >= shelf.state.slot_limit:
+			return false  # 거미줄 칸이거나 가득 찬 칸
+		if from == "shelf":
+			return data["ids"].any(func(id: int) -> bool: return ItemManager.items[id].slot_index != k)
+		return from == "bag"
+	if target == "bag":
+		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and ItemManager.has_room()
 	return false
 
 
@@ -598,13 +620,34 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 	var ids: Array = data["ids"]
 	var moved := 0
-	match target:
-		"map":
-			# 보자기 → 맵: 플레이어 발 아래에 내려놓는다 (INV-23, Q3-2)
-			for id in ids:
-				if id in ItemManager.carried_ids and ItemManager.drop_carried_at(id, player.feet_position()):
+	var reason := "내려놓지 못한 아이템이 있어요"
+	var from := str(data["from"]).get_slice(":", 0)
+	if target == "map":
+		# 보자기 → 맵: 플레이어 발 아래에 내려놓는다 (INV-23, Q3-2)
+		for id in ids:
+			if id in ItemManager.carried_ids and ItemManager.drop_carried_at(id, player.feet_position()):
+				moved += 1
+	elif target.begins_with("shelf:"):
+		var k := int(target.get_slice(":", 1))
+		reason = "칸이 가득 찼어요"
+		for id in ids:
+			var item: ItemInstance = ItemManager.items[id]
+			if from == "bag":
+				if ItemManager.place_carried(id, shelf.state, k).get("ok", false):  # 보자기 → 선반 (INV-20)
 					moved += 1
-	return {"moved": moved, "reason": "" if moved == ids.size() else "내려놓지 못한 아이템이 있어요"}
+			elif item.slot_index == k:
+				moved += 1  # 이미 그 칸에 있다
+			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
+				moved += 1
+	elif target == "bag":
+		# 선반 → 보자기 (INV-20). 보자기가 차면 멈춘다
+		reason = "보자기가 가득 찼어요"
+		for id in ids:
+			var item: ItemInstance = ItemManager.items[id]
+			if item.state == ItemInstance.State.STORED and ItemManager.take_out(item, shelf.state):
+				moved += 1
+	_refresh()
+	return {"moved": moved, "reason": "" if moved == ids.size() else reason}
 
 
 func _refresh_inventory() -> void:
@@ -762,6 +805,8 @@ func _refresh() -> void:
 		ItemManager.floor_blocked.append(shelves[i].bounds())
 	list_panel.refresh(ItemManager.carried_items(), ItemManager.capacity())
 	_refresh_inventory()
+	if inventory_open() and inventory.mode == InventoryMode.Mode.SHELF:
+		_show_inventory_shelf()
 	if shelf_panel.visible:
 		open_panel()
 

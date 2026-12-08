@@ -16,11 +16,11 @@ var window: InventoryWindow
 var _style := StyleBoxFlat.new()
 
 
-func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int) -> void:
+func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int, px := SIZE) -> void:
 	window = win
 	target = target_name
 	name = "%sSlot%d" % [target_name.capitalize().replace(":", "").replace(" ", ""), index]
-	custom_minimum_size = SIZE
+	custom_minimum_size = px
 	_style.set_corner_radius_all(6)
 	add_theme_stylebox_override("panel", _style)
 	# 빈 칸도 놓는 곳이라 마우스를 받는다. 툴팁은 아이템 칸만 (INV-05)
@@ -34,8 +34,9 @@ func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index:
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.position = Vector2(8, 8)
-		icon.size = SIZE - Vector2(16, 16)
+		var pad := px.x / 8.0
+		icon.position = Vector2(pad, pad)
+		icon.size = px - Vector2(pad * 2, pad * 2)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(icon)
 	update_look()

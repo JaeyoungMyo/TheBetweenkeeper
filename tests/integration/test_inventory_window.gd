@@ -275,3 +275,122 @@ func test_partial_drop_shows_reason_and_blocked_slots_turn_red() -> void:
 	win.drop("shelf:0", data)
 	expect(win.last_drop["moved"] == 1 and msgs == ["칸이 가득 찼어요"], "partial drop moves what fits and shows reason (%s)" % str(msgs))
 	holder.free()
+
+
+## ---- 4단계: 선반 모드 (INV-06, 20, 21) ----
+
+func _open_shelf_with(room, paths: Array, cap := 8) -> Array:
+	room.player.position = _front_of_shelf(room)
+	room.shelf = room.shelves[0]
+	ItemManager.bag_size = cap
+	var out := []
+	for p in paths:
+		out.append(_carry(room, p))
+	await _frames(1)
+	room.open_inventory()
+	await _frames(1)
+	return out
+
+
+func test_shelf_shows_six_rows_with_cobwebs() -> void:
+	var room = _room()
+	await _frames(3)
+	await _open_shelf_with(room, [])
+	var win = room.inventory
+	expect(win.mode == InventoryMode.Mode.SHELF, "shelf mode")
+	var state: FacilityState = room.shelves[0].state
+	for k in 6:
+		expect(win.has_cobweb(k) == (k >= state.slot_count), "row %d cobweb = %s" % [k + 1, str(k >= state.slot_count)])
+	expect(not win.can_drop("shelf:%d" % state.slot_count, {"kind": "items", "from": "bag", "ids": [1]}), "cobweb row does not accept")
+	room.shelves[0].state.add_slot()
+	room._refresh()
+	await _frames(1)
+	expect(not win.has_cobweb(state.slot_count - 1), "after slot expansion only that row is cleared")
+	expect(win.has_cobweb(state.slot_count), "next row still has cobweb")
+	room.free()
+
+
+func test_drag_bag_items_into_shelf_slot() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(1))
+	var data: Dictionary = win.bag_slot(0).make_drag_data()
+	expect(win.can_drop("shelf:1", data), "shelf slot accepts bag items")
+	win.drop("shelf:1", data)
+	await _frames(1)
+	expect(ItemManager.carried_ids.is_empty(), "bag emptied")
+	expect(win.shelf_row_ids(1) == [its[0].instance_id, its[1].instance_id], "both in row 2 (got %s)" % str(win.shelf_row_ids(1)))
+	expect(room.inventory_open(), "window stays open after bag becomes empty by mouse")
+	room.free()
+
+
+func test_drop_into_nearly_full_slot_moves_what_fits() -> void:
+	var room = _room()
+	await _frames(3)
+	var paths := []
+	for i in 7:
+		paths.append("res://data/items/egg.tres")
+	var its: Array = await _open_shelf_with(room, paths)
+	var state: FacilityState = room.shelves[0].state
+	for i in 5:
+		ItemManager.place_carried(its[i].instance_id, state, 0)
+	room._refresh()
+	await _frames(1)
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(1))
+	win.drop("shelf:0", win.bag_slot(0).make_drag_data())
+	await _frames(1)
+	expect(state.slot_items[0].size() == 6, "slot filled to 6")
+	expect(ItemManager.carried_ids.size() == 1, "one left in bag")
+	expect(win.last_drop["moved"] == 1 and win.last_drop["reason"] == "칸이 가득 찼어요", "partial with reason (%s)" % str(win.last_drop))
+	expect(not win.can_drop("shelf:0", win.bag_slot(0).make_drag_data()), "full slot no longer accepts (red)")
+	room.free()
+
+
+func test_drag_shelf_items_to_bag_until_full() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"], 3)
+	var state: FacilityState = room.shelves[0].state
+	for it: ItemInstance in its:
+		ItemManager.place_carried(it.instance_id, state, 2)
+	var keep := _carry(room, "res://data/items/potion_hp.tres")
+	ItemManager.bag_size = 2  # 보자기에 한 자리만 남는다
+	room._refresh()
+	await _frames(1)
+	var win = room.inventory
+	_ctrl_click(win.shelf_cell(2, 0))
+	_ctrl_click(win.shelf_cell(2, 2))
+	var data: Dictionary = win.shelf_cell(2, 0).make_drag_data()
+	expect(data["from"] == "shelf:2" and data["ids"].size() == 2, "drag two shelf items (%s)" % str(data))
+	expect(win.can_drop("bag", data), "bag accepts shelf items while it has room")
+	win.drop("bag", data)
+	await _frames(1)
+	expect(ItemManager.carried_ids == [keep.instance_id, its[0].instance_id], "one taken out, bag full (%s)" % str(ItemManager.carried_ids))
+	expect(win.last_drop["reason"] == "보자기가 가득 찼어요", "reason shown")
+	expect(not win.can_drop("bag", win.shelf_cell(2, 0).make_drag_data()), "full bag does not accept")
+	room.free()
+
+
+func test_move_items_between_shelf_slots() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var state: FacilityState = room.shelves[0].state
+	ItemManager.place_carried(its[0].instance_id, state, 0)
+	ItemManager.place_carried(its[1].instance_id, state, 0)
+	room._refresh()
+	await _frames(1)
+	var win = room.inventory
+	var data: Dictionary = win.shelf_cell(0, 1).make_drag_data()
+	expect(not win.can_drop("shelf:0", data), "same slot is not a target")
+	expect(win.can_drop("shelf:2", data), "other slot accepts")
+	win.drop("shelf:2", data)
+	await _frames(1)
+	expect(state.slot_items[0] == [its[0].instance_id] and state.slot_items[2] == [its[1].instance_id], "egg moved to row 3")
+	expect(its[1].slot_index == 2 and its[1].state == ItemInstance.State.STORED, "item slot index updated")
+	room.free()
