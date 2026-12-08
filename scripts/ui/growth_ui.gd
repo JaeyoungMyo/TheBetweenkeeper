@@ -57,10 +57,18 @@ func open_run_end(done: Callable) -> void:
 		return
 	_done = done
 	_run_end = true
-	_sel = 0
+	_sel = first_affordable()
 	_skip_armed = false
 	_message = ""
 	open()
+
+
+## 처음 골라 둘 카드: 살 수 있는 첫 카드 (없으면 맨 왼쪽). Enter 만 눌러도 "SP 부족" 에 막히지 않게
+func first_affordable() -> int:
+	for i in EconomyManager.offers.size():
+		if EconomyManager.run_sp >= EconomyManager.price_of(EconomyManager.offers[i]):
+			return i
+	return 0
 
 
 ## 제안이 열려 있을 때만 키를 받는다 (←→ 고르기, Enter 구매, R 리롤, Esc 넘기기)

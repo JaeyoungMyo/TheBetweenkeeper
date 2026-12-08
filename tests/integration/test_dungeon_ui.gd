@@ -65,3 +65,24 @@ func test_progress_bar_uses_dungeon_theme_frame() -> void:
 	expect(bar.theme_no() == 1, "before dungeon 1 uses the first frame")
 	tree.root.remove_child(bar)
 	bar.free()
+
+
+func test_message_moves_below_announce_banner() -> void:
+	# 큰 알림 (용사가 쓰러졌다! 등) 이 떠 있는 동안 알림 줄은 그 아래로 내려가 겹치지 않는다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	var ui = room.find_child("DungeonUi", true, false)
+	room.show_message("먼저 뜬 알림")
+	expect(room.message.position.y == StorageRoom.MESSAGE_Y, "normal message row %s" % room.message.position.y)
+	ui._announce("용사가 쓰러졌다! (1번째)", Color.WHITE)
+	expect(room.message.position.y >= StorageRoom.MESSAGE_Y_UNDER_BANNER, "message already shown moves below the banner")
+	room.show_message("선반 아이템 3개가 바닥에 떨어졌어요")
+	var banner: Label = ui._banner
+	var banner_bottom: float = banner.position.y + banner.get_minimum_size().y
+	expect(room.message.position.y >= banner_bottom - 2.0, "message (%s) below banner bottom (%s)" % [room.message.position.y, banner_bottom])
+	room._banner_until = 0
+	room.show_message("나중 알림")
+	expect(room.message.position.y == StorageRoom.MESSAGE_Y, "back to normal row after the banner")
+	tree.root.remove_child(room)
+	room.free()

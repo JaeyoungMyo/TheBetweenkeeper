@@ -3975,3 +3975,11 @@ main_bg를 참고해줘"
 **User Input**: "맵 선반끼리 거리가 너무멀어 좀 더 중앙쪽으로 뭉쳐줘"
 **AI Response**: scripts/storage/storage_room.gd SHELF_POSITIONS 를 x 250 · 640 · 1030 → 470 · 640 · 810, y 190 · 370 → 180 · 330 으로 옮겼다 (가로 간격 390 → 170, 세로 180 → 150). 입고 자리 (INTAKE_AREA y 430~) · 전달 영역 (330, 470) 과 겹치지 않음, 선반 6개에서 플레이어가 선반 앞으로 옮겨지는 것 스크린샷 확인 (aidlc-docs/verification/map-shelf-center/). 배치 조정이라 patch 0.3.1 → 0.3.2 (project.godot, 기획서 머리말 · 변경 기록 · 11절 선반 배치, TEST.md, aidlc-state). 검증: tests=252 failed=0.
 **Context**: 기획서 11.1 화면 배치, 일반 수정 요청
+
+---
+
+## 튜토리얼 처음부터 끝까지 진행 점검
+**Timestamp**: 2026-12-09T08:07:32+09:00
+**User Input**: "튜토리얼 처음부터 진행해봐줘 막힘이없는지"
+**AI Response**: tools/tutorial_playthrough.gd (새 파일) 로 메인 메뉴의 튜토리얼 버튼부터 실제 키 · 마우스 클릭 · 마우스 끌기 · Ctrl + 클릭 입력만으로 21단계를 Xvfb 창에서 진행. 첫 실행은 끝까지 통과했지만 두 번째 실행에서 4단계 증강 제안에 막힘: SP 20 인데 처음 골라진 카드가 에픽 가방 확장 44 SP 면 Enter 가 "SP 부족" 만 냄 (카드 무작위). 수정: tutorial_storage.gd _tut_open_offer 가 제안된 카드 중 가장 비싼 것까지 SP 를 채움, growth_ui.gd open_run_end 가 살 수 있는 첫 카드를 골라 둠 (first_affordable). 함께 찾은 겹침: 큰 알림 ("용사가 쓰러졌다!") 과 알림 줄 ("선반 아이템 N개가 바닥에 떨어졌어요") 이 같은 자리 → storage_room.gd banner_shown · message_y, dungeon_ui.gd _announce 에서 2.2초 동안 알림 줄을 y 104 로 내림. 수정 후 튜토리얼 2번 연속 21단계 통과 · 메인 메뉴 복귀 · 완료 표시 확인. 테스트 3개 추가 (test_dungeon_ui 1, test_run_end_offer 2). 버전 patch 0.3.2 → 0.3.3 (project.godot, 기획서 머리말 · 변경 기록 · 11.3 · 12절 튜토리얼 표, TEST.md, aidlc-state). 기록 aidlc-docs/verification/tutorial-playthrough/ (README, 스크린샷). 남은 것: 요청 성공 직후 증강 제안이 열리면 E 창 · 요청 창이 제안 뒤에 잠깐 그대로 보임 (막힘 아님). 검증: tests=255 failed=0.
+**Context**: 기획서 12절 튜토리얼, 11.3 증강 제안, 일반 수정 요청 (점검)

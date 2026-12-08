@@ -796,6 +796,8 @@ func _announce(text: String, color: Color) -> void:
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner)
+	if room != null:
+		room.banner_shown(2.2)  # 큰 알림과 알림 줄이 겹치지 않게 알림 줄을 아래로 내린다
 	var tween := create_tween()
 	tween.tween_interval(1.6)
 	tween.tween_property(banner, "modulate:a", 0.0, 0.6)

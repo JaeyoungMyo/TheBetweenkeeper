@@ -298,7 +298,24 @@ var _message_tween: Tween
 
 
 func show_message(text: String) -> void:
-	_show_message_at(text, Vector2(560, 64), HORIZONTAL_ALIGNMENT_LEFT)
+	_show_message_at(text, Vector2(560, message_y()), HORIZONTAL_ALIGNMENT_LEFT)
+
+
+## 큰 알림 (DungeonUi._announce, 화면 위 y 44 ~ 94) 이 떠 있는 동안에는 알림 줄을 그 아래로 내린다 (겹침 방지)
+const MESSAGE_Y := 64.0
+const MESSAGE_Y_UNDER_BANNER := 104.0
+var _banner_until := 0
+
+
+func message_y() -> float:
+	return MESSAGE_Y_UNDER_BANNER if Time.get_ticks_msec() < _banner_until else MESSAGE_Y
+
+
+## 큰 알림이 뜰 때 부른다: sec 초 동안 알림 줄을 아래로 내리고, 이미 떠 있는 알림도 내린다
+func banner_shown(sec: float) -> void:
+	_banner_until = Time.get_ticks_msec() + int(sec * 1000.0)
+	if message != null and message.text != "" and message.position.y < MESSAGE_Y_UNDER_BANNER:
+		message.position.y = MESSAGE_Y_UNDER_BANNER
 
 
 ## 공지처럼 화면 가운데 (가로 · 세로) 에 띄운다 (튜토리얼 완료 등)
@@ -317,7 +334,7 @@ func _show_message_at(text: String, pos: Vector2, align: HorizontalAlignment) ->
 	_message_tween.tween_interval(2.0)
 	_message_tween.tween_callback(func() -> void:
 		message.text = ""
-		message.position = Vector2(560, 64)
+		message.position = Vector2(560, MESSAGE_Y)
 		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		message.size = Vector2.ZERO)
 

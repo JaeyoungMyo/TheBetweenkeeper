@@ -409,6 +409,13 @@ func _tut_open_offer() -> void:
 		_tut_offer_done = true
 		return
 	growth.open_run_end(func() -> void: _tut_offer_done = true)
+	# 연습이므로 제안된 카드는 무엇이든 살 수 있게 SP 를 채워 준다 (에픽 가방 확장 44 SP 등에 막히지 않게)
+	var need := 0
+	for o in EconomyManager.offers:
+		need = maxi(need, EconomyManager.price_of(o))
+	if EconomyManager.run_sp < need:
+		_grant_sp(need - EconomyManager.run_sp)
+		growth._rebuild()
 
 
 func _grant_sp(n: int) -> void:
