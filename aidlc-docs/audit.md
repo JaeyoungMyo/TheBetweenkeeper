@@ -3552,3 +3552,11 @@ main_bg를 참고해줘"
 **User Input**: "스킬 찍는게 너무 빨라...한판에 sp를 얼마나 모으는거야? 초보랑 일반이랑 전문기준으로 각각 한판에 얼마정도 모이고 스킬다찍은데 필요한 sp는 얼마야?"
 **AI Response**: 코드 변경 없음. 계산 근거: skills.json 스킬 15종 42단계 비용 합 598, point_rules (전투 끝 3, 던전 클리어 9), dungeons.json (던전마다 전투 평균 4회, 긴급 보상 2 ~ 9), village.json (판매 5개당 1), MetaService.bank (판 SP + 환생 포인트 적립). 던전 하나 기본 21 (전투 12 + 클리어 9), 던전 10 까지 기본 210 + 요청 · 판매 · 환생 포인트. 2026-12-08 시뮬레이션 (aidlc-docs/balance/2026-12-08/) 의 도달 던전 · 남은 포인트로 추정: 초보 판당 약 40 ~ 250 (초반 판 낮음, 10 ~ 14판), 일반 판당 약 150 ~ 190 (4 ~ 5판에 42단계 다 찍음), 숙련 판당 약 60 ~ 250 (2 ~ 4판). 정확한 판당 값은 시뮬레이션 문서에 기록돼 있지 않아 추정이며, 정확히 재려면 패르소나별 서브에이전트 측정이 필요하다고 안내. 조정안 (포인트 규칙 낮추기, 스킬 비용 올리기, 판 SP 일부만 적립) 제시, 사용자 결정 대기.
 **Context**: aidlc-docs/balance/skill-points.md, data/skills/skills.json, 일반 질문
+
+---
+
+## 판 포인트 규칙 낮춤 (전투 3 → 1, 던전 클리어 9 → 5)
+**Timestamp**: 2026-12-08T23:20:14+09:00
+**User Input**: "1번으로 진행해줘. 이러면 대충 시간은 2배~3배정도 걸리는거지?"
+**AI Response**: data/skills/skills.json point_rules 를 battle_finished 3 → 1, dungeon_clear 9 → 5 로 바꿨다 (던전 하나 기본 21 → 9, 던전 10 까지 기본 210 → 90). 기획서 5.1 SP 획득 표를 새 값으로 맞추고 (표는 그동안 1 · 3 으로 적혀 데이터와 달랐음) 변경 기록에 적었다. generate.py 로 skill-points.md 다시 생성. test_story_gaps 의 규칙 값 확인을 1 · 5 로 바꿈. 검증: test_story_gaps 21개 / 실패 0. 시간 영향은 패르소나별 서브에이전트 시뮬레이션 (초보 · 일반 · 숙련 각 10캠페인) 으로 측정해 aidlc-docs/balance/ 에 기록 예정.
+**Context**: aidlc-docs/balance/skill-points.md, 기획서 5.1, 일반 수정 요청

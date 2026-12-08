@@ -291,7 +291,7 @@ func test_ac_11_4_battle_and_clear_give_sp() -> void:
 		var expected := MetaService.point_rule("battle_finished") + (MetaService.point_rule("dungeon_clear") if got_clear else 0)
 		expect(gained >= expected, "battle SP %d (expected at least %d)" % [gained, expected])
 	expect(got_clear, "dungeon reached completion within 10 battles (state %d)" % DungeonManager.flow.state)
-	expect(MetaService.point_rule("battle_finished") == 3 and MetaService.point_rule("dungeon_clear") == 9, "rules 3 and 9")
+	expect(MetaService.point_rule("battle_finished") == 1 and MetaService.point_rule("dungeon_clear") == 5, "rules 1 and 5")
 	DungeonManager.reset_run()
 	EconomyManager.reset_run()
 
