@@ -1,0 +1,83 @@
+# 보자기 창의 아이템 칸 (드래그 출발점이자 놓는 곳). INV-05, 23 ~ 25
+# 칸을 끌면 끄는 데이터를 만들고, 칸에 놓으면 자기 target 이름으로 창에 넘긴다
+class_name ItemSlot
+extends Panel
+
+const SIZE := Vector2(64, 64)
+const COLOR_NORMAL := Color(0.28, 0.22, 0.17)
+const COLOR_SELECTED := Color(0.62, 0.48, 0.18)
+const COLOR_BLOCKED := Color(0.55, 0.16, 0.14)
+
+## 이 칸이 속한 곳 ("bag", 나중에 "shelf:<칸>" · "zone")
+var target := "bag"
+## 칸에 있는 아이템 id (-1 이면 빈 칸)
+var item_id := -1
+var window: InventoryWindow
+var _style := StyleBoxFlat.new()
+
+
+func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int) -> void:
+	window = win
+	target = target_name
+	name = "%sSlot%d" % [target_name.capitalize().replace(":", "").replace(" ", ""), index]
+	custom_minimum_size = SIZE
+	_style.set_corner_radius_all(6)
+	add_theme_stylebox_override("panel", _style)
+	# 빈 칸도 놓는 곳이라 마우스를 받는다. 툴팁은 아이템 칸만 (INV-05)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if item != null:
+		item_id = item.instance_id
+		tooltip_text = item.data.display_name
+		set_meta("item_id", item_id)
+		var icon := TextureRect.new()
+		icon.texture = item.data.icon()
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position = Vector2(8, 8)
+		icon.size = SIZE - Vector2(16, 16)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(icon)
+	update_look()
+
+
+func update_look(blocked := false) -> void:
+	if blocked:
+		_style.bg_color = COLOR_BLOCKED
+	elif item_id >= 0 and window != null and window.is_selected(item_id):
+		_style.bg_color = COLOR_SELECTED
+	else:
+		_style.bg_color = COLOR_NORMAL
+
+
+## Ctrl + 클릭: 고르기 추가 · 해제 (INV-24). 그냥 클릭은 고른 것을 모두 해제한다
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if event.ctrl_pressed and item_id >= 0:
+			window.toggle_select(item_id)
+		elif not event.ctrl_pressed and (item_id < 0 or not window.is_selected(item_id)):
+			window.clear_selection()
+
+
+## 끄는 데이터: 고른 칸을 끌면 고른 것 전부, 아니면 이 칸 하나
+func make_drag_data() -> Dictionary:
+	if item_id < 0:
+		return {}
+	var ids: Array = window.selected_ids() if window.is_selected(item_id) else [item_id]
+	return {"kind": "items", "from": target, "ids": ids}
+
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	var data := make_drag_data()
+	if data.is_empty():
+		return null
+	set_drag_preview(window.make_drag_preview(data["ids"]))
+	return data
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	return window.can_drop(target, data)
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	window.drop(target, data)

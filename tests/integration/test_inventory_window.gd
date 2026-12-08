@@ -158,3 +158,120 @@ func test_scroll_timer_runs_while_window_open() -> void:
 	await _frames(2)
 	expect(not MagicService.frozen, "effect time keeps running with the window open (INV-15)")
 	room.free()
+
+
+## ---- 3단계: 드래그 앤 드롭 공통 (INV-23 ~ 25) ----
+
+func _ctrl_click(slot: Control, ctrl := true) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.ctrl_pressed = ctrl
+	slot._gui_input(ev)
+
+
+func _open_bag_with(room, paths: Array) -> Array:
+	room.player.position = Vector2(560, 500)
+	ItemManager.bag_size = 5
+	var out := []
+	for p in paths:
+		out.append(_carry(room, p))
+	await _frames(1)
+	room.open_inventory()
+	await _frames(1)
+	return out
+
+
+func test_drag_one_slot_carries_that_item() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var data: Dictionary = room.inventory.bag_slot(1).make_drag_data()
+	expect(data["from"] == "bag" and data["ids"] == [its[1].instance_id], "drag data is that one item (got %s)" % str(data))
+	expect(room.inventory.bag_slot(3).make_drag_data().is_empty(), "empty slot cannot be dragged")
+	room.free()
+
+
+func test_ctrl_click_selects_many_and_drags_all() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(2))
+	expect(win.selected_ids() == [its[0].instance_id, its[2].instance_id], "ctrl+click selects two")
+	var data: Dictionary = win.bag_slot(2).make_drag_data()
+	expect(data["ids"].size() == 2, "dragging a selected slot drags all selected")
+	expect(win.bag_slot(1).make_drag_data()["ids"] == [its[1].instance_id], "dragging an unselected slot drags only it")
+	_ctrl_click(win.bag_slot(0))
+	expect(win.selected_ids() == [its[2].instance_id], "ctrl+click again unselects")
+	_ctrl_click(win.bag_slot(4), false)
+	expect(win.selected_ids().is_empty(), "plain click on empty slot clears selection")
+	room.free()
+
+
+func test_drop_on_map_puts_items_at_feet() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(1))
+	var data: Dictionary = win.bag_slot(0).make_drag_data()
+	expect(win.can_drop("map", data), "map accepts bag items in bag mode")
+	expect(not win.can_drop("bag", data), "bag does not accept its own items (no reorder)")
+	win.drop("map", data)
+	await _frames(1)
+	expect(ItemManager.carried_ids.is_empty(), "both left the bag")
+	for it: ItemInstance in its:
+		expect(it.state == ItemInstance.State.INCOMING, "%s is on the floor" % it.data.item_id)
+		expect(it.world_position.distance_to(room.player.feet_position()) < 40.0, "%s dropped near feet" % it.data.item_id)
+	expect(win.shown_item_ids().is_empty(), "bag slots refreshed")
+	expect(win.selected_ids().is_empty(), "selection cleared after drop")
+	room.free()
+
+
+func test_map_drop_only_in_bag_mode() -> void:
+	var room = _room()
+	await _frames(3)
+	room.player.position = _front_of_shelf(room)
+	var it := _carry(room, "res://data/items/sword.tres")
+	await _frames(1)
+	room.open_inventory()
+	await _frames(1)
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF, "shelf mode")
+	expect(not room.inventory.can_drop("map", {"kind": "items", "from": "bag", "ids": [it.instance_id]}), "no map drop in shelf mode")
+	room.free()
+
+
+func test_partial_drop_shows_reason_and_blocked_slots_turn_red() -> void:
+	# 규칙은 방이 정하므로 창만 따로 만들어 확인한다: 일부만 옮겨지면 이유 문구, 못 넣는 칸은 빨간색
+	var holder := Control.new()
+	tree.root.add_child(holder)
+	var win := InventoryWindow.new()
+	holder.add_child(win)
+	var msgs: Array = []
+	win.accept_check = func(target: String, _d: Dictionary) -> bool: return target != "shelf:1"
+	win.drop_handler = func(_t: String, d: Dictionary) -> Dictionary: return {"moved": d["ids"].size() - 1, "reason": "칸이 가득 찼어요"}
+	win.message_handler = func(t: String) -> void: msgs.append(t)
+	var d1 := ItemData.new()
+	d1.item_id = "a"
+	var a := ItemInstance.new(901, d1, 0)
+	var b := ItemInstance.new(902, d1, 0)
+	win.refresh([a, b], 3)
+	var s0 := ItemSlot.new()
+	var s1 := ItemSlot.new()
+	win.add_child(s0)
+	win.add_child(s1)
+	s0.setup(win, "shelf:0", null, 0)
+	s1.setup(win, "shelf:1", null, 1)
+	var data := {"kind": "items", "from": "bag", "ids": [901, 902]}
+	win.begin_drag_highlight(data)
+	expect(s1._style.bg_color == ItemSlot.COLOR_BLOCKED, "slot that cannot take the items is red")
+	expect(s0._style.bg_color == ItemSlot.COLOR_NORMAL, "slot that can take them stays normal")
+	expect(win.bag_slot(0)._style.bg_color == ItemSlot.COLOR_NORMAL, "source (bag) slots are not painted")
+	win.end_drag_highlight()
+	expect(s1._style.bg_color == ItemSlot.COLOR_NORMAL, "colors reset after drag")
+	win.drop("shelf:0", data)
+	expect(win.last_drop["moved"] == 1 and msgs == ["칸이 가득 찼어요"], "partial drop moves what fits and shows reason (%s)" % str(msgs))
+	holder.free()

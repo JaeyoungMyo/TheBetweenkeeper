@@ -241,6 +241,9 @@ func _build_ui() -> void:
 	layer.add_child(shelf_panel)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
+	inventory.accept_check = Callable(self, "_inventory_accepts")
+	inventory.drop_handler = Callable(self, "_inventory_drop")
+	inventory.message_handler = Callable(self, "show_message")
 	layer.add_child(inventory)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
@@ -581,6 +584,27 @@ func _update_inventory() -> void:
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():
 				close_inventory()
+
+
+## E 창 끌어 놓기 규칙 (3단계: 보자기 → 맵). 선반 (4단계) · 포탈 (5단계) 은 여기에 더한다
+func _inventory_accepts(target: String, data: Dictionary) -> bool:
+	match target:
+		"map":
+			return data["from"] == "bag" and inventory.mode == InventoryMode.Mode.BAG
+	return false
+
+
+## 들어갈 수 있는 만큼만 옮긴다. {"moved": 옮긴 개수, "reason": 못 옮긴 이유 (다 옮겼으면 "")}
+func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
+	var ids: Array = data["ids"]
+	var moved := 0
+	match target:
+		"map":
+			# 보자기 → 맵: 플레이어 발 아래에 내려놓는다 (INV-23, Q3-2)
+			for id in ids:
+				if id in ItemManager.carried_ids and ItemManager.drop_carried_at(id, player.feet_position()):
+					moved += 1
+	return {"moved": moved, "reason": "" if moved == ids.size() else "내려놓지 못한 아이템이 있어요"}
 
 
 func _refresh_inventory() -> void:
