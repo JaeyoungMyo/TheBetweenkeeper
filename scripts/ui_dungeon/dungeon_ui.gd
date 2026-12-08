@@ -196,8 +196,8 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		fill = 1.0 - _gap_timer / BATTLE_GAP_SEC
 		phase = "정비 · 다음 전투까지 %d초" % ceili(_gap_timer)
 		color = Color(0.45, 0.75, 1)
-	_progress.set_background(DungeonTable.bar_background_path(flow.dungeon_no))
-	_progress.set_view(title, phase, total, done, active, fill, color)
+	_progress.set_dungeon(flow.dungeon_no)
+	_progress.set_view(title, phase, "", total, done, active, fill, color)  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
 
 
 ## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)
@@ -824,9 +824,10 @@ func _build_hud() -> void:
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	# 화면 가로 전체 (1280). 배경 그림 1360x128 과 같은 비율 (120 ≈ 1280 / 10.6). 이보다 넓으면 화면 밖으로 나간다
-	_progress.position = Vector2(0, 590)
-	_progress.size = Vector2(1280, 120)
+	# 맵 아래 ~ 화면 끝. 던전 테마 틀 (art/ui/dungeon_bar, 10장 모두 1004x125) 과 같은 비율이라 10개 모두 같은 크기로 보인다.
+	# 위쪽 장식만 맵 끝 (y 624) 에 조금 걸치고, 가운데 판은 맵 아래에 있다
+	_progress.size = Vector2(880, 110)
+	_progress.position = Vector2((1280.0 - 880.0) / 2.0, 720.0 - 110.0)
 	add_child(_progress)
 
 

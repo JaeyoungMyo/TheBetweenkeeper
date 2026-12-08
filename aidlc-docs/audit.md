@@ -3919,3 +3919,11 @@ main_bg를 참고해줘"
 **User Input**: "아니 한글좀 쓰라고... 엔딩화면 이거 4장쓰면되. 엔딩에서 자막은 안나오게 해주고..뭔가 어제한게 다날라간거같냐..." (첨부: ending_panels_16x9_png.zip)
 **AI Response**: 원인: 어제 (12-07 ~ 12-08 오전) 작업 36개 커밋이 origin/claude/aidlc-performance-check-k4gbj5 에만 있고 master 에 합쳐지지 않았으며, 이 작업 브랜치도 그 작업 없이 master (1821912) 에서 시작했다. 그 브랜치를 이 브랜치에 병합했다. 들어온 것: 엔딩 컷 4장 완성 그림 (첨부 zip 4장과 픽셀 단위로 같음), 엔딩 자막 제거, 크레딧 문구, 던전 이름, 주문서 영감 · 확률 1.5%, 지속 효과 아이콘, 진행 바 v4 (art/dungeon_bar/bg_dungeon_NN.png, 1360x128, 장식 폭 1000), 입고 안내 문구 제거, 캡처 도구 등. 충돌 해결: 진행 바 코드 · 그림은 어제 v4 를 쓰고 오늘 시트로 만든 art/ui/dungeon_bar 와 그 테스트는 뺐다. 요청 창 위치는 오늘 보자기 작업 (INV-02, 오른쪽 위) 을 유지했다. 주문서 효과는 영감을 넣고 정돈은 INV-34 대로 뺐다 (가중치 합 92, 좋음 82 · 나쁨 10). TEST.md · 기획서 · audit 는 양쪽을 합쳤다. 진행 바 스크린샷 10장을 v4 로 다시 찍었고 (aidlc-docs/verification/dungeon-bar-screens), 지운 그림을 본 이전 UI 검토 문서는 지웠다. 전체 테스트 248개 / 실패 0 (병합 후 test_scroll_effects 기대값을 92 · 82 로 고친 뒤).
 **Context**: 일반 수정 요청 (기획서 §11.6 엔딩, 4.5 주문서, §11 HUD)
+
+---
+
+## 진행 바를 오늘 버전으로 · master 합치기 규칙 추가
+**Timestamp**: 2026-12-08T23:56:40+09:00
+**User Input**: "ui최종은 오늘께 더 맘에 들어 이걸로 해줘. 그리고 항상 master에 합치도록 rule에 추가해줘." (첨부: 오늘 버전 진행 바 10종 모음 스크린샷)
+**AI Response**: 던전 진행 바를 오늘 (12-08) 버전으로 되돌렸다: scripts/ui_dungeon/dungeon_progress_bar.gd 와 art/ui/dungeon_bar (10장 모두 1004x125, 공통 THEME_INNER) 를 7f77b02 에서 가져오고, dungeon_ui.gd 의 진행 바 위치 · 크기를 (200, 610, 880x110) 으로, set_background 대신 set_dungeon 을 쓰게 했다. 제목은 어제 추가한 던전 이름 ("N. 이름") 을 유지했다. 어제 v4 그림 art/dungeon_bar, DungeonTable.bar_background_path, tools/capture_dungeon_bar.* 는 지웠다. 테스트 test_progress_bar_uses_dungeon_theme_frame 을 되살렸다. 스크린샷 10장을 다시 찍었다 (aidlc-docs/verification/dungeon-bar-screens). 기획서 진행 바 설명 (변경 기록, 11.1 표, 진행 바 틀 항목) 을 고쳤다. CLAUDE.md 에 "master 합치기 규칙" 절 추가 (커밋 · push 후 항상 master 로 fast-forward push, 강제 push 금지, 안 합쳐진 다른 브랜치는 알리고 합침). 전체 테스트 249개 / 실패 0. 이 브랜치를 master 에 합쳤다.
+**Context**: 일반 수정 요청 (기획서 §11.1 HUD, CLAUDE.md)

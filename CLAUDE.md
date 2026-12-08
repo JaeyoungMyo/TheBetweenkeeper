@@ -15,6 +15,12 @@
 - 코드를 만들거나 고치기 **전에 항상 master 최신을 받는다**: `git fetch origin master` 후 작업 브랜치에 `git merge origin/master` (또는 master 에서 작업 중이면 `git pull --ff-only origin master`).
 - 최신화 후에 작업하고, 충돌이 나면 임의로 덮어쓰지 말고 메모를 남긴다.
 
+## master 합치기 규칙
+
+- 작업을 커밋 · push 한 뒤에는 **항상 master 에도 합친다** (사용자 요청, 2026-12-08). 작업 브랜치에만 두고 끝내지 않는다.
+- 순서: `git fetch origin master` → 작업 브랜치에 `git merge origin/master` → 테스트 통과 확인 → `git push origin HEAD:master` (fast-forward). master 가 앞서 있어 fast-forward 가 안 되면 다시 받아 합친 뒤 push 한다. 강제 push 는 하지 않는다.
+- 다른 세션 · 브랜치의 작업이 master 에 안 합쳐져 있으면 (예: `claude/...`, `ccr-...` 브랜치) 사용자에게 알리고 합친다. 충돌은 임의로 덮어쓰지 말고 메모를 남긴다.
+
 ## 밸런스 시뮬레이션 규칙
 
 - 밸런스 시뮬레이션 (패르소나 캠페인) 은 **항상 서브에이전트로** 수행한다. 메인 대화에서 직접 돌리지 않는다.
