@@ -3421,3 +3421,11 @@ main_bg를 참고해줘"
 **User Input**: "응 1단계부터 진행해"
 **AI Response**: master 최신을 받은 뒤 plan.md 1단계를 구현했다. (1) 무게 제거: weight_rules.gd 삭제, ItemData.weight · weight_class, ItemInstance.weight(), FacilityState.slot_weights · sort_by_weight 삭제, 아이템 .tres 30개의 weight 줄 삭제. (2) 칸 한도: SlotRules.SLOT_ITEM_LIMIT = 6, 가득 차면 reason slot_full, 메시지 "칸이 가득 찼어요" (신호 weight_rejected → store_rejected), FacilityData.slot_item_limit (shelf_basic.tres 6). (3) 주문서 정리 (floor_to_shelves): 같은 아이템이 있는 칸에 먼저, 없으면 앞쪽 빈 자리 (INV-33). (4) 주문서 정돈 (shelf_sort) 삭제, 남은 가중치 합 90 (INV-34), 아이콘 프롬프트에서도 뺌. (5) 저장: 형식 버전은 그대로 두고 옛 저장의 slot_weights 는 읽을 때 무시 (옛 저장에서 6개를 넘는 칸은 그대로 두고 더 넣지만 못함). (6) 화면 문구 · 도감의 무게 표시 제거, 이동 속도는 WeightRules 없이 계산. 테스트: test_weight_rules 를 test_slot_rules 로 바꾸고, PBT 모델 · storage_flow · behavior_more · scroll_effects (정리 같은 아이템 칸 우선 2개 추가) · movement_speed · story_gaps 를 새 규칙으로 고쳤다. 헤드리스 전체 실행 PBT tests=221 failed=0. 문서: 기획서 변경 기록 · 1.3 · 3.2 · 3.3 · 4.2 (무게 열 삭제) · 4.3 · 10.1 · 11.1 · 17, TEST.md 자동 테스트 표. 남은 것: aidlc-docs/balance/generate.py 는 아직 무게를 읽는다 (10단계 밸런스에서 정리). 새 저장소에서 테스트하려면 먼저 godot --headless --import 로 클래스 캐시를 만들어야 했다.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 1단계, requirements.md INV-30~34
+
+---
+
+## 보자기 창 2단계: E 창 골격 + 보자기 모드
+**Timestamp**: 2026-12-08T20:10:15+09:00
+**User Input**: "응 2단계 진행해"
+**AI Response**: master 최신을 받은 뒤 2단계를 구현했다. 새 파일: scripts/ui/inventory_mode.gd (모드 판정 순수 함수 pick · locks_player), scripts/ui/inventory_window.gd (화면 왼쪽 보자기 창: 손에 드는 개수만큼 칸, 주운 순서대로 아이콘, 아이템 칸만 이름 툴팁, 전달 모드 오른쪽 임시 패널). storage_room.gd: E (toggle_shelf) 가 창을 열고 닫는다 (open_inventory · close_inventory), 보자기 모드에서 선반 앞 · 전달구역 위에 서면 자동 전환, 선반 · 전달 모드는 이동 잠금, 선반 모드는 4단계 전까지 옛 선반 패널을 오른쪽에 함께 띄움, ESC 는 창만 닫음, 창이 열려 있어도 주문서 효과 시간이 흐름 (SCR-12 폐지). keyboard_only.gd: inventory_open 동안 마우스 허용. dungeon_ui.gd: zone_check · zone_open_check 연결, 게임오버 · 판 클리어 때 창 닫기. 테스트: test_inventory_window.gd 9개 추가, test_behavior_input 의 E 닫기 테스트는 창으로 여는 방식으로 고침 (옛 open_panel 직접 호출은 E 창을 거치지 않으므로). run_tests.gd 에 TEST_ONLY 필터 추가. 전체 실행: 230개 중 1개 실패 (위 테스트) → 고친 뒤 그 파일 8/8 통과, 합계 230 통과 · 0 실패. Xvfb 캡처로 보자기 모드 · 선반 모드 화면 확인. 남은 것: 창이 맵 왼쪽 (선반 1개 · 전달구역 자리) 을 가린다. 7단계 (열 제거 · 배치) 에서 맵 배치를 정한다.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 2단계, requirements.md INV-03~05, 10~16

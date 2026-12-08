@@ -158,7 +158,7 @@ func test_only_e_closes_shelf() -> void:
 	var shelf = room.shelves[0]
 	room.player.position = shelf.position + Vector2(0, 60)
 	room.shelf = shelf
-	room.open_panel()
+	room.open_inventory()  # E 창 (선반 모드) 으로 연다 (보자기 창 2단계)
 	await _frames(1)
 	await _key(KEY_X)
 	await _frames(1)

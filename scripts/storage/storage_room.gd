@@ -19,6 +19,11 @@ var shelves: Array[StorageFacility] = []
 var views: Dictionary = {}
 var list_panel: ItemListPanel
 var shelf_panel: ShelfPanel
+## E 창 (보자기 창, INV-03). 열려 있는 동안 inventory_mode 를 따른다
+var inventory: InventoryWindow
+## 플레이어가 전달구역 위에 서 있는지 · 전달구역이 열렸는지 (던전 UI 가 채운다)
+var zone_check: Callable
+var zone_open_check: Callable
 var message: Label
 ## 지속 주문서 효과 아이콘 목록
 var magic_box: VBoxContainer
@@ -234,6 +239,9 @@ func _build_ui() -> void:
 	shelf_panel = preload("res://scenes/ui_storage/shelf_panel.tscn").instantiate()
 	shelf_panel.position = Vector2(1076, 80)
 	layer.add_child(shelf_panel)
+	inventory = InventoryWindow.new()
+	inventory.name = "InventoryWindow"
+	layer.add_child(inventory)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
 	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -315,11 +323,10 @@ func _process(_d: float) -> void:
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
-	MagicService.frozen = shelf_panel.visible  # 선반 패널이 열려 있는 동안 효과 시간 정지 (SCR-12)
+	MagicService.frozen = false  # 창이 열려 있어도 주문서 효과 시간은 흐른다 (INV-15, SCR-12 폐지)
 	_magic_text_left = maxf(0.0, _magic_text_left - _d)
 	_update_magic_label()
-	if shelf_panel.visible and not _near_any_shelf():
-		shelf_panel.hide()
+	_update_inventory()
 	# X: 선반이 열려 있고 고른 아이템이 있으면 그것을 꺼내고, 아니면 가까운 아이템을 줍는다
 	if shelf_panel.visible and Input.is_action_just_pressed("mark_item"):
 		shelf_panel.toggle_mark()
@@ -328,17 +335,16 @@ func _process(_d: float) -> void:
 			_take_out_targets()
 		else:
 			interact()
-	# ESC: 선반이 열려 있으면 메뉴 대신 선반만 닫는다 (손에 든 것·꺼낼 것이 있어도 닫을 수 있다)
-	if shelf_panel.visible and Input.is_action_just_pressed("pause"):
-		shelf_panel.clear_marks()
-		shelf_panel.hide()
+	# ESC: E 창이 열려 있으면 메뉴 대신 창만 닫는다 (손에 든 것·꺼낼 것이 있어도 닫을 수 있다)
+	if inventory_open() and Input.is_action_just_pressed("pause"):
+		close_inventory()
 		shelf_closed_by_key = true
 		ShelfPanel.closed_by_esc_frame = Engine.get_process_frames()
 	if Input.is_action_just_pressed("open_shelf"):
 		toggle_shelf()
 	# 선반 패널이 열려 있으면 이동을 잠그고, ←→ 로 고른 뒤 X 로 꺼낸다
 	# 선반 패널이나 구매 메뉴가 열려 있는 동안에는 캐릭터가 움직이지 않는다 (↑↓←→ 는 메뉴용)
-	player.locked = shelf_panel.visible
+	player.locked = inventory_open() and InventoryMode.locks_player(inventory.mode)
 	if shelf_panel.visible:
 		# ←→: 같은 칸 안에서 아이템 고르기 / ↑↓: 다른 선반으로 포커스 이동
 		if Input.is_action_just_pressed("shelf_left"):
@@ -463,10 +469,9 @@ func store_in_slot(slot: int) -> void:
 	var result := ItemManager.place_carried(item_id, shelf.state, slot)
 	if result.get("ok", false):
 		_fly_icon(ItemManager.items[item_id], from_bag, to_shelf)
-	# 손이 비면 선반을 닫는다 (이동 잠금 해제). 빈 손으로 연 선반은 이 줄에 오지 않으므로 열린 채 유지된다
+	# 손이 비면 창을 닫는다 (이동 잠금 해제). 빈 손으로 연 선반은 이 줄에 오지 않으므로 열린 채 유지된다
 	if ItemManager.carried_ids.is_empty() and shelf_panel.visible:
-		shelf_panel.clear_marks()
-		shelf_panel.hide()
+		close_inventory()
 
 
 ## 선반에서 꺼낸 뒤 호출 (튜토리얼이 확인에 쓴다)
@@ -510,12 +515,77 @@ func interact() -> void:
 var shelf_closed_by_key := false
 
 
+## E: 창을 열고 닫는다. 서 있는 자리에 따라 보자기 · 선반 · 전달 모드로 연다 (INV-10, 11)
 func toggle_shelf() -> void:
-	if shelf_panel.visible:
-		shelf_panel.hide()
+	if inventory_open():
+		close_inventory()
 		shelf_closed_by_key = true
-	elif near_shelf():
-		open_panel()
+	else:
+		open_inventory()
+
+
+func inventory_open() -> bool:
+	return inventory != null and inventory.visible
+
+
+func open_inventory() -> void:
+	inventory.visible = true
+	KeyboardOnly.inventory_open = true
+	list_panel.hide()
+	_refresh_inventory()
+	_apply_inventory_mode(_pick_inventory_mode())
+
+
+func close_inventory() -> void:
+	if inventory != null:
+		inventory.visible = false
+	KeyboardOnly.inventory_open = false
+	if list_panel != null:
+		list_panel.show()
+	if shelf_panel != null and shelf_panel.visible:
+		shelf_panel.clear_marks()
+		shelf_panel.hide()
+
+
+func _on_zone() -> bool:
+	return zone_check.is_valid() and zone_check.call()
+
+
+func _pick_inventory_mode() -> InventoryMode.Mode:
+	var on_zone := _on_zone()
+	return InventoryMode.pick(not on_zone and near_shelf(), on_zone)
+
+
+func _apply_inventory_mode(m: InventoryMode.Mode) -> void:
+	inventory.set_mode(m, zone_open_check.is_valid() and zone_open_check.call())
+	if m == InventoryMode.Mode.SHELF:
+		open_panel()  # 4단계 전까지 오른쪽은 옛 선반 패널
+	elif shelf_panel.visible:
+		shelf_panel.clear_marks()
+		shelf_panel.hide()
+
+
+## 창이 열려 있는 동안 매 프레임: 보자기 모드에서 선반 앞 · 전달구역 위에 서면 그 모드로 바꾼다 (INV-13).
+## 선반 모드에서 선반이 닫혔거나 (손이 비어 자동으로 닫힘) 멀어지면 창을 닫는다
+func _update_inventory() -> void:
+	if not inventory_open():
+		return
+	match inventory.mode:
+		InventoryMode.Mode.BAG:
+			var m := _pick_inventory_mode()
+			if m != InventoryMode.Mode.BAG:
+				_apply_inventory_mode(m)
+		InventoryMode.Mode.SHELF:
+			if not shelf_panel.visible or not _near_any_shelf():
+				close_inventory()
+		InventoryMode.Mode.ZONE:
+			if not _on_zone():
+				close_inventory()
+
+
+func _refresh_inventory() -> void:
+	if inventory != null:
+		inventory.refresh(ItemManager.carried_items(), ItemManager.capacity())
 
 
 func _has_pickable_nearby() -> bool:
@@ -667,6 +737,7 @@ func _refresh() -> void:
 		shelves[i].refresh_look()
 		ItemManager.floor_blocked.append(shelves[i].bounds())
 	list_panel.refresh(ItemManager.carried_items(), ItemManager.capacity())
+	_refresh_inventory()
 	if shelf_panel.visible:
 		open_panel()
 

@@ -1,6 +1,7 @@
 # 헤드리스 테스트 러너. 최초 1회는 --import 로 클래스 캐시를 만들어야 한다.
 # 실행: godot --headless --path . --import
 #       godot --headless --path . -s res://tests/run_tests.gd
+#       TEST_ONLY=test_inventory godot --headless --path . -s res://tests/run_tests.gd  (일부 파일만)
 extends SceneTree
 
 const TEST_FILES := [
@@ -22,6 +23,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
 	"res://tests/integration/test_keyboard_only.gd",
+	"res://tests/integration/test_inventory_window.gd",
 	"res://tests/integration/test_story_gaps.gd",
 	"res://tests/unit/test_dungeon_rules.gd",
 	"res://tests/unit/test_scroll_effects.gd",
@@ -69,7 +71,11 @@ func _run() -> void:
 	root.get_node("SaveService").delete_save()
 	var total := 0
 	var failed := 0
+	# TEST_ONLY=<경로 일부> 를 주면 그 문자열이 들어간 테스트 파일만 돌린다 (빠른 확인용)
+	var only := OS.get_environment("TEST_ONLY")
 	for path in TEST_FILES:
+		if only != "" and not (only in path):
+			continue
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			print("FAIL cannot load %s" % path)

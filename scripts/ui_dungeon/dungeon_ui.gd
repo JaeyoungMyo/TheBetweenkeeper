@@ -73,6 +73,8 @@ func _ready() -> void:
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.drop_override = Callable(self, "drop_to_shelf")
 	room.pickup_override = Callable(self, "_take_from_zone")
+	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
+	room.zone_open_check = Callable(self, "zone_open")
 
 
 ## 튜토리얼 완료 후 던전 1 을 시작한다 (U3-CG-2 = A)
@@ -474,7 +476,7 @@ func _on_run_cleared() -> void:
 	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
-	room.shelf_panel.hide()
+	room.close_inventory()
 	if run_clear_auto_return:
 		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
 			get_tree().paused = false
@@ -491,7 +493,7 @@ func _show_game_over(reason: String) -> void:
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true
-	room.shelf_panel.hide()
+	room.close_inventory()
 	_focus_first_button(_game_over)
 
 
