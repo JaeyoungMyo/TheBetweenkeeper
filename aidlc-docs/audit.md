@@ -3429,3 +3429,11 @@ main_bg를 참고해줘"
 **User Input**: "응 2단계 진행해"
 **AI Response**: master 최신을 받은 뒤 2단계를 구현했다. 새 파일: scripts/ui/inventory_mode.gd (모드 판정 순수 함수 pick · locks_player), scripts/ui/inventory_window.gd (화면 왼쪽 보자기 창: 손에 드는 개수만큼 칸, 주운 순서대로 아이콘, 아이템 칸만 이름 툴팁, 전달 모드 오른쪽 임시 패널). storage_room.gd: E (toggle_shelf) 가 창을 열고 닫는다 (open_inventory · close_inventory), 보자기 모드에서 선반 앞 · 전달구역 위에 서면 자동 전환, 선반 · 전달 모드는 이동 잠금, 선반 모드는 4단계 전까지 옛 선반 패널을 오른쪽에 함께 띄움, ESC 는 창만 닫음, 창이 열려 있어도 주문서 효과 시간이 흐름 (SCR-12 폐지). keyboard_only.gd: inventory_open 동안 마우스 허용. dungeon_ui.gd: zone_check · zone_open_check 연결, 게임오버 · 판 클리어 때 창 닫기. 테스트: test_inventory_window.gd 9개 추가, test_behavior_input 의 E 닫기 테스트는 창으로 여는 방식으로 고침 (옛 open_panel 직접 호출은 E 창을 거치지 않으므로). run_tests.gd 에 TEST_ONLY 필터 추가. 전체 실행: 230개 중 1개 실패 (위 테스트) → 고친 뒤 그 파일 8/8 통과, 합계 230 통과 · 0 실패. Xvfb 캡처로 보자기 모드 · 선반 모드 화면 확인. 남은 것: 창이 맵 왼쪽 (선반 1개 · 전달구역 자리) 을 가린다. 7단계 (열 제거 · 배치) 에서 맵 배치를 정한다.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 2단계, requirements.md INV-03~05, 10~16
+
+---
+
+## 보자기 창 3단계: 드래그 앤 드롭 공통
+**Timestamp**: 2026-12-08T20:13:57+09:00
+**User Input**: "응 3단계 진행해"
+**AI Response**: master 최신을 받은 뒤 3단계를 구현했다. 새 파일: scripts/ui/item_slot.gd (아이템 칸: 끌기 데이터, 끄는 그림, Ctrl + 클릭 고르기, 칸에 놓기, 보통 · 고름 (금색) · 못 넣음 (빨강) 색), scripts/ui/drop_area.gd (넓게 놓는 자리: 오른쪽 맵 · 보자기 빈 곳, 빈 곳 클릭은 고르기 해제). inventory_window.gd: 보자기 칸을 ItemSlot 으로 바꾸고, 고르기 상태 (출처가 바뀌면 초기화), can_drop · drop (방이 넣어 준 accept_check · drop_handler 호출, 일부만 옮겨지면 message_handler 로 이유), 끄는 동안 출발지가 아닌 칸 중 못 넣는 칸을 빨갛게 (NOTIFICATION_DRAG_BEGIN · END), 보자기 안 순서 바꾸기 거부. storage_room.gd: _inventory_accepts · _inventory_drop (보자기 → 맵 = 발 아래 내려놓기, 보자기 모드에서만). 테스트: test_inventory_window.gd 에 5개 추가 (14개). 전체 실행 PBT tests=235 failed=0. Xvfb 에서 실제 마우스 이벤트로 Ctrl + 클릭 2개 → 맵으로 끌기 → 발 아래 2개 내려놓기를 확인하고 끄는 중 화면 (x2 미리보기) 을 캡처했다. 남은 것: 선반 칸 (4단계) · 포탈 (5단계) 놓기 규칙.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 3단계, requirements.md INV-23~25
