@@ -3594,3 +3594,11 @@ main_bg를 참고해줘"
 **User Input**: "야 그리고 엔딩화면 어디갔어? 지금 master에서 안보이는데?"
 **AI Response**: 코드 변경 없음. origin/master (1821912) 와 작업 브랜치 모두 scenes/ending/ending.tscn, scripts/ending/ending.gd, art/ending/cut_1~4.png 가 있고, scripts/ui_dungeon/dungeon_ui.gd 의 _on_run_cleared 가 10번째 던전 클리어 뒤 ENDING_SCENE 으로 넘어간다 (master 481줄). 엔딩 씬을 직접 띄워 캡처해 재생 (더미 컷 · 판 기록 크레딧 · 건너뛰기 힌트) 을 확인했다. 메인 메뉴 등에는 엔딩을 다시 보는 메뉴가 없어 던전 10 을 깨야만 보인다. 작업 브랜치의 28개 커밋은 master 에 아직 합쳐지지 않았다. 메뉴에 "엔딩 보기" 를 넣을지 사용자 결정 대기.
 **Context**: 일반 질문 (기획서 §11.6 엔딩, FR-31)
+
+---
+
+## 던전 바 UI 담당자 검토 결과 (앞 요청 이어서)
+**Timestamp**: 2026-12-08T23:50:16+09:00
+**User Input**: "그리고 던전 10장넣은 이미지별 스크린샷도 다찍어주고 그 스크린샷을 ui담당자가 검토하게 해줘"
+**AI Response**: UI 담당자 서브에이전트 검토를 마쳤다. 결과는 aidlc-docs/verification/dungeon-bar-ui-review.md 에 있다. 판정: 프레임 가로 통과 (10장 모두 880 ref), 세로 통과 (109.6 ref), 안쪽 바 크기 · 위치 통과 (오차 0 px), 글자 대체로 통과. 문제 7건 (높음 0, 중간 2, 낮음 5). 중간: M-1 주황 단계 글자 대비가 던전 2 · 6 · 1 에서 4.5:1 아래 (외곽선 권장), M-2 던전 5 판 중심이 10 px 오른쪽이라 막대가 왼쪽 테두리에 붙어 보임. 코드 변경 없음. 수정 여부는 사용자 결정 대기.
+**Context**: 일반 수정 요청 (art/ui/dungeon_bar, 기획서 §11 HUD)
