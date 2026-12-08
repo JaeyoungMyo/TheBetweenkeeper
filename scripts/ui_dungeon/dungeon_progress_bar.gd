@@ -13,18 +13,15 @@ const OUTLINE := Color(0, 0, 0, 0.85)
 const PLATE_L := 0.34
 const PLATE_R := 0.66
 const PAD := 10.0
-## 줄 위치 (바 높이의 비율): 제목 줄, 단계 줄, 칸 막대
-const TITLE_TOP := 0.31
-const TITLE_H := 0.17
-const PHASE_TOP := 0.48
-const PHASE_H := 0.16
+## 줄 위치 (바 높이의 비율): 한 줄 글자 (제목 + 단계), 칸 막대
+const TEXT_TOP := 0.40
+const TEXT_H := 0.16
 const BAR_TOP := 0.66
 const BAR_H := 0.12
 ## 그림의 장식 (투명하지 않은 부분) 이 화면에서 차지하는 가로 폭. 던전마다 그림의 여백이 달라서 이 폭에 맞춰 배율을 정한다
 const ART_WIDTH := 950.0
 
-var _title: Label
-var _phase: Label
+var _text: RichTextLabel
 var _total := 0
 var _done := 0
 var _active := -1
@@ -38,23 +35,18 @@ var _art_used := Rect2()  # 그림에서 눈에 보이는 장식 부분 (그림 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = LEGEND
-	_title = _make_label(17, Color(0.97, 0.96, 1.0))
-	_phase = _make_label(14, Color(1, 1, 1))
+	_text = RichTextLabel.new()
+	_text.bbcode_enabled = true
+	_text.scroll_active = false
+	_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_text.add_theme_font_size_override("normal_font_size", 16)
+	_text.add_theme_color_override("default_color", Color(0.97, 0.96, 1.0))
+	_text.add_theme_color_override("font_outline_color", OUTLINE)
+	_text.add_theme_constant_override("outline_size", 4)
+	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_text)
 	resized.connect(_layout)
 	_layout()
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", OUTLINE)
-	l.add_theme_constant_override("outline_size", 4)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	return l
 
 
 ## 판의 가로 범위 (글자와 막대는 이 안에만 둔다)
@@ -67,22 +59,18 @@ func _plate_right() -> float:
 
 
 func _layout() -> void:
-	# 가운데 정렬: 제목 (위), 단계 (가운데 줄), 그 아래 칸 막대
+	# 한 줄 가운데 정렬: 제목 + 단계, 그 아래 칸 막대
 	var h := size.y
 	var x0 := _plate_left()
 	var pw := _plate_right() - x0
-	_title.position = Vector2(x0, h * TITLE_TOP)
-	_title.size = Vector2(pw, h * TITLE_H)
-	_phase.position = Vector2(x0, h * PHASE_TOP)
-	_phase.size = Vector2(pw, h * PHASE_H)
+	_text.position = Vector2(x0, h * TEXT_TOP)
+	_text.size = Vector2(pw, h * TEXT_H)
 
 
-## view: title (제목), phase (단계 글자), total (전투 수), done (끝난 전투 수),
+## view: title (제목), phase (단계 글자, 색은 color), total (전투 수), done (끝난 전투 수),
 ## active (진행 중인 칸 번호, -1 이면 없음), fill (진행 중인 칸이 찬 비율 0~1), color (진행 중인 칸 색)
 func set_view(title: String, phase: String, total: int, done: int, active: int, fill: float, color: Color) -> void:
-	_title.text = title
-	_phase.text = phase
-	_phase.add_theme_color_override("font_color", color)
+	_text.text = "[center][color=#f5f4ff]%s[/color]   [color=#%s]%s[/color][/center]" % [title, color.to_html(false), phase]
 	_total = total
 	_done = done
 	_active = active
