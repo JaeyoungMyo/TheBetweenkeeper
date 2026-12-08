@@ -3586,3 +3586,11 @@ main_bg를 참고해줘"
 **User Input**: "그리고 던전 10장넣은 이미지별 스크린샷도 다찍어주고 그 스크린샷을 ui담당자가 검토하게 해줘" / "던전부분 가로사이즈가 다동일한지, 세로사이즈가 다동일한지, 글자는 잘들어가있는지를 봐줘야해" / "가로사이즈가 왜 다달라...가로사이즈 다 똑같은 이미지 주지않았어? 너도 다 똑같은걸로 만들라매" / "바 사이즈가 왜 다달라? 바 사이즈도 다 동일하게 해야지 당연한거아냐?"
 **AI Response**: 던전 1~10 실제 게임 화면 스크린샷 (전체 · 바 확대 · 모음) 을 aidlc-docs/verification/dungeon-bar-screens/ 에 남겼다. 원인: 시트에서 그림마다 그려진 영역에 딱 맞게 잘라 크기가 974~1004 x 102~124 로 달랐고, 94 높이 상자에 비율 맞춤으로 넣어 표시 가로가 760~906 으로 달랐다. 수정: art/ui/dungeon_bar/bar_01..10.png 를 시트의 같은 좌우 범위로 다시 잘라 10장 모두 1004x125 캔버스로 맞추고 (가운데 판 세로 중심 정렬), 진행 바 상자를 그림 비율과 같은 880x110 (x200, y610) 으로 바꿨다 (scripts/ui_dungeon/dungeon_ui.gd). 글자 · 칸 막대 자리를 던전별 값 대신 10개 판이 모두 겹치는 영역 THEME_INNER = Rect2(227,50,555,53) 하나로 통일해 바 크기 · 위치도 10개 모두 같다 (scripts/ui_dungeon/dungeon_progress_bar.gd, THEME_SIZE 추가). 테스트 test_progress_bar_uses_dungeon_theme_frame 에 그림 크기 · 틀 크기 · 바 영역 동일, 가장 긴 문구 폭 · 높이 들어감 검사 추가. art/ui/dungeon_bar/prompt.md 갱신. 전체 테스트 248개 / 실패 0. UI 담당자 서브에이전트 검토 (aidlc-docs/verification/dungeon-bar-ui-review.md) 는 진행 중.
 **Context**: 일반 수정 요청 (기획서 §11 HUD, art/ui/dungeon_bar)
+
+---
+
+## 엔딩 화면 위치 확인 (질문)
+**Timestamp**: 2026-12-08T23:49:54+09:00
+**User Input**: "야 그리고 엔딩화면 어디갔어? 지금 master에서 안보이는데?"
+**AI Response**: 코드 변경 없음. origin/master (1821912) 와 작업 브랜치 모두 scenes/ending/ending.tscn, scripts/ending/ending.gd, art/ending/cut_1~4.png 가 있고, scripts/ui_dungeon/dungeon_ui.gd 의 _on_run_cleared 가 10번째 던전 클리어 뒤 ENDING_SCENE 으로 넘어간다 (master 481줄). 엔딩 씬을 직접 띄워 캡처해 재생 (더미 컷 · 판 기록 크레딧 · 건너뛰기 힌트) 을 확인했다. 메인 메뉴 등에는 엔딩을 다시 보는 메뉴가 없어 던전 10 을 깨야만 보인다. 작업 브랜치의 28개 커밋은 master 에 아직 합쳐지지 않았다. 메뉴에 "엔딩 보기" 를 넣을지 사용자 결정 대기.
+**Context**: 일반 질문 (기획서 §11.6 엔딩, FR-31)
