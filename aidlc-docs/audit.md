@@ -3967,3 +3967,11 @@ main_bg를 참고해줘"
 **User Input**: "맵에 선반도 미리 6칸인데 거미줄쳐있는걸로 만들어줘" (이어서 "Try again" 으로 다시 요청)
 **AI Response**: scripts/storage/storage_facility.gd: 맵 선반을 칸 수와 상관없이 언제나 3단 책장 두 개 (6칸) 로 그리고, slot_count 이상 칸은 Cobweb 으로 덮는다 (칸 확장하면 그 칸만 치워짐, 선반 크기 고정). 다시 그릴 때 옛 노드를 바로 떼어 내 거미줄 이름이 겹치지 않게 했다. 함께 찾은 버그: 판 시작 전 진행 바 제목 "0. 마을 앞" → "1. 마을 앞" (dungeon_ui.gd). 테스트 1개 추가 (test_inventory_window.gd test_map_shelf_always_six_tiers_with_cobwebs). 그림 · 표시 변경이라 patch 0.3.0 → 0.3.1 (project.godot, 기획서 머리말 · 변경 기록 0.3.1 · 3.3절, TEST.md, aidlc-state). 스크린샷 aidlc-docs/verification/map-shelf-cobweb/. 검증: tests=252 failed=0.
 **Context**: 기획서 3.3 선반 배치, 일반 수정 요청
+
+---
+
+## 맵 선반 가운데로 모으기
+**Timestamp**: 2026-12-09T07:26:49+09:00
+**User Input**: "맵 선반끼리 거리가 너무멀어 좀 더 중앙쪽으로 뭉쳐줘"
+**AI Response**: scripts/storage/storage_room.gd SHELF_POSITIONS 를 x 250 · 640 · 1030 → 470 · 640 · 810, y 190 · 370 → 180 · 330 으로 옮겼다 (가로 간격 390 → 170, 세로 180 → 150). 입고 자리 (INTAKE_AREA y 430~) · 전달 영역 (330, 470) 과 겹치지 않음, 선반 6개에서 플레이어가 선반 앞으로 옮겨지는 것 스크린샷 확인 (aidlc-docs/verification/map-shelf-center/). 배치 조정이라 patch 0.3.1 → 0.3.2 (project.godot, 기획서 머리말 · 변경 기록 · 11절 선반 배치, TEST.md, aidlc-state). 검증: tests=252 failed=0.
+**Context**: 기획서 11.1 화면 배치, 일반 수정 요청

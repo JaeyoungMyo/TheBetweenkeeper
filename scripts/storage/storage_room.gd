@@ -10,7 +10,7 @@ const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
-const SHELF_POSITIONS := [Vector2(640, 190), Vector2(250, 190), Vector2(1030, 190), Vector2(250, 370), Vector2(640, 370), Vector2(1030, 370)]
+const SHELF_POSITIONS := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180), Vector2(470, 330), Vector2(640, 330), Vector2(810, 330)]  # 맵 가운데로 모음 (가로 170 · 세로 150 간격)
 
 var player: PlayerController
 var growth: GrowthUi
