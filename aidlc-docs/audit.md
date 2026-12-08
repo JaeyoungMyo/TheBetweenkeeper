@@ -3560,3 +3560,13 @@ main_bg를 참고해줘"
 **User Input**: "1번으로 진행해줘. 이러면 대충 시간은 2배~3배정도 걸리는거지?"
 **AI Response**: data/skills/skills.json point_rules 를 battle_finished 3 → 1, dungeon_clear 9 → 5 로 바꿨다 (던전 하나 기본 21 → 9, 던전 10 까지 기본 210 → 90). 기획서 5.1 SP 획득 표를 새 값으로 맞추고 (표는 그동안 1 · 3 으로 적혀 데이터와 달랐음) 변경 기록에 적었다. generate.py 로 skill-points.md 다시 생성. test_story_gaps 의 규칙 값 확인을 1 · 5 로 바꿈. 검증: test_story_gaps 21개 / 실패 0. 시간 영향은 패르소나별 서브에이전트 시뮬레이션 (초보 · 일반 · 숙련 각 10캠페인) 으로 측정해 aidlc-docs/balance/ 에 기록 예정.
 **Context**: aidlc-docs/balance/skill-points.md, 기획서 5.1, 일반 수정 요청
+
+---
+
+## MIDI 로 장면별 배경음: 긴급 퀘스트 곡 적용
+**Timestamp**: 2026-12-08T23:24:48+09:00
+**User Input**: "@\"/root/.claude/uploads/4f9135c0-c5ab-5c47-97cf-3fed5eba2da5/e83a460f-agon_space_04_urgent_quest_v2-1.mid\" 내가 midi파일을 주면 너가 알아서 악기를 골라서 bgm을 틀어줄수있어?
+
+이런느낌으로 들어갈꺼야" (악기 배치 표 이미지: 피아노 · 오르골 · 하프 · 플루트 · 첼로 · 스트링 · 퍼커션 × 메인 · 던전 · 수면 · 긴급 · 엔딩)
+**AI Response**: 가능. tools/render_bgm.py 추가: 트랙 이름 (없으면 GM 악기 번호 · 채널 10) 으로 악기를 알아내고, 장면별 배치 표에 맞춰 GM 악기 번호를 정하며 그 장면에서 쓰지 않는 악기 트랙은 뺀 뒤 FluidSynth (FluidR3_GM) 로 렌더링, 잔향 꼬리를 곡 앞에 겹쳐 이음새 없는 반복, 음량은 main_theme 에 맞춰 OGG 로 저장. 받은 MIDI (긴급 퀘스트 강화판, 112 BPM, 60초, 피아노 · 오르골 · 첼로 · 스트링 2 · 퍼커션) 를 audio/bgm/source/urgent_quest.mid 로 두고 긴급 장면으로 렌더링 → audio/bgm/urgent_quest.ogg (60.00초, 6트랙 모두 사용). BgmService: 긴급 요청 중에는 평소 곡 → 긴급 곡으로 1초 교차, 끝나면 되돌림 (사이렌은 그대로 겹침). 테스트 test_urgent_bgm_crossfades_during_quest 추가. 검증: test_settings 16개 / 실패 0. 문서: audio/bgm/source/README.md (악기 배치 표 · 사용법), 기획서 13절 BgmService · 변경 기록. 남은 것: 던전 · 수면 · 엔딩 곡 MIDI 를 받으면 같은 방법으로 붙임. 사이렌을 계속 겹칠지 결정 필요.
+**Context**: 기획서 13절 (BgmService), 일반 수정 요청

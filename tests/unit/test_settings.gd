@@ -122,6 +122,26 @@ func test_siren_follows_active_quest() -> void:
 	dm.quests.quest = saved
 
 
+func test_urgent_bgm_crossfades_during_quest() -> void:
+	# 긴급 요청 중에는 긴급 배경음으로 교차하고, 끝나면 평소 배경음으로 돌아온다
+	var root: Window = Engine.get_main_loop().root
+	var bgm = root.get_node("BgmService")
+	var dm = root.get_node("DungeonManager")
+	expect(ResourceLoader.exists(bgm.URGENT_PATH), "urgent bgm file exists")
+	var saved = dm.quests.quest
+	var q := Quest.new([], 10.0, 0)
+	dm.quests.quest = q
+	q.start()
+	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC / 2.0)
+	expect(bgm.urgent_playing() and is_equal_approx(bgm.urgent_mix(), 0.5), "half way into the urgent bgm")
+	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC)
+	expect(bgm.urgent_mix() == 1.0 and bgm._player.volume_db < -60.0, "urgent bgm fully in, main faded out")
+	q.status = Quest.Status.FAILED
+	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC * 2.0)
+	expect(bgm.urgent_mix() == 0.0 and not bgm.urgent_playing() and bgm._player.volume_db > -1.0, "back to the main bgm")
+	dm.quests.quest = saved
+
+
 func test_fail_sound_only_on_failed_quest() -> void:
 	var bgm = Engine.get_main_loop().root.get_node("BgmService")
 	bgm._fail.stop()
