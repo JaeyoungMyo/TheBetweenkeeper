@@ -3437,3 +3437,11 @@ main_bg를 참고해줘"
 **User Input**: "응 3단계 진행해"
 **AI Response**: master 최신을 받은 뒤 3단계를 구현했다. 새 파일: scripts/ui/item_slot.gd (아이템 칸: 끌기 데이터, 끄는 그림, Ctrl + 클릭 고르기, 칸에 놓기, 보통 · 고름 (금색) · 못 넣음 (빨강) 색), scripts/ui/drop_area.gd (넓게 놓는 자리: 오른쪽 맵 · 보자기 빈 곳, 빈 곳 클릭은 고르기 해제). inventory_window.gd: 보자기 칸을 ItemSlot 으로 바꾸고, 고르기 상태 (출처가 바뀌면 초기화), can_drop · drop (방이 넣어 준 accept_check · drop_handler 호출, 일부만 옮겨지면 message_handler 로 이유), 끄는 동안 출발지가 아닌 칸 중 못 넣는 칸을 빨갛게 (NOTIFICATION_DRAG_BEGIN · END), 보자기 안 순서 바꾸기 거부. storage_room.gd: _inventory_accepts · _inventory_drop (보자기 → 맵 = 발 아래 내려놓기, 보자기 모드에서만). 테스트: test_inventory_window.gd 에 5개 추가 (14개). 전체 실행 PBT tests=235 failed=0. Xvfb 에서 실제 마우스 이벤트로 Ctrl + 클릭 2개 → 맵으로 끌기 → 발 아래 2개 내려놓기를 확인하고 끄는 중 화면 (x2 미리보기) 을 캡처했다. 남은 것: 선반 칸 (4단계) · 포탈 (5단계) 놓기 규칙.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 3단계, requirements.md INV-23~25
+
+---
+
+## 보자기 창 4단계: 선반 모드
+**Timestamp**: 2026-12-08T20:17:49+09:00
+**User Input**: "4단계시작"
+**AI Response**: master 최신을 받은 뒤 4단계를 구현했다. inventory_window.gd: 선반 모드 오른쪽 패널 (항상 6줄, 줄마다 아이템 6자리, 못 쓰는 칸은 거미줄 Cobweb, 줄 전체가 놓는 자리), show_shelf · shelf_row_ids · shelf_cell · has_cobweb. 새 파일 scripts/ui/cobweb.gd (임시 거미줄 그림). item_slot.gd: 칸 크기 인자. item_manager.gd: move_stored (같은 선반 다른 칸으로, 가득 차면 slot_full, 넣기 통계는 세지 않음). storage_room.gd: 끌어 놓기 규칙 추가 (보자기 → 선반 칸, 선반 → 보자기 (보자기가 차면 멈춤, "보자기가 가득 찼어요"), 칸 → 칸 ("칸이 가득 찼어요")), 거미줄 · 가득 찬 칸은 받지 않음 (빨강), 선반 모드에서 상태가 바뀌면 오른쪽을 다시 그림. 옛 선반 패널은 키보드 조작 (숫자 키 · Space · X) 이 남아 있는 동안 선반 모드에서 투명하게 열어 둔다 (6단계에서 제거). 마우스로 보자기를 비워도 창은 닫히지 않는다. 테스트: test_inventory_window.gd 5개 추가 (19개). 전체 실행 PBT tests=240 failed=0. Xvfb 에서 실제 마우스로 Ctrl + 클릭 2개 → 선반 칸 2, 선반 칸 1 → 보자기 끌기를 확인하고 캡처했다.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 4단계, requirements.md INV-06, 14, 20, 21
