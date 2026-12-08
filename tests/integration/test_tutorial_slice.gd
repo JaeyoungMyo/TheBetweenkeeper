@@ -55,7 +55,7 @@ func test_tutorial_refills_missing_shelf_item() -> void:
 
 
 func test_tutorial_shelf_close_step_waits_for_close() -> void:
-	# 손이 비면 선반이 자동으로 닫히는 단계: 열려 있으면 통과하지 않고, 닫혀 있어도 넣은 물건이 없으면 통과하지 않는다
+	# E 로 창을 닫는 단계: 열려 있으면 통과하지 않고, 닫혀 있어도 넣은 물건이 없으면 통과하지 않는다
 	SaveService.delete_save()
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
@@ -65,16 +65,16 @@ func test_tutorial_shelf_close_step_waits_for_close() -> void:
 	room._steps = room._build_steps()
 	var idx := -1
 	for i in room._steps.size():
-		if "손에 든 게 없으면" in room._steps[i]["text"]:
+		if "창을 닫아 보자냥" in room._steps[i]["text"]:
 			idx = i
-	expect(idx >= 0, "auto-close step exists")
+	expect(idx >= 0, "close-window step exists")
 	room._step = idx
 	room._show_step()
 	room.shelf = room.shelves[0]
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
 	await tree.process_frame
 	room.open_inventory()
-	expect(not room._steps[idx]["check"].call(), "open shelf does not pass the auto-close step")
+	expect(not room._steps[idx]["check"].call(), "open shelf does not pass the close step")
 	room.close_inventory()
 	expect(not room._steps[idx]["check"].call(), "closed shelf without a stored item does not pass")
 	room.free()
@@ -144,4 +144,71 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 	ui._process(0.1)
 	expect(ui._quest_box.visible, "quest panel visible during the tutorial")
 	DungeonManager.quests.quest = null
+	room.free()
+
+
+func test_tutorial_texts_use_new_controls() -> void:
+	# 튜토리얼 문구는 새 조작 (WASD · Space · E · 끌어 놓기 · Ctrl + 클릭 · 포탈) 만 말한다 (TUT-10)
+	SaveService.delete_save()
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	var all := "\n".join(room._build_steps().map(func(st: Dictionary) -> String: return st["text"]))
+	for old in ["[b]X[/b]", "[b]Z[/b]", "방향키", "숫자 키", "[b]1[/b] 을", "[b]Space[/b] 로 꺼낼", "✔"]:
+		expect(not (old in all), "old control text gone: %s" % old)
+	for new in ["WASD", "[b]Space[/b]", "끌어", "Ctrl + 클릭", "포탈", "오른쪽 위"]:
+		expect(new in all, "new control text present: %s" % new)
+	room.free()
+
+
+func test_tutorial_drop_and_portal_steps_with_the_window() -> void:
+	# 2단계 (맵으로 끌어 내려놓기) 와 3단계 (선반에서 끌어 꺼내 포탈로 끌어 전달) 를 E 창으로 끝낸다
+	SaveService.delete_save()
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	var ui = room.find_child("DungeonUi", true, false)
+	ui._running = false
+	room._guide_running = true
+	room._steps = room._build_steps()
+	var drop_step := -1
+	for i in room._steps.size():
+		if "2. 아이템 드랍" in room._steps[i]["text"]:
+			drop_step = i
+	room._step = drop_step
+	room._show_step()
+	var axe: ItemInstance = room._floor_item
+	expect(axe != null, "axe spawned for the drop step")
+	room.player.position = axe.world_position
+	await tree.process_frame
+	await _key(KEY_SPACE)
+	expect(axe.instance_id in ItemManager.carried_ids, "Space picked the axe")
+	room.player.position = Vector2(640, 520)  # 선반 · 포탈에서 먼 곳
+	await tree.process_frame
+	await _key(KEY_E)
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "bag window away from shelves")
+	room.inventory.drop("map", {"kind": "items", "from": "bag", "ids": [axe.instance_id]})
+	await tree.process_frame
+	await tree.process_frame
+	expect(room._step > drop_step, "drop step passed by dragging to the map (step %d)" % room._step)
+	room.close_inventory()
+	# 3단계: 회복약을 선반에서 끌어 꺼내고 포탈로 끌어 넣는다
+	var potion: ItemInstance = room.tutorial_items[0]
+	expect(room._stored_kind("potion_hp") or potion.instance_id in ItemManager.carried_ids, "potion on the shelf for the quest")
+	room.shelf = room.shelves[0]
+	room.player.position = room.shelves[0].position + Vector2(0, 60)
+	await tree.process_frame
+	room.open_inventory()
+	if potion.state == ItemInstance.State.STORED:
+		room.inventory.drop("bag", {"kind": "items", "from": "shelf:%d" % potion.slot_index, "ids": [potion.instance_id]})
+	expect(potion.instance_id in ItemManager.carried_ids, "potion dragged to the bag")
+	room.close_inventory()
+	room.player.position = ui.DELIVERY_SHELF.get_center()
+	await tree.process_frame
+	room.open_inventory()
+	expect(room.inventory.mode == InventoryMode.Mode.ZONE, "zone window on the portal")
+	room.inventory.drop("zone", {"kind": "items", "from": "bag", "ids": [potion.instance_id]})
+	expect(room._quest_done(), "quest done by dragging into the portal")
 	room.free()

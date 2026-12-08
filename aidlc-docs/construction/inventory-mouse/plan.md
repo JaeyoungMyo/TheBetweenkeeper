@@ -15,7 +15,7 @@
 | [x] 5 | **전달 모드**: 오른쪽에 포탈 (열림 / 닫힘). 보자기 ↔ 포탈. 넣기 경로는 `dungeon_ui` 의 넣기 함수를 공용으로 분리해 판매 · 요청 판정을 그대로 쓴다. 전달구역 판정을 "위에 서 있음" 으로 좁힌다 | `inventory_window.gd`, `dungeon_ui.gd` | INV-11, 14, 22, 26 |
 | [x] 6 | **키 배치 변경 · 옛 조작 제거**: WASD 이동, Space 줍기, 1 = 같은 아이템 찾기, Shift 대시 유지. 방향키 이동 · X · Z · Q · 선반 키 (shelf_*, mark_item, slot_1~6) 와 옛 선반 패널 (`shelf_panel.gd`) 제거. 키 재지정 목록 · 조작 안내 갱신 | `player_controller.gd` (`_ensure_actions`), `key_bindings.gd`, `pause_menu.gd`, `ui_text.gd`, `storage_room.gd`, `shelf_panel.gd` | KEY-10~15 |
 | [x] 7 | **화면 열 제거**: 왼쪽 아이템 목록 · 오른쪽 선반 패널 자리를 없앤다. 긴급 요청 · 판매 창을 맵 위 구석 오버레이로 옮긴다 | `storage_room.gd` (`_build_ui`), `item_list_panel.gd`, `dungeon_ui.gd` | INV-01, 02 |
-| 8 | **튜토리얼**: 흐름은 유지하고 각 단계 문구 · 판정을 새 조작으로 바꾼다 | `tutorial_storage.gd` | TUT-10 |
+| [x] 8 | **튜토리얼**: 흐름은 유지하고 각 단계 문구 · 판정을 새 조작으로 바꾼다 | `tutorial_storage.gd` | TUT-10 |
 | 9 | **그림 프롬프트**: 창 틀 · 보자기 · 칸 · 거미줄 · 포탈 (투명 배경 PNG) | `art/ui/inventory/prompt.md` | INV-07 |
 | 10 | **밸런스 확인**: 무게 제거 · 시간 정지 제거의 영향을 페르소나별 서브에이전트 (초보 · 일반 · 숙련) 시뮬레이션으로 확인 | `aidlc-docs/balance/` | INV-15, 30 |
 | 11 | **문서**: 기획서 §3.1 · §3.3 · §4.3 · §11.1 · §11.2 · 변경 기록, `current-state` 2 · 3번, TEST.md 수동 항목, backlog | | |
