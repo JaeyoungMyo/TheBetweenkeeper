@@ -52,19 +52,42 @@ func test_apply_save_load_roundtrip_and_panel_draft() -> void:
 	panel.show_panel()
 	panel.set_draft_value("max_fps", 144)
 	panel.set_draft_value("language", "en")
-	var r: Dictionary = panel.rebind("interact", KEY_Z)
-	expect(r["swapped"] == "drop_item", "panel rebind swaps")
+	var r: Dictionary = panel.rebind("interact", KEY_1)
+	expect(r["swapped"] == "find_same", "panel rebind swaps")
 	panel.apply()
 	expect(svc.max_fps == 144 and Engine.max_fps == 144, "applied fps")
 	expect(TranslationServer.get_locale().begins_with("en"), "locale switched")
 	expect(TranslationServer.translate("설정") == "Settings", "english text for menu")
 	svc.load_settings()
-	expect(svc.max_fps == 144 and svc.keys["interact"] == KEY_Z, "values survive save and reload")
+	expect(svc.max_fps == 144 and svc.keys["interact"] == KEY_1, "values survive save and reload")
 	# 기본값으로: 사본만 기본값, 적용해야 반영
 	panel.reset_defaults()
 	expect(panel.draft()["keys"] == KeyBindings.defaults(), "defaults reset keys in draft")
 	expect(svc.max_fps == 144, "defaults not applied until apply")
 	panel.queue_free()
+	svc.apply_values(before)
+	svc.path = old_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+
+
+func test_old_key_layout_resets_to_new_defaults() -> void:
+	# 옛 키 배치 (방향키 · X) 로 저장된 설정은 키만 버리고 새 기본값 (WASD · Space) 으로 시작한다
+	var svc = _svc()
+	var before: Dictionary = svc.values()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	var cfg := ConfigFile.new()
+	cfg.set_value("options", "max_fps", 30)
+	cfg.set_value("keys", "move_up", KEY_UP)
+	cfg.set_value("keys", "interact", KEY_X)
+	cfg.save(TEST_PATH)
+	svc.load_settings()
+	expect(svc.keys == KeyBindings.defaults(), "old keys dropped, new defaults used")
+	expect(svc.max_fps == 30, "other settings kept")
+	svc.save_settings()
+	cfg = ConfigFile.new()
+	cfg.load(TEST_PATH)
+	expect(int(cfg.get_value("options", "keys_version", 0)) == KeyBindings.VERSION, "layout version saved")
 	svc.apply_values(before)
 	svc.path = old_path
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
@@ -125,6 +148,7 @@ func test_corrupt_file_loads_without_losing_other_values() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("options", "fullscreen", "false")
 	cfg.set_value("options", "max_fps", 144)
+	cfg.set_value("options", "keys_version", KeyBindings.VERSION)
 	cfg.set_value("keys", "dash", KEY_C)
 	cfg.set_value("keys", "old_action", KEY_V)
 	cfg.save(TEST_PATH)

@@ -1,4 +1,4 @@
-# 튜토리얼 (US-01, 5개): 아이템 위치 · 선반 거리, 숫자 키로 넣기와 꺼내기, 단계 안내 구성
+# 튜토리얼 (US-01, 5개): 아이템 위치 · 선반 거리, E 창으로 넣기와 꺼내기, 단계 안내 구성
 extends TestBase
 
 var tree: SceneTree
@@ -20,18 +20,16 @@ func test_tutorial_pieces() -> void:
 		im.try_pick_up(it, it.world_position)
 		expect(im.place_carried(it.instance_id, room.shelves[0].state, slots[i])["ok"], "store %s" % it.data.item_id)
 	expect(room._all_stored(), "all five stored")
-	room.shelf_panel.show()
-	# 숫자 키는 꺼내지 않는다: 손이 비어 있으면 아무것도 꺼내지 않고 안내만 한다
-	room.store_in_slot(0)
-	expect(room.take_out_count == 0 and im.carried_ids.is_empty(), "key 1 with empty hands does not take out")
-	# 꺼내기는 ←→ 로 고르고 X (= 선택 아이템 꺼내기)
-	room.open_panel()
-	room._on_take_out(room.shelf_panel.selected_id())
-	expect(room.take_out_count == 1 and im.carried_ids.size() == 1, "selected item taken out")
-	room.store_in_slot(0)
-	expect(room.take_out_count == 1 and room.tutorial_items.all(func(it): return it.state == ItemInstance.State.STORED), "key 1 while carrying stores it back")
-	room.store_in_slot(2)
-	expect(room.take_out_count == 1, "empty slot with empty hands does nothing")
+	# 꺼내기는 E 창 (선반 모드) 에서 선반 → 보자기로 끌어 놓는다
+	room.shelf = room.shelves[0]
+	room.player.position = room.shelves[0].position + Vector2(0, 60)
+	await tree.process_frame
+	room.open_inventory()
+	var first: ItemInstance = room.tutorial_items[0]
+	room.inventory.drop("bag", {"kind": "items", "from": "shelf:0", "ids": [first.instance_id]})
+	expect(room.take_out_count == 1 and im.carried_ids.size() == 1, "dragged item taken out")
+	room.inventory.drop("shelf:0", {"kind": "items", "from": "bag", "ids": [first.instance_id]})
+	expect(room.take_out_count == 1 and room.tutorial_items.all(func(it): return it.state == ItemInstance.State.STORED), "dragging back stores it")
 	expect(room._steps.size() >= 12, "step-by-step guide is built")
 	room.free()
 
@@ -72,9 +70,12 @@ func test_tutorial_shelf_close_step_waits_for_close() -> void:
 	expect(idx >= 0, "auto-close step exists")
 	room._step = idx
 	room._show_step()
-	room.shelf_panel.show()
+	room.shelf = room.shelves[0]
+	room.player.position = room.shelves[0].position + Vector2(0, 60)
+	await tree.process_frame
+	room.open_inventory()
 	expect(not room._steps[idx]["check"].call(), "open shelf does not pass the auto-close step")
-	room.shelf_panel.hide()
+	room.close_inventory()
 	expect(not room._steps[idx]["check"].call(), "closed shelf without a stored item does not pass")
 	room.free()
 
@@ -99,7 +100,7 @@ func _resolve_levelups(room) -> void:
 
 
 func test_tutorial_lesson_one_with_keys_then_finish_marks_done() -> void:
-	# 1단계 (적재) 를 실제 키 입력으로 끝낸다. 튜토리얼 완료 표시는 설정 파일에 남는다
+	# 1단계 (적재) 를 실제 키 입력 (Space · E) 과 창 끌어 놓기로 끝낸다. 튜토리얼 완료 표시는 설정 파일에 남는다
 	SaveService.delete_save()
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
@@ -111,14 +112,14 @@ func test_tutorial_lesson_one_with_keys_then_finish_marks_done() -> void:
 		var it = room.tutorial_items[i]
 		room.player.position = it.world_position + Vector2(0, 8)
 		await tree.process_frame
-		await _key(KEY_X)
+		await _key(KEY_SPACE)
 		room.player.position = front
 		await tree.process_frame
-		if not room.shelf_panel.visible:
+		if not room.room_panel_visible():
 			await _key(KEY_E)
-		await _key(KEY_1 if i < 4 else KEY_2)
-		await _key(KEY_E)  # 선반 닫기 (E)
-	expect(room._all_stored(), "all five stored by keys")
+		room.inventory.drop("shelf:%d" % (0 if i < 4 else 1), {"kind": "items", "from": "bag", "ids": [it.instance_id]})
+		await _key(KEY_E)  # 창 닫기 (E)
+	expect(room._all_stored(), "all five stored by Space + E window")
 	await tree.process_frame
 	expect(room._step >= 6, "lesson 1 done, lesson 2 started (step %d)" % room._step)
 	expect(not tree.paused, "no shop open during lesson 1")

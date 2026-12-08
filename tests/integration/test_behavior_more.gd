@@ -49,9 +49,9 @@ func test_two_items_on_same_spot_both_listed_and_pickable() -> void:
 	expect(im != null and im.items.has(a.instance_id) and im.items.has(b.instance_id), "both exist in ItemManager")
 	room.player.position = a.world_position + Vector2(0, 10)
 	await _frames(2)
-	await _key(KEY_X)
+	await _key(KEY_SPACE)
 	await _frames(2)
-	expect(im.carried_ids.size() == 1, "one X press picks up exactly one item")
+	expect(im.carried_ids.size() == 1, "one Space press picks up exactly one item")
 	room.free()
 
 
@@ -76,27 +76,6 @@ func test_hundred_spawn_button_presses_are_safe() -> void:
 			views_ok = false
 	expect(views_ok, "every item has a view")
 	expect(room.views.size() >= 100, "views count matches items")
-	room.free()
-
-
-func test_keys_one_two_three_store_into_slots_in_order() -> void:
-	# 들고 있는 아이템을 선반 앞에서 1, 2, 3 키로 칸 1, 2, 3 에 넣는다
-	var room = _room()
-	await _frames(3)
-	var im = room.get_node("/root/ItemManager")
-	var shelf = room.shelves[0]
-	var picks := [room.tutorial_items[0], room.tutorial_items[1], room.tutorial_items[2]]
-	var keys := [KEY_1, KEY_2, KEY_3]
-	for i in 3:
-		var it = picks[i]
-		im.try_pick_up(it, it.world_position)
-		room.player.position = shelf.position + Vector2(0, 60)
-		room.shelf = shelf
-		room.shelf_panel.show()
-		await _frames(1)
-		await _key(keys[i])
-		await _frames(1)
-		expect(it.state == ItemInstance.State.STORED and it.slot_index == i, "key %d stores in slot %d" % [i + 1, i + 1])
 	room.free()
 
 
@@ -132,27 +111,8 @@ func test_shelf_augment_usable_during_sleep() -> void:
 	DungeonManager.flow.state = DungeonFlow.State.READY
 
 
-func test_x_takes_selected_shelf_item_into_hands() -> void:
-	# 선반 패널에서 고른 아이템은 X 로 바로 손으로 옮겨진다 (마우스 없이)
-	var room = _room()
-	await _frames(3)
-	var im = room.get_node("/root/ItemManager")
-	var it = room.tutorial_items[0]
-	im.try_pick_up(it, it.world_position)
-	im.place_carried(it.instance_id, room.shelves[0].state, 0)
-	room.shelf = room.shelves[0]
-	room.open_panel()
-	room.player.position = room.shelves[0].position + Vector2(0, 60)
-	await _frames(2)
-	expect(room.shelf_panel.selected_id() == it.instance_id, "first item of the shelf is selected")
-	await _key(KEY_X)
-	await _frames(2)
-	expect(it.state == ItemInstance.State.CARRIED and im.carried_ids.has(it.instance_id), "X takes the selected item into hands")
-	room.free()
-
-
 func test_six_potions_in_one_shelf_slot_are_all_listed() -> void:
-	# 물약 6개를 한 칸에 넣으면 6개 모두 선반 패널에 보인다
+	# 물약 6개를 한 칸에 넣으면 6개 모두 선반 모드 창에 보인다
 	var room = _room()
 	await _frames(3)
 	var im = room.get_node("/root/ItemManager")
@@ -163,13 +123,12 @@ func test_six_potions_in_one_shelf_slot_are_all_listed() -> void:
 		im.place_carried(it.instance_id, room.shelves[0].state, 0)
 		ids.append(it.instance_id)
 	room.shelf = room.shelves[0]
-	room.shelf_panel.show_for(room.shelf.state, im.items, "선반 1")
+	room.player.position = room.shelves[0].position + Vector2(0, 60)
+	await _frames(1)
+	room.open_inventory()
 	await _frames(2)
-	var listed := 0
-	for id in ids:
-		if room.shelf_panel.find_child("item-entry-%d" % id, true, false) != null:
-			listed += 1
-	expect(listed == 6, "all six potions listed in the shelf panel (got %d)" % listed)
+	var listed: Array = room.inventory.shelf_row_ids(0)
+	expect(listed == ids, "all six potions listed in the shelf window (got %d)" % listed.size())
 	room.free()
 
 
@@ -192,10 +151,13 @@ func test_slot_augment_adds_slot_to_open_shelf() -> void:
 	var eco = room.get_node("/root/EconomyManager")
 	room.shelf = room.shelves[0]
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
-	room.shelf_panel.show_for(room.shelf.state, room.get_node("/root/ItemManager").items, "선반 1")
-	room.shelf_panel.show()
+	await _frames(1)
+	room.open_inventory()
+	await _frames(1)
 	var before: int = room.shelves[0].state.slot_count
+	expect(room.inventory.has_cobweb(before), "next slot is covered by a cobweb")
 	room.add_slot_next()
 	await _frames(2)
 	expect(room.shelves[0].state.slot_count == before + 1, "slot augment adds a slot to the first shelf")
+	expect(not room.inventory.has_cobweb(before), "the open shelf window clears that cobweb")
 	room.free()

@@ -10,12 +10,9 @@ static func control_rows() -> Array:
 	return [
 		["이동", "%s %s %s %s" % [n.call("move_up"), n.call("move_down"), n.call("move_left"), n.call("move_right")]],
 		["대시 (스킬)", n.call("dash")],
-		["줍기 · 선반에서 꺼내기", n.call("interact")],
-		["선반 열기 · 닫기", n.call("open_shelf")],
-		["선반 고르기", "%s%s %s · %s%s %s" % [n.call("move_up"), n.call("move_down"), TranslationServer.translate("칸"), n.call("move_left"), n.call("move_right"), TranslationServer.translate("아이템")]],
-		["선반에서 표시", "%s (%s)" % [n.call("mark_item"), TranslationServer.translate("표시한 것은 한꺼번에")]],
-		["칸에 넣기 (들고 있을 때)", "숫자 키 (보이는 칸 번호)"],
-		["전달 선반에 넣기", n.call("drop_item")],
+		["줍기", n.call("interact")],
+		["보자기 창 열기 · 닫기", n.call("open_shelf")],
+		["아이템 옮기기 (창 안)", "마우스로 끌어 놓기 · Ctrl + 클릭 여러 개"],
 		["같은 아이템 찾기 (스킬)", n.call("find_same")],
 		["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
 		["스킬 초기화 (스킬 화면)", "초기화 버튼 두 번 (단축키 없음)"],
@@ -205,8 +202,8 @@ func _process(_delta: float) -> void:
 		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
 		if Engine.get_process_frames() == _codex_closed_frame:
 			return
-		# 선반을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
-		if Engine.get_process_frames() == ShelfPanel.closed_by_esc_frame:
+		# 보자기 창을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
+		if Engine.get_process_frames() == InventoryWindow.closed_by_esc_frame:
 			return
 		# 증강 제안을 ESC 로 방금 넘긴 같은 입력도 메뉴를 열지 않는다
 		if Engine.get_process_frames() == GrowthUi.closed_by_esc_frame:

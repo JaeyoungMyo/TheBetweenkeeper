@@ -81,7 +81,7 @@ func bag_world_position() -> Vector2:
 	return global_position + off
 
 
-## 선반 패널이 열려 있는 동안 true: 이동을 멈춘다
+## 선반 · 전달 모드 창이 열려 있는 동안 true: 이동을 멈춘다
 var locked := false
 ## 대시 (환생 스킬): 남은 돌진 시간, 쿨타임, 돌진 방향, 마지막으로 향한 방향
 var _dash_left := 0.0
@@ -99,7 +99,7 @@ func _physics_process(delta: float) -> void:
 		_update_anim(Vector2.ZERO)
 		return
 	_dash_cd = maxf(0.0, _dash_cd - delta)
-	# 키보드 방향키로만 이동한다 (마우스 클릭 이동 없음)
+	# WASD (다시 정한 키) 로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
 		_last_dir = dir
@@ -139,34 +139,17 @@ func feet_position() -> Vector2:
 	return global_position + FEET_OFFSET
 
 
-## 방향키 (이동), 상호작용 키 (E) 를 실행 시 등록 (project.godot 입력 맵 대신)
+## 이동 (WASD), 줍기 (Space), 창 (E) 등 키를 실행 시 등록 (project.godot 입력 맵 대신).
+## 기본 키는 KeyBindings.DEFAULTS 를 따른다. 선반 조작 키는 없다 (마우스로만, KEY-14)
 static func _ensure_actions() -> void:
 	var binds := {
-		"move_left": [KEY_LEFT],
-		"move_right": [KEY_RIGHT],
-		"move_up": [KEY_UP],
-		"move_down": [KEY_DOWN],
-		"interact": [KEY_X],
-		"open_shelf": [KEY_E],
-		"shelf_up": [KEY_UP],
-		"shelf_down": [KEY_DOWN],
-		"shelf_left": [KEY_LEFT],
-		"shelf_right": [KEY_RIGHT],
-		"drop_item": [KEY_Z],
-		"dash": [KEY_SHIFT],
-		"find_same": [KEY_Q],
-		"mark_item": [KEY_SPACE],
 		"village_skip": [KEY_ENTER, KEY_KP_ENTER],
 		"reroll": [KEY_R],
 		"debug_menu": [KEY_F1],
 		"pause": [KEY_P, KEY_ESCAPE],
-		"slot_1": [KEY_1, KEY_KP_1],
-		"slot_2": [KEY_2, KEY_KP_2],
-		"slot_3": [KEY_3, KEY_KP_3],
-		"slot_4": [KEY_4, KEY_KP_4],
-		"slot_5": [KEY_5, KEY_KP_5],
-		"slot_6": [KEY_6, KEY_KP_6],
 	}
+	for action in KeyBindings.DEFAULTS:
+		binds[action] = [KeyBindings.DEFAULTS[action]]
 	for action in binds:
 		if InputMap.has_action(action):
 			continue

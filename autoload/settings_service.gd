@@ -176,7 +176,8 @@ func load_settings() -> void:
 		if k != "keys" and cfg.has_section_key(SECTION, k):
 			d[k] = cfg.get_value(SECTION, k)
 	var k_binds := {}
-	if cfg.has_section(KEY_SECTION):
+	# 옛 키 배치 (방향키 · X · Z · Q) 로 저장된 키는 버리고 새 기본값으로 시작한다 (보자기 창 6단계)
+	if cfg.has_section(KEY_SECTION) and int(cfg.get_value(SECTION, "keys_version", 1)) >= KeyBindings.VERSION:
 		for action in cfg.get_section_keys(KEY_SECTION):
 			k_binds[action] = cfg.get_value(KEY_SECTION, action)
 	d["keys"] = k_binds
@@ -196,4 +197,5 @@ func save_settings() -> void:
 		cfg.erase_section(KEY_SECTION)  # 없어진 동작의 키가 남지 않게 (QA S-7)
 	for action in keys:
 		cfg.set_value(KEY_SECTION, action, keys[action])
+	cfg.set_value(SECTION, "keys_version", KeyBindings.VERSION)
 	cfg.save(path)

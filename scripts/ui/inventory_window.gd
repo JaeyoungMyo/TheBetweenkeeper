@@ -14,6 +14,8 @@ const MAP_RECT := Rect2(432, 0, 848, 720)  # 보자기 모드에서 끌어 놓�
 const SLOT_SIZE := Vector2(64, 64)
 const COLUMNS := 5
 
+## ESC 로 창을 닫은 프레임: 같은 입력이 메뉴를 열지 않게 메뉴가 본다
+static var closed_by_esc_frame := -1
 var mode: InventoryMode.Mode = InventoryMode.Mode.BAG
 var _title: Label
 var _mode_label: Label

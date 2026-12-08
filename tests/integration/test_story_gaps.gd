@@ -68,14 +68,14 @@ func test_ac_02_item_list_visible_and_updates_on_pickup() -> void:
 	var target = room.tutorial_items[0]
 	room.player.position = target.world_position + Vector2(0, 20)
 	await _frames(2)
-	await _key(KEY_X)
+	await _key(KEY_SPACE)
 	await _frames(2)
 	var texts: Array = room.list_panel.find_children("*", "Label", true, false).map(func(l): return l.text)
 	expect(texts.any(func(t: String) -> bool: return t.begins_with("아이템 목록 (1 /")), "list shows 1 carried: %s" % str(texts))
 	room.free()
 
 
-## AC-03-2: 선반 패널이 닫혀 있으면 숫자 키로 적재되지 않는다
+## AC-03-2: 숫자 키로는 선반에 넣지 않는다 (선반은 E 창에서 마우스로만, KEY-14)
 func test_ac_03_2_number_key_does_nothing_when_panel_closed() -> void:
 	var room = _room()
 	await _frames(3)
@@ -83,7 +83,7 @@ func test_ac_03_2_number_key_does_nothing_when_panel_closed() -> void:
 	ItemManager.try_pick_up(target, target.world_position)
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
 	await _frames(2)
-	expect(not room.shelf_panel.visible, "panel closed")
+	expect(not room.inventory_open(), "window closed")
 	await _key(KEY_1)
 	await _frames(2)
 	expect(target.state == ItemInstance.State.CARRIED, "still carried, not stored")
@@ -136,7 +136,8 @@ func test_ac_13_sleep_shows_time_and_allows_storing() -> void:
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
 	await _frames(2)
 	await _key(KEY_E)
-	await _key(KEY_1)
+	expect(room.room_panel_visible(), "shelf mode opens during sleep")
+	room.inventory.drop("shelf:0", {"kind": "items", "from": "bag", "ids": [target.instance_id]})
 	await _frames(2)
 	expect(target.state == ItemInstance.State.STORED, "stored during sleep")
 	room.free()

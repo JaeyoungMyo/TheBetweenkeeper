@@ -71,7 +71,6 @@ func _ready() -> void:
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
-	room.drop_override = Callable(self, "drop_to_shelf")
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
 	room.zone_open_check = Callable(self, "zone_open")
@@ -204,26 +203,7 @@ func _near_shelf() -> bool:
 	return DELIVERY_SHELF.has_point(room.player.position)
 
 
-## Z (전달 선반 근처): 들고 있는 맨 위 1개를 넣는다. 바닥에 내려놓지 않는다
-func drop_to_shelf() -> bool:
-	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or ItemManager.carried_ids.is_empty():
-		return false
-	if not zone_open():
-		room.show_message("전달 영역은 마을 판매나 긴급 요청 때만 열려요")
-		return false  # 바닥에 내려놓는다 (전달 영역 밖으로 밀려난다)
-	_deliver_one()
-	return true
-
-
-## 들고 있는 아이템 중 맨 위 1개만 넣는다 (한 번에 여러 개 넣지 않음)
-func _deliver_one() -> void:
-	if ItemManager.carried_ids.is_empty():
-		room.show_message("들고 있는 아이템이 없습니다")
-		return
-	_deliver_item(ItemManager.carried_ids[0])
-
-
-## Z 로 아이템 1개를 넣는다
+## 아이템 1개를 전달구역에 넣는다 (E 창 전달 모드가 쓴다)
 func _deliver_item(id: int) -> void:
 	if not ItemManager.carried_ids.has(id) or not _near_shelf():
 		return
@@ -234,7 +214,7 @@ func _deliver_item(id: int) -> void:
 	room.refresh()
 
 
-## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). Z 와 같은 경로 (_deliver_item) 라 판매 · 요청 판정이 같다
+## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다
 ## 넣은 개수를 돌려준다
 func deliver_ids(ids: Array) -> int:
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():

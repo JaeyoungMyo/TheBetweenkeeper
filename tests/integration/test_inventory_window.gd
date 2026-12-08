@@ -55,7 +55,7 @@ func test_e_opens_bag_mode_away_from_shelf_and_closes() -> void:
 	await _key(KEY_E)
 	expect(room.inventory_open(), "E opens the window")
 	expect(room.inventory.mode == InventoryMode.Mode.BAG, "bag mode away from shelf")
-	expect(not room.shelf_panel.visible, "no shelf panel in bag mode")
+	expect(not room.inventory.find_child("ShelfPanel", true, false).visible, "no shelf in bag mode")
 	expect(KeyboardOnly.inventory_open, "mouse allowed while open")
 	expect(not room.player.locked, "player can move in bag mode")
 	await _key(KEY_E)
@@ -101,7 +101,7 @@ func test_e_at_shelf_opens_shelf_mode_and_locks() -> void:
 	await _frames(2)
 	await _key(KEY_E)
 	expect(room.inventory.mode == InventoryMode.Mode.SHELF, "shelf mode at shelf")
-	expect(room.shelf_panel.visible, "shelf shown on the right (old panel until step 4)")
+	expect(room.inventory.find_child("ShelfRow0", true, false) != null, "shelf drawn on the right")
 	expect(room.player.locked, "player locked in shelf mode")
 	room.free()
 
@@ -129,8 +129,8 @@ func test_bag_mode_can_pick_up() -> void:
 	await _key(KEY_E)
 	room.player.position = it.world_position
 	await _frames(1)
-	await _key(KEY_X)
-	expect(it.instance_id in ItemManager.carried_ids, "picked up while bag window open")
+	await _key(KEY_SPACE)
+	expect(it.instance_id in ItemManager.carried_ids, "Space picks up while bag window open")
 	expect(it.instance_id in room.inventory.shown_item_ids(), "appears in bag slots at once")
 	room.free()
 

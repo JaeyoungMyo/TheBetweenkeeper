@@ -3461,3 +3461,11 @@ main_bg를 참고해줘"
 **User Input**: "응"
 **AI Response**: 전달구역 위에서 E 로 여는 전달 모드를 구현했다. inventory_window.gd 오른쪽에 포탈 판 (제목 · 안내 · 6열 아이템 칸, 닫히면 제목 빨간색, show_zone · zone_item_ids · zone_cell), storage_room.gd 에 포탈 넣기 · 되찾기 판정과 이유 문구 ("전달구역이 닫혀 있어요", 보자기 가득), delivery_changed 연결 갱신, dungeon_ui.gd 에 deliver_ids · take_back_ids (기존 전달 판정 재사용) 추가. 테스트 3개 추가 (보자기 → 포탈, 포탈 → 보자기 가득 차면 멈춤, 닫힌 포탈 거부). 검증: 전체 테스트 244개 / 실패 0. plan.md 5단계 체크, 기획서 v1.3 수정 (2026-12-08) 에 5단계 항목, TEST.md 보자기 창 20 → 23 갱신. 남은 것: 6단계 (키 배치 변경 · 옛 조작 제거) 부터.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 5단계, requirements.md INV-11 · 14 · 22 · 26
+
+---
+
+## 보자기 창 6단계: 키 배치 변경 · 옛 조작 제거
+**Timestamp**: 2026-12-08T20:34:26+09:00
+**User Input**: "ㄲ"
+**AI Response**: 키 배치를 바꾸고 옛 키보드 선반 조작을 없앴다. key_bindings.gd 기본 키를 이동 WASD · 줍기 Space · 창 E · 대시 Shift · 같은 아이템 찾기 1 로 바꾸고 drop_item · mark_item · 선반 따라가기 (MIRROR) 를 없앴으며, 숫자 2 ~ 4 를 고정 키 (스킬 예정) 로 두었다 (VERSION 2). settings_service.gd 는 keys_version 이 옛것이면 저장된 키만 버리고 새 기본값을 쓴다. player_controller.gd 입력 등록을 KeyBindings.DEFAULTS 기준으로 바꾸고 shelf_* · slot_1~6 · drop_item · mark_item 동작을 없앴다. storage_room.gd 에서 옛 선반 패널 (shelf_panel.gd · shelf_panel.tscn 삭제) 과 숫자 키 넣기 · X 꺼내기 · Space 표시 · 방향키 선택 · Z 내려놓기를 없애고, Space 는 보자기 모드 · 창 닫힘에서만 줍는다. dungeon_ui.gd 의 Z 전달 (drop_to_shelf) 제거. ESC 프레임 기록은 InventoryWindow.closed_by_esc_frame 으로 옮겼다. 조작 안내 · 설정창 키 이름 · 영어 번역 갱신. 튜토리얼은 단계 확인 함수만 새 창에 맞추고 문구는 8단계에서 바꾼다. 테스트: behavior_input 을 새 키로 다시 쓰고 (없앤 키 무반응, WASD, 1 찾기), behavior_more · multi_take · story_gaps · tutorial_slice · key_bindings · settings · inventory_window 를 고쳤으며, 옛 키 배치 설정 초기화 테스트를 더했다. 검증: 전체 241개 / 실패 1 (test_settings 의 옛 형식 파일 테스트) → 고친 뒤 test_settings 15개 / 실패 0. TEST.md B-2 조작 체크리스트와 표 갱신, plan.md 6단계 체크, 기획서 v1.3 수정 (2026-12-08) 에 6단계 항목. 남은 것: 7단계 (좌우 열 제거 · 오버레이), 8단계 튜토리얼 문구.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 6단계, requirements.md KEY-10 ~ 15

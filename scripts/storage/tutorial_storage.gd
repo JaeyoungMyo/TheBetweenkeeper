@@ -222,8 +222,9 @@ func _build_steps() -> Array:
 	return s
 
 
+## 선반 모드 창이 열려 있는지 (튜토리얼 단계 확인용)
 func room_panel_visible() -> bool:
-	return shelf_panel.visible
+	return inventory_open() and inventory.mode == InventoryMode.Mode.SHELF
 
 
 func room_shelves() -> int:
@@ -551,6 +552,6 @@ func _state() -> String:
 	var growth = find_child("GrowthUi", true, false)
 	var offer_open: bool = growth != null and growth.get("_open") == true
 	return "paused=%s panel=%s dungeon_state=%d carried=%d shelves=%d offer=%s village=%s" % [
-		str(get_tree().paused), str(shelf_panel.visible if shelf_panel != null else false),
+		str(get_tree().paused), str(room_panel_visible()),
 		DungeonManager.flow.state, ItemManager.carried_ids.size(), shelves.size(),
 		str(offer_open), str(_ui._village_active if _ui != null else false)]

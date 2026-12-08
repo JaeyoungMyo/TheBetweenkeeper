@@ -87,7 +87,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## 구매 확인은 Enter 만 (Space 는 선반 표시 키와 헷갈려 실수 구매가 나므로 제외)
+## 구매 확인은 Enter 만 (Space 는 줍기 키와 헷갈려 실수 구매가 나므로 제외)
 static func is_confirm_key(event: InputEvent) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER)
 
