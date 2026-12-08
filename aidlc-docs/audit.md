@@ -3495,3 +3495,11 @@ main_bg를 참고해줘"
 **User Input**: "12 검증까지 쭉 진행해줘"
 **AI Response**: (앞의 요청을 이어서 진행) tutorial_storage.gd 단계 문구와 판정을 새 조작으로 바꿨다: WASD 이동, Space 줍기, 선반 앞 E → 보자기에서 선반 칸으로 끌어 넣기, 손이 비면 자동 닫힘 단계 → E 로 창 닫기 단계, Space ✔ 표시 · X 꺼내기 → Ctrl + 클릭 후 보자기로 끌기, Z 내려놓기 → 보자기 창에서 맵으로 끌기, Z 전달 → 포탈 위 E → 포탈로 끌기 (요청에 없는 것은 뱉음), 긴급 요청 · 판매 목록 위치 "오른쪽 위". 흐름 (단계 순서) 은 그대로. 안내 고양이와 말풍선을 왼쪽 아래로 옮기고 (꼬리 왼쪽, 폭 590) 오른쪽 선반 · 포탈 창을 가리지 않게 했다. 테스트: 닫기 단계 문구 확인 갱신, 새 조작 문구 테스트 · 맵으로 끌어 내려놓기 → 선반에서 끌어 꺼내기 → 포탈로 끌어 전달 테스트 추가. Xvfb 캡처로 튜토리얼 선반 창 화면 확인. 검증: test_tutorial_slice 7개 / 실패 0. TEST.md B-1 튜토리얼 수동 항목 갱신, plan.md 8단계 체크, 기획서 v1.3 수정 (8단계) 항목. 남은 것: 9 ~ 12단계.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 8단계, requirements.md TUT-10
+
+---
+
+## 보자기 창 9단계: 그림 프롬프트
+**Timestamp**: 2026-12-08T20:53:41+09:00
+**User Input**: "12 검증까지 쭉 진행해줘"
+**AI Response**: (앞의 요청을 이어서 진행) art/ui/inventory/prompt.md 를 새로 만들었다. 공통 조건에 "배경 없이 (투명 배경) PNG, 배경 색 · 바닥 그림자 · 배경 장면 없음" 을 적었고, 그림마다 프롬프트에도 transparent background PNG 를 넣었다. 그림은 12종: 보자기 판 · 제목 아이콘 · 칸 4상태 · 선반 창 판 · 전달 창 판 · 거미줄 · 놓기 빛 · 막힘 막 · 워프 소용돌이 · 퉤 연기 · 떨어짐 먼지 · 개수 동그라미. 선반 · 포탈 · 아이템은 맵 그림을 그대로 쓴다고 적었고, 코드에서 바꿔 끼울 곳도 적었다. plan.md 9단계 체크. 코드 변경 없음 (테스트 실행 없음). 남은 것: 10 ~ 12단계.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 9단계, requirements.md INV-07
