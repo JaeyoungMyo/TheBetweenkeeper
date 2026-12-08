@@ -294,25 +294,30 @@ func drop(target: String, data: Variant) -> void:
 	clear_selection()
 
 
+## 끄는 그림: 옮기는 아이템을 모두 아이콘으로 보여 준다 (서로 다른 아이템이 섞여도 알아보게, 한 줄 6개씩)
+const PREVIEW_ICON := 40.0
+const PREVIEW_PER_ROW := 6
+
+
 func make_drag_preview(ids: Array) -> Control:
 	var box := Control.new()
-	var tex: Texture2D = null
-	if ids.size() > 0 and ItemManager.items.has(ids[0]):
-		tex = ItemManager.items[ids[0]].data.icon()
-	var icon := TextureRect.new()
-	icon.texture = tex
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.size = Vector2(48, 48)
-	icon.position = Vector2(-24, -24)
-	icon.modulate = Color(1, 1, 1, 0.85)
-	box.add_child(icon)
-	if ids.size() > 1:
-		var n := Label.new()
-		n.text = "x%d" % ids.size()
-		n.position = Vector2(14, 10)
-		n.add_theme_font_size_override("font_size", 18)
-		box.add_child(n)
+	box.name = "DragPreview"
+	var step := PREVIEW_ICON + 4.0
+	for i in ids.size():
+		var tex: Texture2D = ItemManager.items[ids[i]].data.icon() if ItemManager.items.has(ids[i]) else null
+		var back := ColorRect.new()
+		back.color = Color(0.16, 0.12, 0.10, 0.75)
+		back.size = Vector2(PREVIEW_ICON, PREVIEW_ICON)
+		back.position = Vector2((i % PREVIEW_PER_ROW) * step, (i / PREVIEW_PER_ROW) * step) - Vector2(PREVIEW_ICON / 2, PREVIEW_ICON / 2)
+		box.add_child(back)
+		var icon := TextureRect.new()
+		icon.texture = tex
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.size = Vector2(PREVIEW_ICON, PREVIEW_ICON) - Vector2(8, 8)
+		icon.position = Vector2(4, 4)
+		back.add_child(icon)
+	box.modulate = Color(1, 1, 1, 0.9)
 	return box
 
 

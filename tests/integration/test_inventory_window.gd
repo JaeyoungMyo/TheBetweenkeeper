@@ -394,3 +394,18 @@ func test_move_items_between_shelf_slots() -> void:
 	expect(state.slot_items[0] == [its[0].instance_id] and state.slot_items[2] == [its[1].instance_id], "egg moved to row 3")
 	expect(its[1].slot_index == 2 and its[1].state == ItemInstance.State.STORED, "item slot index updated")
 	room.free()
+
+
+func test_drag_preview_shows_every_item() -> void:
+	# 여러 개를 끌면 "x2" 대신 옮기는 아이템 아이콘을 모두 보여 준다 (서로 다른 아이템 구분)
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var ids: Array = its.map(func(it: ItemInstance) -> int: return it.instance_id)
+	var preview: Control = room.inventory.make_drag_preview(ids)
+	var icons: Array = preview.find_children("*", "TextureRect", true, false)
+	expect(icons.size() == 3, "3 icons in preview (got %d)" % icons.size())
+	expect(icons[0].texture != null and icons[1].texture != null, "icons have textures")
+	expect(preview.find_children("*", "Label", true, false).is_empty(), "no count label")
+	preview.free()
+	room.free()

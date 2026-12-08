@@ -3445,3 +3445,11 @@ main_bg를 참고해줘"
 **User Input**: "4단계시작"
 **AI Response**: master 최신을 받은 뒤 4단계를 구현했다. inventory_window.gd: 선반 모드 오른쪽 패널 (항상 6줄, 줄마다 아이템 6자리, 못 쓰는 칸은 거미줄 Cobweb, 줄 전체가 놓는 자리), show_shelf · shelf_row_ids · shelf_cell · has_cobweb. 새 파일 scripts/ui/cobweb.gd (임시 거미줄 그림). item_slot.gd: 칸 크기 인자. item_manager.gd: move_stored (같은 선반 다른 칸으로, 가득 차면 slot_full, 넣기 통계는 세지 않음). storage_room.gd: 끌어 놓기 규칙 추가 (보자기 → 선반 칸, 선반 → 보자기 (보자기가 차면 멈춤, "보자기가 가득 찼어요"), 칸 → 칸 ("칸이 가득 찼어요")), 거미줄 · 가득 찬 칸은 받지 않음 (빨강), 선반 모드에서 상태가 바뀌면 오른쪽을 다시 그림. 옛 선반 패널은 키보드 조작 (숫자 키 · Space · X) 이 남아 있는 동안 선반 모드에서 투명하게 열어 둔다 (6단계에서 제거). 마우스로 보자기를 비워도 창은 닫히지 않는다. 테스트: test_inventory_window.gd 5개 추가 (19개). 전체 실행 PBT tests=240 failed=0. Xvfb 에서 실제 마우스로 Ctrl + 클릭 2개 → 선반 칸 2, 선반 칸 1 → 보자기 끌기를 확인하고 캡처했다.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 4단계, requirements.md INV-06, 14, 20, 21
+
+---
+
+## 여러 아이템을 끌 때 x2 대신 아이콘 전부 표시
+**Timestamp**: 2026-12-08T20:19:03+09:00
+**User Input**: "여러아이템 이동시 x2로 하지말고 이동하는 아이템 전부보이게 해줘. 서로 다른아이템이라 x2하면 햇갈릴듯하네"
+**AI Response**: inventory_window.gd make_drag_preview 를 바꿔 끄는 그림에 옮기는 아이템 아이콘을 모두 (40px, 한 줄 6개씩, 어두운 바탕) 보여 주고 "xN" 글자는 없앴다. 테스트 test_drag_preview_shows_every_item 추가. 보자기 창 테스트 20/20 통과 (이 파일만 실행, 바뀐 곳이 끄는 그림 하나라 전체 실행은 생략). Xvfb 에서 서로 다른 3개 (검 · 회복약 · 갑옷) 를 끄는 화면을 캡처해 확인했다. 기획서 변경 기록 · TEST.md 갱신.
+**Context**: 보자기 창 3단계 후속 (requirements.md INV-24), aidlc-docs/construction/inventory-mouse/
