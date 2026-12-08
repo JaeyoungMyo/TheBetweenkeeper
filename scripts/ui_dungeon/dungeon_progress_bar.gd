@@ -10,9 +10,9 @@ const GAP := 6.0
 const LEGEND := "칸 1개 = 전투 1회 · 금색 끝남 · 색 진행 · 회색 남음"
 const OUTLINE := Color(0, 0, 0, 0.85)
 ## 글자와 막대를 올리는 판 (바 크기의 비율). 던전 1~10 그림의 안쪽 어두운 판을 재서 모두 들어가는 범위로 잡았다 (v2 그림 기준)
-const PLATE_L := 0.32
-const PLATE_R := 0.68
-const PAD := 8.0
+const PLATE_L := 0.34
+const PLATE_R := 0.66
+const PAD := 10.0
 ## 줄 위치 (바 높이의 비율): 제목 줄, 단계 줄, 칸 막대
 const TITLE_TOP := 0.20
 const TITLE_H := 0.22

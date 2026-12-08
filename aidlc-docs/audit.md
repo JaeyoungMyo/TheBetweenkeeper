@@ -3644,3 +3644,11 @@ main_bg를 참고해줘"
 **User Input**: "쓰러짐이랑 바닥아이템 개수보이는거 삭제 그리고 글자이쁘게맞춰줘"
 **AI Response**: 진행 바 오른쪽의 "쓰러짐 N회 · 바닥 N/M" 글자를 지웠다 (scripts/ui_dungeon/dungeon_progress_bar.gd 의 info 라벨과 set_view 인자, scripts/ui_dungeon/dungeon_ui.gd 의 info 계산). 글자는 가운데 정렬로 바꿨다: 제목 18 (위), 단계 15 (아래), 검은 외곽선 4. 칸 막대는 그 아래. 판 범위는 v2 그림 기준 (PLATE_L 0.32, PLATE_R 0.68). 검증: 던전 1~10 캡처에서 글자가 판 안 가운데에 있고 겹치지 않음. 테스트 221 통과 / 실패 0. 남은 것: 캡처 스크립트 (scratchpad) 가 game 루트에서 _refresh_progress 를 불러 오류가 남 (게임 코드 문제 아님, 캡처 값은 초기 상태).
 **Context**: 일반 수정 요청 (진행 바 UI, 글자 정리)
+
+---
+
+## 진행 바 칸 막대가 판 밖으로 나가는 문제 수정
+**Timestamp**: 2026-12-08T18:14:20+09:00
+**User Input**: "사진보면 많이 삐져나가있는애들이있는데?"
+**AI Response**: 던전 5, 6, 10 에서 칸 막대 왼쪽 끝과 10 번 오른쪽 끝이 그림의 판 테두리를 넘었다. 던전마다 판 좌우 끝이 달라서 가장 좁은 판에 맞췄다 (scripts/ui_dungeon/dungeon_progress_bar.gd: PLATE_L 0.34, PLATE_R 0.66, PAD 10). 던전 1~10 캡처에서 글자와 칸 막대가 모두 판 안에 들어갔다. 테스트 221 통과 / 실패 0. 남은 것: v2 그림 1·2·3·4·5·6·8·9·10 에 그림 자체의 어두운 트랙 선이 있어 칸 막대 아래나 위로 보인다 (5·9번은 칸 막대와 겹친다). 이 선은 코드로 지울 수 없고 그림을 다시 그려야 한다. art/dungeon_bar/prompt.md 의 판 안 트랙 금지 규칙 위반이다.
+**Context**: 일반 수정 요청 (진행 바 칸 막대 범위, art/dungeon_bar)
