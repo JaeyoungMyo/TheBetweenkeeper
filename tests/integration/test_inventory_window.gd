@@ -527,3 +527,37 @@ func test_layout_without_side_columns() -> void:
 	expect(map.encloses(r) and r.position.x > map.get_center().x and r.end.y < map.get_center().y, "quest overlay in the top-right corner: %s" % r)
 	expect(not r.intersects(InventoryWindow.SHELF_RECT) and not r.intersects(InventoryWindow.ZONE_RECT) and not r.intersects(InventoryWindow.PANEL_RECT), "overlay not hidden by the window")
 	room.free()
+
+
+func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
+	# 보자기 판과 선반 · 포탈 판은 화면 가운데 (x 640) 기준 좌우 대칭, 같은 크기. 보자기 모드는 맵을 흐리지 않고 선반 · 전달 모드는 흐린다
+	var bag := InventoryWindow.PANEL_RECT
+	var right := InventoryWindow.SHELF_RECT
+	expect(bag.size == right.size and InventoryWindow.ZONE_RECT == right, "same size panels")
+	expect(is_equal_approx(640.0 - bag.end.x, right.position.x - 640.0) and is_equal_approx(bag.position.y, right.position.y), "mirrored around the screen centre")
+	var room = _room()
+	await _frames(3)
+	expect(InventoryWindow.MAP_AREA == room.ROOM, "blur covers exactly the map area")
+	room.open_inventory()
+	await _frames(2)
+	expect(room.inventory.mode == InventoryMode.Mode.BAG and not room.inventory.map_blurred(), "bag mode: no blur")
+	var panel: Control = room.inventory.get_node("BagPanel")
+	expect(panel.get_global_rect().position.is_equal_approx(bag.position), "bag panel at the left of centre: %s" % panel.get_global_rect())
+	room.close_inventory()
+	var b: Rect2 = room.shelves[0].bounds()
+	room.player.position = Vector2(b.get_center().x, b.end.y + 20)
+	await _frames(3)
+	room.open_inventory()
+	await _frames(2)
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.inventory.map_blurred(), "shelf mode blurs the map")
+	room.close_inventory()
+	expect(not room.inventory.map_blurred(), "closed: no blur")
+	var ui = room.get_node("DungeonUi")
+	ui.set_zone_guide(true)  # 전달구역을 연다 (닫혀 있으면 밖으로 밀려난다)
+	room.player.position = ui.DELIVERY_SHELF.get_center()
+	await _frames(3)
+	room.open_inventory()
+	await _frames(2)
+	expect(room.inventory.mode == InventoryMode.Mode.ZONE and room.inventory.map_blurred(), "zone mode blurs the map")
+	ui.set_zone_guide(false)
+	room.free()

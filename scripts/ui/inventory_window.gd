@@ -1,4 +1,4 @@
-# E 창 (보자기 창). 맵 위에 뜬다: 왼쪽 위에 보자기 (주운 아이템 아이콘), 오른쪽에는 모드에 따라 선반 · 전달구역 포탈 (INV-03 ~ 05)
+# E 창 (보자기 창). 맵 위에 뜬다: 화면 가운데 기준 왼쪽에 보자기 (주운 아이템 아이콘), 오른쪽에는 모드에 따라 선반 · 전달구역 포탈 (INV-03 ~ 05)
 # 칸 (ItemSlot) 과 넓은 자리 (DropArea) 는 판정을 이 창의 can_drop · drop 에 맡기고,
 # 창은 방 (StorageRoom) 이 넣어 준 accept_check · drop_handler 로 실제 규칙을 부른다
 # 선반은 맵의 6칸 선반 그림을 크게 그리고 칸마다 아이템을 맵처럼 차곡차곡 겹쳐 놓는다. 못 쓰는 칸은 거미줄 (INV-06)
@@ -6,17 +6,39 @@
 class_name InventoryWindow
 extends Control
 
-## 보자기 판: 맵 왼쪽 위에 겹쳐 뜬다. 높이는 칸 수에 맞춰 줄어든다 (아래 값은 최대)
-const PANEL_RECT := Rect2(16, 80, 264, 400)
-## 선반 · 포탈 판: 맵 오른쪽, 긴급 요청 오버레이 (오른쪽 위) 아래 (설계 해상도 1280 x 720)
-const SHELF_RECT := Rect2(840, 240, 416, 384)
-const ZONE_RECT := Rect2(840, 240, 416, 384)
+## 보자기 판 · 선반 (포탈) 판: 화면 가운데 (x 640) 를 기준으로 왼쪽 · 오른쪽에 같은 크기로 대칭으로 뜬다.
+## 세로는 맵 가운데. 오른쪽 판은 긴급 요청 오버레이 (x 1048 부터) 에 닿지 않는다 (설계 해상도 1280 x 720)
+const PANEL_SIZE := Vector2(384, 384)
+const PANEL_GAP := 24.0
+const PANEL_RECT := Rect2(640 - PANEL_GAP / 2 - 384, 156, 384, 384)
+const SHELF_RECT := Rect2(640 + PANEL_GAP / 2, 156, 384, 384)
+const ZONE_RECT := Rect2(640 + PANEL_GAP / 2, 156, 384, 384)
+## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
+const MAP_AREA := Rect2(24, 72, 1232, 552)
+const BLUR_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float lod = 2.5;
+uniform float spread = 3.0;
+uniform vec4 tint : source_color = vec4(0.05, 0.04, 0.08, 0.35);
+void fragment() {
+	vec2 px = SCREEN_PIXEL_SIZE * spread * 4.0;
+	vec4 c = vec4(0.0);
+	for (int x = -2; x <= 2; x++) {
+		for (int y = -2; y <= 2; y++) {
+			c += textureLod(screen_tex, SCREEN_UV + vec2(float(x), float(y)) * px, lod);
+		}
+	}
+	c /= 25.0;
+	COLOR = vec4(mix(c.rgb, tint.rgb, tint.a), 1.0);
+}
+"""
 ## 보자기 모드에서 끌어 놓으면 발 아래에 버리는 자리: 맵 전체 (보자기 판 위는 보자기가 먼저 받는다, INV-23)
 const MAP_RECT := Rect2(0, 0, 1280, 720)
 const SLOT_SIZE := Vector2(52, 52)
-const COLUMNS := 4
-## 선반 그림: 맵의 6칸 선반 (3단 책장 두 개) 을 3.8배로 (StorageFacility 와 같은 시트 · 단 위치)
-const SHELF_SCALE := 3.8
+const COLUMNS := 6
+## 선반 그림: 맵의 6칸 선반 (3단 책장 두 개) 을 3.5배로 (StorageFacility 와 같은 시트 · 단 위치)
+const SHELF_SCALE := 3.5
 const SHELF_SLOTS_SHOWN := 6
 const SHELF_ICON := 40.0
 ## 포탈 그림 크기, 포탈 위 아이템 칸 크기
@@ -46,6 +68,8 @@ var _shelf_panel: PanelContainer
 var _shelf_title: Label
 var _shelf_rows: Control
 var _bag_drop: DropArea
+## 선반 · 전달 모드에서 맵 영역을 흐리게 하는 막 (판 아래)
+var _blur: ColorRect
 ## 고른 아이템 (Ctrl + 클릭, INV-24) 과 그 출처 ("bag" 등)
 var _selected: Array = []
 var _selected_from := ""
@@ -70,6 +94,18 @@ func _ready() -> void:
 	_map_drop.size = MAP_RECT.size
 	_map_drop.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_map_drop)
+	_blur = ColorRect.new()
+	_blur.name = "MapBlur"
+	_blur.position = MAP_AREA.position
+	_blur.size = MAP_AREA.size
+	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = BLUR_SHADER
+	mat.shader = sh
+	_blur.material = mat
+	_blur.visible = false
+	add_child(_blur)
 	_build_bag_panel()
 	_build_zone_panel()
 	_build_shelf_panel()
@@ -100,7 +136,7 @@ func _build_bag_panel() -> void:
 	_bag_panel = PanelContainer.new()
 	_bag_panel.name = "BagPanel"
 	_bag_panel.position = PANEL_RECT.position
-	_bag_panel.custom_minimum_size = Vector2(PANEL_RECT.size.x, 0)
+	_bag_panel.custom_minimum_size = PANEL_RECT.size
 	_bag_panel.add_theme_stylebox_override("panel", _style(Color(0.16, 0.12, 0.10, 0.92)))
 	add_child(_bag_panel)
 	# 보자기 빈 곳: 다른 곳 (선반 · 포탈) 에서 끌어 온 아이템을 놓는 자리. 빈 곳 클릭은 고르기 해제
@@ -162,6 +198,7 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	mode = m
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
+	_blur.visible = m != InventoryMode.Mode.BAG  # 선반 · 전달 모드는 맵을 흐리게
 	_shelf_panel.visible = m == InventoryMode.Mode.SHELF
 	_set_zone_title(zone_open)
 	match m:
@@ -188,7 +225,7 @@ func refresh(items: Array, capacity: int) -> void:
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i, SLOT_SIZE)
-	_bag_panel.reset_size()  # 칸 수에 맞춰 판 높이를 줄인다
+	_bag_panel.reset_size()  # 판 크기는 오른쪽 판과 같게 고정 (칸이 많아도 6열 3줄 안)
 
 
 ## ---- 전달구역 포탈 (INV-22) ----
@@ -377,6 +414,11 @@ func _shelf_row(k: int) -> Control:
 
 
 ## ---- 고르기 (Ctrl + 클릭, INV-24) ----
+
+## 맵 영역이 흐려져 있는지 (선반 · 전달 모드)
+func map_blurred() -> bool:
+	return visible and _blur.visible
+
 
 func is_selected(id: int) -> bool:
 	return id in _selected
