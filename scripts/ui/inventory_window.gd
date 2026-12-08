@@ -20,6 +20,10 @@ var _mode_label: Label
 var _grid: GridContainer
 var _zone_panel: PanelContainer
 var _zone_label: Label
+var _zone_drop: DropArea
+var _zone_grid: GridContainer
+var _zone_open := false
+const ZONE_CELL := Vector2(48, 48)
 var _map_drop: DropArea
 var _shelf_panel: PanelContainer
 var _shelf_title: Label
@@ -84,12 +88,38 @@ func _ready() -> void:
 	_zone_panel.position = ZONE_RECT.position
 	_zone_panel.size = ZONE_RECT.size
 	_zone_panel.add_theme_stylebox_override("panel", _style(Color(0.18, 0.10, 0.24, 0.94)))
-	_zone_label = Label.new()
-	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_zone_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_zone_panel.add_child(_zone_label)
 	_zone_panel.visible = false
 	add_child(_zone_panel)
+	# 포탈 전체가 놓는 자리 (INV-22). 위에 제목, 아래에 넣어 둔 아이템 칸 (되찾기는 칸을 보자기로 끈다)
+	_zone_drop = DropArea.new()
+	_zone_drop.setup(self, "zone")
+	_zone_panel.add_child(_zone_drop)
+	var zbox := VBoxContainer.new()
+	zbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zbox.add_theme_constant_override("separation", 10)
+	zbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_zone_drop.add_child(zbox)
+	_zone_label = Label.new()
+	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_label.add_theme_font_size_override("font_size", 20)
+	zbox.add_child(_zone_label)
+	var portal := Label.new()
+	portal.name = "PortalHint"
+	portal.text = "여기에 끌어 놓으면 전달된다"
+	portal.modulate = Color(1, 1, 1, 0.6)
+	portal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zbox.add_child(portal)
+	var scroll := ScrollContainer.new()
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	zbox.add_child(scroll)
+	_zone_grid = GridContainer.new()
+	_zone_grid.columns = 6
+	_zone_grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	_zone_grid.add_theme_constant_override("h_separation", 6)
+	_zone_grid.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(_zone_grid)
 	_build_shelf_panel()
 	visible = false
 
@@ -110,7 +140,7 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
 	_shelf_panel.visible = m == InventoryMode.Mode.SHELF
-	_zone_label.text = "전달구역 포탈\n(%s)" % ("열림" if zone_open else "닫힘")
+	_set_zone_title(zone_open)
 	match m:
 		InventoryMode.Mode.BAG:
 			_mode_label.text = "보자기 · E · ESC: 닫기"
@@ -135,6 +165,47 @@ func refresh(items: Array, capacity: int) -> void:
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i)
+
+
+## ---- 전달구역 포탈 (5단계, INV-22) ----
+
+func _set_zone_title(open: bool) -> void:
+	_zone_open = open
+	_zone_label.text = "전달구역 포탈 (%s)" % ("열림" if open else "닫힘")
+	_zone_drop.modulate = Color(1, 1, 1) if open else Color(1, 0.55, 0.55)
+
+
+## 포탈에 넣어 둔 아이템을 칸으로 보여 준다 (넣은 순서)
+func show_zone(items: Array, open: bool) -> void:
+	_set_zone_title(open)
+	for c in _zone_grid.get_children():
+		_zone_grid.remove_child(c)
+		c.queue_free()
+	var ids: Array = []
+	for i in items.size():
+		var cell := ItemSlot.new()
+		_zone_grid.add_child(cell)
+		cell.setup(self, "zone", items[i], i, ZONE_CELL)
+		ids.append(items[i].instance_id)
+	if _selected_from == "zone":
+		_selected = _selected.filter(func(id: int) -> bool: return id in ids)
+	_update_slot_looks()
+
+
+func zone_is_open() -> bool:
+	return _zone_open
+
+
+func zone_item_ids() -> Array:
+	var out := []
+	for c in _zone_grid.get_children():
+		if c is ItemSlot and c.item_id >= 0:
+			out.append(c.item_id)
+	return out
+
+
+func zone_cell(i: int) -> ItemSlot:
+	return _zone_grid.get_child(i) if i < _zone_grid.get_child_count() else null
 
 
 ## ---- 선반 (4단계, INV-06 · 20 · 21) ----
@@ -331,10 +402,13 @@ func begin_drag_highlight(data: Variant) -> void:
 		if slot.target.get_slice(":", 0) != from and not can_drop(slot.target, data) and not (slot.target in blocked):
 			blocked.append(slot.target)
 	_update_slot_looks(blocked)
+	if from != "zone" and _zone_panel.visible and not can_drop("zone", data):
+		_zone_drop.modulate = Color(1, 0.45, 0.45)
 
 
 func end_drag_highlight() -> void:
 	_update_slot_looks()
+	_set_zone_title(_zone_open)
 
 
 func _notification(what: int) -> void:

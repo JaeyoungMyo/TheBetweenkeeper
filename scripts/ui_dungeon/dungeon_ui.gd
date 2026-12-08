@@ -75,6 +75,8 @@ func _ready() -> void:
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
 	room.zone_open_check = Callable(self, "zone_open")
+	room.zone_deliver = Callable(self, "deliver_ids")
+	room.zone_take_back = Callable(self, "take_back_ids")
 
 
 ## 튜토리얼 완료 후 던전 1 을 시작한다 (U3-CG-2 = A)
@@ -230,6 +232,39 @@ func _deliver_item(id: int) -> void:
 	DungeonManager.put_in_delivery(item)
 	_layout_delivery()
 	room.refresh()
+
+
+## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). Z 와 같은 경로 (_deliver_item) 라 판매 · 요청 판정이 같다
+## 넣은 개수를 돌려준다
+func deliver_ids(ids: Array) -> int:
+	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():
+		return 0
+	var n := 0
+	for id in ids:
+		if ItemManager.carried_ids.has(id):
+			_deliver_item(id)
+			n += 1
+	return n
+
+
+## E 창 전달 모드: 포탈에 넣어 둔 아이템을 보자기로 되찾는다 (보자기가 차면 멈춘다). 되찾은 개수를 돌려준다
+func take_back_ids(ids: Array) -> int:
+	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf():
+		return 0
+	var n := 0
+	for id in ids:
+		var item: ItemInstance = ItemManager.items.get(id)
+		if item == null or not DungeonManager.delivery.items.has(item) or not ItemManager.has_room():
+			continue
+		DungeonManager.take_from_delivery(item)
+		item.state = ItemInstance.State.CARRIED
+		ItemManager.carried_ids.append(item.instance_id)
+		ItemManager.item_state_changed.emit(item.instance_id, item.state)
+		n += 1
+	if n > 0:
+		_layout_delivery()
+		room.refresh()
+	return n
 
 
 ## 전달 영역에 놓인 아이템을 격자로 보여 준다. 팔렸거나 요청에 쓰인 아이템은 화면에서 지운다

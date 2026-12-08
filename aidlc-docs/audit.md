@@ -3453,3 +3453,11 @@ main_bg를 참고해줘"
 **User Input**: "여러아이템 이동시 x2로 하지말고 이동하는 아이템 전부보이게 해줘. 서로 다른아이템이라 x2하면 햇갈릴듯하네"
 **AI Response**: inventory_window.gd make_drag_preview 를 바꿔 끄는 그림에 옮기는 아이템 아이콘을 모두 (40px, 한 줄 6개씩, 어두운 바탕) 보여 주고 "xN" 글자는 없앴다. 테스트 test_drag_preview_shows_every_item 추가. 보자기 창 테스트 20/20 통과 (이 파일만 실행, 바뀐 곳이 끄는 그림 하나라 전체 실행은 생략). Xvfb 에서 서로 다른 3개 (검 · 회복약 · 갑옷) 를 끄는 화면을 캡처해 확인했다. 기획서 변경 기록 · TEST.md 갱신.
 **Context**: 보자기 창 3단계 후속 (requirements.md INV-24), aidlc-docs/construction/inventory-mouse/
+
+---
+
+## 보자기 창 5단계: 전달 모드
+**Timestamp**: 2026-12-08T20:27:01+09:00
+**User Input**: "응"
+**AI Response**: 전달구역 위에서 E 로 여는 전달 모드를 구현했다. inventory_window.gd 오른쪽에 포탈 판 (제목 · 안내 · 6열 아이템 칸, 닫히면 제목 빨간색, show_zone · zone_item_ids · zone_cell), storage_room.gd 에 포탈 넣기 · 되찾기 판정과 이유 문구 ("전달구역이 닫혀 있어요", 보자기 가득), delivery_changed 연결 갱신, dungeon_ui.gd 에 deliver_ids · take_back_ids (기존 전달 판정 재사용) 추가. 테스트 3개 추가 (보자기 → 포탈, 포탈 → 보자기 가득 차면 멈춤, 닫힌 포탈 거부). 검증: 전체 테스트 244개 / 실패 0. plan.md 5단계 체크, 기획서 v1.3 수정 (2026-12-08) 에 5단계 항목, TEST.md 보자기 창 20 → 23 갱신. 남은 것: 6단계 (키 배치 변경 · 옛 조작 제거) 부터.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 5단계, requirements.md INV-11 · 14 · 22 · 26

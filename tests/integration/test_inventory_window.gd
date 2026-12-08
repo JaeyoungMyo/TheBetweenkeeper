@@ -409,3 +409,79 @@ func test_drag_preview_shows_every_item() -> void:
 	expect(preview.find_children("*", "Label", true, false).is_empty(), "no count label")
 	preview.free()
 	room.free()
+
+
+## ---- 5단계: 전달 모드 (INV-22, 26) ----
+
+func _open_zone_with(room, paths: Array, open := true) -> Array:
+	var ui = room.get_node("DungeonUi")
+	ui.set_zone_guide(open)
+	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	ItemManager.bag_size = 6
+	var out := []
+	for p in paths:
+		out.append(_carry(room, p))
+	await _frames(1)
+	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.open_inventory()
+	await _frames(1)
+	return out
+
+
+func test_drag_bag_items_into_portal() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	expect(win.mode == InventoryMode.Mode.ZONE, "zone mode")
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(2))
+	var data: Dictionary = win.bag_slot(0).make_drag_data()
+	expect(win.can_drop("zone", data), "open portal accepts bag items")
+	win.drop("zone", data)
+	await _frames(1)
+	expect(ItemManager.carried_ids == [its[1].instance_id], "two left the bag (%s)" % str(ItemManager.carried_ids))
+	var delivered: Array = DungeonManager.delivery.items.map(func(it: ItemInstance) -> int: return it.instance_id)
+	expect(delivered == [its[0].instance_id, its[2].instance_id], "both delivered in order (%s)" % str(delivered))
+	expect(win.zone_item_ids() == delivered, "portal shows delivered items")
+	room.get_node("DungeonUi").set_zone_guide(false)
+	room.free()
+
+
+func test_take_back_from_portal_until_bag_full() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(1))
+	_ctrl_click(win.bag_slot(2))
+	win.drop("zone", win.bag_slot(0).make_drag_data())
+	await _frames(1)
+	ItemManager.bag_size = 2
+	_ctrl_click(win.zone_cell(0))
+	_ctrl_click(win.zone_cell(1))
+	_ctrl_click(win.zone_cell(2))
+	var data: Dictionary = win.zone_cell(0).make_drag_data()
+	expect(data["from"] == "zone" and data["ids"].size() == 3, "drag three from portal")
+	expect(win.can_drop("bag", data), "bag accepts portal items")
+	win.drop("bag", data)
+	await _frames(1)
+	expect(ItemManager.carried_ids == [its[0].instance_id, its[1].instance_id], "took back until full (%s)" % str(ItemManager.carried_ids))
+	expect(win.last_drop["reason"] == "보자기가 가득 찼어요", "reason for the rest")
+	expect(win.zone_item_ids() == [its[2].instance_id], "one stays in the portal")
+	room.get_node("DungeonUi").set_zone_guide(false)
+	room.free()
+
+
+func test_closed_portal_rejects() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres"])
+	var win = room.inventory
+	room.get_node("DungeonUi").set_zone_guide(false)
+	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()  # 닫히면 밀려나므로 다시 세운다
+	var data: Dictionary = win.bag_slot(0).make_drag_data()
+	expect(not win.can_drop("zone", data), "closed portal does not accept")
+	expect(its[0].instance_id in ItemManager.carried_ids, "item stays in bag")
+	room.free()

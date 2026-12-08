@@ -24,6 +24,9 @@ var inventory: InventoryWindow
 ## 플레이어가 전달구역 위에 서 있는지 · 전달구역이 열렸는지 (던전 UI 가 채운다)
 var zone_check: Callable
 var zone_open_check: Callable
+## 전달 모드 끌어 놓기 (던전 UI 가 채운다): zone_deliver(ids) -> 넣은 개수, zone_take_back(ids) -> 되찾은 개수
+var zone_deliver: Callable
+var zone_take_back: Callable
 var message: Label
 ## 지속 주문서 효과 아이콘 목록
 var magic_box: VBoxContainer
@@ -45,6 +48,7 @@ func _ready() -> void:
 	ItemManager.item_state_changed.connect(_on_state_changed)
 	ItemManager.store_rejected.connect(_on_store_rejected)
 	ItemManager.capacity_changed.connect(_on_capacity_changed)
+	DungeonManager.delivery_changed.connect(_refresh_inventory_zone)
 	_refresh()
 
 
@@ -552,6 +556,12 @@ func close_inventory() -> void:
 		shelf_panel.modulate.a = 1.0
 
 
+## 전달 모드 오른쪽 포탈: 넣어 둔 아이템과 열림 / 닫힘 (INV-22)
+func _refresh_inventory_zone() -> void:
+	if inventory_open() and inventory.mode == InventoryMode.Mode.ZONE:
+		inventory.show_zone(DungeonManager.delivery.items.duplicate(), zone_open_check.is_valid() and zone_open_check.call())
+
+
 func _show_inventory_shelf() -> void:
 	if shelf != null and inventory != null:
 		inventory.show_shelf(shelf.state, ItemManager.items, "선반 %d" % (shelves.find(shelf) + 1))
@@ -568,6 +578,8 @@ func _pick_inventory_mode() -> InventoryMode.Mode:
 
 func _apply_inventory_mode(m: InventoryMode.Mode) -> void:
 	inventory.set_mode(m, zone_open_check.is_valid() and zone_open_check.call())
+	if m == InventoryMode.Mode.ZONE:
+		_refresh_inventory_zone()
 	if m == InventoryMode.Mode.SHELF:
 		# 오른쪽은 새 선반 그림 (6칸, 거미줄). 옛 선반 패널은 키보드 조작 (숫자 키 · Space · X) 이 남아 있는 동안
 		# 보이지 않게 열어 둔다 (6단계에서 키보드 선반 조작과 함께 없앤다)
@@ -595,6 +607,8 @@ func _update_inventory() -> void:
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():
 				close_inventory()
+			elif zone_open_check.is_valid() and inventory.zone_is_open() != zone_open_check.call():
+				_refresh_inventory_zone()  # 요청이 끝나는 등 포탈이 열리고 닫힘
 
 
 ## E 창 끌어 놓기 규칙. 3단계: 보자기 → 맵. 4단계: 보자기 ↔ 선반 칸, 선반 칸 → 다른 칸. 포탈 (5단계) 은 여기에 더한다
@@ -611,7 +625,12 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 		if from == "shelf":
 			return data["ids"].any(func(id: int) -> bool: return ItemManager.items[id].slot_index != k)
 		return from == "bag"
+	if target == "zone":
+		# 보자기 → 포탈: 전달구역이 열려 있을 때만 (INV-22). 선반 → 포탈은 없다 (INV-26)
+		return from == "bag" and inventory.mode == InventoryMode.Mode.ZONE and zone_open_check.is_valid() and zone_open_check.call()
 	if target == "bag":
+		if from == "zone":
+			return inventory.mode == InventoryMode.Mode.ZONE and ItemManager.has_room()
 		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and ItemManager.has_room()
 	return false
 
@@ -639,6 +658,13 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 				moved += 1  # 이미 그 칸에 있다
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
+	elif target == "zone":
+		reason = "전달구역이 닫혀 있어요"
+		moved = zone_deliver.call(ids) if zone_deliver.is_valid() else 0
+	elif target == "bag" and from == "zone":
+		# 포탈 → 보자기 (되찾기, INV-22). 보자기가 차면 멈춘다
+		reason = "보자기가 가득 찼어요"
+		moved = zone_take_back.call(ids) if zone_take_back.is_valid() else 0
 	elif target == "bag":
 		# 선반 → 보자기 (INV-20). 보자기가 차면 멈춘다
 		reason = "보자기가 가득 찼어요"
