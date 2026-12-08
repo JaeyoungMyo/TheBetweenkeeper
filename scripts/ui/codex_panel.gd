@@ -101,7 +101,7 @@ func refresh() -> void:
 			for d: ItemData in _items:
 				if String(d.item_id) in MetaService.codex_items:
 					got += 1
-					entries.append([d.display_name, "%s · 무게 %d" % [d.category, d.weight]])
+					entries.append([d.display_name, d.category])
 		1:
 			total = MetaService.SKILLS.size()
 			for s: Dictionary in MetaService.SKILLS:

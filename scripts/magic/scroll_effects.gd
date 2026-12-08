@@ -16,7 +16,6 @@ const EFFECTS := [
 	{"id": "bag_light", "name": "가벼운 짐", "kind": "timed", "group": "bag", "bag": 3, "seconds": 30.0, "weight": 15, "good": true},
 	{"id": "floor_clear", "name": "정리", "kind": "instant", "weight": 5, "good": true},
 	{"id": "sp_gain", "name": "지혜", "kind": "instant", "sp": 3, "weight": 15, "good": true},
-	{"id": "shelf_sort", "name": "정돈", "kind": "instant", "weight": 10, "good": true},
 	{"id": "speed_half", "name": "둔화", "kind": "timed", "group": "speed", "mul": 0.5, "seconds": 30.0, "weight": 5, "good": false},
 	{"id": "slow_pickup", "name": "무거운 손", "kind": "timed", "group": "pickup", "mul": 0.5, "seconds": 20.0, "weight": 5, "good": false},
 ]

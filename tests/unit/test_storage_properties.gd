@@ -2,8 +2,8 @@
 extends TestBase
 
 
-func test_prop_total_matches_oracle_and_order_free() -> void:
-	var err := Pbt.check(func(r): return Pbt.gen_weights(r), _total_prop)
+func test_prop_slot_never_exceeds_six() -> void:
+	var err := Pbt.check(func(r): return Pbt.gen_ints(r), _fill_prop)
 	expect(err == "", err)
 
 
@@ -13,15 +13,22 @@ func test_prop_stateful_commands_match_model() -> void:
 
 
 func test_shrinker_finds_minimal_input() -> void:
-	var err := Pbt.check(func(r): return Pbt.gen_weights(r), func(ws: Array) -> String: return "has 6" if 6 in ws else "")
+	var err := Pbt.check(func(r): return Pbt.gen_ints(r), func(ws: Array) -> String: return "has 6" if 6 in ws else "")
 	expect("minimal=[6]" in err and "seed=" in err, "shrinker must reduce to [6]: " + err)
 
 
-func _total_prop(ws: Array) -> String:
-	var rev := ws.duplicate()
-	rev.reverse()
-	var oracle: int = ws.reduce(func(a, b): return a + b, 0)
-	return "" if WeightRules.total(ws) == oracle and WeightRules.total(rev) == oracle else "total mismatch"
+## 종류와 상관없이 한 칸에 아무리 넣어도 6개까지만 들어간다 (INV-30)
+func _fill_prop(kinds: Array) -> String:
+	var fs := FacilityState.new("s", 3)
+	var stored := 0
+	for i in kinds.size():
+		var d := ItemData.new()
+		d.item_id = "k%d" % kinds[i]
+		var it := ItemInstance.new(i + 1, d, 0)
+		it.state = ItemInstance.State.CARRIED
+		if fs.store(0, it)["ok"]:
+			stored += 1
+	return "" if stored == mini(kinds.size(), 6) and fs.slot_items[0].size() == stored else "stored %d of %d" % [stored, kinds.size()]
 
 
 func _run_model(cmds: Array) -> String:
@@ -42,16 +49,16 @@ func _drive(mgr, cmds: Array) -> String:
 			0:
 				if hand == null:
 					var d := ItemData.new()
-					d.item_id = "x"
-					d.weight = c[2]
+					d.item_id = "k%d" % c[2]
 					hand = mgr.create_item(d, 0)
 					if not mgr.try_pick_up(hand, Vector2.ZERO):
 						return "pickup failed"
-				var fits: bool = WeightRules.total(model[slot]) + hand.weight() <= 12
-				if mgr.place_carried(hand.instance_id, fs, slot)["ok"] != fits:
+				var fits: bool = model[slot].size() < 6
+				var hid := hand.instance_id
+				if mgr.place_carried(hid, fs, slot)["ok"] != fits:
 					return "place mismatch"
 				if fits:
-					model[slot].append(hand.weight())
+					model[slot].append(hid)
 					hand = null
 			1:
 				if fs.slot_items[slot].size() > 0:
@@ -72,12 +79,12 @@ func _drive(mgr, cmds: Array) -> String:
 
 
 func _invariants(mgr, fs: FacilityState, model: Array, hand: ItemInstance) -> String:
-	if fs.slot_weights != model:
+	if fs.slot_items != model:
 		return "slot contents differ from model"
-	for w in fs.slot_weights:
-		if WeightRules.total(w) > 12:
-			return "slot over 12"
-	if fs.total_weight() > fs.max_weight():
+	for ids in fs.slot_items:
+		if ids.size() > 6:
+			return "slot over 6"
+	if fs.total_items() > fs.max_items():
 		return "shelf over max"
 	if mgr.carried_ids.is_empty() != (hand == null):
 		return "hand differs from model"

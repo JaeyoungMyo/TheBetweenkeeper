@@ -9,9 +9,9 @@ func test_pick_up_then_store_sets_stored() -> void:
 	expect(item.state == ItemInstance.State.CARRIED, "picked item must be carried")
 	var fs := FacilityState.new("shelf_basic", 3)
 	var r: Dictionary = mgr.place_carried(item.instance_id, fs, 0)
-	expect(r["ok"], "store 2 into empty slot must succeed")
+	expect(r["ok"], "store into empty slot must succeed")
 	expect(item.state == ItemInstance.State.STORED, "stored item must be STORED")
-	expect(fs.total_weight() == 2, "shelf total should be 2")
+	expect(fs.total_items() == 1, "shelf should hold 1 item")
 
 
 func test_default_capacity_is_two() -> void:
@@ -31,19 +31,19 @@ func test_pickup_range_24() -> void:
 	expect(not StorageService.can_pick_up(far, Vector2.ZERO, true), "distance 25 must not be pickable")
 
 
-func test_overweight_stays_in_hand() -> void:
+func test_full_slot_item_stays_in_hand() -> void:
+	# 칸마다 종류와 상관없이 6개까지 (INV-30). 7번째는 거부되고 손에 남는다
 	var mgr = load("res://autoload/item_manager.gd").new()
+	mgr.bag_size = 8
 	var fs := FacilityState.new("shelf_basic", 3)
-	var a = mgr.create_item(_data(6), 1)
-	var b = mgr.create_item(_data(6), 1)
+	for i in 6:
+		var a = mgr.create_item(_data(i % 3), 1)
+		mgr.try_pick_up(a, Vector2.ZERO)
+		expect(mgr.place_carried(a.instance_id, fs, 0)["ok"], "item %d fits (6 per slot)" % (i + 1))
 	var c = mgr.create_item(_data(1), 1)
-	mgr.try_pick_up(a, Vector2.ZERO)
-	mgr.place_carried(a.instance_id, fs, 0)
-	mgr.try_pick_up(b, Vector2.ZERO)
-	mgr.place_carried(b.instance_id, fs, 0)
 	mgr.try_pick_up(c, Vector2.ZERO)
 	var r: Dictionary = mgr.place_carried(c.instance_id, fs, 0)
-	expect(not r["ok"], "1 into a full-12 slot must be rejected")
+	expect(not r["ok"] and r["reason"] == "slot_full", "7th item into a full slot must be rejected")
 	expect(c.state == ItemInstance.State.CARRIED, "rejected item must stay carried")
 	expect(mgr.carried_ids == [c.instance_id], "rejected item must stay in hand")
 
@@ -72,16 +72,15 @@ func test_take_out_removes_from_total() -> void:
 	var item = mgr.create_item(_data(4), 1)
 	mgr.try_pick_up(item, Vector2.ZERO)
 	mgr.place_carried(item.instance_id, fs, 1)
-	expect(fs.total_weight() == 4, "total should be 4 after store")
+	expect(fs.total_items() == 1, "1 item after store")
 	expect(mgr.take_out(item, fs), "take out must succeed")
-	expect(fs.total_weight() == 0, "total should be 0 after take out")
+	expect(fs.total_items() == 0, "0 items after take out")
 	expect(item.state == ItemInstance.State.CARRIED, "taken item must be carried")
 
 
 func _data(w: int) -> ItemData:
 	var d := ItemData.new()
 	d.item_id = "w%d" % w
-	d.weight = w
 	return d
 
 

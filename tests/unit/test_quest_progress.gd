@@ -5,7 +5,6 @@ extends TestBase
 func _item(kind: String, id: int) -> ItemInstance:
 	var d := ItemData.new()
 	d.item_id = kind
-	d.weight = 1
 	return ItemInstance.new(id, d, 1)
 
 

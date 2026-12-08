@@ -2,8 +2,9 @@
 extends TestBase
 
 
-func test_weights_sum_to_100_with_90_good_10_bad() -> void:
-	expect(ScrollEffects.total_weight() == 100, "weights sum 100 (got %d)" % ScrollEffects.total_weight())
+func test_weights_sum_to_90_with_80_good_10_bad() -> void:
+	# 정돈 (가중치 10) 을 없애고 남은 가중치는 그대로 둔다 (INV-34)
+	expect(ScrollEffects.total_weight() == 90, "weights sum 90 (got %d)" % ScrollEffects.total_weight())
 	var good := 0
 	var bad := 0
 	for e in ScrollEffects.EFFECTS:
@@ -11,12 +12,13 @@ func test_weights_sum_to_100_with_90_good_10_bad() -> void:
 			good += int(e["weight"])
 		else:
 			bad += int(e["weight"])
-	expect(good == 90 and bad == 10, "good 90 / bad 10 (got %d / %d)" % [good, bad])
+	expect(good == 80 and bad == 10, "good 80 / bad 10 (got %d / %d)" % [good, bad])
 
 
 func test_removed_effects_are_gone() -> void:
 	expect(ScrollEffects.find("request_time").is_empty(), "시간 연장 제거")
 	expect(ScrollEffects.find("item_glow").is_empty(), "보물 탐지 제거")
+	expect(ScrollEffects.find("shelf_sort").is_empty(), "정돈 제거 (INV-34)")
 
 
 func test_roll_distribution_matches_weights() -> void:
@@ -28,8 +30,8 @@ func test_roll_distribution_matches_weights() -> void:
 		var id: String = ScrollEffects.roll(rng)["id"]
 		counts[id] = int(counts.get(id, 0)) + 1
 	var bad := int(counts.get("speed_half", 0)) + int(counts.get("slow_pickup", 0))
-	expect(absf(float(bad) / n - 0.10) < 0.01, "bad share ~10%% (got %.4f)" % (float(bad) / n))
-	expect(absf(float(counts.get("speed_x2", 0)) / n - 0.25) < 0.01, "speed_x2 ~25%%")
+	expect(absf(float(bad) / n - 10.0 / 90.0) < 0.01, "bad share ~11.1%% (got %.4f)" % (float(bad) / n))
+	expect(absf(float(counts.get("speed_x2", 0)) / n - 25.0 / 90.0) < 0.01, "speed_x2 ~27.8%%")
 
 
 func test_scroll_appears_about_one_percent_per_intake() -> void:
@@ -85,17 +87,8 @@ func test_clear_removes_all_timed_effects() -> void:
 	svc.free()
 
 
-func test_sort_by_weight_within_slot() -> void:
-	var fs := FacilityState.new("shelf_t", 1, 12)
-	fs.slot_items[0] = [1, 2, 3]
-	fs.slot_weights[0] = [4, 1, 2]
-	fs.sort_by_weight()
-	expect(fs.slot_items[0] == [2, 3, 1], "sorted ids %s" % str(fs.slot_items[0]))
-	expect(fs.slot_weights[0] == [1, 2, 4], "sorted weights %s" % str(fs.slot_weights[0]))
-
-
 func test_floor_clear_is_rare() -> void:
-	expect(ScrollEffects.find("floor_clear")["weight"] == 5, "정리 is 5 of 100")
+	expect(ScrollEffects.find("floor_clear")["weight"] == 5, "정리 is 5 of 90")
 
 
 func test_floor_to_shelves_moves_floor_items_not_bag() -> void:
@@ -105,9 +98,50 @@ func test_floor_to_shelves_moves_floor_items_not_bag() -> void:
 	var b := ItemManager.create_item(data, 0)
 	a.state = ItemInstance.State.INCOMING
 	b.state = ItemInstance.State.INCOMING
-	var fs := FacilityState.new("shelf_floor_test", 1, 12)
+	var fs := FacilityState.new("shelf_floor_test", 1)
 	var moved := ItemManager.floor_to_shelves([fs])
 	expect(moved == 2, "both floor items moved to shelf (got %d)" % moved)
 	expect(a.state == ItemInstance.State.STORED and b.state == ItemInstance.State.STORED, "items stored on shelf")
 	expect(ItemManager.carried_ids.is_empty(), "bag untouched")
+	ItemManager.reset_run()
+
+
+## 정리 (INV-33): 같은 아이템이 이미 있는 칸에 먼저 넣고, 없으면 앞쪽 빈 자리에 넣는다
+func test_floor_clear_prefers_slot_with_same_item() -> void:
+	ItemManager.reset_run()
+	var potion: ItemData = load("res://data/items/potion_hp.tres")
+	var axe: ItemData = load("res://data/items/axe.tres")
+	var fs1 := FacilityState.new("shelf_same_1", 3)
+	var fs2 := FacilityState.new("shelf_same_2", 3)
+	# 선반 2 의 칸 3 (index 2) 에 회복약이 하나 있다
+	var kept := ItemManager.create_item(potion, 0)
+	kept.state = ItemInstance.State.CARRIED
+	ItemManager.carried_ids.append(kept.instance_id)
+	ItemManager.place_carried(kept.instance_id, fs2, 2)
+	var p1 := ItemManager.create_item(potion, 0)
+	var a1 := ItemManager.create_item(axe, 0)
+	p1.state = ItemInstance.State.INCOMING
+	a1.state = ItemInstance.State.INCOMING
+	var moved := ItemManager.floor_to_shelves([fs1, fs2])
+	expect(moved == 2, "both moved (got %d)" % moved)
+	expect(p1.facility_id == "shelf_same_2" and p1.slot_index == 2, "potion joins the potion slot (got %s/%d)" % [p1.facility_id, p1.slot_index])
+	expect(a1.facility_id == "shelf_same_1" and a1.slot_index == 0, "axe goes to first free slot (got %s/%d)" % [a1.facility_id, a1.slot_index])
+	ItemManager.reset_run()
+
+
+## 같은 아이템 칸이 가득 (6개) 이면 다음 빈 자리로 넘친다 (INV-33)
+func test_floor_clear_overflows_when_same_slot_full() -> void:
+	ItemManager.reset_run()
+	var potion: ItemData = load("res://data/items/potion_hp.tres")
+	var fs := FacilityState.new("shelf_over", 3)
+	ItemManager.bag_size = 10
+	for i in 6:
+		var k := ItemManager.create_item(potion, 0)
+		k.state = ItemInstance.State.CARRIED
+		ItemManager.carried_ids.append(k.instance_id)
+		ItemManager.place_carried(k.instance_id, fs, 1)
+	var p := ItemManager.create_item(potion, 0)
+	p.state = ItemInstance.State.INCOMING
+	expect(ItemManager.floor_to_shelves([fs]) == 1, "moved 1")
+	expect(p.slot_index == 0, "overflow goes to first free slot (got %d)" % p.slot_index)
 	ItemManager.reset_run()

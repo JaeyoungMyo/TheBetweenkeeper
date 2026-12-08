@@ -7,4 +7,4 @@ script = ExtResource("1")
 facility_id = "shelf_basic"
 display_name = "선반"
 slot_count = 3
-slot_weight_limit = 12
+slot_item_limit = 6

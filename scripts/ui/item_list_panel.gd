@@ -43,7 +43,7 @@ func refresh(items: Array, capacity: int) -> void:
 static func describe(items: Array) -> String:
 	var lines := []
 	for it: ItemInstance in items:
-		lines.append("%s (무게 %d)" % [it.data.display_name, it.weight()])
+		lines.append(it.data.display_name)
 	return "
 ".join(lines)
 
@@ -51,7 +51,7 @@ static func describe(items: Array) -> String:
 static func make_entry(item: ItemInstance) -> Button:
 	var b := Button.new()
 	b.name = "item-entry-%d" % item.instance_id
-	b.text = "%s (무게 %d)" % [item.data.display_name, item.weight()]
+	b.text = item.data.display_name
 	b.icon = item.data.icon()
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.focus_mode = Control.FOCUS_NONE

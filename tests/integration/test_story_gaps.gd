@@ -94,7 +94,6 @@ func test_ac_03_2_number_key_does_nothing_when_panel_closed() -> void:
 func test_ac_05_1_hover_name_only_when_near() -> void:
 	var d := ItemData.new()
 	d.item_id = "x"
-	d.weight = 1
 	var it := ItemInstance.new(1, d, 1)
 	it.state = ItemInstance.State.INCOMING
 	it.world_position = Vector2(100, 100)
@@ -295,8 +294,8 @@ func test_ac_11_4_battle_and_clear_give_sp() -> void:
 	EconomyManager.reset_run()
 
 
-## AC-26-3: 아이템은 30종이고, 잡템 (재료 중 광석 상자 제외) 12종과 장신구 2종은 무게 1 이다 (FR-13)
-func test_ac_26_3_item_catalog_and_junk_weight() -> void:
+## AC-26-3: 아이템은 30종이고, 잡템 (재료 중 광석 상자 제외) 12종과 장신구 2종이 있다 (FR-13). 무게는 없다 (INV-30)
+func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 	var total := 0
 	var junk := 0
 	var bad := []
@@ -307,10 +306,10 @@ func test_ac_26_3_item_catalog_and_junk_weight() -> void:
 		total += 1
 		if d.category in ["재료", "장신구"] and d.item_id != "ore_box":
 			junk += 1
-			if d.weight != 1:
-				bad.append(d.item_id)
+		if "weight" in d:
+			bad.append(d.item_id)
 	expect(total == 30, "30 kinds (got %d)" % total)
-	expect(junk == 14 and bad.is_empty(), "14 junk kinds weigh 1 (got %d, heavy %s)" % [junk, str(bad)])
+	expect(junk == 14 and bad.is_empty(), "14 junk kinds, no weight field (got %d, with weight %s)" % [junk, str(bad)])
 
 
 ## AC-25-3: 스킬은 12종이다

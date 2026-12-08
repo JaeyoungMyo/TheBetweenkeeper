@@ -38,7 +38,7 @@ func _ready() -> void:
 		data = FacilityData.new()
 		data.facility_id = "shelf_basic"
 		data.display_name = "선반"
-	state = FacilityState.new(facility_id if facility_id != "" else data.facility_id, data.slot_count, data.slot_weight_limit)
+	state = FacilityState.new(facility_id if facility_id != "" else data.facility_id, data.slot_count, data.slot_item_limit)
 	var shape := CollisionShape2D.new()
 	_shape = RectangleShape2D.new()
 	shape.shape = _shape

@@ -5,7 +5,6 @@ extends TestBase
 func _mgr_item(mgr, w := 1):
 	var d := ItemData.new()
 	d.item_id = "x"
-	d.weight = w
 	return mgr.create_item(d, 0)
 
 
@@ -31,7 +30,7 @@ func test_drop_stored_works_with_full_hands() -> void:
 	mgr.try_pick_up(b, Vector2.ZERO)
 	expect(mgr.drop_stored(a, fs, Vector2(9, 9)), "drop from shelf")
 	expect(a.state == ItemInstance.State.INCOMING and a.world_position == Vector2(9, 9), "on floor")
-	expect(fs.total_weight() == 0 and mgr.carried_ids == [b.instance_id], "shelf empty, hand unchanged")
+	expect(fs.total_items() == 0 and mgr.carried_ids == [b.instance_id], "shelf empty, hand unchanged")
 	expect(not mgr.drop_stored(a, fs, Vector2.ZERO), "not stored: refused")
 	mgr.free()
 

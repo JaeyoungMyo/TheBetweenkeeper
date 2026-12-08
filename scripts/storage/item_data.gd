@@ -5,7 +5,6 @@ extends Resource
 @export var item_id: String = ""
 @export var display_name: String = ""
 @export var category: String = ""
-@export var weight: int = 1
 @export var footprint: Vector2 = Vector2(16, 16)
 @export var allowed_facilities: Array[String] = ["shelf_basic"]
 ## 아이콘: 스프라이트 시트와 16px 칸 좌표 (열, 행)
@@ -16,11 +15,7 @@ const ICON_PX := 16
 
 
 func is_valid() -> bool:
-	return WeightRules.is_valid_item_weight(weight) and item_id != ""
-
-
-func weight_class() -> String:
-	return WeightRules.weight_class(weight)
+	return item_id != ""
 
 
 ## 아이콘 한 칸을 잘라 낸 텍스처. 시트가 없으면 null

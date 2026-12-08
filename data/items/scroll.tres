@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "scroll"
 display_name = "주문서"
 category = "주문서"
-weight = 2
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(0, 10)

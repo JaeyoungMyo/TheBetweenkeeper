@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "ore_box"
 display_name = "광석 상자"
 category = "재료"
-weight = 6
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(24, 5)

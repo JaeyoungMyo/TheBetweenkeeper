@@ -6,7 +6,7 @@ var item: ItemInstance
 var _box: ColorRect
 
 const SIZE := Vector2(20, 20)
-const COLORS := {"light": Color(0.6, 0.9, 0.5), "medium": Color(0.95, 0.8, 0.35), "heavy": Color(0.9, 0.45, 0.35)}
+const BOX_COLOR := Color(0.95, 0.8, 0.35)  # 아이콘이 없을 때 임시 상자 색
 
 
 func setup(instance: ItemInstance) -> void:
@@ -21,7 +21,7 @@ func setup(instance: ItemInstance) -> void:
 		_box = ColorRect.new()
 		_box.size = SIZE
 		_box.position = -SIZE / 2
-		_box.color = COLORS.get(item.data.weight_class(), Color.WHITE)
+		_box.color = BOX_COLOR
 		_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_box)
 	sync()

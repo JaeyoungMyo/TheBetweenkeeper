@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "short_blade"
 display_name = "비수"
 category = "무기"
-weight = 2
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(16, 2)

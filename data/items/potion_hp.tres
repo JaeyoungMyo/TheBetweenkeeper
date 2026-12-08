@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "potion_hp"
 display_name = "회복약"
 category = "물약"
-weight = 1
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(0, 0)

@@ -1,4 +1,4 @@
-# 추가 동작 테스트: 같은 자리 겹침, 대량 생성 버튼 100회, 1·2·3 키 칸 적재, 칸 무게 초과 거부
+# 추가 동작 테스트: 같은 자리 겹침, 대량 생성 버튼 100회, 1·2·3 키 칸 적재, 칸 개수 초과 거부
 extends TestBase
 
 var tree: SceneTree
@@ -100,23 +100,21 @@ func test_keys_one_two_three_store_into_slots_in_order() -> void:
 	room.free()
 
 
-func test_slot_rejects_over_weight_limit() -> void:
-	# 칸 한도 (12) 를 넘는 적재는 거부되고 아이템은 들고 있는 상태로 남는다
+func test_slot_rejects_over_item_limit() -> void:
+	# 칸 한도 (6개) 를 넘는 적재는 거부된다. 종류 (광석 상자 · 회복약) 와 상관없다 (INV-30)
 	var room = _room()
 	await _frames(3)
 	var im = room.get_node("/root/ItemManager")
 	var shelf = room.shelves[0]
-	var heavy = im.create_item(load("res://data/items/ore_box.tres"), 0)  # 무게 6
-	var heavy2 = im.create_item(load("res://data/items/ore_box.tres"), 0)
-	var heavy3 = im.create_item(load("res://data/items/ore_box.tres"), 0)
-	var first: Dictionary = shelf.state.store(0, heavy)
-	heavy.state = ItemInstance.State.STORED
-	heavy.facility_id = shelf.state.facility_id
-	heavy.slot_index = 0
-	var second: Dictionary = shelf.state.store(0, heavy2)
-	var third: Dictionary = shelf.state.store(0, heavy3)
-	expect(first["ok"] and second["ok"], "6 + 6 = 12 fits exactly")
-	expect(not third["ok"], "third 6 rejected, limit 12")
+	var oks := 0
+	for i in 6:
+		var it = im.create_item(load("res://data/items/ore_box.tres" if i % 2 == 0 else "res://data/items/potion_hp.tres"), 0)
+		if shelf.state.store(0, it)["ok"]:
+			oks += 1
+	var seventh = im.create_item(load("res://data/items/potion_hp.tres"), 0)
+	var r: Dictionary = shelf.state.store(0, seventh)
+	expect(oks == 6, "6 items fit in one slot regardless of kind")
+	expect(not r["ok"] and r["reason"] == "slot_full", "7th rejected, limit 6")
 	room.free()
 
 

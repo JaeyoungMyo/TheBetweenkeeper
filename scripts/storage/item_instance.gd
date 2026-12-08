@@ -18,6 +18,3 @@ func _init(id: int, item_data: ItemData, stage: int) -> void:
 	data = item_data
 	stage_id = stage
 
-
-func weight() -> int:
-	return data.weight

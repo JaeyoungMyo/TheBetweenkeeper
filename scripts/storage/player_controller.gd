@@ -1,4 +1,4 @@
-# 플레이어 이동 (CharacterBody2D). FR-01, FR-08 (무게와 무관한 속도), US-07, US-08
+# 플레이어 이동 (CharacterBody2D). FR-01, FR-08 (든 개수와 무관한 속도), US-07, US-08
 class_name PlayerController
 extends CharacterBody2D
 
@@ -109,15 +109,15 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		_update_anim(velocity)
 		return
-	# BR-U1-09: 손에 든 아이템 무게와 무관하게 속도는 일정
+	# BR-U1-09: 손에 든 아이템과 무관하게 속도는 일정
 	velocity = dir * current_speed()
 	move_and_slide()
 	_update_anim(velocity)
 
 
-## 무게와 무관 (BR-U1-09). 이동 속도 증강만 반영
+## 든 아이템과 무관 (BR-U1-09). 이동 속도 증강 · 스킬 · 주문서만 반영
 func current_speed() -> float:
-	return WeightRules.carry_speed(move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul(), 0)
+	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul()
 
 
 ## 대시를 쓸 수 있으면 0, 아니면 남은 쿨타임 (초)

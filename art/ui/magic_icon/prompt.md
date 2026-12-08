@@ -37,7 +37,6 @@ game UI icon, flat vector-like pixel-friendly style, bold black outline, warm go
 | `icon_bag_light.png` | 가벼운 짐 | 좋음 | 배낭 (위로 뜨는 느낌) | `small backpack floating slightly upward, light sparkles around it` |
 | `icon_floor_clear.png` | 정리 | 좋음 | 빗자루 또는 쌓인 상자 | `broom sweeping a small pile of items into a box, gold accents` |
 | `icon_sp_gain.png` | 지혜 | 좋음 | 펼친 책 · 별 | `open spellbook with a small gold star floating above` |
-| `icon_shelf_sort.png` | 정돈 | 좋음 | 선반과 정렬 막대 | `small wooden shelf with three neat items in a row, gold arrow pointing down` |
 | `icon_speed_down.png` | 둔화 | 나쁨 | 달팽이 · 끈끈한 웅덩이 | `slow snail with a violet slime trail, dull tone` |
 | `icon_pickup_down.png` | 무거운 손 | 나쁨 | 쇠 닻 · 묵직한 손 | `heavy iron anchor or weighted glove, violet chain links` |
 

@@ -173,7 +173,7 @@ func _make_slot(state: FacilityState, items: Dictionary, i: int) -> Control:
 	_slot_ids.append(state.slot_items[i].duplicate())
 	# 칸 안의 아이템은 스크롤 격자에 작은 칸으로 보인다 (6개 이상도 모두 보이고 누를 수 있다)
 	var label := Label.new()
-	label.text = "[%d] 칸 %d: %d / %d" % [i + 1, i + 1, WeightRules.total(state.slot_weights[i]), state.slot_limit]
+	label.text = "[%d] 칸 %d: %d / %d" % [i + 1, i + 1, state.slot_items[i].size(), state.slot_limit]
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = Vector2(4, 2)
 	slot.add_child(label)

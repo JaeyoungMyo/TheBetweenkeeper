@@ -9,7 +9,6 @@ func _eco():
 func _item(w: int) -> ItemInstance:
 	var d := ItemData.new()
 	d.item_id = "x"
-	d.weight = w
 	return ItemInstance.new(1, d, 0)
 
 

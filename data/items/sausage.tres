@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "sausage"
 display_name = "소시지"
 category = "재료"
-weight = 1
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(9, 13)

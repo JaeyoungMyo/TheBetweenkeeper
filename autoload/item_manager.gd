@@ -3,11 +3,11 @@ extends Node
 
 signal item_state_changed(item_id: int, state: int)
 signal item_dropped(item_id: int, position: Vector2)
-signal weight_rejected(facility_id: String, message: String)
+signal store_rejected(facility_id: String, message: String)
 signal item_stored(item: ItemInstance)
 signal capacity_changed(capacity: int)
 
-const REJECT_MESSAGE := "무게 초과"
+const REJECT_MESSAGE := "칸이 가득 찼어요"
 
 var items: Dictionary = {}
 var carried_ids: Array[int] = []
@@ -64,6 +64,7 @@ func floor_position(pos: Vector2) -> Vector2:
 
 
 ## 주문서 정리: 바닥(INCOMING) 아이템을 선반 칸에 들어갈 만큼 모두 넣는다. 가방은 건드리지 않는다 (SCR-06 개정)
+## 같은 아이템이 이미 있는 칸에 먼저 넣고, 그런 칸이 없거나 가득 차면 앞쪽 선반 · 칸부터 빈 자리에 넣는다 (INV-33)
 ## facilities: FacilityState 배열. 넣은 개수를 돌려준다. 칸이 모자란 아이템은 바닥에 남는다
 func floor_to_shelves(facilities: Array) -> int:
 	var moved := 0
@@ -74,13 +75,18 @@ func floor_to_shelves(facilities: Array) -> int:
 		if item.state != ItemInstance.State.INCOMING:
 			continue
 		var placed := false
-		for facility in facilities:
-			for slot in facility.slot_count:
-				item.state = ItemInstance.State.CARRIED  # place_into_facility 는 들고 있는 아이템만 받는다
-				if StorageService.place_into_facility(item, facility, slot)["ok"]:
-					placed = true
+		for pass_same in [true, false]:
+			for facility in facilities:
+				for slot in facility.slot_count:
+					if pass_same and not _slot_has_item_kind(facility, slot, item.data.item_id):
+						continue
+					item.state = ItemInstance.State.CARRIED  # place_into_facility 는 들고 있는 아이템만 받는다
+					if StorageService.place_into_facility(item, facility, slot)["ok"]:
+						placed = true
+						break
+					item.state = ItemInstance.State.INCOMING
+				if placed:
 					break
-				item.state = ItemInstance.State.INCOMING
 			if placed:
 				break
 		if placed:
@@ -89,7 +95,14 @@ func floor_to_shelves(facilities: Array) -> int:
 	return moved
 
 
-## 주문서는 줍는 즉시 사라진다 (창고 · 가방 · 무게를 차지하지 않는다)
+func _slot_has_item_kind(facility: FacilityState, slot: int, item_id: String) -> bool:
+	for other_id in facility.slot_items[slot]:
+		if items.has(other_id) and items[other_id].data.item_id == item_id:
+			return true
+	return false
+
+
+## 주문서는 줍는 즉시 사라진다 (창고 · 가방을 차지하지 않는다)
 func consume_scroll(item: ItemInstance) -> void:
 	item.state = ItemInstance.State.SOLD
 	item.facility_id = ""
@@ -132,8 +145,8 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	var item: ItemInstance = items[item_id]
 	var result := StorageService.place_into_facility(item, facility, slot)
 	if not result["ok"]:
-		if result["reason"] == "slot_overweight":
-			weight_rejected.emit(facility.facility_id, REJECT_MESSAGE)
+		if result["reason"] == "slot_full":
+			store_rejected.emit(facility.facility_id, REJECT_MESSAGE)
 		return result
 	carried_ids.erase(item_id)
 	item_state_changed.emit(item_id, item.state)

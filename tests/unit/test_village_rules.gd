@@ -6,7 +6,6 @@ func _item(kind: String, category: String, state: ItemInstance.State, id: int) -
 	var d := ItemData.new()
 	d.item_id = kind
 	d.category = category
-	d.weight = 1
 	var it := ItemInstance.new(id, d, 1)
 	it.state = state
 	return it

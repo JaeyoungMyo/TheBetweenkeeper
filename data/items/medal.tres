@@ -8,6 +8,5 @@ script = ExtResource("1")
 item_id = "medal"
 display_name = "메달"
 category = "장신구"
-weight = 1
 icon_sheet = ExtResource("2")
 icon_cell = Vector2i(22, 4)

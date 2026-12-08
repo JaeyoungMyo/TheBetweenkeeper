@@ -26,10 +26,10 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 | 영역 | 파일 | 개수 | 확인 내용 |
 | --- | --- | --- | --- |
-| 무게 · 적재 | `test_weight_rules.gd` | 6 | 허용 무게 (1, 2, 3, 4, 6), 무게 분류 |
-| 칸 · 선반 | `test_storage_flow.gd` | 7 | 기본 손 개수 1, 칸 적재, 무게 거부, 줍기 범위 48 |
+| 칸 한도 | `test_slot_rules.gd` | 6 | 칸당 6개 (종류 무관), 7번째 거부, 선반 최대 개수, 아이템 무게 없음 (INV-30) |
+| 칸 · 선반 | `test_storage_flow.gd` | 7 | 기본 손 개수 1, 칸 적재, 칸 가득 거부, 줍기 범위 48 |
 | 배치 | `test_placement_rules.gd` | 1 | 겹침 없는 배치 |
-| 이동 | `test_movement_speed.gd` | 1 | 무게와 무관한 이동 속도 (FR-06) |
+| 이동 | `test_movement_speed.gd` | 1 | 든 아이템과 무관한 이동 속도 (FR-06) |
 | 바닥 | `test_floor_stack.gd` | 3 | 바닥 칸 한도, 낙하 위치 |
 | 저장소 속성 | `test_storage_properties.gd` | 3 | 적재 불변식 (PBT) |
 | 운반 개수 | `test_carry_capacity.gd` | 2 | 기본 2, 증강 · 스킬 합쳐 최대 15, 범위 clamp |
@@ -67,7 +67,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 저장 흐름 | `test_save_flow.gd` | 2 | 던전 클리어 저장, 마을 종료 저장 (`village_clear`) |
 | 이어하기 | `test_continue_flow.gd` | 3 | 저장 지점에서 재개, 손상 파일 처리 |
 | 입력 동작 | `test_behavior_input.gd` | 7 | 전달 선반 Z 로 한 개만 넣기, 바닥 줍기 · 놓기, 선반 키 |
-| 동작 (추가) | `test_behavior_more.gd` | 9 | 무게 초과 메시지, 선반 칸 배치, 바닥 상태 |
+| 동작 (추가) | `test_behavior_more.gd` | 9 | 칸 개수 초과 거부, 선반 칸 배치, 바닥 상태 |
 | 일시정지 메뉴 | `test_pause.gd` | 2 | P · ESC 메뉴, 계속하기, 조작 안내 |
 | 메인 메뉴 | `test_main_menu.gd` | 1 | 저장이 없으면 이어하기 비활성 |
 

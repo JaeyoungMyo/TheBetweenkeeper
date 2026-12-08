@@ -11,18 +11,19 @@ static func base_seed() -> int:
 	return int(s) if s != "" else 20261124
 
 
-static func gen_weights(rng: RandomNumberGenerator, max_len: int = 30) -> Array:
+## 1 ~ 6 정수 목록 (아이템 종류 번호 등으로 쓴다)
+static func gen_ints(rng: RandomNumberGenerator, max_len: int = 30) -> Array:
 	var out := []
 	for i in rng.randi_range(0, max_len):
-		out.append(WeightRules.ALLOWED_ITEM_WEIGHTS[rng.randi_range(0, 4)])
+		out.append(rng.randi_range(1, 6))
 	return out
 
 
-## 명령: [종류 (0 줍기+적재, 1 꺼내기, 2 드롭), 칸, 무게]
+## 명령: [종류 (0 줍기+적재, 1 꺼내기, 2 드롭), 칸, 아이템 종류 번호]
 static func gen_commands(rng: RandomNumberGenerator) -> Array:
 	var out := []
-	for w in gen_weights(rng, 40):
-		out.append([rng.randi_range(0, 2), rng.randi_range(0, 2), w])
+	for k in gen_ints(rng, 60):
+		out.append([rng.randi_range(0, 2), rng.randi_range(0, 2), k])
 	return out
 
 

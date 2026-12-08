@@ -38,7 +38,7 @@ func _ready() -> void:
 	ItemManager.floor_bounds = ROOM
 	_build_ui()
 	ItemManager.item_state_changed.connect(_on_state_changed)
-	ItemManager.weight_rejected.connect(_on_weight_rejected)
+	ItemManager.store_rejected.connect(_on_store_rejected)
 	ItemManager.capacity_changed.connect(_on_capacity_changed)
 	_refresh()
 
@@ -65,7 +65,7 @@ func _build_room() -> void:
 	_corner(Vector2(ROOM.end.x, ROOM.position.y - t), wall_corner, true, false)
 	_corner(Vector2(ROOM.position.x - t, ROOM.end.y), wall_corner, false, true)
 	_corner(Vector2(ROOM.end.x, ROOM.end.y), wall_corner, true, true)
-	# 초기 선반: 본 게임 3개 (한 던전 입고 약 108 무게). 튜토리얼은 1개 (_initial_shelf_count 재정의)
+	# 초기 선반: 본 게임 3개 (선반당 3칸 x 6개). 튜토리얼은 1개 (_initial_shelf_count 재정의)
 	for i in _initial_shelf_count():
 		add_shelf()
 	shelf = shelves[0]
@@ -96,7 +96,6 @@ func _capture_shelves() -> Array:
 			"facility_id": s.state.facility_id,
 			"slot_count": s.state.slot_count,
 			"slot_items": s.state.slot_items.duplicate(true),
-			"slot_weights": s.state.slot_weights.duplicate(true),
 		})
 	return out
 
@@ -119,11 +118,9 @@ func restore_layout(rows: Array) -> void:
 			st.add_slot()
 		for i in st.slot_count:
 			st.slot_items[i] = []
-			st.slot_weights[i] = []
+			# 옛 저장의 slot_weights 는 무시한다 (무게 제거, INV-30). 옛 저장에서 6개를 넘는 칸은 그대로 두고 더 넣지만 못한다
 			for id in row["slot_items"][i]:
 				st.slot_items[i].append(int(id))
-			for w in row["slot_weights"][i]:
-				st.slot_weights[i].append(int(w))
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state != ItemInstance.State.SOLD:
 			attach_item(item)
@@ -607,11 +604,6 @@ func _use_scroll(item: ItemInstance) -> void:
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			show_message("지혜: SP +%d" % int(e["sp"]))
-		"shelf_sort":
-			for s in shelves:
-				s.state.sort_by_weight()
-			_refresh()
-			show_message("정돈: 선반을 무게 순으로 정리했어요")
 		_:
 			var secs := int(e.get("seconds", 0))
 			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])
@@ -658,7 +650,7 @@ func _shelf_center_of(item: ItemInstance) -> Vector2:
 	return player.bag_world_position()
 
 
-func _on_weight_rejected(_facility_id: String, text: String) -> void:
+func _on_store_rejected(_facility_id: String, text: String) -> void:
 	show_message(text)
 
 
