@@ -9,7 +9,8 @@
   - 스킬 · 포인트 · 환생 · 실패 한도:  data/skills/skills.json
   - 증강:                            data/augments/augments.json
   - 경제 · 가격 · 판매 비율:           data/economy/economy.json, data/village/village.json
-  - 아이템 무게 · 분류:               data/items/*.tres
+  - 아이템 분류:                     data/items/*.tres
+  - 선반 칸 한도 (개수):              scripts/storage/slot_rules.gd (SLOT_ITEM_LIMIT)
 """
 import json
 import pathlib
@@ -30,11 +31,9 @@ def items():
         iid = re.search(r'item_id = "([^"]*)"', txt)
         name = re.search(r'display_name = "([^"]*)"', txt)
         cat = re.search(r'category = "([^"]*)"', txt)
-        wt = re.search(r"weight = (\d+)", txt)
         out[iid.group(1)] = {
             "name": name.group(1) if name else iid.group(1),
             "category": cat.group(1) if cat else "",
-            "weight": int(wt.group(1)) if wt else 1,
         }
     return out
 
@@ -58,7 +57,7 @@ def gen_dungeons():
     names = {1: "입문", 2: "입문", 3: "초급", 4: "초급", 5: "중급", 6: "중급", 7: "상급", 8: "상급", 9: "고난도", 10: "최고난도"}
     order = intake_order()
     it = items()
-    avg_w = sum(v["weight"] for v in it.values()) / max(1, len(it))
+    slot_limit = re.search(r"SLOT_ITEM_LIMIT := (\d+)", (ROOT / "scripts/storage/slot_rules.gd").read_text(encoding="utf-8")).group(1)
     rows = []
     for x in dungeons:
         n = x["no"]
@@ -99,7 +98,7 @@ def gen_dungeons():
 - 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
 - 종류별 보관 최소치 (`sell_reserve_by_category`): 물약 · 주문서 2개, 나머지 (장비 · 재료) 1개. 최소치 이상만 판다 (`sell_reserve_default`)
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
-- 아이템 평균 무게: {avg_w:.1f}
+- 선반 한 칸에는 아이템 {slot_limit}개까지 들어간다 (무게 없음, `SLOT_ITEM_LIMIT`)
 """
 
 
@@ -207,7 +206,8 @@ def gen_readme():
 | 증강 | `data/augments/augments.json` | `max`, `value` |
 | 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
 | 증강 가격 | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
-| 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
+| 아이템 분류 | `data/items/*.tres` | `category` |
+| 선반 칸 한도 (개수) | `scripts/storage/slot_rules.gd` | `SLOT_ITEM_LIMIT` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
 현재 판매: 아이템 {load("data/village/village.json")["sell_items_per_sp"]}개마다 SP 1. 증강 가격 노말 {eco["augment_price_by_rarity"]["normal"]} · 레어 {eco["augment_price_by_rarity"]["rare"]} · 에픽 {eco["augment_price_by_rarity"]["epic"]} SP, 리롤 {eco.get("augment_reroll_price")} SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)

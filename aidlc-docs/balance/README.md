@@ -26,7 +26,8 @@
 | 증강 | `data/augments/augments.json` | `max`, `value` |
 | 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
 | 증강 가격 | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
-| 아이템 무게, 분류 | `data/items/*.tres` | `weight`, `category` |
+| 아이템 분류 | `data/items/*.tres` | `category` |
+| 선반 칸 한도 (개수) | `scripts/storage/slot_rules.gd` | `SLOT_ITEM_LIMIT` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
 현재 판매: 아이템 5개마다 SP 1. 증강 가격 노말 0 · 레어 10 · 에픽 20 SP, 리롤 3 SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
