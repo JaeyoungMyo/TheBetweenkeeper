@@ -122,24 +122,31 @@ func test_siren_follows_active_quest() -> void:
 	dm.quests.quest = saved
 
 
-func test_urgent_bgm_crossfades_during_quest() -> void:
-	# 긴급 요청 중에는 긴급 배경음으로 교차하고, 끝나면 평소 배경음으로 돌아온다
+func test_bgm_changes_only_instruments_by_situation() -> void:
+	# 곡은 하나, 상황마다 악기 구성만 바뀐다: 5개 구성이 모두 같은 길이로 함께 돌고, 지금 장면만 들리게 교차한다
 	var root: Window = Engine.get_main_loop().root
 	var bgm = root.get_node("BgmService")
-	var dm = root.get_node("DungeonManager")
-	expect(ResourceLoader.exists(bgm.URGENT_PATH), "urgent bgm file exists")
-	var saved = dm.quests.quest
-	var q := Quest.new([], 10.0, 0)
-	dm.quests.quest = q
-	q.start()
-	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC / 2.0)
-	expect(bgm.urgent_playing() and is_equal_approx(bgm.urgent_mix(), 0.5), "half way into the urgent bgm")
-	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC)
-	expect(bgm.urgent_mix() == 1.0 and bgm._player.volume_db < -60.0, "urgent bgm fully in, main faded out")
-	q.status = Quest.Status.FAILED
-	bgm._update_mix(bgm.quest_active(), bgm.FADE_SEC * 2.0)
-	expect(bgm.urgent_mix() == 0.0 and not bgm.urgent_playing() and bgm._player.volume_db > -1.0, "back to the main bgm")
-	dm.quests.quest = saved
+	var length := -1.0
+	for key in bgm.SCENE_PATHS:
+		expect(ResourceLoader.exists(bgm.SCENE_PATHS[key]), "%s arrangement exists" % key)
+		var st: AudioStream = load(bgm.SCENE_PATHS[key])
+		if length < 0.0:
+			length = st.get_length()
+		expect(absf(st.get_length() - length) < 0.01, "%s has the same length (stays in sync)" % key)
+	expect(bgm.pick_scene(false, false, false, false) == "main", "main menu")
+	expect(bgm.pick_scene(false, true, false, false) == "dungeon", "in the dungeon")
+	expect(bgm.pick_scene(false, true, false, true) == "sleep", "sleeping")
+	expect(bgm.pick_scene(false, true, true, true) == "urgent", "urgent quest wins")
+	expect(bgm.pick_scene(true, false, false, false) == "ending", "ending")
+	var before: String = bgm.current_scene()
+	bgm.set_scene("urgent")
+	bgm._update_mix(bgm.FADE_SEC / 2.0)
+	expect(is_equal_approx(bgm.level("urgent"), 0.5), "half way into the urgent arrangement")
+	bgm._update_mix(bgm.FADE_SEC)
+	expect(bgm.level("urgent") == 1.0 and bgm.level("main") == 0.0 and bgm.level("dungeon") == 0.0, "only the urgent arrangement is heard")
+	bgm.set_scene(before)
+	bgm._update_mix(bgm.FADE_SEC * 2.0)
+	expect(bgm.level(before) == 1.0, "back to %s" % before)
 
 
 func test_fail_sound_only_on_failed_quest() -> void:

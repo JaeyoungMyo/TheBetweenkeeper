@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""MIDI → 반복 재생용 OGG (배경음).
+"""MIDI 한 곡 → 장면별 악기 구성 OGG 5개 (배경음).
 
-트랙 이름으로 악기를 알아내고, 장면 (main / dungeon / sleep / urgent / ending) 의 악기 배치 표에 맞춰
-GM 악기 번호를 정한 뒤 FluidSynth (FluidR3_GM) 로 렌더링한다. 배치 표에서 "사용하지 않음" 인 악기 트랙은 뺀다.
-렌더링 끝의 잔향 꼬리는 곡 앞에 겹쳐 넣어 이음새 없이 반복되게 하고, 음량은 기존 배경음 (main_theme) 에 맞춘다.
+곡은 하나이고 상황 (메인 / 던전 / 수면 / 긴급 / 엔딩) 이 바뀌면 악기만 바뀐다. 트랙 이름으로 원래 악기를 알아내고,
+장면의 악기 배치 표에서 그 악기를 쓰면 그대로, 안 쓰면 대신할 악기 (SUBSTITUTES 순서) 로 바꾼다.
+"선택적 사용" 악기로 바꾸면 세기를 줄이고, 대신할 악기가 없으면 (예: 퍼커션) 그 장면에서는 뺀다.
+5개 모두 길이가 같아 (곡 길이, 잔향 꼬리는 곡 앞에 겹침) 게임에서 동시에 돌리며 음량만 바꾸면 박자가 맞는다.
+음량은 장면마다 기존 배경음 크기에 맞춘 뒤 SCENE_LEVEL_DB 만큼 더하고 뺀다 (수면은 조용히, 긴급은 조금 크게).
 
 필요: fluidsynth, fluid-soundfont-gm (/usr/share/sounds/sf2/FluidR3_GM.sf2), ffmpeg, python 패키지 mido · numpy
-사용: python3 tools/render_bgm.py <입력.mid> <장면> <출력.ogg> [--ref audio/bgm/main_theme.ogg]
+사용: python3 tools/render_bgm.py <입력.mid> <출력 폴더> [--name theme] [--ref <음량 기준 ogg>]
+      → <출력 폴더>/<name>_main.ogg, _dungeon, _sleep, _urgent, _ending
 """
 import argparse
 import os
@@ -52,6 +55,30 @@ SCENES = {
     "ending":  {"piano": "use", "musicbox": "use", "harp": "use", "flute": "use", "cello": "use", "strings": "use"},
 }
 
+# 장면에서 원래 악기를 안 쓰면 대신할 악기 (앞에서부터, "사용" 을 먼저 찾고 없으면 "선택적 사용")
+SUBSTITUTES = {
+    "piano": ["piano", "harp", "musicbox", "strings"],
+    "musicbox": ["musicbox", "piano", "harp"],
+    "harp": ["harp", "piano", "musicbox"],
+    "flute": ["flute", "musicbox", "strings", "piano"],
+    "cello": ["cello", "harp", "piano", "strings"],
+    "strings": ["strings", "flute", "harp", "cello", "piano"],
+    "percussion": ["percussion"],
+}
+## 장면별 음량 (기준 배경음 크기 대비 dB)
+SCENE_LEVEL_DB = {"main": 0.0, "dungeon": 0.0, "sleep": -5.0, "urgent": 1.5, "ending": 0.0}
+## "선택적 사용" 악기로 연주할 때 세기 배율
+OPTIONAL_VELOCITY = 0.6
+
+
+def pick(inst: str, plan: dict) -> tuple[str | None, float]:
+    for want in ("use", "opt"):
+        for cand in SUBSTITUTES.get(inst, [inst]):
+            if plan.get(cand) == want:
+                return cand, (1.0 if want == "use" else OPTIONAL_VELOCITY)
+    return None, 0.0
+
+
 # GM 악기 번호로 악기를 짐작할 때 (트랙 이름에 단서가 없을 때)
 def _from_program(p: int) -> str | None:
     if p <= 7:
@@ -93,9 +120,10 @@ def arrange(src: mido.MidiFile, scene: str) -> tuple[mido.MidiFile, list[str]]:
             out.tracks.append(track)
             continue
         name = next((m.name for m in track if m.type == "track_name"), "(이름 없음)")
-        inst = classify(track)
-        if inst is None or inst not in plan:
-            report.append(f"뺌   {name}  (악기 {inst}, 장면 {scene} 에서 사용하지 않음)")
+        orig = classify(track)
+        inst, vel = pick(orig, plan) if orig else (None, 0.0)
+        if inst is None:
+            report.append(f"  뺌   {name}  ({orig}: {scene} 에서 대신할 악기 없음)")
             continue
         if inst == "percussion":
             ch, prog = 9, None
@@ -112,9 +140,13 @@ def arrange(src: mido.MidiFile, scene: str) -> tuple[mido.MidiFile, list[str]]:
                 continue
             if hasattr(m, "channel"):
                 m = m.copy(channel=ch)
+            if m.type == "note_on" and m.velocity > 0 and vel < 1.0:
+                m = m.copy(velocity=max(1, int(m.velocity * vel)))
             t.append(m)
         out.tracks.append(t)
-        report.append(f"사용 {name}  → {inst} ({'채널 10 퍼커션' if prog is None else f'GM {prog}'})")
+        swap = "" if inst == orig else f" (원래 {orig})"
+        soft = " · 약하게" if vel < 1.0 else ""
+        report.append(f"  사용 {name}  → {inst}{swap}{soft}")
     return out, report
 
 
@@ -146,39 +178,51 @@ def ref_rms(path: str) -> float | None:
         return rms(read_wav(wav))
 
 
+def render(arranged: mido.MidiFile, loop_sec: float, d: str) -> np.ndarray:
+    mid = os.path.join(d, "arranged.mid")
+    wav = os.path.join(d, "render.wav")
+    arranged.save(mid)
+    subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(RATE), "-F", wav, SOUNDFONT, mid], check=True)
+    data = read_wav(wav)
+    n = int(round(loop_sec * RATE))
+    body = np.zeros((n, data.shape[1]), dtype=np.float32)
+    m = min(n, len(data))
+    body[:m] = data[:m]
+    tail = data[n:]
+    if len(tail):  # 잔향 꼬리를 곡 앞에 겹친다 (반복할 때 끊기지 않게)
+        k = min(len(tail), n)
+        body[:k] += tail[:k]
+    return body
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("midi")
-    ap.add_argument("scene", choices=sorted(SCENES))
-    ap.add_argument("out")
-    ap.add_argument("--ref", default="audio/bgm/main_theme.ogg", help="음량을 맞출 기존 배경음")
+    ap.add_argument("out_dir")
+    ap.add_argument("--name", default="theme")
+    ap.add_argument("--ref", default="audio/bgm/main_theme.ogg", help="음량을 맞출 기존 배경음 (긴급 구성 기준)")
     a = ap.parse_args()
     src = mido.MidiFile(a.midi)
-    arranged, report = arrange(src, a.scene)
-    print("\n".join(report))
     loop_sec = src.length
+    os.makedirs(a.out_dir, exist_ok=True)
+    bodies = {}
     with tempfile.TemporaryDirectory() as d:
-        mid = os.path.join(d, "arranged.mid")
-        wav = os.path.join(d, "render.wav")
-        arranged.save(mid)
-        subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(RATE), "-F", wav, SOUNDFONT, mid], check=True)
-        data = read_wav(wav)
-        n = int(round(loop_sec * RATE))
-        body = data[:n].copy()
-        tail = data[n:]
-        if len(tail):  # 잔향 꼬리를 곡 앞에 겹친다 (반복할 때 끊기지 않게)
-            k = min(len(tail), n)
-            body[:k] += tail[:k]
-        target = ref_rms(a.ref)
-        if target:
-            body *= target / rms(body)
-        peak = float(np.max(np.abs(body)))
-        if peak > 0.95:
-            body *= 0.95 / peak
-        fixed = os.path.join(d, "loop.wav")
-        write_wav(fixed, body)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", fixed, "-c:a", "libvorbis", "-q:a", "5", a.out], check=True)
-    print(f"{a.out}: {loop_sec:.2f}초 반복")
+        for scene in SCENES:
+            arranged, report = arrange(src, scene)
+            print(f"[{scene}]")
+            print("\n".join(report))
+            bodies[scene] = render(arranged, loop_sec, d)
+        target = ref_rms(a.ref) or rms(bodies["urgent"])
+        for scene, body in bodies.items():
+            gain = target / rms(body) * (10 ** (SCENE_LEVEL_DB[scene] / 20.0))
+            peak = float(np.max(np.abs(body))) * gain
+            if peak > 0.95:
+                gain *= 0.95 / peak
+            fixed = os.path.join(d, f"{scene}.wav")
+            write_wav(fixed, body * gain)
+            out = os.path.join(a.out_dir, f"{a.name}_{scene}.ogg")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", fixed, "-c:a", "libvorbis", "-q:a", "5", out], check=True)
+            print(f"{out}: {loop_sec:.2f}초 반복")
     return 0
 
 

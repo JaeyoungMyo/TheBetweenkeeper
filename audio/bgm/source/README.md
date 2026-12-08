@@ -1,11 +1,14 @@
 # 배경음 원본 (MIDI) 과 장면별 악기 배치
 
-MIDI 를 주면 `tools/render_bgm.py` 가 트랙 이름 (예: "Piano - ...", "Music Box - ...", "Cello", "Strings", "Percussion") 으로 악기를 알아내고,
-아래 장면별 배치에 맞춰 GM 악기 번호를 정해 FluidSynth (FluidR3_GM) 로 OGG 를 만든다. 그 장면에서 쓰지 않는 악기 트랙은 뺀다.
-렌더링 끝의 잔향은 곡 앞에 겹쳐 넣어 이음새 없이 반복되고, 음량은 `main_theme.ogg` 에 맞춘다.
+**곡은 하나이고, 상황이 바뀌면 악기만 바뀐다.** MIDI 한 곡을 주면 `tools/render_bgm.py` 가 장면 (메인 · 던전 · 수면 · 긴급 · 엔딩) 마다 악기 구성을 바꿔 OGG 5개를 만든다.
+
+- 트랙 이름 (예: "Piano - ...", "Music Box - ...", "Cello", "Strings", "Percussion") 으로 원래 악기를 알아낸다.
+- 장면 배치 표에서 원래 악기를 쓰면 그대로, 안 쓰면 대신할 악기로 바꾼다 (예: 수면에서 피아노 → 하프, 첼로 → 하프, 스트링 → 플루트). "선택적 사용" 악기면 세기를 줄인다 (던전 퍼커션). 대신할 악기가 없으면 그 장면에서 뺀다 (메인 · 수면 · 엔딩의 퍼커션).
+- 5개 모두 길이가 같다 (잔향 꼬리는 곡 앞에 겹쳐 이음새 없는 반복). 게임 (`BgmService`) 은 5개를 동시에 돌리고 지금 장면의 것만 들리게 1초 동안 교차하므로, 곡의 위치 · 박자는 그대로 이어지고 악기만 바뀐다.
+- 음량은 장면마다 `main_theme.ogg` (예전 메인 곡, 지금은 음량 기준으로만 씀) 크기에 맞추고, 수면 -5 dB, 긴급 +1.5 dB.
 
 ```
-python3 tools/render_bgm.py audio/bgm/source/<곡>.mid <main|dungeon|sleep|urgent|ending> audio/bgm/<출력>.ogg
+python3 tools/render_bgm.py audio/bgm/source/<곡>.mid audio/bgm --name theme
 ```
 필요: `apt-get install fluidsynth fluid-soundfont-gm`, `pip install mido numpy`, ffmpeg.
 
@@ -25,9 +28,14 @@ python3 tools/render_bgm.py audio/bgm/source/<곡>.mid <main|dungeon|sleep|urgen
 
 ## 파일
 
-| 원본 | 장면 | 결과 | 게임에서 |
-|---|---|---|---|
-| `urgent_quest.mid` (긴급 퀘스트 강화판, 112 BPM, 60초) | 긴급 | `audio/bgm/urgent_quest.ogg` | 긴급 요청 중 (BgmService 가 1초 교차) |
-| (메인 테마, 이전 렌더링) | 메인 | `audio/bgm/main_theme.ogg` | 평소 |
+지금 곡: `urgent_quest.mid` (긴급 퀘스트 강화판, 112 BPM, 60초) → `audio/bgm/theme_<장면>.ogg`
 
-던전 · 수면 · 엔딩 곡은 MIDI 를 받으면 같은 방법으로 만들고 BgmService 에 장면 전환을 붙인다.
+| 장면 | 언제 | 트랙별 악기 (피아노 / 오르골 / 첼로 / 스트링 긴장 / 퍼커션 / 스트링 경보) |
+|---|---|---|
+| 메인 | 메인 메뉴 등 게임 밖 | 피아노 / 오르골 / 하프 / 하프 / ─ / 하프 |
+| 던전 | 창고 (전투 · 정비 · 마을) | 피아노 / 오르골 / 첼로 / 스트링 / 퍼커션 약하게 / 스트링 |
+| 수면 | 던전 사이 수면 | 하프 / 오르골 / 하프 / 플루트 / ─ / 플루트 |
+| 긴급 | 긴급 요청 중 (수면보다 먼저) | 피아노 / 오르골 / 첼로 / 스트링 / 퍼커션 / 스트링 |
+| 엔딩 | 엔딩 화면 | 피아노 / 오르골 / 첼로 / 스트링 / ─ / 스트링 |
+
+곡을 바꾸려면 새 MIDI 로 위 명령을 다시 돌리면 된다 (파일 이름이 같으면 코드 수정 없음).

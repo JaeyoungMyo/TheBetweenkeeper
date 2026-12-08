@@ -3570,3 +3570,11 @@ main_bg를 참고해줘"
 이런느낌으로 들어갈꺼야" (악기 배치 표 이미지: 피아노 · 오르골 · 하프 · 플루트 · 첼로 · 스트링 · 퍼커션 × 메인 · 던전 · 수면 · 긴급 · 엔딩)
 **AI Response**: 가능. tools/render_bgm.py 추가: 트랙 이름 (없으면 GM 악기 번호 · 채널 10) 으로 악기를 알아내고, 장면별 배치 표에 맞춰 GM 악기 번호를 정하며 그 장면에서 쓰지 않는 악기 트랙은 뺀 뒤 FluidSynth (FluidR3_GM) 로 렌더링, 잔향 꼬리를 곡 앞에 겹쳐 이음새 없는 반복, 음량은 main_theme 에 맞춰 OGG 로 저장. 받은 MIDI (긴급 퀘스트 강화판, 112 BPM, 60초, 피아노 · 오르골 · 첼로 · 스트링 2 · 퍼커션) 를 audio/bgm/source/urgent_quest.mid 로 두고 긴급 장면으로 렌더링 → audio/bgm/urgent_quest.ogg (60.00초, 6트랙 모두 사용). BgmService: 긴급 요청 중에는 평소 곡 → 긴급 곡으로 1초 교차, 끝나면 되돌림 (사이렌은 그대로 겹침). 테스트 test_urgent_bgm_crossfades_during_quest 추가. 검증: test_settings 16개 / 실패 0. 문서: audio/bgm/source/README.md (악기 배치 표 · 사용법), 기획서 13절 BgmService · 변경 기록. 남은 것: 던전 · 수면 · 엔딩 곡 MIDI 를 받으면 같은 방법으로 붙임. 사이렌을 계속 겹칠지 결정 필요.
 **Context**: 기획서 13절 (BgmService), 일반 수정 요청
+
+---
+
+## 배경음: 곡 하나를 상황별로 악기만 바꿔 재생
+**Timestamp**: 2026-12-08T23:34:30+09:00
+**User Input**: "아니야 하나의 midi에서 상황이 바뀌면 악기만 바뀌는 형태야"
+**AI Response**: 직전 구현 (긴급 요청 중 다른 곡으로 교차) 을 고쳤다. tools/render_bgm.py: MIDI 한 곡을 장면 5개 (메인 · 던전 · 수면 · 긴급 · 엔딩) 로 렌더링. 트랙의 원래 악기를 장면 배치 표에서 쓰면 그대로, 안 쓰면 대신할 악기 순서로 바꾸고 (예: 수면 피아노 → 하프, 첼로 → 하프, 스트링 → 플루트), 선택적 사용 악기면 세기 0.6배, 대신할 악기가 없으면 (퍼커션) 뺌. 5개 모두 60.00초로 같고 잔향 꼬리를 앞에 겹쳐 이음새 없는 반복. 음량은 장면마다 기존 main_theme 크기에 맞추고 수면 -5 dB, 긴급 +1.5 dB. 결과 audio/bgm/theme_main · dungeon · sleep · urgent · ending.ogg (urgent_quest.ogg 삭제). BgmService: 5개를 동시에 반복 재생하고 지금 장면 (엔딩 화면 > 게임 밖 = 메인 > 긴급 요청 > 수면 > 던전) 만 들리게 1초 교차 → 곡 위치 · 박자가 이어지고 악기만 바뀜. 예전 main_theme.ogg 는 재생하지 않음 (음량 기준으로만 남김). 테스트 test_bgm_changes_only_instruments_by_situation 으로 교체 (5개 길이 같음, 장면 판정, 교차). 검증: 전체 248개 / 실패 0. 문서: audio/bgm/source/README.md (장면별 트랙 악기 표), 기획서 13절 BgmService · 변경 기록. 남은 것: 실제 소리 확인 (사람 귀), 사이렌 유지 여부 결정.
+**Context**: 기획서 13절 (BgmService), 일반 수정 요청
