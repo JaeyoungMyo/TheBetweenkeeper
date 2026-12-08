@@ -161,9 +161,7 @@ func _refresh_hud() -> void:
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
-	var title := "던전 %d" % flow.dungeon_no
-	_progress.set_dungeon(flow.dungeon_no)
-	var info := ""  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
+	var title := "%d. %s" % [flow.dungeon_no, DungeonTable.name_for(flow.dungeon_no)]
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
@@ -198,7 +196,8 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		fill = 1.0 - _gap_timer / BATTLE_GAP_SEC
 		phase = "정비 · 다음 전투까지 %d초" % ceili(_gap_timer)
 		color = Color(0.45, 0.75, 1)
-	_progress.set_view(title, phase, info, total, done, active, fill, color)
+	_progress.set_background(DungeonTable.bar_background_path(flow.dungeon_no))
+	_progress.set_view(title, phase, total, done, active, fill, color)
 
 
 ## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)
@@ -413,7 +412,6 @@ func _on_intake(count: int, kinds: Array) -> void:
 		_fly_item(new_items[i], from, delay, 50.0 + randf() * 30.0)
 	if not new_items.is_empty():
 		_intake_open = last_delay + INTAKE_FLIGHT + 0.3
-	room.show_message("아이템 %d개가 입고되었습니다" % count)
 
 
 func _on_quest_result(r: Dictionary) -> void:
@@ -520,7 +518,7 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 func _on_run_cleared() -> void:
 	_running = false
 	var got := _bank_run()
-	_game_over_label.text = "던전 %d 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonManager.flow.dungeon_no, got[0] + got[1], got[1], MetaService.points]
+	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
 	room.close_inventory()
@@ -663,7 +661,7 @@ func _finish_village() -> void:
 	DungeonManager.start_dungeon(DungeonManager.flow.dungeon_no + 1)
 	_running = true
 	_begin_battle()
-	room.show_message("던전 %d 시작" % DungeonManager.flow.dungeon_no)
+	room.show_message("%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no))
 
 
 func _on_delivery_changed() -> void:
@@ -826,10 +824,9 @@ func _build_hud() -> void:
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	# 맵 아래 ~ 화면 끝. 던전 테마 틀 (art/ui/dungeon_bar, 10장 모두 1004x125) 과 같은 비율이라 10개 모두 같은 크기로 보인다.
-	# 위쪽 장식만 맵 끝 (y 624) 에 조금 걸치고, 가운데 판은 맵 아래에 있다
-	_progress.size = Vector2(880, 110)
-	_progress.position = Vector2((1280.0 - 880.0) / 2.0, 720.0 - 110.0)
+	# 화면 가로 전체 (1280). 배경 그림 1360x128 과 같은 비율 (120 ≈ 1280 / 10.6). 이보다 넓으면 화면 밖으로 나간다
+	_progress.position = Vector2(0, 590)
+	_progress.size = Vector2(1280, 120)
 	add_child(_progress)
 
 

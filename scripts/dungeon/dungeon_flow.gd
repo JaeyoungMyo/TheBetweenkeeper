@@ -89,7 +89,9 @@ func tick_sleep(delta: float) -> bool:
 ## 이번 전투의 고정 입고 품목 (없으면 빈 배열, 무작위)
 ## 이 던전에서 입고될 수 있는 종류 (던전이 깊을수록 늘어난다)
 func intake_pool() -> Array:
-	return DungeonRules.intake_pool(int(config.get("intake_kinds", 10)))
+	var list := DungeonTable.items_for(dungeon_no)
+	var kinds := mini(int(config.get("intake_kinds", list.size())), list.size())
+	return list.slice(0, kinds)
 
 
 func fixed_intake_kinds() -> Array:

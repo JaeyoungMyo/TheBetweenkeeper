@@ -667,7 +667,7 @@ func _update_magic_label() -> void:
 		var line: HBoxContainer = magic_box.get_child(i)
 		var icon: MagicIcon = line.get_node("Icon")
 		var label: Label = line.get_node("Text")
-		icon.set_state(float(r["frac"]), bool(r["good"]))
+		icon.set_state(float(r["frac"]), bool(r["good"]), String(r["id"]))
 		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
 		label.visible = _magic_text_left > 0.0  # 글은 2초만, 아이콘은 계속 보인다
 		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
@@ -678,8 +678,56 @@ func _update_magic_label() -> void:
 var _magic_rng := RandomNumberGenerator.new()
 
 
+## 영감: 플레이어 머리 위에서 반짝이 별이 튀고 "SP +N" 이 떠올라 사라진다
+func _spawn_sp_popup(n: int) -> void:
+	var root := Node2D.new()
+	root.position = player.position + Vector2(0, -62)
+	root.z_index = 22
+	add_child(root)
+	var star := _make_sparkle(Color(1.0, 0.92, 0.45), 12.0)
+	star.position = Vector2(-30, -8)
+	root.add_child(star)
+	var star2 := _make_sparkle(Color(1.0, 1.0, 0.85), 7.0)
+	star2.position = Vector2(30, -16)
+	root.add_child(star2)
+	var label := Label.new()
+	label.text = "SP +%d" % n
+	label.position = Vector2(-30, -10)
+	label.size = Vector2(60, 24)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	root.add_child(label)
+	root.scale = Vector2(0.4, 0.4)
+	var tween := create_tween()
+	tween.tween_property(root, "scale", Vector2(1.15, 1.15), 0.15).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(root, "scale", Vector2.ONE, 0.1)
+	tween.parallel().tween_property(root, "position:y", root.position.y - 26.0, 1.0).set_delay(0.25)
+	tween.parallel().tween_property(root, "modulate:a", 0.0, 0.35).set_delay(0.85)
+	tween.tween_callback(root.queue_free)
+	var spin := create_tween().set_loops()
+	spin.tween_property(star, "rotation", TAU, 1.2)
+	spin.parallel().tween_property(star2, "rotation", -TAU, 1.2)
+
+
+## 4점 별 모양 (반짝이)
+func _make_sparkle(color: Color, radius: float) -> Polygon2D:
+	var poly := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 8:
+		var a := TAU * i / 8.0
+		var rr := radius if i % 2 == 0 else radius * 0.3
+		pts.append(Vector2(cos(a), sin(a)) * rr)
+	poly.polygon = pts
+	poly.color = color
+	return poly
+
+
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
+	EconomyManager.stat_add("scroll")  # 크레딧: 주문서 먹은 횟수
 	var e := MagicService.cast(_magic_rng)
 	_magic_text_left = MAGIC_TEXT_SECONDS  # 먹은 직후 2초 동안 이름과 남은 초를 보인다
 	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)
@@ -698,6 +746,11 @@ func _use_scroll(item: ItemInstance) -> void:
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			show_message("지혜: SP +%d" % int(e["sp"]))
+		"sp_random":
+			var n := _magic_rng.randi_range(int(e["sp_min"]), int(e["sp_max"]))
+			EconomyManager.add_run_sp(n)
+			show_message("영감: SP +%d" % n)
+			_spawn_sp_popup(n)
 		_:
 			var secs := int(e.get("seconds", 0))
 			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])

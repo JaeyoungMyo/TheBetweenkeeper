@@ -2,9 +2,9 @@
 extends TestBase
 
 
-func test_weights_sum_to_90_with_80_good_10_bad() -> void:
-	# 정돈 (가중치 10) 을 없애고 남은 가중치는 그대로 둔다 (INV-34)
-	expect(ScrollEffects.total_weight() == 90, "weights sum 90 (got %d)" % ScrollEffects.total_weight())
+func test_weights_sum_to_92_with_82_good_10_bad() -> void:
+	# 정돈 (INV-34) 을 없애고, 어제 추가한 영감 (20) 을 넣은 가중치 합계 92
+	expect(ScrollEffects.total_weight() == 92, "weights sum 92 (got %d)" % ScrollEffects.total_weight())
 	var good := 0
 	var bad := 0
 	for e in ScrollEffects.EFFECTS:
@@ -12,7 +12,7 @@ func test_weights_sum_to_90_with_80_good_10_bad() -> void:
 			good += int(e["weight"])
 		else:
 			bad += int(e["weight"])
-	expect(good == 80 and bad == 10, "good 80 / bad 10 (got %d / %d)" % [good, bad])
+	expect(good == 82 and bad == 10, "good 82 / bad 10 (got %d / %d)" % [good, bad])
 
 
 func test_removed_effects_are_gone() -> void:
@@ -30,8 +30,9 @@ func test_roll_distribution_matches_weights() -> void:
 		var id: String = ScrollEffects.roll(rng)["id"]
 		counts[id] = int(counts.get(id, 0)) + 1
 	var bad := int(counts.get("speed_half", 0)) + int(counts.get("slow_pickup", 0))
-	expect(absf(float(bad) / n - 10.0 / 90.0) < 0.01, "bad share ~11.1%% (got %.4f)" % (float(bad) / n))
-	expect(absf(float(counts.get("speed_x2", 0)) / n - 25.0 / 90.0) < 0.01, "speed_x2 ~27.8%%")
+	# 정돈 (8) 은 보자기 작업에서 빼서 합계 92
+	expect(absf(float(bad) / n - 10.0 / 92.0) < 0.01, "bad share ~10.9%% (got %.4f)" % (float(bad) / n))
+	expect(absf(float(counts.get("speed_x2", 0)) / n - 20.0 / 92.0) < 0.01, "speed_x2 ~21.7%%")
 
 
 func test_scroll_appears_about_one_percent_per_intake() -> void:
@@ -43,7 +44,7 @@ func test_scroll_appears_about_one_percent_per_intake() -> void:
 		if ScrollEffects.is_scroll_roll(rng):
 			hits += 1
 	var rate := float(hits) / n
-	expect(absf(rate - 0.01) < 0.002, "scroll rate ~1%% (got %.4f)" % rate)
+	expect(absf(rate - 0.015) < 0.002, "scroll rate ~1.5%% (got %.4f)" % rate)
 
 
 func test_same_effect_refresh_is_capped_at_60() -> void:
@@ -145,3 +146,11 @@ func test_floor_clear_overflows_when_same_slot_full() -> void:
 	expect(ItemManager.floor_to_shelves([fs]) == 1, "moved 1")
 	expect(p.slot_index == 0, "overflow goes to first free slot (got %d)" % p.slot_index)
 	ItemManager.reset_run()
+
+
+func test_sp_random_is_1_to_10_with_weight_20() -> void:
+	var e := ScrollEffects.find("sp_random")
+	expect(int(e["weight"]) == 20, "영감 weight 20")
+	expect(int(e["sp_min"]) == 1 and int(e["sp_max"]) == 10, "영감 range 1..10")
+	expect(e["kind"] == "instant", "영감 is instant")
+	expect(ScrollEffects.total_weight() == 92, "weights total 92 (정돈 제외)")

@@ -1,6 +1,7 @@
 [
   {
     "no": 1,
+    "name": "마을 앞",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 1,
@@ -13,7 +14,7 @@
     "fixed_intake_battle1": [
       "potion_hp",
       "potion_hp",
-      "scroll",
+      "dagger",
       "sword",
       "sword"
     ],
@@ -29,6 +30,7 @@
   },
   {
     "no": 2,
+    "name": "초원 길",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 1,
@@ -43,6 +45,7 @@
   },
   {
     "no": 3,
+    "name": "어두운 숲",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 2,
@@ -57,6 +60,7 @@
   },
   {
     "no": 4,
+    "name": "오래된 광산",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 2,
@@ -71,6 +75,7 @@
   },
   {
     "no": 5,
+    "name": "고대 유적",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 2,
@@ -85,6 +90,7 @@
   },
   {
     "no": 6,
+    "name": "얼음 동굴",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 3,
@@ -99,6 +105,7 @@
   },
   {
     "no": 7,
+    "name": "황야 협곡",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 3,
@@ -113,6 +120,7 @@
   },
   {
     "no": 8,
+    "name": "용암 골짜기",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 4,
@@ -127,6 +135,7 @@
   },
   {
     "no": 9,
+    "name": "마왕성 입구",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 5,
@@ -141,6 +150,7 @@
   },
   {
     "no": 10,
+    "name": "마왕성",
     "battle_min": 3,
     "battle_max": 5,
     "quest_count": 7,
@@ -150,7 +160,7 @@
     "quest_time_limit_sec": 15,
     "intake_min": 14,
     "intake_max": 18,
-    "intake_kinds": 30,
+    "intake_kinds": 29,
     "quest_reward_sp": 9
   }
 ]

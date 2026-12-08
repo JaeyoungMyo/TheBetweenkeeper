@@ -1,0 +1,270 @@
+{
+  "_note": "던전별 입고 아이템 목록. items 는 누적 목록이며 앞에서부터 그 던전 입고 풀이 된다. 주문서 (scroll) 는 여기 없다 (1.5% 추첨). intake_kinds 와 길이가 같아야 한다.",
+  "dungeons": [
+    {
+      "no": 1,
+      "name": "마을 앞",
+      "new_items": [
+        "potion_hp",
+        "sword",
+        "dagger"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger"
+      ]
+    },
+    {
+      "no": 2,
+      "name": "초원 길",
+      "new_items": [
+        "bread",
+        "egg"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg"
+      ]
+    },
+    {
+      "no": 3,
+      "name": "어두운 숲",
+      "new_items": [
+        "mushroom",
+        "carrot",
+        "bow"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow"
+      ]
+    },
+    {
+      "no": 4,
+      "name": "오래된 광산",
+      "new_items": [
+        "ore_box",
+        "pickaxe",
+        "helmet"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet"
+      ]
+    },
+    {
+      "no": 5,
+      "name": "고대 유적",
+      "new_items": [
+        "staff",
+        "medal",
+        "necklace"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace"
+      ]
+    },
+    {
+      "no": 6,
+      "name": "얼음 동굴",
+      "new_items": [
+        "shield",
+        "boots",
+        "potato"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace",
+        "shield",
+        "boots",
+        "potato"
+      ]
+    },
+    {
+      "no": 7,
+      "name": "황야 협곡",
+      "new_items": [
+        "armor",
+        "jerky",
+        "sausage"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace",
+        "shield",
+        "boots",
+        "potato",
+        "armor",
+        "jerky",
+        "sausage"
+      ]
+    },
+    {
+      "no": 8,
+      "name": "용암 골짜기",
+      "new_items": [
+        "long_sword",
+        "axe",
+        "short_blade"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace",
+        "shield",
+        "boots",
+        "potato",
+        "armor",
+        "jerky",
+        "sausage",
+        "long_sword",
+        "axe",
+        "short_blade"
+      ]
+    },
+    {
+      "no": 9,
+      "name": "마왕성 입구",
+      "new_items": [
+        "raw_meat",
+        "chicken_leg",
+        "meat_chunk"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace",
+        "shield",
+        "boots",
+        "potato",
+        "armor",
+        "jerky",
+        "sausage",
+        "long_sword",
+        "axe",
+        "short_blade",
+        "raw_meat",
+        "chicken_leg",
+        "meat_chunk"
+      ]
+    },
+    {
+      "no": 10,
+      "name": "마왕성",
+      "new_items": [
+        "sickle",
+        "jam",
+        "arrow"
+      ],
+      "items": [
+        "potion_hp",
+        "sword",
+        "dagger",
+        "bread",
+        "egg",
+        "mushroom",
+        "carrot",
+        "bow",
+        "ore_box",
+        "pickaxe",
+        "helmet",
+        "staff",
+        "medal",
+        "necklace",
+        "shield",
+        "boots",
+        "potato",
+        "armor",
+        "jerky",
+        "sausage",
+        "long_sword",
+        "axe",
+        "short_blade",
+        "raw_meat",
+        "chicken_leg",
+        "meat_chunk",
+        "sickle",
+        "jam",
+        "arrow"
+      ]
+    }
+  ]
+}
