@@ -1,5 +1,5 @@
 # 선반 (StaticBody2D). 칸 3개, 칸당 12 (FD-U1-7). 가까이 가서 E 로 선반 패널을 연다 (FR-03)
-# 그림: 칸 수에 따라 2단 · 3단 책장을 옆으로 붙인다 (3 = 3, 4 = 2+2, 5 = 3+2, 6 = 3+3)
+# 그림: 칸 수와 상관없이 언제나 3단 책장 두 개 (6칸) 를 그리고, 아직 못 쓰는 칸은 거미줄로 덮는다 (E 창 선반과 같다)
 # 찬 칸에는 들어 있는 아이템 아이콘을 단 위에 작게 그린다
 class_name StorageFacility
 extends StaticBody2D
@@ -15,8 +15,9 @@ var body: Node2D
 const SHEET := preload("res://art/shelf/shelf_sheet.png")
 ## 시트 안 책장 영역: 2단, 3단 (너비 48)
 const PIECE_RECTS := {2: Rect2(216, 92, 48, 70), 3: Rect2(120, 77, 48, 85)}
-## 칸 수별 조합 (왼쪽 → 오른쪽)
-const COMBOS := {1: [2], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3]}
+## 책장 조합 (왼쪽 → 오른쪽): 언제나 3단 + 3단 = 6칸
+const COMBO := [3, 3]
+const MAX_SLOTS := 6
 const PIECE_W := 48.0
 ## 단 안쪽: 첫 단 위쪽 y, 단 간격, 단 높이, 좌우 여백
 const TIER_TOP := 22.0
@@ -50,10 +51,10 @@ func _ready() -> void:
 
 
 func combo() -> Array:
-	return COMBOS[clampi(state.slot_count, 1, 6)]
+	return COMBO
 
 
-## 현재 칸 수에서 그림 크기
+## 그림 크기 (6칸 고정)
 func size() -> Vector2:
 	var h := 0.0
 	for tiers in combo():
@@ -90,11 +91,12 @@ func tier_rect(slot: int) -> Rect2:
 	return Rect2()
 
 
-## 칸 수에 맞는 책장 그림과 칸별 아이템 아이콘을 다시 그린다 (번호별 색)
+## 6칸 책장 그림, 못 쓰는 칸의 거미줄, 칸별 아이템 아이콘을 다시 그린다
 func refresh_look() -> void:
 	if body == null or state == null:
 		return
 	for c in body.get_children():
+		body.remove_child(c)  # 바로 떼어 내야 새 거미줄 이름 (Cobweb%d) 이 겹치지 않는다
 		c.queue_free()
 	var sz := world_size()
 	_shape.size = sz
@@ -113,7 +115,24 @@ func refresh_look() -> void:
 		piece.position = Vector2(x, FOOT - atlas.region.size.y)
 		body.add_child(piece)
 		x += PIECE_W
+	_draw_cobwebs()
 	_draw_contents()
+
+
+## 아직 못 쓰는 칸 (slot_count 이상) 은 거미줄로 덮는다. 칸 확장을 하면 그 칸만 치워진다
+func _draw_cobwebs() -> void:
+	for slot in range(state.slot_count, MAX_SLOTS):
+		var r := tier_rect(slot)
+		var web := Cobweb.new()
+		web.name = "Cobweb%d" % slot
+		web.position = r.position - Vector2(2, TIER_STEP - TIER_H + 1)
+		web.size = Vector2(r.size.x + 4, TIER_STEP + 1)
+		body.add_child(web)
+
+
+## 거미줄로 덮인 칸인지 (테스트 · 확인용)
+func has_cobweb(slot: int) -> bool:
+	return body != null and body.get_node_or_null("Cobweb%d" % slot) != null
 
 
 ## 찬 칸: 들어 있는 아이템 아이콘을 단 위에 나란히 (넘치면 겹쳐서) 놓는다

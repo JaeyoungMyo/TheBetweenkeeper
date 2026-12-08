@@ -161,7 +161,8 @@ func _refresh_hud() -> void:
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
-	var title := "%d. %s" % [flow.dungeon_no, DungeonTable.name_for(flow.dungeon_no)]
+	var no := maxi(1, flow.dungeon_no)  # 판 시작 전 (0) 에는 곧 들어갈 던전 1 을 보인다 (틀도 1번)
+	var title := "%d. %s" % [no, DungeonTable.name_for(no)]
 	var total := flow.battle_total
 	var done := 0
 	var active := -1

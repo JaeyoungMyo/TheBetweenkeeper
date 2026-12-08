@@ -3959,3 +3959,11 @@ main_bg를 참고해줘"
 **User Input**: "엑티브 스킬 아이콘을 오른쪽아래에 보이게 해줘(단축키포함). 주문서 남은 시간처럼. 그리고 마우스클릭으로 해당 스킬을 쓸수있게해줘."
 **AI Response**: 화면 오른쪽 아래 (진행 바 오른쪽 빈자리) 에 액티브 스킬 칸 (56x56) 추가: 배운 스킬 (대시 · 같은 아이템 찾기) 만 보이고, 스킬 아이콘 + 오른쪽 아래 단축키 (키 재지정 반영, Shift · 1), 쿨타임 중이면 어둡게 · 남은 초 · 다시 차오르는 원형 호 (주문서 효과 아이콘처럼), 쓸 수 있으면 금색 테두리. 칸을 마우스로 누르면 단축키와 같은 동작 (storage_room.use_active_skill 로 키 · 클릭 공통). KeyboardOnly 에 click_zones 를 두어 게임 중 마우스는 계속 막되 스킬 칸 위만 통과. 새 파일 scripts/ui/active_skill_bar.gd, active_skill_slot.gd. 수정 autoload/keyboard_only.gd, scripts/storage/storage_room.gd. 테스트 2개 추가 (tests/integration/test_active_skills.gd: 위치 · 단축키 · 쿨타임 표시, 클릭 사용 · 마우스 막기 예외). 새 조작 방식이라 버전 minor 0.2.0 → 0.3.0 (project.godot, 기획서 머리말 · 변경 기록 0.3.0 절, 3.1 조작 표, 11.1 화면 배치, 14장, 17장 요약, TEST.md, aidlc-state). 스크린샷 aidlc-docs/verification/active-skill-bar/. 검증: tests=251 failed=0.
 **Context**: 기획서 3.1 · 11.1 · 14장, 일반 수정 요청
+
+---
+
+## 맵 선반도 6칸 · 못 쓰는 칸 거미줄
+**Timestamp**: 2026-12-09T07:25:18+09:00
+**User Input**: "맵에 선반도 미리 6칸인데 거미줄쳐있는걸로 만들어줘" (이어서 "Try again" 으로 다시 요청)
+**AI Response**: scripts/storage/storage_facility.gd: 맵 선반을 칸 수와 상관없이 언제나 3단 책장 두 개 (6칸) 로 그리고, slot_count 이상 칸은 Cobweb 으로 덮는다 (칸 확장하면 그 칸만 치워짐, 선반 크기 고정). 다시 그릴 때 옛 노드를 바로 떼어 내 거미줄 이름이 겹치지 않게 했다. 함께 찾은 버그: 판 시작 전 진행 바 제목 "0. 마을 앞" → "1. 마을 앞" (dungeon_ui.gd). 테스트 1개 추가 (test_inventory_window.gd test_map_shelf_always_six_tiers_with_cobwebs). 그림 · 표시 변경이라 patch 0.3.0 → 0.3.1 (project.godot, 기획서 머리말 · 변경 기록 0.3.1 · 3.3절, TEST.md, aidlc-state). 스크린샷 aidlc-docs/verification/map-shelf-cobweb/. 검증: tests=252 failed=0.
+**Context**: 기획서 3.3 선반 배치, 일반 수정 요청

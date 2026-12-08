@@ -561,3 +561,23 @@ func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
 	expect(room.inventory.mode == InventoryMode.Mode.ZONE and room.inventory.map_blurred(), "zone mode blurs the map")
 	ui.set_zone_guide(false)
 	room.free()
+
+
+func test_map_shelf_always_six_tiers_with_cobwebs() -> void:
+	# 맵 선반도 E 창 선반처럼 언제나 6칸 (3단 책장 두 개) 을 그리고, 못 쓰는 칸만 거미줄로 덮는다
+	var room = load("res://scenes/storage/storage_room.tscn").instantiate()
+	tree.root.add_child(room)
+	await tree.process_frame
+	var s: StorageFacility = room.shelves[0]
+	var n: int = s.state.slot_count
+	expect(n < 6, "starts with fewer than 6 slots (%d)" % n)
+	var size_before: Vector2 = s.world_size()
+	expect(s.combo() == [3, 3], "always two 3-tier bookcases")
+	for k in 6:
+		expect(s.has_cobweb(k) == (k >= n), "slot %d cobweb %s (slot_count %d)" % [k, k >= n, n])
+	room.add_slot_next()
+	await tree.process_frame
+	expect(not s.has_cobweb(n) and s.has_cobweb(5), "adding a slot clears only that cobweb")
+	expect(s.world_size() == size_before, "shelf size does not change with slots")
+	tree.root.remove_child(room)
+	room.free()
