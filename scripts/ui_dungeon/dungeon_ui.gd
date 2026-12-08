@@ -321,7 +321,7 @@ func _show_village() -> void:
 		_shown_quest_text = body
 		_quest_text.text = "[b]마을 판매[/b]
 " + body
-		_quest_box.reset_size.call_deferred()  # 목록이 줄면 창도 줄어든다 (아래에 맞춰 다시 놓인다)
+		_quest_box.reset_size.call_deferred()  # 목록이 줄면 창도 줄어든다
 
 
 func _show_quest(ctrl: QuestController, title: String) -> void:
@@ -773,8 +773,9 @@ func _announce(text: String, color: Color) -> void:
 
 func _build_hud() -> void:
 	_quest_box = PanelContainer.new()
-	# 아이템 목록과 같은 왼쪽 열 (x 16, 폭 184): 방 테두리 (x 212) 를 넘지 않게
-	_quest_box.position = Vector2(16, 560)
+	# 맵 안 왼쪽 위 구석의 작은 반투명 오버레이 (INV-02). 요청 · 판매 중에만 보인다.
+	# E 창의 보자기 (맵 왼쪽 바깥) · 선반 · 포탈 (맵 오른쪽) 과 겹치지 않는다
+	_quest_box.position = Vector2(244, 92)
 	_quest_box.custom_minimum_size = Vector2(184, 0)
 	_quest_box.visible = false
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -790,8 +791,6 @@ func _build_hud() -> void:
 	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_box.add_child(_quest_text)
 	add_child(_quest_box)
-	# 내용이 길어지면 위로 자라도록 아래쪽 (화면 하단 여백 8) 에 맞춘다. 아래가 잘리지 않게
-	_quest_box.resized.connect(func() -> void: _quest_box.position.y = 712.0 - _quest_box.size.y)
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"

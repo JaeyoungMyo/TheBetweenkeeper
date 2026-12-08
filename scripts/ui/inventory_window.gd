@@ -1,18 +1,18 @@
 # E 창 (보자기 창). 왼쪽에 보자기 (주운 아이템 아이콘), 오른쪽은 모드에 따라 맵 · 선반 · 전달구역 (INV-03 ~ 05)
-# 2단계: 창 골격과 보자기 모드. 선반 모드의 오른쪽은 아직 옛 선반 패널을 함께 띄운다 (4단계에서 교체)
+# 7단계: 보자기는 화면 왼쪽 열 자리 (맵 왼쪽 바깥), 선반 · 포탈은 맵 오른쪽 위에 겹쳐 띄운다 (그 모드에서는 이동이 잠긴다)
 # 3단계: 드래그 앤 드롭 공통. 칸 (ItemSlot) 과 넓은 자리 (DropArea) 는 판정을 이 창의 can_drop · drop 에 맡기고,
 #        창은 방 (StorageRoom) 이 넣어 준 accept_check · drop_handler 로 실제 규칙을 부른다
 class_name InventoryWindow
 extends Control
 
-const PANEL_RECT := Rect2(16, 80, 400, 480)  # 화면 왼쪽 (설계 해상도 1280 x 720)
-const ZONE_RECT := Rect2(864, 80, 400, 480)  # 전달 모드의 오른쪽 자리 (5단계에서 포탈로 채운다)
-const SHELF_RECT := Rect2(864, 80, 400, 480)  # 선반 모드의 오른쪽 (INV-06)
+const PANEL_RECT := Rect2(6, 80, 204, 480)  # 화면 왼쪽, 맵 벽 (x 213 ~) 바깥 (설계 해상도 1280 x 720, INV-01 · 03)
+const ZONE_RECT := Rect2(872, 80, 400, 480)  # 전달 모드의 오른쪽 포탈 (INV-22)
+const SHELF_RECT := Rect2(872, 80, 400, 480)  # 선반 모드의 오른쪽 (INV-06)
 const SHELF_CELL := Vector2(48, 48)
 const SHELF_SLOTS_SHOWN := 6  # 선반은 항상 6칸을 그린다. 못 쓰는 칸은 거미줄
-const MAP_RECT := Rect2(432, 0, 848, 720)  # 보자기 모드에서 끌어 놓으면 발 아래에 버리는 오른쪽 맵 자리 (INV-23)
-const SLOT_SIZE := Vector2(64, 64)
-const COLUMNS := 5
+const MAP_RECT := Rect2(232, 0, 1048, 720)  # 보자기 모드에서 끌어 놓으면 발 아래에 버리는 오른쪽 맵 자리 (INV-23)
+const SLOT_SIZE := Vector2(52, 52)
+const COLUMNS := 3
 
 ## ESC 로 창을 닫은 프레임: 같은 입력이 메뉴를 열지 않게 메뉴가 본다
 static var closed_by_esc_frame := -1
@@ -166,7 +166,7 @@ func refresh(items: Array, capacity: int) -> void:
 	for i in maxi(capacity, items.size()):
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
-		slot.setup(self, "bag", items[i] if i < items.size() else null, i)
+		slot.setup(self, "bag", items[i] if i < items.size() else null, i, SLOT_SIZE)
 
 
 ## ---- 전달구역 포탈 (5단계, INV-22) ----

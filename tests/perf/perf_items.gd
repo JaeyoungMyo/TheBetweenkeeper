@@ -27,7 +27,7 @@ func _run() -> void:
 	for f in FRAMES:
 		var t := Time.get_ticks_usec()
 		room._process(1.0 / 60.0)
-		room.list_panel.refresh(im.carried_items(), im.capacity())
+		room.inventory.refresh(im.carried_items(), im.capacity())
 		var dt := Time.get_ticks_usec() - t
 		total += dt
 		worst = maxi(worst, dt)

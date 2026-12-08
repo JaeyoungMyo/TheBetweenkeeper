@@ -4,7 +4,7 @@ extends Node2D
 
 const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
-const ROOM := Rect2(232, 80, 816, 480)  # 맵: 가운데, 왼쪽 목록 · 오른쪽 선반 창 사이 (겹치지 않음)
+const ROOM := Rect2(232, 80, 816, 480)  # 맵: 화면 가운데. 좌우 열은 없다 (보자기 · 선반은 E 창에서만, INV-01)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
@@ -17,7 +17,6 @@ var growth: GrowthUi
 var shelf: StorageFacility
 var shelves: Array[StorageFacility] = []
 var views: Dictionary = {}
-var list_panel: ItemListPanel
 ## E 창 (보자기 창, INV-03). 열려 있는 동안 inventory_mode 를 따른다
 var inventory: InventoryWindow
 ## 플레이어가 전달구역 위에 서 있는지 · 전달구역이 열렸는지 (던전 UI 가 채운다)
@@ -226,14 +225,10 @@ func _build_ui() -> void:
 	add_child(layer)
 	# 지속 주문서 효과: 시계 아이콘 (바늘이 돌고, 남은 시간이 줄면 회색으로 바랜다) + 이름과 남은 초 (SCR-15)
 	magic_box = VBoxContainer.new()
-	magic_box.position = Vector2(246, 92)  # 맵 안 왼쪽 위 (아이템 목록 패널 오른쪽)
+	magic_box.position = Vector2(880, 92)  # 맵 안 오른쪽 위 (왼쪽 위는 긴급 요청 · 판매 오버레이)
 	magic_box.add_theme_constant_override("separation", 4)
 	magic_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(magic_box)
-	list_panel = preload("res://scenes/ui_storage/item_list_panel.tscn").instantiate()
-	# 맵 왼쪽 (아이템 목록) 과 오른쪽 (선반 창) 에 맵 위쪽에 맞춰 놓는다
-	list_panel.position = Vector2(16, 80)
-	layer.add_child(list_panel)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
@@ -470,7 +465,6 @@ func inventory_open() -> bool:
 func open_inventory() -> void:
 	inventory.visible = true
 	KeyboardOnly.inventory_open = true
-	list_panel.hide()
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())
 
@@ -479,8 +473,6 @@ func close_inventory() -> void:
 	if inventory != null:
 		inventory.visible = false
 	KeyboardOnly.inventory_open = false
-	if list_panel != null:
-		list_panel.show()
 
 
 ## 전달 모드 오른쪽 포탈: 넣어 둔 아이템과 열림 / 닫힘 (INV-22)
@@ -710,7 +702,6 @@ func _refresh() -> void:
 		shelves[i].shelf_index = i
 		shelves[i].refresh_look()
 		ItemManager.floor_blocked.append(shelves[i].bounds())
-	list_panel.refresh(ItemManager.carried_items(), ItemManager.capacity())
 	_refresh_inventory()
 	if inventory_open() and inventory.mode == InventoryMode.Mode.SHELF:
 		_show_inventory_shelf()

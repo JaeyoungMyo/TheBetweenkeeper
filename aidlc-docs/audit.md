@@ -3469,3 +3469,11 @@ main_bg를 참고해줘"
 **User Input**: "ㄲ"
 **AI Response**: 키 배치를 바꾸고 옛 키보드 선반 조작을 없앴다. key_bindings.gd 기본 키를 이동 WASD · 줍기 Space · 창 E · 대시 Shift · 같은 아이템 찾기 1 로 바꾸고 drop_item · mark_item · 선반 따라가기 (MIRROR) 를 없앴으며, 숫자 2 ~ 4 를 고정 키 (스킬 예정) 로 두었다 (VERSION 2). settings_service.gd 는 keys_version 이 옛것이면 저장된 키만 버리고 새 기본값을 쓴다. player_controller.gd 입력 등록을 KeyBindings.DEFAULTS 기준으로 바꾸고 shelf_* · slot_1~6 · drop_item · mark_item 동작을 없앴다. storage_room.gd 에서 옛 선반 패널 (shelf_panel.gd · shelf_panel.tscn 삭제) 과 숫자 키 넣기 · X 꺼내기 · Space 표시 · 방향키 선택 · Z 내려놓기를 없애고, Space 는 보자기 모드 · 창 닫힘에서만 줍는다. dungeon_ui.gd 의 Z 전달 (drop_to_shelf) 제거. ESC 프레임 기록은 InventoryWindow.closed_by_esc_frame 으로 옮겼다. 조작 안내 · 설정창 키 이름 · 영어 번역 갱신. 튜토리얼은 단계 확인 함수만 새 창에 맞추고 문구는 8단계에서 바꾼다. 테스트: behavior_input 을 새 키로 다시 쓰고 (없앤 키 무반응, WASD, 1 찾기), behavior_more · multi_take · story_gaps · tutorial_slice · key_bindings · settings · inventory_window 를 고쳤으며, 옛 키 배치 설정 초기화 테스트를 더했다. 검증: 전체 241개 / 실패 1 (test_settings 의 옛 형식 파일 테스트) → 고친 뒤 test_settings 15개 / 실패 0. TEST.md B-2 조작 체크리스트와 표 갱신, plan.md 6단계 체크, 기획서 v1.3 수정 (2026-12-08) 에 6단계 항목. 남은 것: 7단계 (좌우 열 제거 · 오버레이), 8단계 튜토리얼 문구.
 **Context**: aidlc-docs/construction/inventory-mouse/plan.md 6단계, requirements.md KEY-10 ~ 15
+
+---
+
+## 12단계까지 이어서 진행 요청 (보자기 창 7단계: 화면 열 제거)
+**Timestamp**: 2026-12-08T20:37:53+09:00
+**User Input**: "12 검증까지 쭉 진행해줘"
+**AI Response**: 7 ~ 12단계를 이어서 진행한다. 이 기록은 7단계 (화면 열 제거) 분이다. storage_room.gd 에서 왼쪽 아이템 목록 (item_list_panel.gd · item_list_panel.tscn 삭제) 을 없애고 주문서 효과 아이콘을 맵 안 오른쪽 위 (880, 92) 로 옮겼다. dungeon_ui.gd 의 긴급 요청 · 마을 판매 창을 맵 안 왼쪽 위 (244, 92) 반투명 오버레이로 옮겼다 (아래 정렬 제거). inventory_window.gd 보자기 판을 맵 벽 바깥 (6, 80, 204 x 480, 3열 52px 칸) 으로, 선반 · 포탈 판을 (872, 80) 으로, 맵에 버리는 자리를 x 232 부터로 바꿨다. 테스트: test_layout_without_side_columns 추가, story_gaps AC-02 를 E 창 확인으로, perf_items 를 inventory.refresh 로 고쳤다. Xvfb 캡처로 평소 · 보자기 · 선반 · 전달 모드 화면 확인 (보자기 판이 맵 벽을 덮던 것을 폭 204 로 고침). 검증: 전체 242개 / 실패 0. 남은 것: 8 ~ 12단계.
+**Context**: aidlc-docs/construction/inventory-mouse/plan.md 7단계, requirements.md INV-01 · 02

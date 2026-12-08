@@ -485,3 +485,22 @@ func test_closed_portal_rejects() -> void:
 	expect(not win.can_drop("zone", data), "closed portal does not accept")
 	expect(its[0].instance_id in ItemManager.carried_ids, "item stays in bag")
 	room.free()
+
+
+## 7단계 (INV-01, 02): 좌우 열이 없고, 요청 오버레이는 맵 안 구석에 있어 E 창과 겹치지 않는다
+func test_layout_without_side_columns() -> void:
+	var room = _room()
+	await _frames(3)
+	expect(room.find_child("ItemListPanel", true, false) == null, "no item list column")
+	expect(not ("list_panel" in room), "room has no list panel")
+	var map: Rect2 = room.ROOM
+	expect(InventoryWindow.PANEL_RECT.end.x <= map.position.x - 18, "bag panel stays left of the map wall")
+	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	await _frames(3)
+	var ui = room.get_node("DungeonUi")
+	var box: Control = ui._quest_box
+	expect(box.visible, "quest overlay visible during a quest")
+	var r := Rect2(box.position, box.size)
+	expect(map.encloses(r), "quest overlay inside the map corner: %s" % r)
+	expect(not r.intersects(InventoryWindow.SHELF_RECT) and not r.intersects(InventoryWindow.ZONE_RECT), "overlay not hidden by shelf / portal panels")
+	room.free()

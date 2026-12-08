@@ -60,18 +60,19 @@ func test_ac_01_4_tutorial_has_no_game_over_and_fixed_time() -> void:
 	room.free()
 
 
-## AC-02-1, AC-02-2: 손에 든 아이템 목록이 보이고, 주우면 바로 반영된다
+## AC-02-1, AC-02-2: 주운 아이템과 개수는 E 창 (보자기) 에서 보이고, 주우면 바로 반영된다 (INV-01)
 func test_ac_02_item_list_visible_and_updates_on_pickup() -> void:
 	var room = _room()
 	await _frames(3)
-	expect(room.list_panel.visible, "list panel visible")
 	var target = room.tutorial_items[0]
 	room.player.position = target.world_position + Vector2(0, 20)
 	await _frames(2)
 	await _key(KEY_SPACE)
 	await _frames(2)
-	var texts: Array = room.list_panel.find_children("*", "Label", true, false).map(func(l): return l.text)
-	expect(texts.any(func(t: String) -> bool: return t.begins_with("아이템 목록 (1 /")), "list shows 1 carried: %s" % str(texts))
+	await _key(KEY_E)  # 주운 아이템과 개수는 E 창에서만 본다 (INV-01)
+	var texts: Array = room.inventory.find_children("*", "Label", true, false).map(func(l): return l.text)
+	expect(texts.any(func(t: String) -> bool: return t.begins_with("보자기 (1 /")), "window shows 1 carried: %s" % str(texts))
+	expect(target.instance_id in room.inventory.shown_item_ids(), "picked item shown as an icon")
 	room.free()
 
 
