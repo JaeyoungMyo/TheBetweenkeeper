@@ -163,7 +163,7 @@ func _refresh_hud() -> void:
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "던전 %d" % flow.dungeon_no
 	_progress.set_dungeon(flow.dungeon_no)
-	var info := "쓰러짐 %d회 · 바닥 %d/%d" % [DungeonManager.failures.count, DungeonManager.floor_count(), DungeonManager.floor_limit()]
+	var info := ""  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
 	var total := flow.battle_total
 	var done := 0
 	var active := -1

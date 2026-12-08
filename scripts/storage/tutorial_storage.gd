@@ -214,7 +214,7 @@ func _build_steps() -> Array:
 	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
-	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 아래 진행 바의 [b]바닥[/b] 숫자는 바닥에 떨어진 물건 수다옹.\n이 숫자가 너무 많이 쌓이면 게임오버다냥. (튜토리얼은 연습이라 게임오버가 안 된다옹)"})
+	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 정리하지 않은 물건이 바닥에 너무 많이 쌓이면 게임오버다냥.\n틈틈이 선반에 넣어 바닥을 비워 두자옹. (튜토리얼은 연습이라 게임오버가 안 된다옹)"})
 	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 누르면 메뉴가 열린다냥. 한 번 더 [b]ESC[/b] 를 눌러 닫아 보자옹.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 물건이 들어온다냥. 바닥에 쌓이기 전에 선반에 정리해 보자옹!"})
 	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
