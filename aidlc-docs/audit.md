@@ -3999,3 +3999,11 @@ main_bg를 참고해줘"
 **User Input**: "9 12 15 16 17 18 19 제거. 모험을통해알아가도록"
 **AI Response**: scripts/storage/tutorial_storage.gd _build_steps 에서 9 (아이템 드랍), 12 (증강 제안), 15 (쓰러짐), 16 (바닥 게임오버), 17 (메뉴), 18 · 19 (던전 흐름) 를 뺐다. 남은 14단계: 적재 7 · 여러 개 꺼내기 2 · 긴급 퀘스트 2 · 수면 1 · 마을 판매 1 · 완료 1. 주제 번호 재정리 (2 긴급 퀘스트, 3 수면, 4 마을 판매), 완료 말풍선에 "나머지는 모험하면서 알아보자옹" 추가, 마을 판매 닫기는 완료 단계 enter 로 옮김. 쓰지 않는 코드 (도끼 드랍, 증강 연습 SP, 쓰러짐 연습 요청, 메뉴 확인 타이머) 삭제. 테스트: test_tutorial_slice 드랍 테스트 → 긴급 퀘스트 테스트, 14단계 구성 테스트 추가, test_run_end_offer 튜토리얼 증강 테스트 삭제. tools/tutorial_playthrough.gd 새 단계에 맞춤, 실제 입력으로 14단계 끝까지 통과 · 메인 메뉴 복귀 확인. 버전 patch 0.3.3 → 0.3.4 (project.godot, 기획서 머리말 · 변경 기록 · 12절, TEST.md, aidlc-state, verification README). 검증: tests=255 failed=0.
 **Context**: 기획서 12절 튜토리얼, 일반 수정 요청
+
+---
+
+## 튜토리얼 8번 (꺼낸 것 다시 넣기) 제거
+**Timestamp**: 2026-12-09T08:18:52+09:00
+**User Input**: "8번도 제거"
+**AI Response**: 0.3.4 기준 8번 말풍선 "1. 여러 개 꺼내기 잘했다옹! 보자기의 아이템을 다시 선반 칸으로 끌어 넣어 보자냥" 을 tutorial_storage.gd _build_steps 에서 뺐다 (14 → 13단계). 꺼낸 아이템은 든 채로 긴급 퀘스트로 넘어감: 회복약을 이미 들고 있으면 "회복약 꺼내기" 말풍선은 바로 지나가고 포탈 전달 단계로 감 (막힘 없음, 요청에 없는 것은 포탈이 뱉음, 마을 판매 전 아이템 초기화로 이후 영향 없음). 테스트 test_tutorial_slice 13단계 · 다시 넣기 문구 없음으로 수정. tools/tutorial_playthrough.gd 단계 번호 맞춤, 실제 입력으로 13단계 끝까지 통과 확인. 버전 patch 0.3.4 → 0.3.5 (project.godot, 기획서 머리말 · 변경 기록 · 12절, TEST.md, aidlc-state, verification README). 검증: tests=255 failed=0.
+**Context**: 기획서 12절 튜토리얼, 일반 수정 요청

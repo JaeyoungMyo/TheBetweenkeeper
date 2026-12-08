@@ -1,4 +1,4 @@
-# 튜토리얼 (14단계: 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매. 쓰러짐 · 증강 · 메뉴 등은 모험하면서 알아간다): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
+# 튜토리얼 (13단계: 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매. 쓰러짐 · 증강 · 메뉴 등은 모험하면서 알아간다): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
 extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
@@ -194,7 +194,6 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] [b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
-	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했다옹! 보자기의 아이템을 다시 선반 칸으로 끌어 넣어 보자냥. (창이 닫혔다면 선반 앞에서 [b]E[/b])", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text": "[b]2. 긴급 퀘스트[/b] 오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "[b]2. 긴급 퀘스트[/b] 회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})

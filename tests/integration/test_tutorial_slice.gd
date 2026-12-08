@@ -201,16 +201,17 @@ func test_tutorial_quest_steps_with_the_window() -> void:
 
 
 func test_tutorial_has_only_core_lessons() -> void:
-	# 튜토리얼은 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매 · 완료 (14단계). 드랍 · 증강 · 쓰러짐 · 바닥 게임오버 · 메뉴 · 던전 흐름 설명은 모험하면서 알아간다
+	# 튜토리얼은 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매 · 완료 (13단계, 꺼낸 것 다시 넣기 단계 없음). 드랍 · 증강 · 쓰러짐 · 바닥 게임오버 · 메뉴 · 던전 흐름 설명은 모험하면서 알아간다
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 14, "14 steps (got %d)" % steps.size())
+	expect(steps.size() == 13, "13 steps (got %d)" % steps.size())
 	var all := ""
 	for st in steps:
 		all += String(st["text"]) + "\n"
+	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)
 	for kept in ["1. 아이템 적재", "1. 여러 개 꺼내기", "2. 긴급 퀘스트", "3. 수면", "4. 마을 판매", "튜토리얼 완료", "모험하면서"]:
