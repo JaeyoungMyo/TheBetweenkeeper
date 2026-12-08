@@ -4,12 +4,13 @@ extends Node2D
 
 const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
-const ROOM := Rect2(232, 80, 816, 480)  # 맵: 화면 가운데. 좌우 열은 없다 (보자기 · 선반은 E 창에서만, INV-01)
+## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
+const ROOM := Rect2(24, 72, 1232, 552)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
-const SHELF_POSITIONS := [Vector2(640, 180), Vector2(380, 180), Vector2(900, 180), Vector2(380, 340), Vector2(640, 340), Vector2(900, 340)]
+const SHELF_POSITIONS := [Vector2(640, 190), Vector2(250, 190), Vector2(1030, 190), Vector2(250, 370), Vector2(640, 370), Vector2(1030, 370)]
 
 var player: PlayerController
 var growth: GrowthUi
@@ -225,7 +226,7 @@ func _build_ui() -> void:
 	add_child(layer)
 	# 지속 주문서 효과: 시계 아이콘 (바늘이 돌고, 남은 시간이 줄면 회색으로 바랜다) + 이름과 남은 초 (SCR-15)
 	magic_box = VBoxContainer.new()
-	magic_box.position = Vector2(880, 92)  # 맵 안 오른쪽 위 (왼쪽 위는 긴급 요청 · 판매 오버레이)
+	magic_box.position = Vector2(40, 84)  # 맵 안 왼쪽 위 (오른쪽 위는 긴급 요청 · 판매 오버레이)
 	magic_box.add_theme_constant_override("separation", 4)
 	magic_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(magic_box)
@@ -234,6 +235,7 @@ func _build_ui() -> void:
 	inventory.accept_check = Callable(self, "_inventory_accepts")
 	inventory.drop_handler = Callable(self, "_inventory_drop")
 	inventory.message_handler = Callable(self, "show_message")
+	inventory.land_handler = Callable(self, "_on_spit_landed")
 	layer.add_child(inventory)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
@@ -571,8 +573,17 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
 	elif target == "zone":
-		reason = "전달구역이 닫혀 있어요"
-		moved = zone_deliver.call(ids) if zone_deliver.is_valid() else 0
+		# 포탈에 넣기: 전달할 것은 빨려 들어가고, 아닌 것은 맵으로 튀어 나간다 (INV-22)
+		var r: Dictionary = zone_deliver.call(ids) if zone_deliver.is_valid() else {}
+		var sucked: Array = r.get("sucked", [])
+		var spat: Array = r.get("spat", [])
+		for e: Dictionary in spat:
+			if views.has(e["id"]):
+				views[e["id"]].visible = false  # 튀어 나가는 그림이 땅에 닿으면 보인다
+		_refresh()
+		var left := ids.size() - sucked.size() - spat.size()
+		var why: String = r.get("reason", "")
+		return {"moved": sucked.size() + spat.size(), "reason": "전달구역이 닫혀 있어요" if left > 0 else why, "sucked": sucked, "spat": spat}
 	elif target == "bag" and from == "zone":
 		# 포탈 → 보자기 (되찾기, INV-22). 보자기가 차면 멈춘다
 		reason = "보자기가 가득 찼어요"
@@ -588,6 +599,12 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			on_take_out_done()
 	_refresh()
 	return {"moved": moved, "reason": "" if moved == ids.size() else reason}
+
+
+## 포탈이 뱉은 아이템이 맵에 닿았다: 바닥 아이템을 다시 보인다
+func _on_spit_landed(id: int) -> void:
+	if views.has(id) and is_instance_valid(views[id]):
+		views[id].visible = true
 
 
 func _refresh_inventory() -> void:

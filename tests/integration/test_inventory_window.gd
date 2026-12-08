@@ -413,9 +413,11 @@ func test_drag_preview_shows_every_item() -> void:
 
 ## ---- 5단계: 전달 모드 (INV-22, 26) ----
 
+## open 이면 검 · 달걀 · 도끼를 2개씩 원하는 긴급 요청을 띄운다 (요청 중에만 포탈이 열린다)
 func _open_zone_with(room, paths: Array, open := true) -> Array:
-	var ui = room.get_node("DungeonUi")
-	ui.set_zone_guide(open)
+	if open:
+		DungeonManager.spawn_quest_now({"quantity": 6, "line_max": 3, "time_limit": 99.0, "sp": 1, "fixed_lines": [
+			{"item_kind": "sword", "required": 2}, {"item_kind": "egg", "required": 2}, {"item_kind": "axe", "required": 2}]})
 	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
 	ItemManager.bag_size = 6
 	var out := []
@@ -444,7 +446,29 @@ func test_drag_bag_items_into_portal() -> void:
 	var delivered: Array = DungeonManager.delivery.items.map(func(it: ItemInstance) -> int: return it.instance_id)
 	expect(delivered == [its[0].instance_id, its[2].instance_id], "both delivered in order (%s)" % str(delivered))
 	expect(win.zone_item_ids() == delivered, "portal shows delivered items")
-	room.get_node("DungeonUi").set_zone_guide(false)
+	expect(win.last_drop["sucked"] == delivered and win.last_drop["spat"].is_empty(), "wanted items are sucked in")
+	expect(win.find_child("Fx%d" % its[0].instance_id, false, false) != null, "suck animation plays")
+	room.free()
+
+
+func test_unwanted_item_is_spat_onto_the_map() -> void:
+	# 요청에 없는 아이템 (회복약) 은 포탈이 뱉어 맵으로 날아간다. 땅에 닿으면 바닥 아이템이 보인다
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_zone_with(room, ["res://data/items/potion_hp.tres", "res://data/items/sword.tres"])
+	var win = room.inventory
+	_ctrl_click(win.bag_slot(0))
+	_ctrl_click(win.bag_slot(1))
+	win.drop("zone", win.bag_slot(0).make_drag_data())
+	var potion: ItemInstance = its[0]
+	expect(potion.state == ItemInstance.State.INCOMING and not (potion.instance_id in ItemManager.carried_ids), "potion back on the floor")
+	expect(not DungeonManager.delivery.items.has(potion), "potion not in the portal")
+	expect(win.last_drop["sucked"] == [its[1].instance_id], "sword still sucked in")
+	expect(win.last_drop["spat"].size() == 1 and win.last_drop["spat"][0]["id"] == potion.instance_id, "potion spat")
+	expect(win.last_drop["reason"] == "요청에 없는 아이템이라 돌려보냈어요", "reason shown: %s" % win.last_drop["reason"])
+	expect(not room.views[potion.instance_id].visible, "floor item hidden while flying")
+	await tree.create_timer(InventoryWindow.SPIT_SECONDS + 0.3).timeout
+	expect(room.views[potion.instance_id].visible, "floor item visible after landing")
 	room.free()
 
 
@@ -470,16 +494,14 @@ func test_take_back_from_portal_until_bag_full() -> void:
 	expect(ItemManager.carried_ids == [its[0].instance_id, its[1].instance_id], "took back until full (%s)" % str(ItemManager.carried_ids))
 	expect(win.last_drop["reason"] == "보자기가 가득 찼어요", "reason for the rest")
 	expect(win.zone_item_ids() == [its[2].instance_id], "one stays in the portal")
-	room.get_node("DungeonUi").set_zone_guide(false)
 	room.free()
 
 
 func test_closed_portal_rejects() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres"])
+	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres"], false)
 	var win = room.inventory
-	room.get_node("DungeonUi").set_zone_guide(false)
 	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()  # 닫히면 밀려나므로 다시 세운다
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
 	expect(not win.can_drop("zone", data), "closed portal does not accept")
@@ -487,20 +509,21 @@ func test_closed_portal_rejects() -> void:
 	room.free()
 
 
-## 7단계 (INV-01, 02): 좌우 열이 없고, 요청 오버레이는 맵 안 구석에 있어 E 창과 겹치지 않는다
+## 7단계 (INV-01 ~ 03): 맵이 화면 전체이고 좌우 열이 없다. E 창은 맵 위에 뜨고, 요청 오버레이는 맵 오른쪽 위에 있어 창과 겹치지 않는다
 func test_layout_without_side_columns() -> void:
 	var room = _room()
 	await _frames(3)
 	expect(room.find_child("ItemListPanel", true, false) == null, "no item list column")
 	expect(not ("list_panel" in room), "room has no list panel")
 	var map: Rect2 = room.ROOM
-	expect(InventoryWindow.PANEL_RECT.end.x <= map.position.x - 18, "bag panel stays left of the map wall")
+	expect(map.size.x >= 1200 and map.size.y >= 540, "map fills the screen: %s" % map)
+	expect(map.encloses(InventoryWindow.SHELF_RECT) and map.intersects(InventoryWindow.PANEL_RECT), "windows float over the map")
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 	await _frames(3)
 	var ui = room.get_node("DungeonUi")
 	var box: Control = ui._quest_box
 	expect(box.visible, "quest overlay visible during a quest")
 	var r := Rect2(box.position, box.size)
-	expect(map.encloses(r), "quest overlay inside the map corner: %s" % r)
-	expect(not r.intersects(InventoryWindow.SHELF_RECT) and not r.intersects(InventoryWindow.ZONE_RECT), "overlay not hidden by shelf / portal panels")
+	expect(map.encloses(r) and r.position.x > map.get_center().x and r.end.y < map.get_center().y, "quest overlay in the top-right corner: %s" % r)
+	expect(not r.intersects(InventoryWindow.SHELF_RECT) and not r.intersects(InventoryWindow.ZONE_RECT) and not r.intersects(InventoryWindow.PANEL_RECT), "overlay not hidden by the window")
 	room.free()

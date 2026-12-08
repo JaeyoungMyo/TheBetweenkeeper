@@ -3,9 +3,11 @@ class_name DungeonUi
 extends CanvasLayer
 
 ## 전달 선반: 창고 방 오른쪽 아래 고정 위치 (U3-CG-1 = A). 플레이어가 가까이 가서 아이템을 넣는다
-const DELIVERY_SHELF := Rect2(250, 410, 110, 110)  # 전달 영역: 방 안 왼쪽 아래
+const DELIVERY_SHELF := Rect2(330, 470, 120, 120)  # 전달 영역: 방 안 왼쪽 아래 (E 창 보자기에 가리지 않는 자리)
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
-const INTAKE_AREA := Rect2(380, 420, 660, 120)
+## 긴급 요청 · 판매 오버레이의 왼쪽 x (오른쪽 끝 1248 에 맞춘 폭 184 + 여백 16)
+const QUEST_OVERLAY_X := 1048.0
+const INTAKE_AREA := Rect2(480, 430, 740, 170)
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := 16.0
 const BATTLE_GAP_SEC := 4.0
@@ -214,17 +216,46 @@ func _deliver_item(id: int) -> void:
 	room.refresh()
 
 
-## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다
-## 넣은 개수를 돌려준다
-func deliver_ids(ids: Array) -> int:
+## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다.
+## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
+## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
+## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
+func deliver_ids(ids: Array) -> Dictionary:
+	var out := {"sucked": [], "spat": [], "reason": ""}
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():
-		return 0
-	var n := 0
+		return out
 	for id in ids:
-		if ItemManager.carried_ids.has(id):
-			_deliver_item(id)
-			n += 1
-	return n
+		if not ItemManager.carried_ids.has(id):
+			continue
+		var item: ItemInstance = ItemManager.items[id]
+		var selling := _village_active and village != null and village.state == VillageFlow.State.SELL
+		if not selling and not wants_for_quest(item):
+			ItemManager.carried_ids.erase(id)
+			item.state = ItemInstance.State.INCOMING
+			_place_floor(item)
+			ItemManager.item_state_changed.emit(id, item.state)
+			out["spat"].append({"id": id, "to": item.world_position})
+			out["reason"] = "요청에 없는 아이템이라 돌려보냈어요"
+			continue
+		_deliver_item(id)
+		if item.state == ItemInstance.State.INCOMING:
+			out["spat"].append({"id": id, "to": item.world_position})  # 판매 목록에 없어 용사가 던졌다
+			out["reason"] = "판매 목록에 없는 아이템이라 돌려보냈어요"
+		else:
+			out["sucked"].append(id)
+	room.refresh()
+	return out
+
+
+## 긴급 요청에 아직 모자란 종류인지 (포탈에 이미 넣어 둔 개수까지 센다)
+func wants_for_quest(item: ItemInstance) -> bool:
+	if not DungeonManager.quests.is_active():
+		return false
+	var in_zone: Dictionary = DungeonManager.delivery.counts()
+	for l: Dictionary in DungeonManager.quests.quest.lines:
+		if l["item_kind"] == item.data.item_id and int(in_zone.get(item.data.item_id, 0)) < int(l["required"]):
+			return true
+	return false
 
 
 ## E 창 전달 모드: 포탈에 넣어 둔 아이템을 보자기로 되찾는다 (보자기가 차면 멈춘다). 되찾은 개수를 돌려준다
@@ -773,9 +804,9 @@ func _announce(text: String, color: Color) -> void:
 
 func _build_hud() -> void:
 	_quest_box = PanelContainer.new()
-	# 맵 안 왼쪽 위 구석의 작은 반투명 오버레이 (INV-02). 요청 · 판매 중에만 보인다.
-	# E 창의 보자기 (맵 왼쪽 바깥) · 선반 · 포탈 (맵 오른쪽) 과 겹치지 않는다
-	_quest_box.position = Vector2(244, 92)
+	# 맵 안 오른쪽 위 구석의 작은 반투명 오버레이 (INV-02). 요청 · 판매 중에만 보인다.
+	# E 창의 보자기 (왼쪽 위) · 선반 · 포탈 (오른쪽, 이 오버레이 아래) 과 겹치지 않는다
+	_quest_box.position = Vector2(QUEST_OVERLAY_X, 84)
 	_quest_box.custom_minimum_size = Vector2(184, 0)
 	_quest_box.visible = false
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -9,7 +9,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.12, 0.14, 0.78))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.10, 0.12, 0.55))  # 선반 단 위에 덮는다 (선반 그림이 조금 비친다)
 	var c := Vector2(size.x * 0.22, size.y * 0.5)
 	var col := Color(0.85, 0.85, 0.9, 0.55)
 	var spokes := 9

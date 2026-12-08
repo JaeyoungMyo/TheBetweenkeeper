@@ -13,6 +13,8 @@ var target := "bag"
 ## 칸에 있는 아이템 id (-1 이면 빈 칸)
 var item_id := -1
 var window: InventoryWindow
+## 바탕 없이 아이콘만 (선반 단 · 포탈 위). 고르거나 막혔을 때만 바탕색이 보인다
+var bare := false
 var _style := StyleBoxFlat.new()
 
 
@@ -48,7 +50,7 @@ func update_look(blocked := false) -> void:
 	elif item_id >= 0 and window != null and window.is_selected(item_id):
 		_style.bg_color = COLOR_SELECTED
 	else:
-		_style.bg_color = COLOR_NORMAL
+		_style.bg_color = Color(0, 0, 0, 0) if bare else COLOR_NORMAL
 
 
 ## Ctrl + 클릭: 고르기 추가 · 해제 (INV-24). 그냥 클릭은 고른 것을 모두 해제한다
