@@ -14,12 +14,12 @@ const PLATE_L := 0.34
 const PLATE_R := 0.66
 const PAD := 10.0
 ## 줄 위치 (바 높이의 비율): 제목 줄, 단계 줄, 칸 막대
-const TITLE_TOP := 0.20
-const TITLE_H := 0.22
-const PHASE_TOP := 0.43
-const PHASE_H := 0.19
+const TITLE_TOP := 0.31
+const TITLE_H := 0.17
+const PHASE_TOP := 0.48
+const PHASE_H := 0.16
 const BAR_TOP := 0.66
-const BAR_H := 0.13
+const BAR_H := 0.12
 ## 그림의 장식 (투명하지 않은 부분) 이 화면에서 차지하는 가로 폭. 던전마다 그림의 여백이 달라서 이 폭에 맞춰 배율을 정한다
 const ART_WIDTH := 950.0
 
@@ -38,8 +38,8 @@ var _art_used := Rect2()  # 그림에서 눈에 보이는 장식 부분 (그림 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = LEGEND
-	_title = _make_label(18, Color(0.97, 0.96, 1.0))
-	_phase = _make_label(15, Color(1, 1, 1))
+	_title = _make_label(17, Color(0.97, 0.96, 1.0))
+	_phase = _make_label(14, Color(1, 1, 1))
 	resized.connect(_layout)
 	_layout()
 
