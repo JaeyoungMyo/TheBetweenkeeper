@@ -3951,3 +3951,11 @@ main_bg를 참고해줘"
 **User Input**: "던전 이름으로 해줘"
 **AI Response**: 진행 바 제목은 이미 "N. 던전 이름" (dungeon_ui.gd _refresh_progress, DungeonTable.name_for) 이라 게임 코드는 그대로 두었다. tests/integration/test_dungeon_ui.gd 의 테마 틀 테스트가 "던전 N" 대신 실제 제목 ("9. 마왕성 입구" 등) 으로 글자가 판 안에 들어가는지 확인하도록 고쳤다. 게임 동작 변경이 없어 버전은 0.2.0 그대로. 검증: tests=249 failed=0 (종료 시 "resources still in use" 메시지는 변경 전에도 나오던 것).
 **Context**: 기획서 11.1절 (던전 진행 바), 일반 수정 요청
+
+---
+
+## 액티브 스킬 칸 (오른쪽 아래) · 마우스 클릭으로 스킬 사용
+**Timestamp**: 2026-12-09T00:15:13+09:00
+**User Input**: "엑티브 스킬 아이콘을 오른쪽아래에 보이게 해줘(단축키포함). 주문서 남은 시간처럼. 그리고 마우스클릭으로 해당 스킬을 쓸수있게해줘."
+**AI Response**: 화면 오른쪽 아래 (진행 바 오른쪽 빈자리) 에 액티브 스킬 칸 (56x56) 추가: 배운 스킬 (대시 · 같은 아이템 찾기) 만 보이고, 스킬 아이콘 + 오른쪽 아래 단축키 (키 재지정 반영, Shift · 1), 쿨타임 중이면 어둡게 · 남은 초 · 다시 차오르는 원형 호 (주문서 효과 아이콘처럼), 쓸 수 있으면 금색 테두리. 칸을 마우스로 누르면 단축키와 같은 동작 (storage_room.use_active_skill 로 키 · 클릭 공통). KeyboardOnly 에 click_zones 를 두어 게임 중 마우스는 계속 막되 스킬 칸 위만 통과. 새 파일 scripts/ui/active_skill_bar.gd, active_skill_slot.gd. 수정 autoload/keyboard_only.gd, scripts/storage/storage_room.gd. 테스트 2개 추가 (tests/integration/test_active_skills.gd: 위치 · 단축키 · 쿨타임 표시, 클릭 사용 · 마우스 막기 예외). 새 조작 방식이라 버전 minor 0.2.0 → 0.3.0 (project.godot, 기획서 머리말 · 변경 기록 0.3.0 절, 3.1 조작 표, 11.1 화면 배치, 14장, 17장 요약, TEST.md, aidlc-state). 스크린샷 aidlc-docs/verification/active-skill-bar/. 검증: tests=251 failed=0.
+**Context**: 기획서 3.1 · 11.1 · 14장, 일반 수정 요청

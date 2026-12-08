@@ -29,6 +29,7 @@ var zone_take_back: Callable
 var message: Label
 ## 지속 주문서 효과 아이콘 목록
 var magic_box: VBoxContainer
+var skill_bar: ActiveSkillBar
 var _magic_ids: Array = []
 ## 이름과 남은 초를 보여 줄 남은 시간 (주문서를 먹은 뒤 2초). 아이콘은 항상 보인다
 const MAGIC_TEXT_SECONDS := 2.0
@@ -230,6 +231,13 @@ func _build_ui() -> void:
 	magic_box.add_theme_constant_override("separation", 4)
 	magic_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(magic_box)
+	# 액티브 스킬 칸: 오른쪽 아래, 아이콘 + 단축키 + 쿨타임, 마우스로 눌러 쓸 수 있다
+	skill_bar = ActiveSkillBar.new()
+	skill_bar.name = "ActiveSkillBar"
+	skill_bar.has_skill = Callable(self, "_has_active_skill")
+	skill_bar.cooldown_of = Callable(self, "_active_cooldown")
+	skill_bar.use_skill = Callable(self, "use_active_skill")
+	layer.add_child(skill_bar)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
@@ -334,17 +342,39 @@ func _process(_d: float) -> void:
 		toggle_shelf()
 	# 선반 · 전달 모드 창이 열려 있는 동안에는 캐릭터가 움직이지 않는다 (INV-14)
 	player.locked = inventory_open() and InventoryMode.locks_player(inventory.mode)
-	if Input.is_action_just_pressed("dash") and MetaService.has_dash():
-		if player.try_dash() == false and player.dash_wait() > 0.0:
-			show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
+	if Input.is_action_just_pressed("dash"):
+		use_active_skill("dash")
 	_find_cd = maxf(0.0, _find_cd - _d)
-	if Input.is_action_just_pressed("find_same") and MetaService.has_find_same():
-		if _find_cd > 0.0:
-			show_message("같은 아이템 찾기 준비 중 (%d초)" % ceili(_find_cd))
-		else:
-			find_same()
-			_find_cd = MetaService.find_same_cooldown()
+	if Input.is_action_just_pressed("find_same"):
+		use_active_skill("find_same")
 	_update_find_highlight(_d)
+
+
+## 액티브 스킬 쓰기: 단축키 (Shift · 1) 와 오른쪽 아래 스킬 칸 마우스 클릭이 같이 쓴다
+func use_active_skill(id: String) -> void:
+	match id:
+		"dash":
+			if MetaService.has_dash() and player.try_dash() == false and player.dash_wait() > 0.0:
+				show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
+		"find_same":
+			if not MetaService.has_find_same():
+				return
+			if _find_cd > 0.0:
+				show_message("같은 아이템 찾기 준비 중 (%d초)" % ceili(_find_cd))
+			else:
+				find_same()
+				_find_cd = MetaService.find_same_cooldown()
+
+
+func _has_active_skill(id: String) -> bool:
+	return MetaService.has_dash() if id == "dash" else MetaService.has_find_same()
+
+
+## [남은 쿨타임, 전체 쿨타임] (초)
+func _active_cooldown(id: String) -> Array:
+	if id == "dash":
+		return [player.dash_wait(), MetaService.dash_cooldown()]
+	return [_find_cd, MetaService.find_same_cooldown()]
 
 
 ## 같은 아이템 찾기 (숫자 1, KEY-12): 들고 있는 아이템과 같은 종류를 바닥에서 잠깐 밝게 보여 준다

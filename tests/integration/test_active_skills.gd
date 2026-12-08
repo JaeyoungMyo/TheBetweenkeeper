@@ -78,3 +78,55 @@ func test_skill_panel_focuses_a_usable_button_and_closes_with_signal() -> void:
 	expect(closed[0] and not panel.visible, "closing emits closed and hides the panel")
 	panel.free()
 	m.free()
+
+
+func test_active_skill_bar_bottom_right_with_keys_and_cooldown() -> void:
+	# 액티브 스킬 칸: 배운 스킬만 오른쪽 아래에 보이고, 단축키 · 쿨타임을 보여 준다
+	var room = _room()
+	await tree.process_frame
+	var bar: ActiveSkillBar = room.skill_bar
+	bar.refresh()
+	expect(not bar.slot_of("dash").visible and not bar.slot_of("find_same").visible, "no slot before learning")
+	for id in ["sp_gain", "speed"]:
+		MetaService.levels[id] = 1
+	MetaService.levels["dash"] = 1
+	MetaService.levels["find_same"] = 1
+	bar.refresh()
+	var d: ActiveSkillSlot = bar.slot_of("dash")
+	var f: ActiveSkillSlot = bar.slot_of("find_same")
+	expect(d.visible and f.visible, "both learned skills shown")
+	var fr := f.get_global_rect()
+	expect(fr.end.x <= 1280.0 and fr.end.x > 1200.0 and fr.end.y <= 720.0 and fr.position.y > 600.0, "slots sit at the bottom right: %s" % fr)
+	expect(d.get_global_rect().end.x < fr.position.x, "dash left of find_same")
+	expect(d.key_text() == "Shift" and f.key_text() == "1", "key labels: %s / %s" % [d.key_text(), f.key_text()])
+	expect(f.ready_to_use(), "ready before use")
+	room.use_active_skill("find_same")
+	bar.refresh()
+	expect(not f.ready_to_use() and f.left > 0.0, "cooldown shown after use (%.1f)" % f.left)
+	room.free()
+	MetaService.reset_all()
+
+
+func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
+	# 게임 중 마우스는 막지만 스킬 칸 위의 클릭은 통과하고, 누르면 그 스킬을 쓴다
+	var room = _room()
+	await tree.process_frame
+	for id in ["sp_gain", "speed", "dash", "find_same"]:
+		MetaService.levels[id] = 1
+	var bar: ActiveSkillBar = room.skill_bar
+	bar.refresh()
+	var f: ActiveSkillSlot = bar.slot_of("find_same")
+	var center := f.get_global_rect().get_center()
+	expect(KeyboardOnly._in_click_zone(center), "click on the skill slot passes the mouse block")
+	expect(not KeyboardOnly._in_click_zone(Vector2(640, 300)), "click on the map is still blocked")
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	f._gui_input(ev)
+	expect(room._find_cd > 0.0, "clicking find_same slot uses the skill (cooldown %.1f)" % room._find_cd)
+	var dash: ActiveSkillSlot = bar.slot_of("dash")
+	dash._gui_input(ev)
+	expect(room.player.dash_wait() > 0.0, "clicking dash slot dashes (cooldown %.1f)" % room.player.dash_wait())
+	room.free()
+	expect(not KeyboardOnly._in_click_zone(center), "zone removed with the room")
+	MetaService.reset_all()
