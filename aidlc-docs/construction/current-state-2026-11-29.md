@@ -23,7 +23,7 @@
 | 이력 | `inception/` | 요구사항, 스토리, 설계, 단위 분해 (당시 기록). `inception/application-design/unit-of-work-dependency.md` 포함 |
 | 보관 | `construction/archive/drops-storage-speed-by-dungeon-2026-11-29.md` | 골드 기반 선반 구매 시절 설계 (현재 값과 다름, 참고용) |
 
-`TEST.md` (수동 테스트 항목) 와 루트의 기획서 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.3.md`) 는 aidlc-docs 밖에 있다.
+`TEST.md` (수동 테스트 항목) 와 루트의 기획서 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`) 는 aidlc-docs 밖에 있다.
 
 ## 1. 게임 흐름
 - 메인 메뉴: 새 게임 · 이어하기 · 스킬 (포인트 N) · 튜토리얼 (완료 표시) · 게임 종료

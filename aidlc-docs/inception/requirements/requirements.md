@@ -1,6 +1,6 @@
 # 요구사항 문서 (Requirements) — v1.3 반영 (수정 Modify)
 
-**기준 문서**: `아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.3.md` (v1.3, 2026-11-30)
+**기준 문서**: `아공간_관리인_최종_게임_기획서_Godot_개발명세서.md` (v1.3, 2026-11-30)
 **확인 기록**: `requirement-verification-questions.md` (Q1~Q15, C1~C5, F1~F3, 그리고 v1.3 재확인 RQ1~RQ8)
 
 ## 의도 분석 (Intent Analysis)

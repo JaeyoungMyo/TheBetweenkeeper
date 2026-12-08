@@ -1,7 +1,7 @@
-# 테스트 목록 (v1.3)
+# 테스트 목록 (버전 0.2.0)
 
-기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서_v1.3.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-최종 자동 테스트 결과: **184개 통과, failed=0, SCRIPT ERROR 0** (2026-12-03).
+기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
+최종 자동 테스트 결과: **249개 통과, failed=0, SCRIPT ERROR 0** (2026-12-08).
 
 이 문서는 두 부분으로 나뉜다.
 
@@ -19,7 +19,8 @@ godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=184 failed=0`, `SCRIPT ERROR` 없음.
+- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=249 failed=0`, `SCRIPT ERROR` 없음.
+- 일부 파일만: `TEST_ONLY=<경로 일부> godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 
 ### A-1. 단위 테스트 (`tests/unit/`)
@@ -27,19 +28,19 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 영역 | 파일 | 개수 | 확인 내용 |
 | --- | --- | --- | --- |
 | 칸 한도 | `test_slot_rules.gd` | 6 | 칸당 6개 (종류 무관), 7번째 거부, 선반 최대 개수, 아이템 무게 없음 (INV-30) |
-| 칸 · 선반 | `test_storage_flow.gd` | 7 | 기본 손 개수 1, 칸 적재, 칸 가득 거부, 줍기 범위 48 |
+| 칸 · 선반 | `test_storage_flow.gd` | 7 | 칸 적재, 칸 가득 거부, 줍기 범위 48 |
 | 배치 | `test_placement_rules.gd` | 1 | 겹침 없는 배치 |
 | 이동 | `test_movement_speed.gd` | 1 | 든 아이템과 무관한 이동 속도 (FR-06) |
 | 바닥 | `test_floor_stack.gd` | 3 | 바닥 칸 한도, 낙하 위치 |
 | 저장소 속성 | `test_storage_properties.gd` | 3 | 적재 불변식 (PBT) |
 | 운반 개수 | `test_carry_capacity.gd` | 2 | 기본 2, 증강 · 스킬 합쳐 최대 15, 범위 clamp |
-| 경제 · 증강 | `test_economy.gd` | 7 | 증강 가격 (6 + 2n) × 등급, 가방 증강 상한, 구매 · 리롤, 무료 리롤 |
+| 경제 · 증강 | `test_economy.gd` | 9 | 증강 구매 (SP 차감 · 적용), 등급별 가격, SP 부족 거부, 증강마다 1번 (에픽 가방 포함), 무료 리롤, 새 증강 (줍기 범위 노말 · 레어 1번씩), 줍기 범위 스킬 레벨당 +25% |
 | 증강 등급 | `test_augment_rarity.gd` | 4 | 등급 가중치 60 · 30 · 10, 등급 안 균등 추첨 |
 | 영구 진행 | `test_meta.gd` | 13 | 스킬 비용 · 선행 조건, 찍기, 초기화 (환급 20 SP), 판 적립 (SP + 환생 포인트 합산, 판당 1회) |
 | 도감 | `test_codex.gd` | 2 | 얻은 것만 기록, 한 번만 기록, 저장 후 유지, 전체 수 (아이템 30, 증강 11) |
 | 던전 규칙 | `test_dungeon_rules.gd` | 4 | 전투 수, 입고 범위, 입고 종류 풀, 물약 고정 (`ensure_potion`) |
 | 던전 속성 | `test_dungeon_properties.gd` | 3 | 던전 규칙 불변식 (PBT) |
-| 실패 횟수 | `test_failure_counter.gd` | 2 | 쓰러짐 횟수 누적 (게임오버 판정에는 쓰지 않음) |
+| 실패 횟수 | `test_failure_counter.gd` | 1 | 쓰러짐 횟수 초기화 (게임오버 판정에는 쓰지 않음) |
 | 요청 구성 | `test_quest_rules.gd` | 5 | 줄 구성, 수량 합계, 요청 줄 수 |
 | 요청 진행 | `test_quest_progress.gd` | 6 | 전달 개수 반영, 완료 판정, 제한 시간 |
 | 요청 시작 판정 | `test_quest_fit.gd` | 2 | 남은 전투 시간 + 남은 전투 × 16초 ≥ 제한 시간 (경계, 단조성) (BR-R03) |
@@ -48,7 +49,17 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 아이콘 | `test_item_icons.gd` | 1 | 아이템 30종 아이콘이 시트 안에 있음 |
 | 저장 코덱 | `test_save_codec.gd` | 4 | 암호화 · 복호화, 형식 검사 |
 | 저장 속성 | `test_save_properties.gd` | 1 | 저장 왕복 (PBT) |
-| 경계값 | `test_edge_cases.gd` | 7 | 전투 수 상한, 입고 종류 곡선 (던전 1 = 3, 던전 10 = 30), 여러 경계 |
+| 경계값 | `test_edge_cases.gd` | 7 | 전투 수 상한, 입고 종류 곡선 (던전 1 = 3, 던전 10 = 29), 여러 경계 |
+| 주문서 마법 | `test_scroll_effects.gd` | 13 | 가중치 합 100 (좋음 90 · 나쁨 10, 정돈 제외 · 영감 포함), 추첨 분포, 출현 1.5%, 지속 효과 갱신 · 상한 60초 · 속도 우선 · 만료 · 일시정지, 해제, 정리는 바닥만 (같은 아이템 칸 먼저, 넘치면 빈 자리), 영감 1~10 (가중치 20) |
+| 판 통계 · 엔딩 | `test_run_stats.gd` | 3 | 통계 올리기 · 판 초기화, 엔딩 크레딧이 판 통계를 보여 줌, 걸린 시간 소수점 누적 |
+| 자동 판매 | `test_auto_sell_shelf.gd` | 2 | 자동 판매가 선반 칸에서 먼저 빼기 (유령 id 방지), 바닥 아이템은 그대로 |
+| 바닥 범위 | `test_floor_bounds.gd` | 1 | 바닥 아이템이 방 벽 안쪽에 머묾 |
+| 키 재지정 | `test_key_bindings.gd` | 7 | 빈 키로 바꾸기, 겹치면 교환, 고정 키 거부, 중복 없음, 손상 값 정리, 새 기본 배치 (WASD · Space · E · Shift · 1), 이동 키 적용 |
+| 새 스킬 | `test_new_skills.gd` | 2 | 판매 자동화 (레벨 x 2개), 요청 물건 표시 |
+| 설정 · 배경음 | `test_settings.gd` | 16 | 음량 범위 · 버스, 값 보정, 적용 · 저장 왕복, 옛 키 배치 초기화, 영어 번역, 사이렌, 장면별 악기 배경음 (5파일 같은 길이 · 장면 판정 · 교차), 실패 효과음 |
+| 스킬 화면 포커스 | `test_skill_focus.gd` | 2 | 스킬 화면을 열면 메뉴 포커스가 풀림, 방향키는 스킬만 움직임 |
+| 스킬 화면 키 | `test_skill_keys.gd` | 2 | ESC 로 닫기, 초기화는 단축키 없이 버튼 두 번 |
+| 스킬 트리 | `test_skill_tree.gd` | 2 | 모든 스킬이 루트 (획득 SP 증가) 로 이어짐, 획득 SP 증가 올림 |
 
 ### A-2. 통합 테스트 (`tests/integration/`)
 
@@ -57,21 +68,20 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 튜토리얼 | `test_tutorial_slice.gd` | 7 | 단계 순서, 완료 조건, 튜토리얼 중 게임오버 없음, 새 조작 문구 (옛 키 문구 없음), 맵으로 끌어 내려놓기 · 포탈로 끌어 전달 단계 (TUT-10) |
 | 게임오버 흐름 | `test_game_over_flow.gd` | 5 | 바닥 35 초과 게임오버, 요청 실패는 쓰러짐만 |
 | 스킬 · 능력 | `test_active_skills.gd` | 4 | 대시, 같은 아이템 찾기, 쿨타임 |
-| 키보드 전용 | `test_keyboard_only.gd` | 2 | 마우스 입력 없음 |
+| 마우스 막기 | `test_keyboard_only.gd` | 3 | 창이 닫혀 있으면 마우스 클릭이 버튼을 누르지 못함, 메뉴 · 보자기 창이 열렸을 때만 마우스 허용, 일시정지 메뉴는 키보드로 조작 |
 | 보자기 창 | `test_inventory_window.gd` | 26 | E 로 여닫기 · ESC 닫기, 모드 판정 (보자기 · 선반 · 전달), 보자기 칸 (개수 · 순서 · 이름 툴팁), 보자기 모드 이동 · 줍기 · 자동 전환, 선반 · 전달 모드 이동 잠금, 효과 시간 흐름, 끌기 데이터 · Ctrl + 클릭 여러 개 · 맵에 놓아 발 아래 내려놓기 · 보자기 모드에서만 · 일부만 들어갈 때 이유 문구 · 못 넣는 칸 빨간색, 선반 6칸 · 거미줄 · 칸 확장, 보자기 → 선반 칸, 가득 찬 칸에 일부만, 선반 → 보자기 (가득 차면 멈춤), 칸 → 칸 옮기기, 끄는 그림에 아이템 전부, 보자기 → 포탈 전달 · 포탈 → 보자기 되찾기 (가득 차면 멈춤) · 닫힌 포탈 거부, 요청에 없는 아이템은 맵으로 뱉기 (땅에 닿으면 보임), 화면 전체 맵 · 창은 맵 위 · 요청 오버레이 오른쪽 위, 보자기 · 선반 판 가운데 기준 대칭 · 선반 · 전달 모드 맵 흐림 (INV-01 ~ 28) |
 | 던전 흐름 | `test_dungeon_slice.gd` | 1 | 던전 1 시작부터 전투 종료까지 |
 | 던전 화면 | `test_dungeon_ui.gd` | 2 | 화면 갱신, 진행 바 던전별 테마 틀 (글자 자리는 틀 판 안) |
-| 마을 흐름 | `test_village_flow.gd` | 2 | 분류별 판매, 제한 시간 판매, 남은 아이템 맵 복귀 |
-| 던전 끝 증강 제안 | `test_run_end_offer.gd` | 3 | B 키는 아무것도 안 열림, Esc 는 한 번 더 확인 후 넘김 (SP 안 씀, 후보 버림, 메뉴 안 열림), 구매하면 한 번만 다음 단계로, 걸린 시간 소수점 누적 |
-| 판 통계 · 엔딩 | `test_run_stats.gd` | 2 | 통계 올리기 · 판 초기화, 엔딩 크레딧이 판 통계를 보여 줌 |
+| 마을 흐름 | `test_village_flow.gd` | 6 | 열릴 때 판매 목록 고정 (최소 수량 초과분), 목록의 것은 팔리고 줄어듦, 목록 밖은 맵으로 던짐, 목록을 비우면 바로 끝, 팔 것이 없으면 열자마자 끝, 시간 끝나면 남은 것 맵 복귀 |
+| 던전 끝 증강 제안 | `test_run_end_offer.gd` | 5 | B 키는 아무것도 안 열림, Esc 는 한 번 더 확인 후 넘김 (SP 안 씀, 후보 버림, 메뉴 안 열림), 구매하면 한 번만 다음 단계로, 걸린 시간 소수점 누적 |
 | 전달 영역에서 다시 집기 | `test_multi_take.gd` | 1 | 전달 영역에 넣은 아이템을 Space 로 되찾기 (여러 개 꺼내기는 보자기 창 테스트) |
-| 주문서 마법 | `test_scroll_effects.gd` | 13 | 가중치 합 100 (좋음 90 · 나쁨 10, 정돈 제외 · 영감 포함), 추첨 분포, 출현 1.5%, 지속 효과 갱신 · 상한 60초 · 속도 우선 · 만료 · 일시정지, 해제, 정리는 바닥만 (같은 아이템 칸 먼저, 넘치면 빈 자리), 영감 1~10 (가중치 20) |
 | 저장 흐름 | `test_save_flow.gd` | 2 | 던전 클리어 저장, 마을 종료 저장 (`village_clear`) |
 | 이어하기 | `test_continue_flow.gd` | 3 | 저장 지점에서 재개, 손상 파일 처리 |
 | 입력 동작 | `test_behavior_input.gd` | 6 | Space 줍기 · E 선반 모드, 없앤 키 (X · Z · 1 ~ 3 넣기 · 방향키) 무반응, WASD 이동, 숫자 1 같은 아이템 찾기, 메뉴 키, E 로만 닫기 (KEY-10 ~ 14) |
 | 동작 (추가) | `test_behavior_more.gd` | 7 | 칸 개수 초과 거부, 선반 창에 6개 모두 표시, 칸 증강 시 거미줄 치움, 바닥 상태 |
 | 일시정지 메뉴 | `test_pause.gd` | 2 | P · ESC 메뉴, 계속하기, 조작 안내 |
 | 메인 메뉴 | `test_main_menu.gd` | 1 | 저장이 없으면 이어하기 비활성 |
+| 추적 점검 보완 | `test_story_gaps.gd` | 21 | stories.md 인수 조건 중 다른 테스트가 없던 항목 (튜토리얼 시작 · 게임오버 없음, 벽 · 선반 충돌, 수면 중 정리, 판 포인트 규칙 1 · 5 등) |
 
 ### A-3. 자동 테스트로 보장하지 않는 것
 

@@ -78,7 +78,7 @@
     },
     {
       "id": "find_same",
-      "name": "같은 아이템 찾기 (Q)",
+      "name": "같은 아이템 찾기 (1)",
       "kind": "active",
       "costs": [
         8,

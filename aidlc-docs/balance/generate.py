@@ -39,9 +39,8 @@ def items():
 
 
 def intake_order():
-    src = (ROOT / "scripts/dungeon/dungeon_rules.gd").read_text(encoding="utf-8")
-    m = re.search(r"const INTAKE_ORDER := \[(.*?)\]", src, re.S)
-    return re.findall(r'"([^"]+)"', m.group(1))
+    """던전별 입고 목록 (누적) 의 마지막 던전 목록 = 입고 종류 순서. 원본 data/dungeons/dungeon_items.json"""
+    return load("data/dungeons/dungeon_items.json")["dungeons"][-1]["items"]
 
 
 def table(header, rows):
@@ -54,19 +53,18 @@ def gen_dungeons():
     dungeons = load("data/dungeons/dungeons.json")
     eco = load("data/economy/economy.json")
     vil = load("data/village/village.json")
-    names = {1: "입문", 2: "입문", 3: "초급", 4: "초급", 5: "중급", 6: "중급", 7: "상급", 8: "상급", 9: "고난도", 10: "최고난도"}
     order = intake_order()
     it = items()
     slot_limit = re.search(r"SLOT_ITEM_LIMIT := (\d+)", (ROOT / "scripts/storage/slot_rules.gd").read_text(encoding="utf-8")).group(1)
     rows = []
     for x in dungeons:
         n = x["no"]
-        tl = x["quest_time_limit_sec"] + 6 * max(0, x["quest_quantity"] - 2)
+        tl = x["quest_time_limit_sec"] + 2 * max(0, x["quest_quantity"] - 2)
         sell_time = max(vil["sell_min_time"], round((x["battle_min"] + x["battle_max"]) / 2 * (x["intake_min"] + x["intake_max"]) / 2 * vil["sell_sec_per_item"]))
         bmean = (x["battle_min"] + x["battle_max"]) / 2
         dmean = (x["intake_min"] + x["intake_max"]) / 2
         rows.append([
-            n, names.get(n, ""), f'{x["battle_min"]}~{x["battle_max"]}',
+            n, x.get("name", ""), f'{x["battle_min"]}~{x["battle_max"]}',
             f'{x["intake_min"]}~{x["intake_max"]}', f'{bmean * dmean:.0f}',
             f'{x.get("intake_kinds", "?")}종',
             f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
@@ -81,14 +79,14 @@ def gen_dungeons():
 
 ## 표
 
-{table(["던전", "난이도", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "마을 판매 시간", "수면(초)"], rows)}
+{table(["던전", "이름", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "마을 판매 시간", "수면(초)"], rows)}
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
-- 제한 시간 = 기본 `quest_time_limit_sec` + 6초 x (요청 수량 - 2)
+- 제한 시간 = 기본 `quest_time_limit_sec` + 2초 x (요청 수량 - 2) (스킬 · 증강 보너스 제외)
 - 마을 판매 시간 = 전투 수 평균 x 드랍 평균 x 아이템당 {vil["sell_sec_per_item"]}초 (최소 {vil["sell_min_time"]}초, `data/village/village.json`)
 
-## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다)
+## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다, `data/dungeons/dungeon_items.json`. 주문서는 입고 풀에 없고 입고 1개당 1.5% 추첨)
 {kinds_txt}
 
 던전 1 첫 전투 고정 입고: {", ".join(dungeons[0].get("fixed_intake_battle1", []))}
@@ -96,7 +94,7 @@ def gen_dungeons():
 ## 마을 판매
 - 마을 방문 중 제한 시간 동안 전달 영역에 넣은 아이템이 팔린다. 퀘스트가 아니며 성공 · 실패는 없다
 - 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
-- 종류별 보관 최소치 (`sell_reserve_by_category`): 물약 · 주문서 2개, 나머지 (장비 · 재료) 1개. 최소치 이상만 판다 (`sell_reserve_default`)
+- 분류별 보관 최소치는 던전마다 다르다 (`sell_reserve_by_dungeon`, 기획서 6.2절). 최소치를 넘는 것만 판다. 표에 없는 분류 (재료 · 장신구) 는 `sell_reserve_default` ({vil['sell_reserve_default']}) 개를 남긴다
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 선반 한 칸에는 아이템 {slot_limit}개까지 들어간다 (무게 없음, `SLOT_ITEM_LIMIT`)
 """
