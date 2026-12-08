@@ -39,7 +39,8 @@ func test_progress_bar_uses_dungeon_theme_frame() -> void:
 	var first_inner := Rect2()
 	for n in range(1, 11):
 		bar.set_dungeon(n)
-		bar.set_view("던전 %d" % n, "정비 · 다음 전투까지 4초", "쓰러짐 12회 · 바닥 32/35", 8, 3, 3, 0.5, Color.WHITE)
+		var title := "%d. %s" % [n, DungeonTable.name_for(n)]  # 화면과 같은 제목 (던전 이름)
+		bar.set_view(title, "정비 · 다음 전투까지 4초", "쓰러짐 12회 · 바닥 32/35", 8, 3, 3, 0.5, Color.WHITE)
 		expect(bar.theme_no() == n, "dungeon %d uses its own frame" % n)
 		var outer := bar.theme_rect()
 		var inner := bar.inner_rect()
@@ -56,8 +57,8 @@ func test_progress_bar_uses_dungeon_theme_frame() -> void:
 		if n == 1:
 			first_inner = inner
 		expect(inner.position.is_equal_approx(first_inner.position) and inner.size.is_equal_approx(first_inner.size), "bar area %d same as 1: %s vs %s" % [n, inner, first_inner])
-		# 가장 긴 문구 (제목 + 단계) 가 판 안쪽 가로에, 글자 + 칸 막대가 판 안쪽 세로에 들어간다
-		var text_w := f.get_string_size("던전 %d   정비 · 다음 전투까지 4초" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		# 가장 긴 문구 (던전 이름 제목 + 단계) 가 판 안쪽 가로에, 글자 + 칸 막대가 판 안쪽 세로에 들어간다
+		var text_w := f.get_string_size(title + "   정비 · 다음 전투까지 4초", HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		expect(text_w < inner.size.x, "text fits frame %d: %s / %s" % [n, text_w, inner.size.x])
 		expect(f.get_height(15) + DungeonProgressBar.THEME_BAR_H + 2.0 <= inner.size.y, "text + bar fit height %d: %s" % [n, inner.size.y])
 	bar.set_dungeon(0)
