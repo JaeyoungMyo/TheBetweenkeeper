@@ -162,6 +162,7 @@ func _refresh_hud() -> void:
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var title := "던전 %d" % flow.dungeon_no
+	_progress.set_dungeon(flow.dungeon_no)
 	var info := "쓰러짐 %d회 · 바닥 %d/%d" % [DungeonManager.failures.count, DungeonManager.floor_count(), DungeonManager.floor_limit()]
 	var total := flow.battle_total
 	var done := 0
@@ -825,8 +826,8 @@ func _build_hud() -> void:
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
 	_progress.name = "dungeon-progress"
-	_progress.position = Vector2(300, 648)
-	_progress.size = Vector2(680, 64)
+	_progress.position = Vector2(160, 626)  # 맵 아래 (맵 끝 y 624) ~ 화면 끝. 던전 테마 틀 (art/ui/dungeon_bar)
+	_progress.size = Vector2(960, 94)
 	add_child(_progress)
 
 
