@@ -1,6 +1,6 @@
 # 튜토리얼 자동 플레이 (실제 입력으로 처음부터 끝까지)
 # 실행: OUT=<스크린샷 폴더> xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s res://tools/tutorial_playthrough.gd
-# 메인 메뉴의 튜토리얼 버튼을 마우스로 누르고, 키 (WASD · Space · E · Enter · ESC) 와 마우스 끌기 · Ctrl + 클릭만으로 21단계를 진행한다.
+# 메인 메뉴의 튜토리얼 버튼을 마우스로 누르고, 키 (WASD · Space · E · Enter · ESC) 와 마우스 끌기 · Ctrl + 클릭만으로 14단계를 진행한다.
 # 단계마다 스크린샷을 남기고, 한 단계에서 오래 멈추면 STUCK 을 찍는다. 끝나면 메인 메뉴로 돌아왔는지 · 완료 표시를 확인한다.
 extends SceneTree
 # 튜토리얼 자동 플레이: 메인 메뉴에서 튜토리얼 버튼을 마우스로 누르고, 키 · 마우스 끌기만으로 끝까지 진행한다
@@ -328,25 +328,13 @@ func act(s: int) -> void:
 		8:
 			await store_all_carried()
 		9:
-			var axe = room._floor_item
-			await pick(axe)
-			await walk_to(Vector2(300, 330), 8.0)
-			await open_window()
-			log_("mode=%s" % inv.mode)
-			await drag(center(inv._slot_of(axe.instance_id)), Vector2(1150, 330))
-			await close_window()
-		10:
 			await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
-		11:
+		10:
 			await deliver_all()
-		12:
-			await frames(20)
-			await key(KEY_ENTER)
-			await frames(20)
-		13:
+		11:
 			await close_window()
 			# 잠든 동안 아무것도 안 해도 넘어가야 한다
-		14:
+		12:
 			await frames(30)
 			var sl: Dictionary = room._ui.village.sell_list.duplicate()
 			log_("sell list %s" % [sl])
@@ -354,23 +342,8 @@ func act(s: int) -> void:
 				for n in int(sl[cat]):
 					await take_from_shelf(func(it) -> bool: return it.data.category == cat and not IM().carried_ids.has(it.instance_id))
 			await deliver_all()
-		15:
-			await frames(240)  # 쓰러짐 요청 3초 실패 대기
-			var g := 0
-			while not floor_items().is_empty() and g < 6:
-				g += 1
-				for it in floor_items():
-					if IM().has_room():
-						await pick(it)
-				await store_all_carried()
-		16, 18, 19, 20:
+		13:
 			await frames(10)
 			await key(KEY_ENTER)
-		17:
-			await key(KEY_ESCAPE)
-			await frames(20)
-			shot("menu_open")
-			await key(KEY_ESCAPE)
-			await frames(10)
 		_:
 			await frames(30)

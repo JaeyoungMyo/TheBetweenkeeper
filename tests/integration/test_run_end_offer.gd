@@ -109,27 +109,6 @@ func test_skip_esc_does_not_reopen_the_pause_menu() -> void:
 	tree.paused = false
 
 
-func test_tutorial_offer_is_always_affordable_and_selects_buyable_card() -> void:
-	# 튜토리얼 증강 연습: 제안된 카드 (에픽 44 SP 포함) 는 모두 살 수 있고, 처음 골라진 카드는 살 수 있는 카드다
-	for n in 8:
-		EconomyManager.reset_run()
-		var room = _room()
-		await tree.process_frame
-		var growth = room.get_node("GrowthUi")
-		room._grant_sp(20)
-		room._tut_open_offer()
-		var top := 0
-		for o in EconomyManager.offers:
-			top = maxi(top, EconomyManager.price_of(o))
-		expect(EconomyManager.run_sp >= top, "tutorial SP %d covers the priciest card %d" % [EconomyManager.run_sp, top])
-		var sel: Dictionary = EconomyManager.offers[growth._sel]
-		expect(EconomyManager.run_sp >= EconomyManager.price_of(sel), "selected card is affordable")
-		growth.close()
-		tree.root.remove_child(room)
-		room.free()
-	EconomyManager.reset_run()
-
-
 func test_run_end_offer_starts_on_first_affordable_card() -> void:
 	EconomyManager.reset_run()
 	var room = _room()

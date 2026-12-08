@@ -162,8 +162,8 @@ func test_tutorial_texts_use_new_controls() -> void:
 	room.free()
 
 
-func test_tutorial_drop_and_portal_steps_with_the_window() -> void:
-	# 2단계 (맵으로 끌어 내려놓기) 와 3단계 (선반에서 끌어 꺼내 포탈로 끌어 전달) 를 E 창으로 끝낸다
+func test_tutorial_quest_steps_with_the_window() -> void:
+	# 2단계 (긴급 퀘스트): 선반에서 회복약을 끌어 꺼내고 포탈로 끌어 전달한다 (드랍 단계는 없앴다)
 	SaveService.delete_save()
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
@@ -173,28 +173,14 @@ func test_tutorial_drop_and_portal_steps_with_the_window() -> void:
 	ui._running = false
 	room._guide_running = true
 	room._steps = room._build_steps()
-	var drop_step := -1
+	var quest_step := -1
 	for i in room._steps.size():
-		if "2. 아이템 드랍" in room._steps[i]["text"]:
-			drop_step = i
-	room._step = drop_step
+		if "2. 긴급 퀘스트" in room._steps[i]["text"] and quest_step < 0:
+			quest_step = i
+	expect(quest_step >= 0, "quest step exists")
+	room._step = quest_step
 	room._show_step()
-	var axe: ItemInstance = room._floor_item
-	expect(axe != null, "axe spawned for the drop step")
-	room.player.position = axe.world_position
-	await tree.process_frame
-	await _key(KEY_SPACE)
-	expect(axe.instance_id in ItemManager.carried_ids, "Space picked the axe")
-	room.player.position = Vector2(640, 520)  # 선반 · 포탈에서 먼 곳
-	await tree.process_frame
-	await _key(KEY_E)
-	expect(room.inventory.mode == InventoryMode.Mode.BAG, "bag window away from shelves")
-	room.inventory.drop("map", {"kind": "items", "from": "bag", "ids": [axe.instance_id]})
-	await tree.process_frame
-	await tree.process_frame
-	expect(room._step > drop_step, "drop step passed by dragging to the map (step %d)" % room._step)
-	room.close_inventory()
-	# 3단계: 회복약을 선반에서 끌어 꺼내고 포탈로 끌어 넣는다
+	# 회복약을 선반에서 끌어 꺼내고 포탈로 끌어 넣는다
 	var potion: ItemInstance = room.tutorial_items[0]
 	expect(room._stored_kind("potion_hp") or potion.instance_id in ItemManager.carried_ids, "potion on the shelf for the quest")
 	room.shelf = room.shelves[0]
@@ -211,4 +197,22 @@ func test_tutorial_drop_and_portal_steps_with_the_window() -> void:
 	expect(room.inventory.mode == InventoryMode.Mode.ZONE, "zone window on the portal")
 	room.inventory.drop("zone", {"kind": "items", "from": "bag", "ids": [potion.instance_id]})
 	expect(room._quest_done(), "quest done by dragging into the portal")
+	room.free()
+
+
+func test_tutorial_has_only_core_lessons() -> void:
+	# 튜토리얼은 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매 · 완료 (14단계). 드랍 · 증강 · 쓰러짐 · 바닥 게임오버 · 메뉴 · 던전 흐름 설명은 모험하면서 알아간다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	var steps: Array = room._build_steps()
+	expect(steps.size() == 14, "14 steps (got %d)" % steps.size())
+	var all := ""
+	for st in steps:
+		all += String(st["text"]) + "\n"
+	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
+		expect(not (gone in all), "lesson removed: %s" % gone)
+	for kept in ["1. 아이템 적재", "1. 여러 개 꺼내기", "2. 긴급 퀘스트", "3. 수면", "4. 마을 판매", "튜토리얼 완료", "모험하면서"]:
+		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()

@@ -1,4 +1,4 @@
-# 튜토리얼 (7단계): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
+# 튜토리얼 (14단계: 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매. 쓰러짐 · 증강 · 메뉴 등은 모험하면서 알아간다): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
 extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
@@ -29,7 +29,6 @@ var _wait_frames := 0
 var _guide_running := false
 var _quest_kind := ""
 var _sell_ok := false
-var _floor_item: ItemInstance = null
 
 
 func _initial_shelf_count() -> int:
@@ -47,12 +46,6 @@ func skill_slots() -> int:
 
 func _ready() -> void:
 	super()
-	var menu_timer := Timer.new()
-	menu_timer.process_mode = Node.PROCESS_MODE_ALWAYS
-	menu_timer.wait_time = 0.1
-	menu_timer.timeout.connect(_menu_watch)
-	add_child(menu_timer)
-	menu_timer.start()
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	ItemManager.bag_size = TUTORIAL_BAG  # 튜토리얼은 아이템 목록을 10개까지 들 수 있게 (정식 기본은 1)
@@ -202,23 +195,14 @@ func _build_steps() -> Array:
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] [b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	s.append({"text": "[b]1. 여러 개 꺼내기[/b] 잘했다옹! 보자기의 아이템을 다시 선반 칸으로 끌어 넣어 보자냥. (창이 닫혔다면 선반 앞에서 [b]E[/b])", "check": func() -> bool: return ItemManager.carried_ids.is_empty()})
-	# 2. 아이템 드랍
-	s.append({"text": "[b]2. 아이템 드랍[/b] 바닥의 [b]도끼[/b] 를 [b]Space[/b] 로 주운 다음, 선반에서 떨어진 곳에서 [b]E[/b] 로 보자기 창을 열고\n도끼를 [b]맵으로 끌어[/b] 놓으면 발 아래에 내려놓는다옹.", "enter": func() -> void: _spawn_floor_item(), "check": func() -> bool: return _dropped_on_floor()})
-	# 3. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
-	s.append({"text": "[b]3. 긴급 퀘스트[/b] 회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
-	# 4. 증강 선택
-	s.append({"text": "[b]4. 증강 제안[/b] 던전이 끝나면 증강 제안이 나온다냥! 지금은 연습으로 보여 준다옹. [b]←→[/b] 로 카드를 고르고 [b]Enter[/b] 로 사 보자옹.\n(고르지 않고 [b]Esc[/b] 로 넘기면 그 증강은 다시 못 본다냥. [b]R[/b] 은 카드를 새로 뽑는 키다냥)", "enter": func() -> void: _grant_sp(20); _tut_open_offer(), "check": func() -> bool: return _tut_offer_done})
-	# 5. 수면
-	s.append({"text": "[b]5. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
-	# 6. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"text": "[b]6. 마을 판매[/b] 용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
-	s.append({"text": "[b]쓰러짐[/b] 긴급 요청에 실패하면 용사가 쓰러져서 선반 물건이 바닥에 떨어진다냥!\n떨어진 물건을 주워서 다시 선반에 넣어 보자옹.", "enter": func() -> void: _end_tutorial_village(); _collapse_demo(), "check": func() -> bool: return _collapse_done()})
-	s.append({"info": true, "text": "[b]바닥 게임오버[/b] 정리하지 않은 물건이 바닥에 너무 많이 쌓이면 게임오버다냥.\n틈틈이 선반에 넣어 바닥을 비워 두자옹. (튜토리얼은 연습이라 게임오버가 안 된다옹)"})
-	s.append({"text": "[b]메뉴[/b] [b]ESC[/b] 를 누르면 메뉴가 열린다냥. 한 번 더 [b]ESC[/b] 를 눌러 닫아 보자옹.", "enter": func() -> void: _menu_seen = false, "menu_watch": true, "check": func() -> bool: return false})
-	s.append({"info": true, "text": "[b]던전 흐름[/b] 전투가 끝날 때마다 물건이 들어온다냥. 바닥에 쌓이기 전에 선반에 정리해 보자옹!"})
-	s.append({"info": true, "text": "[b]던전 흐름[/b] 던전이 끝나면 수면 → 마을 판매 순서로 진행된다냥.\n나머지는 모험하면서 알아보자옹."})
-	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹."})
+	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
+	s.append({"text": "[b]2. 긴급 퀘스트[/b] 오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
+	s.append({"text": "[b]2. 긴급 퀘스트[/b] 회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
+	# 3. 수면
+	s.append({"text": "[b]3. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
+	s.append({"text": "[b]4. 마을 판매[/b] 용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 나머지는 모험하면서 알아보자옹.\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
 	return s
 
 
@@ -357,37 +341,10 @@ func _quest_done() -> bool:
 	return DungeonManager.quests.quest != null and DungeonManager.quests.quest.status == Quest.Status.SUCCESS
 
 
-var _menu_seen := false
-
-
-## 메뉴가 열리면 게임이 멈추므로 (이 노드의 _process 도 멈춘다) 멈춰도 도는 타이머로 메뉴 단계를 확인한다
-func _menu_watch() -> void:
-	if not _guide_running or _step >= _steps.size() or not _steps[_step].get("menu_watch", false):
-		return
-	if _menu_done():
-		_step += 1
-		_show_step()
-
-
-## ESC 메뉴를 열었다가 닫았는지
-func _menu_done() -> bool:
-	var pm = find_child("PauseMenu", true, false)
-	if pm == null:
-		return true
-	var open: bool = pm.get("_overlay") != null and pm.get("_overlay").visible
-	if open:
-		_menu_seen = true
-	return _menu_seen and not open
-
-
 ## 튜토리얼: 긴급 요청 · 마을 판매 시간을 99초에 묶어 둔다
 func _freeze_timers() -> void:
 	var q = DungeonManager.quests.quest
-	if _collapse_quest:
-		# 쓰러짐 연습 요청: 던전 흐름이 요청 시간을 돌리지 않는 때라도 여기서 3초를 흘려 실패시킨다
-		if DungeonManager.quests.is_active() and not DungeonManager.flow.is_ticking_quests():
-			DungeonManager._handle(DungeonManager.quests.tick(get_process_delta_time()))
-	elif q != null and DungeonManager.quests.is_active():
+	if q != null and DungeonManager.quests.is_active():
 		q.remaining = TUTORIAL_TIME
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.time_left = TUTORIAL_TIME
@@ -397,46 +354,6 @@ func _freeze_timers() -> void:
 func _end_tutorial_village() -> void:
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.finish_now()
-
-
-## 튜토리얼 4단계: 던전 끝 증강 제안을 연다. 고르거나 넘기면 다음 단계로 간다
-var _tut_offer_done := false
-
-
-func _tut_open_offer() -> void:
-	var growth = find_child("GrowthUi", true, false)
-	if growth == null:
-		_tut_offer_done = true
-		return
-	growth.open_run_end(func() -> void: _tut_offer_done = true)
-	# 연습이므로 제안된 카드는 무엇이든 살 수 있게 SP 를 채워 준다 (에픽 가방 확장 44 SP 등에 막히지 않게)
-	var need := 0
-	for o in EconomyManager.offers:
-		need = maxi(need, EconomyManager.price_of(o))
-	if EconomyManager.run_sp < need:
-		_grant_sp(need - EconomyManager.run_sp)
-		growth._rebuild()
-
-
-func _grant_sp(n: int) -> void:
-	EconomyManager.add_run_sp(n)
-
-func _spawn_floor_item() -> void:
-	_floor_item = add_item(load("res://data/items/axe.tres"), Vector2(500, 410))
-
-
-var _floor_carried := false
-## 선반 닫기 단계: 패널이 열렸다가 닫혔는지
-var _was_open := false
-
-
-## 바닥 아이템을 들었다가 (Z) 내려놓았는지
-func _dropped_on_floor() -> bool:
-	if _floor_item == null:
-		return false
-	if ItemManager.carried_ids.has(_floor_item.instance_id):
-		_floor_carried = true
-	return _floor_carried and _floor_item.state == ItemInstance.State.INCOMING and ItemManager.carried_ids.is_empty()
 
 
 func _start_sleep() -> void:
@@ -462,14 +379,6 @@ func _exit_tree() -> void:
 
 
 func _on_quest_result(r: Dictionary) -> void:
-	if _collapse_quest:
-		# 쓰러짐 연습 요청이 끝났다 (실패하면 DungeonManager 가 이미 쓰러짐을 보냈다). 다시 실패 없는 튜토리얼로
-		_collapse_quest = false
-		DungeonManager.no_failures = true
-		_collapse_fired = true
-		if r.get("result") != "failed":
-			DungeonManager.hero_collapsed.emit(1)  # 3초 안에 채워 버린 경우에도 연습은 보여 준다
-		return
 	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_spawn_potion_quest.call_deferred()
 
@@ -498,30 +407,6 @@ func _near_any_item() -> bool:
 
 func _near_shelf0() -> bool:
 	return StorageService.near_rect(player.position, shelves[0].bounds())
-
-
-## 튜토리얼 쓰러짐 연습: 선반에 아이템이 충분히 있으면 쓰러짐 신호를 보내 절반을 바닥에 떨어뜨린다
-var _collapse_fired := false
-
-
-## 쓰러짐 연습용 1초 긴급 요청이 진행 중인지 (이 요청만 시간이 흐르고 실패가 쓰러짐으로 이어진다)
-var _collapse_quest := false
-
-
-## 3초짜리 긴급 요청 (회복약 1개) 을 내서 일부러 실패시킨다 (1초는 너무 짧아 떳다가 바로 사라져 보였다) → 진짜 쓰러짐 처리로 선반 아이템이 날아간다
-func _collapse_demo() -> void:
-	_ensure_on_shelf("potion_hp")
-	_store_new("potion_hp")
-	_store_new("bread")
-	_quest_kind = "collapse"
-	_collapse_quest = true
-	DungeonManager.no_failures = false  # 이 요청의 실패만 쓰러짐으로 이어진다 (3초 동안만, 끝나면 다시 true)
-	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 3.0, "sp": 0, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
-
-
-## 쓰러짐 연습 완료: 연습을 시작했고, 바닥에 떨어진 아이템을 모두 다시 넣었다
-func _collapse_done() -> bool:
-	return _collapse_fired and DungeonManager.floor_count() == 0
 
 
 func _stored_count() -> int:
