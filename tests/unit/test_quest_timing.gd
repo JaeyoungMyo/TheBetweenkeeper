@@ -154,8 +154,9 @@ func test_boss_battle_is_the_last_battle() -> void:
 					if k + 1 < times.size():
 						expect(float(times[k + 1]) - float(times[k]) >= 11.0, "at least 11 s of boss clock to clean up between quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
-				expect(int(spec["quantity"]) >= 1 and int(spec["quantity"]) <= 2 and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
-			else:
+				var add := flow.midboss_battles.size()
+				expect(int(spec["quantity"]) >= 1 + add and int(spec["quantity"]) <= 2 + add and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
+			elif not flow.is_midboss_battle():
 				expect(is_equal_approx(flow.battle_seconds(), 16.0), "normal battle 16 s")
 			flow.finish_battle()
 
@@ -209,3 +210,63 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 		var times := flow.boss_quest_times()
 		expect(times.size() >= 2 and times.size() <= 3, "level 5: still 2-3 boss quests (%s)" % str(times))
 	MetaService.levels = saved
+
+
+func test_midbosses_by_battle_count() -> void:
+	# 0.10.0 중간 보스: 전투 6회 이상 1번, 9회 이상 2번. 일반 요청은 중간 보스전에 안 나온다. 중간 보스가 있으면 마지막 보스 요청 수량 + 중간 보스 수
+	expect(DungeonRules.midboss_battles(5) == [], "5 battles: none")
+	expect(DungeonRules.midboss_battles(6) == [3], "6 battles: battle 3")
+	expect(DungeonRules.midboss_battles(7) == [4] and DungeonRules.midboss_battles(8) == [4], "7 · 8 battles: battle 4")
+	expect(DungeonRules.midboss_battles(9) == [3, 6], "9 battles: battles 3 and 6")
+	var rng := RandomNumberGenerator.new()
+	var expect_mids := [0, 0, 0, 0, 0, 0, 1, 1, 1, 2]
+	for no in range(1, 11):
+		for sd in 5:
+			rng.seed = no * 10 + sd
+			var flow := DungeonFlow.new()
+			flow.start(no, rng)
+			expect(flow.midboss_battles.size() == expect_mids[no - 1], "dungeon %d: %d mid-bosses (%s)" % [no, expect_mids[no - 1], str(flow.midboss_battles)])
+			for b in flow.quest_battles:
+				expect(not flow.midboss_battles.has(b) and b < flow.battle_total, "dungeon %d: regular quest at battle %d is not a boss battle" % [no, b])
+			if no > 1:
+				expect(flow.quest_battles.size() == int(flow.config["quest_count"]), "dungeon %d: all %d quests placed (%s)" % [no, int(flow.config["quest_count"]), str(flow.quest_battles)])
+			for i in flow.battle_total:
+				flow.begin_battle()
+				var mid := flow.is_midboss_battle()
+				expect(mid == flow.midboss_battles.has(i + 1), "mid-boss flag")
+				if mid:
+					expect(is_equal_approx(flow.battle_seconds(), 26.0) and not flow.can_start_regular_quest(), "mid-boss: 26 s clock, no regular quests")
+					var q := int(flow.boss_quest_spec()["quantity"])
+					expect(q >= 1 and q <= 2, "mid-boss quest 1-2 items")
+					var n := flow.boss_quest_times().size()
+					expect(n >= 1 and n <= 2, "mid-boss: 1-2 quests")
+				elif flow.is_boss_battle():
+					var add := flow.midboss_battles.size()
+					for t in 10:
+						var q := int(flow.boss_quest_spec()["quantity"])
+						expect(q >= 1 + add and q <= 2 + add, "dungeon %d final boss quantity %d..%d (got %d)" % [no, 1 + add, 2 + add, q])
+				flow.finish_battle()
+
+
+func test_midboss_battle_runs_boss_quests() -> void:
+	ItemManager.reset_run()
+	DungeonManager.reset_run()
+	DungeonManager.start_dungeon(7)
+	DungeonManager.flow.quest_battles.clear()
+	for i in 4:
+		var p := ItemManager.create_item(load("res://data/items/potion_hp_l.tres"), 0)
+		p.state = ItemInstance.State.STORED
+	var seen := [false]
+	var cb := func() -> void: seen[0] = true
+	DungeonManager.midboss_started.connect(cb)
+	while true:
+		DungeonManager.start_battle()
+		if DungeonManager.flow.is_midboss_battle():
+			break
+		DungeonManager.flow.finish_battle()
+	expect(seen[0], "mid-boss announced")
+	expect(DungeonManager.boss_queue.size() >= 1, "mid-boss quests scheduled (%s)" % str(DungeonManager.boss_queue))
+	DungeonManager.midboss_started.disconnect(cb)
+	DungeonManager.quests.quest = null
+	DungeonManager.reset_run()
+	ItemManager.reset_run()

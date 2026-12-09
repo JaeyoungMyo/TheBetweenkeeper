@@ -4337,3 +4337,11 @@ main_bg를 참고해줘"
 **User Input**: "이제 보스전 시간을 원복해줘. 이대로면 너무길어져"
 **AI Response**: 0.9.1 (patch). 보스전 시계 40 → 36초 (0.8.0 값, 요청 중 멈춤은 유지). 바꾼 파일: data/dungeons/dungeons.json, tests/unit/test_quest_timing.gd (36초 · 요청 사이 11초 이상), 기획서 (0.9.1 변경 기록, 8.1), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 281개 통과 / 실패 0.
 **Context**: 기획서 8.1 보스전
+
+---
+
+## 중간 보스 추가 (0.10.0)
+**Timestamp**: 2026-12-10T07:59:50+09:00
+**User Input**: "던전 전투가 6번 이상이면 중간보스를 두게해줘. 9번 이상이면 중간보스를 2번두게해주고. 중간보스가 있으면 보스전 난이도를 좀 더 올려줘(요청 아이템수증가)"
+**AI Response**: 0.10.0 (minor, 새 중간 보스). DungeonRules.midboss_battles (6회 이상 1번, 9회 이상 2번, 보스전 앞을 고르게 나눈 자리: 6 → 3, 7 · 8 → 4, 9 → 3 · 6), DungeonFlow.is_midboss_battle · is_any_boss_battle, 중간 보스전 시계 26초 · 보스 요청 1 ~ 2번 (수량 1 ~ 2) · 입고 ×1.25 · 일반 요청 없음, 마지막 보스 요청 수량 + 중간 보스 수 (던전 7 ~ 9 = 2 ~ 3, 던전 10 = 3 ~ 4). 일반 요청은 중간 보스전 빼고 고르고 (DungeonRules.spawn_battles_in), 모자라면 한 전투에 2개. DungeonManager.midboss_started, "중간 보스 등장!" 알림, 진행 바 분홍 "중간 보스 N / M". 바꾼 파일: data/dungeons/dungeons.json, scripts/dungeon/dungeon_rules.gd, scripts/dungeon/dungeon_flow.gd, autoload/dungeon_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests (test_quest_timing 2개 추가 · 보스 테스트 수정, test_quest_fit), 기획서 (0.10.0 변경 기록, 8.1), project.godot, TEST.md, aidlc-state.md, dungeon-difficulty.md 재생성. 검증: 자동 테스트 283개 통과 / 실패 0, Xvfb 캡처로 던전 7 3번째 전투 "중간 보스 등장!" · 진행 바 확인. 남은 것: 중간 보스 그림, 밸런스 재측정.
+**Context**: 기획서 8.1 보스전, feature-todo #8 확장

@@ -19,6 +19,8 @@ signal delivery_changed()
 signal quest_started()
 ## 보스전 (던전의 마지막 전투) 이 시작됐다
 signal boss_started()
+## 중간 보스전이 시작될 때 (0.10.0)
+signal midboss_started()
 ## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
 signal delivery_scattered(items: Array)
 
@@ -85,10 +87,13 @@ func start_battle() -> void:
 		return
 	var due := flow.begin_battle()
 	boss_queue = []
-	if flow.is_boss_battle():
-		quests.clear_pending()  # 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
+	if flow.is_any_boss_battle():
+		quests.clear_pending()  # 보스전 · 중간 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
 		boss_queue = flow.boss_quest_times()
-		boss_started.emit()
+		if flow.is_boss_battle():
+			boss_started.emit()
+		else:
+			midboss_started.emit()
 	for i in due:
 		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
 		if r["status"] == "started":
@@ -112,7 +117,7 @@ func _try_pending() -> void:
 
 ## 보스전 진행: 보스전 시계 (요청 중에는 멈춤) 를 받아, 시각이 된 보스 요청을 낸다
 func boss_tick(elapsed: float) -> void:
-	if flow.state != DungeonFlow.State.IN_BATTLE or not flow.is_boss_battle():
+	if flow.state != DungeonFlow.State.IN_BATTLE or not flow.is_any_boss_battle():
 		return
 	_try_pending()  # 물건이 모자라 미뤄 둔 보스 요청
 	while not quests.is_active() and not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):

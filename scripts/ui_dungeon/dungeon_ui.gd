@@ -90,6 +90,7 @@ func _ready() -> void:
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
+	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
@@ -222,6 +223,9 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		if flow.is_boss_battle():
 			phase = "보스전 · %d초" % ceili(_battle_timer)
 			color = Color(0.85, 0.35, 0.95)
+		elif flow.is_midboss_battle():
+			phase = "중간 보스 %d / %d · %d초" % [flow.battle_index, total, ceili(_battle_timer)]
+			color = Color(0.95, 0.45, 0.75)
 		else:
 			phase = "전투 %d / %d · %d초" % [flow.battle_index, total, ceili(_battle_timer)]
 			color = Color(1, 0.5, 0.3)

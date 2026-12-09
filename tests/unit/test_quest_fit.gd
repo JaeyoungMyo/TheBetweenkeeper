@@ -11,7 +11,7 @@ func test_regular_quests_any_battle_before_the_boss() -> void:
 	expect(flow.quest_last_battle() == total - 1, "last regular quest battle = the one before the boss")
 	for i in range(1, total):
 		flow.battle_index = i
-		expect(flow.can_start_regular_quest(), "battle %d can start a regular quest" % i)
+		expect(flow.can_start_regular_quest() == not flow.midboss_battles.has(i), "battle %d: regular quest unless a mid-boss (%s)" % [i, str(flow.midboss_battles)])
 	flow.battle_index = total
 	expect(not flow.can_start_regular_quest(), "no regular quest in the boss battle")
 

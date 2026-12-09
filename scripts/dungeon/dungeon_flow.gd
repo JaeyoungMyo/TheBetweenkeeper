@@ -15,6 +15,8 @@ var sleep_left := 0.0
 var village_handoffs := 0
 ## 긴급 요청이 나올 수 있는 첫 전투 (0.7.4: 1번째 전투부터. 던전 1 은 fixed_quest_battle 1 로 고정)
 const QUEST_FIRST_BATTLE := 1
+## 중간 보스전 번호 (전투 6회 이상 1개, 9회 이상 2개)
+var midboss_battles: Array[int] = []
 
 
 func start(no: int, rng: RandomNumberGenerator) -> void:
@@ -22,8 +24,13 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	config = DungeonTable.get_config(no)
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
-	# 요청은 1번째 전투부터 보스전 앞 전투까지 고른다. 요청 중에는 시간이 멈추므로 제한 시간과 상관없다 (0.9.0)
-	quest_battles = DungeonRules.spawn_battles(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
+	midboss_battles = DungeonRules.midboss_battles(battle_total)
+	# 요청은 1번째 전투부터 보스전 앞 전투까지, 중간 보스전은 빼고 고른다. 요청 중에는 시간이 멈추므로 제한 시간과 상관없다 (0.9.0)
+	var eligible: Array[int] = []
+	for b in range(QUEST_FIRST_BATTLE, quest_last_battle() + 1):
+		if not midboss_battles.has(b):
+			eligible.append(b)
+	quest_battles = DungeonRules.spawn_battles_in(eligible, int(config["quest_count"]), rng)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
 	battle_index = 0
@@ -40,7 +47,7 @@ const BATTLE_GAP_SECONDS := 4.0
 ## 일반 요청을 낼 수 있는가: 보스전 (마지막 전투) 이 아니면 된다.
 ## 요청 중에는 전투 · 쉬는 시간이 멈추므로 (0.9.0), 요청이 전투 끝 · 보스전 시작과 겹치지 않는다
 func can_start_regular_quest() -> bool:
-	return battle_index < battle_total
+	return battle_index < battle_total and not is_midboss_battle()
 
 
 ## 일반 요청을 낼 수 있는 마지막 전투 = 보스전 바로 앞 전투
@@ -53,15 +60,29 @@ func is_boss_battle() -> bool:
 	return battle_total > 0 and battle_index == battle_total
 
 
-## 이번 전투 길이 (초): 보스전은 boss_seconds, 아니면 16초
+## 중간 보스전: 전투 6회 이상 던전은 1번, 9회 이상은 2번 (0.10.0, DungeonRules.midboss_battles)
+func is_midboss_battle() -> bool:
+	return midboss_battles.has(battle_index)
+
+
+## 보스전 또는 중간 보스전 (보스 요청이 나오고, 일반 요청은 나오지 않는 전투)
+func is_any_boss_battle() -> bool:
+	return is_boss_battle() or is_midboss_battle()
+
+
+## 이번 전투 길이 (초): 보스전은 boss_seconds, 중간 보스전은 midboss_seconds, 아니면 16초
 func battle_seconds() -> float:
-	return float(config.get("boss_seconds", BATTLE_SECONDS)) if is_boss_battle() else BATTLE_SECONDS
+	if is_boss_battle():
+		return float(config.get("boss_seconds", BATTLE_SECONDS))
+	if is_midboss_battle():
+		return float(config.get("midboss_seconds", BATTLE_SECONDS))
+	return BATTLE_SECONDS
 
 
 ## 보스전 요청이 나올 시각 (보스전 시계 기준 초). 2 ~ 3번을 (보스전 - 2초) 에 고르게 나눈다.
 ## 요청 중에는 보스전 시계가 멈추므로 (0.9.0), 요청이 끝난 뒤 다음 요청까지 한 구간 (3번이면 약 12.7초) 이 정리 시간으로 남는다
 func boss_quest_times() -> Array:
-	var span: Array = config.get("boss_quest_count", [2, 3])
+	var span: Array = config.get("midboss_quest_count", [1, 2]) if is_midboss_battle() else config.get("boss_quest_count", [2, 3])
 	var n := maxi(1, rng.randi_range(int(span[0]), int(span[1])))
 	var seg := (battle_seconds() - 2.0) / float(n)
 	var out: Array = []
@@ -75,11 +96,13 @@ func boss_quest_time_limit() -> float:
 	return float(config.get("boss_quest_time_limit_sec", 10)) + MetaService.boss_time_bonus()
 
 
-## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간
+## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간.
+## 중간 보스가 있는 던전의 마지막 보스는 중간 보스 하나마다 수량 +boss_quantity_per_midboss (0.10.0)
 func boss_quest_spec() -> Dictionary:
-	var span: Array = config.get("boss_quest_quantity", [1, 2])
+	var span: Array = config.get("midboss_quest_quantity", [1, 2]) if is_midboss_battle() else config.get("boss_quest_quantity", [1, 2])
+	var add := 0 if is_midboss_battle() else midboss_battles.size() * int(config.get("boss_quantity_per_midboss", 0))
 	return {
-		"quantity": rng.randi_range(int(span[0]), int(span[1])),
+		"quantity": rng.randi_range(int(span[0]) + add, int(span[1]) + add),
 		"line_max": 2,
 		"time_limit": boss_quest_time_limit(),
 		"sp": int(config["quest_reward_sp"]),
@@ -106,6 +129,8 @@ func finish_battle() -> Dictionary:
 		intake = (config["fixed_intake_battle1"] as Array).size()  # 고정 입고 (던전 1, 첫 전투)
 	elif is_boss_battle():
 		intake = int(round(intake * float(config.get("boss_intake_mul", 1.0))))  # 보스전이 끝나면 평소보다 많이 들어온다
+	elif is_midboss_battle():
+		intake = int(round(intake * float(config.get("midboss_intake_mul", 1.0))))
 	var fixed := fixed_intake_kinds()
 	if DungeonRules.is_complete(battle_total - battle_index):
 		state = State.DUNGEON_COMPLETE

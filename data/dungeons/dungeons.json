@@ -45,7 +45,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 2,
@@ -71,7 +82,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 3,
@@ -97,7 +119,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 4,
@@ -123,7 +156,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 5,
@@ -149,7 +193,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 6,
@@ -175,7 +230,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 7,
@@ -201,7 +267,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 8,
@@ -227,7 +304,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 9,
@@ -253,7 +341,18 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   },
   {
     "no": 10,
@@ -279,6 +378,17 @@
       2
     ],
     "boss_quest_time_limit_sec": 10,
-    "boss_intake_mul": 1.5
+    "boss_intake_mul": 1.5,
+    "boss_quantity_per_midboss": 1,
+    "midboss_seconds": 26,
+    "midboss_quest_count": [
+      1,
+      2
+    ],
+    "midboss_quest_quantity": [
+      1,
+      2
+    ],
+    "midboss_intake_mul": 1.25
   }
 ]

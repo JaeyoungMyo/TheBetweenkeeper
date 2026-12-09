@@ -52,6 +52,31 @@ static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumber
 	return picked
 
 
+## 고를 수 있는 전투 목록에서 요청 전투를 고른다. 요청 수가 전투 수보다 많으면 한 전투에 2개 이상 (요청 중 시간이 멈추므로 차례로 나온다)
+static func spawn_battles_in(eligible: Array[int], quest_count: int, rng: RandomNumberGenerator) -> Array[int]:
+	var picked: Array[int] = []
+	if eligible.is_empty():
+		return picked
+	for p in spawn_battles(eligible.size(), quest_count, rng, 1):
+		picked.append(eligible[p - 1])
+	for k in quest_count - picked.size():
+		picked.append(eligible[rng.randi_range(0, eligible.size() - 1)])
+	picked.sort()
+	return picked
+
+
+## 중간 보스전 번호 (0.10.0): 전투 MIDBOSS_ONE_AT 회 이상이면 1번, MIDBOSS_TWO_AT 회 이상이면 2번.
+## 보스전 (마지막) 앞까지를 고르게 나눈 자리 (6회 → 3, 7 · 8회 → 4, 9회 → 3 · 6)
+const MIDBOSS_ONE_AT := 6
+const MIDBOSS_TWO_AT := 9
+static func midboss_battles(battle_total: int) -> Array[int]:
+	var out: Array[int] = []
+	var m := 2 if battle_total >= MIDBOSS_TWO_AT else (1 if battle_total >= MIDBOSS_ONE_AT else 0)
+	for k in range(1, m + 1):
+		out.append(int(round(float(battle_total * k) / float(m + 1))))
+	return out
+
+
 ## BR-U3-02: 남은 전투가 0 이면 완료. 아이템 상태는 보지 않는다
 static func is_complete(battles_left: int) -> bool:
 	return battles_left <= 0
