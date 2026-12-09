@@ -4071,3 +4071,13 @@ main_bg를 참고해줘"
 6. 엑티브 스킬 한개 추가필요"
 **AI Response**: storage_room.gd 에 shake() (방 Node2D 위치를 흔들고 점점 약해지며 끝나면 (0,0), HUD CanvasLayer 는 그대로) 추가, dungeon_ui.gd 쓰러짐 때 shake(14, 0.55) 호출. 테스트 test_hero_collapse_shakes_the_room_then_settles 추가. aidlc-docs/backlog/feature-todo.md 새로 작성 (6가지 할 일, 현재 상태 · 세부 항목 · 정할 것), TODO.md 에서 연결. 버전 0.4.2 (기획서 변경 기록 · 8.5, project.godot, TEST.md, aidlc-state.md). 검증: tests=260 failed=0.
 **Context**: 일반 수정 요청 (기획서 8.5 쓰러짐), 백로그
+
+---
+
+## 기능 TODO 에 던전별 맵 효과 추가
+**Timestamp**: 2026-12-09T20:27:52+09:00
+**User Input**: "todo에 더 추가해줘. 
+던전별로 맵에 효과 생기게.
+(ex. 얼음던전은 미끄러짐 효과, 사막던전은 바닥에 모래깔리며 이동속도 하락효과) 이 효과는 주문서효과쪽에 보이게할꺼임"
+**AI Response**: aidlc-docs/backlog/feature-todo.md 에 7번 "던전별 맵 효과" 추가 (요약 표 줄, 세부 절: 얼음 동굴 미끄러짐 · 황야 협곡 모래 감속, 주문서 효과 칸 (magic_box) 에 함께 표시, 다른 던전 후보, 데이터 · 그림 프롬프트 (투명 배경 PNG) · 밸런스 재확인, 정할 것). TODO.md 연결 문구를 7가지로 고침. 문서만 바뀌어 버전은 그대로 (0.4.2), 테스트는 돌리지 않음.
+**Context**: 백로그 (feature-todo.md)
