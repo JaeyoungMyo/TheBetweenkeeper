@@ -4214,3 +4214,11 @@ main_bg를 참고해줘"
 **User Input**: "@\"/root/.claude/uploads/4f9135c0-c5ab-5c47-97cf-3fed5eba2da5/e3cbe800-agon_space_main_theme_catgirl_humming.mid\" 여기에 허밍 on/off가있는데 너는 보여?"
 **AI Response**: 업로드한 MIDI 를 분석해 답함: 9트랙 (템포 112, 28마디 약 60초), 허밍은 8번 트랙 "Cat Guide - Humming (GM Voice Oohs)" (채널 8, GM 53) 로 따로 있고 첫 마디부터 끝까지 쉬지 않고 이어진다. 허밍을 켜고 끄는 신호 (컨트롤 체인지 · 마커 · 텍스트) 는 파일 안에 없다 — on/off 는 이 트랙을 넣고 빼는 방식으로만 가능. 지금 `tools/render_bgm.py` 는 이 트랙을 어떤 악기로도 분류하지 못해 (트랙 이름 · GM 53 모두 표에 없음) 5개 장면 모두에서 뺀다는 점도 안내. 파일 변경 없음.
 **Context**: 배경음 (tools/render_bgm.py, 2026-12-08 장면별 악기 배치)
+
+---
+
+## 엔딩 허밍 미리 듣기 만들기
+**Timestamp**: 2026-12-09T22:22:09+09:00
+**User Input**: "엔딩에만 켜려고하는데 실제 허밍사운드를 내가 못들었어ㅠㅠ혹시 만들어줄수있어? 내가 듣고 적용할지 알려줄께"
+**AI Response**: 업로드 MIDI 를 `tools/render_bgm.py` 의 렌더링 (FluidR3 GM 사운드폰트, 엔딩 악기 구성, 기존 배경음 음량 기준) 으로 미리 듣기 4개를 만들어 보냄 (각 60초 mp3, 스크래치 폴더): 1 허밍만 (GM 53 Voice Oohs), 2 지금 엔딩 (허밍 없음), 3 엔딩 + 허밍, 4 엔딩 + 허밍 1.5배. 게임 파일 · 도구는 바꾸지 않음 — 적용 여부는 사용자가 듣고 결정.
+**Context**: 배경음 (tools/render_bgm.py, 엔딩 장면)
