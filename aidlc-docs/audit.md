@@ -4313,3 +4313,11 @@ main_bg를 참고해줘"
 **User Input**: "5번씩만돌려봐"
 **AI Response**: 패르소나마다 서브에이전트 1개 (초보 · 일반 · 숙련), 숙련도 적용만, 시드 20261600 + c (c = 1~5). 결과 문서 aidlc-docs/balance/2026-12-10/balance-{beginner,regular,expert}-0.8.0-2026-12-10.md. 초보 5/5 · 환생 중앙 11 · 3.48 시간 · 보스 요청 성공 39%. 일반 5/5 · 환생 4 · 1.58 시간 · 보스 요청 78%. 숙련 5/5 · 환생 2 · 1.20 시간 · 첫 판 클리어 0/5 · 보스 요청 52%. 게임오버 대부분이 보스전 끝 입고 ×1.5 직후 (보스 요청 실패 쓰러짐 뒤). 코드 문제 발견: DungeonManager._handle 이 보스전이면 quest_fits 없이 미뤄 둔 보통 요청을 시작해 보스 요청이 밀림 (확인함, 아직 안 고침). 그 밖에 요청 시간 25초 이상에서 보통 요청 수 감소, 마지막 보스 요청이 보스전 끝과 같은 때 끝남, 마을 판매 시간에 보스 입고 몫 없음. 임시 드라이버 · user://sim_* 삭제 확인. 게임 코드 변경 없음.
 **Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md), persona-rules.md, 0.8.0 보스전
+
+---
+
+## 보스 요청 시간 스킬 추가 · 보스전 1분 (0.8.1)
+**Timestamp**: 2026-12-10T07:30:09+09:00
+**User Input**: "보스 요청시간 증가 스킬을 따로만들어줘. 1초씩 늘어나게. 전체 보스전 시간도 1분정도로 넉넉하게해서 퀘스트 사이사이에 시간을 좀 줘서 혹시나 쓰러져도 정리할수있게 해줘"
+**AI Response**: 0.8.1 (patch). 새 스킬 "보스 요청 시간 +" (boss_time, 5레벨, 레벨당 +1초, 비용 6 · 9 · 12 · 15 · 18, 수면 시간 + 아래, 코드로 그린 왕관 시계 아이콘). MetaService.boss_time_bonus, DungeonFlow.boss_quest_time_limit. 보스전 36 → 60초, 보스 요청 2 ~ 3번을 (60 - 2) 초에 고르게 나누고 요청 사이 최소 4초 (BOSS_QUEST_GAP) 쉬는 틈. 바꾼 파일: data/skills/skills.json, data/dungeons/dungeons.json, autoload/meta_service.gd, scripts/dungeon/dungeon_flow.gd, scripts/ui/skill_panel.gd, scripts/ui/skill_icon.gd, tests (test_quest_timing 새 테스트 1, test_story_gaps 스킬 19종), 기획서 (0.8.1 변경 기록, 6장 스킬 표 · 합계, 8.1, 17), project.godot, TEST.md, aidlc-state.md, generate.py 재생성 (skill-points.md, skill-tree.json). 검증: 자동 테스트 281개 통과 / 실패 0, Xvfb 스킬 화면 캡처로 새 스킬 위치 · 카드 확인. 남은 것: 스킬 아이콘 그림, DungeonManager._handle 보스전 중 미뤄 둔 보통 요청 시작 버그 (안 고침), 0.8.1 밸런스 재측정.
+**Context**: 기획서 6장 스킬, 8.1 보스전, 0.8.0 밸런스 측정 결과

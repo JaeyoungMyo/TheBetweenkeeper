@@ -127,6 +127,11 @@ func quest_time_bonus() -> float:
 	return float(_skill_cfg("quest_time_per_level", 5.0)) * level("time_bonus")
 
 
+## 보스전 요청 제한 시간 보너스 (초): 스킬 레벨 x boss_time_per_level (skills.json, 1초)
+func boss_time_bonus() -> float:
+	return float(_skill_cfg("boss_time_per_level", 1.0)) * level("boss_time")
+
+
 ## 판마다 무료 리롤 횟수 (스킬 레벨과 같다: 0 · 1 · 2 · 3)
 func free_rerolls() -> int:
 	return level("reroll_free")

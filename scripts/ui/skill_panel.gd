@@ -14,7 +14,7 @@ const POS := {
 	"dash": Vector2(105, 222), "time_bonus": Vector2(295, 222), "shelf_skill": Vector2(495, 222), "sell_auto": Vector2(665, 222),
 	"find_same": Vector2(105, 299), "floor_skill": Vector2(295, 299), "slot_skill": Vector2(495, 299), "reroll_free": Vector2(665, 299),
 	"quest_mark": Vector2(105, 376), "sleep_time": Vector2(295, 376), "pickup_skill": Vector2(495, 376),
-	"auto_pick": Vector2(495, 453),
+	"boss_time": Vector2(295, 453), "auto_pick": Vector2(495, 453),
 	"auto_pick_cd": Vector2(445, 530), "auto_pick_count": Vector2(545, 530),
 }
 ## 갈래 칸: 이름표 (칸 위쪽, 첫 스킬 위) 와 배경 영역

@@ -37,6 +37,8 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 const BATTLE_SECONDS := 16.0
 ## 전투 사이 쉬는 시간 (초). 요청 시간은 이때도 흐른다
 const BATTLE_GAP_SECONDS := 4.0
+## 보스 요청 사이 최소 쉬는 틈 (초)
+const BOSS_QUEST_GAP := 4.0
 
 
 ## 요청이 던전 끝나기 전에 끝날 수 있는지 (BR-R03, FD3-Q1 A).
@@ -72,28 +74,35 @@ func battle_seconds() -> float:
 	return float(config.get("boss_seconds", BATTLE_SECONDS)) if is_boss_battle() else BATTLE_SECONDS
 
 
-## 보스전 요청이 나올 시각 (보스전 시작부터 초). 2 ~ 3번을 보스전 길이에 고르게 나눠, 앞 요청이 끝난 뒤 다음 요청이 나오게 한다
+## 보스전 요청이 나올 시각 (보스전 시작부터 초). 2 ~ 3번을 (보스전 - 2초) 에 고르게 나눈다.
+## 앞 요청이 끝나고 다음 요청까지 쉬는 틈 (BOSS_QUEST_GAP 이상) 을 두어, 쓰러져도 정리할 시간이 있다 (0.8.1)
 func boss_quest_times() -> Array:
 	var span: Array = config.get("boss_quest_count", [2, 3])
 	var n := rng.randi_range(int(span[0]), int(span[1]))
-	var limit := float(config.get("boss_quest_time_limit_sec", 10))
-	var seg := battle_seconds() / float(maxi(1, n))
-	while n > 1 and seg < limit + 1.0:
+	var limit := boss_quest_time_limit()
+	var usable := battle_seconds() - 2.0
+	var seg := usable / float(maxi(1, n))
+	while n > 1 and seg < limit + BOSS_QUEST_GAP:
 		n -= 1
-		seg = battle_seconds() / float(n)
+		seg = usable / float(n)
 	var out: Array = []
 	for i in n:
 		out.append(i * seg + 2.0)
 	return out
 
 
-## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간 (스킬 · 증강 보너스 없음)
+## 보스전 요청 제한 시간 = 던전 기본 (10초) + 스킬 "보스 요청 시간 +" (레벨당 1초). 보통 요청 시간 스킬 · 증강은 붙지 않는다
+func boss_quest_time_limit() -> float:
+	return float(config.get("boss_quest_time_limit_sec", 10)) + MetaService.boss_time_bonus()
+
+
+## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간
 func boss_quest_spec() -> Dictionary:
 	var span: Array = config.get("boss_quest_quantity", [1, 2])
 	return {
 		"quantity": rng.randi_range(int(span[0]), int(span[1])),
 		"line_max": 2,
-		"time_limit": float(config.get("boss_quest_time_limit_sec", 10)),
+		"time_limit": boss_quest_time_limit(),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),
 		"boss": true,

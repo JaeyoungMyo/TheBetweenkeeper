@@ -146,7 +146,7 @@ func test_quests_are_spaced_when_time_limit_is_long() -> void:
 
 
 func test_boss_battle_is_the_last_battle() -> void:
-	# 0.8.0 보스전: 마지막 전투, 36초, 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
+	# 0.8.0 보스전: 마지막 전투, 60초 (0.8.1), 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
 	var rng := RandomNumberGenerator.new()
 	for no in range(1, 11):
 		rng.seed = no
@@ -159,14 +159,14 @@ func test_boss_battle_is_the_last_battle() -> void:
 			var boss := i == flow.battle_total - 1
 			expect(flow.is_boss_battle() == boss, "dungeon %d battle %d boss flag" % [no, i + 1])
 			if boss:
-				expect(is_equal_approx(flow.battle_seconds(), 36.0), "boss lasts 36 s")
+				expect(is_equal_approx(flow.battle_seconds(), 60.0), "boss lasts 60 s")
 				var times := flow.boss_quest_times()
 				expect(times.size() >= 2 and times.size() <= 3, "2-3 boss quests (%s)" % str(times))
 				for k in times.size():
 					var end_at := float(times[k]) + 10.0
-					expect(end_at <= 36.0, "boss quest ends before the boss battle ends (%s)" % str(times))
+					expect(end_at <= 60.0 - DungeonFlow.BOSS_QUEST_GAP, "boss quest ends with time to spare (%s)" % str(times))
 					if k + 1 < times.size():
-						expect(float(times[k + 1]) >= end_at, "boss quests do not overlap (%s)" % str(times))
+						expect(float(times[k + 1]) >= end_at + DungeonFlow.BOSS_QUEST_GAP, "a rest gap between boss quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
 				expect(int(spec["quantity"]) >= 1 and int(spec["quantity"]) <= 2 and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
 			else:
@@ -194,3 +194,33 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
+
+
+func test_boss_time_skill_adds_one_second_per_level() -> void:
+	# 0.8.1 스킬 "보스 요청 시간 +": 레벨당 +1초 (5레벨), 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 사이에 쉬는 틈이 있다
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
+	expect(is_equal_approx(float(cfg["boss_time_per_level"]), 1.0), "skills.json boss_time_per_level 1")
+	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "boss_time")[0]
+	expect((skill["costs"] as Array).size() == 5, "5 levels")
+	var saved := MetaService.levels.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var flow := DungeonFlow.new()
+	flow.start(5, rng)
+	var normal := float(flow.quest_spec()["time_limit"])
+	for lv in range(0, 6):
+		MetaService.levels["boss_time"] = lv
+		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 10.0 + lv), "level %d: boss limit %d s" % [lv, 10 + lv])
+		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), normal), "regular quest limit unchanged")
+	while flow.battle_index < flow.battle_total - 1:
+		flow.begin_battle()
+		flow.finish_battle()
+	flow.begin_battle()
+	for t in 20:
+		var times := flow.boss_quest_times()
+		for k in times.size():
+			var end_at := float(times[k]) + 15.0
+			expect(end_at <= 60.0, "level 5: boss quest ends before the boss ends (%s)" % str(times))
+			if k + 1 < times.size():
+				expect(float(times[k + 1]) >= end_at + DungeonFlow.BOSS_QUEST_GAP, "level 5: still a rest gap (%s)" % str(times))
+	MetaService.levels = saved

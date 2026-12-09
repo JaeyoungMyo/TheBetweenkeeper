@@ -178,6 +178,24 @@
       "requires_level": 1
     },
     {
+      "id": "boss_time",
+      "name": "보스 요청 시간 +",
+      "group": "미분류",
+      "col": 1,
+      "row": 5,
+      "max_level": 5,
+      "costs": [
+        6,
+        9,
+        12,
+        15,
+        18
+      ],
+      "effect": "보스전 긴급 요청 제한 시간 +1초 (레벨마다, 기본 10초)",
+      "requires": "sleep_time",
+      "requires_level": 1
+    },
+    {
       "id": "auto_pick_cd",
       "name": "자동 줍기 쿨타임",
       "group": "미분류",
@@ -321,5 +339,5 @@
       "requires_level": 1
     }
   ],
-  "total_max_levels": 50
+  "total_max_levels": 55
 }

@@ -36,6 +36,12 @@ func _draw() -> void:
 			draw_arc(c, r, 0, TAU, 40, tint, w)
 			draw_line(c, c + Vector2(0, -r * 0.6), tint, w)
 			draw_line(c, c + Vector2(r * 0.45, r * 0.2), tint, w)
+		"boss_time":
+			# 왕관 쓴 시계 (보스 요청 시간)
+			draw_arc(c + Vector2(0, r * 0.2), r * 0.75, 0, TAU, 40, tint, w)
+			draw_line(c + Vector2(0, r * 0.2), c + Vector2(0, -r * 0.25), tint, w)
+			draw_line(c + Vector2(0, r * 0.2), c + Vector2(r * 0.35, r * 0.35), tint, w)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.6, -r * 0.6), c + Vector2(-r * 0.6, -r * 1.05), c + Vector2(-r * 0.3, -r * 0.8), c + Vector2(0, -r * 1.15), c + Vector2(r * 0.3, -r * 0.8), c + Vector2(r * 0.6, -r * 1.05), c + Vector2(r * 0.6, -r * 0.6)]), Color(0.85, 0.35, 0.95))
 		"dash":
 			# 달리는 화살표
 			var arrow := PackedVector2Array([c + Vector2(r, 0), c + Vector2(-r * 0.1, -r * 0.7), c + Vector2(-r * 0.1, -r * 0.3), c + Vector2(-r, -r * 0.3), c + Vector2(-r, r * 0.3), c + Vector2(-r * 0.1, r * 0.3), c + Vector2(-r * 0.1, r * 0.7)])
