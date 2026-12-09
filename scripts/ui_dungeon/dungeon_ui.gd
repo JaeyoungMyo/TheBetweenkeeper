@@ -105,8 +105,9 @@ func _start_dungeon(no: int) -> void:
 	DungeonManager.start_dungeon(no)
 	_running = true
 	var kit: Array = DungeonFlow.start_drop(no)
-	if not kit.is_empty():
-		_on_intake(kit.size(), kit)
+	var count := DungeonFlow.start_drop_count(no)
+	if count > 0:
+		_on_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
 	_begin_battle()
 
 

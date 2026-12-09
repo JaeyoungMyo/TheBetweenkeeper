@@ -4198,3 +4198,11 @@ main_bg를 참고해줘"
 **User Input**: "1던전 시작하면 물약이랑 무기랑 방어구 한개씩 일단 던지고 시작하고, 전투1부터 긴급퀘가 나오게 해줘. 다만 물약이 바뀌는 타이밍에는 해당 물약이 던전시작하면 1개를 일단 맵에 던져놔줘"
 **AI Response**: `DungeonFlow.start_drop(no)` 추가: 던전 1 = 회복약 (소) · 검 · 갑옷 1개씩 (`START_KIT`, 전에는 무작위 5개), 회복약 단계가 바뀌는 던전 4 · 7 = 새 회복약 1개. `dungeon_ui._start_dungeon` 으로 새 게임 · 다음 던전 · 이어하기 시작을 묶고, 시작 아이템을 입고 연출로 던진 뒤 첫 전투를 시작. `QUEST_FIRST_BATTLE` 2 → 1. 던전 1 고정 요청을 1번째 전투에, 던진 세 개 (회복약 (소) · 검 · 갑옷 1개씩, line_max 3) 로 바꿈 (`dungeons.json`). 테스트: 시작 아이템 테스트 추가, `test_quest_timing` · `test_edge_cases` · `test_game_over_flow` · `test_dungeon_ui` (시작 아이템 · 전투 1 요청 확인) 수정, 275개 통과 · 실패 0. Xvfb 로 새 게임 화면 확인 (맵에 세 아이템, 전투 1/3 에 긴급 요청 회복약 (소) · 검 · 갑옷). 기획서 (변경 기록 0.7.4 · 4.1 · 7.1 · 7.4 · 요약), project.godot · TEST.md · aidlc-state 0.7.4, dungeon-difficulty.md 다시 생성.
 **Context**: 기획서 4.1 · 7.1 · 7.4
+
+---
+
+## 던전 1 시작 아이템 다시 5개 (0.7.5)
+**Timestamp**: 2026-12-09T22:14:30+09:00
+**User Input**: "아 처음던지는 아이템이 이미있었으면 5개로 다시 바꿔줘...."
+**AI Response**: 던전 1 시작 때 던지는 아이템을 5개로 되돌림: 회복약 (소) · 검 · 갑옷 1개씩 + 입고 풀에서 무작위 2개 (`DungeonFlow.START_COUNT_FIRST`, `start_drop_count`). 던전 4 · 7 새 회복약 1개, 전투 1 고정 요청 (회복약 · 검 · 갑옷) 은 그대로. 테스트 (`test_dungeon_ui` 시작 5개 · 세 아이템 포함, `test_quest_timing` 개수) 수정, 275개 통과 · 실패 0. 기획서 (0.7.5 변경 기록 · 4.1 · 7.1), project.godot · TEST.md · aidlc-state 0.7.5.
+**Context**: 기획서 4.1 · 7.1

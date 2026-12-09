@@ -90,6 +90,8 @@ func test_deferred_quest_is_retried_when_a_battle_starts() -> void:
 func test_start_drop_kit_and_new_potion() -> void:
 	# 던전 시작 때 먼저 던지는 아이템 (0.7.4): 던전 1 = 회복약 · 무기 · 방어구, 회복약 단계가 바뀌는 던전 4 · 7 = 새 회복약 1개
 	expect(DungeonFlow.start_drop(1) == ["potion_hp", "sword", "armor"], "dungeon 1 start kit")
+	expect(DungeonFlow.start_drop_count(1) == 5, "dungeon 1 throws 5 (kit 3 + 2 random)")
+	expect(DungeonFlow.start_drop_count(4) == 1 and DungeonFlow.start_drop_count(2) == 0, "other dungeons: only the new potion")
 	expect(DungeonFlow.start_drop(4) == ["potion_hp_m"] and DungeonFlow.start_drop(7) == ["potion_hp_l"], "new potion thrown when the tier changes")
 	for no in [2, 3, 5, 6, 8, 9, 10]:
 		expect(DungeonFlow.start_drop(no).is_empty(), "dungeon %d drops nothing at start" % no)

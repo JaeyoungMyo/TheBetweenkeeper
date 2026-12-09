@@ -130,6 +130,13 @@ static func start_drop(no: int) -> Array:
 
 
 const START_KIT := ["potion_hp", "sword", "armor"]
+## 던전 1 시작 때 던지는 아이템 수: START_KIT 3개 + 입고 풀에서 무작위 2개 (예전 시작 입고 5개와 같은 수)
+const START_COUNT_FIRST := 5
+
+
+## 던전 시작 때 던지는 아이템 수 (start_drop 의 고정 아이템 + 나머지는 무작위 입고)
+static func start_drop_count(no: int) -> int:
+	return START_COUNT_FIRST if no == 1 else start_drop(no).size()
 
 
 func quest_spec() -> Dictionary:

@@ -18,8 +18,8 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 	ui.start_run()
 	expect(DungeonManager.flow.state == DungeonFlow.State.IN_BATTLE, "first battle started")
 	var floor_ids := ItemManager.items.values().filter(func(it: ItemInstance) -> bool: return not before.has(it.instance_id)).map(func(it: ItemInstance) -> String: return String(it.data.item_id))
-	floor_ids.sort()
-	expect(floor_ids == ["armor", "potion_hp", "sword"], "dungeon 1 starts with the kit thrown on the map (%s)" % str(floor_ids))
+	expect(floor_ids.size() == 5, "dungeon 1 throws 5 items at start (%s)" % str(floor_ids))
+	expect(floor_ids.has("potion_hp") and floor_ids.has("sword") and floor_ids.has("armor"), "the kit (potion, sword, armor) is among them (%s)" % str(floor_ids))
 	expect(DungeonManager.quests.is_active(), "urgent request starts in battle 1 (0.7.4)")
 	var guard := 0
 	while DungeonManager.flow.state != DungeonFlow.State.VILLAGE_HANDOFF and guard < 5000:
