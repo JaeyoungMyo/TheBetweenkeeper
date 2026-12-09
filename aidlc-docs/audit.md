@@ -4329,3 +4329,11 @@ main_bg를 참고해줘"
 **User Input**: "휴식, 전투중에 퀘스트가 발생하면 시간이멈춤? 그런느낌으로 해줘. 퀘스트가 완료되면 다시 시간이 흐르는 느낌으로. 그러면 퀘스트중에 전투가 끝나거나 보스전이 시작되거나 하는 경우가 없어질꺼같은데?"
 **AI Response**: 0.9.0 (minor, 시간 규칙 변경). 요청 진행 중에는 dungeon_ui 의 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈추고 요청 제한 시간만 흐름, 진행 바에 "· 요청 중 (멈춤)". 일반 요청은 1번째 ~ 보스전 앞 전투 아무 데서나 (DungeonFlow.can_start_regular_quest, quest_last_battle = battle_total - 1), quest_fits · _fits_at · spawn_battles_spaced · BOSS_QUEST_GAP 삭제. 보스전 시작 때 미뤄 둔 일반 요청 버림 (0.8.0 측정의 보스전 중 일반 요청 버그 해결), 보스 요청은 한 번에 하나 (진행 중이면 다음은 기다림), 미뤄 둔 보스 요청은 boss_tick 에서 재시도. 보스전 시계 60 → 40초 (실제 약 1분). 바꾼 파일: scripts/ui_dungeon/dungeon_ui.gd, autoload/dungeon_manager.gd, scripts/dungeon/dungeon_flow.gd, scripts/dungeon/dungeon_rules.gd, data/dungeons/dungeons.json, tests (test_quest_fit 새로 3개, test_quest_timing 간격 테스트 삭제 · 보스 기다림, test_dungeon_ui 멈춤 확인), 기획서 (0.9.0 변경 기록, 7.5, 8.1), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 281개 통과 / 실패 0, Xvfb 캡처로 요청 중 전투 시간 16초 고정 · "요청 중 (멈춤)" 표시 확인. 남은 것: 0.9.0 밸런스 재측정.
 **Context**: 기획서 7.5 · 8.1, BR-R03, 0.8.0 밸런스 측정의 코드 확인 사항
+
+---
+
+## 보스전 시계 원복 (0.9.1)
+**Timestamp**: 2026-12-10T07:57:18+09:00
+**User Input**: "이제 보스전 시간을 원복해줘. 이대로면 너무길어져"
+**AI Response**: 0.9.1 (patch). 보스전 시계 40 → 36초 (0.8.0 값, 요청 중 멈춤은 유지). 바꾼 파일: data/dungeons/dungeons.json, tests/unit/test_quest_timing.gd (36초 · 요청 사이 11초 이상), 기획서 (0.9.1 변경 기록, 8.1), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 281개 통과 / 실패 0.
+**Context**: 기획서 8.1 보스전

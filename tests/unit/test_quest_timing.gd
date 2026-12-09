@@ -132,7 +132,7 @@ func test_quest_lines_respect_line_max() -> void:
 
 
 func test_boss_battle_is_the_last_battle() -> void:
-	# 0.8.0 보스전: 마지막 전투, 보스전 시계 40초 (0.9.0, 요청 중 멈춤), 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
+	# 0.8.0 보스전: 마지막 전투, 보스전 시계 36초 (0.9.1, 요청 중 멈춤), 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
 	var rng := RandomNumberGenerator.new()
 	for no in range(1, 11):
 		rng.seed = no
@@ -145,14 +145,14 @@ func test_boss_battle_is_the_last_battle() -> void:
 			var boss := i == flow.battle_total - 1
 			expect(flow.is_boss_battle() == boss, "dungeon %d battle %d boss flag" % [no, i + 1])
 			if boss:
-				expect(is_equal_approx(flow.battle_seconds(), 40.0), "boss clock 40 s")
+				expect(is_equal_approx(flow.battle_seconds(), 36.0), "boss clock 36 s")
 				var times := flow.boss_quest_times()
 				expect(times.size() >= 2 and times.size() <= 3, "2-3 boss quests (%s)" % str(times))
 				for k in times.size():
 					var end_at := float(times[k]) + 10.0
-					expect(float(times[k]) < 40.0, "boss quest inside the boss clock (%s)" % str(times))
+					expect(float(times[k]) < 36.0, "boss quest inside the boss clock (%s)" % str(times))
 					if k + 1 < times.size():
-						expect(float(times[k + 1]) - float(times[k]) >= 12.0, "at least 12 s of boss clock to clean up between quests (%s)" % str(times))
+						expect(float(times[k + 1]) - float(times[k]) >= 11.0, "at least 11 s of boss clock to clean up between quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
 				expect(int(spec["quantity"]) >= 1 and int(spec["quantity"]) <= 2 and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
 			else:
@@ -178,7 +178,7 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 	DungeonManager.boss_tick(2.5)
 	expect(DungeonManager.quests.is_active() and is_equal_approx(DungeonManager.quests.quest.time_limit, 10.0), "first boss quest (10 s) starts")
 	var left := DungeonManager.boss_queue.size()
-	DungeonManager.boss_tick(39.0)
+	DungeonManager.boss_tick(35.0)
 	expect(DungeonManager.boss_queue.size() == left, "next boss quest waits while one is active (0.9.0)")
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
