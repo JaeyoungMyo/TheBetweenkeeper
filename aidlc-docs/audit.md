@@ -4097,3 +4097,12 @@ main_bg를 참고해줘"
 **User Input**: "자 todo를 읽고 우선순위가 높고 만들기 쉬운것부터 해보자"
 **AI Response**: feature-todo.md 8가지 중 구현부가 남아 있고 시크릿 엔딩 (3번) 의 꽃 확인 화면이 되는 2번 도감을 먼저 함. scripts/ui/codex_panel.gd 를 다시 만듦 (아이콘 칸 격자 9열, 아이템 종류별 묶음, 못 찾은 칸 "?" · 카드 "???", 오른쪽 카드 = 큰 그림 · 이름 · 태그 · 설명 (아이템 첫 등장 던전, 스킬 레벨별 효과, 증강 효과 · 등급 색), 방향키 · Tab · 클릭 · ESC, 배운 스킬은 찾은 것으로). main_menu.gd · pause_menu.gd 에 도감 버튼, ui_text.gd 번역. 테스트: test_codex_screen.gd 4개 추가, test_main_menu 버튼 7개로 수정. 기획서 0.5.0 (변경 기록, 11.7, 11.8, 11.10), feature-todo.md 2번 완료 표시, TEST.md, project.godot, aidlc-state.md. 검증: tests=264 failed=0, 화면 캡처 (아이템 · 스킬 · 증강 탭) 확인.
 **Context**: 백로그 feature-todo.md 2번, 기획서 11.7
+
+---
+
+## 기능 TODO 5번: 회복약 소 · 중 · 대
+**Timestamp**: 2026-12-09T20:47:10+09:00
+**User Input**: "5번부터 하자. 포션시트에 포션은 이미있으니 그거쓰면되고,
+예시대로 진행해줘"
+**AI Response**: 회복약 3단계 구현 (예시대로 던전 1 ~ 3 소, 4 ~ 6 중, 7 ~ 10 대). 아이템: potion_hp = 회복약 (소) (포션 시트 (6,0), id 유지로 옛 저장 호환), 새 potion_hp_m 회복약 (중) (2,0), potion_hp_l 회복약 (대) (0,0). dungeon_items.json 회복약 자리 교체 (던전 4 · 7 new_items 에 추가). DungeonRules.potion_for · ensure_potion(ids, potion), 입고 보장 (dungeon_ui), 긴급 요청 spec["potion"] → QuestRules 는 그 회복약만 물약 줄에 쓰고 지난 단계 회복약은 빼며 없으면 대기. 마을: VillageRules.sell_key (지난 단계 회복약은 이름으로 따로 묶고 최소치 0 → 모두 판매), village_flow · 판매 자동화에 적용. storage_room.ITEM_IDS 추가. 테스트: test_potion_tiers.gd 4개 추가, 아이템 수 30 → 32 (test_story_gaps, test_item_icons, test_codex, test_codex_screen). 문서: 기획서 0.6.0 (변경 기록, 3절 흐름, 4.2 표, 긴급 요청 구성, 6.3, 7절 입고, 11.7, 요약), construction/dungeon-items.md, balance generate.py 재생성, feature-todo.md 5번 완료, TEST.md, project.godot, aidlc-state.md. 검증: tests=268 failed=0. 남은 것: 단계 전환 (던전 4 · 7) 직후 요청 대기 영향은 밸런스 시뮬레이션으로 아직 확인하지 않음.
+**Context**: 백로그 feature-todo.md 5번, 기획서 4.2 · 긴급 요청 · 6절

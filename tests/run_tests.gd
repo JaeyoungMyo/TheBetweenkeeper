@@ -37,6 +37,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_village_rules.gd",
 	"res://tests/unit/test_meta.gd",
 	"res://tests/unit/test_codex.gd",
+	"res://tests/unit/test_potion_tiers.gd",
 	"res://tests/unit/test_settings.gd",
 	"res://tests/unit/test_key_bindings.gd",
 	"res://tests/unit/test_junk_policy.gd",

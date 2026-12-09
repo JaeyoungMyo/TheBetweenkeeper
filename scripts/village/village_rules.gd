@@ -10,7 +10,15 @@ static func load_config(dungeon_no: int = 1) -> Dictionary:
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	var rows: Array = cfg["sell_reserve_by_dungeon"]
 	cfg["sell_reserve_by_category"] = rows[clampi(dungeon_no, 1, rows.size()) - 1]
+	cfg["potion"] = DungeonRules.potion_for(dungeon_no)
 	return cfg
+
+
+## 판매 목록의 묶음 이름: 보통은 분류, 지난 단계 회복약 (지금 던전 회복약이 아닌 물약) 은 아이템 이름 ("회복약 (소)") 으로 따로 묶어 모두 판다
+static func sell_key(config: Dictionary, item: ItemInstance) -> String:
+	if item.data.category == "물약" and config.has("potion") and String(item.data.item_id) != str(config["potion"]):
+		return item.data.display_name
+	return item.data.category
 
 
 ## 화면 안내용: 남기는 분류와 개수 ("물약 2개 · 무기 1개 · 방어구 1개 는 남겨요")
@@ -25,6 +33,8 @@ static func keep_text(config: Dictionary) -> String:
 
 ## 보관 최소치 (분류별, 던전마다 다름 = village.json sell_reserve_by_dungeon): 마을에서 그 분류를 이만큼 남긴다. 목록에 없는 분류는 전부 판다
 static func reserve_for(config: Dictionary, item: ItemInstance) -> int:
+	if sell_key(config, item) != item.data.category:
+		return 0  # 지난 단계 회복약은 남기지 않는다
 	return int((config["sell_reserve_by_category"] as Dictionary).get(item.data.category, config["sell_reserve_default"]))
 
 

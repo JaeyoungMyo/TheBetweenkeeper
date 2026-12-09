@@ -23,7 +23,7 @@
 - 마을 판매 시간 = 전투 수 평균 x 드랍 평균 x 아이템당 2.5초 (최소 30초, `data/village/village.json`)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다, `data/dungeons/dungeon_items.json`. 주문서는 입고 풀에 없고 입고 1개당 1.5% 추첨)
-1. potion_hp (회복약)
+1. potion_hp_l (회복약 (대))
 2. sword (검)
 3. dagger (단검)
 4. bread (빵)

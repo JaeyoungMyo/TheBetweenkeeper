@@ -29,7 +29,7 @@ func test_found_items_show_name_and_unknown_items_stay_hidden() -> void:
 	m.record_item("sword")
 	panel.show_panel()
 	await tree.process_frame
-	expect(panel._entries.size() == 30, "all 30 item cells (got %d)" % panel._entries.size())
+	expect(panel._entries.size() == 32, "all 32 item cells (got %d)" % panel._entries.size())
 	var sword := -1
 	var other := -1
 	for k in panel._entries.size():
@@ -37,7 +37,7 @@ func test_found_items_show_name_and_unknown_items_stay_hidden() -> void:
 			sword = k
 		elif other < 0:
 			other = k
-	expect(panel._summary.text.contains("1 / 30"), "summary counts found items: %s" % panel._summary.text)
+	expect(panel._summary.text.contains("1 / 32"), "summary counts found items: %s" % panel._summary.text)
 	panel._select(sword)
 	expect(panel._d_name.text == "검" and panel._d_icon.texture != null, "found item shows name and icon")
 	panel._select(other)

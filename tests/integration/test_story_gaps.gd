@@ -310,7 +310,7 @@ func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 			junk += 1
 		if "weight" in d:
 			bad.append(d.item_id)
-	expect(total == 30, "30 kinds (got %d)" % total)
+	expect(total == 32, "32 kinds (회복약 소 · 중 · 대 포함) (got %d)" % total)
 	expect(junk == 14 and bad.is_empty(), "14 junk kinds, no weight field (got %d, with weight %s)" % [junk, str(bad)])
 
 

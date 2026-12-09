@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 item_id = "potion_hp"
-display_name = "회복약"
+display_name = "회복약 (소)"
 category = "물약"
 icon_sheet = ExtResource("2")
-icon_cell = Vector2i(0, 0)
+icon_cell = Vector2i(6, 0)

@@ -5,15 +5,17 @@ extends RefCounted
 
 ## 긴급 요청 (실제 아이템 기준): 물약 1개를 먼저 고르고, 나머지 수량은 지금 존재하는 아이템 중 잡템 (재료 · 장신구) 을 뺀 것에서 고른다.
 ## 고른 아이템은 각각 한 번씩만 쓰므로 요청은 항상 채울 수 있다. 물약이 없으면 요청을 만들지 않는다 (빈 배열)
+## potion 을 주면 그 회복약만 물약 줄에 쓰고, 다른 단계의 회복약 (지난 던전의 소 · 중) 은 요청에 넣지 않는다 (마을에서 팔게 된다)
 const JUNK_CATEGORIES := ["재료", "장신구"]
 
 
-static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator) -> Array:
-	var potions: Array = items.filter(func(it: ItemInstance) -> bool: return it.data.category == "물약")
+static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator, potion: String = "") -> Array:
+	var stale := func(it: ItemInstance) -> bool: return potion != "" and it.data.category == "물약" and String(it.data.item_id) != potion
+	var potions: Array = items.filter(func(it: ItemInstance) -> bool: return it.data.category == "물약" and not stale.call(it))
 	if potions.is_empty() or quantity < 1:
 		return []
 	var first: ItemInstance = potions[rng.randi_range(0, potions.size() - 1)]
-	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and not JUNK_CATEGORIES.has(it.data.category))
+	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and not JUNK_CATEGORIES.has(it.data.category) and not stale.call(it))
 	# 수량을 채울 만큼 없으면 만들지 않는다 (요청은 모자라게 나오지 않는다. 대기열에서 기다린다)
 	if pool.size() < quantity - 1:
 		return []

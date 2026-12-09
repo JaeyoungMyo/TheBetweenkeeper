@@ -412,11 +412,11 @@ func _on_intake(count: int, kinds: Array) -> void:
 			ids.append(ScrollEffects.SCROLL_ITEM_ID)
 		else:
 			ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
-	# 입고 중 최소 1개는 물약으로 고정
+	# 입고 중 최소 1개는 그 던전의 회복약 (소 · 중 · 대) 으로 고정
 	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
 	var from := DELIVERY_SHELF.get_center()
 	var new_items: Array = []
-	var intake_ids: Array = DungeonRules.ensure_potion(ids)
+	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(DungeonManager.flow.dungeon_no))
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
 		var pos := intake_spot()
@@ -581,7 +581,7 @@ func _auto_sell(n: int) -> void:
 			break
 		if item.state != ItemInstance.State.INCOMING and item.state != ItemInstance.State.STORED:
 			continue
-		var cat: String = item.data.category
+		var cat: String = VillageRules.sell_key(village.config, item)
 		if int(left.get(cat, 0)) > 0:
 			if not StorageService.prepare_for_sale(item, room.shelf_of(item)):
 				continue

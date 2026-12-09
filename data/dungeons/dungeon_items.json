@@ -1,5 +1,5 @@
 {
-  "_note": "던전별 입고 아이템 목록. items 는 누적 목록이며 앞에서부터 그 던전 입고 풀이 된다. 주문서 (scroll) 는 여기 없다 (1.5% 추첨). intake_kinds 와 길이가 같아야 한다.",
+  "_note": "던전별 입고 아이템 목록. items 는 누적 목록이며 앞에서부터 그 던전 입고 풀이 된다. 주문서 (scroll) 는 여기 없다 (1.5% 추첨). intake_kinds 와 길이가 같아야 한다. 회복약은 던전 1 ~ 3 소 (potion_hp), 4 ~ 6 중 (potion_hp_m), 7 ~ 10 대 (potion_hp_l) 로 바뀐다 (items 의 첫 자리, DungeonRules.potion_for 와 같게).",
   "dungeons": [
     {
       "no": 1,
@@ -53,12 +53,13 @@
       "no": 4,
       "name": "오래된 광산",
       "new_items": [
+        "potion_hp_m",
         "ore_box",
         "pickaxe",
         "helmet"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_m",
         "sword",
         "dagger",
         "bread",
@@ -80,7 +81,7 @@
         "necklace"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_m",
         "sword",
         "dagger",
         "bread",
@@ -105,7 +106,7 @@
         "potato"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_m",
         "sword",
         "dagger",
         "bread",
@@ -128,12 +129,13 @@
       "no": 7,
       "name": "황야 협곡",
       "new_items": [
+        "potion_hp_l",
         "armor",
         "jerky",
         "sausage"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_l",
         "sword",
         "dagger",
         "bread",
@@ -164,7 +166,7 @@
         "short_blade"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_l",
         "sword",
         "dagger",
         "bread",
@@ -198,7 +200,7 @@
         "meat_chunk"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_l",
         "sword",
         "dagger",
         "bread",
@@ -235,7 +237,7 @@
         "arrow"
       ],
       "items": [
-        "potion_hp",
+        "potion_hp_l",
         "sword",
         "dagger",
         "bread",

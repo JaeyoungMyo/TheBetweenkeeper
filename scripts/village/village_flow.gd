@@ -75,7 +75,7 @@ func build_list() -> Dictionary:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.SOLD:
 			continue
-		var cat: String = item.data.category
+		var cat: String = VillageRules.sell_key(config, item)
 		counts[cat] = int(counts.get(cat, 0)) + 1
 		reserve[cat] = VillageRules.reserve_for(config, item)
 	var out := {}
@@ -95,7 +95,7 @@ func rebuild_list() -> void:
 ## 전달 선반의 아이템을 판정한다. 목록에 남은 분류면 팔고, 아니면 맵으로 던진다
 func _sell_ready() -> void:
 	for item: ItemInstance in output.items.duplicate():
-		var cat: String = item.data.category
+		var cat: String = VillageRules.sell_key(config, item)
 		output.items.erase(item)
 		if int(sell_list.get(cat, 0)) <= 0:
 			item.state = ItemInstance.State.INCOMING

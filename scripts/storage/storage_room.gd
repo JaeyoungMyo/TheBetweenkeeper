@@ -2,7 +2,7 @@
 class_name StorageRoom
 extends Node2D
 
-const ITEM_IDS := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
+const ITEM_IDS := ["potion_hp", "potion_hp_m", "potion_hp_l", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box",
 	"raw_meat", "chicken_leg", "meat_chunk", "sausage", "jerky", "egg", "bread", "mushroom", "carrot", "potato", "jam", "arrow", "bow", "long_sword", "pickaxe", "staff", "sickle", "short_blade", "medal", "necklace"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
 const ROOM := Rect2(24, 72, 1232, 552)

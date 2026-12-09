@@ -28,7 +28,7 @@ func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictio
 
 
 func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
-	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng)
+	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng, str(spec.get("potion", "")))
 	if lines.is_empty():
 		# 고정 요청은 버리고, 일반 요청은 재료가 모일 때까지 대기열에 남긴다 (수량이 모자라게 나오지 않는다)
 		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "deferred"}

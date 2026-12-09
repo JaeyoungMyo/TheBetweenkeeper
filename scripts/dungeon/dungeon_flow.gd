@@ -107,6 +107,7 @@ func quest_spec() -> Dictionary:
 		# 수량이 2개를 넘으면 한 개당 2초씩 더 준다 (많이 꺼내야 하는 후반 요청)
 		"time_limit": float(config["quest_time_limit_sec"]) + 2.0 * maxi(0, int(config["quest_quantity"]) - 2) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),
+		"potion": DungeonRules.potion_for(dungeon_no),  # 요청의 물약 줄은 이 던전의 회복약만
 	}
 	if config.has("fixed_quest_lines"):
 		spec["fixed_lines"] = config["fixed_quest_lines"]  # 고정 퀘스트 줄 (던전 1)
