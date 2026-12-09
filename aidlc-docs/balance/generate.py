@@ -59,7 +59,7 @@ def gen_dungeons():
     rows = []
     for x in dungeons:
         n = x["no"]
-        tl = x["quest_time_limit_sec"] + 2 * max(0, x["quest_quantity"] - 2)
+        tl = x["quest_time_limit_sec"]  # 0.7.3: 수량 보정 없음 (20초 고정)
         sell_time = max(vil["sell_min_time"], round((x["battle_min"] + x["battle_max"]) / 2 * (x["intake_min"] + x["intake_max"]) / 2 * vil["sell_sec_per_item"]))
         bmean = (x["battle_min"] + x["battle_max"]) / 2
         dmean = (x["intake_min"] + x["intake_max"]) / 2
@@ -83,7 +83,7 @@ def gen_dungeons():
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
-- 제한 시간 = 기본 `quest_time_limit_sec` + 2초 x (요청 수량 - 2) (스킬 · 증강 보너스 제외)
+- 제한 시간 = `quest_time_limit_sec` (0.7.3 부터 20초 고정, 스킬 · 증강 보너스 제외)
 - 마을 판매 시간 = 전투 수 평균 x 드랍 평균 x 아이템당 {vil["sell_sec_per_item"]}초 (최소 {vil["sell_min_time"]}초, `data/village/village.json`)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다, `data/dungeons/dungeon_items.json`. 주문서는 입고 풀에 없고 입고 1개당 1.5% 추첨)

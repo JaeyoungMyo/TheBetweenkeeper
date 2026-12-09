@@ -22,7 +22,8 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	config = DungeonTable.get_config(no)
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
-	quest_battles = DungeonRules.spawn_battles(battle_total, int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
+	# 요청은 2번째 전투부터, 던전이 끝나기 전에 끝날 수 있는 전투까지만 고른다 (BR-R03)
+	quest_battles = DungeonRules.spawn_battles(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
 	battle_index = 0
@@ -32,13 +33,28 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 
 ## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
 const BATTLE_SECONDS := 16.0
+## 전투 사이 쉬는 시간 (초). 요청 시간은 이때도 흐른다
+const BATTLE_GAP_SECONDS := 4.0
 
 
 ## 요청이 던전 끝나기 전에 끝날 수 있는지 (BR-R03, FD3-Q1 A).
-## 현재 전투의 남은 시간 + 남은 전투 수 × 전투 길이 ≥ 제한 시간 이면 true (같을 때도 true)
+## 현재 전투의 남은 시간 + 남은 전투 수 × (쉬는 시간 + 전투 길이) ≥ 제한 시간 이면 true (같을 때도 true)
 func quest_fits(current_battle_remaining: float, time_limit: float) -> bool:
-	var later := battle_total - battle_index
-	return current_battle_remaining + float(later) * BATTLE_SECONDS >= time_limit
+	return _fits_at(battle_index, current_battle_remaining, time_limit)
+
+
+func _fits_at(index: int, current_battle_remaining: float, time_limit: float) -> bool:
+	var later := battle_total - index
+	return current_battle_remaining + float(later) * (BATTLE_GAP_SECONDS + BATTLE_SECONDS) >= time_limit
+
+
+## 요청을 낼 수 있는 마지막 전투 (전투가 시작될 때 낸 요청이 던전 끝나기 전에 끝나는 마지막 전투)
+func quest_last_battle() -> int:
+	var limit := float(quest_spec()["time_limit"])
+	var last := battle_total
+	while last > 0 and not _fits_at(last, BATTLE_SECONDS, limit):
+		last -= 1
+	return last
 
 
 ## 전투 시작. 이번 전투에서 발생할 퀘스트 수를 돌려준다
@@ -106,8 +122,8 @@ func quest_spec() -> Dictionary:
 	var spec := {
 		"quantity": int(config["quest_quantity"]),
 		"line_max": int(config["line_max"]),
-		# 수량이 2개를 넘으면 한 개당 2초씩 더 준다 (많이 꺼내야 하는 후반 요청)
-		"time_limit": float(config["quest_time_limit_sec"]) + 2.0 * maxi(0, int(config["quest_quantity"]) - 2) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
+		# 기본 20초 고정 (0.7.3) + 요청 제한시간 스킬 + 증강
+		"time_limit": float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),  # 요청의 물약 줄은 이 던전의 회복약만
 	}

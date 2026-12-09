@@ -24,11 +24,32 @@ func test_quests_can_start_from_the_second_battle() -> void:
 	expect(flow.quest_battles == [2], "dungeon 1 keeps its fixed quest at battle 2")
 
 
-func test_time_bonus_is_half_of_before() -> void:
+func test_time_bonus_is_five_seconds_per_level() -> void:
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
-	expect(is_equal_approx(float(cfg["quest_time_per_level"]), 2.5), "skills.json quest_time_per_level 2.5")
+	expect(is_equal_approx(float(cfg["quest_time_per_level"]), 5.0), "skills.json quest_time_per_level 5")
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "time_bonus")[0]
-	expect(skill["effects"] == ["긴급 요청 제한 시간 +2.5초", "긴급 요청 제한 시간 +5초", "긴급 요청 제한 시간 +7.5초"], "effect text matches: %s" % str(skill["effects"]))
+	expect(skill["effects"] == ["긴급 요청 제한 시간 +5초", "긴급 요청 제한 시간 +10초", "긴급 요청 제한 시간 +15초"], "effect text matches: %s" % str(skill["effects"]))
+
+
+func test_dungeon_battles_and_quests_0_7_3() -> void:
+	# 전투 수 고정 (1 · 2 = 3, 3 · 4 = 4, 5 · 6 = 5, 7 = 6, 8 = 7, 9 = 8, 10 = 9), 요청 제한 시간 20초 고정, 요청 수량 최대 7
+	var battles := [3, 3, 4, 4, 5, 5, 6, 7, 8, 9]
+	var rng := RandomNumberGenerator.new()
+	for no in range(1, 11):
+		var c := DungeonTable.get_config(no)
+		expect(int(c["battle_min"]) == battles[no - 1] and int(c["battle_max"]) == battles[no - 1], "dungeon %d has %d battles" % [no, battles[no - 1]])
+		expect(int(c["quest_time_limit_sec"]) == 20 and int(c["quest_quantity"]) <= 7, "dungeon %d: 20 s limit, at most 7 items" % no)
+		var flow := DungeonFlow.new()
+		rng.seed = no
+		flow.start(no, rng)
+		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), 20.0 + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add")), "dungeon %d time limit is 20 s + bonuses" % no)
+		expect(flow.quest_battles.size() == mini(int(c["quest_count"]), flow.quest_last_battle() - 1) or no == 1, "dungeon %d: every configured quest gets a battle (%s)" % [no, str(flow.quest_battles)])
+		for b in flow.quest_battles:
+			expect(b >= 2 and b < flow.battle_total, "dungeon %d quest at battle %d fits before the end" % [no, b])
+	var last := DungeonFlow.new()
+	rng.seed = 3
+	last.start(10, rng)
+	expect(last.quest_battles.size() == 7, "dungeon 10: all 7 quests appear (%s)" % str(last.quest_battles))
 
 
 func test_scroll_is_never_a_quest_line() -> void:

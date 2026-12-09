@@ -10,7 +10,7 @@ func test_quest_fits_only_when_remaining_battles_cover_time_limit() -> void:
 	var total := flow.battle_total
 	flow.battle_index = 1  # 첫 전투 중 (남은 전투 = total - 1)
 	var later := total - 1
-	var at_start := DungeonFlow.BATTLE_SECONDS + float(later) * DungeonFlow.BATTLE_SECONDS
+	var at_start := DungeonFlow.BATTLE_SECONDS + float(later) * (DungeonFlow.BATTLE_GAP_SECONDS + DungeonFlow.BATTLE_SECONDS)  # 쉬는 시간도 요청 시간이 흐른다
 	expect(flow.quest_fits(DungeonFlow.BATTLE_SECONDS, at_start), "exactly enough time fits")
 	expect(not flow.quest_fits(DungeonFlow.BATTLE_SECONDS, at_start + 0.5), "one more second does not fit")
 	# 마지막 전투에서는 남은 전투가 없어서 16초 제한 시간만 맞는다

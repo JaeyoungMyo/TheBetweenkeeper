@@ -25,7 +25,7 @@ static func intake_spot() -> Vector2:
 	return Vector2(randf_range(last.position.x, last.end.x), randf_range(last.position.y, last.end.y))
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := 16.0
-const BATTLE_GAP_SEC := 4.0
+const BATTLE_GAP_SEC := DungeonFlow.BATTLE_GAP_SECONDS
 
 var room: StorageRoom
 ## 주문서 추첨용 (입고 때마다 쓴다)
