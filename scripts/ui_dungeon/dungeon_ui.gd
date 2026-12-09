@@ -97,10 +97,16 @@ func _ready() -> void:
 
 ## 튜토리얼 완료 후 던전 1 을 시작한다 (U3-CG-2 = A)
 func start_run() -> void:
-	DungeonManager.start_dungeon(1)
+	_start_dungeon(1)
+
+
+## 던전 시작: 시작 아이템 (던전 1 = 회복약 · 무기 · 방어구, 회복약 단계가 바뀌면 새 회복약) 을 먼저 던져 두고 첫 전투를 시작한다
+func _start_dungeon(no: int) -> void:
+	DungeonManager.start_dungeon(no)
 	_running = true
-	# 시작하자마자 할 일이 있도록 아이템 5개를 먼저 입고한다 (첫 전투 입고와 별개)
-	_on_intake(5, [])
+	var kit: Array = DungeonFlow.start_drop(no)
+	if not kit.is_empty():
+		_on_intake(kit.size(), kit)
 	_begin_battle()
 
 
@@ -661,9 +667,7 @@ func resume_at_village() -> void:
 
 ## 이어하기: 상점 완료 저장 시점 → 다음 던전 시작
 func resume_next_dungeon() -> void:
-	DungeonManager.start_dungeon(DungeonManager.flow.dungeon_no + 1)
-	_running = true
-	_begin_battle()
+	_start_dungeon(DungeonManager.flow.dungeon_no + 1)
 
 
 ## 상점 종료 후 다음 던전을 시작한다
@@ -676,9 +680,7 @@ func _finish_village() -> void:
 		return
 	# 마을 판매 결과를 저장한다 (BR-V12, RQ2 B). 이어하기는 다음 던전부터 시작한다
 	SaveService.save_point("village_clear")
-	DungeonManager.start_dungeon(DungeonManager.flow.dungeon_no + 1)
-	_running = true
-	_begin_battle()
+	_start_dungeon(DungeonManager.flow.dungeon_no + 1)
 	room.show_message("%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no))
 
 

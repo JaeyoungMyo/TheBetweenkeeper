@@ -6,7 +6,7 @@
     "battle_max": 3,
     "quest_count": 1,
     "quest_quantity": 3,
-    "line_max": 1,
+    "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
     "intake_min": 6,
@@ -18,11 +18,19 @@
       "sword",
       "sword"
     ],
-    "fixed_quest_battle": 2,
+    "fixed_quest_battle": 1,
     "fixed_quest_lines": [
       {
         "item_kind": "potion_hp",
-        "required": 2
+        "required": 1
+      },
+      {
+        "item_kind": "sword",
+        "required": 1
+      },
+      {
+        "item_kind": "armor",
+        "required": 1
       }
     ],
     "intake_kinds": 6,

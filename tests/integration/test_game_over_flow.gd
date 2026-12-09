@@ -31,6 +31,7 @@ func test_failed_request_collapses_hero_without_game_over() -> void:
 	dm.reset_run()
 	im.reset_run()
 	dm.start_dungeon(1)
+	dm.flow.quest_battles.clear()  # 던전 1 의 전투 1 고정 요청 없이 (이 테스트의 요청만)
 	dm.start_battle()
 	var collapsed := [0]
 	dm.hero_collapsed.connect(func(n: int) -> void: collapsed[0] = n)

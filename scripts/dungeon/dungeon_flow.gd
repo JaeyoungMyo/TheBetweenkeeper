@@ -13,8 +13,8 @@ var rng: RandomNumberGenerator
 var quest_battles: Array[int] = []
 var sleep_left := 0.0
 var village_handoffs := 0
-## 긴급 요청이 나올 수 있는 첫 전투 (0.7.2: 3 → 2. 던전 1 은 fixed_quest_battle 2 로 고정)
-const QUEST_FIRST_BATTLE := 2
+## 긴급 요청이 나올 수 있는 첫 전투 (0.7.4: 1번째 전투부터. 던전 1 은 fixed_quest_battle 1 로 고정)
+const QUEST_FIRST_BATTLE := 1
 
 
 func start(no: int, rng: RandomNumberGenerator) -> void:
@@ -22,7 +22,7 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	config = DungeonTable.get_config(no)
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
-	# 요청은 2번째 전투부터, 던전이 끝나기 전에 끝날 수 있는 전투까지만 고른다 (BR-R03)
+	# 요청은 1번째 전투부터, 던전이 끝나기 전에 끝날 수 있는 전투까지만 고른다 (BR-R03)
 	quest_battles = DungeonRules.spawn_battles(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
@@ -116,6 +116,20 @@ func fixed_intake_kinds() -> Array:
 	if battle_index == 1 and config.has("fixed_intake_battle1"):
 		return config["fixed_intake_battle1"]
 	return []
+
+
+## 던전을 시작할 때 맵에 먼저 던져 두는 아이템 (전투 1 의 긴급 요청을 채울 수 있게).
+## 던전 1 = 회복약 · 무기 · 방어구 1개씩, 회복약 단계가 바뀌는 던전 (4 · 7) = 새 회복약 1개
+static func start_drop(no: int) -> Array:
+	if no == 1:
+		return START_KIT.duplicate()
+	var potion := DungeonRules.potion_for(no)
+	if no > 1 and potion != DungeonRules.potion_for(no - 1):
+		return [potion]
+	return []
+
+
+const START_KIT := ["potion_hp", "sword", "armor"]
 
 
 func quest_spec() -> Dictionary:

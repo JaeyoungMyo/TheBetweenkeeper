@@ -1,4 +1,4 @@
-# 긴급 요청 시기 · 구성 (0.7.2): 요청은 2번째 전투부터, 요청 제한시간 스킬은 레벨당 +2.5초,
+# 긴급 요청 시기 · 구성 (0.7.2 · 0.7.4): 요청은 1번째 전투부터 (0.7.4, 전에는 2번째), 요청 제한시간 스킬은 레벨당 +2.5초,
 # 주문서는 요청 줄에 들어가지 않고, 물건이 모자라 미뤄 둔 요청은 다음 전투가 시작될 때 다시 본다
 extends TestBase
 
@@ -7,21 +7,21 @@ func _item(id: int, path: String) -> ItemInstance:
 	return ItemInstance.new(id, load("res://data/items/%s.tres" % path), 0)
 
 
-func test_quests_can_start_from_the_second_battle() -> void:
+func test_quests_can_start_from_the_first_battle() -> void:
 	var flow := DungeonFlow.new()
 	var rng := RandomNumberGenerator.new()
-	var seen_second := false
+	var seen_first := false
 	for seed in 60:
 		rng.seed = seed
 		flow.start(5, rng)
 		for b in flow.quest_battles:
-			expect(b >= 2 and b <= flow.battle_total, "quest battle %d within 2..%d" % [b, flow.battle_total])
-		if flow.quest_battles.has(2):
-			seen_second = true
-	expect(seen_second, "battle 2 is picked for some seeds")
+			expect(b >= 1 and b <= flow.battle_total, "quest battle %d within 1..%d" % [b, flow.battle_total])
+		if flow.quest_battles.has(1):
+			seen_first = true
+	expect(seen_first, "battle 1 is picked for some seeds")
 	rng.seed = 1
 	flow.start(1, rng)
-	expect(flow.quest_battles == [2], "dungeon 1 keeps its fixed quest at battle 2")
+	expect(flow.quest_battles == [1], "dungeon 1 fixed quest at battle 1")
 
 
 func test_time_bonus_is_five_seconds_per_level() -> void:
@@ -43,9 +43,9 @@ func test_dungeon_battles_and_quests_0_7_3() -> void:
 		rng.seed = no
 		flow.start(no, rng)
 		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), 20.0 + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add")), "dungeon %d time limit is 20 s + bonuses" % no)
-		expect(flow.quest_battles.size() == mini(int(c["quest_count"]), flow.quest_last_battle() - 1) or no == 1, "dungeon %d: every configured quest gets a battle (%s)" % [no, str(flow.quest_battles)])
+		expect(flow.quest_battles.size() == mini(int(c["quest_count"]), flow.quest_last_battle()) or no == 1, "dungeon %d: every configured quest gets a battle (%s)" % [no, str(flow.quest_battles)])
 		for b in flow.quest_battles:
-			expect(b >= 2 and b < flow.battle_total, "dungeon %d quest at battle %d fits before the end" % [no, b])
+			expect(b >= 1 and b < flow.battle_total, "dungeon %d quest at battle %d fits before the end" % [no, b])
 	var last := DungeonFlow.new()
 	rng.seed = 3
 	last.start(10, rng)
@@ -68,7 +68,7 @@ func test_deferred_quest_is_retried_when_a_battle_starts() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	DungeonManager.flow.start(2, rng)
-	DungeonManager.flow.quest_battles = []
+	DungeonManager.flow.quest_battles.clear()
 	DungeonManager.flow.battle_total = 5
 	# 물약이 없어 요청을 만들 수 없다: 대기열에 남는다
 	var r := DungeonManager.quests.spawn(DungeonManager.flow.quest_spec(), [], rng)
@@ -85,3 +85,11 @@ func test_deferred_quest_is_retried_when_a_battle_starts() -> void:
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
+
+
+func test_start_drop_kit_and_new_potion() -> void:
+	# 던전 시작 때 먼저 던지는 아이템 (0.7.4): 던전 1 = 회복약 · 무기 · 방어구, 회복약 단계가 바뀌는 던전 4 · 7 = 새 회복약 1개
+	expect(DungeonFlow.start_drop(1) == ["potion_hp", "sword", "armor"], "dungeon 1 start kit")
+	expect(DungeonFlow.start_drop(4) == ["potion_hp_m"] and DungeonFlow.start_drop(7) == ["potion_hp_l"], "new potion thrown when the tier changes")
+	for no in [2, 3, 5, 6, 8, 9, 10]:
+		expect(DungeonFlow.start_drop(no).is_empty(), "dungeon %d drops nothing at start" % no)
