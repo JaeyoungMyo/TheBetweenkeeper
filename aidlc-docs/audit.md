@@ -4122,3 +4122,11 @@ main_bg를 참고해줘"
 **User Input**: "후반 던전 잡템수를 늘려줘"
 **AI Response**: 안에서 후반 던전 잡템을 늘려 (6 ~ 10 던전 6 · 7 · 8 · 9 · 9종, 추가 11종: 고드름, 모래 주머니, 방울뱀, 화산 돌, 불의 구슬, 묘비 조각, 박쥐 날개, 거미, 저주받은 책, 마왕의 반지, 보라 수정) 바로 적용함. data/items 새 41종 (.tres, items_sheet 칸), 아이콘 틀린 4종 수정 (달걀 · 화살 · 광석 상자 · 생고기). dungeon_items.json 다시 만듦 (items = 회복약 + 누적 무기 · 방어구 + 그 던전 junk, 새 키 junk), dungeons.json intake_kinds = 6 · 6 · 7 · 10 · 11 · 15 · 17 · 21 · 22 · 23. storage_room.ITEM_IDS 전체 73종, 도감 잡템 설명 · 던전 순 정렬. 테스트: test_potion_tiers 에 잡템 테스트 추가, 개수 · 곡선 테스트 수정 (test_edge_cases, test_story_gaps, test_item_icons, test_codex, test_codex_screen). 문서: 기획서 0.7.0 (변경 기록, 4.2 표, 8.2 표, 11.7, 요약), construction/dungeon-items.md 다시 만듦, junk-by-dungeon-plan.md 적용 결과, feature-todo.md 4번, balance generate.py 재생성, TEST.md, project.godot, aidlc-state.md. 검증: tests=269 failed=0, 도감 73종 화면 캡처 확인. 남은 것: 밸런스 시뮬레이션 (초보 · 일반 · 숙련) 은 돌리지 않음.
 **Context**: 백로그 feature-todo.md 4번, 기획서 4.2 · 8.2
+
+---
+
+## 질문: 마왕성 잡템 9종인데 입고 종류가 1개만 느는 이유
+**Timestamp**: 2026-12-09T21:03:19+09:00
+**User Input**: "마왕성에 새로생긴 잡템이 9개인데 왜 입고종류수는 1개밖에안늘어?"
+**AI Response**: 답변만 함 (코드 변경 없음). 입고 종류 = 회복약 1 + 누적 무기 · 방어구 + 그 던전 잡템. 던전 9 = 1 + 12 + 9 = 22, 던전 10 = 1 + 13 (낫 추가) + 9 = 23. 잡템은 던전별로 바뀌므로 (9 → 9종 교체) 앞 던전보다 늘어나는 것은 새 무기 낫 1종뿐. 지금 기준과 같은 증가를 원하면 잡템 수를 늘리거나 잡템 일부를 다음 던전까지 이어지게 하는 방법을 제안.
+**Context**: 기획서 8.2, 0.7.0 던전별 잡템
