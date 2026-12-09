@@ -31,7 +31,7 @@ func test_speed_bonus_and_max_level() -> void:
 	m.upgrade("speed")
 	m.upgrade("speed")
 	m.upgrade("speed")
-	expect(is_equal_approx(m.speed_bonus(), 0.3), "3 levels give +30%% (got %f)" % m.speed_bonus())
+	expect(is_equal_approx(m.speed_bonus(), 0.6), "3 levels give +60%% (0.2 per level, got %f)" % m.speed_bonus())
 	expect(m.next_cost("speed") == -1 and not m.upgrade("speed"), "speed is at max level")
 
 

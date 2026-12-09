@@ -20,6 +20,8 @@ var codex_augments: Array = []
 var SKILLS: Array = []
 var DASH_COOLDOWN: Array = []
 var POINT_RULES: Dictionary = {}
+## 이동 속도 스킬 레벨당 더하는 비율 (skills.json speed_per_level, 0.2 = 레벨마다 +20%)
+var SPEED_PER_LEVEL := 0.2
 
 
 func _init() -> void:
@@ -27,6 +29,7 @@ func _init() -> void:
 	SKILLS = d["skills"]
 	DASH_COOLDOWN = d["dash_cooldown"]
 	POINT_RULES = d["point_rules"]
+	SPEED_PER_LEVEL = float(d.get("speed_per_level", SPEED_PER_LEVEL))
 
 
 func _ready() -> void:
@@ -111,7 +114,7 @@ func rebirth() -> void:
 
 
 func speed_bonus() -> float:
-	return 0.1 * level("speed")
+	return SPEED_PER_LEVEL * level("speed")
 
 
 ## 줍기 범위 보너스 (비율): 스킬 레벨 x 25%

@@ -48,7 +48,7 @@
         8,
         12
       ],
-      "effect": "이동 속도 +10% (레벨마다)",
+      "effect": "이동 속도 +20% (레벨마다)",
       "requires": "sp_gain",
       "requires_level": 1
     },

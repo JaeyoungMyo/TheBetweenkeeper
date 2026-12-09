@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.3.6)
+# 테스트 목록 (버전 0.3.7)
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
 최종 자동 테스트 결과: **255개 통과, failed=0, SCRIPT ERROR 0** (2026-12-08).
@@ -36,7 +36,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 운반 개수 | `test_carry_capacity.gd` | 2 | 기본 2, 증강 · 스킬 합쳐 최대 15, 범위 clamp |
 | 경제 · 증강 | `test_economy.gd` | 9 | 증강 구매 (SP 차감 · 적용), 등급별 가격, SP 부족 거부, 증강마다 1번 (에픽 가방 포함), 무료 리롤, 새 증강 (줍기 범위 노말 · 레어 1번씩), 줍기 범위 스킬 레벨당 +25% |
 | 증강 등급 | `test_augment_rarity.gd` | 4 | 등급 가중치 60 · 30 · 10, 등급 안 균등 추첨 |
-| 영구 진행 | `test_meta.gd` | 13 | 스킬 비용 · 선행 조건, 찍기, 초기화 (환급 20 SP), 판 적립 (SP + 환생 포인트 합산, 판당 1회) |
+| 영구 진행 | `test_meta.gd` | 13 | 스킬 비용 · 선행 조건, 찍기, 이동 속도 레벨당 +20% (3레벨 +60%), 초기화 (환급 20 SP), 판 적립 (SP + 환생 포인트 합산, 판당 1회) |
 | 도감 | `test_codex.gd` | 2 | 얻은 것만 기록, 한 번만 기록, 저장 후 유지, 전체 수 (아이템 30, 증강 11) |
 | 던전 규칙 | `test_dungeon_rules.gd` | 4 | 전투 수, 입고 범위, 입고 종류 풀, 물약 고정 (`ensure_potion`) |
 | 던전 속성 | `test_dungeon_properties.gd` | 3 | 던전 규칙 불변식 (PBT) |

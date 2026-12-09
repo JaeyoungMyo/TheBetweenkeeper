@@ -4031,3 +4031,11 @@ main_bg를 참고해줘"
 **User Input**: "스킬 1레벨당 몇배빨라지는거야?"
 **AI Response**: 레벨마다 기본 속도의 +10% 를 더하는 방식 (곱이 아님) 이라고 답함: 0레벨 1.0배 180, 1레벨 1.1배 198, 2레벨 1.2배 216, 3레벨 1.3배 234 (px/s). 증강 +10% 도 더해져 최대 1.4배 252. 코드 변경 없음.
 **Context**: 질문 (autoload/meta_service.gd speed_bonus, player_controller.gd current_speed)
+
+---
+
+## 이동 속도 스킬 레벨당 +20%
+**Timestamp**: 2026-12-09T19:57:06+09:00
+**User Input**: "0.2배씩 늘게해줘"
+**AI Response**: 이동 속도 스킬을 레벨당 +10% → +20% (1.2 · 1.4 · 1.6배) 로 바꿈. data/skills/skills.json 에 speed_per_level 0.2 추가, desc · effects 문구 (+20 · 40 · 60%), autoload/meta_service.gd speed_bonus 가 SPEED_PER_LEVEL 을 읽음. 비용은 그대로. tests/unit/test_meta.gd 기대값 0.3 → 0.6. aidlc-docs/balance/generate.py 로 skill-points.md · skill-tree.json 재생성. 버전 patch 0.3.6 → 0.3.7 (project.godot, 기획서 머리말 · 변경 기록 · 5.4 스킬 표, TEST.md, aidlc-state). 검증: tests=255 failed=0.
+**Context**: 기획서 5.4 스킬, 일반 수정 요청 (값 조정)
