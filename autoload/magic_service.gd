@@ -7,8 +7,6 @@ signal changed
 
 ## 그룹별 현재 지속 효과: {"id": String, "left": float, "effect": Dictionary}
 var _active := {}
-## 선반 패널이 열려 있는 동안 true: 시간 정지 (SCR-12)
-var frozen := false
 
 
 func _ready() -> void:
@@ -43,7 +41,7 @@ func _apply_timed(e: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if frozen or _active.is_empty():
+	if _active.is_empty():  # 창이 열려 있어도 효과 시간은 흐른다 (INV-15, SCR-12 시간 정지 폐지)
 		return
 	for group in _active.keys():
 		var cur: Dictionary = _active[group]

@@ -66,14 +66,12 @@ func test_last_speed_effect_wins() -> void:
 	svc.free()
 
 
-func test_timed_effects_expire_and_freeze_pauses() -> void:
+func test_timed_effects_expire() -> void:
 	var svc = load("res://autoload/magic_service.gd").new()
 	svc._apply_timed(ScrollEffects.find("speed_x2"))
-	svc.frozen = true
-	svc._process(100.0)
-	expect(svc.speed_mul() == 2.0, "frozen: no time passes")
-	svc.frozen = false
-	svc._process(31.0)
+	svc._process(29.0)
+	expect(svc.speed_mul() == 2.0, "still active before 30s")
+	svc._process(2.0)
 	expect(svc.speed_mul() == 1.0, "expired after 30s")
 	svc.free()
 

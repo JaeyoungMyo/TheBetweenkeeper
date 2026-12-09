@@ -89,6 +89,13 @@ func start_battle() -> void:
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))
+	# 물건이 모자라 미뤄 둔 요청은 전투가 시작될 때 다시 본다 (QuestController.activate_pending)
+	if not quests.is_active() and not quests.pending.is_empty() and flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
+		var ended: Array = quests.activate_pending(_quest_items(), rng)
+		if quests.is_active() or not ended.is_empty():
+			_begin_quest()
+		for e in ended:
+			_handle(e)
 
 
 func finish_battle() -> void:
@@ -127,7 +134,7 @@ func put_in_delivery(item: ItemInstance) -> void:
 	delivery_changed.emit()
 
 
-## 바닥 게임오버 기준: 40 + 게임오버 완화 증강 (+5, 최대 2회) + 게임오버 완화 스킬 (+10 레벨마다)
+## 바닥 게임오버 기준: 35 (FLOOR_OVERFLOW) + 게임오버 완화 증강 (+5, augments.json max 회) + 게임오버 완화 스킬 (+10 레벨마다)
 func floor_limit() -> int:
 	return FLOOR_OVERFLOW + 5 * int(EconomyManager.augments.get("floor_add", 0)) + MetaService.floor_limit_bonus()
 

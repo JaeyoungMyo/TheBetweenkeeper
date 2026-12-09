@@ -156,7 +156,12 @@ func test_scroll_timer_runs_while_window_open() -> void:
 	await _frames(2)
 	await _key(KEY_E)
 	await _frames(2)
-	expect(not MagicService.frozen, "effect time keeps running with the window open (INV-15)")
+	MagicService._apply_timed(ScrollEffects.find("speed_x2"))
+	var before := float(MagicService._active.values()[0]["left"])
+	await _frames(10)
+	var after := float(MagicService._active.values()[0]["left"])
+	expect(after < before, "effect time keeps running with the window open (INV-15)")
+	MagicService._active.clear()
 	room.free()
 
 

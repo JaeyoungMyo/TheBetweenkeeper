@@ -374,7 +374,6 @@ func _process(_d: float) -> void:
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))
-	MagicService.frozen = false  # 창이 열려 있어도 주문서 효과 시간은 흐른다 (INV-15, SCR-12 폐지)
 	_magic_text_left = maxf(0.0, _magic_text_left - _d)
 	_update_magic_label()
 	_update_inventory()

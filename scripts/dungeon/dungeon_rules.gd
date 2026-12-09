@@ -7,7 +7,6 @@ static func roll_battle_count(rng: RandomNumberGenerator, min_n: int, max_n: int
 	return rng.randi_range(min_n, max_n)
 
 
-## 입고 종류 순서: 던전이 깊어질수록 앞에서부터 종류가 하나씩 늘어난다 (던전 1 = 3종류, 던전 10 = 전부)
 ## 입고 한 번에 그 던전의 회복약이 최소 1개 들어온다 (긴급 요청의 물약 줄을 항상 채울 수 있게)
 const GUARANTEED_POTION := "potion_hp"
 ## 회복약 단계: [이 던전부터, 아이템 id]. 던전 1 ~ 3 소, 4 ~ 6 중, 7 ~ 10 대 (dungeon_items.json 과 같게)

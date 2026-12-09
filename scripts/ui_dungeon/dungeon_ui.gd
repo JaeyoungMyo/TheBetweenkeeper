@@ -408,7 +408,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var ids: Array = []
 	for i in count:
 		if i >= kinds.size() and ScrollEffects.is_scroll_roll(_magic_rng):
-			# 주문서 (SCR-01): 요청 아이템 자리가 아닌 입고 한 개마다 1%
+			# 주문서 (SCR-01): 요청 아이템 자리가 아닌 입고 한 개마다 1.5% (ScrollEffects.SCROLL_CHANCE)
 			ids.append(ScrollEffects.SCROLL_ITEM_ID)
 		else:
 			ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
