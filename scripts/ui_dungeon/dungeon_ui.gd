@@ -466,6 +466,8 @@ func _on_hero_collapsed(count: int) -> void:
 	for k in flying.size():
 		_fly_item(flying[k][0], flying[k][1], k * 0.06)
 	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
+	if room.has_method("shake"):
+		room.shake(14.0, 0.55)  # 화면 흔들림 (방만 흔들고 HUD 는 그대로)
 	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
 
 

@@ -339,7 +339,32 @@ func _show_message_at(text: String, pos: Vector2, align: HorizontalAlignment) ->
 		message.size = Vector2.ZERO)
 
 
+## 화면 흔들기 (용사 쓰러짐 등): 남은 시간 · 전체 시간 · 세기 (픽셀). 방 (월드) 만 흔들고 HUD (CanvasLayer) 는 그대로 둔다
+var _shake_left := 0.0
+var _shake_total := 0.0
+var _shake_power := 0.0
+
+
+## 방 그림을 잠깐 흔든다. 세기는 시간에 따라 줄어들고 끝나면 제자리 (0, 0) 로 돌아온다
+func shake(power := 12.0, duration := 0.5) -> void:
+	_shake_power = maxf(_shake_power if _shake_left > 0.0 else 0.0, power)
+	_shake_total = maxf(duration, 0.01)
+	_shake_left = _shake_total
+
+
+func _update_shake(d: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left = maxf(0.0, _shake_left - d)
+	if _shake_left <= 0.0:
+		position = Vector2.ZERO
+		return
+	var k := _shake_left / _shake_total
+	position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_power * k * k
+
+
 func _process(_d: float) -> void:
+	_update_shake(_d)
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
 			v.position = player.position + Vector2(0, -18 - 8 * ItemManager.carried_ids.find(v.item.instance_id))

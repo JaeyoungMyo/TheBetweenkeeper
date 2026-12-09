@@ -83,3 +83,19 @@ func test_tutorial_quest_failure_spawns_the_quest_again() -> void:
 	await tree.process_frame
 	expect(DungeonManager.quests.is_active(), "the potion quest is issued again after a failure")
 	room.free()
+
+
+func test_hero_collapse_shakes_the_room_then_settles() -> void:
+	# 쓰러짐 때 방 (월드) 이 잠깐 흔들리고, 끝나면 제자리로 돌아온다. HUD (CanvasLayer) 는 흔들지 않는다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	room.get_node("DungeonUi")._on_hero_collapsed(1)
+	expect(room._shake_left > 0.0, "collapse starts a screen shake")
+	room._update_shake(0.1)
+	expect(room.position != Vector2.ZERO, "room is offset while shaking")
+	room._update_shake(1.0)
+	expect(room.position == Vector2.ZERO, "room returns to its place after the shake")
+	room.free()
+	tree.root.get_node("ItemManager").reset_run()
