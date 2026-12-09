@@ -5,16 +5,27 @@ extends Control
 
 const ART := "res://art/ui/skill_screen/"  # 스킬 아이콘
 const CANVAS := Vector2(780, 580)
-const NODE_D := 68.0
-## 노드 중심 위치 (트리 캔버스 기준). 루트 = 획득 SP 증가, 행 간격 95px (6줄)
+const NODE_D := 50.0
+const ROOT_D := 58.0
+## 노드 중심 위치 (트리 캔버스 기준). 루트 = 획득 SP 증가. 갈래 3개는 각자 칸 (BRANCHES) 안에, 줄 간격 77px
 const POS := {
-	"sp_gain": Vector2(350, 45),
-	"speed": Vector2(100, 140), "fail_limit": Vector2(350, 140), "bag_skill": Vector2(600, 140),
-	"dash": Vector2(100, 235), "time_bonus": Vector2(350, 235), "shelf_skill": Vector2(520, 235), "sell_auto": Vector2(680, 235),
-	"find_same": Vector2(100, 330), "floor_skill": Vector2(350, 330), "slot_skill": Vector2(520, 330), "reroll_free": Vector2(680, 330),
-	"quest_mark": Vector2(100, 425), "sleep_time": Vector2(350, 425), "pickup_skill": Vector2(520, 425),
-	"auto_pick_cd": Vector2(350, 520), "auto_pick": Vector2(520, 520), "auto_pick_count": Vector2(680, 520),
+	"sp_gain": Vector2(390, 36),
+	"speed": Vector2(105, 145), "fail_limit": Vector2(295, 145), "bag_skill": Vector2(580, 145),
+	"dash": Vector2(105, 222), "time_bonus": Vector2(295, 222), "shelf_skill": Vector2(495, 222), "sell_auto": Vector2(665, 222),
+	"find_same": Vector2(105, 299), "floor_skill": Vector2(295, 299), "slot_skill": Vector2(495, 299), "reroll_free": Vector2(665, 299),
+	"quest_mark": Vector2(105, 376), "sleep_time": Vector2(295, 376), "pickup_skill": Vector2(495, 376),
+	"auto_pick": Vector2(495, 453),
+	"auto_pick_cd": Vector2(445, 530), "auto_pick_count": Vector2(545, 530),
 }
+## 갈래 칸: 이름표 (칸 위쪽, 첫 스킬 위) 와 배경 영역
+const BRANCHES := [
+	{"title": "이동 · 탐색", "rect": Rect2(20, 80, 170, 490), "head": "speed"},
+	{"title": "긴급 · 생존", "rect": Rect2(210, 80, 170, 490), "head": "fail_limit"},
+	{"title": "가방 · 선반 · 정리", "rect": Rect2(400, 80, 360, 490), "head": "bag_skill"},
+]
+## 루트에서 갈래로 갈라지는 가로선 높이, 갈래 이름표 가운데 높이
+const BUS_Y := 66.0
+const PILL_Y := 96.0
 const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)
 const LINE_OFF := Color(0.3, 0.27, 0.33)
@@ -175,10 +186,13 @@ func _ready() -> void:
 func _add_node(s: Dictionary) -> void:
 	var id := str(s["id"])
 	var c: Vector2 = POS[id]
+	var dia := _dia(id)
+	var isz := roundf(dia * 0.64)
+	var off := Vector2.ONE * (dia - isz) / 2.0
 	var panel := Panel.new()
 	panel.name = "skill-%s" % id
-	panel.size = Vector2(NODE_D, NODE_D)
-	panel.position = c - Vector2(NODE_D, NODE_D) / 2.0
+	panel.size = Vector2(dia, dia)
+	panel.position = c - Vector2(dia, dia) / 2.0
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(panel)
 	var icon := TextureRect.new()
@@ -186,31 +200,77 @@ func _add_node(s: Dictionary) -> void:
 	icon.texture = load(ART + "icon_%s.png" % id) if ResourceLoader.exists(ART + "icon_%s.png" % id) else null
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.position = Vector2(12, 12)
-	icon.size = Vector2(44, 44)
+	icon.position = off
+	icon.size = Vector2(isz, isz)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(icon)
 	if icon.texture == null:
 		# 아이콘 그림이 아직 없으면 코드로 그린 아이콘 (SkillIcon) 으로 대신한다
 		var ph := SkillIcon.new()
 		ph.name = "drawn_icon"
-		ph.position = Vector2(12, 12)
-		ph.size = Vector2(44, 44)
+		ph.position = off
+		ph.size = Vector2(isz, isz)
 		panel.add_child(ph)
 		ph.set_kind(id, GOLD)
 	_nodes[id] = {"panel": panel, "icon": icon}
 
 
-## 선행 관계 선: 선행 스킬을 찍었으면 금색으로 잇는다
+func _dia(id: String) -> float:
+	return ROOT_D if id == "sp_gain" else NODE_D
+
+
+## 트리 배경: 갈래 칸 → 선행 관계 선 (직각으로 꺾는다, 선행 스킬을 찍었으면 금색) → 갈래 이름표 → 선택 고리 · 레벨 점
 func _draw_lines() -> void:
+	for br in BRANCHES:
+		_canvas.draw_style_box(_flat(Color(0.1, 0.085, 0.14), Color(0.22, 0.18, 0.3), 1, 14, 0), br["rect"])
 	for s in MetaService.SKILLS:
 		if s.get("requires") == null:
 			continue
 		var parent_id := str(s["requires"])
 		if not POS.has(parent_id):
 			continue
-		var on := MetaService.level(parent_id) > 0
-		_canvas.draw_line(POS[parent_id], POS[str(s["id"])], LINE_ON if on else LINE_OFF, 5.0 if on else 3.0, true)
+		_draw_link(parent_id, str(s["id"]), MetaService.level(parent_id) > 0)
+	var font := get_theme_default_font()
+	for br in BRANCHES:
+		var on := MetaService.level(str(br["head"])) > 0
+		var text := str(br["title"])
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24.0
+		var cx: float = (POS[br["head"]] as Vector2).x
+		var pill := Rect2(cx - w / 2.0, PILL_Y - 12.0, w, 24.0)
+		_canvas.draw_style_box(_flat(Color(0.2, 0.15, 0.27), LINE_ON if on else Color(0.38, 0.33, 0.45), 1, 12, 0), pill)
+		_canvas.draw_string(font, Vector2(pill.position.x, PILL_Y + 5.0), text, HORIZONTAL_ALIGNMENT_CENTER, w, 14, GOLD if on else LAVENDER)
+	for s in MetaService.SKILLS:
+		var id := str(s["id"])
+		var c: Vector2 = POS[id]
+		var r := _dia(id) / 2.0
+		if id == _sel_id and not _reset_selected:
+			_canvas.draw_circle(c, r + 9.0, Color(1, 0.9, 0.5, 0.18))
+			_canvas.draw_arc(c, r + 5.0, 0.0, TAU, 48, Color(1, 0.95, 0.6), 2.5, true)
+		var max_lv: int = (s["costs"] as Array).size()
+		var lv := MetaService.level(id)
+		var x0 := c.x - (max_lv - 1) * 4.5
+		var py := c.y + r + 8.0
+		# 레벨 점 받침 (선 위에 얹힌 작은 배지)
+		var bw := max_lv * 9.0 + 6.0
+		_canvas.draw_style_box(_flat(Color(0.12, 0.1, 0.17), Color(0.3, 0.25, 0.38), 1, 6, 0), Rect2(c.x - bw / 2.0, py - 6.0, bw, 12.0))
+		for i in max_lv:
+			var p := Vector2(x0 + i * 9.0, py)
+			_canvas.draw_circle(p, 3.0, GOLD if i < lv else Color(0.26, 0.23, 0.32))
+
+
+## 선 하나: 같은 세로줄이면 곧게, 아니면 두 줄 사이 (루트는 가로선 BUS_Y) 에서 직각으로 꺾는다
+func _draw_link(from_id: String, to_id: String, on: bool) -> void:
+	var a: Vector2 = POS[from_id]
+	var b: Vector2 = POS[to_id]
+	var pts := PackedVector2Array([a])
+	if absf(a.x - b.x) > 0.5:
+		var my := BUS_Y if from_id == "sp_gain" else (a.y + b.y) / 2.0
+		pts.append(Vector2(a.x, my))
+		pts.append(Vector2(b.x, my))
+	pts.append(b)
+	if on:
+		_canvas.draw_polyline(pts, Color(LINE_ON, 0.22), 9.0, true)
+	_canvas.draw_polyline(pts, LINE_ON if on else LINE_OFF, 3.0 if on else 2.0, true)
 
 
 func _rule() -> ColorRect:
@@ -376,10 +436,9 @@ func refresh() -> void:
 		if maxed:
 			fill = Color(0.5, 0.38, 0.16)
 			edge = Color(1, 0.9, 0.5)
-		var bw := 6 if sel else 3
 		if sel:
 			edge = Color(1, 0.95, 0.6)
-		(n["panel"] as Panel).add_theme_stylebox_override("panel", _flat(fill, edge, bw, 34, 0))
+		(n["panel"] as Panel).add_theme_stylebox_override("panel", _flat(fill, edge, 3 if unlocked else 2, int(_dia(id) / 2.0), 0))
 		(n["icon"] as TextureRect).modulate = Color(1, 1, 1) if unlocked else Color(0.4, 0.4, 0.45)
 	_canvas.queue_redraw()
 	_refresh_detail()

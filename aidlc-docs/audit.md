@@ -4047,3 +4047,11 @@ main_bg를 참고해줘"
 **User Input**: "아이템 자동줍기 엑티브 스킬을 만들고, 초기단계는 30초에 1개야 거기에 스킬트리로 시간줄이는거랑 개수늘리는거 붙여주고 시간은 5초씩 4번줄이게(10초) 개수는 2개씩 3번늘리게(3 5 7개) 만들어줘. 스틸 포인트는 적당히 밸런스보고 조절해줘"
 **AI Response**: 액티브 스킬 auto_pick (숫자 2 · 오른쪽 아래 세 번째 칸 클릭) 추가: 거리와 상관없이 가까운 바닥 아이템부터 정해진 개수를 보자기에 담음 (주문서 제외, 빈자리만큼, 주운 것 없으면 쿨타임 안 씀). 기본 30초 1개. 트리: 줍기 범위 2 아래 자동 줍기 (12 SP), 왼쪽 쿨타임 (6·10·14·18, 25/20/15/10초), 오른쪽 개수 (10·20·30, 3/5/7개). 스킬 18종 · 레벨 합 50 · 전체 718 SP. 숫자 2 를 고정 키에서 바꿀 수 있는 키로 변경 (예정 자리 3 ~ 4). PNG 없는 스킬은 코드 그림 아이콘 표시. 바꾼 파일: data/skills/skills.json, autoload/meta_service.gd, scripts/storage/storage_room.gd, scripts/ui/active_skill_bar.gd, scripts/ui/skill_panel.gd, scripts/ui/skill_icon.gd, scripts/settings/key_bindings.gd, scripts/settings/ui_text.gd, scripts/ui/pause_menu.gd, 테스트 3개 파일, 기획서 (0.4.0 변경 기록 · 3.1 · 5.4 · 11.6 · 11.7 · 설정 · 17), TEST.md, art/ui/skill_screen/prompt.md (아이콘 프롬프트 추가, 투명 배경), balance 문서 재생성, project.godot 0.4.0, aidlc-state.md. 검증: tests=259 failed=0, 트리 · 게임 화면 캡처 확인. 남은 것: 새 아이콘 3종 PNG 생성.
 **Context**: 일반 수정 요청 (기획서 5.4 스킬 트리, 3.1 조작)
+
+---
+
+## 스킬 트리 화면 다듬기
+**Timestamp**: 2026-12-09T20:17:32+09:00
+**User Input**: "그 스킬트리좀 이쁘게 만들어줘 아이콘사이즈를 줄이더라도"
+**AI Response**: scripts/ui/skill_panel.gd: 노드 지름 68 → 50 (루트 58), 격자 배치로 다시 놓음, 세 갈래를 둥근 칸 + 이름표로 묶음, 선행 선을 직각으로 꺾고 루트는 가로선에서 갈라지게, 찍은 선 금색 빛, 노드 아래 레벨 점 배지, 고른 스킬 빛 고리, 자동 줍기 쿨타임 · 개수를 자동 줍기 아래 양쪽으로. 버전 0.4.1 (기획서 변경 기록 · 11.6, project.godot, TEST.md, aidlc-state.md). 검증: tests=259 failed=0, 화면 캡처 확인.
+**Context**: 일반 수정 요청 (기획서 11.6 스킬 화면)
