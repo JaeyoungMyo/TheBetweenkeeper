@@ -43,9 +43,9 @@ small game UI pip, empty dark purple circle with thin grey outline, transparent 
 ```
 저장: `art/ui/skill_screen/pip_on.png`, `pip_off.png`
 
-## 4. 스킬 아이콘 (13종, 각 128 x 128)
+## 4. 스킬 아이콘 (18종, 각 128 x 128)
 
-현재 아이콘은 코드로 그린다 (`scripts/ui/skill_icon.gd`). 그림으로 바꿀 때 아래 13개를 같은 스타일로 만든다.
+현재 아이콘은 코드로 그린다 (`scripts/ui/skill_icon.gd`). 그림으로 바꿀 때 아래 아이콘을 같은 스타일로 만든다. 그림이 없는 스킬은 트리 · 상세 카드에서 코드 아이콘을 쓴다 (지금 자동 줍기 3종).
 
 | id | 이름 | 그림 키워드 |
 | --- | --- | --- |
@@ -62,12 +62,19 @@ small game UI pip, empty dark purple circle with thin grey outline, transparent 
 | slot_skill | 선반 칸 추가 | 3x2 칸 격자 |
 | sell_auto | 판매 자동화 | 금화와 저울 |
 | sleep_time | 수면 시간 + | 초승달과 쿠션 |
+| sp_gain | 획득 SP 증가 (루트) | 빛나는 금색 구슬 |
+| pickup_skill | 줍기 범위 | 퍼져 나가는 동그란 물결과 가운데 손 |
+| auto_pick | 자동 줍기 | 금색 말굽 자석과 끌려오는 작은 물건들 |
+| auto_pick_cd | 자동 줍기 쿨타임 | 작은 자석이 붙은 빠르게 도는 모래시계 |
+| auto_pick_count | 자동 줍기 개수 | 겹쳐 쌓인 작은 상자들과 + 표시 |
 
 ```
 game UI skill icon, {KEYWORD}, flat pixel-friendly vector style, gold and purple palette,
 dark outline, glossy highlight, transparent background, centered, no text
 ```
-저장: `art/ui/skill_screen/icon_{id}.png` (13개)
+배경 없이 (투명 배경) PNG 로 만든다. 배경 색 · 바닥 그림자 · 배경 장면은 넣지 않는다.
+
+저장: `art/ui/skill_screen/icon_{id}.png`
 
 ## 5. 상세 패널 배경 (오른쪽 큰 패널, 420 x 520, 9-슬라이스 40px)
 

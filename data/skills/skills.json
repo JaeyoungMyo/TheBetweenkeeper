@@ -296,6 +296,64 @@
         "줍기 범위 +75%",
         "줍기 범위 +100%"
       ]
+    },
+    {
+      "id": "auto_pick",
+      "name": "자동 줍기 (2)",
+      "kind": "active",
+      "costs": [
+        12
+      ],
+      "desc": "가장 가까운 바닥 아이템을 거리와 상관없이 보자기로 끌어온다 (주문서는 제외). 쿨타임 30초, 1개",
+      "col": 2,
+      "row": 5,
+      "req_level": 2,
+      "requires": "pickup_skill",
+      "effects": [
+        "가까운 바닥 아이템 1개 자동 줍기 · 쿨타임 30초"
+      ]
+    },
+    {
+      "id": "auto_pick_cd",
+      "name": "자동 줍기 쿨타임",
+      "kind": "passive",
+      "costs": [
+        6,
+        10,
+        14,
+        18
+      ],
+      "desc": "자동 줍기 쿨타임 -5초 (레벨마다, 30초 → 10초)",
+      "col": 1,
+      "row": 5,
+      "req_level": 1,
+      "requires": "auto_pick",
+      "effects": [
+        "쿨타임 25초",
+        "쿨타임 20초",
+        "쿨타임 15초",
+        "쿨타임 10초"
+      ]
+    },
+    {
+      "id": "auto_pick_count",
+      "name": "자동 줍기 개수",
+      "kind": "passive",
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "desc": "자동 줍기로 한 번에 줍는 개수 +2 (레벨마다, 1개 → 7개)",
+      "col": 3,
+      "row": 5,
+      "req_level": 1,
+      "requires": "auto_pick",
+      "effects": [
+        "한 번에 3개",
+        "한 번에 5개",
+        "한 번에 7개"
+      ]
     }
   ],
   "speed_per_level": 0.2,
@@ -309,5 +367,9 @@
   },
   "find_same_cooldown": 40.0,
   "find_same_cooldown_min": 5.0,
-  "find_same_cooldown_cut": 10.0
+  "find_same_cooldown_cut": 10.0,
+  "auto_pick_cooldown": 30.0,
+  "auto_pick_cooldown_cut": 5.0,
+  "auto_pick_count": 1,
+  "auto_pick_count_add": 2
 }

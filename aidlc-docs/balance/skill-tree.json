@@ -178,6 +178,23 @@
       "requires_level": 1
     },
     {
+      "id": "auto_pick_cd",
+      "name": "자동 줍기 쿨타임",
+      "group": "미분류",
+      "col": 1,
+      "row": 5,
+      "max_level": 4,
+      "costs": [
+        6,
+        10,
+        14,
+        18
+      ],
+      "effect": "자동 줍기 쿨타임 -5초 (레벨마다, 30초 → 10초)",
+      "requires": "auto_pick",
+      "requires_level": 1
+    },
+    {
       "id": "bag_skill",
       "name": "가방 확장 (스킬)",
       "group": "가방 · 선반 · 정리",
@@ -272,7 +289,37 @@
       "effect": "줍기 범위 +25% (레벨마다)",
       "requires": "slot_skill",
       "requires_level": 1
+    },
+    {
+      "id": "auto_pick",
+      "name": "자동 줍기 (2)",
+      "group": "미분류",
+      "col": 2,
+      "row": 5,
+      "max_level": 1,
+      "costs": [
+        12
+      ],
+      "effect": "가장 가까운 바닥 아이템을 거리와 상관없이 보자기로 끌어온다 (주문서는 제외). 쿨타임 30초, 1개",
+      "requires": "pickup_skill",
+      "requires_level": 2
+    },
+    {
+      "id": "auto_pick_count",
+      "name": "자동 줍기 개수",
+      "group": "미분류",
+      "col": 3,
+      "row": 5,
+      "max_level": 3,
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "effect": "자동 줍기로 한 번에 줍는 개수 +2 (레벨마다, 1개 → 7개)",
+      "requires": "auto_pick",
+      "requires_level": 1
     }
   ],
-  "total_max_levels": 42
+  "total_max_levels": 50
 }

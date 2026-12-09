@@ -4039,3 +4039,11 @@ main_bg를 참고해줘"
 **User Input**: "0.2배씩 늘게해줘"
 **AI Response**: 이동 속도 스킬을 레벨당 +10% → +20% (1.2 · 1.4 · 1.6배) 로 바꿈. data/skills/skills.json 에 speed_per_level 0.2 추가, desc · effects 문구 (+20 · 40 · 60%), autoload/meta_service.gd speed_bonus 가 SPEED_PER_LEVEL 을 읽음. 비용은 그대로. tests/unit/test_meta.gd 기대값 0.3 → 0.6. aidlc-docs/balance/generate.py 로 skill-points.md · skill-tree.json 재생성. 버전 patch 0.3.6 → 0.3.7 (project.godot, 기획서 머리말 · 변경 기록 · 5.4 스킬 표, TEST.md, aidlc-state). 검증: tests=255 failed=0.
 **Context**: 기획서 5.4 스킬, 일반 수정 요청 (값 조정)
+
+---
+
+## 자동 줍기 액티브 스킬과 스킬 트리 (쿨타임 · 개수)
+**Timestamp**: 2026-12-09T20:13:46+09:00
+**User Input**: "아이템 자동줍기 엑티브 스킬을 만들고, 초기단계는 30초에 1개야 거기에 스킬트리로 시간줄이는거랑 개수늘리는거 붙여주고 시간은 5초씩 4번줄이게(10초) 개수는 2개씩 3번늘리게(3 5 7개) 만들어줘. 스틸 포인트는 적당히 밸런스보고 조절해줘"
+**AI Response**: 액티브 스킬 auto_pick (숫자 2 · 오른쪽 아래 세 번째 칸 클릭) 추가: 거리와 상관없이 가까운 바닥 아이템부터 정해진 개수를 보자기에 담음 (주문서 제외, 빈자리만큼, 주운 것 없으면 쿨타임 안 씀). 기본 30초 1개. 트리: 줍기 범위 2 아래 자동 줍기 (12 SP), 왼쪽 쿨타임 (6·10·14·18, 25/20/15/10초), 오른쪽 개수 (10·20·30, 3/5/7개). 스킬 18종 · 레벨 합 50 · 전체 718 SP. 숫자 2 를 고정 키에서 바꿀 수 있는 키로 변경 (예정 자리 3 ~ 4). PNG 없는 스킬은 코드 그림 아이콘 표시. 바꾼 파일: data/skills/skills.json, autoload/meta_service.gd, scripts/storage/storage_room.gd, scripts/ui/active_skill_bar.gd, scripts/ui/skill_panel.gd, scripts/ui/skill_icon.gd, scripts/settings/key_bindings.gd, scripts/settings/ui_text.gd, scripts/ui/pause_menu.gd, 테스트 3개 파일, 기획서 (0.4.0 변경 기록 · 3.1 · 5.4 · 11.6 · 11.7 · 설정 · 17), TEST.md, art/ui/skill_screen/prompt.md (아이콘 프롬프트 추가, 투명 배경), balance 문서 재생성, project.godot 0.4.0, aidlc-state.md. 검증: tests=259 failed=0, 트리 · 게임 화면 캡처 확인. 남은 것: 새 아이콘 3종 PNG 생성.
+**Context**: 일반 수정 요청 (기획서 5.4 스킬 트리, 3.1 조작)

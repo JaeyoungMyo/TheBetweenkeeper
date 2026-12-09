@@ -174,6 +174,29 @@ func has_find_same() -> bool:
 	return level("find_same") >= 1
 
 
+## 자동 줍기 (액티브, 키 2): 배웠는지, 쿨타임 (초), 한 번에 줍는 개수. 값은 skills.json auto_pick_*
+func has_auto_pick() -> bool:
+	return level("auto_pick") >= 1
+
+
+func auto_pick_cooldown() -> float:
+	return float(_skill_cfg("auto_pick_cooldown", 30.0)) - float(_skill_cfg("auto_pick_cooldown_cut", 5.0)) * level("auto_pick_cd")
+
+
+func auto_pick_count() -> int:
+	return int(_skill_cfg("auto_pick_count", 1)) + int(_skill_cfg("auto_pick_count_add", 2)) * level("auto_pick_count")
+
+
+## skills.json 의 스킬 밖 설정값 하나
+var _cfg_cache: Dictionary = {}
+
+
+func _skill_cfg(key: String, fallback: Variant) -> Variant:
+	if _cfg_cache.is_empty():
+		_cfg_cache = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
+	return _cfg_cache.get(key, fallback)
+
+
 ## 판매 자동화: 마을 방문 때 자동으로 파는 개수 (레벨 x 2)
 func sell_auto_count() -> int:
 	return 2 * level("sell_auto")

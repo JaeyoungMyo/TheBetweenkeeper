@@ -6,13 +6,14 @@ extends Control
 const ART := "res://art/ui/skill_screen/"  # 스킬 아이콘
 const CANVAS := Vector2(780, 580)
 const NODE_D := 68.0
-## 노드 중심 위치 (트리 캔버스 기준). 루트 = 획득 SP 증가, 행 간격 105px
+## 노드 중심 위치 (트리 캔버스 기준). 루트 = 획득 SP 증가, 행 간격 95px (6줄)
 const POS := {
-	"sp_gain": Vector2(350, 55),
-	"speed": Vector2(100, 160), "fail_limit": Vector2(350, 160), "bag_skill": Vector2(600, 160),
-	"dash": Vector2(100, 265), "time_bonus": Vector2(350, 265), "shelf_skill": Vector2(520, 265), "sell_auto": Vector2(680, 265),
-	"find_same": Vector2(100, 370), "floor_skill": Vector2(350, 370), "slot_skill": Vector2(520, 370), "reroll_free": Vector2(680, 370),
-	"quest_mark": Vector2(100, 475), "sleep_time": Vector2(350, 475), "pickup_skill": Vector2(520, 475),
+	"sp_gain": Vector2(350, 45),
+	"speed": Vector2(100, 140), "fail_limit": Vector2(350, 140), "bag_skill": Vector2(600, 140),
+	"dash": Vector2(100, 235), "time_bonus": Vector2(350, 235), "shelf_skill": Vector2(520, 235), "sell_auto": Vector2(680, 235),
+	"find_same": Vector2(100, 330), "floor_skill": Vector2(350, 330), "slot_skill": Vector2(520, 330), "reroll_free": Vector2(680, 330),
+	"quest_mark": Vector2(100, 425), "sleep_time": Vector2(350, 425), "pickup_skill": Vector2(520, 425),
+	"auto_pick_cd": Vector2(350, 520), "auto_pick": Vector2(520, 520), "auto_pick_count": Vector2(680, 520),
 }
 const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)
@@ -33,6 +34,7 @@ var _nodes: Dictionary = {}
 var _sel_id := ""
 ## 오른쪽 상세 카드
 var _d_icon: TextureRect
+var _d_drawn: SkillIcon
 var _d_name: Label
 var _d_tag: Label
 var _d_tag_box: PanelContainer
@@ -106,6 +108,11 @@ func _ready() -> void:
 	_d_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_d_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	frame.add_child(_d_icon)
+	# 그림이 없는 스킬은 코드로 그린 아이콘을 대신 보인다
+	_d_drawn = SkillIcon.new()
+	_d_drawn.size = Vector2(64, 64)
+	_d_drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_d_icon.add_child(_d_drawn)
 	_d_name = _label("", 24, GOLD)
 	d.add_child(_d_name)
 	var tag_row := CenterContainer.new()
@@ -184,12 +191,13 @@ func _add_node(s: Dictionary) -> void:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(icon)
 	if icon.texture == null:
-		# 아이콘 그림이 아직 없으면 글자로 대신한다
-		var ph := _label("SP", 16, GOLD)
-		ph.position = Vector2(0, 0)
-		ph.size = Vector2(NODE_D, NODE_D)
-		ph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		# 아이콘 그림이 아직 없으면 코드로 그린 아이콘 (SkillIcon) 으로 대신한다
+		var ph := SkillIcon.new()
+		ph.name = "drawn_icon"
+		ph.position = Vector2(12, 12)
+		ph.size = Vector2(44, 44)
 		panel.add_child(ph)
+		ph.set_kind(id, GOLD)
 	_nodes[id] = {"panel": panel, "icon": icon}
 
 
@@ -394,6 +402,9 @@ func _refresh_detail() -> void:
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s.get("effects", [])
 	_d_icon.texture = load(ART + "icon_%s.png" % id) if ResourceLoader.exists(ART + "icon_%s.png" % id) else null
+	_d_drawn.visible = _d_icon.texture == null
+	if _d_drawn.visible:
+		_d_drawn.set_kind(id, GOLD)
 	_d_name.text = str(s["name"])
 	var passive := str(s["kind"]) == "passive"
 	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"

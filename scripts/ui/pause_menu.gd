@@ -6,7 +6,7 @@ extends CanvasLayer
 ## 조작 안내 표 (왼쪽: 동작, 오른쪽: 키). 다시 정한 키를 반영해서 매번 만든다 (KEY-06)
 static func control_rows() -> Array:
 	var k: Dictionary = SettingsService.keys if not SettingsService.keys.is_empty() else KeyBindings.defaults()
-	var n := func(action: String) -> String: return KeyBindings.key_name(int(k[action]))
+	var n := func(action: String) -> String: return KeyBindings.key_name(int(k.get(action, KeyBindings.DEFAULTS[action])))
 	return [
 		["이동", "%s %s %s %s" % [n.call("move_up"), n.call("move_down"), n.call("move_left"), n.call("move_right")]],
 		["대시 (스킬)", n.call("dash")],
@@ -14,6 +14,7 @@ static func control_rows() -> Array:
 		["보자기 창 열기 · 닫기", n.call("open_shelf")],
 		["아이템 옮기기 (창 안)", "마우스로 끌어 놓기 · Ctrl + 클릭 여러 개"],
 		["같은 아이템 찾기 (스킬)", n.call("find_same")],
+		["자동 줍기 (스킬)", n.call("auto_pick") + " · 오른쪽 아래 스킬 칸 클릭"],
 		["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
 		["스킬 초기화 (스킬 화면)", "초기화 버튼 두 번 (단축키 없음)"],
 		["메뉴", "P 또는 ESC"],

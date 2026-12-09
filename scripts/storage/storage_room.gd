@@ -364,6 +364,9 @@ func _process(_d: float) -> void:
 	_find_cd = maxf(0.0, _find_cd - _d)
 	if Input.is_action_just_pressed("find_same"):
 		use_active_skill("find_same")
+	_auto_cd = maxf(0.0, _auto_cd - _d)
+	if Input.is_action_just_pressed("auto_pick"):
+		use_active_skill("auto_pick")
 	_update_find_highlight(_d)
 
 
@@ -381,17 +384,63 @@ func use_active_skill(id: String) -> void:
 			else:
 				find_same()
 				_find_cd = MetaService.find_same_cooldown()
+		"auto_pick":
+			if not MetaService.has_auto_pick():
+				return
+			if _auto_cd > 0.0:
+				show_message("자동 줍기 준비 중 (%d초)" % ceili(_auto_cd))
+			elif auto_pick() > 0:
+				_auto_cd = MetaService.auto_pick_cooldown()  # 하나도 못 주웠으면 쿨타임을 쓰지 않는다
 
 
 func _has_active_skill(id: String) -> bool:
-	return MetaService.has_dash() if id == "dash" else MetaService.has_find_same()
+	match id:
+		"dash":
+			return MetaService.has_dash()
+		"auto_pick":
+			return MetaService.has_auto_pick()
+	return MetaService.has_find_same()
 
 
 ## [남은 쿨타임, 전체 쿨타임] (초)
 func _active_cooldown(id: String) -> Array:
 	if id == "dash":
 		return [player.dash_wait(), MetaService.dash_cooldown()]
+	if id == "auto_pick":
+		return [_auto_cd, MetaService.auto_pick_cooldown()]
 	return [_find_cd, MetaService.find_same_cooldown()]
+
+
+## 자동 줍기 쿨타임 남은 시간 (초)
+var _auto_cd := 0.0
+
+
+## 자동 줍기 (키 2): 플레이어에게 가까운 바닥 아이템부터 거리와 상관없이 보자기로 끌어온다.
+## 개수는 MetaService.auto_pick_count(), 보자기 빈 칸만큼만. 주문서는 줍지 않는다 (발동은 직접 줍기로). 주운 개수를 돌려준다
+func auto_pick() -> int:
+	var cands: Array = []
+	for v: ItemView in views.values():
+		var it := v.item
+		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+			cands.append(it)
+	if cands.is_empty():
+		show_message("바닥에 주울 아이템이 없습니다")
+		return 0
+	if not ItemManager.has_room():
+		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		return 0
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
+	var got := 0
+	for it: ItemInstance in cands:
+		if got >= MetaService.auto_pick_count() or not ItemManager.has_room():
+			break
+		var from_world := it.world_position
+		if ItemManager.try_pick_up(it, it.world_position):  # 거리 판정 없이 (아이템 자리에서 줍는 것으로)
+			_fly_icon(it, from_world, player.bag_world_position())
+			got += 1
+	if got > 0:
+		show_message("자동 줍기: %d개" % got)
+	return got
 
 
 ## 같은 아이템 찾기 (숫자 1, KEY-12): 들고 있는 아이템과 같은 종류를 바닥에서 잠깐 밝게 보여 준다

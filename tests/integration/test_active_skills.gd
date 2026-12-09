@@ -130,3 +130,92 @@ func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
 	room.free()
 	expect(not KeyboardOnly._in_click_zone(center), "zone removed with the room")
 	MetaService.reset_all()
+
+
+func test_auto_pick_levels_cooldown_and_count() -> void:
+	# 자동 줍기: 처음 30초 1개, 쿨타임 스킬 레벨마다 -5초 (4번, 10초), 개수 스킬 레벨마다 +2 (3번, 3 · 5 · 7개)
+	var room = _room()
+	await tree.process_frame
+	expect(not MetaService.has_auto_pick(), "locked before learning")
+	MetaService.levels["auto_pick"] = 1
+	expect(MetaService.has_auto_pick() and is_equal_approx(MetaService.auto_pick_cooldown(), 30.0) and MetaService.auto_pick_count() == 1, "base 30s / 1 item")
+	var cds := []
+	for lv in range(1, 5):
+		MetaService.levels["auto_pick_cd"] = lv
+		cds.append(MetaService.auto_pick_cooldown())
+	expect(cds == [25.0, 20.0, 15.0, 10.0], "cooldown 25 20 15 10 (got %s)" % [cds])
+	var counts := []
+	for lv in range(1, 4):
+		MetaService.levels["auto_pick_count"] = lv
+		counts.append(MetaService.auto_pick_count())
+	expect(counts == [3, 5, 7], "count 3 5 7 (got %s)" % [counts])
+	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_cd")[0]["costs"].size() == 4, "cooldown skill has 4 levels")
+	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_count")[0]["costs"].size() == 3, "count skill has 3 levels")
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_pick_takes_nearest_floor_items_from_anywhere() -> void:
+	var room = _room()
+	await tree.process_frame
+	MetaService.levels["auto_pick"] = 1
+	MetaService.levels["auto_pick_count"] = 1  # 3개
+	var im = tree.root.get_node("ItemManager")
+	room.player.position = Vector2(200, 300)
+	# 멀리 있는 아이템 4개 + 주문서 1개 (주문서는 줍지 않는다)
+	var far: Array = []
+	for i in 4:
+		far.append(room.add_item(load("res://data/items/sword.tres"), Vector2(400 + i * 150, 560)))
+	var scroll = room.add_item(load("res://data/items/scroll.tres"), Vector2(220, 300))
+	for it in room.tutorial_items:
+		if it.state == ItemInstance.State.INCOMING:
+			it.state = ItemInstance.State.SOLD  # 튜토리얼 기본 아이템은 이 검사에서 뺀다
+	room.use_active_skill("auto_pick")
+	expect(im.carried_ids.size() == 3, "picked 3 items (got %d)" % im.carried_ids.size())
+	expect(im.carried_ids.has(far[0].instance_id) and im.carried_ids.has(far[2].instance_id) and not im.carried_ids.has(far[3].instance_id), "nearest three, regardless of pickup range")
+	expect(scroll.state == ItemInstance.State.INCOMING, "scroll left on the floor")
+	expect(room._auto_cd > 29.0, "cooldown started (%.1f)" % room._auto_cd)
+	var before: int = im.carried_ids.size()
+	room.use_active_skill("auto_pick")
+	expect(im.carried_ids.size() == before, "blocked during cooldown")
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_pick_respects_bag_room_and_no_cooldown_when_nothing_picked() -> void:
+	var room = _room()
+	await tree.process_frame
+	MetaService.levels["auto_pick"] = 1
+	MetaService.levels["auto_pick_count"] = 3  # 7개
+	var im = tree.root.get_node("ItemManager")
+	for it in room.tutorial_items:
+		it.state = ItemInstance.State.SOLD
+	room.use_active_skill("auto_pick")
+	expect(room._auto_cd == 0.0, "nothing on the floor: no cooldown spent")
+	im.bag_size = 2
+	for i in 5:
+		room.add_item(load("res://data/items/bread.tres"), Vector2(300 + i * 40, 500))
+	room.use_active_skill("auto_pick")
+	expect(im.carried_ids.size() == im.capacity(), "stops when the bag is full (%d / %d)" % [im.carried_ids.size(), im.capacity()])
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_pick_slot_and_tree() -> void:
+	# 오른쪽 아래 스킬 칸에 세 번째로 보이고 (키 2), 스킬 트리는 줍기 범위 아래에 붙는다
+	var room = _room()
+	await tree.process_frame
+	for id in ["sp_gain", "speed", "dash", "find_same", "auto_pick"]:
+		MetaService.levels[id] = 1
+	var bar: ActiveSkillBar = room.skill_bar
+	bar.refresh()
+	var a: ActiveSkillSlot = bar.slot_of("auto_pick")
+	expect(a.visible and a.key_text() == "2", "auto pick slot with key 2 (%s)" % a.key_text())
+	expect(a.get_global_rect().end.x > bar.slot_of("find_same").get_global_rect().end.x, "rightmost slot")
+	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_pick")[0]
+	expect(s["requires"] == "pickup_skill" and s["kind"] == "active", "auto pick hangs under pickup range")
+	for id in ["auto_pick_cd", "auto_pick_count"]:
+		expect(MetaService.SKILLS.filter(func(x): return x["id"] == id)[0]["requires"] == "auto_pick", "%s requires auto pick" % id)
+		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
+	room.free()
+	MetaService.reset_all()

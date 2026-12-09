@@ -46,6 +46,23 @@ func _draw() -> void:
 			# 돋보기
 			draw_arc(c + Vector2(-r * 0.2, -r * 0.2), r * 0.7, 0, TAU, 40, tint, w)
 			draw_line(c + Vector2(r * 0.3, r * 0.3), c + Vector2(r * 0.95, r * 0.95), tint, w * 1.6)
+		"auto_pick":
+			# 자석 (멀리 있는 아이템을 끌어온다)
+			draw_arc(c + Vector2(0, -r * 0.1), r * 0.75, PI, TAU, 24, tint, w * 1.8)
+			for sx in [-1.0, 1.0]:
+				var x: float = sx * r * 0.75
+				draw_line(c + Vector2(x, -r * 0.1), c + Vector2(x, r * 0.55), tint, w * 1.8)
+				draw_line(c + Vector2(x, r * 0.45), c + Vector2(x, r * 0.8), Color(0.95, 0.35, 0.3), w * 1.8)
+		"auto_pick_cd":
+			# 모래시계 (쿨타임 줄이기)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c]), tint)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, r), c + Vector2(r * 0.7, r), c]), tint)
+		"auto_pick_count":
+			# 겹친 상자 세 개와 + (개수 늘리기)
+			for i in 3:
+				draw_rect(Rect2(c + Vector2(-r + i * r * 0.35, -r * 0.2 - i * r * 0.3), Vector2(r * 0.8, r * 0.8)), tint.darkened(0.15 * i))
+			draw_line(c + Vector2(r * 0.3, r * 0.75), c + Vector2(r * 1.0, r * 0.75), tint, w)
+			draw_line(c + Vector2(r * 0.65, r * 0.4), c + Vector2(r * 0.65, r * 1.1), tint, w)
 		"find_same_cd_unused":
 			# 모래시계 (쿨타임 줄이기)
 			var top := PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c])
