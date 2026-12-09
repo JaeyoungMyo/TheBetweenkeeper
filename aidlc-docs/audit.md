@@ -4305,3 +4305,11 @@ main_bg를 참고해줘"
 **User Input**: "a랑 b 적용해줘"
 **AI Response**: 0.8.0 (minor, 새 보스전 시스템). A: 던전 6 ~ 10 전투당 입고 6 = 9 ~ 13, 7 · 8 = 9 ~ 12, 9 · 10 = 8 ~ 12 (던전 평균 25 · 30 · 36 · 40 · 45 · 55 · 63 · 73.5 · 80 · 90, 보스 배수 전). B: 마지막 전투 = 보스전 36초, 짧은 요청 2 ~ 3번 (수량 1 ~ 2, 줄 최대 2, 제한 10초, 시간 보너스 없음), 보통 요청은 보스전 전에 끝나야 함, 보스전 뒤 입고 ×1.5, "보스 등장!" 알림 · 보라색 진행 바. 바꾼 파일: data/dungeons/dungeons.json, scripts/dungeon/dungeon_flow.gd, autoload/dungeon_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests (test_quest_timing · test_quest_fit · test_dungeon_slice), 기획서 (변경 기록 0.8.0, 7.5 · 8.1 · 8.2), project.godot, TEST.md, aidlc-state.md, feature-todo #8, dungeon-difficulty.md 재생성. 검증: 자동 테스트 280개 통과 / 실패 0, Xvfb 화면 캡처로 보스 알림 · 진행 바 확인. 남은 것: 보스 그림 · 용사 애니메이션, 0.8.0 밸런스 재측정 (숙련도 적용만).
 **Context**: 기획서 7.5 · 8.1 · 8.2, feature-todo #8, 밸런스 난이도 제안 A · B
+
+---
+
+## 0.8.0 밸런스 측정 (초보 · 일반 · 숙련 각 5캠페인)
+**Timestamp**: 2026-12-10T07:25:34+09:00
+**User Input**: "5번씩만돌려봐"
+**AI Response**: 패르소나마다 서브에이전트 1개 (초보 · 일반 · 숙련), 숙련도 적용만, 시드 20261600 + c (c = 1~5). 결과 문서 aidlc-docs/balance/2026-12-10/balance-{beginner,regular,expert}-0.8.0-2026-12-10.md. 초보 5/5 · 환생 중앙 11 · 3.48 시간 · 보스 요청 성공 39%. 일반 5/5 · 환생 4 · 1.58 시간 · 보스 요청 78%. 숙련 5/5 · 환생 2 · 1.20 시간 · 첫 판 클리어 0/5 · 보스 요청 52%. 게임오버 대부분이 보스전 끝 입고 ×1.5 직후 (보스 요청 실패 쓰러짐 뒤). 코드 문제 발견: DungeonManager._handle 이 보스전이면 quest_fits 없이 미뤄 둔 보통 요청을 시작해 보스 요청이 밀림 (확인함, 아직 안 고침). 그 밖에 요청 시간 25초 이상에서 보통 요청 수 감소, 마지막 보스 요청이 보스전 끝과 같은 때 끝남, 마을 판매 시간에 보스 입고 몫 없음. 임시 드라이버 · user://sim_* 삭제 확인. 게임 코드 변경 없음.
+**Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md), persona-rules.md, 0.8.0 보스전
