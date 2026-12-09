@@ -95,7 +95,7 @@ func augment_bonus(id: String) -> float:
 
 
 ## 상점 후보를 새로 뽑는다. must 에 든 증강은 가능하면 먼저 넣는다 (튜토리얼 안내용)
-## 가방이 최대(12)면 가방 확장 후보는 뽑지 않는다
+## 가방이 최대 (CarryRules.MAX_BAG, 15) 면 가방 확장 후보는 뽑지 않는다
 func _draw_taken() -> Dictionary:
 	var taken := augments.duplicate()
 	if shelves_full:

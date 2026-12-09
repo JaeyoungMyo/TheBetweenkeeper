@@ -36,7 +36,7 @@ static func roll_intake(rng: RandomNumberGenerator, min_n: int, max_n: int) -> i
 
 
 ## 퀘스트가 발생할 전투 번호 (1부터, 오름차순, 서로 다름)
-## first_battle: 이 전투 번호부터 요청이 나올 수 있다 (기본 1, 던전에서는 3 = 두 번째 전투 이후)
+## first_battle: 이 전투 번호부터 요청이 나올 수 있다 (기본 1, 던전도 1번째 전투부터, 0.7.4)
 static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumberGenerator, first_battle: int = 1) -> Array[int]:
 	var pool: Array[int] = []
 	for i in range(first_battle, battle_total + 1):
@@ -49,6 +49,21 @@ static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumber
 		picked.append(pool[idx])
 		pool.remove_at(idx)
 	picked.sort()
+	return picked
+
+
+## 요청 사이를 spacing 전투 이상 띄워 고른다 (앞 요청이 끝나기 전에 다음 요청이 나와 대기열에서 버려지지 않게).
+## 들어갈 자리가 모자라면 그만큼 적게 고른다
+static func spawn_battles_spaced(last_battle: int, quest_count: int, rng: RandomNumberGenerator, first_battle: int, spacing: int) -> Array[int]:
+	var gap := maxi(1, spacing)
+	var picked: Array[int] = []
+	if last_battle < first_battle or quest_count < 1:
+		return picked
+	var k := mini(quest_count, (last_battle - first_battle) / gap + 1)
+	# 간격을 뺀 좁은 범위에서 서로 다른 k 개를 뽑고, 차례대로 (gap - 1) 씩 벌린다
+	var narrow := spawn_battles(last_battle - (k - 1) * (gap - 1), k, rng, first_battle)
+	for i in narrow.size():
+		picked.append(narrow[i] + i * (gap - 1))
 	return picked
 
 

@@ -23,7 +23,9 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
 	# 요청은 1번째 전투부터, 던전이 끝나기 전에 끝날 수 있는 전투까지만 고른다 (BR-R03)
-	quest_battles = DungeonRules.spawn_battles(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
+	# 제한 시간이 전투 + 쉬는 시간 (20초) 보다 길면 (스킬 · 증강) 요청 사이를 그만큼 띄운다 (앞 요청과 겹쳐 대기열에서 버려지지 않게)
+	var spacing := ceili(float(quest_spec()["time_limit"]) / (BATTLE_SECONDS + BATTLE_GAP_SECONDS))
+	quest_battles = DungeonRules.spawn_battles_spaced(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE, spacing)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
 	battle_index = 0

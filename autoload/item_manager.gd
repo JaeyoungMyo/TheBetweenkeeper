@@ -39,7 +39,7 @@ func capacity() -> int:
 	return CarryRules.capacity(bag_size) + MagicService.bag_bonus()
 
 
-## 가방 확장 증강: 손에 드는 개수를 amount 만큼 늘린다 (최대 12). 늘었으면 true
+## 가방 확장 증강: 손에 드는 개수를 amount 만큼 늘린다 (최대 CarryRules.MAX_BAG = 15). 늘었으면 true
 func upgrade_bag(amount: int = 1) -> bool:
 	if bag_size >= CarryRules.MAX_BAG:
 		return false

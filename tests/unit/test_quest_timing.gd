@@ -75,10 +75,10 @@ func test_deferred_quest_is_retried_when_a_battle_starts() -> void:
 	expect(r["status"] == "queued" and DungeonManager.quests.pending.size() == 1, "no potion yet: quest waits")
 	var p := ItemManager.create_item(load("res://data/items/potion_hp.tres"), 0)
 	p.state = ItemInstance.State.STORED
-	var s := ItemManager.create_item(load("res://data/items/sword.tres"), 0)
-	s.state = ItemInstance.State.STORED
-	var s2 := ItemManager.create_item(load("res://data/items/dagger.tres"), 0)
-	s2.state = ItemInstance.State.STORED
+	# 던전 2 는 줄 최대 1 (line_max): 수량 3 을 회복약 한 줄로 채운다
+	for i in 2:
+		var more := ItemManager.create_item(load("res://data/items/potion_hp.tres"), 0)
+		more.state = ItemInstance.State.STORED
 	DungeonManager.start_battle()
 	expect(DungeonManager.quests.is_active(), "the waiting quest starts at the next battle")
 	expect(DungeonManager.quests.pending.is_empty(), "queue emptied")
@@ -112,3 +112,32 @@ func test_dungeon_intake_grows_by_five() -> void:
 		expect(absf(total - want) <= 2.0, "dungeon %d intake average %.1f is near %.0f" % [no, total, want])
 	for i in range(1, totals.size()):
 		expect(totals[i] > totals[i - 1], "intake grows every dungeon (%s)" % str(totals))
+
+
+func test_quest_lines_respect_line_max() -> void:
+	# 0.7.7: 요청 줄 수 (종류 수) 는 던전 설정 line_max 를 넘지 않는다
+	var rng := RandomNumberGenerator.new()
+	var items: Array = [_item(1, "potion_hp"), _item(2, "potion_hp"), _item(3, "sword"), _item(4, "sword"), _item(5, "dagger"), _item(6, "bow"), _item(7, "helmet"), _item(8, "armor")]
+	for trial in 40:
+		rng.seed = trial
+		for lm in [1, 2, 3]:
+			var lines := QuestRules.build_lines_from_items(items, 4 if lm > 1 else 2, rng, "potion_hp", lm)
+			var total := 0
+			for l: Dictionary in lines:
+				total += int(l["required"])
+			expect(not lines.is_empty() and lines.size() <= lm and total == (4 if lm > 1 else 2) and str(lines[0]["item_kind"]) == "potion_hp", "line_max %d: %s" % [lm, str(lines)])
+	expect(QuestRules.build_lines_from_items(items, 5, rng, "potion_hp", 1).is_empty(), "not enough of one kind: the quest waits")
+
+
+func test_quests_are_spaced_when_time_limit_is_long() -> void:
+	# 0.7.7: 제한 시간이 20초를 넘으면 요청 사이를 띄워, 앞 요청과 겹쳐 대기열에서 버려지지 않는다
+	var rng := RandomNumberGenerator.new()
+	for seed in 30:
+		rng.seed = seed
+		var picks := DungeonRules.spawn_battles_spaced(8, 7, rng, 1, 2)
+		expect(picks.size() == 4, "8 battles with spacing 2 fit 4 quests (%s)" % str(picks))
+		for i in range(1, picks.size()):
+			expect(picks[i] - picks[i - 1] >= 2, "spaced by 2 (%s)" % str(picks))
+		expect(picks[0] >= 1 and picks[-1] <= 8, "within range (%s)" % str(picks))
+	rng.seed = 1
+	expect(DungeonRules.spawn_battles_spaced(8, 7, rng, 1, 1).size() == 7, "20 s limit: all 7 quests fit")
