@@ -9,8 +9,8 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 6,
-    "intake_max": 10,
+    "intake_min": 8,
+    "intake_max": 12,
     "fixed_intake_battle1": [
       "potion_hp",
       "potion_hp",
@@ -46,8 +46,8 @@
     "line_max": 1,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 6,
-    "intake_max": 10,
+    "intake_min": 8,
+    "intake_max": 12,
     "intake_kinds": 6,
     "quest_reward_sp": 2
   },
@@ -61,8 +61,8 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 9,
-    "intake_max": 13,
+    "intake_min": 8,
+    "intake_max": 10,
     "intake_kinds": 8,
     "quest_reward_sp": 3
   },
@@ -76,8 +76,8 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 9,
-    "intake_max": 13,
+    "intake_min": 8,
+    "intake_max": 12,
     "intake_kinds": 11,
     "quest_reward_sp": 4
   },
@@ -91,7 +91,7 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 8,
+    "intake_min": 7,
     "intake_max": 11,
     "intake_kinds": 14,
     "quest_reward_sp": 4
@@ -107,7 +107,7 @@
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
     "intake_min": 8,
-    "intake_max": 11,
+    "intake_max": 12,
     "intake_kinds": 18,
     "quest_reward_sp": 5
   },
@@ -122,7 +122,7 @@
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
     "intake_min": 7,
-    "intake_max": 10,
+    "intake_max": 11,
     "intake_kinds": 21,
     "quest_reward_sp": 6
   },
@@ -137,7 +137,7 @@
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
     "intake_min": 7,
-    "intake_max": 9,
+    "intake_max": 10,
     "intake_kinds": 25,
     "quest_reward_sp": 7
   },
@@ -151,8 +151,8 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 6,
-    "intake_max": 8,
+    "intake_min": 7,
+    "intake_max": 9,
     "intake_kinds": 28,
     "quest_reward_sp": 8
   },
@@ -166,8 +166,8 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 6,
-    "intake_max": 8,
+    "intake_min": 7,
+    "intake_max": 9,
     "intake_kinds": 32,
     "quest_reward_sp": 9
   }

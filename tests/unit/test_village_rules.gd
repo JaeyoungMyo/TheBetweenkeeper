@@ -45,5 +45,5 @@ func test_reserve_and_time_limit() -> void:
 	expect(VillageRules.reserve_for(config, _item("scroll", "주문서", ItemInstance.State.INCOMING, 3)) == 0, "scrolls are sold in full")
 	var t1 := VillageRules.time_limit(config, 1)
 	var t10 := VillageRules.time_limit(config, 10)
-	expect(absf(t1 - 60.0) < 0.01, "dungeon 1 = 3 battles x 8 items x 2.5 s = 60 s (got %f)" % t1)
+	expect(absf(t1 - 75.0) < 0.01, "dungeon 1 = 3 battles x 10 items x 2.5 s = 75 s (got %f)" % t1)
 	expect(t10 > t1, "later dungeons get more time (more items)")

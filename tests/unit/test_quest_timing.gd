@@ -95,3 +95,20 @@ func test_start_drop_kit_and_new_potion() -> void:
 	expect(DungeonFlow.start_drop(4) == ["potion_hp_m"] and DungeonFlow.start_drop(7) == ["potion_hp_l"], "new potion thrown when the tier changes")
 	for no in [2, 3, 5, 6, 8, 9, 10]:
 		expect(DungeonFlow.start_drop(no).is_empty(), "dungeon %d drops nothing at start" % no)
+
+
+func test_dungeon_intake_grows_by_five() -> void:
+	# 0.7.6: 던전 하나의 입고 평균 = 25 에서 던전마다 약 5개씩 늘어난다 (던전 1 은 첫 전투 고정 입고 5개 포함)
+	var totals: Array = []
+	for no in range(1, 11):
+		var c := DungeonTable.get_config(no)
+		var avg := (float(c["intake_min"]) + float(c["intake_max"])) / 2.0
+		var battles := int(c["battle_min"])
+		var total := avg * battles
+		if c.has("fixed_intake_battle1"):
+			total = float((c["fixed_intake_battle1"] as Array).size()) + avg * (battles - 1)
+		totals.append(total)
+		var want := 25.0 + 5.0 * (no - 1)
+		expect(absf(total - want) <= 2.0, "dungeon %d intake average %.1f is near %.0f" % [no, total, want])
+	for i in range(1, totals.size()):
+		expect(totals[i] > totals[i - 1], "intake grows every dungeon (%s)" % str(totals))
