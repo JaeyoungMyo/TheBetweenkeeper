@@ -4297,3 +4297,11 @@ main_bg를 참고해줘"
 그리고 난이도올릴방법찾아줘"
 **AI Response**: (1) 초보 규칙 12-7절 · persona-rules 7절: 세 패르소나 모두 수면 중에도 정리 (0.7.5 · 0.7.6 측정의 "수면 중 정리 안 함" 가정 폐기). (2) 일반 요청 찾기를 바닥 항상 · 선반 80% (+숙련도 최대 95%) 로 고치고, "일반 ≥ 초보, 숙련 ≥ 일반" 원칙을 persona-rules 에 적음. (3) 코드: 요청 줄 수가 line_max 를 넘지 않게 (`QuestRules.build_lines_from_items` line_max, 모자라면 대기), 제한 시간이 20초를 넘으면 요청 전투 사이를 띄워 대기열에서 버려지지 않게 (`DungeonRules.spawn_battles_spaced`, `DungeonFlow.start`), 옛 주석 3곳 (가방 최대 15, 요청 첫 전투 1), 기획서 7.2-5 · 7.5 를 실제 동작으로. 환생 횟수가 메뉴 환생에서만 오르는 것은 기획서대로라 둠. 테스트 2개 추가 · 1개 수정, 278개 통과 · 실패 0. 버전 0.7.7. (4) 난이도 올릴 방법은 측정 결과 기반으로 안을 정리해 답함 (적용은 사용자 선택 뒤). 밸런스 재측정은 하지 않음.
 **Context**: aidlc-docs/balance/2026-12-10 측정 결과, 기획서 7.2 · 7.5, persona-rules.md
+
+---
+
+## 난이도 올리기 A (뒤 던전 입고 증가) · B (던전 끝 보스전) 적용 (0.8.0)
+**Timestamp**: 2026-12-10T06:19:40+09:00
+**User Input**: "a랑 b 적용해줘"
+**AI Response**: 0.8.0 (minor, 새 보스전 시스템). A: 던전 6 ~ 10 전투당 입고 6 = 9 ~ 13, 7 · 8 = 9 ~ 12, 9 · 10 = 8 ~ 12 (던전 평균 25 · 30 · 36 · 40 · 45 · 55 · 63 · 73.5 · 80 · 90, 보스 배수 전). B: 마지막 전투 = 보스전 36초, 짧은 요청 2 ~ 3번 (수량 1 ~ 2, 줄 최대 2, 제한 10초, 시간 보너스 없음), 보통 요청은 보스전 전에 끝나야 함, 보스전 뒤 입고 ×1.5, "보스 등장!" 알림 · 보라색 진행 바. 바꾼 파일: data/dungeons/dungeons.json, scripts/dungeon/dungeon_flow.gd, autoload/dungeon_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests (test_quest_timing · test_quest_fit · test_dungeon_slice), 기획서 (변경 기록 0.8.0, 7.5 · 8.1 · 8.2), project.godot, TEST.md, aidlc-state.md, feature-todo #8, dungeon-difficulty.md 재생성. 검증: 자동 테스트 280개 통과 / 실패 0, Xvfb 화면 캡처로 보스 알림 · 진행 바 확인. 남은 것: 보스 그림 · 용사 애니메이션, 0.8.0 밸런스 재측정 (숙련도 적용만).
+**Context**: 기획서 7.5 · 8.1 · 8.2, feature-todo #8, 밸런스 난이도 제안 A · B

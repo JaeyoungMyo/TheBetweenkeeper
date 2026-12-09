@@ -34,7 +34,18 @@
       }
     ],
     "intake_kinds": 6,
-    "quest_reward_sp": 2
+    "quest_reward_sp": 2,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 2,
@@ -49,7 +60,18 @@
     "intake_min": 8,
     "intake_max": 12,
     "intake_kinds": 6,
-    "quest_reward_sp": 2
+    "quest_reward_sp": 2,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 3,
@@ -64,7 +86,18 @@
     "intake_min": 8,
     "intake_max": 10,
     "intake_kinds": 8,
-    "quest_reward_sp": 3
+    "quest_reward_sp": 3,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 4,
@@ -79,7 +112,18 @@
     "intake_min": 8,
     "intake_max": 12,
     "intake_kinds": 11,
-    "quest_reward_sp": 4
+    "quest_reward_sp": 4,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 5,
@@ -94,7 +138,18 @@
     "intake_min": 7,
     "intake_max": 11,
     "intake_kinds": 14,
-    "quest_reward_sp": 4
+    "quest_reward_sp": 4,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 6,
@@ -106,10 +161,21 @@
     "line_max": 2,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 8,
-    "intake_max": 12,
+    "intake_min": 9,
+    "intake_max": 13,
     "intake_kinds": 18,
-    "quest_reward_sp": 5
+    "quest_reward_sp": 5,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 7,
@@ -121,10 +187,21 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 7,
-    "intake_max": 11,
+    "intake_min": 9,
+    "intake_max": 12,
     "intake_kinds": 21,
-    "quest_reward_sp": 6
+    "quest_reward_sp": 6,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 8,
@@ -136,10 +213,21 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 7,
-    "intake_max": 10,
+    "intake_min": 9,
+    "intake_max": 12,
     "intake_kinds": 25,
-    "quest_reward_sp": 7
+    "quest_reward_sp": 7,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 9,
@@ -151,10 +239,21 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 7,
-    "intake_max": 9,
+    "intake_min": 8,
+    "intake_max": 12,
     "intake_kinds": 28,
-    "quest_reward_sp": 8
+    "quest_reward_sp": 8,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   },
   {
     "no": 10,
@@ -166,9 +265,20 @@
     "line_max": 3,
     "sleep_sec": 60,
     "quest_time_limit_sec": 20,
-    "intake_min": 7,
-    "intake_max": 9,
+    "intake_min": 8,
+    "intake_max": 12,
     "intake_kinds": 32,
-    "quest_reward_sp": 9
+    "quest_reward_sp": 9,
+    "boss_seconds": 36,
+    "boss_quest_count": [
+      2,
+      3
+    ],
+    "boss_quest_quantity": [
+      1,
+      2
+    ],
+    "boss_quest_time_limit_sec": 10,
+    "boss_intake_mul": 1.5
   }
 ]

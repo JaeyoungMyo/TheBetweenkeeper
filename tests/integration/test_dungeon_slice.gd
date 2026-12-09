@@ -39,7 +39,7 @@ func test_dungeon_one_full_flow_without_scene() -> void:
 		completed = bool(fin["completed"])
 
 	expect(flow.battle_index == flow.battle_total, "all battles fought")
-	expect(intake_total >= 4 * flow.battle_total and intake_total <= 8 * flow.battle_total, "intake 4..8 per battle")
+	expect(intake_total >= 4 * flow.battle_total and intake_total <= 18 * flow.battle_total, "intake within range (boss battle brings 1.5x)")
 	expect(quests_seen == 1, "dungeon 1 has 1 quest")
 	expect(flow.state == DungeonFlow.State.DUNGEON_COMPLETE, "dungeon complete")
 	expect(not quests.is_active(), "no active quest after completion")

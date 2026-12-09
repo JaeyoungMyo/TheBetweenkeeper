@@ -45,18 +45,59 @@ func quest_fits(current_battle_remaining: float, time_limit: float) -> bool:
 	return _fits_at(battle_index, current_battle_remaining, time_limit)
 
 
+## 일반 요청은 보스전 (마지막 전투) 이 시작되기 전에 끝나야 한다 (0.8.0): 남은 일반 전투 + 쉬는 시간 + 보스전 앞 쉬는 시간
 func _fits_at(index: int, current_battle_remaining: float, time_limit: float) -> bool:
-	var later := battle_total - index
-	return current_battle_remaining + float(later) * (BATTLE_GAP_SECONDS + BATTLE_SECONDS) >= time_limit
+	if index >= battle_total:
+		return false  # 보스전에서는 일반 요청을 내지 않는다
+	var later := battle_total - 1 - index
+	return current_battle_remaining + float(later) * (BATTLE_GAP_SECONDS + BATTLE_SECONDS) + BATTLE_GAP_SECONDS >= time_limit
 
 
-## 요청을 낼 수 있는 마지막 전투 (전투가 시작될 때 낸 요청이 던전 끝나기 전에 끝나는 마지막 전투)
+## 일반 요청을 낼 수 있는 마지막 전투 (전투가 시작될 때 낸 요청이 보스전 전에 끝나는 마지막 전투)
 func quest_last_battle() -> int:
 	var limit := float(quest_spec()["time_limit"])
-	var last := battle_total
+	var last := battle_total - 1
 	while last > 0 and not _fits_at(last, BATTLE_SECONDS, limit):
 		last -= 1
 	return last
+
+
+## 보스전: 던전의 마지막 전투 (0.8.0)
+func is_boss_battle() -> bool:
+	return battle_total > 0 and battle_index == battle_total
+
+
+## 이번 전투 길이 (초): 보스전은 boss_seconds, 아니면 16초
+func battle_seconds() -> float:
+	return float(config.get("boss_seconds", BATTLE_SECONDS)) if is_boss_battle() else BATTLE_SECONDS
+
+
+## 보스전 요청이 나올 시각 (보스전 시작부터 초). 2 ~ 3번을 보스전 길이에 고르게 나눠, 앞 요청이 끝난 뒤 다음 요청이 나오게 한다
+func boss_quest_times() -> Array:
+	var span: Array = config.get("boss_quest_count", [2, 3])
+	var n := rng.randi_range(int(span[0]), int(span[1]))
+	var limit := float(config.get("boss_quest_time_limit_sec", 10))
+	var seg := battle_seconds() / float(maxi(1, n))
+	while n > 1 and seg < limit + 1.0:
+		n -= 1
+		seg = battle_seconds() / float(n)
+	var out: Array = []
+	for i in n:
+		out.append(i * seg + 2.0)
+	return out
+
+
+## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간 (스킬 · 증강 보너스 없음)
+func boss_quest_spec() -> Dictionary:
+	var span: Array = config.get("boss_quest_quantity", [1, 2])
+	return {
+		"quantity": rng.randi_range(int(span[0]), int(span[1])),
+		"line_max": 2,
+		"time_limit": float(config.get("boss_quest_time_limit_sec", 10)),
+		"sp": int(config["quest_reward_sp"]),
+		"potion": DungeonRules.potion_for(dungeon_no),
+		"boss": true,
+	}
 
 
 ## 전투 시작. 이번 전투에서 발생할 퀘스트 수를 돌려준다
@@ -75,6 +116,8 @@ func finish_battle() -> Dictionary:
 	var intake := DungeonRules.roll_intake(rng, int(config["intake_min"]), int(config["intake_max"]))
 	if battle_index == 1 and config.has("fixed_intake_battle1"):
 		intake = (config["fixed_intake_battle1"] as Array).size()  # 고정 입고 (던전 1, 첫 전투)
+	elif is_boss_battle():
+		intake = int(round(intake * float(config.get("boss_intake_mul", 1.0))))  # 보스전이 끝나면 평소보다 많이 들어온다
 	var fixed := fixed_intake_kinds()
 	if DungeonRules.is_complete(battle_total - battle_index):
 		state = State.DUNGEON_COMPLETE

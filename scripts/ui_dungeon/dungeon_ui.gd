@@ -25,6 +25,8 @@ static func intake_spot() -> Vector2:
 	return Vector2(randf_range(last.position.x, last.end.x), randf_range(last.position.y, last.end.y))
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := 16.0
+## 이번 전투 길이 (보스전은 더 길다, DungeonFlow.battle_seconds)
+var _battle_len := BATTLE_SEC
 const BATTLE_GAP_SEC := DungeonFlow.BATTLE_GAP_SECONDS
 
 var room: StorageRoom
@@ -87,6 +89,7 @@ func _ready() -> void:
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
@@ -113,7 +116,8 @@ func _start_dungeon(no: int) -> void:
 
 func _begin_battle() -> void:
 	DungeonManager.start_battle()
-	_battle_timer = BATTLE_SEC
+	_battle_len = DungeonManager.flow.battle_seconds()
+	_battle_timer = _battle_len
 
 
 ## 긴급 요청 중 화면 가장자리에서 은은하게 붉게 깜빡인다 (눈이 편하도록 약하게, 약 0.8초 주기)
@@ -160,6 +164,7 @@ func _process(delta: float) -> void:
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta
+			DungeonManager.boss_tick(_battle_len - _battle_timer)
 			if _battle_timer <= 0.0:
 				DungeonManager.finish_battle()
 				_gap_timer = BATTLE_GAP_SEC
@@ -210,9 +215,13 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 	elif flow.state == DungeonFlow.State.IN_BATTLE:
 		done = flow.battle_index - 1
 		active = flow.battle_index - 1
-		fill = 1.0 - _battle_timer / BATTLE_SEC
-		phase = "전투 %d / %d · %d초" % [flow.battle_index, total, ceili(_battle_timer)]
-		color = Color(1, 0.5, 0.3)
+		fill = 1.0 - _battle_timer / maxf(1.0, _battle_len)
+		if flow.is_boss_battle():
+			phase = "보스전 · %d초" % ceili(_battle_timer)
+			color = Color(0.85, 0.35, 0.95)
+		else:
+			phase = "전투 %d / %d · %d초" % [flow.battle_index, total, ceili(_battle_timer)]
+			color = Color(1, 0.5, 0.3)
 	else:
 		done = flow.battle_index
 		active = flow.battle_index

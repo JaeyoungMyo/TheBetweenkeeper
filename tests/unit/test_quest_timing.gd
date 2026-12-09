@@ -98,7 +98,7 @@ func test_start_drop_kit_and_new_potion() -> void:
 
 
 func test_dungeon_intake_grows_by_five() -> void:
-	# 0.7.6: 던전 하나의 입고 평균 = 25 에서 던전마다 약 5개씩 늘어난다 (던전 1 은 첫 전투 고정 입고 5개 포함)
+	# 0.7.6: 던전 하나의 입고 평균 (보스 보너스 빼고) = 25 에서 던전 5 까지 약 5개씩, 0.8.0: 던전 6 부터는 약 8 ~ 10개씩 (후반을 가파르게)
 	var totals: Array = []
 	for no in range(1, 11):
 		var c := DungeonTable.get_config(no)
@@ -108,8 +108,10 @@ func test_dungeon_intake_grows_by_five() -> void:
 		if c.has("fixed_intake_battle1"):
 			total = float((c["fixed_intake_battle1"] as Array).size()) + avg * (battles - 1)
 		totals.append(total)
-		var want := 25.0 + 5.0 * (no - 1)
-		expect(absf(total - want) <= 2.0, "dungeon %d intake average %.1f is near %.0f" % [no, total, want])
+	expect(absf(totals[0] - 25.0) <= 1.0, "dungeon 1 is 25 (%s)" % str(totals))
+	for i in range(1, 5):
+		expect(totals[i] - totals[i - 1] >= 3.0 and totals[i] - totals[i - 1] <= 7.0, "dungeons 1-5 grow by about 5 (%s)" % str(totals))
+	expect(totals[9] - totals[4] >= 40.0, "dungeons 6-10 grow faster: 5 -> 10 by 40+ (%s)" % str(totals))
 	for i in range(1, totals.size()):
 		expect(totals[i] > totals[i - 1], "intake grows every dungeon (%s)" % str(totals))
 
@@ -141,3 +143,54 @@ func test_quests_are_spaced_when_time_limit_is_long() -> void:
 		expect(picks[0] >= 1 and picks[-1] <= 8, "within range (%s)" % str(picks))
 	rng.seed = 1
 	expect(DungeonRules.spawn_battles_spaced(8, 7, rng, 1, 1).size() == 7, "20 s limit: all 7 quests fit")
+
+
+func test_boss_battle_is_the_last_battle() -> void:
+	# 0.8.0 보스전: 마지막 전투, 36초, 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
+	var rng := RandomNumberGenerator.new()
+	for no in range(1, 11):
+		rng.seed = no
+		var flow := DungeonFlow.new()
+		flow.start(no, rng)
+		for b in flow.quest_battles:
+			expect(b < flow.battle_total, "dungeon %d: regular quests never in the boss battle (%s)" % [no, str(flow.quest_battles)])
+		for i in flow.battle_total:
+			flow.begin_battle()
+			var boss := i == flow.battle_total - 1
+			expect(flow.is_boss_battle() == boss, "dungeon %d battle %d boss flag" % [no, i + 1])
+			if boss:
+				expect(is_equal_approx(flow.battle_seconds(), 36.0), "boss lasts 36 s")
+				var times := flow.boss_quest_times()
+				expect(times.size() >= 2 and times.size() <= 3, "2-3 boss quests (%s)" % str(times))
+				for k in times.size():
+					var end_at := float(times[k]) + 10.0
+					expect(end_at <= 36.0, "boss quest ends before the boss battle ends (%s)" % str(times))
+					if k + 1 < times.size():
+						expect(float(times[k + 1]) >= end_at, "boss quests do not overlap (%s)" % str(times))
+				var spec := flow.boss_quest_spec()
+				expect(int(spec["quantity"]) >= 1 and int(spec["quantity"]) <= 2 and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
+			else:
+				expect(is_equal_approx(flow.battle_seconds(), 16.0), "normal battle 16 s")
+			flow.finish_battle()
+
+
+func test_boss_quests_spawn_during_the_boss_battle() -> void:
+	ItemManager.reset_run()
+	DungeonManager.reset_run()
+	DungeonManager.start_dungeon(3)
+	DungeonManager.flow.quest_battles.clear()
+	for i in 3:
+		var p := ItemManager.create_item(load("res://data/items/potion_hp.tres"), 0)
+		p.state = ItemInstance.State.STORED
+	while true:
+		DungeonManager.start_battle()
+		if DungeonManager.flow.is_boss_battle():
+			break
+		DungeonManager.flow.finish_battle()
+	expect(DungeonManager.boss_queue.size() >= 2, "boss quests scheduled (%s)" % str(DungeonManager.boss_queue))
+	expect(not DungeonManager.quests.is_active(), "no quest right at the start")
+	DungeonManager.boss_tick(2.5)
+	expect(DungeonManager.quests.is_active() and is_equal_approx(DungeonManager.quests.quest.time_limit, 10.0), "first boss quest (10 s) starts")
+	DungeonManager.quests.quest = null
+	DungeonManager.reset_run()
+	ItemManager.reset_run()

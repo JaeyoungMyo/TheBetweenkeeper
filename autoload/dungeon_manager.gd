@@ -17,6 +17,8 @@ signal run_cleared()
 signal dungeon_completed(dungeon_no: int)
 signal delivery_changed()
 signal quest_started()
+## 보스전 (던전의 마지막 전투) 이 시작됐다
+signal boss_started()
 ## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
 signal delivery_scattered(items: Array)
 
@@ -29,6 +31,8 @@ var no_failures := false
 ## 걸린 시간 (ms) 의 소수점 이하를 모아 두었다가 정수로 더한다 (프레임마다 버리면 오차가 쌓인다)
 var _play_ms_acc := 0.0
 var rng := RandomNumberGenerator.new()
+## 이번 보스전에서 아직 나오지 않은 요청 시각 (보스전 시작부터 초)
+var boss_queue: Array = []
 
 
 func _ready() -> void:
@@ -80,6 +84,10 @@ func start_battle() -> void:
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
 	var due := flow.begin_battle()
+	boss_queue = []
+	if flow.is_boss_battle():
+		boss_queue = flow.boss_quest_times()
+		boss_started.emit()
 	for i in due:
 		var spec: Dictionary = flow.quest_spec()
 		# 던전 끝나기 전에 끝나지 않으면 이번 전투에서는 내지 않는다 (BR-R03)
@@ -98,7 +106,20 @@ func start_battle() -> void:
 			_handle(e)
 
 
+## 보스전 진행: 보스전 시작부터 지난 시간 (초) 을 받아, 시각이 된 보스 요청을 낸다
+func boss_tick(elapsed: float) -> void:
+	if flow.state != DungeonFlow.State.IN_BATTLE or not flow.is_boss_battle():
+		return
+	while not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):
+		boss_queue.pop_front()
+		var r := quests.spawn(flow.boss_quest_spec(), _quest_items(), rng)
+		if r["status"] == "started":
+			_begin_quest()
+		_handle(_outcome(r))
+
+
 func finish_battle() -> void:
+	boss_queue = []
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
 	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
@@ -192,7 +213,7 @@ func _handle(r: Dictionary) -> void:
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
 	var ended_list: Array = []
-	if flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
+	if flow.is_boss_battle() or flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
 		ended_list = quests.activate_pending(_quest_items(), rng)
 	if quests.is_active() or not ended_list.is_empty():
 		_begin_quest()
