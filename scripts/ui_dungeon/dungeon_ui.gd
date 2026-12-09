@@ -3,11 +3,26 @@ class_name DungeonUi
 extends CanvasLayer
 
 ## 전달 선반: 창고 방 오른쪽 아래 고정 위치 (U3-CG-1 = A). 플레이어가 가까이 가서 아이템을 넣는다
-const DELIVERY_SHELF := Rect2(330, 470, 120, 120)  # 전달 영역: 방 안 왼쪽 아래 (E 창 보자기에 가리지 않는 자리)
+const DELIVERY_SHELF := Rect2(580, 470, 120, 120)  # 전달 영역: 방 안 가운데 아래 (가운데 x 640)
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
 ## 긴급 요청 · 판매 오버레이의 왼쪽 x (오른쪽 끝 1248 에 맞춘 폭 184 + 여백 16)
 const QUEST_OVERLAY_X := 1048.0
-const INTAKE_AREA := Rect2(480, 430, 740, 170)
+## 입고 · 쓰러짐 · 섞기로 아이템이 떨어지는 바닥 자리: 가운데 아래 전달 영역의 왼쪽과 오른쪽 (넓이 비례로 고른다)
+const INTAKE_AREAS := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
+
+
+## 아이템이 떨어질 바닥 자리 하나 (INTAKE_AREAS 중 넓이 비례로 고른 사각형 안 무작위)
+static func intake_spot() -> Vector2:
+	var total := 0.0
+	for r: Rect2 in INTAKE_AREAS:
+		total += r.get_area()
+	var pick := randf() * total
+	for r: Rect2 in INTAKE_AREAS:
+		pick -= r.get_area()
+		if pick <= 0.0:
+			return Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y))
+	var last: Rect2 = INTAKE_AREAS[-1]
+	return Vector2(randf_range(last.position.x, last.end.x), randf_range(last.position.y, last.end.y))
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := 16.0
 const BATTLE_GAP_SEC := 4.0
@@ -404,7 +419,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var intake_ids: Array = DungeonRules.ensure_potion(ids)
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
-		var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+		var pos := intake_spot()
 		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
 	var last_delay := 0.0
 	for i in new_items.size():
@@ -435,7 +450,7 @@ func _on_hero_collapsed(count: int) -> void:
 	for i in n:
 		var item := stored[i]
 		var from := _shelf_center(room.shelf_of(item))
-		var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+		var spot := intake_spot()
 		if ItemManager.drop_stored(item, room.shelf_of(item), spot):
 			dropped += 1
 			flying.append([item, from])
@@ -444,7 +459,7 @@ func _on_hero_collapsed(count: int) -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
 			var old_pos := item.world_position
-			var spot := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+			var spot := intake_spot()
 			item.world_position = ItemManager.floor_position(spot)
 			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
@@ -684,7 +699,7 @@ func _place_floor(item: ItemInstance) -> void:
 	if room.views.has(item.instance_id):
 		room.views[item.instance_id].queue_free()
 		room.views.erase(item.instance_id)
-	var pos := Vector2(randf_range(INTAKE_AREA.position.x, INTAKE_AREA.end.x), randf_range(INTAKE_AREA.position.y, INTAKE_AREA.end.y))
+	var pos := intake_spot()
 	item.world_position = ItemManager.floor_position(pos)
 	room.attach_item(item)
 

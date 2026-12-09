@@ -4007,3 +4007,11 @@ main_bg를 참고해줘"
 **User Input**: "8번도 제거"
 **AI Response**: 0.3.4 기준 8번 말풍선 "1. 여러 개 꺼내기 잘했다옹! 보자기의 아이템을 다시 선반 칸으로 끌어 넣어 보자냥" 을 tutorial_storage.gd _build_steps 에서 뺐다 (14 → 13단계). 꺼낸 아이템은 든 채로 긴급 퀘스트로 넘어감: 회복약을 이미 들고 있으면 "회복약 꺼내기" 말풍선은 바로 지나가고 포탈 전달 단계로 감 (막힘 없음, 요청에 없는 것은 포탈이 뱉음, 마을 판매 전 아이템 초기화로 이후 영향 없음). 테스트 test_tutorial_slice 13단계 · 다시 넣기 문구 없음으로 수정. tools/tutorial_playthrough.gd 단계 번호 맞춤, 실제 입력으로 13단계 끝까지 통과 확인. 버전 patch 0.3.4 → 0.3.5 (project.godot, 기획서 머리말 · 변경 기록 · 12절, TEST.md, aidlc-state, verification README). 검증: tests=255 failed=0.
 **Context**: 기획서 12절 튜토리얼, 일반 수정 요청
+
+---
+
+## 전달 구역 가운데 아래로
+**Timestamp**: 2026-12-09T18:13:43+09:00
+**User Input**: "전달 구역을 이제 정가운데 아래로 옮겨줘"
+**AI Response**: scripts/ui_dungeon/dungeon_ui.gd DELIVERY_SHELF 를 Rect2(330, 470, 120, 120) → Rect2(580, 470, 120, 120) (가운데 x 640) 로 옮김. 입고 영역 INTAKE_AREA (480, 430, 740x170) 가 겹치므로 INTAKE_AREAS 두 곳 (왼쪽 60~550, 오른쪽 730~1220) 과 intake_spot() (넓이 비례 선택) 으로 바꾸고 입고 · 쓰러짐 · 흩뿌림 · 맵 복귀 4곳에서 사용. 입고 24개 떨어뜨려 전달 영역 안 0개 확인, 스크린샷 aidlc-docs/verification/delivery-zone-center/. tools/tutorial_playthrough.gd 로 튜토리얼 13단계 끝까지 다시 통과. 버전 patch 0.3.5 → 0.3.6 (project.godot, 기획서 머리말 · 변경 기록 · 11절 바닥 영역, TEST.md, aidlc-state). 검증: tests=255 failed=0.
+**Context**: 기획서 11.1 화면 배치 (바닥 영역), 일반 수정 요청
