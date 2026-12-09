@@ -1,7 +1,7 @@
-# 테스트 목록 (버전 0.4.2)
+# 테스트 목록 (버전 0.5.0)
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-최종 자동 테스트 결과: **260개 통과, failed=0, SCRIPT ERROR 0** (2026-12-09).
+최종 자동 테스트 결과: **264개 통과, failed=0, SCRIPT ERROR 0** (2026-12-09).
 
 이 문서는 두 부분으로 나뉜다.
 
@@ -19,7 +19,7 @@ godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=260 failed=0`, `SCRIPT ERROR` 없음.
+- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=264 failed=0`, `SCRIPT ERROR` 없음.
 - 일부 파일만: `TEST_ONLY=<경로 일부> godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 
@@ -80,7 +80,8 @@ godot --headless --path . -s res://tests/run_tests.gd
 | 입력 동작 | `test_behavior_input.gd` | 6 | Space 줍기 · E 선반 모드, 없앤 키 (X · Z · 1 ~ 3 넣기 · 방향키) 무반응, WASD 이동, 숫자 1 같은 아이템 찾기, 메뉴 키, E 로만 닫기 (KEY-10 ~ 14) |
 | 동작 (추가) | `test_behavior_more.gd` | 7 | 칸 개수 초과 거부, 선반 창에 6개 모두 표시, 칸 증강 시 거미줄 치움, 바닥 상태 |
 | 일시정지 메뉴 | `test_pause.gd` | 2 | P · ESC 메뉴, 계속하기, 조작 안내 |
-| 메인 메뉴 | `test_main_menu.gd` | 1 | 저장이 없으면 이어하기 비활성 |
+| 메인 메뉴 | `test_main_menu.gd` | 1 | 버튼 7개 (도감 포함), 저장이 없으면 이어하기 비활성 |
+| 도감 화면 | `test_codex_screen.gd` | 4 | 찾은 아이템은 이름 · 그림, 못 찾은 것은 ??? , 방향키 · Tab · ESC, 배운 스킬은 찾은 것으로 · 칸 클릭, 메인 메뉴 · 메뉴 (P) 에서 열기 |
 | 추적 점검 보완 | `test_story_gaps.gd` | 21 | stories.md 인수 조건 중 다른 테스트가 없던 항목 (튜토리얼 시작 · 게임오버 없음, 벽 · 선반 충돌, 수면 중 정리, 판 포인트 규칙 1 · 5 등) |
 
 ### A-3. 자동 테스트로 보장하지 않는 것

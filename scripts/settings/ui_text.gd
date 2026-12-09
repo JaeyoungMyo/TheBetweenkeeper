@@ -12,6 +12,7 @@ const EN := {
 	"튜토리얼": "Tutorial",
 	"  ✔ 완료": "  ✔ Done",
 	"설정": "Settings",
+	"도감": "Codex",
 	"게임 종료": "Quit",
 	# 메뉴 (P · ESC)
 	"메뉴": "Menu",

@@ -1,21 +1,48 @@
-# 도감: 한 번이라도 얻은 아이템 · 스킬 · 증강만 보여 준다. 얻지 않은 것은 이름도 나오지 않고 개수로만 남은 수를 알린다.
-# 메인 메뉴 (도감 버튼) 와 메뉴 (P · ESC) 에서 연다. ←→ 탭, ↑↓ 스크롤, ESC · P 닫기
+# 도감: 아이템 · 스킬 · 증강을 아이콘 칸으로 보여 준다. 얻은 것은 그림과 이름, 얻지 않은 것은 "?" 칸 (이름도 나오지 않는다).
+# 메인 메뉴 (도감 버튼) 와 메뉴 (P · ESC) 에서 연다. 방향키로 칸 고르기, Tab (또는 탭 버튼 클릭) 으로 탭 바꾸기, ESC · P 닫기.
+# 칸을 마우스로 누르면 오른쪽 카드에 자세한 내용이 나온다.
 class_name CodexPanel
 extends Control
 
 const TABS := ["아이템", "스킬", "증강"]
-const SCROLL_STEP := 48.0
+const ART := "res://art/ui/skill_screen/"
+const CELL := 64.0
+const COLUMNS := 9
+const GOLD := Color(1, 0.92, 0.65)
+const LAVENDER := Color(0.88, 0.84, 1.0)
+const DIM := Color(0.6, 0.57, 0.7)
+## 아이템 칸 묶음 순서 (category)
+const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "재료", "주문서"]
+## 증강 아이콘: 같은 효과의 스킬 그림을 빌려 쓴다
+const AUGMENT_ICON := {
+	"speed": "speed", "shelf_add": "shelf_skill", "slot_add": "slot_skill",
+	"bag_add": "bag_skill", "bag_add_rare": "bag_skill", "bag_add_epic": "bag_skill",
+	"floor_add": "floor_skill", "quest_time_add": "time_bonus", "collapse_add": "fail_limit",
+	"pickup_range": "pickup_skill", "pickup_range_rare": "pickup_skill",
+}
+const RARITY := {"normal": ["노말", Color(0.75, 0.75, 0.8)], "rare": ["레어", Color(0.45, 0.7, 1.0)], "epic": ["에픽", Color(0.85, 0.5, 1.0)]}
 
 var _tab := 0
-var _title: Label
-var _tabs_label: Label
-var _summary: Label
-var _scroll: ScrollContainer
-var _list: VBoxContainer
-var _bg: ColorRect
-var _column: VBoxContainer
+var _sel := 0
 var _augments: Array = []
 var _items: Array = []
+## 던전별 새 아이템 (아이템 설명용, 한 번만 읽는다)
+var _dungeons: Array = []
+## 지금 탭의 칸: {"key", "got", "name", "tag", "tag_color", "desc", "tex", "drawn", "edge"} 와 칸 노드 ("cell")
+var _entries: Array = []
+var _bg: ColorRect
+var _root: Control
+var _summary: Label
+var _tab_buttons: Array[Button] = []
+var _scroll: ScrollContainer
+var _list: VBoxContainer
+var _d_icon: TextureRect
+var _d_drawn: SkillIcon
+var _d_q: Label
+var _d_name: Label
+var _d_tag: Label
+var _d_tag_box: PanelContainer
+var _d_desc: Label
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
 var closed_frame := -1
 signal closed
@@ -25,29 +52,102 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_bg = ColorRect.new()
 	_bg.color = Color(0.07, 0.06, 0.1, 1.0)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_bg)
-	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_BEGIN
-	column.add_theme_constant_override("separation", 12)
-	add_child(column)
-	_column = column
-	_title = _label("도감", 32)
-	column.add_child(_title)
-	_tabs_label = _label("", 22)
-	column.add_child(_tabs_label)
-	_summary = _label("", 20)
-	column.add_child(_summary)
+	_root = Control.new()
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	var row := HBoxContainer.new()
+	row.position = Vector2(36, 20)
+	row.add_theme_constant_override("separation", 32)
+	_root.add_child(row)
+
+	# 왼쪽: 제목 · 탭 · 칸 목록
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	row.add_child(left)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 24)
+	left.add_child(head)
+	head.add_child(_label("도감", 28, GOLD))
+	_summary = _label("", 18, LAVENDER)
+	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_summary)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	left.add_child(tabs)
+	for i in TABS.size():
+		var b := Button.new()
+		b.text = TABS[i]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(120, 40)
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(_set_tab.bind(i))
+		tabs.add_child(b)
+		_tab_buttons.append(b)
 	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size = Vector2(760, 420)
-	_scroll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_scroll.custom_minimum_size = Vector2(COLUMNS * CELL + (COLUMNS - 1) * 10 + 40, 540)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.focus_mode = Control.FOCUS_NONE
-	column.add_child(_scroll)
+	left.add_child(_scroll)
 	_list = VBoxContainer.new()
-	_list.custom_minimum_size = Vector2(740, 0)
-	_list.add_theme_constant_override("separation", 14)
+	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
-	column.add_child(_label("←→ 탭 · ↑↓ 스크롤 · ESC 또는 P 닫기", 16))
+
+	# 오른쪽: 고른 칸의 카드
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(360, 600)
+	card.add_theme_stylebox_override("panel", _flat(Color(0.14, 0.1, 0.2), Color(0.62, 0.46, 0.22), 3, 16, 18))
+	row.add_child(card)
+	var d := VBoxContainer.new()
+	d.add_theme_constant_override("separation", 8)
+	card.add_child(d)
+	var frame := PanelContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.add_theme_stylebox_override("panel", _flat(Color(0.24, 0.17, 0.36), Color(0.9, 0.72, 0.35), 3, 14, 10))
+	d.add_child(frame)
+	_d_icon = TextureRect.new()
+	_d_icon.custom_minimum_size = Vector2(96, 96)
+	_d_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_d_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_d_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.add_child(_d_icon)
+	_d_drawn = SkillIcon.new()
+	_d_drawn.size = Vector2(96, 96)
+	_d_drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_d_icon.add_child(_d_drawn)
+	_d_q = _label("?", 56, DIM)
+	_d_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_d_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_d_q.size = Vector2(96, 96)
+	_d_icon.add_child(_d_q)
+	_d_name = _label("", 24, GOLD)
+	_d_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.add_child(_d_name)
+	var tag_row := CenterContainer.new()
+	d.add_child(tag_row)
+	_d_tag_box = PanelContainer.new()
+	tag_row.add_child(_d_tag_box)
+	_d_tag = _label("", 14, LAVENDER)
+	_d_tag_box.add_child(_d_tag)
+	var rule := ColorRect.new()
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.color = Color(0.5, 0.38, 0.2)
+	d.add_child(rule)
+	_d_desc = _label("", 18, LAVENDER)
+	_d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_d_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d.add_child(_d_desc)
+	var hint := _label("방향키 칸 고르기 · Tab 탭 바꾸기\n칸 · 탭은 마우스로도 누를 수 있다", 13, DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.add_child(hint)
+	var back := Button.new()
+	back.text = "뒤로 (ESC)"
+	back.focus_mode = Control.FOCUS_NONE
+	back.custom_minimum_size = Vector2(160, 40)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(_close)
+	d.add_child(back)
 	visible = false
 
 
@@ -56,9 +156,10 @@ func show_panel() -> void:
 	_fit_to_viewport()
 	_items = _all_items()
 	_augments = _load_augments()
-	_tab = 0
 	show()
-	refresh()
+	# 뒤에 있던 메뉴 버튼의 포커스를 풀어야 방향키가 도감 칸만 움직인다
+	get_viewport().gui_release_focus()
+	_set_tab(0)
 
 
 ## 화면 전체를 덮는다. 메뉴 안에서는 앵커 크기가 0 으로 남을 수 있어 실제 크기를 직접 준다
@@ -69,88 +170,237 @@ func _fit_to_viewport() -> void:
 	size = vp
 	_bg.position = Vector2.ZERO
 	_bg.size = vp
-	_column.position = Vector2(0, 40)
-	_column.size = Vector2(vp.x, vp.y - 70)
+	# 가운데 정렬: 왼쪽 목록 + 카드 너비
+	var w := COLUMNS * CELL + (COLUMNS - 1) * 10 + 40 + 32 + 360
+	_root.position = Vector2(maxf(0.0, (vp.x - w) / 2.0 - 36.0), maxf(0.0, (vp.y - 680.0) / 2.0))
 
 
-func _label(text: String, font_size: int) -> Label:
+func _set_tab(i: int) -> void:
+	_tab = i
+	_sel = 0
+	refresh()
+
+
+## 탭과 요약, 칸 목록을 현재 기록에 맞춰 다시 만든다
+func refresh() -> void:
+	for i in _tab_buttons.size():
+		var on := i == _tab
+		var b := _tab_buttons[i]
+		for st in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(st, _flat(Color(0.36, 0.26, 0.6) if on else Color(0.16, 0.13, 0.22), Color(1, 0.9, 0.55) if on else Color(0.35, 0.3, 0.45), 2, 10, 6))
+		b.add_theme_color_override("font_color", GOLD if on else LAVENDER)
+		b.add_theme_color_override("font_hover_color", GOLD)
+	for c in _list.get_children():
+		_list.remove_child(c)
+		c.queue_free()
+	_entries = _build_entries()
+	for k in _entries.size():
+		_entries[k]["index"] = k
+	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
+	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
+	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
+	var groups: Array = []
+	for e: Dictionary in _entries:
+		if groups.is_empty() or groups[-1][0] != e["group"]:
+			groups.append([e["group"], []])
+		groups[-1][1].append(e)
+	for g in groups:
+		if str(g[0]) != "":
+			_list.add_child(_label(str(g[0]), 15, DIM))
+		var grid := GridContainer.new()
+		grid.columns = COLUMNS
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
+		_list.add_child(grid)
+		for e: Dictionary in g[1]:
+			e["cell"] = _cell(e, int(e["index"]))
+			grid.add_child(e["cell"])
+	_scroll.scroll_vertical = 0
+	_select(clampi(_sel, 0, maxi(0, _entries.size() - 1)))
+
+
+func _build_entries() -> Array:
+	var out: Array = []
+	match _tab:
+		0:
+			var sorted := _items.duplicate()
+			sorted.sort_custom(func(a: ItemData, b: ItemData) -> bool:
+				var ga := ITEM_GROUPS.find(a.category)
+				var gb := ITEM_GROUPS.find(b.category)
+				return a.display_name < b.display_name if ga == gb else ga < gb)
+			for d: ItemData in sorted:
+				var got := String(d.item_id) in MetaService.codex_items
+				out.append({"key": String(d.item_id), "got": got, "group": d.category, "name": d.display_name,
+					"tag": d.category, "tag_color": LAVENDER, "desc": _item_desc(String(d.item_id)), "tex": d.icon(), "drawn": "", "edge": Color(0.78, 0.6, 0.3)})
+		1:
+			for s: Dictionary in MetaService.SKILLS:
+				var id := str(s["id"])
+				var got := id in MetaService.codex_skills or MetaService.level(id) > 0
+				var effects: Array = s.get("effects", [])
+				var active := str(s["kind"]) != "passive"
+				out.append({"key": id, "got": got, "group": "", "name": str(s["name"]),
+					"tag": "액티브 스킬" if active else "패시브 스킬", "tag_color": Color(0.7, 0.85, 1) if active else Color(0.7, 1, 0.7),
+					"desc": "\n".join(effects.map(func(x: Variant) -> String: return "· " + str(x))), "tex": _png(id), "drawn": id, "edge": Color(0.78, 0.6, 0.3)})
+		2:
+			for a: Dictionary in _augments:
+				var id := str(a["id"])
+				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
+				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
+					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _png(str(AUGMENT_ICON.get(id, ""))), "drawn": str(AUGMENT_ICON.get(id, "")), "edge": r[1]})
+	return out
+
+
+## 아이템 설명: 처음 들어오는 던전 (dungeon_items.json 의 new_items). 주문서는 어디서나 드물게
+func _item_desc(id: String) -> String:
+	if id == "scroll":
+		return "어느 던전에서나 아주 드물게 들어온다. 집으면 바로 효과가 난다."
+	if _dungeons.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/dungeons/dungeon_items.json"))
+		_dungeons = parsed.get("dungeons", []) if parsed is Dictionary else []
+	for dg: Dictionary in _dungeons:
+		if id in (dg.get("new_items", []) as Array):
+			return "던전 %d (%s) 부터 창고에 들어온다." % [int(dg["no"]), str(dg["name"])]
+	return "창고에 들어오는 아이템."
+
+
+func _png(id: String) -> Texture2D:
+	var p := ART + "icon_%s.png" % id
+	return load(p) if id != "" and ResourceLoader.exists(p) else null
+
+
+## 칸 하나: 얻었으면 그림, 아니면 "?"
+func _cell(e: Dictionary, index: int) -> Panel:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(CELL, CELL)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_select(index))
+	if e["got"]:
+		var tex: Texture2D = e["tex"]
+		if tex != null:
+			var t := TextureRect.new()
+			t.texture = tex
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			t.position = Vector2(10, 10)
+			t.size = Vector2(CELL - 20, CELL - 20)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.add_child(t)
+		elif str(e["drawn"]) != "":
+			var ic := SkillIcon.new()
+			ic.position = Vector2(10, 10)
+			ic.size = Vector2(CELL - 20, CELL - 20)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.add_child(ic)
+			ic.set_kind(str(e["drawn"]), GOLD)
+	else:
+		var q := _label("?", 26, Color(0.4, 0.37, 0.48))
+		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		q.size = Vector2(CELL, CELL)
+		p.add_child(q)
+	return p
+
+
+func _select(i: int) -> void:
+	if _entries.is_empty():
+		_sel = 0
+		_show_detail({})
+		return
+	_sel = clampi(i, 0, _entries.size() - 1)
+	for k in _entries.size():
+		var e: Dictionary = _entries[k]
+		var got: bool = e["got"]
+		var fill := Color(0.24, 0.17, 0.36) if got else Color(0.11, 0.09, 0.15)
+		var edge: Color = e["edge"] if got else Color(0.28, 0.25, 0.34)
+		if k == _sel:
+			edge = Color(1, 0.95, 0.6)
+		(e["cell"] as Panel).add_theme_stylebox_override("panel", _flat(fill, edge, 4 if k == _sel else 2, 12, 0))
+	call_deferred("_scroll_to", _entries[_sel]["cell"])
+	_show_detail(_entries[_sel])
+
+
+## 고른 칸이 보이게 스크롤한다 (탭을 바꿔 칸이 없어졌으면 건너뛴다)
+func _scroll_to(cell: Control) -> void:
+	if is_instance_valid(cell) and cell.is_inside_tree() and _list.is_ancestor_of(cell):
+		_scroll.ensure_control_visible(cell)
+
+
+func _show_detail(e: Dictionary) -> void:
+	var got: bool = e.get("got", false)
+	var tex: Texture2D = e.get("tex") if got else null
+	_d_icon.texture = tex
+	_d_drawn.visible = got and tex == null and str(e.get("drawn", "")) != ""
+	if _d_drawn.visible:
+		_d_drawn.set_kind(str(e["drawn"]), GOLD)
+	_d_q.visible = not got
+	_d_name.text = str(e.get("name", "")) if got else "???"
+	_d_tag.text = str(e.get("tag", "")) if got else "아직 발견하지 못했어요"
+	_d_tag.add_theme_color_override("font_color", e.get("tag_color", LAVENDER) if got else DIM)
+	_d_tag_box.add_theme_stylebox_override("panel", _flat(Color(0.18, 0.15, 0.26), Color(0, 0, 0, 0), 0, 10, 5))
+	if e.is_empty():
+		_d_desc.text = ""
+	elif got:
+		_d_desc.text = str(e.get("desc", ""))
+	else:
+		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다."][_tab]
+
+
+## 방향키: ←→ 는 칸 순서대로 (줄 끝에서 다음 줄로), ↑↓ 는 위아래로 가장 가까운 칸 (묶음 사이도 넘어간다)
+func _move(dir: Vector2) -> void:
+	if _entries.is_empty():
+		return
+	if dir.y == 0.0:
+		_select(clampi(_sel + int(dir.x), 0, _entries.size() - 1))
+		return
+	var from: Vector2 = (_entries[_sel]["cell"] as Control).get_global_rect().get_center()
+	var best := -1
+	var best_score := INF
+	for k in _entries.size():
+		if k == _sel:
+			continue
+		var d: Vector2 = (_entries[k]["cell"] as Control).get_global_rect().get_center() - from
+		var along := d.dot(dir)
+		if along <= 1.0:
+			continue
+		var across := absf(d.x * dir.y - d.y * dir.x)
+		var score := along + across * 3.0
+		if score < best_score:
+			best_score = score
+			best = k
+	if best >= 0:
+		_select(best)
+
+
+func _label(text: String, font_size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
 	return l
 
 
-## 탭과 요약, 목록을 현재 기록에 맞춰 다시 그린다
-func refresh() -> void:
-	var tab_text := ""
-	for i in TABS.size():
-		tab_text += ("[ %s ]" if i == _tab else "  %s  ") % TABS[i] + "   "
-	_tabs_label.text = tab_text.strip_edges()
-	for c in _list.get_children():
-		c.queue_free()
-		_list.remove_child(c)
-	var total := 0
-	var got := 0
-	# 각 항목: [이름, 설명 한 줄] (설명은 회색 작은 글씨로 이름 아래에 둔다)
-	var entries: Array = []
-	match _tab:
-		0:
-			total = _items.size()
-			for d: ItemData in _items:
-				if String(d.item_id) in MetaService.codex_items:
-					got += 1
-					entries.append([d.display_name, d.category])
-		1:
-			total = MetaService.SKILLS.size()
-			for s: Dictionary in MetaService.SKILLS:
-				if str(s["id"]) in MetaService.codex_skills:
-					got += 1
-					entries.append([s["name"], str(s.get("desc", ""))])
-		2:
-			total = _augments.size()
-			for a: Dictionary in _augments:
-				if str(a["id"]) in MetaService.codex_augments:
-					got += 1
-					entries.append([a["name"], str(a.get("desc", ""))])
-	_summary.text = "획득 %d / %d · 남은 %d" % [got, total, total - got]
-	if entries.is_empty():
-		_list.add_child(_label("아직 얻은 것이 없습니다", 20))
-	for e in entries:
-		_list.add_child(_entry(e[0], e[1]))
-	_scroll.scroll_vertical = 0
-
-
-## 목록의 한 줄: 이름 (크게) 과 설명 (작게, 회색)
-func _entry(title: String, detail: String) -> Control:
-	# 설명이 이름으로 시작하면 이름을 뺀다 ("이동 속도 +10%" → "+10%"), 중복 표시를 막는다
-	if detail.begins_with(title) and detail.length() > title.length():
-		detail = detail.substr(title.length()).strip_edges()
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var name_label := Label.new()
-	name_label.text = title
-	name_label.add_theme_font_size_override("font_size", 20)
-	name_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(name_label)
-	var detail_label := Label.new()
-	detail_label.text = detail
-	detail_label.add_theme_font_size_override("font_size", 16)
-	detail_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75))
-	detail_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(detail_label)
-	return box
+func _flat(bg: Color, border: Color, bw: int, radius: int, pad: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(pad)
+	return sb
 
 
 func _all_items() -> Array:
 	var out: Array = []
 	for f in DirAccess.get_files_at("res://data/items"):
-		if f.ends_with(".tres"):
-			var d = load("res://data/items/" + f)
-			if d is ItemData:
+		# 내보낸 빌드에서는 .tres 가 .tres.remap 으로 남는다
+		var name := f.trim_suffix(".remap")
+		if name.ends_with(".tres"):
+			var d = load("res://data/items/" + name)
+			if d is ItemData and not out.has(d):
 				out.append(d)
 	return out
 
@@ -166,21 +416,21 @@ func _close() -> void:
 	closed.emit()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		_close()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+		_set_tab((_tab + (TABS.size() - 1 if event.shift_pressed else 1)) % TABS.size())
 	elif event.is_action_pressed("ui_left"):
-		_tab = (_tab + TABS.size() - 1) % TABS.size()
-		refresh()
+		_move(Vector2.LEFT)
 	elif event.is_action_pressed("ui_right"):
-		_tab = (_tab + 1) % TABS.size()
-		refresh()
+		_move(Vector2.RIGHT)
 	elif event.is_action_pressed("ui_down"):
-		_scroll.scroll_vertical += int(SCROLL_STEP)
+		_move(Vector2.DOWN)
 	elif event.is_action_pressed("ui_up"):
-		_scroll.scroll_vertical -= int(SCROLL_STEP)
+		_move(Vector2.UP)
 	else:
 		return
 	get_viewport().set_input_as_handled()

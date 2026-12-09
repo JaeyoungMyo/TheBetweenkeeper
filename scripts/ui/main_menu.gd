@@ -52,7 +52,9 @@ func _ready() -> void:
 	_skill_button = _button("", _open_skills)
 	box.add_child(_skill_button)
 	_refresh_skill_button()
-	# TODO: 도감은 아직 열지 않는다 (메인 메뉴 버튼 숨김). 구현부 (_open_codex) 는 그대로 둔다
+	# 도감: 얻은 아이템 · 스킬 · 증강 (0.5.0 에 다시 열었다)
+	_codex_button = _button("도감", _open_codex)
+	box.add_child(_codex_button)
 	_tutorial_button = _button("", _tutorial)
 	box.add_child(_tutorial_button)
 	_refresh_texts()

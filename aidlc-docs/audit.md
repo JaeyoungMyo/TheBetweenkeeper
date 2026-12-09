@@ -4089,3 +4089,11 @@ main_bg를 참고해줘"
 **User Input**: "아 투두에 하나더적어줘. 던전끝은 항상 보스전으로 전투가 더 길어지고 긴급퀘를 아이템 1~2개정도로 2~3번 발생하게 해줘. 시간은 더 짧게해서. 그리고 보스전이 끝나면 평소보다 많은 아이템이 들어오게 해줘."
 **AI Response**: aidlc-docs/backlog/feature-todo.md 에 8번 "던전 끝 보스전" 추가 (요약 표 줄, 세부 절: 현재 전투 · 요청 구조, 마지막 전투 = 보스전 표시, 더 긴 전투, 1 ~ 2개짜리 짧은 요청 2 ~ 3번 (quest_fits 로 버려지지 않게), 끝나면 많은 입고, 던전 표 설정 키 예시, 용사 움직임 · 그림 연결, 밸런스 재확인, 정할 것). TODO.md 연결 문구를 8가지로 고침. 문서만 바뀌어 버전 그대로 (0.4.2), 테스트 안 돌림.
 **Context**: 백로그 (feature-todo.md)
+
+---
+
+## 기능 TODO 시작: 도감 다시 열기 (아이콘 칸 화면)
+**Timestamp**: 2026-12-09T20:38:13+09:00
+**User Input**: "자 todo를 읽고 우선순위가 높고 만들기 쉬운것부터 해보자"
+**AI Response**: feature-todo.md 8가지 중 구현부가 남아 있고 시크릿 엔딩 (3번) 의 꽃 확인 화면이 되는 2번 도감을 먼저 함. scripts/ui/codex_panel.gd 를 다시 만듦 (아이콘 칸 격자 9열, 아이템 종류별 묶음, 못 찾은 칸 "?" · 카드 "???", 오른쪽 카드 = 큰 그림 · 이름 · 태그 · 설명 (아이템 첫 등장 던전, 스킬 레벨별 효과, 증강 효과 · 등급 색), 방향키 · Tab · 클릭 · ESC, 배운 스킬은 찾은 것으로). main_menu.gd · pause_menu.gd 에 도감 버튼, ui_text.gd 번역. 테스트: test_codex_screen.gd 4개 추가, test_main_menu 버튼 7개로 수정. 기획서 0.5.0 (변경 기록, 11.7, 11.8, 11.10), feature-todo.md 2번 완료 표시, TEST.md, project.godot, aidlc-state.md. 검증: tests=264 failed=0, 화면 캡처 (아이템 · 스킬 · 증강 탭) 확인.
+**Context**: 백로그 feature-todo.md 2번, 기획서 11.7
