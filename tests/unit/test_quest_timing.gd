@@ -131,22 +131,8 @@ func test_quest_lines_respect_line_max() -> void:
 	expect(QuestRules.build_lines_from_items(items, 5, rng, "potion_hp", 1).is_empty(), "not enough of one kind: the quest waits")
 
 
-func test_quests_are_spaced_when_time_limit_is_long() -> void:
-	# 0.7.7: 제한 시간이 20초를 넘으면 요청 사이를 띄워, 앞 요청과 겹쳐 대기열에서 버려지지 않는다
-	var rng := RandomNumberGenerator.new()
-	for seed in 30:
-		rng.seed = seed
-		var picks := DungeonRules.spawn_battles_spaced(8, 7, rng, 1, 2)
-		expect(picks.size() == 4, "8 battles with spacing 2 fit 4 quests (%s)" % str(picks))
-		for i in range(1, picks.size()):
-			expect(picks[i] - picks[i - 1] >= 2, "spaced by 2 (%s)" % str(picks))
-		expect(picks[0] >= 1 and picks[-1] <= 8, "within range (%s)" % str(picks))
-	rng.seed = 1
-	expect(DungeonRules.spawn_battles_spaced(8, 7, rng, 1, 1).size() == 7, "20 s limit: all 7 quests fit")
-
-
 func test_boss_battle_is_the_last_battle() -> void:
-	# 0.8.0 보스전: 마지막 전투, 60초 (0.8.1), 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
+	# 0.8.0 보스전: 마지막 전투, 보스전 시계 40초 (0.9.0, 요청 중 멈춤), 짧은 요청 (1 ~ 2개, 10초) 2 ~ 3번이 겹치지 않게, 끝나면 입고 1.5배
 	var rng := RandomNumberGenerator.new()
 	for no in range(1, 11):
 		rng.seed = no
@@ -159,14 +145,14 @@ func test_boss_battle_is_the_last_battle() -> void:
 			var boss := i == flow.battle_total - 1
 			expect(flow.is_boss_battle() == boss, "dungeon %d battle %d boss flag" % [no, i + 1])
 			if boss:
-				expect(is_equal_approx(flow.battle_seconds(), 60.0), "boss lasts 60 s")
+				expect(is_equal_approx(flow.battle_seconds(), 40.0), "boss clock 40 s")
 				var times := flow.boss_quest_times()
 				expect(times.size() >= 2 and times.size() <= 3, "2-3 boss quests (%s)" % str(times))
 				for k in times.size():
 					var end_at := float(times[k]) + 10.0
-					expect(end_at <= 60.0 - DungeonFlow.BOSS_QUEST_GAP, "boss quest ends with time to spare (%s)" % str(times))
+					expect(float(times[k]) < 40.0, "boss quest inside the boss clock (%s)" % str(times))
 					if k + 1 < times.size():
-						expect(float(times[k + 1]) >= end_at + DungeonFlow.BOSS_QUEST_GAP, "a rest gap between boss quests (%s)" % str(times))
+						expect(float(times[k + 1]) - float(times[k]) >= 12.0, "at least 12 s of boss clock to clean up between quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
 				expect(int(spec["quantity"]) >= 1 and int(spec["quantity"]) <= 2 and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
 			else:
@@ -191,13 +177,16 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 	expect(not DungeonManager.quests.is_active(), "no quest right at the start")
 	DungeonManager.boss_tick(2.5)
 	expect(DungeonManager.quests.is_active() and is_equal_approx(DungeonManager.quests.quest.time_limit, 10.0), "first boss quest (10 s) starts")
+	var left := DungeonManager.boss_queue.size()
+	DungeonManager.boss_tick(39.0)
+	expect(DungeonManager.boss_queue.size() == left, "next boss quest waits while one is active (0.9.0)")
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 
 
 func test_boss_time_skill_adds_one_second_per_level() -> void:
-	# 0.8.1 스킬 "보스 요청 시간 +": 레벨당 +1초 (5레벨), 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 사이에 쉬는 틈이 있다
+	# 0.8.1 스킬 "보스 요청 시간 +": 레벨당 +1초 (5레벨), 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 수는 그대로
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	expect(is_equal_approx(float(cfg["boss_time_per_level"]), 1.0), "skills.json boss_time_per_level 1")
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "boss_time")[0]
@@ -218,9 +207,5 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 	flow.begin_battle()
 	for t in 20:
 		var times := flow.boss_quest_times()
-		for k in times.size():
-			var end_at := float(times[k]) + 15.0
-			expect(end_at <= 60.0, "level 5: boss quest ends before the boss ends (%s)" % str(times))
-			if k + 1 < times.size():
-				expect(float(times[k + 1]) >= end_at + DungeonFlow.BOSS_QUEST_GAP, "level 5: still a rest gap (%s)" % str(times))
+		expect(times.size() >= 2 and times.size() <= 3, "level 5: still 2-3 boss quests (%s)" % str(times))
 	MetaService.levels = saved

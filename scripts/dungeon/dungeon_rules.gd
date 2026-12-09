@@ -52,21 +52,6 @@ static func spawn_battles(battle_total: int, quest_count: int, rng: RandomNumber
 	return picked
 
 
-## 요청 사이를 spacing 전투 이상 띄워 고른다 (앞 요청이 끝나기 전에 다음 요청이 나와 대기열에서 버려지지 않게).
-## 들어갈 자리가 모자라면 그만큼 적게 고른다
-static func spawn_battles_spaced(last_battle: int, quest_count: int, rng: RandomNumberGenerator, first_battle: int, spacing: int) -> Array[int]:
-	var gap := maxi(1, spacing)
-	var picked: Array[int] = []
-	if last_battle < first_battle or quest_count < 1:
-		return picked
-	var k := mini(quest_count, (last_battle - first_battle) / gap + 1)
-	# 간격을 뺀 좁은 범위에서 서로 다른 k 개를 뽑고, 차례대로 (gap - 1) 씩 벌린다
-	var narrow := spawn_battles(last_battle - (k - 1) * (gap - 1), k, rng, first_battle)
-	for i in narrow.size():
-		picked.append(narrow[i] + i * (gap - 1))
-	return picked
-
-
 ## BR-U3-02: 남은 전투가 0 이면 완료. 아이템 상태는 보지 않는다
 static func is_complete(battles_left: int) -> bool:
 	return battles_left <= 0

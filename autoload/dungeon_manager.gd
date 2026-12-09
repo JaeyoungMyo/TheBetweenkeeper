@@ -86,31 +86,36 @@ func start_battle() -> void:
 	var due := flow.begin_battle()
 	boss_queue = []
 	if flow.is_boss_battle():
+		quests.clear_pending()  # 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
 		boss_queue = flow.boss_quest_times()
 		boss_started.emit()
 	for i in due:
-		var spec: Dictionary = flow.quest_spec()
-		# 던전 끝나기 전에 끝나지 않으면 이번 전투에서는 내지 않는다 (BR-R03)
-		if not flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(spec["time_limit"])):
-			continue
-		var r := quests.spawn(spec, _quest_items(), rng)
+		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))
 	# 물건이 모자라 미뤄 둔 요청은 전투가 시작될 때 다시 본다 (QuestController.activate_pending)
-	if not quests.is_active() and not quests.pending.is_empty() and flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
-		var ended: Array = quests.activate_pending(_quest_items(), rng)
-		if quests.is_active() or not ended.is_empty():
-			_begin_quest()
-		for e in ended:
-			_handle(e)
+	if flow.can_start_regular_quest():
+		_try_pending()
 
 
-## 보스전 진행: 보스전 시작부터 지난 시간 (초) 을 받아, 시각이 된 보스 요청을 낸다
+## 미뤄 둔 요청을 다시 본다 (물건이 모였으면 시작)
+func _try_pending() -> void:
+	if quests.is_active() or quests.pending.is_empty():
+		return
+	var ended: Array = quests.activate_pending(_quest_items(), rng)
+	if quests.is_active() or not ended.is_empty():
+		_begin_quest()
+	for e in ended:
+		_handle(e)
+
+
+## 보스전 진행: 보스전 시계 (요청 중에는 멈춤) 를 받아, 시각이 된 보스 요청을 낸다
 func boss_tick(elapsed: float) -> void:
 	if flow.state != DungeonFlow.State.IN_BATTLE or not flow.is_boss_battle():
 		return
-	while not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):
+	_try_pending()  # 물건이 모자라 미뤄 둔 보스 요청
+	while not quests.is_active() and not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):
 		boss_queue.pop_front()
 		var r := quests.spawn(flow.boss_quest_spec(), _quest_items(), rng)
 		if r["status"] == "started":
@@ -212,13 +217,8 @@ func _handle(r: Dictionary) -> void:
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	var ended_list: Array = []
-	if flow.is_boss_battle() or flow.quest_fits(DungeonFlow.BATTLE_SECONDS, float(flow.quest_spec()["time_limit"])):
-		ended_list = quests.activate_pending(_quest_items(), rng)
-	if quests.is_active() or not ended_list.is_empty():
-		_begin_quest()
-	for ended in ended_list:
-		_handle(ended)
+	if flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY:
+		_try_pending()
 
 
 ## 긴급 요청 후보: 지금 선반 · 바닥 · 손에 있는 아이템 (실제 개체)

@@ -22,10 +22,8 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 	config = DungeonTable.get_config(no)
 	battle_total = DungeonRules.roll_battle_count(rng, int(config["battle_min"]), int(config["battle_max"]))
 	self.rng = rng
-	# 요청은 1번째 전투부터, 던전이 끝나기 전에 끝날 수 있는 전투까지만 고른다 (BR-R03)
-	# 제한 시간이 전투 + 쉬는 시간 (20초) 보다 길면 (스킬 · 증강) 요청 사이를 그만큼 띄운다 (앞 요청과 겹쳐 대기열에서 버려지지 않게)
-	var spacing := ceili(float(quest_spec()["time_limit"]) / (BATTLE_SECONDS + BATTLE_GAP_SECONDS))
-	quest_battles = DungeonRules.spawn_battles_spaced(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE, spacing)
+	# 요청은 1번째 전투부터 보스전 앞 전투까지 고른다. 요청 중에는 시간이 멈추므로 제한 시간과 상관없다 (0.9.0)
+	quest_battles = DungeonRules.spawn_battles(quest_last_battle(), int(config["quest_count"]), rng, QUEST_FIRST_BATTLE)
 	if config.has("fixed_quest_battle"):
 		quest_battles = [int(config["fixed_quest_battle"])]  # 고정 퀘스트 (던전 1)
 	battle_index = 0
@@ -35,33 +33,19 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 
 ## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
 const BATTLE_SECONDS := 16.0
-## 전투 사이 쉬는 시간 (초). 요청 시간은 이때도 흐른다
+## 전투 사이 쉬는 시간 (초). 요청 중에는 전투 · 쉬는 시간이 멈춘다 (0.9.0)
 const BATTLE_GAP_SECONDS := 4.0
-## 보스 요청 사이 최소 쉬는 틈 (초)
-const BOSS_QUEST_GAP := 4.0
 
 
-## 요청이 던전 끝나기 전에 끝날 수 있는지 (BR-R03, FD3-Q1 A).
-## 현재 전투의 남은 시간 + 남은 전투 수 × (쉬는 시간 + 전투 길이) ≥ 제한 시간 이면 true (같을 때도 true)
-func quest_fits(current_battle_remaining: float, time_limit: float) -> bool:
-	return _fits_at(battle_index, current_battle_remaining, time_limit)
+## 일반 요청을 낼 수 있는가: 보스전 (마지막 전투) 이 아니면 된다.
+## 요청 중에는 전투 · 쉬는 시간이 멈추므로 (0.9.0), 요청이 전투 끝 · 보스전 시작과 겹치지 않는다
+func can_start_regular_quest() -> bool:
+	return battle_index < battle_total
 
 
-## 일반 요청은 보스전 (마지막 전투) 이 시작되기 전에 끝나야 한다 (0.8.0): 남은 일반 전투 + 쉬는 시간 + 보스전 앞 쉬는 시간
-func _fits_at(index: int, current_battle_remaining: float, time_limit: float) -> bool:
-	if index >= battle_total:
-		return false  # 보스전에서는 일반 요청을 내지 않는다
-	var later := battle_total - 1 - index
-	return current_battle_remaining + float(later) * (BATTLE_GAP_SECONDS + BATTLE_SECONDS) + BATTLE_GAP_SECONDS >= time_limit
-
-
-## 일반 요청을 낼 수 있는 마지막 전투 (전투가 시작될 때 낸 요청이 보스전 전에 끝나는 마지막 전투)
+## 일반 요청을 낼 수 있는 마지막 전투 = 보스전 바로 앞 전투
 func quest_last_battle() -> int:
-	var limit := float(quest_spec()["time_limit"])
-	var last := battle_total - 1
-	while last > 0 and not _fits_at(last, BATTLE_SECONDS, limit):
-		last -= 1
-	return last
+	return battle_total - 1
 
 
 ## 보스전: 던전의 마지막 전투 (0.8.0)
@@ -74,17 +58,12 @@ func battle_seconds() -> float:
 	return float(config.get("boss_seconds", BATTLE_SECONDS)) if is_boss_battle() else BATTLE_SECONDS
 
 
-## 보스전 요청이 나올 시각 (보스전 시작부터 초). 2 ~ 3번을 (보스전 - 2초) 에 고르게 나눈다.
-## 앞 요청이 끝나고 다음 요청까지 쉬는 틈 (BOSS_QUEST_GAP 이상) 을 두어, 쓰러져도 정리할 시간이 있다 (0.8.1)
+## 보스전 요청이 나올 시각 (보스전 시계 기준 초). 2 ~ 3번을 (보스전 - 2초) 에 고르게 나눈다.
+## 요청 중에는 보스전 시계가 멈추므로 (0.9.0), 요청이 끝난 뒤 다음 요청까지 한 구간 (3번이면 약 12.7초) 이 정리 시간으로 남는다
 func boss_quest_times() -> Array:
 	var span: Array = config.get("boss_quest_count", [2, 3])
-	var n := rng.randi_range(int(span[0]), int(span[1]))
-	var limit := boss_quest_time_limit()
-	var usable := battle_seconds() - 2.0
-	var seg := usable / float(maxi(1, n))
-	while n > 1 and seg < limit + BOSS_QUEST_GAP:
-		n -= 1
-		seg = usable / float(n)
+	var n := maxi(1, rng.randi_range(int(span[0]), int(span[1])))
+	var seg := (battle_seconds() - 2.0) / float(n)
 	var out: Array = []
 	for i in n:
 		out.append(i * seg + 2.0)

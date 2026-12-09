@@ -4321,3 +4321,11 @@ main_bg를 참고해줘"
 **User Input**: "보스 요청시간 증가 스킬을 따로만들어줘. 1초씩 늘어나게. 전체 보스전 시간도 1분정도로 넉넉하게해서 퀘스트 사이사이에 시간을 좀 줘서 혹시나 쓰러져도 정리할수있게 해줘"
 **AI Response**: 0.8.1 (patch). 새 스킬 "보스 요청 시간 +" (boss_time, 5레벨, 레벨당 +1초, 비용 6 · 9 · 12 · 15 · 18, 수면 시간 + 아래, 코드로 그린 왕관 시계 아이콘). MetaService.boss_time_bonus, DungeonFlow.boss_quest_time_limit. 보스전 36 → 60초, 보스 요청 2 ~ 3번을 (60 - 2) 초에 고르게 나누고 요청 사이 최소 4초 (BOSS_QUEST_GAP) 쉬는 틈. 바꾼 파일: data/skills/skills.json, data/dungeons/dungeons.json, autoload/meta_service.gd, scripts/dungeon/dungeon_flow.gd, scripts/ui/skill_panel.gd, scripts/ui/skill_icon.gd, tests (test_quest_timing 새 테스트 1, test_story_gaps 스킬 19종), 기획서 (0.8.1 변경 기록, 6장 스킬 표 · 합계, 8.1, 17), project.godot, TEST.md, aidlc-state.md, generate.py 재생성 (skill-points.md, skill-tree.json). 검증: 자동 테스트 281개 통과 / 실패 0, Xvfb 스킬 화면 캡처로 새 스킬 위치 · 카드 확인. 남은 것: 스킬 아이콘 그림, DungeonManager._handle 보스전 중 미뤄 둔 보통 요청 시작 버그 (안 고침), 0.8.1 밸런스 재측정.
 **Context**: 기획서 6장 스킬, 8.1 보스전, 0.8.0 밸런스 측정 결과
+
+---
+
+## 긴급 요청 중 전투 · 쉬는 시간 멈춤 (0.9.0)
+**Timestamp**: 2026-12-10T07:47:48+09:00
+**User Input**: "휴식, 전투중에 퀘스트가 발생하면 시간이멈춤? 그런느낌으로 해줘. 퀘스트가 완료되면 다시 시간이 흐르는 느낌으로. 그러면 퀘스트중에 전투가 끝나거나 보스전이 시작되거나 하는 경우가 없어질꺼같은데?"
+**AI Response**: 0.9.0 (minor, 시간 규칙 변경). 요청 진행 중에는 dungeon_ui 의 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈추고 요청 제한 시간만 흐름, 진행 바에 "· 요청 중 (멈춤)". 일반 요청은 1번째 ~ 보스전 앞 전투 아무 데서나 (DungeonFlow.can_start_regular_quest, quest_last_battle = battle_total - 1), quest_fits · _fits_at · spawn_battles_spaced · BOSS_QUEST_GAP 삭제. 보스전 시작 때 미뤄 둔 일반 요청 버림 (0.8.0 측정의 보스전 중 일반 요청 버그 해결), 보스 요청은 한 번에 하나 (진행 중이면 다음은 기다림), 미뤄 둔 보스 요청은 boss_tick 에서 재시도. 보스전 시계 60 → 40초 (실제 약 1분). 바꾼 파일: scripts/ui_dungeon/dungeon_ui.gd, autoload/dungeon_manager.gd, scripts/dungeon/dungeon_flow.gd, scripts/dungeon/dungeon_rules.gd, data/dungeons/dungeons.json, tests (test_quest_fit 새로 3개, test_quest_timing 간격 테스트 삭제 · 보스 기다림, test_dungeon_ui 멈춤 확인), 기획서 (0.9.0 변경 기록, 7.5, 8.1), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 281개 통과 / 실패 0, Xvfb 캡처로 요청 중 전투 시간 16초 고정 · "요청 중 (멈춤)" 표시 확인. 남은 것: 0.9.0 밸런스 재측정.
+**Context**: 기획서 7.5 · 8.1, BR-R03, 0.8.0 밸런스 측정의 코드 확인 사항

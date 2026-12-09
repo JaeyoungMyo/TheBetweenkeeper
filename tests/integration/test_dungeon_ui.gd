@@ -21,6 +21,10 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 	expect(floor_ids.size() == 5, "dungeon 1 throws 5 items at start (%s)" % str(floor_ids))
 	expect(floor_ids.has("potion_hp") and floor_ids.has("sword") and floor_ids.has("armor"), "the kit (potion, sword, armor) is among them (%s)" % str(floor_ids))
 	expect(DungeonManager.quests.is_active(), "urgent request starts in battle 1 (0.7.4)")
+	# 0.9.0: 요청 중에는 전투 시간이 멈춘다
+	var t0: float = ui._battle_timer
+	ui._process(1.0)
+	expect(is_equal_approx(ui._battle_timer, t0), "battle clock stops while the request is active")
 	var guard := 0
 	while DungeonManager.flow.state != DungeonFlow.State.VILLAGE_HANDOFF and guard < 5000:
 		ui._process(0.1)

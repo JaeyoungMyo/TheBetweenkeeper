@@ -161,6 +161,9 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	var flow := DungeonManager.flow
+	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
+	if DungeonManager.quests.is_active():
+		return
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta
@@ -228,6 +231,8 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 		fill = 1.0 - _gap_timer / BATTLE_GAP_SEC
 		phase = "정비 · 다음 전투까지 %d초" % ceili(_gap_timer)
 		color = Color(0.45, 0.75, 1)
+	if _running and DungeonManager.quests.is_active() and (flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY):
+		phase += " · 요청 중 (멈춤)"
 	_progress.set_dungeon(flow.dungeon_no)
 	_progress.set_view(title, phase, "", total, done, active, fill, color)  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
 
