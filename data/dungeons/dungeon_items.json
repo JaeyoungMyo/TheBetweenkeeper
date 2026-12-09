@@ -1,5 +1,5 @@
 {
-  "_note": "던전별 입고 아이템 목록. items = 그 던전 회복약 + 지금까지 나온 무기 · 방어구 (누적) + 그 던전 잡템 (junk, 그 던전 것만). 주문서 (scroll) 는 여기 없다 (1.5% 추첨). dungeons.json 의 intake_kinds 와 items 길이가 같아야 한다. 회복약은 던전 1 ~ 3 소, 4 ~ 6 중, 7 ~ 10 대 (DungeonRules.potion_for 와 같게).",
+  "_note": "던전별 입고 아이템 목록. items = 그 던전 회복약 + 지금까지 나온 무기 · 방어구 (누적) + 그 던전 잡템 (junk) + 앞 던전에서 이어 들어오는 잡템 (carry). 주문서 (scroll) 는 여기 없다 (1.5% 추첨). dungeons.json 의 intake_kinds 와 items 길이가 같아야 한다. 회복약은 던전 1 ~ 3 소, 4 ~ 6 중, 7 ~ 10 대 (DungeonRules.potion_for 와 같게).",
   "dungeons": [
     {
       "no": 1,
@@ -24,7 +24,8 @@
         "bread",
         "jam",
         "milk"
-      ]
+      ],
+      "carry": []
     },
     {
       "no": 2,
@@ -46,7 +47,8 @@
         "egg",
         "carrot",
         "potato"
-      ]
+      ],
+      "carry": []
     },
     {
       "no": 3,
@@ -64,12 +66,16 @@
         "bow",
         "mushroom",
         "toadstool",
-        "acorn"
+        "acorn",
+        "potato"
       ],
       "junk": [
         "mushroom",
         "toadstool",
         "acorn"
+      ],
+      "carry": [
+        "potato"
       ]
     },
     {
@@ -94,13 +100,17 @@
         "ore_box",
         "coal",
         "iron_ore",
-        "gold_ore"
+        "gold_ore",
+        "mushroom"
       ],
       "junk": [
         "ore_box",
         "coal",
         "iron_ore",
         "gold_ore"
+      ],
+      "carry": [
+        "mushroom"
       ]
     },
     {
@@ -108,6 +118,7 @@
       "name": "고대 유적",
       "new_items": [
         "staff",
+        "leather_gloves",
         "medal",
         "necklace",
         "old_coin",
@@ -121,16 +132,23 @@
         "pickaxe",
         "helmet",
         "staff",
+        "leather_gloves",
         "medal",
         "necklace",
         "old_coin",
-        "crown"
+        "crown",
+        "gold_ore",
+        "ore_box"
       ],
       "junk": [
         "medal",
         "necklace",
         "old_coin",
         "crown"
+      ],
+      "carry": [
+        "gold_ore",
+        "ore_box"
       ]
     },
     {
@@ -156,12 +174,15 @@
         "staff",
         "shield",
         "boots",
+        "leather_gloves",
         "ice_cube",
         "frost_crystal",
         "blue_crystal",
         "snowball",
         "frozen_fish",
-        "icicle"
+        "icicle",
+        "coal",
+        "iron_ore"
       ],
       "junk": [
         "ice_cube",
@@ -170,6 +191,10 @@
         "snowball",
         "frozen_fish",
         "icicle"
+      ],
+      "carry": [
+        "coal",
+        "iron_ore"
       ]
     },
     {
@@ -178,6 +203,7 @@
       "new_items": [
         "potion_hp_l",
         "armor",
+        "spear",
         "jerky",
         "cactus",
         "hide",
@@ -197,13 +223,17 @@
         "shield",
         "boots",
         "armor",
+        "leather_gloves",
+        "spear",
         "jerky",
         "cactus",
         "hide",
         "dry_bone",
         "scorpion",
         "sand_bag",
-        "rattlesnake"
+        "rattlesnake",
+        "old_coin",
+        "medal"
       ],
       "junk": [
         "jerky",
@@ -213,6 +243,10 @@
         "scorpion",
         "sand_bag",
         "rattlesnake"
+      ],
+      "carry": [
+        "old_coin",
+        "medal"
       ]
     },
     {
@@ -245,6 +279,8 @@
         "long_sword",
         "axe",
         "short_blade",
+        "leather_gloves",
+        "spear",
         "meat_chunk",
         "sausage",
         "lava_rock",
@@ -252,7 +288,9 @@
         "sulfur",
         "fire_feather",
         "volcanic_stone",
-        "fire_orb"
+        "fire_orb",
+        "coal",
+        "iron_ore"
       ],
       "junk": [
         "meat_chunk",
@@ -263,12 +301,17 @@
         "fire_feather",
         "volcanic_stone",
         "fire_orb"
+      ],
+      "carry": [
+        "coal",
+        "iron_ore"
       ]
     },
     {
       "no": 9,
       "name": "마왕성 입구",
       "new_items": [
+        "black_armor",
         "raw_meat",
         "chicken_leg",
         "arrow",
@@ -293,6 +336,9 @@
         "long_sword",
         "axe",
         "short_blade",
+        "leather_gloves",
+        "spear",
+        "black_armor",
         "raw_meat",
         "chicken_leg",
         "arrow",
@@ -301,7 +347,10 @@
         "rusty_chain",
         "grave_piece",
         "bat_wing",
-        "spider"
+        "spider",
+        "obsidian",
+        "lava_rock",
+        "dry_bone"
       ],
       "junk": [
         "raw_meat",
@@ -313,6 +362,11 @@
         "grave_piece",
         "bat_wing",
         "spider"
+      ],
+      "carry": [
+        "obsidian",
+        "lava_rock",
+        "dry_bone"
       ]
     },
     {
@@ -320,6 +374,7 @@
       "name": "마왕성",
       "new_items": [
         "sickle",
+        "demon_sword",
         "crystal_ball",
         "spellbook",
         "candle",
@@ -345,6 +400,10 @@
         "axe",
         "short_blade",
         "sickle",
+        "leather_gloves",
+        "spear",
+        "black_armor",
+        "demon_sword",
         "crystal_ball",
         "spellbook",
         "candle",
@@ -353,7 +412,12 @@
         "dark_orb",
         "cursed_book",
         "demon_ring",
-        "purple_crystal"
+        "purple_crystal",
+        "skull",
+        "rusty_chain",
+        "bat_wing",
+        "spider",
+        "crown"
       ],
       "junk": [
         "crystal_ball",
@@ -365,6 +429,13 @@
         "cursed_book",
         "demon_ring",
         "purple_crystal"
+      ],
+      "carry": [
+        "skull",
+        "rusty_chain",
+        "bat_wing",
+        "spider",
+        "crown"
       ]
     }
   ]

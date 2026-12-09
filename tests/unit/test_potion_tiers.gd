@@ -48,19 +48,25 @@ func test_village_sells_every_old_potion_separately() -> void:
 
 
 func test_junk_comes_only_from_its_own_dungeon() -> void:
-	# 던전별 잡템 (0.7.0): 잡템 (재료 · 장신구) 은 그 던전 목록 (junk) 에 있는 것만 입고 풀에 들어온다
+	# 던전별 잡템 (0.7.0): 잡템 (재료 · 장신구) 은 그 던전 목록 (junk) 과 앞 던전에서 이어지는 목록 (carry, 0.7.1) 만 입고 풀에 들어온다
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dungeons/dungeon_items.json"))
 	var seen := {}
 	for dg: Dictionary in table["dungeons"]:
 		var no := int(dg["no"])
 		var junk: Array = dg["junk"]
+		var carry: Array = dg.get("carry", [])
 		var pool: Array = DungeonTable.items_for(no)
 		var pool_junk := pool.filter(func(id: String) -> bool:
 			var c: String = load("res://data/items/%s.tres" % id).category
 			return c == "재료" or c == "장신구")
-		expect(pool_junk == junk, "dungeon %d junk only its own: %s" % [no, str(pool_junk)])
+		expect(pool_junk == junk + carry, "dungeon %d junk = its own + carried: %s" % [no, str(pool_junk)])
+		for id in carry:
+			expect(seen.has(id) and int(seen[id]) < no, "%s is carried from an earlier dungeon into %d" % [id, no])
 		for id in junk:
 			expect(not seen.has(id), "%s belongs to one dungeon only" % id)
 			seen[id] = no
 		expect(int(DungeonTable.get_config(no)["intake_kinds"]) == pool.size(), "dungeon %d intake_kinds matches its list" % no)
 	expect(seen.size() == 56, "56 junk kinds over 10 dungeons (got %d)" % seen.size())
+	var old_curve := [3, 5, 8, 11, 14, 17, 20, 23, 26, 29]
+	for no in range(1, 11):
+		expect(DungeonTable.items_for(no).size() >= old_curve[no - 1], "dungeon %d keeps at least %d intake kinds" % [no, old_curve[no - 1]])

@@ -17,4 +17,4 @@ func test_every_item_has_icon_inside_sheet() -> void:
 		var sheet: Texture2D = data.icon_sheet
 		expect(r.position.x >= 0 and r.position.y >= 0, "%s region not negative" % f)
 		expect(r.end.x <= sheet.get_width() and r.end.y <= sheet.get_height(), "%s region inside sheet" % f)
-	expect(count == 73, "73 item resources (던전별 잡템 포함)")
+	expect(count == 77, "77 item resources (던전별 잡템 · 후반 장비 포함)")

@@ -70,10 +70,10 @@ func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:
 
 
 func test_intake_kinds_grow_one_per_dungeon() -> void:
-	# 입고 종류 = 회복약 + 누적 무기 · 방어구 + 그 던전 잡템 (0.7.0). dungeons.json 의 intake_kinds 를 그대로 따르고 (주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
+	# 입고 종류 = 회복약 + 누적 무기 · 방어구 + 그 던전 잡템 + 앞 던전에서 이어지는 잡템 (0.7.1, 전 곡선 3 ~ 29 보다 줄지 않게). dungeons.json 의 intake_kinds 를 그대로 따르고 (주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var kinds := [6, 6, 7, 10, 11, 15, 17, 21, 22, 23]
+	var kinds := [6, 6, 8, 11, 14, 18, 21, 25, 28, 32]
 	for no in range(1, 13):
 		var flow := DungeonFlow.new()
 		flow.start(no, rng)

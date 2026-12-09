@@ -3,13 +3,13 @@ class_name StorageRoom
 extends Node2D
 
 ## 디버그 · 성능 테스트용 아이템 종류 전부 (data/items)
-const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "blue_crystal", "boots", "bow", "bread", "cactus", "candle", "carrot",
-	"chicken_leg", "coal", "crown", "crystal_ball", "cursed_book", "dagger", "dark_orb", "demon_key", "demon_ring", "dry_bone", "egg", "eyeball",
-	"fire_feather", "fire_orb", "frost_crystal", "frozen_fish", "gold_ore", "grave_piece", "helmet", "hide", "ice_cube", "icicle", "iron_ore", "jam",
-	"jerky", "lava_rock", "long_sword", "meat_chunk", "medal", "milk", "mushroom", "necklace", "obsidian", "old_coin", "ore_box", "pickaxe", "potato",
-	"potion_hp", "potion_hp_l", "potion_hp_m", "purple_crystal", "rattlesnake", "raw_meat", "rusty_chain", "sand_bag", "sausage", "scorpion", "scroll",
-	"shield", "short_blade", "sickle", "skull", "snowball", "spellbook", "spider", "staff", "sulfur", "sword", "toadstool", "torn_banner",
-	"volcanic_stone"]
+const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", "blue_crystal", "boots", "bow", "bread", "cactus", "candle",
+	"carrot", "chicken_leg", "coal", "crown", "crystal_ball", "cursed_book", "dagger", "dark_orb", "demon_key", "demon_ring", "demon_sword", "dry_bone",
+	"egg", "eyeball", "fire_feather", "fire_orb", "frost_crystal", "frozen_fish", "gold_ore", "grave_piece", "helmet", "hide", "ice_cube", "icicle",
+	"iron_ore", "jam", "jerky", "lava_rock", "leather_gloves", "long_sword", "meat_chunk", "medal", "milk", "mushroom", "necklace", "obsidian",
+	"old_coin", "ore_box", "pickaxe", "potato", "potion_hp", "potion_hp_l", "potion_hp_m", "purple_crystal", "rattlesnake", "raw_meat", "rusty_chain",
+	"sand_bag", "sausage", "scorpion", "scroll", "shield", "short_blade", "sickle", "skull", "snowball", "spear", "spellbook", "spider", "staff",
+	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
 const ROOM := Rect2(24, 72, 1232, 552)
 const START_SHELVES := 3

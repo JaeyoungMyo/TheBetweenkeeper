@@ -277,7 +277,14 @@ func _item_desc(id: String) -> String:
 	_load_dungeons()
 	for dg: Dictionary in _dungeons:
 		if id in (dg.get("junk", []) as Array):
-			return "던전 %d (%s) 에서만 들어오는 잡템." % [int(dg["no"]), str(dg["name"])]
+			# 잡템: 그 던전 것. 테마가 이어지는 다음 던전에도 들어오면 함께 적는다 (carry)
+			var also := PackedStringArray()
+			for other: Dictionary in _dungeons:
+				if id in (other.get("carry", []) as Array):
+					also.append(str(other["name"]))
+			if also.is_empty():
+				return "던전 %d (%s) 에서만 들어오는 잡템." % [int(dg["no"]), str(dg["name"])]
+			return "던전 %d (%s) 의 잡템. %s 에도 들어온다." % [int(dg["no"]), str(dg["name"]), " · ".join(also)]
 		if id in (dg.get("new_items", []) as Array):
 			return "던전 %d (%s) 부터 창고에 들어온다." % [int(dg["no"]), str(dg["name"])]
 	return "창고에 들어오는 아이템."
