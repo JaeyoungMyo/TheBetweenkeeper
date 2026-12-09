@@ -227,7 +227,12 @@ func _build_entries() -> Array:
 			sorted.sort_custom(func(a: ItemData, b: ItemData) -> bool:
 				var ga := ITEM_GROUPS.find(a.category)
 				var gb := ITEM_GROUPS.find(b.category)
-				return a.display_name < b.display_name if ga == gb else ga < gb)
+				if ga != gb:
+					return ga < gb
+				# 같은 분류 안에서는 처음 나오는 던전 순서 (잡템은 던전 테마별로 모인다), 같으면 이름순
+				var da := _first_dungeon(String(a.item_id))
+				var db := _first_dungeon(String(b.item_id))
+				return a.display_name < b.display_name if da == db else da < db)
 			for d: ItemData in sorted:
 				var got := String(d.item_id) in MetaService.codex_items
 				out.append({"key": String(d.item_id), "got": got, "group": d.category, "name": d.display_name,
@@ -250,14 +255,29 @@ func _build_entries() -> Array:
 	return out
 
 
+## 아이템이 처음 들어오는 던전 번호 (없으면 99, 주문서 등)
+func _first_dungeon(id: String) -> int:
+	_load_dungeons()
+	for dg: Dictionary in _dungeons:
+		if id in (dg.get("new_items", []) as Array) or id in (dg.get("junk", []) as Array):
+			return int(dg["no"])
+	return 99
+
+
+func _load_dungeons() -> void:
+	if _dungeons.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/dungeons/dungeon_items.json"))
+		_dungeons = parsed.get("dungeons", []) if parsed is Dictionary else []
+
+
 ## 아이템 설명: 처음 들어오는 던전 (dungeon_items.json 의 new_items). 주문서는 어디서나 드물게
 func _item_desc(id: String) -> String:
 	if id == "scroll":
 		return "어느 던전에서나 아주 드물게 들어온다. 집으면 바로 효과가 난다."
-	if _dungeons.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/dungeons/dungeon_items.json"))
-		_dungeons = parsed.get("dungeons", []) if parsed is Dictionary else []
+	_load_dungeons()
 	for dg: Dictionary in _dungeons:
+		if id in (dg.get("junk", []) as Array):
+			return "던전 %d (%s) 에서만 들어오는 잡템." % [int(dg["no"]), str(dg["name"])]
 		if id in (dg.get("new_items", []) as Array):
 			return "던전 %d (%s) 부터 창고에 들어온다." % [int(dg["no"]), str(dg["name"])]
 	return "창고에 들어오는 아이템."

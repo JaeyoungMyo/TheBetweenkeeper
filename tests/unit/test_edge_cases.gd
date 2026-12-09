@@ -70,10 +70,10 @@ func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:
 
 
 func test_intake_kinds_grow_one_per_dungeon() -> void:
-	# 던전 1 = 3종류, 던전 10 = 29종류 (dungeons.json 의 intake_kinds 를 그대로 따른다, 주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
+	# 입고 종류 = 회복약 + 누적 무기 · 방어구 + 그 던전 잡템 (0.7.0). dungeons.json 의 intake_kinds 를 그대로 따르고 (주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var kinds := [3, 5, 8, 11, 14, 17, 20, 23, 26, 29]
+	var kinds := [6, 6, 7, 10, 11, 15, 17, 21, 22, 23]
 	for no in range(1, 13):
 		var flow := DungeonFlow.new()
 		flow.start(no, rng)
@@ -81,7 +81,7 @@ func test_intake_kinds_grow_one_per_dungeon() -> void:
 		expect(flow.intake_pool().size() == expected, "dungeon %d has %d intake kinds (got %d)" % [no, expected, flow.intake_pool().size()])
 	var f1 := DungeonFlow.new()
 	f1.start(1, rng)
-	expect(f1.intake_pool() == ["potion_hp", "sword", "dagger"], "dungeon 1 kinds are the first three")
+	expect(f1.intake_pool() == ["potion_hp", "sword", "dagger", "bread", "jam", "milk"], "dungeon 1 kinds: potion, sword, dagger and its junk")
 	f1.begin_battle()
 	var r := f1.finish_battle()
 	expect(r["fixed_kinds"].all(func(k: String) -> bool: return f1.intake_pool().has(k)), "dungeon 1 fixed intake stays inside its kinds")

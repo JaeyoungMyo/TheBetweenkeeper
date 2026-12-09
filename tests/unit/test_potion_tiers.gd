@@ -45,3 +45,22 @@ func test_village_sells_every_old_potion_separately() -> void:
 	expect(VillageRules.sell_key(cfg, medium) == "물약" and VillageRules.reserve_for(cfg, medium) == 3, "current potion keeps the 물약 reserve")
 	var cfg1 := VillageRules.load_config(1)
 	expect(VillageRules.sell_key(cfg1, small) == "물약", "in dungeons 1-3 the small potion is the current one")
+
+
+func test_junk_comes_only_from_its_own_dungeon() -> void:
+	# 던전별 잡템 (0.7.0): 잡템 (재료 · 장신구) 은 그 던전 목록 (junk) 에 있는 것만 입고 풀에 들어온다
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dungeons/dungeon_items.json"))
+	var seen := {}
+	for dg: Dictionary in table["dungeons"]:
+		var no := int(dg["no"])
+		var junk: Array = dg["junk"]
+		var pool: Array = DungeonTable.items_for(no)
+		var pool_junk := pool.filter(func(id: String) -> bool:
+			var c: String = load("res://data/items/%s.tres" % id).category
+			return c == "재료" or c == "장신구")
+		expect(pool_junk == junk, "dungeon %d junk only its own: %s" % [no, str(pool_junk)])
+		for id in junk:
+			expect(not seen.has(id), "%s belongs to one dungeon only" % id)
+			seen[id] = no
+		expect(int(DungeonTable.get_config(no)["intake_kinds"]) == pool.size(), "dungeon %d intake_kinds matches its list" % no)
+	expect(seen.size() == 56, "56 junk kinds over 10 dungeons (got %d)" % seen.size())

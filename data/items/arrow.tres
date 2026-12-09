@@ -9,4 +9,4 @@ item_id = "arrow"
 display_name = "화살"
 category = "재료"
 icon_sheet = ExtResource("2")
-icon_cell = Vector2i(3, 5)
+icon_cell = Vector2i(10, 4)

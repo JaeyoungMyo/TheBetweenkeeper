@@ -4114,3 +4114,11 @@ main_bg를 참고해줘"
 **User Input**: "4번을 진행해줘. 잡템은 아이템 시트를 확인해줘. 우선 각 아이템시트에서 어떤걸 어떤 던전에 넣을건지 만들어서 보여줘. 그다음에 적용할지 변경할지 알러줄께"
 **AI Response**: art/items/items_sheet.png (36x35 칸) 를 확대해 살펴보고 던전별 잡템 안을 만듦 (지금 잡템 15종을 테마에 맞게 재배치 + 새 26종, 던전마다 3 ~ 6종, 그 던전 것만 들어옴). 지금 아이콘이 이름과 다른 4종 (달걀 · 화살 · 광석 상자 · 생고기) 을 발견해 바꿀 칸을 적음. 안 문서 aidlc-docs/backlog/junk-by-dungeon-plan.md 와 그림 junk-by-dungeon-plan.png 추가. 코드 · 데이터는 바꾸지 않음 (사용자 확인 대기). 테스트 안 돌림.
 **Context**: 백로그 feature-todo.md 4번
+
+---
+
+## 기능 TODO 4번 적용: 던전별 잡템 (후반 잡템 수 늘림)
+**Timestamp**: 2026-12-09T21:01:44+09:00
+**User Input**: "후반 던전 잡템수를 늘려줘"
+**AI Response**: 안에서 후반 던전 잡템을 늘려 (6 ~ 10 던전 6 · 7 · 8 · 9 · 9종, 추가 11종: 고드름, 모래 주머니, 방울뱀, 화산 돌, 불의 구슬, 묘비 조각, 박쥐 날개, 거미, 저주받은 책, 마왕의 반지, 보라 수정) 바로 적용함. data/items 새 41종 (.tres, items_sheet 칸), 아이콘 틀린 4종 수정 (달걀 · 화살 · 광석 상자 · 생고기). dungeon_items.json 다시 만듦 (items = 회복약 + 누적 무기 · 방어구 + 그 던전 junk, 새 키 junk), dungeons.json intake_kinds = 6 · 6 · 7 · 10 · 11 · 15 · 17 · 21 · 22 · 23. storage_room.ITEM_IDS 전체 73종, 도감 잡템 설명 · 던전 순 정렬. 테스트: test_potion_tiers 에 잡템 테스트 추가, 개수 · 곡선 테스트 수정 (test_edge_cases, test_story_gaps, test_item_icons, test_codex, test_codex_screen). 문서: 기획서 0.7.0 (변경 기록, 4.2 표, 8.2 표, 11.7, 요약), construction/dungeon-items.md 다시 만듦, junk-by-dungeon-plan.md 적용 결과, feature-todo.md 4번, balance generate.py 재생성, TEST.md, project.godot, aidlc-state.md. 검증: tests=269 failed=0, 도감 73종 화면 캡처 확인. 남은 것: 밸런스 시뮬레이션 (초보 · 일반 · 숙련) 은 돌리지 않음.
+**Context**: 백로그 feature-todo.md 4번, 기획서 4.2 · 8.2

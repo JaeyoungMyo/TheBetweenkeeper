@@ -9,4 +9,4 @@ item_id = "ore_box"
 display_name = "광석 상자"
 category = "재료"
 icon_sheet = ExtResource("2")
-icon_cell = Vector2i(24, 5)
+icon_cell = Vector2i(32, 19)

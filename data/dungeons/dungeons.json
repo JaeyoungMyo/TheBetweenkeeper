@@ -25,7 +25,7 @@
         "required": 2
       }
     ],
-    "intake_kinds": 3,
+    "intake_kinds": 6,
     "quest_reward_sp": 2
   },
   {
@@ -40,7 +40,7 @@
     "quest_time_limit_sec": 25,
     "intake_min": 6,
     "intake_max": 10,
-    "intake_kinds": 5,
+    "intake_kinds": 6,
     "quest_reward_sp": 2
   },
   {
@@ -55,7 +55,7 @@
     "quest_time_limit_sec": 22,
     "intake_min": 9,
     "intake_max": 13,
-    "intake_kinds": 8,
+    "intake_kinds": 7,
     "quest_reward_sp": 3
   },
   {
@@ -70,7 +70,7 @@
     "quest_time_limit_sec": 22,
     "intake_min": 9,
     "intake_max": 13,
-    "intake_kinds": 11,
+    "intake_kinds": 10,
     "quest_reward_sp": 4
   },
   {
@@ -85,7 +85,7 @@
     "quest_time_limit_sec": 20,
     "intake_min": 10,
     "intake_max": 14,
-    "intake_kinds": 14,
+    "intake_kinds": 11,
     "quest_reward_sp": 4
   },
   {
@@ -100,7 +100,7 @@
     "quest_time_limit_sec": 20,
     "intake_min": 10,
     "intake_max": 14,
-    "intake_kinds": 17,
+    "intake_kinds": 15,
     "quest_reward_sp": 5
   },
   {
@@ -115,7 +115,7 @@
     "quest_time_limit_sec": 18,
     "intake_min": 11,
     "intake_max": 15,
-    "intake_kinds": 20,
+    "intake_kinds": 17,
     "quest_reward_sp": 6
   },
   {
@@ -130,7 +130,7 @@
     "quest_time_limit_sec": 18,
     "intake_min": 12,
     "intake_max": 17,
-    "intake_kinds": 23,
+    "intake_kinds": 21,
     "quest_reward_sp": 7
   },
   {
@@ -145,7 +145,7 @@
     "quest_time_limit_sec": 16,
     "intake_min": 12,
     "intake_max": 17,
-    "intake_kinds": 26,
+    "intake_kinds": 22,
     "quest_reward_sp": 8
   },
   {
@@ -160,7 +160,7 @@
     "quest_time_limit_sec": 15,
     "intake_min": 14,
     "intake_max": 18,
-    "intake_kinds": 29,
+    "intake_kinds": 23,
     "quest_reward_sp": 9
   }
 ]

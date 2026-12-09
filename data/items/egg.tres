@@ -9,4 +9,4 @@ item_id = "egg"
 display_name = "달걀"
 category = "재료"
 icon_sheet = ExtResource("2")
-icon_cell = Vector2i(13, 0)
+icon_cell = Vector2i(13, 9)
