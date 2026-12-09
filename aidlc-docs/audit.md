@@ -4015,3 +4015,11 @@ main_bg를 참고해줘"
 **User Input**: "전달 구역을 이제 정가운데 아래로 옮겨줘"
 **AI Response**: scripts/ui_dungeon/dungeon_ui.gd DELIVERY_SHELF 를 Rect2(330, 470, 120, 120) → Rect2(580, 470, 120, 120) (가운데 x 640) 로 옮김. 입고 영역 INTAKE_AREA (480, 430, 740x170) 가 겹치므로 INTAKE_AREAS 두 곳 (왼쪽 60~550, 오른쪽 730~1220) 과 intake_spot() (넓이 비례 선택) 으로 바꾸고 입고 · 쓰러짐 · 흩뿌림 · 맵 복귀 4곳에서 사용. 입고 24개 떨어뜨려 전달 영역 안 0개 확인, 스크린샷 aidlc-docs/verification/delivery-zone-center/. tools/tutorial_playthrough.gd 로 튜토리얼 13단계 끝까지 다시 통과. 버전 patch 0.3.5 → 0.3.6 (project.godot, 기획서 머리말 · 변경 기록 · 11절 바닥 영역, TEST.md, aidlc-state). 검증: tests=255 failed=0.
 **Context**: 기획서 11.1 화면 배치 (바닥 영역), 일반 수정 요청
+
+---
+
+## 이동 속도 스킬 구성 질문
+**Timestamp**: 2026-12-09T19:48:46+09:00
+**User Input**: "지금 이동속도에 대해서 스킬이 어떻게되어있어?"
+**AI Response**: 코드 · 데이터 기준으로 답함. 기본 180 px/s. 스킬 이동 속도 (패시브, +10/20/30%, 비용 4·8·12, 선행 획득 SP 증가), 대시 (액티브, 0.15초 3배, 쿨타임 4.0 → 2.5초, 비용 8·16, 선행 이동 속도). 증강 이동 속도 +10% (노말, 1번). 주문서 질풍 ×2 · 둔화 ×0.5 (30초). 식 180 × (1 + 증강 + 스킬) × 주문서 배율. 코드 변경 없음.
+**Context**: 질문 (data/skills/skills.json, player_controller.gd current_speed)
