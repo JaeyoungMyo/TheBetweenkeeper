@@ -30,14 +30,12 @@ static func items_for(no: int) -> Array:
 	return entry["items"]
 
 
-## BR-U3-18: 퀘스트 총 수량 Q 는 2~10, 줄 수 1~3, 던전 번호에 따라 비감소
+## BR-U3-18: 퀘스트 총 수량 Q 는 2~20, 던전 번호에 따라 비감소 (줄 수 제한은 0.12.0 에 없앴다)
 static func is_valid(entries: Array) -> bool:
 	var prev_q := 0
 	for e: Dictionary in entries:
 		var q := int(e["quest_quantity"])
 		if q < 2 or q > 20 or q < prev_q:
-			return false
-		if int(e["line_max"]) < 1 or int(e["line_max"]) > 3:
 			return false
 		prev_q = q
 	return true

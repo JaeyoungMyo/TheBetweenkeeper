@@ -4363,3 +4363,14 @@ main_bg를 참고해줘"
 이거빼고 나머지는 다 수정해줘"
 **AI Response**: 0.11.0 (minor, 요청 규칙 변경). 물건이 모자라 요청을 만들 수 없으면 (그 던전 회복약 없음, 또는 요청 줄 최대 안에서 수량을 채울 종류 없음) 요청을 내지 않고 바로 실패 → 쓰러짐, "요청할 물건이 모자라 용사가 쓰러졌다!" (QuestController.spawn/activate_pending 의 short, DungeonManager._outcome). 부족한 이유 답변: 요청은 있는 아이템에서 만들지만 회복약 줄 필수 · line_max 제한 때문. "이거빼고 나머지" 는 미뤄 둔 요청 (중간 보스 대기열) 항목을 뺀 나머지 (포탈 버그, 마지막 보스 시간, 스킬 선행, 전투 길이) 로 해석. 포탈 흩기를 판정 전에 (QuestController.before_start), 보스 · 중간 보스전 끝에 대기열 비움, 마지막 보스 제한 시간 늘어난 수량 1개마다 +4초 (boss_time_per_midboss), "보스 요청 시간 +" 선행을 요청 제한시간 + 1 로 (스킬 트리 자리 이동), 보통 전투 16 → 12초. 바꾼 파일: scripts/dungeon/quest_controller.gd, autoload/dungeon_manager.gd, scripts/dungeon/dungeon_flow.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/ui/skill_panel.gd, data/dungeons/dungeons.json, data/skills/skills.json, aidlc-docs/balance/generate.py, tests (test_quest_timing 대기 테스트를 바로 쓰러짐 테스트로 교체 · 마지막 보스 시간 테스트 추가 · 12초, test_junk_policy 흩기 순서), 기획서 (0.11.0 변경 기록, 6장 스킬 표, 7.1 · 7.2, 8.1, 11장 전투 길이), project.godot, TEST.md, aidlc-state.md, generate.py 재생성. 검증: 자동 테스트 284개 통과 / 실패 0, Xvfb 스킬 화면 캡처로 새 자리 확인. 남은 것: 0.11.0 밸런스 재측정.
 **Context**: 기획서 7.1 · 7.2 · 8.1, 0.10.0 밸런스 측정 결과
+
+---
+
+## 요청은 2번째 전투부터 · 던전 4 · 7 시작 회복약 삭제 · 요청 줄 수 제한 없앰 (0.12.0)
+**Timestamp**: 2026-12-10T11:47:16+09:00
+**User Input**: "1. 던전시작시 회복약던져줄텐데?
+긴급요청은 항상 전투 1이후로 나오게해줘. 던전 시작시 회복약주는건 삭제.
+
+2. 왜 줄1개에 템3개야? 회복약1개 default에 회복약이나 무기나 방어구 로 2개더해서 아이템 총 3개아냐?" / "야 지금 코드 아무것도 고치지말아봐. 긴급요청에 아이템이 없는게 이해가 안되서 그래. 긴급요청시 선반과 가방과 바닥에있는 템중에 선택해서 요청하게 만들어달라고 하지않았어? 그리고 긴급요청에 줄수는 고정시킨적이없어. 회복약1개에 +나머지중에 랜덤이야" / "줄수 제한을 풀어"
+**AI Response**: 0.12.0 (minor, 요청 규칙 변경). 요청은 모든 던전 2번째 전투부터 (DungeonFlow.QUEST_FIRST_BATTLE 2, 던전 1 fixed_quest_battle 2), 던전 4 · 7 시작 때 새 회복약 던지기 삭제 (던전 1 시작 꾸러미는 고정 요청 재료라 남김). 설명: 요청은 선반 · 보자기 · 바닥 아이템에서 고르지만 0.7.7 에 기획서 표 "요청 줄 (최대)" 를 실제 제한으로 적용한 것이 사용자 의도와 달랐고 물건이 있어도 요청을 못 만든 원인 (잘못 인정). 사용자 지시로 코드를 멈췄다가 "줄수 제한을 풀어" 뒤에 진행: QuestRules._build_limited · line_max 인자 삭제, dungeons.json line_max 삭제, DungeonTable 검사 · generate.py 표에서 삭제. 바꾼 파일: scripts/dungeon/quest_rules.gd, quest_controller.gd, dungeon_flow.gd, dungeon_table.gd, data/dungeons/dungeons.json, aidlc-docs/balance/generate.py, tests (test_quest_timing 2번째 전투 · 시작 꾸러미 · 줄 수 제한 없음, test_dungeon_ui, test_edge_cases), 기획서 (0.12.0 변경 기록, 4.1, 7.1, 7.2, 7.4 표, 7.5), project.godot, TEST.md, aidlc-state.md, generate.py 재생성. 검증: 자동 테스트 284개 통과 / 실패 0. 남은 것: 0.12.0 밸런스 재측정.
+**Context**: 기획서 7.1 · 7.2 · 7.4

@@ -13,8 +13,8 @@ var rng: RandomNumberGenerator
 var quest_battles: Array[int] = []
 var sleep_left := 0.0
 var village_handoffs := 0
-## 긴급 요청이 나올 수 있는 첫 전투 (0.7.4: 1번째 전투부터. 던전 1 은 fixed_quest_battle 1 로 고정)
-const QUEST_FIRST_BATTLE := 1
+## 긴급 요청이 나올 수 있는 첫 전투 (0.12.0: 모든 던전 2번째 전투부터. 1번째 전투의 입고로 물건을 모은다. 던전 1 은 fixed_quest_battle 2 로 고정)
+const QUEST_FIRST_BATTLE := 2
 ## 중간 보스전 번호 (전투 6회 이상 1개, 9회 이상 2개)
 var midboss_battles: Array[int] = []
 
@@ -107,7 +107,6 @@ func boss_quest_spec() -> Dictionary:
 	var add := 0 if is_midboss_battle() else midboss_battles.size() * int(config.get("boss_quantity_per_midboss", 0))
 	return {
 		"quantity": rng.randi_range(int(span[0]) + add, int(span[1]) + add),
-		"line_max": 2,
 		"time_limit": boss_quest_time_limit(),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),
@@ -180,15 +179,10 @@ func fixed_intake_kinds() -> Array:
 	return []
 
 
-## 던전을 시작할 때 맵에 먼저 던져 두는 아이템 (전투 1 의 긴급 요청을 채울 수 있게).
-## 던전 1 = 회복약 · 무기 · 방어구 1개씩, 회복약 단계가 바뀌는 던전 (4 · 7) = 새 회복약 1개
+## 던전을 시작할 때 맵에 먼저 던져 두는 아이템: 던전 1 의 시작 꾸러미 (회복약 · 무기 · 방어구) 만.
+## 회복약 단계가 바뀔 때 (던전 4 · 7) 새 회복약을 던지던 것은 없앴다 (0.12.0, 요청이 2번째 전투부터라 1번째 전투 입고로 들어온다)
 static func start_drop(no: int) -> Array:
-	if no == 1:
-		return START_KIT.duplicate()
-	var potion := DungeonRules.potion_for(no)
-	if no > 1 and potion != DungeonRules.potion_for(no - 1):
-		return [potion]
-	return []
+	return START_KIT.duplicate() if no == 1 else []
 
 
 const START_KIT := ["potion_hp", "sword", "armor"]
@@ -204,7 +198,6 @@ static func start_drop_count(no: int) -> int:
 func quest_spec() -> Dictionary:
 	var spec := {
 		"quantity": int(config["quest_quantity"]),
-		"line_max": int(config["line_max"]),
 		# 기본 20초 고정 (0.7.3) + 요청 제한시간 스킬 + 증강
 		"time_limit": float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),

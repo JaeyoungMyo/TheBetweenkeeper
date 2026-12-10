@@ -20,7 +20,13 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 	var floor_ids := ItemManager.items.values().filter(func(it: ItemInstance) -> bool: return not before.has(it.instance_id)).map(func(it: ItemInstance) -> String: return String(it.data.item_id))
 	expect(floor_ids.size() == 5, "dungeon 1 throws 5 items at start (%s)" % str(floor_ids))
 	expect(floor_ids.has("potion_hp") and floor_ids.has("sword") and floor_ids.has("armor"), "the kit (potion, sword, armor) is among them (%s)" % str(floor_ids))
-	expect(DungeonManager.quests.is_active(), "urgent request starts in battle 1 (0.7.4)")
+	expect(not DungeonManager.quests.is_active(), "no urgent request in battle 1 (0.12.0)")
+	var guard0 := 0
+	while not DungeonManager.quests.is_active() and guard0 < 400:
+		ui._process(0.1)
+		DungeonManager._process(0.1)
+		guard0 += 1
+	expect(DungeonManager.quests.is_active() and DungeonManager.flow.battle_index == 2, "urgent request starts in battle 2")
 	# 0.9.0: 요청 중에는 전투 시간이 멈춘다
 	var t0: float = ui._battle_timer
 	ui._process(1.0)

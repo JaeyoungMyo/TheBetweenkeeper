@@ -1,4 +1,4 @@
-# 긴급 요청 시기 · 구성 (0.7.2 · 0.7.4): 요청은 1번째 전투부터 (0.7.4, 전에는 2번째), 요청 제한시간 스킬은 레벨당 +2.5초,
+# 긴급 요청 시기 · 구성: 요청은 모든 던전 2번째 전투부터 (0.12.0), 요청 제한시간 스킬은 레벨당 +5초,
 # 주문서는 요청 줄에 들어가지 않고, 물건이 모자라 미뤄 둔 요청은 다음 전투가 시작될 때 다시 본다
 extends TestBase
 
@@ -7,21 +7,23 @@ func _item(id: int, path: String) -> ItemInstance:
 	return ItemInstance.new(id, load("res://data/items/%s.tres" % path), 0)
 
 
-func test_quests_can_start_from_the_first_battle() -> void:
+func test_quests_start_after_the_first_battle() -> void:
+	# 0.12.0: 1번째 전투에는 요청이 없다 (그 전투의 입고로 물건을 모은다)
 	var flow := DungeonFlow.new()
 	var rng := RandomNumberGenerator.new()
-	var seen_first := false
-	for seed in 60:
-		rng.seed = seed
-		flow.start(5, rng)
-		for b in flow.quest_battles:
-			expect(b >= 1 and b <= flow.battle_total, "quest battle %d within 1..%d" % [b, flow.battle_total])
-		if flow.quest_battles.has(1):
-			seen_first = true
-	expect(seen_first, "battle 1 is picked for some seeds")
+	var seen_second := false
+	for no in range(1, 11):
+		for seed in 20:
+			rng.seed = seed
+			flow.start(no, rng)
+			for b in flow.quest_battles:
+				expect(b >= 2 and b < flow.battle_total, "dungeon %d quest battle %d within 2..%d" % [no, b, flow.battle_total - 1])
+			if flow.quest_battles.has(2):
+				seen_second = true
+	expect(seen_second, "battle 2 is picked for some seeds")
 	rng.seed = 1
 	flow.start(1, rng)
-	expect(flow.quest_battles == [1], "dungeon 1 fixed quest at battle 1")
+	expect(flow.quest_battles == [2], "dungeon 1 fixed quest at battle 2")
 
 
 func test_time_bonus_is_five_seconds_per_level() -> void:
@@ -100,13 +102,11 @@ func test_final_boss_gets_more_time_for_more_items() -> void:
 			flow.finish_battle()
 
 
-func test_start_drop_kit_and_new_potion() -> void:
-	# 던전 시작 때 먼저 던지는 아이템 (0.7.4): 던전 1 = 회복약 · 무기 · 방어구, 회복약 단계가 바뀌는 던전 4 · 7 = 새 회복약 1개
+func test_start_drop_only_dungeon_one_kit() -> void:
+	# 던전 시작 때 먼저 던지는 아이템: 던전 1 시작 꾸러미 (회복약 · 무기 · 방어구 + 무작위 2) 만. 던전 4 · 7 새 회복약은 없앴다 (0.12.0)
 	expect(DungeonFlow.start_drop(1) == ["potion_hp", "sword", "armor"], "dungeon 1 start kit")
 	expect(DungeonFlow.start_drop_count(1) == 5, "dungeon 1 throws 5 (kit 3 + 2 random)")
-	expect(DungeonFlow.start_drop_count(4) == 1 and DungeonFlow.start_drop_count(2) == 0, "other dungeons: only the new potion")
-	expect(DungeonFlow.start_drop(4) == ["potion_hp_m"] and DungeonFlow.start_drop(7) == ["potion_hp_l"], "new potion thrown when the tier changes")
-	for no in [2, 3, 5, 6, 8, 9, 10]:
+	for no in range(2, 11):
 		expect(DungeonFlow.start_drop(no).is_empty(), "dungeon %d drops nothing at start" % no)
 
 
@@ -129,19 +129,22 @@ func test_dungeon_intake_grows_by_five() -> void:
 		expect(totals[i] > totals[i - 1], "intake grows every dungeon (%s)" % str(totals))
 
 
-func test_quest_lines_respect_line_max() -> void:
-	# 0.7.7: 요청 줄 수 (종류 수) 는 던전 설정 line_max 를 넘지 않는다
+func test_quest_lines_have_no_kind_limit() -> void:
+	# 0.12.0: 줄 수 제한 없음. 그 던전 회복약 1개 + 나머지는 있는 아이템 중 무작위. 한 종류가 모자라도 다른 종류로 채운다
 	var rng := RandomNumberGenerator.new()
-	var items: Array = [_item(1, "potion_hp"), _item(2, "potion_hp"), _item(3, "sword"), _item(4, "sword"), _item(5, "dagger"), _item(6, "bow"), _item(7, "helmet"), _item(8, "armor")]
+	var items: Array = [_item(1, "potion_hp"), _item(3, "sword"), _item(5, "dagger"), _item(6, "bow"), _item(7, "helmet"), _item(8, "armor")]
+	var saw_many := false
 	for trial in 40:
 		rng.seed = trial
-		for lm in [1, 2, 3]:
-			var lines := QuestRules.build_lines_from_items(items, 4 if lm > 1 else 2, rng, "potion_hp", lm)
-			var total := 0
-			for l: Dictionary in lines:
-				total += int(l["required"])
-			expect(not lines.is_empty() and lines.size() <= lm and total == (4 if lm > 1 else 2) and str(lines[0]["item_kind"]) == "potion_hp", "line_max %d: %s" % [lm, str(lines)])
-	expect(QuestRules.build_lines_from_items(items, 5, rng, "potion_hp", 1).is_empty(), "not enough of one kind: the quest waits")
+		var lines := QuestRules.build_lines_from_items(items, 5, rng, "potion_hp")
+		var total := 0
+		for l: Dictionary in lines:
+			total += int(l["required"])
+		expect(total == 5 and str(lines[0]["item_kind"]) == "potion_hp", "potion first, 5 items (%s)" % str(lines))
+		if lines.size() > 3:
+			saw_many = true
+	expect(saw_many, "more than 3 kinds can appear (no line limit)")
+	expect(QuestRules.build_lines_from_items(items, 7, rng, "potion_hp").is_empty(), "only when fewer items than the quantity exist, no quest")
 
 
 func test_boss_battle_is_the_last_battle() -> void:

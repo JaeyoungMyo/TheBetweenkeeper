@@ -51,7 +51,7 @@ func test_dungeon_one_fixed_intake_and_quest() -> void:
 	var r := flow.finish_battle()
 	expect((r["fixed_kinds"] as Array).size() == 5 and r["intake"] == 5, "battle 1 intake is the fixed list")
 	expect(flow.quest_spec().has("fixed_lines"), "dungeon 1 quest has fixed lines")
-	expect(flow.quest_battles == [1], "fixed quest at battle 1 (0.7.4)")
+	expect(flow.quest_battles == [2], "fixed quest at battle 2 (0.12.0)")
 	var lines: Array = flow.quest_spec()["fixed_lines"]
 	expect(lines.map(func(l: Dictionary) -> String: return str(l["item_kind"])) == DungeonFlow.START_KIT, "the fixed quest asks for the start kit (potion, sword, armor)")
 

@@ -67,7 +67,7 @@ def gen_dungeons():
             n, x.get("name", ""), f'{x["battle_min"]}~{x["battle_max"]}',
             f'{x["intake_min"]}~{x["intake_max"]}', f'{bmean * dmean:.0f}',
             f'{x.get("intake_kinds", "?")}종',
-            f'{x["quest_count"]} x {x["quest_quantity"]} (줄 {x["line_max"]})',
+            f'{x["quest_count"]} x {x["quest_quantity"]}',
             f'{tl}초', x["quest_reward_sp"],
             f"{sell_time}초",
             x["sleep_sec"],
@@ -197,7 +197,7 @@ def gen_readme():
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `line_max`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
