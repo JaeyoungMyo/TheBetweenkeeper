@@ -68,8 +68,6 @@ func _create_tutorial_items() -> void:
 	for i in TUTORIAL_IDS.size():
 		var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
 		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
-	# 주문서 한 장은 튜토리얼에서 반드시 나온다 (SCR-17). 5개 적재 수업에는 넣지 않고, 주우면 바로 발동한다
-	add_item(load("res://data/items/scroll.tres"), Vector2(440 + TUTORIAL_IDS.size() * 40, ITEM_SPOT_Y))
 
 
 ## 튜토리얼 마을 판매 고정 세트: 물약 3 · 무기 2 · 방어구 2 (보관 최소치 물약 2 · 무기 1 · 방어구 1 → 판매 목록 각 1개)

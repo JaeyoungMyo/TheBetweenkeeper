@@ -13,8 +13,12 @@ func test_every_item_has_icon_inside_sheet() -> void:
 		expect(tex != null, "%s has icon" % f)
 		if tex == null:
 			continue
-		var r: Rect2 = (tex as AtlasTexture).region
-		var sheet: Texture2D = data.icon_sheet
-		expect(r.position.x >= 0 and r.position.y >= 0, "%s region not negative" % f)
-		expect(r.end.x <= sheet.get_width() and r.end.y <= sheet.get_height(), "%s region inside sheet" % f)
+		if tex is AtlasTexture:
+			var r: Rect2 = (tex as AtlasTexture).region
+			var sheet: Texture2D = data.icon_sheet
+			expect(r.position.x >= 0 and r.position.y >= 0, "%s region not negative" % f)
+			expect(r.end.x <= sheet.get_width() and r.end.y <= sheet.get_height(), "%s region inside sheet" % f)
+		else:
+			# 빛이 있는 아이콘 (주문서): 그림 한 칸 둘레에 여백을 더한 그림
+			expect(data.glow_color.a > 0.0 and tex.get_width() == ItemData.ICON_PX + 2 * ItemData.GLOW_PAD, "%s glow icon is padded" % f)
 	expect(count == 77, "77 item resources (던전별 잡템 · 후반 장비 포함)")

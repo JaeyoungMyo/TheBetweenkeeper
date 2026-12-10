@@ -4,7 +4,7 @@ extends TestBase
 var tree: SceneTree
 
 
-func test_main_menu_has_seven_options_and_continue_depends_on_save() -> void:
+func test_main_menu_has_options_and_continue_depends_on_save() -> void:
 	SaveService.delete_save()
 	var menu = load("res://scenes/main_menu.tscn").instantiate()
 	tree.root.add_child(menu)
@@ -18,7 +18,7 @@ func test_main_menu_has_seven_options_and_continue_depends_on_save() -> void:
 	var has_tutorial := texts.any(func(t: String) -> bool: return t.begins_with("튜토리얼"))
 	expect(texts.has("새 게임") and has_tutorial and cont != null and texts.has("게임 종료"), "options incl. quit: %s" % str(texts))
 	# AC-28-1: 도감을 다시 열어 7개 (스킬 · 도감 · 설정 포함, 0.5.0)
-	expect(texts.any(func(t: String) -> bool: return t.begins_with("스킬")) and texts.has("도감") and texts.has("설정") and texts.size() == 7, "seven options (도감 back, 설정): %s" % str(texts))
+	expect(texts.any(func(t: String) -> bool: return t.begins_with("스킬")) and texts.has("도감") and texts.has("설정") and texts.size() == (8 if OS.is_debug_build() else 7), "seven options (debug build adds 개발용 메뉴) (도감 back, 설정): %s" % str(texts))
 	expect(cont != null and cont.disabled, "continue disabled without a save")
 	SaveService.save_point("dungeon_clear")
 	menu.free()
@@ -30,3 +30,17 @@ func test_main_menu_has_seven_options_and_continue_depends_on_save() -> void:
 			expect(not n.disabled, "continue enabled with a save")
 	menu2.free()
 	SaveService.delete_save()
+
+
+func test_debug_menu_opens_from_main_menu() -> void:
+	# 디버그 빌드: 메인 메뉴의 "개발용 메뉴" 로 디버그 메뉴 (판 시작 · 초기화) 를 연다. 방이 없어도 된다
+	if not OS.is_debug_build():
+		return
+	var menu = load("res://scenes/main_menu.tscn").instantiate()
+	tree.root.add_child(menu)
+	await tree.process_frame
+	menu._open_debug()
+	var dbg = menu.get_node("DebugMenu")
+	expect(dbg.panel.visible and dbg.menu_mode, "debug menu opens in main menu")
+	expect(dbg.panel.get_child(0).get_child_count() == 3, "only menu-safe actions (%d)" % dbg.panel.get_child(0).get_child_count())
+	menu.free()
