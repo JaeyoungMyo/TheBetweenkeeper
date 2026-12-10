@@ -4446,3 +4446,11 @@ main_bg를 참고해줘"
 **User Input**: "https://github.com/JaeyoungMyo/TheBetweenkeeper/blob/master/aidlc-docs%2Fbacklog%2Ffeature-todo.md 투두에 4번 업데이트해야할듯"
 **AI Response**: feature-todo.md 4번 (던전별 잡템) 의 남은 항목 "밸런스 시뮬레이션 다시 돌리기" 를 완료로 바꾸고 표의 상태를 "밸런스 측정 0.12.5 (2026-12-10)" 로 고쳤다. 서브에이전트라고 적힌 부분은 고정 시뮬레이터 (tools/balance) 로 바꿔 적었다. 문서만 고쳤고 게임 코드 · 버전은 그대로 0.12.5.
 **Context**: 일반 수정 요청, aidlc-docs/backlog/feature-todo.md 4번
+
+---
+
+## 기능 TODO 체크리스트 점검
+**Timestamp**: 2026-12-10T15:18:43+09:00
+**User Input**: "투두리스트 항목들 체크리스트 한번 쫙 점검해줘"
+**AI Response**: feature-todo.md 의 항목을 코드 · 데이터와 대조했다 (읽기만, 코드 변경 없음). 1번 용사 움직임: 진행 바에 용사 그림 없음 (미구현). 2번 도감: 버튼 · 화면 완료, 꽃 탭 없음 (3번 대기), 전체 수 데이터 읽기는 미확인. 3번 꽃 5색: 꽃 아이템 · 기록 없음 (미구현, fire_feather 는 꽃이 아님). 4번 잡템: 완료 (밸런스 측정 포함). 5번 회복약 3단계: 완료. 6번 액티브 3번째 스킬: 없음 (키 3 은 예약만). 7번 던전 맵 효과: 없음 (sand_bag 은 잡템 아이템). 8번 보스전: 길이 · 요청 · 입고 배율 · "보스 등장!" 알림 완료, 진행 바 보스 칸과 보스 그림은 미구현. 문서 수정은 하지 않았다.
+**Context**: 일반 수정 요청, aidlc-docs/backlog/feature-todo.md
