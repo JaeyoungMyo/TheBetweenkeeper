@@ -54,7 +54,7 @@ func test_fail_limit_skill_reduces_collapse_drop() -> void:
 	m.upgrade("speed")
 	m.upgrade("fail_limit")
 	m.upgrade("fail_limit")
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.3), "two levels give 30%% (got %f)" % m.collapse_drop_ratio())
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.36), "two levels give 36%% (got %f)" % m.collapse_drop_ratio())
 	m.reset_all()
 
 

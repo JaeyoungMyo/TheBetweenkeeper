@@ -47,7 +47,7 @@
         24,
         36
       ],
-      "desc": "쓰러질 때 바닥에 떨어지는 아이템 비율 -10% (레벨마다, 기본 50%)",
+      "desc": "쓰러질 때 바닥에 떨어지는 아이템 비율 -7% (레벨마다, 기본 50%)",
       "col": 1,
       "row": 1,
       "requires": "sp_gain",
@@ -434,6 +434,6 @@
   "auto_pick_cooldown_cut": 5.0,
   "auto_pick_count": 1,
   "auto_pick_count_add": 2,
-  "auto_sort_cooldown": 40.0,
+  "auto_sort_cooldown": 60.0,
   "auto_sort_cooldown_cut": 5.0
 }

@@ -288,7 +288,7 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	for lv in range(0, 4):
 		MetaService.levels["auto_sort_cd"] = lv
 		cds.append(MetaService.auto_sort_cooldown())
-	expect(cds == [40.0, 35.0, 30.0, 25.0], "cooldown 40 35 30 25 (got %s)" % [cds])
+	expect(cds == [60.0, 55.0, 50.0, 45.0], "cooldown 60 55 50 45 (got %s)" % [cds])
 	for id in ["sp_gain", "speed", "dash", "find_same", "auto_pick"]:
 		MetaService.levels[id] = 1
 	var bar: ActiveSkillBar = room.skill_bar

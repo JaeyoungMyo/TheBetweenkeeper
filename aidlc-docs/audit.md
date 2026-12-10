@@ -4702,3 +4702,11 @@ main_bg를 참고해줘"
 **User Input**: "자동 정리가 쓰이는지 확인해봐줘. 그리고 시뮬레이터를 잘 변경해줘 거기에 맞춰서."
 **AI Response**: 확인: 자동 정리는 0 회였다. 원인은 스킬 구매 순서 (보관 · 선반 · 칸 체인 뒤에 있어 시뮬레이터가 한 번도 배우지 못함). 시뮬레이터 구매는 순서대로 하고 모자라면 멈추므로 목록 끝의 자동 정리는 도달하지 못했다. personas.json 의 일반 · 숙련 스킬 목록에서 체인과 자동 정리 2종을 맨 앞 (바닥 스킬 다음) 으로 옮김. 일반 5캠페인: 자동 정리 66회 사용, 클리어 5 / 5, 클리어까지 환생 중앙값 3 → 2 로 줄어 난이도 변화 있음. 숙련은 아직 재측정 안 함. persona-rules.md 반영. 기록: summary-regular-sort.md.
 **Context**: 밸런스 시뮬레이션 규칙 (패르소나 규칙이 바뀌면 personas.json 과 persona-rules.md 를 같이 고친다).
+
+---
+
+## 난이도 복구 A · D (0.15.7)
+**Timestamp**: 2026-12-11T08:02:42+09:00
+**User Input**: "a d 적용하고 초보랑 일반 5캠페인 돌려줘."
+**AI Response**: A: 자동 정리 쿨타임 40초 → 60초 (data/skills/skills.json auto_sort_cooldown). D: 쓰러짐 피해 줄이기 레벨당 -10% → -7% (autoload/meta_service.gd collapse_drop_ratio, skills.json 설명). 테스트 meta · active_skills 기대값 맞춤, 두 테스트 통과. 버전 0.15.7. 초보 · 일반 5캠페인 결과는 summary-beginner-ad.md · summary-regular-ad.md 에 기록 예정.
+**Context**: 밸런스 시뮬레이션 (난이도 조정 A · D).
