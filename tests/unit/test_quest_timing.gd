@@ -40,11 +40,11 @@ func test_dungeon_battles_and_quests_0_7_3() -> void:
 	for no in range(1, 11):
 		var c := DungeonTable.get_config(no)
 		expect(int(c["battle_min"]) == battles[no - 1] and int(c["battle_max"]) == battles[no - 1], "dungeon %d has %d battles" % [no, battles[no - 1]])
-		expect(int(c["quest_time_limit_sec"]) == 20 and int(c["quest_quantity"]) <= 7, "dungeon %d: 20 s limit, at most 7 items" % no)
+		expect(int(c["quest_time_limit_sec"]) == (20 if no < 5 else (18 if no < 7 else (17 if no < 9 else 16))) and int(c["quest_quantity"]) <= 8, "dungeon %d: quest limit by stage, at most 8 items" % no)
 		var flow := DungeonFlow.new()
 		rng.seed = no
 		flow.start(no, rng)
-		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), 20.0 + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add")), "dungeon %d time limit is 20 s + bonuses" % no)
+		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), float(flow.config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add")), "dungeon %d time limit is config + bonuses" % no)
 		expect(flow.quest_battles.size() == mini(int(c["quest_count"]), flow.quest_last_battle()) or no == 1, "dungeon %d: every configured quest gets a battle (%s)" % [no, str(flow.quest_battles)])
 		for b in flow.quest_battles:
 			expect(b >= 1 and b < flow.battle_total, "dungeon %d quest at battle %d fits before the end" % [no, b])
