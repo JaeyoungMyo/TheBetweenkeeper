@@ -4670,3 +4670,11 @@ main_bg를 참고해줘"
 **User Input**: "밸런스 돌려줘. 룰보면서 방법 확인해서"
 **AI Response**: 고정 시뮬레이터 (tools/balance/run_balance.gd) 로 초보 5캠페인 실행. 결과: 클리어 0 / 5, 환생 50판 소진, 게임오버는 던전 7 에 151건으로 가장 많음, 일반 요청 성공 8%, 보스 요청 성공 61%. 기록: aidlc-docs/balance/2026-12-10/summary-beginner.md. 일반 · 숙련은 실행 중이라 결과 나오면 추가 기록 예정. 코드 변경 없음.
 **Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md, tools/balance/README.md).
+
+---
+
+## 밸런스 시뮬레이션 일반 · 숙련 결과 기록 (0.15.6)
+**Timestamp**: 2026-12-11T07:35:12+09:00
+**User Input**: "밸런스 돌려줘. 룰보면서 방법 확인해서"
+**AI Response**: 일반 5캠페인: 클리어 0 / 5 (환생 50판 소진), 게임오버 던전 9 115건 · 던전 8 73건, 일반 요청 성공 6%, 보스 요청 52%. 숙련 5캠페인: 클리어 5 / 5, 클리어까지 환생 중앙값 4 (시간 중앙값 2.61 h), 일반 요청 성공 8%, 보스 요청 52%. 숙련 자동 정리 0 회로 표시됨 (확인 필요). 기록: aidlc-docs/balance/2026-12-10/summary-{beginner,regular,expert}.md. 코드 변경 없음.
+**Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md, tools/balance/README.md).
