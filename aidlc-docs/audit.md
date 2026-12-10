@@ -4710,3 +4710,11 @@ main_bg를 참고해줘"
 **User Input**: "a d 적용하고 초보랑 일반 5캠페인 돌려줘."
 **AI Response**: A: 자동 정리 쿨타임 40초 → 60초 (data/skills/skills.json auto_sort_cooldown). D: 쓰러짐 피해 줄이기 레벨당 -10% → -7% (autoload/meta_service.gd collapse_drop_ratio, skills.json 설명). 테스트 meta · active_skills 기대값 맞춤, 두 테스트 통과. 버전 0.15.7. 초보 · 일반 5캠페인 결과는 summary-beginner-ad.md · summary-regular-ad.md 에 기록 예정.
 **Context**: 밸런스 시뮬레이션 (난이도 조정 A · D).
+
+---
+
+## 난이도 A · D 적용 후 초보 · 일반 5캠페인 (0.15.7)
+**Timestamp**: 2026-12-11T08:03:21+09:00
+**User Input**: "a d 적용하고 초보랑 일반 5캠페인 돌려줘."
+**AI Response**: 초보 5캠페인: 클리어 5 / 5, 클리어까지 환생 중앙값 7 (요청 일반 71%, 보스 91%). 일반 5캠페인: 클리어 5 / 5, 클리어까지 환생 중앙값 2 (요청 일반 87%, 보스 96%). 주의: 초보 기준선 (0 / 5) 은 시뮬레이터 수정 전 값이라, A · D 만의 효과는 아직 분리 측정하지 않음. 일반은 A · D 전후 차이가 작음 (3 → 2). 기록: summary-beginner-ad.md, summary-regular-ad.md.
+**Context**: 밸런스 시뮬레이션 (난이도 조정 A · D).
