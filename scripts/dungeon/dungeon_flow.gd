@@ -94,7 +94,7 @@ func boss_quest_times() -> Array:
 ## 보스전 요청 제한 시간 = 던전 기본 (10초) + 스킬 "보스 요청 시간 +" (레벨당 1초). 보통 요청 시간 스킬 · 증강은 붙지 않는다.
 ## 중간 보스가 있는 던전의 마지막 보스는 늘어난 수량만큼 boss_time_per_midboss (4초) 씩 더 준다 (0.11.0)
 func boss_quest_time_limit() -> float:
-	var t := float(config.get("boss_quest_time_limit_sec", 10)) + MetaService.boss_time_bonus()
+	var t := float(config.get("boss_quest_time_limit_sec", 15)) + MetaService.boss_time_bonus()
 	if is_boss_battle():
 		t += midboss_battles.size() * int(config.get("boss_quantity_per_midboss", 0)) * float(config.get("boss_time_per_midboss", 0))
 	return t

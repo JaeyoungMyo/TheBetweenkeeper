@@ -71,20 +71,20 @@ func first_affordable() -> int:
 	return 0
 
 
-## 제안이 열려 있을 때만 키를 받는다 (←→ 고르기, Enter 구매, R 리롤, Esc 넘기기)
+## 제안이 열려 있을 때만 키를 받는다 (←→ · A D 고르기, Enter · Space 구매, R 리롤, Esc 넘기기)
 func _input(event: InputEvent) -> void:
 	if not _open or not _run_end:
 		return
 	if event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_right"):
+	elif event.is_action_pressed("ui_right") or is_key(event, KEY_D):
 		_move_sel(1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_left"):
+	elif event.is_action_pressed("ui_left") or is_key(event, KEY_A):
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
-	elif is_confirm_key(event):
+	elif is_confirm_key(event) or is_key(event, KEY_SPACE):
 		if _skip_armed:
 			_finish()
 		else:
@@ -95,7 +95,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## 구매 확인은 Enter 만 (Space 는 줍기 키와 헷갈려 실수 구매가 나므로 제외)
+## 구매 확인 Enter (Space 는 _input 에서 따로 받는다, 증강 창이 열려 있을 때만. 스킬 창은 Enter 만)
+static func is_key(event: InputEvent, code: Key) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo and event.keycode == code
+
+
 static func is_confirm_key(event: InputEvent) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER)
 

@@ -4630,3 +4630,11 @@ main_bg를 참고해줘"
 **User Input**: "메인화면에서도 디버그메뉴를 열수있게해줘. 튜토리얼 처음 아이템에 주문서는 빼줘. 주문서 아이콘을 적절하게 다른걸로 바꿔줘. 그리고 뭔가 노란빛이나는듯한 효과를 줘서 다른아이템과 다르다고 느끼게해줘" / (이후) "얘로해줘" + 사용자가 올린 주문서 그림 (금빛 두루마리)
 **AI Response**: (1) 디버그 빌드의 메인 메뉴에 "개발용 메뉴" 버튼을 추가했다. DebugMenu 에 menu_mode 를 넣어 판 시작 · 스킬 포인트 · 완전 초기화만 보인다 (창고 버튼은 방이 없으므로 제외). (2) 튜토리얼 처음 아이템에서 주문서를 뺐다. (3) 주문서 아이콘: 사용자가 올린 그림을 16px 로 줄이고 회색 배경을 빼 art/items/scroll_icon.png 로 저장했다. ItemData 에 icon_texture 와 glow_color 를 넣어, 주문서는 둘레에 노란 빛 띠를 그린 그림을 쓴다. 테스트: item_icons, scroll, tutorial_slice, codex, main_menu, debug 통과 (전체 테스트는 ship.sh).
 **Context**: 디버그 메뉴 · 튜토리얼 · 주문서 그림 (patch 0.15.2)
+
+---
+
+## 증강 A D Space 조작 · 보스 긴급 요청 시간 +5초 (0.15.3)
+**Timestamp**: 2026-12-11T07:15:55+09:00
+**User Input**: "증강에서 좌우이동 선택을 wasd랑 스페이스로 하게해줘." / "보스전 긴급퀘스트 시간을 5초씩 늘려줘 실제로 해보니 너무 빡시네."
+**AI Response**: 증강 제안 창에서 A · D 로 좌우 이동, Space 로 구매 (scripts/ui/growth_ui.gd, 기존 ← → · Enter 유지, 스킬 창의 Enter 는 그대로). 보스 긴급 요청 제한 시간 10초 → 15초 (data/dungeons/dungeons.json 던전 1 ~ 10 의 boss_quest_time_limit_sec, 기본값 scripts/dungeon/dungeon_flow.gd). 중간 보스 요청도 같은 설정을 써서 함께 15초가 됨. 테스트 기대값 (tests/unit/test_quest_timing.gd) 맞춤. 버전 0.15.3. 남은 것: 보스 요청 "단검" 표시 (사용자 판단 대기: 분류 이름 표시 + 분류 단위 판정 여부).
+**Context**: 일반 수정 요청 (증강 조작, 보스 요청 밸런스). 기획서 보스전 절 · 기능 TODO 8 확인 필요.
