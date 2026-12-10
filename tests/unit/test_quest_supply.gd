@@ -78,3 +78,50 @@ func test_portal_items_are_quest_candidates() -> void:
 	expect(not lines.is_empty(), "the quest is made from the portal potion")
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
+
+
+func _it(id: int, path: String) -> ItemInstance:
+	return ItemInstance.new(id, load("res://data/items/%s.tres" % path), 0)
+
+
+func test_quest_keeps_potions_for_the_next_quests() -> void:
+	# 0.12.5: 이 요청 뒤에 나올 요청 수 (keep_potions) 만큼 회복약은 무작위 줄에서 남긴다. 다른 것으로 못 채울 때만 쓴다
+	var items: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "sword"), _it(5, "helmet"), _it(6, "bow"), _it(7, "armor")]
+	var rng := RandomNumberGenerator.new()
+	var max_potions := 0
+	for s in 100:
+		rng.seed = s
+		var lines := QuestRules.build_lines_from_items(items, 4, rng, "potion_hp", 2)
+		for l: Dictionary in lines:
+			if l["item_kind"] == "potion_hp":
+				max_potions = maxi(max_potions, int(l["required"]))
+	expect(max_potions == 1, "two later quests: only one potion is used (max %d)" % max_potions)
+	var few: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "sword")]
+	rng.seed = 1
+	var lines2 := QuestRules.build_lines_from_items(few, 4, rng, "potion_hp", 2)
+	expect(not lines2.is_empty(), "not enough other items: the kept potions are used rather than failing")
+
+
+func test_battle_quests_pass_how_many_follow() -> void:
+	# 같은 전투의 일반 요청 · 보스 요청은 뒤에 남은 요청 수를 keep_potions 로 넘긴다
+	var src := FileAccess.get_file_as_string("res://autoload/dungeon_manager.gd")
+	expect(src.contains("spec[\"keep_potions\"] = due - 1 - i") and src.contains("spec[\"keep_potions\"] = boss_queue.size()"), "start_battle and boss_tick set keep_potions")
+
+
+func test_intake_potion_share_grows_with_dungeon() -> void:
+	# 0.12.5: 입고 중 일정 비율은 무조건 그 던전 회복약 (dungeons.json intake_potion_ratio, 던전이 깊을수록 늘어남)
+	var prev := 0.0
+	for no in range(1, 11):
+		var ratio := float(DungeonTable.get_config(no).get("intake_potion_ratio", 0.0))
+		expect(ratio > 0.0 and ratio >= prev, "dungeon %d ratio %.2f does not shrink" % [no, ratio])
+		prev = ratio
+	var flow := DungeonFlow.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	flow.start(10, rng)
+	flow.battle_index = flow.battle_total  # 보스 뒤: 다음 요청 없음, 비율만
+	expect(flow.intake_potions(12) == 3, "dungeon 10: 25%% of 12 = 3 potions (got %d)" % flow.intake_potions(12))
+	flow.battle_index = 1
+	expect(flow.intake_potions(12) >= maxi(3, flow.potions_needed_next()), "never below the next quests' need")
+	var ids := DungeonRules.ensure_potion(["sword", "helmet", "bow", "armor", "sword", "bow", "helmet", "armor", "sword", "bow", "helmet", "armor"], "potion_hp_l", 3)
+	expect(ids.count("potion_hp_l") == 3, "intake gets the 3 potions")

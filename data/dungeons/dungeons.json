@@ -56,7 +56,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.1
   },
   {
     "no": 2,
@@ -93,7 +94,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.1
   },
   {
     "no": 3,
@@ -130,7 +132,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.1
   },
   {
     "no": 4,
@@ -167,7 +170,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.15
   },
   {
     "no": 5,
@@ -204,7 +208,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.15
   },
   {
     "no": 6,
@@ -241,7 +246,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.15
   },
   {
     "no": 7,
@@ -278,7 +284,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.2
   },
   {
     "no": 8,
@@ -315,7 +322,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.2
   },
   {
     "no": 9,
@@ -352,7 +360,8 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.25
   },
   {
     "no": 10,
@@ -389,6 +398,7 @@
       1,
       2
     ],
-    "midboss_intake_mul": 1.25
+    "midboss_intake_mul": 1.25,
+    "intake_potion_ratio": 0.25
   }
 ]

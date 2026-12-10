@@ -13,8 +13,10 @@ const EXCLUDED_CATEGORIES := ["재료", "장신구", "주문서"]
 const QUEST_CATEGORIES := ["물약", "무기", "방어구"]
 
 
-## 줄 수 (종류 수) 는 제한하지 않는다 (0.12.0): 그 던전 회복약 1개 + 나머지 수량은 있는 아이템 중 무작위
-static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator, potion: String = "") -> Array:
+## 줄 수 (종류 수) 는 제한하지 않는다 (0.12.0): 그 던전 회복약 1개 + 나머지 수량은 있는 아이템 중 무작위.
+## keep_potions: 이 요청 뒤 다음 입고 전까지 나올 요청 수. 그 수만큼 회복약은 무작위 줄에서 뒤로 미뤄 남겨 둔다 (0.12.5, 다음 요청의 회복약 몫).
+## 남겨 둔 회복약은 다른 아이템으로 수량을 채울 수 없을 때만 쓴다
+static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumberGenerator, potion: String = "", keep_potions: int = 0) -> Array:
 	var stale := func(it: ItemInstance) -> bool: return potion != "" and it.data.category == "물약" and String(it.data.item_id) != potion
 	var potions: Array = items.filter(func(it: ItemInstance) -> bool: return it.data.category == "물약" and not stale.call(it))
 	if potions.is_empty() or quantity < 1:
@@ -24,11 +26,13 @@ static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumbe
 	# 수량을 채울 만큼 없으면 만들지 않는다 (요청은 모자라게 나오지 않는다. 0.11.0 부터 바로 쓰러짐)
 	if pool.size() < quantity - 1:
 		return []
-	for i in range(pool.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var tmp = pool[i]
-		pool[i] = pool[j]
-		pool[j] = tmp
+	var kept: Array = []
+	for it: ItemInstance in pool:
+		if kept.size() < keep_potions and it.data.category == "물약":
+			kept.append(it)
+	pool = pool.filter(func(it: ItemInstance) -> bool: return not kept.has(it))
+	_shuffle(pool, rng)
+	pool.append_array(kept)  # 남겨 둔 회복약은 맨 뒤: 다른 것으로 모자랄 때만 뽑힌다
 	var counts := {first.data.item_id: 1}
 	for i in quantity - 1:
 		var kind: String = pool[i].data.item_id
@@ -37,6 +41,14 @@ static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumbe
 	for kind in counts:
 		out.append({"item_kind": kind, "required": counts[kind]})
 	return out
+
+
+static func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = a[i]
+		a[i] = a[j]
+		a[j] = tmp
 
 
 ## kinds: 창고에 있는 고유 종류 목록. 줄 = {item_kind, required}. 합계 = quantity.

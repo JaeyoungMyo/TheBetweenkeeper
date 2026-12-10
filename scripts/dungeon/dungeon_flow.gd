@@ -187,6 +187,13 @@ func potions_needed_next() -> int:
 	return n
 
 
+## 입고 size 개 중 무조건 회복약인 개수: 입고 수 x intake_potion_ratio (던전이 깊을수록 늘어난다, 올림) 와
+## 다음 입고 전까지 나올 요청 수 (potions_needed_next) 중 큰 값, 최소 1 (0.12.5)
+func intake_potions(size: int) -> int:
+	var by_ratio := ceili(size * float(config.get("intake_potion_ratio", 0.0)) - 0.0001)
+	return maxi(1, maxi(by_ratio, potions_needed_next()))
+
+
 func fixed_intake_kinds() -> Array:
 	if battle_index == 1 and config.has("fixed_intake_battle1"):
 		return config["fixed_intake_battle1"]

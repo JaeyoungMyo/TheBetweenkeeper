@@ -247,7 +247,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 		else:
 			ids.append(kinds[i] if i < kinds.size() else pool[rng.randi_range(0, pool.size() - 1)])
 	var flow := DungeonManager.flow
-	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(flow.dungeon_no), flow.potions_needed_next())
+	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(flow.dungeon_no), flow.intake_potions(ids.size()))
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
 		ItemManager.create_item(_item_data(id), flow.dungeon_no)

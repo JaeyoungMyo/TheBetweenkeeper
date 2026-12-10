@@ -4414,3 +4414,11 @@ main_bg를 참고해줘"
 **User Input**: "자...긴급퀘스트 전재조건은 내가가지고있는 아이템중에서 만드는거야. 내가 회복약 1개 무기2개가있으면 절대 회복약2개짜리 긴급퀘스트는 나올수가없어. 이걸로 1번은 해결이고. 2번은 던전이 진행됨에따라 남겨야하는 아이템개수를 늘려줘"
 **AI Response**: 2번: data/village/village.json sell_reserve_by_dungeon 을 늘렸다 (방금 끝낸 던전 기준 물약 · 무기 · 방어구: 1 = 2 · 1 · 1, 2 = 2 · 2 · 2, 3 = 3 · 2 · 2, 4 = 3 · 3 · 2, 5 = 4 · 3 · 3, 6 = 4 · 4 · 3, 7 = 5 · 4 · 4, 8 = 5 · 5 · 4, 9 · 10 = 6 · 5 · 5, 주문서는 그대로). test_potion_tiers 기대값 (5 뒤 중 4개, 7 뒤 대 5개) 고침. 기획서 6.2 표 · 변경 기록 0.12.4, project.godot, TEST.md, aidlc-state.md. 1번은 코드를 고치지 않았다. 시뮬레이터에 "요청의 회복약 줄 수량" 통계를 더해 확인한 결과, 남은 물건 부족 11건 (숙련 20캠페인) 중 10건이 회복약 0개였고 요청의 27% 가 회복약을 2개 이상 요구했다: 앞 요청이 회복약을 여러 개 가져가 다음 요청 몫이 모자란 경우라 사용자에게 다시 보고한다. 측정: aidlc-docs/balance/2026-12-10/balance-all-0.12.4-2026-12-10.md (초보 환생 8 · 3.22 h, 일반 4 · 2.09 h, 숙련 1 · 1.05 h). 자동 테스트 289개 통과, failed=0.
 **Context**: 일반 수정 요청, 기획서 6.2, tools/balance
+
+---
+
+## 다음 요청 몫 회복약 남기기 (B) · 입고 회복약 비율 (0.12.5)
+**Timestamp**: 2026-12-10T12:48:00+09:00
+**User Input**: "그리고 최종적으로 b로 고쳐줘" / (중간에 멈춘 뒤) "B로 해줘. 그리고 아이템이 늘어남에 따라(던전이 진행됨에따라) 드랍 아이템 에서 일정부분은 무조건 회복약이 나오게해줘. 개수는 너가 정해봐"
+**AI Response**: B: QuestRules.build_lines_from_items 에 keep_potions 인자 (이 요청 뒤에 나올 요청 수만큼 회복약을 무작위 줄 후보의 맨 뒤로 미뤄, 다른 아이템으로 못 채울 때만 씀), QuestController 가 spec.keep_potions 를 넘기고 DungeonManager.start_battle (같은 전투의 남은 일반 요청 수 due - 1 - i) · boss_tick (남은 보스 요청 수 boss_queue.size()) 이 정한다. 입고 회복약 비율: dungeons.json intake_potion_ratio (1 ~ 3 = 0.10, 4 ~ 6 = 0.15, 7 · 8 = 0.20, 9 · 10 = 0.25, 제가 정함), DungeonFlow.intake_potions(size) = max(1, 올림(입고 수 x 비율), potions_needed_next), dungeon_ui._on_intake 와 시뮬레이터가 사용. 테스트 3개 추가 (test_quest_supply: 회복약 남기기 · keep_potions 전달 · 비율). 기획서 변경 기록 · 7.2 · 입고 규칙 2곳, TEST.md, aidlc-state.md, project.godot 0.12.5. 자동 테스트 292개 통과, failed=0. 고정 시뮬레이터 세 패르소나 20캠페인씩 물건 부족 0건 (aidlc-docs/balance/2026-12-10/balance-all-0.12.5-2026-12-10.md).
+**Context**: 일반 수정 요청, 기획서 7.2 · 입고 규칙, tools/balance

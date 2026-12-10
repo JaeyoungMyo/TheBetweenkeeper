@@ -103,7 +103,9 @@ func start_battle() -> void:
 		else:
 			midboss_started.emit()
 	for i in due:
-		var r := quests.spawn(flow.quest_spec(), _quest_items(), rng)
+		var spec := flow.quest_spec()
+		spec["keep_potions"] = due - 1 - i  # 이 전투에서 뒤에 나올 요청 몫의 회복약은 남긴다 (0.12.5)
+		var r := quests.spawn(spec, _quest_items(), rng)
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))
@@ -130,7 +132,9 @@ func boss_tick(elapsed: float) -> void:
 	_try_pending()  # 물건이 모자라 미뤄 둔 보스 요청
 	while not quests.is_active() and not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):
 		boss_queue.pop_front()
-		var r := quests.spawn(flow.boss_quest_spec(), _quest_items(), rng)
+		var spec := flow.boss_quest_spec()
+		spec["keep_potions"] = boss_queue.size()  # 이번 보스전에 남은 보스 요청 몫의 회복약은 남긴다 (0.12.5)
+		var r := quests.spawn(spec, _quest_items(), rng)
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))

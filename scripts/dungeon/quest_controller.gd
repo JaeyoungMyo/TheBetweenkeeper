@@ -26,7 +26,7 @@ func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictio
 
 
 func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
-	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng, str(spec.get("potion", "")))
+	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng, str(spec.get("potion", "")), int(spec.get("keep_potions", 0)))
 	if lines.is_empty():
 		# 고정 요청은 버린다. 일반 · 보스 요청은 물건이 모자라면 요청을 내지 않고 바로 실패 (용사가 쓰러진다, 0.11.0)
 		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "short"}

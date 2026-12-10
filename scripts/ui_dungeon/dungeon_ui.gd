@@ -437,11 +437,11 @@ func _on_intake(count: int, kinds: Array) -> void:
 			ids.append(ScrollEffects.SCROLL_ITEM_ID)
 		else:
 			ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
-	# 입고 중 그 던전의 회복약 (소 · 중 · 대) 을 다음 입고 전까지 나올 요청 수만큼 (최소 1개) 넣는다 (0.12.2, 요청을 못 만드는 일이 없게)
+	# 입고 중 그 던전의 회복약 (소 · 중 · 대) 을 입고 비율 (던전마다 늘어남) 과 다음 입고 전까지 나올 요청 수 중 큰 만큼 넣는다 (0.12.2 · 0.12.5)
 	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
 	var from := DELIVERY_SHELF.get_center()
 	var new_items: Array = []
-	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(DungeonManager.flow.dungeon_no), DungeonManager.flow.potions_needed_next())
+	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(DungeonManager.flow.dungeon_no), DungeonManager.flow.intake_potions(ids.size()))
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
 		var pos := intake_spot()
