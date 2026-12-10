@@ -176,6 +176,7 @@ func _rebuild() -> void:
 	reroll_btn.name = "reroll-button"
 	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
 	reroll_btn.focus_mode = Control.FOCUS_NONE
+	reroll_btn.pressed.connect(_reroll)
 	foot.add_child(reroll_btn)
 	var skip_btn := Button.new()
 	skip_btn.name = "skip-button"
@@ -188,7 +189,7 @@ func _rebuild() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(status)
 	var hint := Label.new()
-	hint.text = "←→ 카드 고르기 · Enter 구매 · R 리롤 · Esc 넘기기 (넘기면 이 증강은 다시 못 봐요)"
+	hint.text = "카드 클릭 · 또는 ←→ 고르고 Enter · R 리롤 · Esc 넘기기 (넘기면 이 증강은 다시 못 봐요)"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
 
@@ -197,6 +198,13 @@ func _rebuild() -> void:
 func _card(i: int, a: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	card.name = "offer-%d-card" % i
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.gui_input.connect(func(ev: InputEvent) -> void:
+		# 카드 클릭 = 바로 구매 (SP 가 모자라면 구매 실패 메시지)
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and _open and _run_end:
+			_sel = i
+			_buy(i)
+			card.get_viewport().set_input_as_handled())
 	card.custom_minimum_size = Vector2(230, 200)
 	card.set_meta("rarity", str(a["rarity"]))
 	var affordable := EconomyManager.run_sp >= EconomyManager.price_of(a)
