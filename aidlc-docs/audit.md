@@ -4345,3 +4345,11 @@ main_bg를 참고해줘"
 **User Input**: "던전 전투가 6번 이상이면 중간보스를 두게해줘. 9번 이상이면 중간보스를 2번두게해주고. 중간보스가 있으면 보스전 난이도를 좀 더 올려줘(요청 아이템수증가)"
 **AI Response**: 0.10.0 (minor, 새 중간 보스). DungeonRules.midboss_battles (6회 이상 1번, 9회 이상 2번, 보스전 앞을 고르게 나눈 자리: 6 → 3, 7 · 8 → 4, 9 → 3 · 6), DungeonFlow.is_midboss_battle · is_any_boss_battle, 중간 보스전 시계 26초 · 보스 요청 1 ~ 2번 (수량 1 ~ 2) · 입고 ×1.25 · 일반 요청 없음, 마지막 보스 요청 수량 + 중간 보스 수 (던전 7 ~ 9 = 2 ~ 3, 던전 10 = 3 ~ 4). 일반 요청은 중간 보스전 빼고 고르고 (DungeonRules.spawn_battles_in), 모자라면 한 전투에 2개. DungeonManager.midboss_started, "중간 보스 등장!" 알림, 진행 바 분홍 "중간 보스 N / M". 바꾼 파일: data/dungeons/dungeons.json, scripts/dungeon/dungeon_rules.gd, scripts/dungeon/dungeon_flow.gd, autoload/dungeon_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests (test_quest_timing 2개 추가 · 보스 테스트 수정, test_quest_fit), 기획서 (0.10.0 변경 기록, 8.1), project.godot, TEST.md, aidlc-state.md, dungeon-difficulty.md 재생성. 검증: 자동 테스트 283개 통과 / 실패 0, Xvfb 캡처로 던전 7 3번째 전투 "중간 보스 등장!" · 진행 바 확인. 남은 것: 중간 보스 그림, 밸런스 재측정.
 **Context**: 기획서 8.1 보스전, feature-todo #8 확장
+
+---
+
+## 0.10.0 밸런스 재측정 (초보 · 일반 · 숙련 각 5캠페인)
+**Timestamp**: 2026-12-10T11:13:33+09:00
+**User Input**: "다시돌려봐줘"
+**AI Response**: 패르소나마다 서브에이전트 1개, 숙련도 적용만, 시드 20261600 + c (c = 1~5), 에이전트마다 따로 임시 폴더. 사용 한도로 한 번 멈췄다가 한도가 풀린 뒤 이어서 끝냄. 결과 문서 aidlc-docs/balance/2026-12-10/balance-{beginner,regular,expert}-0.10.0-2026-12-10.md. 초보 5/5 · 환생 9 · 3.33 시간 · 보스 요청 50% · 중간 보스 40%. 일반 5/5 · 환생 4 · 2.15 시간 · 보스 73.5% · 중간 보스 88%. 숙련 5/5 · 환생 1 · 1.41 시간 · 첫 판 클리어 0/5 · 보스 46% (던전 7 ~ 10 마지막 보스 3 ~ 4개 요청은 32건 중 0건 성공). 요청 중 시간 멈춤으로 클리어 판 하나가 약 40분에서 약 1시간으로 늘어남. 코드 버그 확인: DungeonManager.finish_battle 이 중간 보스전 끝에 미뤄 둔 보스 요청을 비우지 않아 다음 일반 전투로 넘어감 (안 고침). 보고만 받은 것: 실패한 요청의 포탈 아이템이 다음 요청 시작 때 먼저 판정됨. 게임 코드 변경 없음, 임시 파일 삭제 · meta.cfg md5 같음 확인.
+**Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md), 0.9.0 ~ 0.10.0 변경
