@@ -288,6 +288,10 @@ func _on_quest_started() -> void:
 	var flow := DungeonManager.flow
 	cur_qtype = "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
 	_stat("q_%s" % cur_qtype)
+	var pot := DungeonRules.potion_for(flow.dungeon_no)
+	for l: Dictionary in DungeonManager.quests.quest.lines:
+		if l["item_kind"] == pot:
+			_stat("potion_req_%d" % int(l["required"]))
 	interrupt = true
 
 
@@ -954,5 +958,9 @@ func report(results: Array, seed_base: int) -> String:
 		var started := int(agg.get("q_%s" % t, 0))
 		var ok := int(agg.get("%s_success" % t, 0))
 		out.append("- 요청 %s: %d건, 성공 %d (%.0f%%), 물건 부족 (바로 쓰러짐) %d" % [{"normal": "일반", "midboss": "중간 보스", "boss": "보스"}[t], started, ok, 100.0 * ok / maxi(1, started), int(agg.get("short_%s" % t, 0))])
+	var pr := PackedStringArray()
+	for n in range(1, 8):
+		pr.append("%d개 %d" % [n, int(agg.get("potion_req_%d" % n, 0))])
+	out.append("- 요청의 회복약 줄 수량: %s" % " · ".join(pr))
 	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
 	return "\n".join(out)

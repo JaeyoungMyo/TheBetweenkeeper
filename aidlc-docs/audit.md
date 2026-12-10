@@ -4406,3 +4406,11 @@ main_bg를 참고해줘"
 **User Input**: "밸런스는 토큰을 너무많이먹어...자주못돌려...ㅠㅠ" / "1번으로 해줘"
 **AI Response**: 제안한 1번 (시뮬레이터를 저장소에 고정) 을 했다. tools/balance/ 에 balance_sim.gd (실제 DungeonManager · DungeonFlow · QuestController · VillageFlow · EconomyManager · MetaService · ItemManager · MagicService 를 부르고 dungeon_ui · storage_room 의 흐름을 옮긴 시뮬레이터), personas.json (초보 · 일반 · 숙련 값, persona-rules.md 를 옮김), run_balance.gd (실행기, 환경 변수 PERSONA · CAMPAIGNS · SEED · OUT · SIM_DEBUG, 실제 저장 보호), README.md 를 추가했다. 5캠페인 수 초, 같은 시드면 같은 결과임을 확인. CLAUDE.md 밸런스 규칙을 "고정 시뮬레이터로, 서브에이전트 · 새 스크립트 없이, 큰 변경 때 먼저 묻고" 로 바꿨고 persona-rules.md 8절에 연결을 적었다. 첫 측정 (0.12.3, 숙련도 적용, 5캠페인씩): 초보 5/5 환생 9 · 3.53 h, 일반 5/5 환생 5 · 2.34 h, 숙련 5/5 환생 1 · 1.07 h (aidlc-docs/balance/2026-12-10/balance-all-0.12.3-2026-12-10.md). 측정에서 물건 부족으로 요청을 못 만든 경우 6건을 찾았다 (요청이 회복약을 2개 이상 쓰는 경우, 던전 10 에서 회복약 · 무기 · 방어구가 수량 7 보다 적은 경우). 0.12.2 의 보장이 "요청 하나당 회복약 1개" 가정에 기대고 있었다. 게임 코드는 고치지 않았다 (사용자에게 보고하고 방향을 묻는다). 게임 변경이 아니라 버전은 그대로 0.12.3. 자동 테스트 289개 통과, failed=0.
 **Context**: 일반 수정 요청, CLAUDE.md 밸런스 시뮬레이션 규칙, aidlc-docs/balance/persona-rules.md 8절, tools/balance/README.md
+
+---
+
+## 마을 최소 수량을 던전이 진행될수록 늘림 (0.12.4)
+**Timestamp**: 2026-12-10T12:40:34+09:00
+**User Input**: "자...긴급퀘스트 전재조건은 내가가지고있는 아이템중에서 만드는거야. 내가 회복약 1개 무기2개가있으면 절대 회복약2개짜리 긴급퀘스트는 나올수가없어. 이걸로 1번은 해결이고. 2번은 던전이 진행됨에따라 남겨야하는 아이템개수를 늘려줘"
+**AI Response**: 2번: data/village/village.json sell_reserve_by_dungeon 을 늘렸다 (방금 끝낸 던전 기준 물약 · 무기 · 방어구: 1 = 2 · 1 · 1, 2 = 2 · 2 · 2, 3 = 3 · 2 · 2, 4 = 3 · 3 · 2, 5 = 4 · 3 · 3, 6 = 4 · 4 · 3, 7 = 5 · 4 · 4, 8 = 5 · 5 · 4, 9 · 10 = 6 · 5 · 5, 주문서는 그대로). test_potion_tiers 기대값 (5 뒤 중 4개, 7 뒤 대 5개) 고침. 기획서 6.2 표 · 변경 기록 0.12.4, project.godot, TEST.md, aidlc-state.md. 1번은 코드를 고치지 않았다. 시뮬레이터에 "요청의 회복약 줄 수량" 통계를 더해 확인한 결과, 남은 물건 부족 11건 (숙련 20캠페인) 중 10건이 회복약 0개였고 요청의 27% 가 회복약을 2개 이상 요구했다: 앞 요청이 회복약을 여러 개 가져가 다음 요청 몫이 모자란 경우라 사용자에게 다시 보고한다. 측정: aidlc-docs/balance/2026-12-10/balance-all-0.12.4-2026-12-10.md (초보 환생 8 · 3.22 h, 일반 4 · 2.09 h, 숙련 1 · 1.05 h). 자동 테스트 289개 통과, failed=0.
+**Context**: 일반 수정 요청, 기획서 6.2, tools/balance
