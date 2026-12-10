@@ -4470,3 +4470,11 @@ main_bg를 참고해줘"
 **User Input**: "그림을 art쪽에 md로 만들어줘야지 내가 만들어서 넣지. 그리고 스샷보여줘"
 **AI Response**: art/ui/dungeon_bar/hero_prompt.md 를 만들었다 (걷기 시트 256x64 4프레임, 쓰러짐 64x64 1프레임, 공통 조건 = 배경 없이 투명 PNG, 파일 이름과 넣는 자리). 진행 바 스크린샷 두 장 (걷기 · 쓰러짐) 을 찍어 보여 줬다. 확인된 문제: 용사가 작고 (22px), 칸 위 글자 줄과 겹친다. 쓰러짐 모습도 알아보기 어렵다. 코드 변경 없음. 그림이 들어오면 _draw_hero 를 스프라이트로 바꾸는 작업이 필요하다.
 **Context**: 기능 TODO 1번 그림 항목, art/ui/dungeon_bar
+
+---
+
+## 용사 샘플 그림 적용 (0.12.7)
+**Timestamp**: 2026-12-10T15:47:41+09:00
+**User Input**: "이거를 일단 샘플이지만 넣자. 자세한건 더 바꿔야할듯하네" (첨부 이미지 2장: 걷기 4프레임 시트, 쓰러짐 그림)
+**AI Response**: 첨부 이미지를 투명 배경 PNG 로 정리해 art/ui/dungeon_bar/hero_walk_sheet.png (256x64, 4프레임 64x64) 와 hero_faint.png (64x64) 로 저장했다. dungeon_progress_bar.gd 의 _draw_hero 가 그림을 쓰도록 바꿨고, 그림 파일이 없으면 기존 코드 모양을 그린다. 화면에는 32px 로 그린다. 관련 테스트 7개 통과 (failed 0). 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다. 남은 것: 그림 자세 · 크기는 나중에 다시 만든다.
+**Context**: 기능 TODO 1번 그림 항목 (샘플 적용), 버전 0.12.7 (패치)
