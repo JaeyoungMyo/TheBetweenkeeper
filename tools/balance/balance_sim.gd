@@ -28,6 +28,7 @@ var trip_stored := false
 var reserved := {}
 var find_memo := {}
 var auto_cd := 0.0
+var sort_cd := 0.0
 
 # 화면 흐름
 var phase := "dungeon"
@@ -161,6 +162,7 @@ func _run_one(seed_value: int) -> Dictionary:
 	reserved = {}
 	find_memo = {}
 	auto_cd = 0.0
+	sort_cd = 0.0
 	run_clock = 0.0
 	phase = "dungeon"
 	_start_dungeon(1)
@@ -182,6 +184,7 @@ func _end_run(result: String) -> void:
 func _tick() -> void:
 	run_clock += DT
 	auto_cd = maxf(0.0, auto_cd - DT)
+	sort_cd = maxf(0.0, sort_cd - DT)
 	_player(DT)
 	if phase == "over" or phase == "cleared":
 		return
@@ -599,11 +602,46 @@ func _plan_tidy(sleeping: bool) -> bool:
 	var total := carried.size() + picks
 	if total <= 0:
 		return true
+	if _plan_sort(total):  # 자동 정리를 쓰면 선반까지 가는 길 (E 창 · 끌기) 을 건너뛴다
+		return true
 	_move("shelf")
 	_act(_op(float(P["e_open"])))
 	for t in _drag_times(total):
 		_act(t, _store_one)
 	return true
+
+
+## 자동 정리 (키 3): 옮길 물건 total 개가 선반에 들어갈 자리가 있고 쿨타임이 끝났으면 확률로 쓴다. 넣은 것이 있을 때만 쿨타임을 쓴다. 행동을 queue 에 넣었으면 true
+func _plan_sort(total: int) -> bool:
+	if not MetaService.has_auto_sort() or sort_cd > 0.0 or total > _shelf_free() or rng.randf() >= float(P["sort"]):
+		return false
+	_act(0.5 * _mul(), _auto_sort)
+	return true
+
+
+func _auto_sort() -> void:
+	if ItemManager.carried_ids.is_empty() or sort_cd > 0.0:
+		return
+	var states: Array = []
+	for fs: FacilityState in shelves:
+		states.append(fs)
+	var moved: Array = ItemManager.bag_to_shelves(states, Callable(self, "_quest_wants"))
+	if moved.is_empty():
+		return
+	sort_cd = MetaService.auto_sort_cooldown()
+	_stat("auto_sort")
+	trip_stored = true
+
+
+## 긴급 요청이 들고 있는 아이템을 더 원하는지 (dungeon_ui.wants_for_quest 와 같은 규칙)
+func _quest_wants(item: ItemInstance) -> bool:
+	if not DungeonManager.quests.is_active():
+		return false
+	var in_zone: Dictionary = DungeonManager.delivery.counts()
+	for l: Dictionary in DungeonManager.quests.quest.lines:
+		if l["item_kind"] == item.data.item_id and int(in_zone.get(item.data.item_id, 0)) < int(l["required"]):
+			return true
+	return false
 
 
 func _auto_pick(a: int, include_reserved: bool) -> void:
@@ -962,5 +1000,5 @@ func report(results: Array, seed_base: int) -> String:
 	for n in range(1, 8):
 		pr.append("%d개 %d" % [n, int(agg.get("potion_req_%d" % n, 0))])
 	out.append("- 요청의 회복약 줄 수량: %s" % " · ".join(pr))
-	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
+	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 자동 정리 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("auto_sort", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
 	return "\n".join(out)

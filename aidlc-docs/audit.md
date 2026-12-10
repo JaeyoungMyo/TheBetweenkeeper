@@ -4558,3 +4558,11 @@ main_bg를 참고해줘"
 **User Input**: "방금처럼 audit만 넣거나처럼 코드변경이없으면 따로 테스트는 돌리지말아줘. 그리고 추천대로 진행해줘"
 **AI Response**: (1) tools/ship.sh: 코드 · 데이터 변경 없이 문서 (md 등) 만 바뀌면 테스트를 건너뛰고 바로 커밋 · push (CLAUDE.md master 합치기 규칙에도 적음, 이전 커밋 d0c303a). (2) 자동 정리 (3) 구현: ItemManager.bag_to_shelves (같은 종류 칸 → 빈 칸, keep 콜백), storage_room.auto_sort · 쿨타임 · 스킬 칸, dungeon_ui 가 wants_for_quest 를 keep_for_quest 로 넘김, MetaService.has_auto_sort · auto_sort_cooldown, skills.json auto_sort (12 SP) · auto_sort_cd (8 · 12 · 16 SP), KeyBindings 3 (고정 키에서 뺌), ActiveSkillBar 네 번째 칸, 스킬 트리 자리 · 코드 아이콘, 조작 안내 · 번역. 기획서 키 표 · 스킬 표 · 트리 · 설정 절, feature-todo 6번 [x], code-map 갱신. 테스트 3개 추가 (test_active_skills), 관련 테스트 통과 (active_skills 13 · key_bindings 7 · settings 16 · skill 21 등 failed 0). 남은 것: 밸런스 시뮬레이터 패르소나는 이 스킬을 쓰지 않음, 실제 플레이 확인.
 **Context**: feature-todo.md 6번, 기획서 3.1 · 5.4 · 설정 절 (버전 0.13.0, minor)
+
+---
+
+## 밸런스 시뮬레이터에 자동 정리 넣기
+**Timestamp**: 2026-12-11T06:46:21+09:00
+**User Input**: "시뮬레이터에도 넣어줘"
+**AI Response**: tools/balance/balance_sim.gd 에 자동 정리를 넣었다. 정리 단계에서 옮길 물건이 선반 빈자리에 들어가면 패르소나 확률 (`personas.json` 의 `sort`: 초보 0, 일반 0.6, 숙련 0.9) 로 자동 정리를 쓰고, 선반 길 (E 창 · 끌기) 을 건너뛴다. 쿨타임 (40초 · 강화) 과 긴급 요청 아이템 제외는 게임과 같은 `ItemManager.bag_to_shelves` 를 부른다. 일반 · 숙련의 스킬 목록에 자동 정리 2종을 넣었고, 요약 표에 "자동 정리 N" 을 넣었다. persona-rules.md · tools/balance/README.md 도 고쳤다. 전체 시뮬레이션은 돌리지 않았다 (CLAUDE.md: 큰 변경 때 사용자에게 먼저 묻는다). 1 · 3 캠페인 점검 실행에서 스크립트 오류는 없었다. 다만 두 번 모두 자동 정리 0회였다: 숙련 캠페인이 스킬을 충분히 사기 전에 1 ~ 3판에 클리어한다. 자동 정리를 끈 (sort 0) 같은 시드 결과도 같아서, 이 차이는 자동 정리 때문이 아니라 현재 시뮬레이터의 진행 (0.12.5 기록 10판 → 현재 1 ~ 3판) 에서 온 것으로 보인다. 원인은 아직 확인하지 않았다.
+**Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md), feature-todo 6번 후속 (버전 0.13.0 유지, 시뮬레이터 작업)
