@@ -141,9 +141,12 @@ func test_quest_lines_have_no_kind_limit() -> void:
 		for l: Dictionary in lines:
 			total += int(l["required"])
 		expect(total == 5 and str(lines[0]["item_kind"]) == "potion_hp", "potion first, 5 items (%s)" % str(lines))
-		if lines.size() > 3:
+		if lines.size() > 2:
 			saw_many = true
-	expect(saw_many, "more than 3 kinds can appear (no line limit)")
+		for l: Dictionary in lines:
+			if str(l["item_kind"]) != "potion_hp":
+				expect(str(l["item_kind"]).begins_with("cat:"), "weapon / armor line is by category (%s)" % str(l["item_kind"]))
+	expect(saw_many, "category lines: potion + 무기 + 방어구 can all appear (no line limit)")
 	expect(QuestRules.build_lines_from_items(items, 7, rng, "potion_hp").is_empty(), "only when fewer items than the quantity exist, no quest")
 
 
@@ -305,6 +308,7 @@ func test_quest_items_only_potion_weapon_armor() -> void:
 		rng.seed = trial
 		var lines := QuestRules.build_lines_from_items(items, 3, rng, "potion_hp")
 		for l: Dictionary in lines:
-			var cat: String = load("res://data/items/%s.tres" % str(l["item_kind"])).category
+			var kind := str(l["item_kind"])
+			var cat: String = kind.substr(4) if kind.begins_with("cat:") else load("res://data/items/%s.tres" % kind).category
 			expect(cat in ["물약", "무기", "방어구"], "only potion / weapon / armor (%s is %s)" % [l["item_kind"], cat])
 	expect(QuestRules.build_lines_from_items(items, 4, rng, "potion_hp").is_empty(), "junk does not count toward the quantity")

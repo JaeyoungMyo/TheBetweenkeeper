@@ -290,7 +290,7 @@ func wants_for_quest(item: ItemInstance) -> bool:
 		return false
 	var in_zone: Dictionary = DungeonManager.delivery.counts()
 	for l: Dictionary in DungeonManager.quests.quest.lines:
-		if l["item_kind"] == item.data.item_id and int(in_zone.get(item.data.item_id, 0)) < int(l["required"]):
+		if QuestRules.line_matches(l["item_kind"], item.data) and int(in_zone.get(l["item_kind"], 0)) < int(l["required"]):
 			return true
 	return false
 
@@ -369,9 +369,14 @@ func _mark_quest_items() -> void:
 				need[line["item_kind"]] = left
 	for v in room.views.values():
 		var item: ItemInstance = v.item
-		if item.state == ItemInstance.State.INCOMING and need.get(item.data.item_id, 0) > 0:
+		var hit := ""
+		for k in need.keys():
+			if int(need[k]) > 0 and QuestRules.line_matches(k, item.data):
+				hit = k
+				break
+		if item.state == ItemInstance.State.INCOMING and hit != "":
 			v.modulate = Color(1, 0.95, 0.35)
-			need[item.data.item_id] -= 1
+			need[hit] -= 1
 		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active():
 			v.modulate = Color.WHITE
 
@@ -412,6 +417,9 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 
 
 func _name(kind: String) -> String:
+	var label := QuestRules.kind_label(kind)
+	if label != "":
+		return label
 	for item: ItemInstance in ItemManager.items.values():
 		if item.data.item_id == kind and item.data.display_name != "":
 			return item.data.display_name

@@ -4646,3 +4646,11 @@ main_bg를 참고해줘"
 **User Input**: "아이템 줍기가 스페이스인데 용사 깨우는것도 스페이스여서 아이템 줍다가 용사를 깨워버려ㅠㅠ용사깨우기는 단축키없이 마우스 클릭으로만 깨울수있게"
 **AI Response**: 수면 중 "용사 깨우기" 버튼이 포커스를 잡아 Space · Enter 로 눌리던 문제를 고침. 포커스 자동 지정 (_focus_first_button 호출) 을 빼고 버튼 focus_mode 를 NONE 으로 바꿔 마우스 클릭으로만 깨움 (scripts/ui_dungeon/dungeon_ui.gd). 관련 테스트 (dungeon_slice, behavior_more, story_gaps) 통과. 버전 0.15.4.
 **Context**: 일반 수정 요청 (조작 버그, 수면 중 깨우기).
+
+---
+
+## 긴급 요청 무기 · 방어구 분류 단위 (0.15.5)
+**Timestamp**: 2026-12-11T07:20:38+09:00
+**User Input**: "보스 단검 처리 방식 정하기 / 분류 단위로 바꿔줘. 다만 향후 하드코어모드를 만들계획인데 거기서는 아이템별로 할예정이니 아이템이름은 남겨놔줘"
+**AI Response**: 긴급 요청의 무기 · 방어구 줄을 아이템 이름 대신 분류 줄 (cat:무기, cat:방어구) 로 바꿈. 판정 (DeliverySpace.counts · take, DungeonUI 줄 표시 · 표시 표시 · 요청 중 표시) 은 QuestRules.line_matches 로 통일. 상수 QuestRules.BY_CATEGORY 를 false 로 두면 아이템별로 돌아가므로 하드코어 모드 스위치로 쓴다. 물약 줄 · 고정 요청 (튜토리얼 · 상점) 은 아이템 id 그대로. 테스트: test_quest_timing 기대값 (분류 줄) 맞춤, 퀘스트 테스트 36 통과.
+**Context**: 일반 수정 요청 (긴급 요청 규칙). 기획서 0.12.1 · 긴급 요청 절에 분류 단위 설명 추가 필요 (ship 후 확인).

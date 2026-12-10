@@ -11,6 +11,30 @@ const JUNK_CATEGORIES := ["재료", "장신구"]
 const EXCLUDED_CATEGORIES := ["재료", "장신구", "주문서"]
 ## 긴급 요청에 나오는 분류: 회복약 · 무기 · 방어구 만 (0.12.1, 새 분류가 생겨도 요청에는 안 나온다)
 const QUEST_CATEGORIES := ["물약", "무기", "방어구"]
+## 긴급 요청 줄을 분류 단위로 낸다 (0.15.5: "무기 2개", "방어구 1개"). 무기 · 방어구 아이템은 어느 것이든 그 줄을 채운다.
+## 향후 하드코어 모드는 false 로 두고 아이템별로 낸다 (줄 종류는 아이템 id). 물약은 항상 그 던전 회복약 id 로 낸다.
+const BY_CATEGORY := true
+const CATEGORY_PREFIX := "cat:"
+const LINE_CATEGORIES := ["무기", "방어구"]
+
+
+## 요청 줄의 종류 키: 분류 단위면 "cat:무기" 같은 키, 아니면 아이템 id
+static func line_kind(data: ItemData) -> String:
+	if BY_CATEGORY and LINE_CATEGORIES.has(data.category):
+		return CATEGORY_PREFIX + data.category
+	return data.item_id
+
+
+## 줄 종류 키가 이 아이템을 세는지 (cat 키는 분류, 그 밖은 아이템 id). 고정 요청 줄 (item_id) 도 그대로 맞는다
+static func line_matches(kind: String, data: ItemData) -> bool:
+	if kind.begins_with(CATEGORY_PREFIX):
+		return data.category == kind.substr(CATEGORY_PREFIX.length())
+	return data.item_id == kind
+
+
+## 화면에 보일 줄 이름 (cat 키는 분류 이름). 아이템 id 는 빈 문자열 (호출한 쪽에서 아이템 이름을 쓴다)
+static func kind_label(kind: String) -> String:
+	return kind.substr(CATEGORY_PREFIX.length()) if kind.begins_with(CATEGORY_PREFIX) else ""
 
 
 ## 줄 수 (종류 수) 는 제한하지 않는다 (0.12.0): 그 던전 회복약 1개 + 나머지 수량은 있는 아이템 중 무작위.
@@ -35,7 +59,7 @@ static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumbe
 	pool.append_array(kept)  # 남겨 둔 회복약은 맨 뒤: 다른 것으로 모자랄 때만 뽑힌다
 	var counts := {first.data.item_id: 1}
 	for i in quantity - 1:
-		var kind: String = pool[i].data.item_id
+		var kind: String = line_kind(pool[i].data)
 		counts[kind] = int(counts.get(kind, 0)) + 1
 	var out: Array = []
 	for kind in counts:

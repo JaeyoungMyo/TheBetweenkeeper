@@ -18,6 +18,10 @@ func counts() -> Dictionary:
 	var c := {}
 	for item in items:
 		c[item.data.item_id] = c.get(item.data.item_id, 0) + 1
+		# 분류 단위 요청 줄 (cat:무기 등) 도 세서 줄 진행이 맞게 한다
+		var lk := QuestRules.line_kind(item.data)
+		if lk != item.data.item_id:
+			c[lk] = c.get(lk, 0) + 1
 	return c
 
 
@@ -29,7 +33,7 @@ func take(plan: Dictionary) -> Array[ItemInstance]:
 		for item in items.duplicate():
 			if left <= 0:
 				break
-			if item.data.item_id == kind:
+			if QuestRules.line_matches(kind, item.data):
 				item.state = ItemInstance.State.SOLD
 				items.erase(item)
 				taken.append(item)
