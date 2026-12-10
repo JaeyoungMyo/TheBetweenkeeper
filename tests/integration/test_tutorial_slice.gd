@@ -235,3 +235,23 @@ func test_last_step_button_finishes_tutorial() -> void:
 	expect(room.completed and SaveService.tutorial_done_saved(), "pressing 시작 finishes and saves the tutorial")
 	room.free()
 	SaveService.delete_save()
+
+
+func test_guide_button_passes_keyboard_only_mouse_filter() -> void:
+	# 게임 중에는 마우스가 막히지만 (KeyboardOnly), 말풍선 "시작" 버튼 위의 클릭은 통과해야 한다
+	SaveService.delete_save()
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	room._guide_running = true
+	room._steps = room._build_steps()
+	room._step = room._steps.size() - 1
+	room._show_step()
+	await tree.process_frame
+	await tree.process_frame
+	var c: Vector2 = room._guide_button.get_global_rect().get_center()
+	expect(KeyboardOnly.allow_mouse == false, "mouse blocked in game by default")
+	expect(KeyboardOnly._in_click_zone(c), "guide button is a mouse click zone")
+	room.free()
+	SaveService.delete_save()
