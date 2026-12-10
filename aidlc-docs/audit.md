@@ -4534,3 +4534,11 @@ main_bg를 참고해줘"
 **User Input**: "임시용사 넣은거 다 지워 todo도 안했다고 돌려줘" / "너 이거 손으로지우고있니? git revert로 용사넣은거부터 싹 날려줘그냥"
 **AI Response**: 용사 관련 커밋 (f647bca 0.12.6 임시 용사 ~ 89a9744) 을 git revert --no-commit 으로 한 번에 되돌렸다. 되돌림 결과: dungeon_progress_bar.gd · dungeon_ui.gd · tests/unit/test_quest_progress.gd · feature-todo.md (1번 [ ]) 가 용사 이전 상태가 됐다. 버전 파일 (project.godot, 기획서, TEST.md, aidlc-state.md) 과 감사 기록 (audit.md) 은 되돌리지 않았다 (버전은 앞으로 올리고, 감사 기록은 지우지 않는 규칙). 이전 감사 기록은 그대로 둔다. 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다.
 **Context**: 용사 작업 전체 철회 (버전 0.12.14, 패치)
+
+---
+
+## 기능 TODO 다음 진행 항목 판단
+**Timestamp**: 2026-12-11T06:23:17+09:00
+**User Input**: "todo리스트항목중에 어떤게 진행이 좋을지 판단해봐"
+**AI Response**: feature-todo.md 의 남은 항목 (1 용사 · 3 시크릿 엔딩 · 6 액티브 스킬 · 7 맵 효과, 8 보스 그림) 을 비교해 6번 (액티브 스킬 하나 더) 을 먼저 하자고 추천했다. 이유: 그림 · 사용자 디자인 문서 없이 코드로 끝나고, 정할 것이 스킬 종류 하나뿐. 다음은 7번, 3번은 그림 · 규칙 결정이 많아 뒤로. 1번은 사용자가 문서를 다시 쓰기로 해 보류. 코드 변경 없음.
+**Context**: aidlc-docs/backlog/feature-todo.md

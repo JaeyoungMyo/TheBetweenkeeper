@@ -9,6 +9,16 @@ branch="$(git rev-parse --abbrev-ref HEAD)"
 log="$(mktemp)"
 git fetch -q origin master
 git merge -q --no-edit origin/master
+# 코드 · 데이터 변경이 없으면 (audit.md 같은 문서만) 테스트를 건너뛴다 (2026-12-10 사용자 요청)
+code_changed="$( { git diff --name-only origin/master...HEAD; git diff --name-only HEAD; git ls-files -o --exclude-standard; } | grep -vE '\.(md|txt|sh|png|ps1)$' || true)"
+if [ -z "$code_changed" ]; then
+  echo "코드 변경 없음: 테스트 건너뜀"
+  git add -A
+  git diff --cached --quiet || git commit -q -m "$msg" -m "Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>"
+  for i in 1 2 3 4; do git push -q -u origin "$branch" && break || sleep $((2 ** i)); done
+  git fetch -q origin master; git merge -q --no-edit origin/master; git push -q origin HEAD:master
+  echo "완료: $(git log --oneline -1) → $branch, master"; exit 0
+fi
 echo "테스트 실행 중..."
 timeout 900 godot --headless --path . -s res://tests/run_tests.gd >"$log" 2>&1 || true
 line="$(grep -o 'tests=[0-9]* failed=[0-9]*' "$log" | tail -1 || true)"

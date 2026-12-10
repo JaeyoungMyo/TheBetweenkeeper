@@ -29,7 +29,7 @@
 
 - 작업을 커밋 · push 한 뒤에는 **항상 master 에도 합친다** (사용자 요청, 2026-12-08). 작업 브랜치에만 두고 끝내지 않는다.
 - 순서: `git fetch origin master` → 작업 브랜치에 `git merge origin/master` → 테스트 통과 확인 → `git push origin HEAD:master` (fast-forward). master 가 앞서 있어 fast-forward 가 안 되면 다시 받아 합친 뒤 push 한다. 강제 push 는 하지 않는다.
-- 이 순서는 `tools/ship.sh "<커밋 메시지>"` 한 줄로 한다 (테스트 실패면 멈춤, TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동). audit.md 기록은 그 전에 붙인다.
+- 이 순서는 `tools/ship.sh "<커밋 메시지>"` 한 줄로 한다 (테스트 실패면 멈춤, TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동). audit.md 기록은 그 전에 붙인다. 코드 · 데이터 변경 없이 문서 (md 등) 만 바뀌면 테스트를 건너뛰고 바로 커밋 · push 한다 (2026-12-10 사용자 요청).
 - 다른 세션 · 브랜치의 작업이 master 에 안 합쳐져 있으면 (예: `claude/...`, `ccr-...` 브랜치) 사용자에게 알리고 합친다. 충돌은 임의로 덮어쓰지 말고 메모를 남긴다.
 
 ## 토큰 절약 규칙 (2026-12-10 사용자 요청)
