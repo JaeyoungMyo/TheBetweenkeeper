@@ -243,7 +243,7 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = step["text"]
+	_guide_label.text = "[center]%s[/center]" % step["text"]  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
 	_set_guide_centered(step.get("center", false))
 	# 전달 영역에 넣는 단계는 영역을 열고 깜빡여 알려 준다
 	if _ui != null:
