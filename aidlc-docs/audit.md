@@ -4726,3 +4726,11 @@ main_bg를 참고해줘"
 **User Input**: "그런데 10초만에 퀘스트를 못깨겠던데 ... 15초로하고 던전마다 1초씩 줄여볼까?"
 **AI Response**: data/dungeons/dungeons.json 의 boss_quest_time_limit_sec 을 던전 N = 16 - N 초로 바꿈 (던전 1 = 15, 던전 10 = 6). 중간 보스도 같은 값. 테스트 test_quest_timing 기대값을 던전 설정값 (flow.config) 에 맞춤, 통과. 난이도 측정은 아직 안 함. 버전 0.15.8.
 **Context**: 밸런스 조정 (긴급 요청 시간).
+
+---
+
+## 보스 요청 시간 스킬 +2초 · 보스 전용 증강 추가 (0.15.9)
+**Timestamp**: 2026-12-11T08:27:59+09:00
+**User Input**: "보스 요청 시간 스킬 값 올리고 전용 증강도 만들어줘"
+**AI Response**: 스킬 "보스 요청 시간 +" 레벨당 +1초 → +2초 (최대 +10초, skills.json boss_time_per_level 2, 설명 · 효과 문구 갱신). 증강 "보스 요청 시간" (boss_time_add, 희귀, +5초) 을 augments.json 에 추가, DungeonFlow.boss_quest_time_limit 에 더함 (보스 · 중간 보스). 테스트 기대값 (quest_timing, 증강 탭 11 → 12) 맞춤, 관련 테스트 통과. 난이도 측정은 아직 안 함. 버전 0.15.9.
+**Context**: 밸런스 조정 (보스 요청 시간 스킬 · 보스 전용 증강).

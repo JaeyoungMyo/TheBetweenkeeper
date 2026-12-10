@@ -59,7 +59,7 @@ func test_arrows_move_cells_and_tab_switches_tabs() -> void:
 	panel._input(_key(KEY_TAB, true))
 	expect(panel._tab == 0, "Shift+Tab goes back")
 	panel._set_tab(3)
-	expect(panel._entries.size() == 11, "augment tab lists 11 augments")
+	expect(panel._entries.size() == 12, "augment tab lists 12 augments")
 	panel._input(_key(KEY_ESCAPE))
 	expect(not panel.visible, "ESC closes the codex")
 	panel.free()

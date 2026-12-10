@@ -24,5 +24,5 @@ func test_codex_records_each_discovery_once_and_persists() -> void:
 func test_codex_totals_come_from_data() -> void:
 	var panel = load("res://scripts/ui/codex_panel.gd").new()
 	expect(panel._all_items().size() == 77, "item kinds total 77")
-	expect(panel._load_augments().size() == 11, "augment total is read from augments.json")
+	expect(panel._load_augments().size() == 12, "augment total is read from augments.json")
 	panel.free()

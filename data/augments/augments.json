@@ -79,6 +79,7 @@
     "value": 0.5,
     "rarity": "normal"
   },
+  {"id": "boss_time_add", "name": "보스 요청 시간", "desc": "보스전 긴급 요청 제한 시간 +5초 (보스 · 중간 보스)", "max": 1, "value": 5, "rarity": "rare"},
   {
     "id": "pickup_range_rare",
     "name": "줍기 범위",
