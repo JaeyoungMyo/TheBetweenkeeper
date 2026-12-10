@@ -4390,3 +4390,11 @@ main_bg를 참고해줘"
 **User Input**: "2 3번으로해줘"
 **AI Response**: 반증에서 찾은 세 경우 중 ② 입고 회복약 수 부족 · ③ 포탈 아이템 제외를 고쳤다. ② 입고마다 그 던전 회복약을 다음 입고 전까지 나올 요청 수 (다음 전투 일반 요청 수 + 다음 전투가 보스면 boss_quest_count 최대, 중간 보스면 midboss_quest_count 최대, 최소 1) 만큼 넣는다: DungeonFlow.potions_needed_next 추가, DungeonRules.ensure_potion 에 count 인자 (첫 자리 → 뒷자리부터 교체, 입고 수 이하), dungeon_ui._on_intake 에서 사용. ③ DungeonManager._quest_items 에 DELIVERED (포탈) 상태 포함 (요청 판정 전에 흩으므로). 새 테스트 test_quest_supply.gd 4개 (ensure_potion count, 필요 수 계산, 던전 1 ~ 10 · 200 시드 최악 경우에도 회복약 부족 없음, 포탈 아이템 후보). 버전 0.12.2: project.godot, 기획서 머리말 · 변경 기록 · 7.2 · 입고 규칙 2곳, TEST.md, aidlc-state.md. 자동 테스트 289개 통과, failed=0. 밸런스 재측정은 하지 않음.
 **Context**: 일반 수정 요청, 기획서 7.2 · 입고 규칙, TEST.md test_quest_supply.gd
+
+---
+
+## 회복약이 바뀌는 마을에서 회복약 모두 판매 · 판매 목록 회복약 단계별 (0.12.3)
+**Timestamp**: 2026-12-10T12:17:44+09:00
+**User Input**: "회복약이 바뀌는 타이밍에는 이전 모든 회복약을 팔수있도록 판매를 변경해줘. 판매요청도 회복약(소) (중) (대) 따로 나오게 해줘." / 중간 정정: "아니 다음던전이아니라 이전던전회복약을 팔게해야지 나오지도않는 회복약을 어케파니"
+**AI Response**: 처음에 남기는 회복약 기준을 다음 던전 회복약으로 바꾸려 했으나 사용자 정정으로 되돌리고, 방금 끝낸 던전 회복약 기준을 유지했다. VillageRules: load_config 에 potion_changes (다음 던전 회복약이 다르면 true, 던전 3 · 6 뒤) 추가, reserve_for 는 지난 단계 회복약과 단계가 바뀌는 마을의 모든 회복약을 0 으로, sell_key 는 물약을 항상 이름 (회복약 (소) · (중) · (대)) 으로, keep_text 는 회복약 이름으로 적고 단계가 바뀌는 마을에서는 빼기. 테스트: test_potion_tiers 마을 판매 테스트 고침, test_village_flow 목록 키를 "회복약 (소)" 로. 버전 0.12.3: project.godot, 기획서 머리말 · 변경 기록 · 마을 판매 절, TEST.md, aidlc-state.md. 자동 테스트 289개 통과, failed=0.
+**Context**: 일반 수정 요청, 기획서 마을 판매 절 (최소 수량)

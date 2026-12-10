@@ -38,13 +38,23 @@ func test_quest_uses_only_the_current_potion() -> void:
 
 
 func test_village_sells_every_old_potion_separately() -> void:
-	var cfg := VillageRules.load_config(4)
+	# 0.12.3: 남기는 회복약은 방금 끝낸 던전 회복약. 단계가 바뀌는 마을 (던전 3 · 6 뒤) 에서는 회복약을 모두 판다.
+	# 판매 목록은 회복약 (소) · (중) · (대) 따로
 	var small := _item(1, "potion_hp")
 	var medium := _item(2, "potion_hp_m")
-	expect(VillageRules.sell_key(cfg, small) == "회복약 (소)" and VillageRules.reserve_for(cfg, small) == 0, "old small potion: own group, nothing kept")
-	expect(VillageRules.sell_key(cfg, medium) == "물약" and VillageRules.reserve_for(cfg, medium) == 3, "current potion keeps the 물약 reserve")
-	var cfg1 := VillageRules.load_config(1)
-	expect(VillageRules.sell_key(cfg1, small) == "물약", "in dungeons 1-3 the small potion is the current one")
+	var large := _item(3, "potion_hp_l")
+	expect(VillageRules.sell_key({}, small) == "회복약 (소)" and VillageRules.sell_key({}, medium) == "회복약 (중)" and VillageRules.sell_key({}, large) == "회복약 (대)", "each potion tier is its own sell line")
+	var cfg2 := VillageRules.load_config(2)
+	expect(VillageRules.reserve_for(cfg2, small) == 2, "after dungeon 2 the small potion is still kept")
+	var cfg3 := VillageRules.load_config(3)
+	expect(VillageRules.reserve_for(cfg3, small) == 0, "after dungeon 3 (next uses medium) every small potion is sold")
+	var cfg5 := VillageRules.load_config(5)
+	expect(VillageRules.reserve_for(cfg5, medium) == 3 and VillageRules.reserve_for(cfg5, small) == 0, "after dungeon 5 medium kept, old small all sold")
+	var cfg6 := VillageRules.load_config(6)
+	expect(VillageRules.reserve_for(cfg6, medium) == 0 and VillageRules.reserve_for(cfg6, small) == 0, "after dungeon 6 small and medium are all sold")
+	var cfg7 := VillageRules.load_config(7)
+	expect(VillageRules.reserve_for(cfg7, large) == 4, "after dungeon 7 large is kept")
+	expect(VillageRules.keep_text(cfg2).begins_with("회복약 (소) 2개") and not VillageRules.keep_text(cfg3).contains("회복약"), "keep text: %s / %s" % [VillageRules.keep_text(cfg2), VillageRules.keep_text(cfg3)])
 
 
 func test_junk_comes_only_from_its_own_dungeon() -> void:

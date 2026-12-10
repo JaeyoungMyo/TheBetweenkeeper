@@ -41,7 +41,7 @@ func test_list_is_fixed_at_open_by_category_above_reserve() -> void:
 	_item("helmet")
 	var r := _flow(30.0)
 	var flow: VillageFlow = r[0]
-	expect(flow.sell_list == {"물약": 1, "무기": 1, "방어구": 1}, "list = held - reserve per category: %s" % str(flow.sell_list))
+	expect(flow.sell_list == {"회복약 (소)": 1, "무기": 1, "방어구": 1}, "list = held - reserve per category: %s" % str(flow.sell_list))
 	expect(flow.state == VillageFlow.State.SELL, "village open while list has items")
 
 
@@ -59,7 +59,7 @@ func test_listed_item_sells_and_list_shrinks() -> void:
 	var space: DeliverySpace = r[1]
 	_deliver(flow, space, a)
 	expect(flow.sold == 1 and a.state == ItemInstance.State.SOLD and space.size() == 0, "sword sold and removed from zone")
-	expect(not flow.sell_list.has("무기") and flow.sell_list.get("물약", 0) == 1, "weapon line removed, potion line left: %s" % str(flow.sell_list))
+	expect(not flow.sell_list.has("무기") and flow.sell_list.get("회복약 (소)", 0) == 1, "weapon line removed, potion line left: %s" % str(flow.sell_list))
 	expect(flow.state == VillageFlow.State.SELL, "still open while potion line remains")
 
 
