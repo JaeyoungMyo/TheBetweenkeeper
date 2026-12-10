@@ -4462,3 +4462,11 @@ main_bg를 참고해줘"
 **User Input**: "1번 용사 움직임 진행해줘"
 **AI Response**: dungeon_progress_bar.gd 에 용사를 그렸다 (코드로 그린 임시 모양, 그림은 나중에). 진행 중인 칸 가운데에 서고 칸이 바뀌면 부드럽게 옮겨 간다. set_hero(walking) 으로 전투 중에만 걷고, 요청 중 · 정비 · 수면 · 마을은 선다. faint() 는 긴급 요청 실패 (hero_collapsed) 때 1.2초 누운 모양. dungeon_ui 에서 연결. 테스트 1개 추가 (칸 가운데 x). 전체 테스트 293개 통과, failed=0. 화면 캡처 검증은 하지 않았다. 버전 0.12.6 (patch, bump_version.py). feature-todo.md 1번 체크, 그림 항목은 남김.
 **Context**: 기능 TODO 1번, aidlc-docs/backlog/feature-todo.md
+
+---
+
+## 용사 그림 프롬프트 md 작성 · 진행 바 스크린샷
+**Timestamp**: 2026-12-10T15:23:45+09:00
+**User Input**: "그림을 art쪽에 md로 만들어줘야지 내가 만들어서 넣지. 그리고 스샷보여줘"
+**AI Response**: art/ui/dungeon_bar/hero_prompt.md 를 만들었다 (걷기 시트 256x64 4프레임, 쓰러짐 64x64 1프레임, 공통 조건 = 배경 없이 투명 PNG, 파일 이름과 넣는 자리). 진행 바 스크린샷 두 장 (걷기 · 쓰러짐) 을 찍어 보여 줬다. 확인된 문제: 용사가 작고 (22px), 칸 위 글자 줄과 겹친다. 쓰러짐 모습도 알아보기 어렵다. 코드 변경 없음. 그림이 들어오면 _draw_hero 를 스프라이트로 바꾸는 작업이 필요하다.
+**Context**: 기능 TODO 1번 그림 항목, art/ui/dungeon_bar
