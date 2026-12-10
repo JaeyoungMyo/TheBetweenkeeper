@@ -67,11 +67,3 @@ func test_delivered_items_cannot_be_sold_state() -> void:
 	var item := _item("potion_hp", 1)
 	DeliverySpace.new().put(item)
 	expect(item.state == ItemInstance.State.DELIVERED, "state DELIVERED (BR-23)")
-
-
-func test_hero_stands_on_the_active_segment() -> void:
-	# 0.12.6: 용사 x 는 진행 중인 칸의 가운데 (칸 사이 간격 포함)
-	var x := DungeonProgressBar.slot_center_x(0, 4, 0.0, 100.0, 4.0)
-	expect(is_equal_approx(x, 11.0), "first of 4 segments centre = 11 (got %s)" % str(x))
-	var last := DungeonProgressBar.slot_center_x(3, 4, 0.0, 100.0, 4.0)
-	expect(is_equal_approx(last, 89.0), "last segment centre = 89 (got %s)" % str(last))

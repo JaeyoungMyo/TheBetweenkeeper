@@ -4526,3 +4526,11 @@ main_bg를 참고해줘"
 **User Input**: "때려쳐 다 지워줘 용사넣은거 나중에 내가 더 자세하게 문서작성해서 알려줄께"
 **AI Response**: 0.12.7 ~ 0.12.12 에서 한 용사 샘플 그림 · 위치 작업을 되돌렸다. dungeon_progress_bar.gd 는 0.12.6 상태 (코드 모양 임시 용사) 로 되돌렸고, art/ui/dungeon_bar/hero_walk_sheet.png, hero_faint.png, hero_prompt.md 를 지웠다. 0.12.6 의 코드 모양 임시 용사는 남겼다. 관련 테스트 7개 통과 (failed 0). 이전 감사 기록은 지우지 않고 새 기록으로 남긴다. 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다. 남은 것: 용사 디자인 문서는 사용자가 나중에 다시 쓴다.
 **Context**: 용사 작업 중단 (버전 0.12.13, 패치)
+
+---
+
+## 용사 작업 전체 철회 (git revert, 0.12.14)
+**Timestamp**: 2026-12-10T16:26:28+09:00
+**User Input**: "임시용사 넣은거 다 지워 todo도 안했다고 돌려줘" / "너 이거 손으로지우고있니? git revert로 용사넣은거부터 싹 날려줘그냥"
+**AI Response**: 용사 관련 커밋 (f647bca 0.12.6 임시 용사 ~ 89a9744) 을 git revert --no-commit 으로 한 번에 되돌렸다. 되돌림 결과: dungeon_progress_bar.gd · dungeon_ui.gd · tests/unit/test_quest_progress.gd · feature-todo.md (1번 [ ]) 가 용사 이전 상태가 됐다. 버전 파일 (project.godot, 기획서, TEST.md, aidlc-state.md) 과 감사 기록 (audit.md) 은 되돌리지 않았다 (버전은 앞으로 올리고, 감사 기록은 지우지 않는 규칙). 이전 감사 기록은 그대로 둔다. 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다.
+**Context**: 용사 작업 전체 철회 (버전 0.12.14, 패치)

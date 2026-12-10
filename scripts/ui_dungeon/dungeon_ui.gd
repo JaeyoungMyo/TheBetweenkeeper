@@ -83,7 +83,6 @@ func _ready() -> void:
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
-	DungeonManager.hero_collapsed.connect(func(_c: int) -> void: _progress.faint())
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.run_cleared.connect(_on_run_cleared)
@@ -239,9 +238,7 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 	if _running and DungeonManager.quests.is_active() and (flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY):
 		phase += " · 요청 중 (멈춤)"
 	_progress.set_dungeon(flow.dungeon_no)
-	_progress.set_view(title, phase, "", total, done, active, fill, color)
-	# 용사 (0.12.6): 전투 중에만 걷는다 (요청 중 · 정비 · 수면 · 마을은 선다)
-	_progress.set_hero(_running and flow.state == DungeonFlow.State.IN_BATTLE and not DungeonManager.quests.is_active() and not _village_active)  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
+	_progress.set_view(title, phase, "", total, done, active, fill, color)  # 쓰러짐 횟수 · 바닥 개수는 보여 주지 않는다 (사용자 요청)
 
 
 ## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)

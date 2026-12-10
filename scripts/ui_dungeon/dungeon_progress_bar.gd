@@ -31,14 +31,6 @@ var _fill := 0.0
 var _phase_color := Color(1, 0.5, 0.3)
 var _theme_no := 0
 var _theme: Texture2D
-## 용사 (0.12.6): 칸 막대 위를 걷는다. 그림이 나올 때까지 코드로 그린 임시 모양
-const HERO_H := 22.0
-const HERO_SPEED := 180.0
-const FAINT_SEC := 1.2
-var _walking := false
-var _hero_x := -1.0
-var _walk_t := 0.0
-var _faint_left := 0.0
 
 
 func _ready() -> void:
@@ -145,74 +137,6 @@ func set_view(title: String, phase: String, info: String, total: int, done: int,
 	queue_redraw()
 
 
-## 칸 하나의 가운데 x (용사가 서는 자리). 칸 수와 칸 사이 간격으로 정한다
-static func slot_center_x(index: int, total: int, x0: float, width: float, gap: float) -> float:
-	var seg := (width - gap * (total - 1)) / total
-	return x0 + index * (seg + gap) + seg / 2.0
-
-
-## 용사 상태: walking 이면 걷고, 아니면 칸 위에 선다. 요청 중이거나 전투가 없으면 걷지 않는다
-func set_hero(walking: bool) -> void:
-	_walking = walking
-
-
-## 쓰러짐: 잠깐 누운 모양으로 바뀐다
-func faint() -> void:
-	_faint_left = FAINT_SEC
-
-
-func _process(delta: float) -> void:
-	_faint_left = maxf(0.0, _faint_left - delta)
-	if _walking:
-		_walk_t += delta
-	var target := _hero_target_x()
-	if _hero_x < 0.0:
-		_hero_x = target
-	_hero_x = move_toward(_hero_x, target, HERO_SPEED * delta)
-	queue_redraw()
-
-
-## 용사가 설 x: 진행 중인 칸의 가운데 (없으면 끝난 칸 끝)
-func _hero_target_x() -> float:
-	var x0 := 14.0
-	var width := size.x - 28.0
-	var gap := GAP
-	if _theme != null:
-		var r := inner_rect()
-		x0 = r.position.x
-		width = r.size.x
-		gap = 4.0
-	if _active >= 0 and _active < _total:
-		return slot_center_x(_active, _total, x0, width, gap)
-	if _done > 0:
-		return slot_center_x(mini(_done, _total) - 1, _total, x0, width, gap)
-	return x0
-
-
-func _draw_hero() -> void:
-	if _total <= 0 or _hero_x < 0.0:
-		return
-	var r := inner_rect()
-	var base := Vector2(_hero_x, r.end.y - THEME_BAR_H - 4.0 if _theme != null else BAR_TOP - 4.0)
-	var col := Color(0.97, 0.93, 0.85)
-	var line := Color(0.2, 0.12, 0.1)
-	if _faint_left > 0.0:
-		# 쓰러짐: 옆으로 누운 모양
-		draw_circle(base + Vector2(-8, -6), 4.0, col)
-		draw_line(base + Vector2(-4, -6), base + Vector2(10, -6), line, 3.0)
-		draw_line(base + Vector2(10, -6), base + Vector2(14, -2), line, 2.0)
-		return
-	var step := sin(_walk_t * TAU * 2.0) if _walking else 0.0
-	var bob := absf(step) * -2.0
-	var hip := base + Vector2(0, -7 + bob)
-	draw_line(base + Vector2(0, -HERO_H + 6 + bob), hip, line, 3.0)  # 몸통
-	draw_circle(base + Vector2(0, -HERO_H + 2 + bob), 4.5, col)  # 머리
-	draw_line(hip, hip + Vector2(-4 * step, 6), line, 2.5)  # 다리
-	draw_line(hip, hip + Vector2(4 * step, 6), line, 2.5)
-	draw_line(base + Vector2(0, -HERO_H + 9 + bob), base + Vector2(-4 * step, -HERO_H + 13 + bob), line, 2.0)  # 팔
-	draw_line(base + Vector2(0, -HERO_H + 9 + bob), base + Vector2(4 * step, -HERO_H + 13 + bob), line, 2.0)
-
-
 func _draw() -> void:
 	var x0 := 14.0
 	var width := size.x - 28.0
@@ -237,4 +161,3 @@ func _draw() -> void:
 		draw_rect(rect, DONE if i < _done else TODO)
 		if i == _active:
 			draw_rect(Rect2(rect.position, Vector2(rect.size.x * _fill, rect.size.y)), _phase_color)
-	_draw_hero()
