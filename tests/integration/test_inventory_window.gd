@@ -468,7 +468,7 @@ func test_unwanted_item_is_spat_onto_the_map() -> void:
 	expect(not DungeonManager.delivery.items.has(potion), "potion not in the portal")
 	expect(win.last_drop["sucked"] == [its[1].instance_id], "sword still sucked in")
 	expect(win.last_drop["spat"].size() == 1 and win.last_drop["spat"][0]["id"] == potion.instance_id, "potion spat")
-	expect(win.last_drop["reason"] == "요청에 없는 아이템이라 돌려보냈어요", "reason shown: %s" % win.last_drop["reason"])
+	expect(win.last_drop["reason"] == "" and win.last_drop["spat"].size() == 1, "spit back shows no message (%s)" % win.last_drop["reason"])
 	expect(not room.views[potion.instance_id].visible, "floor item hidden while flying")
 	await tree.create_timer(InventoryWindow.SPIT_SECONDS + 0.3).timeout
 	expect(room.views[potion.instance_id].visible, "floor item visible after landing")

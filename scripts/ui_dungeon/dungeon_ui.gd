@@ -276,13 +276,11 @@ func deliver_ids(ids: Array) -> Dictionary:
 			item.state = ItemInstance.State.INCOMING
 			_place_floor(item)
 			ItemManager.item_state_changed.emit(id, item.state)
-			out["spat"].append({"id": id, "to": item.world_position})
-			out["reason"] = "요청에 없는 아이템이라 돌려보냈어요"
+			out["spat"].append({"id": id, "to": item.world_position})  # 돌려보냈다는 문구는 띄우지 않는다 (그림으로만 보인다)
 			continue
 		_deliver_item(id)
 		if item.state == ItemInstance.State.INCOMING:
-			out["spat"].append({"id": id, "to": item.world_position})  # 판매 목록에 없어 용사가 던졌다
-			out["reason"] = "판매 목록에 없는 아이템이라 돌려보냈어요"
+			out["spat"].append({"id": id, "to": item.world_position})  # 판매 목록에 없어 용사가 던졌다 (문구 없음)
 		else:
 			out["sucked"].append(id)
 	room.refresh()
