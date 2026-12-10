@@ -24,7 +24,7 @@ static func intake_spot() -> Vector2:
 	var last: Rect2 = INTAKE_AREAS[-1]
 	return Vector2(randf_range(last.position.x, last.end.x), randf_range(last.position.y, last.end.y))
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
-const BATTLE_SEC := 16.0
+const BATTLE_SEC := DungeonFlow.BATTLE_SECONDS
 ## 이번 전투 길이 (보스전은 더 길다, DungeonFlow.battle_seconds)
 var _battle_len := BATTLE_SEC
 const BATTLE_GAP_SEC := DungeonFlow.BATTLE_GAP_SECONDS
@@ -458,6 +458,8 @@ func _on_intake(count: int, kinds: Array) -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		room.show_message("퀘스트 성공! SP +%d" % r["sp"])
+	elif r.get("short", false):
+		room.show_message("요청할 물건이 모자라 용사가 쓰러졌다!")
 	else:
 		room.show_message("퀘스트 실패 (쓰러짐 %d회)" % DungeonManager.failures.count)
 

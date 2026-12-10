@@ -62,29 +62,42 @@ func test_scroll_is_never_a_quest_line() -> void:
 		expect(not kinds.has("scroll"), "scroll not requested (%s)" % str(kinds))
 
 
-func test_deferred_quest_is_retried_when_a_battle_starts() -> void:
+func test_short_quest_collapses_the_hero_at_once() -> void:
+	# 0.11.0: 물건이 모자라 요청을 만들 수 없으면 요청을 내지 않고 바로 실패 (쓰러짐). 대기열에 남지 않는다
 	ItemManager.reset_run()
 	DungeonManager.reset_run()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	DungeonManager.flow.start(2, rng)
-	DungeonManager.flow.quest_battles.clear()
-	DungeonManager.flow.battle_total = 5
-	# 물약이 없어 요청을 만들 수 없다: 대기열에 남는다
 	var r := DungeonManager.quests.spawn(DungeonManager.flow.quest_spec(), [], rng)
-	expect(r["status"] == "queued" and DungeonManager.quests.pending.size() == 1, "no potion yet: quest waits")
-	var p := ItemManager.create_item(load("res://data/items/potion_hp.tres"), 0)
-	p.state = ItemInstance.State.STORED
-	# 던전 2 는 줄 최대 1 (line_max): 수량 3 을 회복약 한 줄로 채운다
-	for i in 2:
-		var more := ItemManager.create_item(load("res://data/items/potion_hp.tres"), 0)
-		more.state = ItemInstance.State.STORED
-	DungeonManager.start_battle()
-	expect(DungeonManager.quests.is_active(), "the waiting quest starts at the next battle")
-	expect(DungeonManager.quests.pending.is_empty(), "queue emptied")
-	DungeonManager.quests.quest = null
+	expect(r["status"] == "short" and DungeonManager.quests.pending.is_empty() and not DungeonManager.quests.is_active(), "no potion: no quest, nothing waits")
+	var before := DungeonManager.failures.count
+	var got := [{}]
+	var cb := func(x: Dictionary) -> void: got[0] = x
+	DungeonManager.quest_result.connect(cb)
+	DungeonManager._handle(DungeonManager._outcome(r))
+	DungeonManager.quest_result.disconnect(cb)
+	expect(DungeonManager.failures.count == before + 1, "the hero collapses at once")
+	expect(got[0].get("result") == "failed" and got[0].get("short", false), "reported as a short failure")
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
+
+
+func test_final_boss_gets_more_time_for_more_items() -> void:
+	# 0.11.0: 중간 보스가 있으면 마지막 보스 요청 수량 +1 마다 제한 시간 +4초 (던전 10: 10 + 8 = 18초)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for no in [6, 7, 10]:
+		var flow := DungeonFlow.new()
+		flow.start(no, rng)
+		while flow.battle_index < flow.battle_total:
+			flow.begin_battle()
+			if flow.is_midboss_battle():
+				expect(is_equal_approx(flow.boss_quest_time_limit(), 10.0 + MetaService.boss_time_bonus()), "mid-boss quest keeps 10 s")
+			if flow.is_boss_battle():
+				var want := 10.0 + 4.0 * flow.midboss_battles.size() + MetaService.boss_time_bonus()
+				expect(is_equal_approx(flow.boss_quest_time_limit(), want), "dungeon %d final boss limit %.0f s" % [no, want])
+			flow.finish_battle()
 
 
 func test_start_drop_kit_and_new_potion() -> void:
@@ -155,9 +168,9 @@ func test_boss_battle_is_the_last_battle() -> void:
 						expect(float(times[k + 1]) - float(times[k]) >= 11.0, "at least 11 s of boss clock to clean up between quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
 				var add := flow.midboss_battles.size()
-				expect(int(spec["quantity"]) >= 1 + add and int(spec["quantity"]) <= 2 + add and is_equal_approx(float(spec["time_limit"]), 10.0), "small, short boss quest")
+				expect(int(spec["quantity"]) >= 1 + add and int(spec["quantity"]) <= 2 + add and is_equal_approx(float(spec["time_limit"]), 10.0 + 4.0 * add), "small, short boss quest")
 			elif not flow.is_midboss_battle():
-				expect(is_equal_approx(flow.battle_seconds(), 16.0), "normal battle 16 s")
+				expect(is_equal_approx(flow.battle_seconds(), 12.0), "normal battle 12 s (0.11.0)")
 			flow.finish_battle()
 
 

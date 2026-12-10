@@ -37,6 +37,10 @@ var rng := RandomNumberGenerator.new()
 var boss_queue: Array = []
 
 
+func _init() -> void:
+	quests.before_start = _scatter_delivery
+
+
 func _ready() -> void:
 	rng.randomize()
 
@@ -65,9 +69,13 @@ func debug_spawn_quest() -> void:
 		_handle(_outcome(quests.spawn(flow.quest_spec(), _quest_items(), rng)))
 
 
-## 요청이 시작될 때: 알림 → 판매 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건으로 요청을 채우지 못하게)
+## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
 func _begin_quest() -> void:
 	quest_started.emit()
+
+
+## 전달 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건 · 앞 요청에 넣고 남은 물건으로 요청을 채우지 못하게)
+func _scatter_delivery() -> void:
 	var scattered: Array = delivery.remove_all()
 	if scattered.is_empty():
 		return
@@ -130,6 +138,8 @@ func boss_tick(elapsed: float) -> void:
 
 func finish_battle() -> void:
 	boss_queue = []
+	if flow.is_any_boss_battle():
+		quests.clear_pending()  # 보스 · 중간 보스 요청이 다음 전투로 넘어가지 않게
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
 	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
@@ -200,8 +210,10 @@ func _process(delta: float) -> void:
 		village_visit_ready.emit()
 
 
-## spawn 결과 중 끝난 퀘스트 결과만 꺼낸다
+## spawn 결과 중 끝난 퀘스트 결과만 꺼낸다. 물건이 모자라 요청을 못 낸 것 (short) 은 실패 (0.11.0)
 func _outcome(r: Dictionary) -> Dictionary:
+	if r.get("status") == "short":
+		return {"result": "failed", "short": true}
 	return r.get("result", {}) if r.get("status") == "started" else {}
 
 

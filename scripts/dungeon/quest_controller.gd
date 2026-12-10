@@ -5,6 +5,8 @@ extends RefCounted
 var quest: Quest = null
 var delivery: DeliverySpace
 var pending: Array[Dictionary] = []
+## 요청을 판정하기 직전에 부른다 (DungeonManager: 전달 영역에 남은 아이템을 먼저 흩는다)
+var before_start: Callable = Callable()
 
 
 func _init(space: DeliverySpace) -> void:
@@ -20,20 +22,18 @@ func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictio
 	if is_active():
 		pending.append(spec)
 		return {"status": "queued"}
-	var r := _start(spec, items, rng)
-	if r["status"] == "deferred":
-		pending.append(spec)
-		return {"status": "queued"}
-	return r
+	return _start(spec, items, rng)
 
 
 func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var lines: Array = spec["fixed_lines"].duplicate(true) if spec.has("fixed_lines") else QuestRules.build_lines_from_items(items, int(spec["quantity"]), rng, str(spec.get("potion", "")), int(spec.get("line_max", 0)))
 	if lines.is_empty():
-		# 고정 요청은 버리고, 일반 요청은 재료가 모일 때까지 대기열에 남긴다 (수량이 모자라게 나오지 않는다)
-		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "deferred"}
+		# 고정 요청은 버린다. 일반 · 보스 요청은 물건이 모자라면 요청을 내지 않고 바로 실패 (용사가 쓰러진다, 0.11.0)
+		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "short"}
 	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]))
 	quest.start()
+	if before_start.is_valid():
+		before_start.call()  # 앞 요청에 넣고 남은 아이템으로 새 요청이 바로 성공하지 않게, 판정 전에 흩는다
 	return {"status": "started", "result": _evaluate()}
 
 
@@ -61,15 +61,12 @@ func fail_active() -> Dictionary:
 	return {"result": "failed"}
 
 
-## 끝난 뒤 대기 중인 퀘스트를 차례로 시작한다. 시작 결과 중 끝난 것만 돌려준다
+## 끝난 뒤 대기 중인 퀘스트를 차례로 시작한다. 시작 결과 중 끝난 것만 돌려준다 (물건이 모자란 요청은 실패로 끝남)
 func activate_pending(items: Array, rng: RandomNumberGenerator) -> Array:
 	var ended: Array = []
 	while not is_active() and not pending.is_empty():
-		var r: Dictionary = _start(pending[0], items, rng)
-		if r["status"] == "deferred":
-			break  # 아직 채울 수 없다. 다음 전투에서 다시 본다
-		pending.pop_front()
-		var inner: Dictionary = r.get("result", {})
+		var r: Dictionary = _start(pending.pop_front(), items, rng)
+		var inner: Dictionary = {"result": "failed", "short": true} if r["status"] == "short" else r.get("result", {})
 		if not inner.is_empty():
 			ended.append(inner)
 	return ended

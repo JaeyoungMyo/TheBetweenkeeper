@@ -20,6 +20,7 @@
         "fail_limit",
         "time_bonus",
         "floor_skill",
+        "boss_time",
         "sleep_time"
       ]
     },
@@ -162,6 +163,24 @@
       "requires_level": 1
     },
     {
+      "id": "boss_time",
+      "name": "보스 요청 시간 +",
+      "group": "루트 · 긴급 · 생존",
+      "col": 1,
+      "row": 3,
+      "max_level": 5,
+      "costs": [
+        6,
+        9,
+        12,
+        15,
+        18
+      ],
+      "effect": "보스전 긴급 요청 제한 시간 +1초 (레벨마다, 기본 10초)",
+      "requires": "time_bonus",
+      "requires_level": 1
+    },
+    {
       "id": "sleep_time",
       "name": "수면 시간 +",
       "group": "루트 · 긴급 · 생존",
@@ -175,24 +194,6 @@
       ],
       "effect": "수면 (정리) 시간 +10초 (레벨마다)",
       "requires": "floor_skill",
-      "requires_level": 1
-    },
-    {
-      "id": "boss_time",
-      "name": "보스 요청 시간 +",
-      "group": "미분류",
-      "col": 1,
-      "row": 5,
-      "max_level": 5,
-      "costs": [
-        6,
-        9,
-        12,
-        15,
-        18
-      ],
-      "effect": "보스전 긴급 요청 제한 시간 +1초 (레벨마다, 기본 10초)",
-      "requires": "sleep_time",
       "requires_level": 1
     },
     {

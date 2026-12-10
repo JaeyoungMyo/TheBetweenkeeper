@@ -62,9 +62,13 @@ func test_quest_start_scatters_delivery_zone_items() -> void:
 	dm.delivery.items.clear()
 	var item := _item("s", "sword")
 	dm.delivery.put(item)
-	dm._begin_quest()
+	# 0.11.0: 요청 판정 전에 흩는다 (남은 칼로 새 요청이 바로 성공하지 않게)
+	var lines := [{"item_kind": "sword", "required": 1}]
+	var r: Dictionary = dm.quests.spawn({"fixed_lines": lines, "time_limit": 20.0, "sp": 1}, [], RandomNumberGenerator.new())
+	expect(r["status"] == "started" and r["result"].is_empty(), "the leftover sword does not complete the new quest at once")
 	expect(dm.delivery.items.is_empty(), "delivery zone is emptied when a quest starts")
 	expect(item.state == ItemInstance.State.INCOMING, "scattered item goes back to the floor")
+	dm.quests.quest = null
 
 
 func test_quest_is_not_short_when_items_run_out() -> void:

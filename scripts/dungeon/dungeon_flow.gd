@@ -39,7 +39,7 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 
 
 ## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
-const BATTLE_SECONDS := 16.0
+const BATTLE_SECONDS := 12.0
 ## 전투 사이 쉬는 시간 (초). 요청 중에는 전투 · 쉬는 시간이 멈춘다 (0.9.0)
 const BATTLE_GAP_SECONDS := 4.0
 
@@ -70,7 +70,7 @@ func is_any_boss_battle() -> bool:
 	return is_boss_battle() or is_midboss_battle()
 
 
-## 이번 전투 길이 (초): 보스전은 boss_seconds, 중간 보스전은 midboss_seconds, 아니면 16초
+## 이번 전투 길이 (초): 보스전은 boss_seconds, 중간 보스전은 midboss_seconds, 아니면 BATTLE_SECONDS (12초, 0.11.0)
 func battle_seconds() -> float:
 	if is_boss_battle():
 		return float(config.get("boss_seconds", BATTLE_SECONDS))
@@ -91,9 +91,13 @@ func boss_quest_times() -> Array:
 	return out
 
 
-## 보스전 요청 제한 시간 = 던전 기본 (10초) + 스킬 "보스 요청 시간 +" (레벨당 1초). 보통 요청 시간 스킬 · 증강은 붙지 않는다
+## 보스전 요청 제한 시간 = 던전 기본 (10초) + 스킬 "보스 요청 시간 +" (레벨당 1초). 보통 요청 시간 스킬 · 증강은 붙지 않는다.
+## 중간 보스가 있는 던전의 마지막 보스는 늘어난 수량만큼 boss_time_per_midboss (4초) 씩 더 준다 (0.11.0)
 func boss_quest_time_limit() -> float:
-	return float(config.get("boss_quest_time_limit_sec", 10)) + MetaService.boss_time_bonus()
+	var t := float(config.get("boss_quest_time_limit_sec", 10)) + MetaService.boss_time_bonus()
+	if is_boss_battle():
+		t += midboss_battles.size() * int(config.get("boss_quantity_per_midboss", 0)) * float(config.get("boss_time_per_midboss", 0))
+	return t
 
 
 ## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간.

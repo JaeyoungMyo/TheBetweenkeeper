@@ -214,7 +214,7 @@ def gen_readme():
 
 GROUPS = [
     {"col": 0, "title": "이동 · 탐색", "ids": ["speed", "dash", "find_same", "quest_mark"]},
-    {"col": 1, "title": "루트 · 긴급 · 생존", "ids": ["sp_gain", "fail_limit", "time_bonus", "floor_skill", "sleep_time"]},
+    {"col": 1, "title": "루트 · 긴급 · 생존", "ids": ["sp_gain", "fail_limit", "time_bonus", "floor_skill", "boss_time", "sleep_time"]},
     {"col": 2, "title": "가방 · 선반 · 정리", "ids": ["bag_skill", "shelf_skill", "slot_skill", "sell_auto", "reroll_free"]},
 ]
 

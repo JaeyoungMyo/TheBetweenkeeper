@@ -47,6 +47,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -84,6 +85,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -121,6 +123,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -158,6 +161,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -195,6 +199,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -232,6 +237,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -269,6 +275,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -306,6 +313,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -343,6 +351,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,
@@ -380,6 +389,7 @@
     "boss_quest_time_limit_sec": 10,
     "boss_intake_mul": 1.5,
     "boss_quantity_per_midboss": 1,
+    "boss_time_per_midboss": 4,
     "midboss_seconds": 26,
     "midboss_quest_count": [
       1,

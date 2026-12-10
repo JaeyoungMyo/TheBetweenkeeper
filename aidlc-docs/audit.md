@@ -4353,3 +4353,13 @@ main_bg를 참고해줘"
 **User Input**: "다시돌려봐줘"
 **AI Response**: 패르소나마다 서브에이전트 1개, 숙련도 적용만, 시드 20261600 + c (c = 1~5), 에이전트마다 따로 임시 폴더. 사용 한도로 한 번 멈췄다가 한도가 풀린 뒤 이어서 끝냄. 결과 문서 aidlc-docs/balance/2026-12-10/balance-{beginner,regular,expert}-0.10.0-2026-12-10.md. 초보 5/5 · 환생 9 · 3.33 시간 · 보스 요청 50% · 중간 보스 40%. 일반 5/5 · 환생 4 · 2.15 시간 · 보스 73.5% · 중간 보스 88%. 숙련 5/5 · 환생 1 · 1.41 시간 · 첫 판 클리어 0/5 · 보스 46% (던전 7 ~ 10 마지막 보스 3 ~ 4개 요청은 32건 중 0건 성공). 요청 중 시간 멈춤으로 클리어 판 하나가 약 40분에서 약 1시간으로 늘어남. 코드 버그 확인: DungeonManager.finish_battle 이 중간 보스전 끝에 미뤄 둔 보스 요청을 비우지 않아 다음 일반 전투로 넘어감 (안 고침). 보고만 받은 것: 실패한 요청의 포탈 아이템이 다음 요청 시작 때 먼저 판정됨. 게임 코드 변경 없음, 임시 파일 삭제 · meta.cfg md5 같음 확인.
 **Context**: 밸런스 시뮬레이션 규칙 (CLAUDE.md), 0.9.0 ~ 0.10.0 변경
+
+---
+
+## 물건이 모자라면 바로 쓰러짐 · 0.10.0 측정 뒤 수정 (0.11.0)
+**Timestamp**: 2026-12-10T11:34:34+09:00
+**User Input**: "물건모자라면 퀘스트안뜨고 바로쓰러지게해줘. 근데 왜 요청에 템이부족하지? 있는거에서 나오게만든거아니었어?
+
+이거빼고 나머지는 다 수정해줘"
+**AI Response**: 0.11.0 (minor, 요청 규칙 변경). 물건이 모자라 요청을 만들 수 없으면 (그 던전 회복약 없음, 또는 요청 줄 최대 안에서 수량을 채울 종류 없음) 요청을 내지 않고 바로 실패 → 쓰러짐, "요청할 물건이 모자라 용사가 쓰러졌다!" (QuestController.spawn/activate_pending 의 short, DungeonManager._outcome). 부족한 이유 답변: 요청은 있는 아이템에서 만들지만 회복약 줄 필수 · line_max 제한 때문. "이거빼고 나머지" 는 미뤄 둔 요청 (중간 보스 대기열) 항목을 뺀 나머지 (포탈 버그, 마지막 보스 시간, 스킬 선행, 전투 길이) 로 해석. 포탈 흩기를 판정 전에 (QuestController.before_start), 보스 · 중간 보스전 끝에 대기열 비움, 마지막 보스 제한 시간 늘어난 수량 1개마다 +4초 (boss_time_per_midboss), "보스 요청 시간 +" 선행을 요청 제한시간 + 1 로 (스킬 트리 자리 이동), 보통 전투 16 → 12초. 바꾼 파일: scripts/dungeon/quest_controller.gd, autoload/dungeon_manager.gd, scripts/dungeon/dungeon_flow.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/ui/skill_panel.gd, data/dungeons/dungeons.json, data/skills/skills.json, aidlc-docs/balance/generate.py, tests (test_quest_timing 대기 테스트를 바로 쓰러짐 테스트로 교체 · 마지막 보스 시간 테스트 추가 · 12초, test_junk_policy 흩기 순서), 기획서 (0.11.0 변경 기록, 6장 스킬 표, 7.1 · 7.2, 8.1, 11장 전투 길이), project.godot, TEST.md, aidlc-state.md, generate.py 재생성. 검증: 자동 테스트 284개 통과 / 실패 0, Xvfb 스킬 화면 캡처로 새 자리 확인. 남은 것: 0.11.0 밸런스 재측정.
+**Context**: 기획서 7.1 · 7.2 · 8.1, 0.10.0 밸런스 측정 결과

@@ -288,8 +288,8 @@
       ],
       "desc": "보스전 긴급 요청 제한 시간 +1초 (레벨마다, 기본 10초)",
       "col": 1,
-      "row": 5,
-      "requires": "sleep_time",
+      "row": 3,
+      "requires": "time_bonus",
       "req_level": 1,
       "effects": [
         "보스 요청 제한 시간 11초",
