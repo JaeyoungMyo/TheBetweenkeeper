@@ -208,10 +208,10 @@ func _draw_hero() -> void:
 	if _total <= 0 or _hero_x < 0.0:
 		return
 	var r := inner_rect()
-	# 틀이 있으면 칸 막대 (노란색 · 하늘색 칸) 윗면 위를 걷는다. 틀이 없으면 칸 막대 위
+	# 틀이 있으면 칸 막대 (노란색 · 하늘색 칸) 안쪽, 칸의 아랫edge 에 발을 댄다 (칸 위에 겹쳐서 걷는다). 틀이 없으면 칸 막대 위
 	var base := Vector2(_hero_x, BAR_TOP - 4.0)
 	if _theme != null:
-		base = Vector2(_hero_x, r.end.y - THEME_BAR_H - 2.0)
+		base = Vector2(_hero_x, r.end.y - 2.0)
 	var walk_tex := _load_tex(WALK_SHEET_PATH)
 	var faint_tex := _load_tex(FAINT_SPRITE_PATH)
 	if walk_tex != null and faint_tex != null:
