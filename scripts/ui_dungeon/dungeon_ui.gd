@@ -181,10 +181,7 @@ func _process(delta: float) -> void:
 
 func _refresh_hud() -> void:
 	var flow := DungeonManager.flow
-	var was_sleeping := _sleep.visible
 	_sleep.visible = flow.state == DungeonFlow.State.SLEEP
-	if _sleep.visible and not was_sleeping:
-		_focus_first_button(_sleep)
 	if _sleep.visible:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
@@ -888,6 +885,7 @@ func _build_sleep() -> void:
 	wake.name = "sleep-wake-button"
 	wake.text = "용사 깨우기 (수면 건너뛰기)"
 	wake.position = Vector2(520, 360)
+	wake.focus_mode = Control.FOCUS_NONE  # 마우스 클릭으로만 깨운다 (Space · Enter 로 깨지 않게, 줍기 키와 겹침)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
 	_sleep.add_child(wake)
 

@@ -4638,3 +4638,11 @@ main_bg를 참고해줘"
 **User Input**: "증강에서 좌우이동 선택을 wasd랑 스페이스로 하게해줘." / "보스전 긴급퀘스트 시간을 5초씩 늘려줘 실제로 해보니 너무 빡시네."
 **AI Response**: 증강 제안 창에서 A · D 로 좌우 이동, Space 로 구매 (scripts/ui/growth_ui.gd, 기존 ← → · Enter 유지, 스킬 창의 Enter 는 그대로). 보스 긴급 요청 제한 시간 10초 → 15초 (data/dungeons/dungeons.json 던전 1 ~ 10 의 boss_quest_time_limit_sec, 기본값 scripts/dungeon/dungeon_flow.gd). 중간 보스 요청도 같은 설정을 써서 함께 15초가 됨. 테스트 기대값 (tests/unit/test_quest_timing.gd) 맞춤. 버전 0.15.3. 남은 것: 보스 요청 "단검" 표시 (사용자 판단 대기: 분류 이름 표시 + 분류 단위 판정 여부).
 **Context**: 일반 수정 요청 (증강 조작, 보스 요청 밸런스). 기획서 보스전 절 · 기능 TODO 8 확인 필요.
+
+---
+
+## 용사 깨우기 마우스 전용 (0.15.4)
+**Timestamp**: 2026-12-11T07:17:10+09:00
+**User Input**: "아이템 줍기가 스페이스인데 용사 깨우는것도 스페이스여서 아이템 줍다가 용사를 깨워버려ㅠㅠ용사깨우기는 단축키없이 마우스 클릭으로만 깨울수있게"
+**AI Response**: 수면 중 "용사 깨우기" 버튼이 포커스를 잡아 Space · Enter 로 눌리던 문제를 고침. 포커스 자동 지정 (_focus_first_button 호출) 을 빼고 버튼 focus_mode 를 NONE 으로 바꿔 마우스 클릭으로만 깨움 (scripts/ui_dungeon/dungeon_ui.gd). 관련 테스트 (dungeon_slice, behavior_more, story_gaps) 통과. 버전 0.15.4.
+**Context**: 일반 수정 요청 (조작 버그, 수면 중 깨우기).
