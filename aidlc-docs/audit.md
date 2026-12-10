@@ -4382,3 +4382,11 @@ main_bg를 참고해줘"
 **User Input**: "회복약,무기,방어구 카테고리에 있는애만 긴급요청에서 나오도록 해줘. 뭔가 너랑 나랑 알고있는게많이다르구만"
 **AI Response**: 0.12.1 (patch). QuestRules.QUEST_CATEGORIES (물약 · 무기 · 방어구) 를 두고, 요청 나머지 수량은 이 분류에서만 고르게 함 (전에는 재료 · 장신구 · 주문서를 빼는 방식이라 지금 데이터로는 결과가 같았음, 지금 아이템 분류는 무기 11 · 물약 3 · 방어구 6 · 장신구 5 · 재료 51 · 주문서 1). 바꾼 파일: scripts/dungeon/quest_rules.gd, tests/unit/test_quest_timing.gd (분류 테스트 추가), 기획서 (0.12.1 변경 기록, 7.2), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 285개 통과 / 실패 0.
 **Context**: 기획서 7.2
+
+---
+
+## 요청을 만들 수 없는 경우 없애기 (2 · 3번 적용, 0.12.2)
+**Timestamp**: 2026-12-10T12:10:32+09:00
+**User Input**: "2 3번으로해줘"
+**AI Response**: 반증에서 찾은 세 경우 중 ② 입고 회복약 수 부족 · ③ 포탈 아이템 제외를 고쳤다. ② 입고마다 그 던전 회복약을 다음 입고 전까지 나올 요청 수 (다음 전투 일반 요청 수 + 다음 전투가 보스면 boss_quest_count 최대, 중간 보스면 midboss_quest_count 최대, 최소 1) 만큼 넣는다: DungeonFlow.potions_needed_next 추가, DungeonRules.ensure_potion 에 count 인자 (첫 자리 → 뒷자리부터 교체, 입고 수 이하), dungeon_ui._on_intake 에서 사용. ③ DungeonManager._quest_items 에 DELIVERED (포탈) 상태 포함 (요청 판정 전에 흩으므로). 새 테스트 test_quest_supply.gd 4개 (ensure_potion count, 필요 수 계산, 던전 1 ~ 10 · 200 시드 최악 경우에도 회복약 부족 없음, 포탈 아이템 후보). 버전 0.12.2: project.godot, 기획서 머리말 · 변경 기록 · 7.2 · 입고 규칙 2곳, TEST.md, aidlc-state.md. 자동 테스트 289개 통과, failed=0. 밸런스 재측정은 하지 않음.
+**Context**: 일반 수정 요청, 기획서 7.2 · 입고 규칙, TEST.md test_quest_supply.gd

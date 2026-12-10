@@ -22,11 +22,22 @@ static func potion_for(dungeon_no: int) -> String:
 	return out
 
 
-static func ensure_potion(ids: Array, potion: String = GUARANTEED_POTION) -> Array:
-	if ids.is_empty() or ids.has(potion):
+## 입고에 그 던전 회복약이 count 개 (최소 1) 이상 들어가게 회복약이 아닌 자리를 바꾼다.
+## 첫 자리는 예전처럼 맨 앞, 더 필요하면 뒷자리부터 바꾼다 (고정 아이템은 앞에 있다) (0.12.2: count = 다음 입고 전까지 나올 요청 수)
+static func ensure_potion(ids: Array, potion: String = GUARANTEED_POTION, count: int = 1) -> Array:
+	var need := mini(maxi(1, count), ids.size()) - ids.count(potion)
+	if ids.is_empty() or need <= 0:
 		return ids
 	var out := ids.duplicate()
-	out[0] = potion
+	if out[0] != potion:
+		out[0] = potion
+		need -= 1
+	var i := out.size() - 1
+	while need > 0 and i > 0:
+		if out[i] != potion:
+			out[i] = potion
+			need -= 1
+		i -= 1
 	return out
 
 

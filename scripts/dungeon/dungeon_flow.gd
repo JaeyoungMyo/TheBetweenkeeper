@@ -173,6 +173,20 @@ func intake_pool() -> Array:
 	return list.slice(0, kinds)
 
 
+## 지금 입고 (battle_index 전투가 끝난 입고, 던전 시작 때는 0) 뒤 다음 입고 전까지 나올 수 있는 요청 수 = 회복약이 필요한 수 (0.12.2).
+## 다음 전투의 일반 요청 수 + 다음 전투가 보스 · 중간 보스면 그 보스 요청 최대 수
+func potions_needed_next() -> int:
+	var next := battle_index + 1
+	if next > battle_total:
+		return 0
+	var n := quest_battles.count(next)
+	if next == battle_total:
+		n += int((config.get("boss_quest_count", [2, 3]) as Array)[1])
+	elif midboss_battles.has(next):
+		n += int((config.get("midboss_quest_count", [1, 2]) as Array)[1])
+	return n
+
+
 func fixed_intake_kinds() -> Array:
 	if battle_index == 1 and config.has("fixed_intake_battle1"):
 		return config["fixed_intake_battle1"]

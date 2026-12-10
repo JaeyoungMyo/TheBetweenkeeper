@@ -238,10 +238,11 @@ func _handle(r: Dictionary) -> void:
 		_try_pending()
 
 
-## 긴급 요청 후보: 지금 선반 · 바닥 · 손에 있는 아이템 (실제 개체)
+## 긴급 요청 후보: 지금 선반 · 바닥 · 손 · 전달 영역 (포탈) 에 있는 아이템 (실제 개체).
+## 포탈 아이템은 요청 판정 전에 맵으로 흩으므로 (before_start) 후보에 넣는다 (0.12.2)
 func _quest_items() -> Array:
 	var out: Array = []
 	for item: ItemInstance in ItemManager.items.values():
-		if item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED:
+		if item.state == ItemInstance.State.STORED or item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED or item.state == ItemInstance.State.DELIVERED:
 			out.append(item)
 	return out
