@@ -4438,3 +4438,11 @@ main_bg를 참고해줘"
 **User Input**: "응 그렇게 해줘"
 **AI Response**: 제안한 1 ~ 3번 도구와 4 · 7번 규칙을 넣었다. tools/bump_version.py (project.godot · 기획서 머리말 · 변경 기록 새 절 · TEST.md · aidlc-state.md 버전을 한 번에, 복사본에서 확인), tools/ship.sh (master 받기 → 전체 테스트 → 테스트 수 갱신 → 커밋 → 브랜치 · master push, 이 커밋에 처음 사용), aidlc-docs/code-map.md (흐름별 파일 · 함수 · 신호 · 도구 지도). CLAUDE.md: 보고는 표 위주로 짧게, 버전은 bump_version.py, master 합치기는 ship.sh, 토큰 절약 규칙 절 (code-map 먼저, 고치는 중에는 TEST_ONLY, 출력은 요약 줄만). 게임 변경이 아니라 버전 그대로 0.12.5.
 **Context**: 일반 수정 요청, CLAUDE.md
+
+---
+
+## 기능 TODO 4번 갱신 (밸런스 재측정 완료 표시)
+**Timestamp**: 2026-12-10T15:15:12+09:00
+**User Input**: "https://github.com/JaeyoungMyo/TheBetweenkeeper/blob/master/aidlc-docs%2Fbacklog%2Ffeature-todo.md 투두에 4번 업데이트해야할듯"
+**AI Response**: feature-todo.md 4번 (던전별 잡템) 의 남은 항목 "밸런스 시뮬레이션 다시 돌리기" 를 완료로 바꾸고 표의 상태를 "밸런스 측정 0.12.5 (2026-12-10)" 로 고쳤다. 서브에이전트라고 적힌 부분은 고정 시뮬레이터 (tools/balance) 로 바꿔 적었다. 문서만 고쳤고 게임 코드 · 버전은 그대로 0.12.5.
+**Context**: 일반 수정 요청, aidlc-docs/backlog/feature-todo.md 4번
