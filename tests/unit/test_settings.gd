@@ -100,8 +100,6 @@ func test_english_covers_settings_texts() -> void:
 		expect(UiText.EN.has(KeyBindings.LABELS[a]), "action translated: %s" % a)
 	for row in KeyBindings.FIXED_ROWS:
 		expect(UiText.EN.has(row[0]), "fixed row translated: %s" % row[0])
-	for row in PauseMenu.control_rows():
-		expect(UiText.EN.has(row[0]), "control row translated: %s" % row[0])
 	for t in ["새 게임", "이어하기", "설정", "게임 종료", "계속하기 (P)", "적용", "기본값으로"]:
 		expect(UiText.EN.has(t), "menu translated: %s" % t)
 

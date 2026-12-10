@@ -4,7 +4,18 @@
 class_name CodexPanel
 extends Control
 
-const TABS := ["아이템", "스킬", "증강"]
+const TABS := ["아이템", "주문서", "스킬", "증강"]
+## 주문서 탭: 효과 표 (효과 id, 이름, 설명). 발동하면 기록된다
+const SCROLL_DESC := {
+	"speed_x2": "30초 동안 이동 속도 2배",
+	"pickup_range_x2": "20초 동안 줍기 범위 2배",
+	"bag_light": "30초 동안 보자기 칸 +3",
+	"floor_clear": "바닥 아이템을 선반에 정리한다",
+	"sp_gain": "SP +3",
+	"sp_random": "SP 1 ~ 10 무작위로 얻는다",
+	"speed_half": "30초 동안 이동 속도 절반 (나쁜 효과)",
+	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
+}
 const ART := "res://art/ui/skill_screen/"
 const CELL := 64.0
 const COLUMNS := 9
@@ -154,7 +165,7 @@ func _ready() -> void:
 func show_panel() -> void:
 	# 열 때마다 화면 전체로 다시 맞춘다 (메뉴 안에 놓일 때 크기가 0 으로 남는 경우를 막는다)
 	_fit_to_viewport()
-	_items = _all_items()
+	_items = _all_items().filter(func(d: ItemData) -> bool: return String(d.item_id) != ScrollEffects.SCROLL_ITEM_ID)  # 주문서는 주문서 탭에
 	_augments = _load_augments()
 	show()
 	# 뒤에 있던 메뉴 버튼의 포커스를 풀어야 방향키가 도감 칸만 움직인다
@@ -238,6 +249,14 @@ func _build_entries() -> Array:
 				out.append({"key": String(d.item_id), "got": got, "group": d.category, "name": d.display_name,
 					"tag": d.category, "tag_color": LAVENDER, "desc": _item_desc(String(d.item_id)), "tex": d.icon(), "drawn": "", "edge": Color(0.78, 0.6, 0.3)})
 		1:
+			for e: Dictionary in ScrollEffects.EFFECTS:
+				var sid := str(e["id"])
+				var sgot := sid in MetaService.codex_scrolls
+				var sname := str(e["name"])
+				out.append({"key": sid, "got": sgot, "group": "", "name": sname,
+					"tag": "주문서 · 좋은 효과" if bool(e["good"]) else "주문서 · 나쁜 효과", "tag_color": Color(1, 0.84, 0.3) if bool(e["good"]) else Color(1, 0.45, 0.38),
+					"desc": SCROLL_DESC.get(sid, ""), "tex": _magic_tex(sid), "drawn": "", "name_only": _magic_tex(sid) == null, "edge": Color(0.78, 0.6, 0.3)})
+		2:
 			for s: Dictionary in MetaService.SKILLS:
 				var id := str(s["id"])
 				var got := id in MetaService.codex_skills or MetaService.level(id) > 0
@@ -246,7 +265,7 @@ func _build_entries() -> Array:
 				out.append({"key": id, "got": got, "group": "", "name": str(s["name"]),
 					"tag": "액티브 스킬" if active else "패시브 스킬", "tag_color": Color(0.7, 0.85, 1) if active else Color(0.7, 1, 0.7),
 					"desc": "\n".join(effects.map(func(x: Variant) -> String: return "· " + str(x))), "tex": _png(id), "drawn": id, "edge": Color(0.78, 0.6, 0.3)})
-		2:
+		3:
 			for a: Dictionary in _augments:
 				var id := str(a["id"])
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
@@ -290,6 +309,13 @@ func _item_desc(id: String) -> String:
 	return "창고에 들어오는 아이템."
 
 
+## 주문서 효과 아이콘 (아이콘 파일이 없는 효과는 null: 칸에 이름을 쓴다)
+func _magic_tex(id: String) -> Texture2D:
+	var file := str(MagicIcon.ICON_FILES.get(id, ""))
+	var p := MagicIcon.ICON_DIR + file + ".png"
+	return load(p) if file != "" and ResourceLoader.exists(p) else null
+
+
 func _png(id: String) -> Texture2D:
 	var p := ART + "icon_%s.png" % id
 	return load(p) if id != "" and ResourceLoader.exists(p) else null
@@ -315,6 +341,12 @@ func _cell(e: Dictionary, index: int) -> Panel:
 			t.size = Vector2(CELL - 20, CELL - 20)
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			p.add_child(t)
+		elif bool(e.get("name_only", false)):
+			var nm := _label(str(e["name"]), 16, GOLD)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			nm.size = Vector2(CELL, CELL)
+			p.add_child(nm)
 		elif str(e["drawn"]) != "":
 			var ic := SkillIcon.new()
 			ic.position = Vector2(10, 10)
@@ -372,7 +404,7 @@ func _show_detail(e: Dictionary) -> void:
 	elif got:
 		_d_desc.text = str(e.get("desc", ""))
 	else:
-		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다."][_tab]
+		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다."][_tab]
 
 
 ## 방향키: ←→ 는 칸 순서대로 (줄 끝에서 다음 줄로), ↑↓ 는 위아래로 가장 가까운 칸 (묶음 사이도 넘어간다)

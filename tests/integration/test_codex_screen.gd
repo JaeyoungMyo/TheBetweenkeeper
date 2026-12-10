@@ -29,7 +29,7 @@ func test_found_items_show_name_and_unknown_items_stay_hidden() -> void:
 	m.record_item("sword")
 	panel.show_panel()
 	await tree.process_frame
-	expect(panel._entries.size() == 77, "all 77 item cells (got %d)" % panel._entries.size())
+	expect(panel._entries.size() == 76, "all 76 item cells, scrolls moved to their own tab (got %d)" % panel._entries.size())
 	var sword := -1
 	var other := -1
 	for k in panel._entries.size():
@@ -37,7 +37,7 @@ func test_found_items_show_name_and_unknown_items_stay_hidden() -> void:
 			sword = k
 		elif other < 0:
 			other = k
-	expect(panel._summary.text.contains("1 / 77"), "summary counts found items: %s" % panel._summary.text)
+	expect(panel._summary.text.contains("1 / 76"), "summary counts found items: %s" % panel._summary.text)
 	panel._select(sword)
 	expect(panel._d_name.text == "검" and panel._d_icon.texture != null, "found item shows name and icon")
 	panel._select(other)
@@ -55,10 +55,10 @@ func test_arrows_move_cells_and_tab_switches_tabs() -> void:
 	panel._input(_key(KEY_RIGHT))
 	expect(panel._sel == 1, "→ moves to the next cell (got %d)" % panel._sel)
 	panel._input(_key(KEY_TAB))
-	expect(panel._tab == 1 and panel._entries.size() == MetaService.SKILLS.size(), "Tab goes to the skill tab")
+	expect(panel._tab == 1 and panel._entries.size() == ScrollEffects.EFFECTS.size(), "Tab goes to the scroll tab")
 	panel._input(_key(KEY_TAB, true))
 	expect(panel._tab == 0, "Shift+Tab goes back")
-	panel._set_tab(2)
+	panel._set_tab(3)
 	expect(panel._entries.size() == 11, "augment tab lists 11 augments")
 	panel._input(_key(KEY_ESCAPE))
 	expect(not panel.visible, "ESC closes the codex")
@@ -70,7 +70,7 @@ func test_learned_skill_counts_as_found_and_click_selects() -> void:
 	var m = tree.root.get_node("MetaService")
 	m.levels["speed"] = 1  # 옛 기록 (도감 기록 없이 배운 스킬) 도 찾은 것으로 친다
 	panel.show_panel()
-	panel._set_tab(1)
+	panel._set_tab(2)
 	await tree.process_frame
 	var k := -1
 	for i in panel._entries.size():
@@ -107,3 +107,32 @@ func test_main_menu_and_pause_menu_open_the_codex() -> void:
 	room.free()
 	tree.paused = false
 	tree.root.get_node("ItemManager").reset_run()
+
+
+func test_scroll_tab_fills_only_after_casting() -> void:
+	# 주문서 탭: 발동한 효과만 칸에 그림/이름이 보이고, 나머지는 "?"
+	var m = tree.root.get_node("MetaService")
+	m.codex_scrolls = []
+	var panel := _panel()
+	panel.show_panel()
+	panel._set_tab(1)
+	await tree.process_frame
+	expect(panel._entries.size() == ScrollEffects.EFFECTS.size(), "one entry per scroll effect")
+	expect(not panel._entries[0]["got"], "nothing recorded yet")
+	m.record_scroll("speed_x2")
+	panel._set_tab(1)
+	var got := 0
+	for e in panel._entries:
+		if e["got"]:
+			got += 1
+	expect(got == 1 and panel._entries[0]["got"], "casting records the effect (got %d)" % got)
+	panel._set_tab(1)
+	expect(panel._summary.text.contains("1 / %d" % ScrollEffects.EFFECTS.size()), "summary counts scroll effects: %s" % panel._summary.text)
+	var magic = tree.root.get_node("MagicService")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	m.codex_scrolls = []
+	var e: Dictionary = magic.cast(rng)
+	expect(m.codex_scrolls == [str(e["id"])], "MagicService.cast records the effect it fired")
+	panel.free()
+	m.codex_scrolls = []

@@ -1,35 +1,14 @@
-# 메뉴 (P 키 또는 ESC). 열면 게임이 멈추고 메뉴가 나온다: 계속하기 · 전체 화면 · 조작 안내 · 메인 메뉴로
+# 메뉴 (P 키 또는 ESC). 열면 게임이 멈추고 메뉴가 나온다: 계속하기 · 설정 · 도감 · 메인 메뉴로 (전체 화면 · 조작 안내는 없다. 설정에서 바꾼다)
 # 레벨업 증강 선택으로 자동 멈춘 상태는 건드리지 않는다 (선택을 끝내야 풀린다)
 class_name PauseMenu
 extends CanvasLayer
-
-## 조작 안내 표 (왼쪽: 동작, 오른쪽: 키). 다시 정한 키를 반영해서 매번 만든다 (KEY-06)
-static func control_rows() -> Array:
-	var k: Dictionary = SettingsService.keys if not SettingsService.keys.is_empty() else KeyBindings.defaults()
-	var n := func(action: String) -> String: return KeyBindings.key_name(int(k.get(action, KeyBindings.DEFAULTS[action])))
-	return [
-		["이동", "%s %s %s %s" % [n.call("move_up"), n.call("move_down"), n.call("move_left"), n.call("move_right")]],
-		["대시 (스킬)", n.call("dash")],
-		["줍기", n.call("interact")],
-		["보자기 창 열기 · 닫기", n.call("open_shelf")],
-		["아이템 옮기기 (창 안)", "마우스로 끌어 놓기 · Ctrl + 클릭 여러 개"],
-		["같은 아이템 찾기 (스킬)", n.call("find_same")],
-		["자동 줍기 (스킬)", n.call("auto_pick") + " · 오른쪽 아래 스킬 칸 클릭"],
-		["자동 정리 (스킬)", n.call("auto_sort") + " · 오른쪽 아래 스킬 칸 클릭"],
-		["던전 끝 증강 제안 (자동)", "←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기"],
-		["스킬 초기화 (스킬 화면)", "초기화 버튼 두 번 (단축키 없음)"],
-		["메뉴", "P 또는 ESC"],
-	]
 
 var _user_paused := false
 var _overlay: ColorRect
 var _hint: Label
 var _buttons: VBoxContainer
-var _help: ScrollContainer
-var _grid: GridContainer
 var _codex: CodexPanel
 var _codex_closed_frame := -1
-var _back: Button
 var _resume_button: Button
 var _rebirth_button: Button
 var _rebirth_armed := false
@@ -64,8 +43,6 @@ func _ready() -> void:
 	_buttons.add_theme_constant_override("separation", 8)
 	column.add_child(_buttons)
 	_resume_button = _add_button("계속하기 (P)", toggle)
-	_add_button("전체 화면 전환", func() -> void: _toggle_fullscreen())
-	_add_button("조작 안내", _show_help)
 	_add_button("설정", _open_settings)
 	_add_button("도감", _open_codex)
 	# 메인 메뉴로: 진행은 마지막 저장 지점에서 이어진다 (튜토리얼에서도 나갈 수 있다)
@@ -73,26 +50,6 @@ func _ready() -> void:
 	# 환생: 이번 판을 끝내고 스킬 포인트를 받아 새로 시작한다 (튜토리얼에서는 없다)
 	_rebirth_button = _add_button("환생 (포인트 받기)", _on_rebirth_pressed)
 	_rebirth_button.visible = get_parent().get("auto_return") == null
-	_help = ScrollContainer.new()
-	_help.custom_minimum_size = Vector2(620, 300)
-	_help.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_help.focus_mode = Control.FOCUS_NONE
-	_help.visible = false
-	column.add_child(_help)
-	_grid = GridContainer.new()
-	_grid.columns = 2
-	_grid.custom_minimum_size = Vector2(600, 0)
-	_grid.add_theme_constant_override("h_separation", 24)
-	_grid.add_theme_constant_override("v_separation", 6)
-	_help.add_child(_grid)
-	_fill_help()
-	_back = Button.new()
-	_back.text = "뒤로"
-	_back.custom_minimum_size = Vector2(160, 44)
-	_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_back.visible = false
-	_back.pressed.connect(_hide_help)
-	column.add_child(_back)
 	column.add_child(_centered_label("(마지막 자동 저장 이후 진행은 저장되지 않습니다)", 16))
 
 
@@ -125,39 +82,6 @@ func _add_button(text: String, action: Callable) -> Button:
 	b.pressed.connect(action)
 	_buttons.add_child(b)
 	return b
-
-
-func _fill_help() -> void:
-	for c in _grid.get_children():
-		c.queue_free()
-	for row in control_rows():
-		var k := Label.new()
-		k.text = row[0]
-		k.add_theme_font_size_override("font_size", 18)
-		_grid.add_child(k)
-		var v := Label.new()
-		v.text = row[1]
-		v.add_theme_font_size_override("font_size", 18)
-		_grid.add_child(v)
-
-
-func _show_help() -> void:
-	_fill_help()
-	_buttons.visible = false
-	_help.visible = true
-	_back.visible = true
-	_back.call_deferred("grab_focus")
-
-
-func _hide_help() -> void:
-	_buttons.visible = true
-	_help.visible = false
-	_back.visible = false
-	_resume_button.call_deferred("grab_focus")
-
-
-func _toggle_fullscreen() -> void:
-	SettingsService.toggle_fullscreen()  # 설정 (그래픽) 과 같은 값을 쓰고 저장한다
 
 
 ## 환생은 두 번 눌러 확정한다 (실수로 판을 잃지 않게)
@@ -213,23 +137,7 @@ func _process(_delta: float) -> void:
 		# 설정창을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
 		if Engine.get_process_frames() == SettingsPanel.closed_by_esc_frame:
 			return
-		# 조작 안내가 열려 있으면 P · ESC 는 안내만 닫는다
-		if _help.visible:
-			_hide_help()
-			return
 		toggle()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not _user_paused or not _help.visible:
-		return
-	if event.is_action_pressed("ui_down"):
-		_help.scroll_vertical += 48
-	elif event.is_action_pressed("ui_up"):
-		_help.scroll_vertical -= 48
-	else:
-		return
-	get_viewport().set_input_as_handled()
 
 
 var _settings: SettingsPanel
@@ -262,7 +170,6 @@ func toggle() -> void:
 		KeyboardOnly.allow_mouse = true  # 메뉴가 열려 있는 동안만 마우스 클릭 허용
 		get_tree().paused = true
 		_overlay.visible = true
-		_hide_help()
 		_rebirth_armed = false
 		_rebirth_button.text = "환생 (포인트 받기)" if rebirth_allowed() else "환생 (던전 2 도달 후)"
 		_rebirth_button.disabled = not rebirth_allowed()

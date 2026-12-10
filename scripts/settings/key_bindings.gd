@@ -19,7 +19,7 @@ const DEFAULTS := {
 	"auto_sort": KEY_3,
 }
 
-## 설정창 · 조작 안내에 보이는 이름 (번역 키 = 한국어 원문)
+## 설정창에 보이는 이름 (번역 키 = 한국어 원문)
 const LABELS := {
 	"move_up": "위로 이동",
 	"move_down": "아래로 이동",

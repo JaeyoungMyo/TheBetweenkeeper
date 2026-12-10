@@ -14,6 +14,7 @@ var banked_runs: Array = []
 var codex_items: Array = []
 var codex_skills: Array = []
 var codex_augments: Array = []
+var codex_scrolls: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 ## 값은 data/skills/skills.json 에서 읽는다 (수정은 그 파일에서)
@@ -230,6 +231,7 @@ func reset_all() -> void:
 	codex_items = []
 	codex_skills = []
 	codex_augments = []
+	codex_scrolls = []
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 
@@ -243,6 +245,7 @@ func save_meta() -> void:
 	cfg.set_value("meta", "codex_items", codex_items)
 	cfg.set_value("meta", "codex_skills", codex_skills)
 	cfg.set_value("meta", "codex_augments", codex_augments)
+	cfg.set_value("meta", "codex_scrolls", codex_scrolls)
 	cfg.save(path)
 
 
@@ -257,6 +260,7 @@ func load_meta() -> void:
 	codex_items = cfg.get_value("meta", "codex_items", [])
 	codex_skills = cfg.get_value("meta", "codex_skills", [])
 	codex_augments = cfg.get_value("meta", "codex_augments", [])
+	codex_scrolls = cfg.get_value("meta", "codex_scrolls", [])
 
 
 ## 도감 기록: 처음 얻을 때 한 번만 적고 저장한다
@@ -270,6 +274,11 @@ func record_skill(id: String) -> void:
 
 func record_augment(id: String) -> void:
 	_record(codex_augments, id)
+
+
+## 주문서 효과 (ScrollEffects id) 를 처음 발동했을 때
+func record_scroll(id: String) -> void:
+	_record(codex_scrolls, id)
 
 
 func _record(list: Array, id: String) -> void:

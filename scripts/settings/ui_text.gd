@@ -1,4 +1,4 @@
-# 영어 번역 (LNG-02 범위: 메인 메뉴 · 메뉴 · 설정창 · 조작 안내). 키는 한국어 원문이다.
+# 영어 번역 (LNG-02 범위: 메인 메뉴 · 메뉴 · 설정창). 키는 한국어 원문이다.
 # Button · Label 은 자동 번역되므로 한국어 문구를 그대로 두면 언어가 en 일 때 영어로 보인다.
 # 나머지 화면 (HUD · 튜토리얼 · 아이템 · 엔딩) 은 아직 한국어로 남는다 (단계적으로 옮김)
 class_name UiText
@@ -18,25 +18,15 @@ const EN := {
 	"메뉴": "Menu",
 	"메뉴 (P · ESC)": "Menu (P · ESC)",
 	"계속하기 (P)": "Resume (P)",
-	"전체 화면 전환": "Toggle Fullscreen",
-	"조작 안내": "Controls",
 	"메인 메뉴로": "Main Menu",
 	"환생 (포인트 받기)": "Rebirth (get points)",
 	"환생 (던전 2 도달 후)": "Rebirth (after dungeon 2)",
 	"정말 환생? 이번 판과 저장이 지워짐 · 한 번 더": "Really rebirth? This run and save are erased · press again",
 	"뒤로": "Back",
 	"(마지막 자동 저장 이후 진행은 저장되지 않습니다)": "(Progress after the last auto-save is not saved)",
-	# 조작 안내
 	"이동": "Move",
 	"아이템": "item",
 	"방향키": "Arrow keys",
-	"던전 끝 증강 제안 (자동)": "Dungeon-end augment offer (auto)",
-	"←→ 고르기 · Enter 구매 · R 리롤 · Esc 넘기기": "←→ choose · Enter buy · R reroll · Esc skip",
-	"스킬 초기화 (스킬 화면)": "Reset skills (skill screen)",
-	"초기화 버튼 두 번 (단축키 없음)": "Reset button twice (no shortcut)",
-	"P 또는 ESC": "P or ESC",
-	"아이템 옮기기 (창 안)": "Move items (in the window)",
-	"마우스로 끌어 놓기 · Ctrl + 클릭 여러 개": "Drag and drop with the mouse · Ctrl + click for several",
 	# 설정창
 	"그래픽": "Graphics",
 	"사운드": "Sound",
@@ -54,7 +44,7 @@ const EN := {
 	"바꿀 수 없는 키": "Fixed keys",
 	"키를 누르세요 (ESC 취소)": "Press a key (ESC cancels)",
 	"표시 언어": "Display language",
-	"메뉴 · 설정 · 조작 안내만 번역됨. 나머지는 한국어로 표시": "Only menus, settings and controls are translated. The rest stays in Korean.",
+	"메뉴 · 설정만 번역됨. 나머지는 한국어로 표시": "Only menus and settings are translated. The rest stays in Korean.",
 	"기본값으로": "Defaults",
 	"취소 (ESC)": "Cancel (ESC)",
 	"적용": "Apply",

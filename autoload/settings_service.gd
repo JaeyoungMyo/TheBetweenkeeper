@@ -118,13 +118,6 @@ func apply_values(d: Dictionary) -> void:
 	save_settings()
 
 
-## 메뉴의 "전체 화면 전환" 버튼
-func toggle_fullscreen() -> void:
-	var d := values()
-	d["fullscreen"] = not fullscreen
-	apply_values(d)
-
-
 func apply_all() -> void:
 	_apply_display()
 	_apply_audio()

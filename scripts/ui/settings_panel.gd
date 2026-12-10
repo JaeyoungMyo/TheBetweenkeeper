@@ -92,7 +92,11 @@ func _ready() -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_row.add_child(_status)
 	_buttons_row = _row_of_buttons(column)
+	# 왼쪽: 기본값 (되돌리기), 오른쪽: 취소 · 적용 (주 버튼은 맨 오른쪽). 가운데는 비워 둔다
 	_buttons_row.add_child(_bottom_button("기본값으로", reset_defaults))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_buttons_row.add_child(gap)
 	_buttons_row.add_child(_bottom_button("취소 (ESC)", request_close))
 	_apply_button = _bottom_button("적용", apply)
 	_apply_button.add_theme_color_override("font_color", Color(1, 0.85, 0.35))  # 주 버튼 (UI C1)
@@ -338,7 +342,7 @@ func _build_language() -> void:
 		_language.add_item(UiText.LANGUAGE_NAMES[code])
 	_language.item_selected.connect(func(i: int) -> void: set_draft_value("language", SettingsService.LANGUAGES[i]))
 	_add_row(grid, "표시 언어", _language)
-	page.add_child(_note("메뉴 · 설정 · 조작 안내만 번역됨. 나머지는 한국어로 표시"))
+	page.add_child(_note("메뉴 · 설정만 번역됨. 나머지는 한국어로 표시"))
 
 
 func _refresh() -> void:

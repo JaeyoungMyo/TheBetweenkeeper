@@ -191,28 +191,6 @@ func test_ac_24_sp_per_five_and_pending_text() -> void:
 	ItemManager.reset_run()
 
 
-## AC-27-1, AC-27-2: 조작 안내는 2열 표이고 ↓ 로 스크롤된다
-func test_ac_27_controls_help_is_two_column_and_scrolls() -> void:
-	var room = _room()
-	await _frames(3)
-	var pm = room.get_node("PauseMenu")
-	pm.toggle()
-	await _frames(2)
-	pm._show_help()
-	await _frames(3)
-	var grid := pm._help.get_child(0) as GridContainer
-	expect(pm._help.visible and grid != null and grid.columns == 2, "two-column table")
-	var ev := InputEventAction.new()
-	ev.action = "ui_down"
-	ev.pressed = true
-	pm._unhandled_input(ev)
-	await _frames(2)
-	var tall: bool = grid.size.y > pm._help.size.y
-	expect(not tall or pm._help.scroll_vertical > 0, "scrolls down when longer than the view")
-	pm.toggle()
-	room.free()
-
-
 ## AC-29-3: 시설 영역 안 위치는 칸이 비어 있어도 밖으로 옮긴다
 func test_ac_29_3_floor_position_leaves_blocked_area() -> void:
 	var blocked := Rect2(100, 100, 64, 64)

@@ -19,6 +19,7 @@ func _ready() -> void:
 ## 주문서를 발동한다. 지속 효과는 여기서 등록하고, 즉시 효과는 호출한 쪽이 처리한다
 func cast(rng: RandomNumberGenerator) -> Dictionary:
 	var e := ScrollEffects.roll(rng)
+	MetaService.record_scroll(str(e["id"]))  # 도감: 처음 발동한 효과 기록
 	if e["kind"] == "timed":
 		_apply_timed(e)
 	triggered.emit(e)
