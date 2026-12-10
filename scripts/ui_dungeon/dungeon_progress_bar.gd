@@ -39,11 +39,10 @@ const FAINT_SEC := 1.2
 const WALK_SHEET_PATH := "res://art/ui/dungeon_bar/hero_walk_sheet.png"
 const FAINT_SPRITE_PATH := "res://art/ui/dungeon_bar/hero_faint.png"
 const SPRITE_FRAME := 64.0
-const SPRITE_DRAW := 32.0  # 칸 막대에 맞춰 화면에 그리는 크기 (그림 원본의 절반)
+const SPRITE_DRAW := 48.0  # 화면에 그리는 크기 (프레임 64px 의 약 3/4)
 const WALK_FPS := 8.0
-## 3번 던전 틀의 오른쪽 바위 윗면 가운데 (틀 그림 픽셀 좌표). 걷지 않을 때 용사가 여기 선다
-const ROCK_THEME := 3
-const ROCK_TOP := Vector2(937, 89)
+## 틀 그림에서 틀 윗edge 의 y (그림 픽셀 좌표). 용사의 발이 여기에 닿는다 (10장 모두 약 23~28)
+const FRAME_TOP := 24.0
 static var _tex_cache := {}
 var _walking := false
 var _hero_x := -1.0
@@ -211,11 +210,11 @@ func _draw_hero() -> void:
 	if _total <= 0 or _hero_x < 0.0:
 		return
 	var r := inner_rect()
-	var base := Vector2(_hero_x, r.end.y - THEME_BAR_H - 4.0 if _theme != null else BAR_TOP - 4.0)
-	# 쉬는 동안 (걷지 않을 때) 3번 던전 틀의 오른쪽 바위 위에 올라선다 (그림 좌표 기준 바위 윗면 가운데)
-	if _theme != null and _theme_no == ROCK_THEME and not _walking:
+	# 틀이 있으면 틀의 윗edge 위에 선다 (용사가 바 위를 걷는다). 틀이 없으면 칸 막대 위
+	var base := Vector2(_hero_x, BAR_TOP - 4.0)
+	if _theme != null:
 		var d := theme_rect()
-		base = d.position + ROCK_TOP * (d.size.x / _theme.get_size().x)
+		base = Vector2(_hero_x, d.position.y + FRAME_TOP * (d.size.x / _theme.get_size().x))
 	var walk_tex := _load_tex(WALK_SHEET_PATH)
 	var faint_tex := _load_tex(FAINT_SPRITE_PATH)
 	if walk_tex != null and faint_tex != null:
