@@ -4454,3 +4454,11 @@ main_bg를 참고해줘"
 **User Input**: "투두리스트 항목들 체크리스트 한번 쫙 점검해줘"
 **AI Response**: feature-todo.md 의 항목을 코드 · 데이터와 대조했다 (읽기만, 코드 변경 없음). 1번 용사 움직임: 진행 바에 용사 그림 없음 (미구현). 2번 도감: 버튼 · 화면 완료, 꽃 탭 없음 (3번 대기), 전체 수 데이터 읽기는 미확인. 3번 꽃 5색: 꽃 아이템 · 기록 없음 (미구현, fire_feather 는 꽃이 아님). 4번 잡템: 완료 (밸런스 측정 포함). 5번 회복약 3단계: 완료. 6번 액티브 3번째 스킬: 없음 (키 3 은 예약만). 7번 던전 맵 효과: 없음 (sand_bag 은 잡템 아이템). 8번 보스전: 길이 · 요청 · 입고 배율 · "보스 등장!" 알림 완료, 진행 바 보스 칸과 보스 그림은 미구현. 문서 수정은 하지 않았다.
 **Context**: 일반 수정 요청, aidlc-docs/backlog/feature-todo.md
+
+---
+
+## 기능 TODO 1번: 던전 진행 바 용사 움직임 (0.12.6)
+**Timestamp**: 2026-12-10T15:20:51+09:00
+**User Input**: "1번 용사 움직임 진행해줘"
+**AI Response**: dungeon_progress_bar.gd 에 용사를 그렸다 (코드로 그린 임시 모양, 그림은 나중에). 진행 중인 칸 가운데에 서고 칸이 바뀌면 부드럽게 옮겨 간다. set_hero(walking) 으로 전투 중에만 걷고, 요청 중 · 정비 · 수면 · 마을은 선다. faint() 는 긴급 요청 실패 (hero_collapsed) 때 1.2초 누운 모양. dungeon_ui 에서 연결. 테스트 1개 추가 (칸 가운데 x). 전체 테스트 293개 통과, failed=0. 화면 캡처 검증은 하지 않았다. 버전 0.12.6 (patch, bump_version.py). feature-todo.md 1번 체크, 그림 항목은 남김.
+**Context**: 기능 TODO 1번, aidlc-docs/backlog/feature-todo.md
