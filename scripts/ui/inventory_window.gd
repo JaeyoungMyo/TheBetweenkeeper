@@ -637,7 +637,3 @@ func shown_item_ids() -> Array:
 
 func slot_count() -> int:
 	return _grid.get_child_count()
-
-
-func _exit_tree() -> void:
-	KeyboardOnly.inventory_open = false  # 방이 사라지면 마우스 허용도 끈다

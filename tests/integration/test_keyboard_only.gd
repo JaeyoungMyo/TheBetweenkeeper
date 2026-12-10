@@ -1,4 +1,4 @@
-# 키보드 전용: 마우스 클릭은 버튼을 누르지 못하고, 일시정지 메뉴는 키보드 포커스 · Enter 로 동작한다
+# 키보드 조작: 일시정지 메뉴는 키보드 포커스 · Enter 로 동작한다 (마우스도 함께 쓸 수 있다)
 extends TestBase
 
 var tree: SceneTree
@@ -15,43 +15,25 @@ func _key(k: Key) -> void:
 		await tree.process_frame
 
 
-func _click_at(pos: Vector2) -> void:
-	for p in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_LEFT
-		ev.position = pos
-		ev.global_position = pos
-		ev.pressed = p
-		Input.parse_input_event(ev)
-		await tree.process_frame
-		await tree.process_frame
-
-
-func test_mouse_click_does_not_press_buttons() -> void:
-	var holder := Control.new()
-	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tree.root.add_child(holder)
-	var b := Button.new()
-	b.position = Vector2(100, 100)
-	b.size = Vector2(200, 60)
-	holder.add_child(b)
-	var pressed := [0]
-	b.pressed.connect(func() -> void: pressed[0] += 1)
+func test_menu_hint_opens_menu_by_mouse_and_click_does_not_move_player() -> void:
+	# 게임 화면 오른쪽 위 "메뉴 (P · ESC)" 를 마우스로 누르면 메뉴가 열린다. 마우스 클릭은 캐릭터를 움직이지 않는다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
 	await tree.process_frame
-	await _click_at(Vector2(180, 130))
-	expect(pressed[0] == 0, "mouse click does not press a button (got %d)" % pressed[0])
-	holder.free()
-
-
-func test_mouse_allowed_only_when_menu_open() -> void:
-	# 메인 메뉴 · 일시정지 메뉴가 열려 있으면 (allow_mouse) 마우스 입력을 막지 않는다
-	# (헤드리스에서는 GUI 클릭이 버튼까지 닿지 않아 켜고 끄는 것만 확인한다)
-	var main_menu = load("res://scenes/main_menu.tscn").instantiate()
-	tree.root.add_child(main_menu)
+	var pause = room.get_node("PauseMenu")
+	room.player.position = Vector2(560, 500)
+	var before: Vector2 = room.player.position
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	pause._hint.gui_input.emit(ev)
 	await tree.process_frame
-	expect(KeyboardOnly.allow_mouse, "main menu enables mouse")
-	main_menu.free()
-	expect(not KeyboardOnly.allow_mouse, "leaving main menu disables mouse")
+	expect(tree.paused and pause._user_paused, "menu hint click opens the menu")
+	pause.toggle()
+	expect(not tree.paused, "second click on the hint closes it")
+	expect(room.player.position == before, "mouse click does not move the player")
+	room.free()
 
 
 func test_pause_menu_is_keyboard_operated() -> void:

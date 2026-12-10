@@ -67,17 +67,6 @@ func refresh() -> void:
 		x += SLOT.x + GAP
 
 
-## 마우스로 누를 수 있는 칸들 (KeyboardOnly 가 이 칸 위의 클릭만 통과시킨다)
-func click_rects() -> Array:
-	var out: Array = []
-	if not is_visible_in_tree():
-		return out
-	for slot: ActiveSkillSlot in _slots.values():
-		if slot.visible:
-			out.append(slot.get_global_rect())
-	return out
-
-
 func slot_of(id: String) -> ActiveSkillSlot:
 	return _slots.get(id)
 
@@ -87,9 +76,3 @@ func _on_clicked(id: String) -> void:
 		use_skill.call(id)
 
 
-func _enter_tree() -> void:
-	KeyboardOnly.click_zones.append(self)
-
-
-func _exit_tree() -> void:
-	KeyboardOnly.click_zones.erase(self)

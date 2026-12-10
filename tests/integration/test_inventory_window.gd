@@ -56,11 +56,9 @@ func test_e_opens_bag_mode_away_from_shelf_and_closes() -> void:
 	expect(room.inventory_open(), "E opens the window")
 	expect(room.inventory.mode == InventoryMode.Mode.BAG, "bag mode away from shelf")
 	expect(not room.inventory.find_child("ShelfPanel", true, false).visible, "no shelf in bag mode")
-	expect(KeyboardOnly.inventory_open, "mouse allowed while open")
 	expect(not room.player.locked, "player can move in bag mode")
 	await _key(KEY_E)
 	expect(not room.inventory_open(), "E closes the window")
-	expect(not KeyboardOnly.inventory_open, "mouse blocked again after close")
 	room.free()
 
 

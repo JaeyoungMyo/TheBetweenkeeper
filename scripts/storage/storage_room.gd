@@ -635,7 +635,6 @@ func inventory_open() -> bool:
 
 func open_inventory() -> void:
 	inventory.visible = true
-	KeyboardOnly.inventory_open = true
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())
 
@@ -643,7 +642,6 @@ func open_inventory() -> void:
 func close_inventory() -> void:
 	if inventory != null:
 		inventory.visible = false
-	KeyboardOnly.inventory_open = false
 
 
 ## 전달 모드 오른쪽 포탈: 넣어 둔 아이템과 열림 / 닫힘 (INV-22)

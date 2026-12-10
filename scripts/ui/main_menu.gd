@@ -10,8 +10,6 @@ func _ready() -> void:
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	KeyboardOnly.allow_mouse = true  # 메인 메뉴는 마우스로도 누를 수 있다
-	tree_exiting.connect(func() -> void: KeyboardOnly.allow_mouse = false)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# 배경 그림 (화면을 꽉 채우고, 메뉴 글자가 읽히도록 어두운 막을 한 겹 덮는다)
 	var bg := TextureRect.new()

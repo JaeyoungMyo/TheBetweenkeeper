@@ -4606,3 +4606,11 @@ main_bg를 참고해줘"
 **User Input**: "시작을 마우스로 눌렀어. 그런데 튜토리얼 완료가 뜨지않아"
 **AI Response**: 원인: KeyboardOnly 오토로드는 메뉴 · E 창이 닫힌 게임 중 모든 마우스 입력을 막는데, 튜토리얼 말풍선 버튼은 예외 목록 (click_zones) 에 없었다. 튜토리얼 방이 click_zones 에 들어가 click_rects() 로 말풍선 버튼 사각형을 돌려주게 했고, 방을 나가면 목록에서 뺀다. 테스트 추가 (test_guide_button_passes_keyboard_only_mouse_filter). 앞 기록 (헤드리스에서 클릭이 안 닿음) 은 테스트 환경 문제가 아니라 이 차단이었다. 관련 테스트 10 통과. 전체 테스트는 ship.sh.
 **Context**: 튜토리얼 · 키보드 전용 입력 (patch 0.14.1)
+
+---
+
+## 게임 중 마우스 허용, 메뉴 마우스 버튼, TEST B-1 성공 처리 (0.15.0)
+**Timestamp**: 2026-12-11T07:05:21+09:00
+**User Input**: "게임중 마우스 입력 가능하게 해줘 막지말아줘. 다만 누른다고 케릭터가 움직이거나 하지는 않을꺼야. 게임화면에서 메뉴도 마우스로 누를수있게 해줘. test.md에서 b-1에서 완료부분만 빼고 모두 성공처리해줘"
+**AI Response**: (1) autoload/keyboard_only.gd 의 마우스 차단 (_input, allow_mouse, inventory_open, click_zones) 을 없애고 입력 액션 등록만 남겼다. 관련 호출 (메인 · 메뉴 · 보자기 창 · 스킬 칸 · 튜토리얼) 도 지웠다. (2) 오른쪽 위 "메뉴 (P · ESC)" 글자를 마우스 클릭 가능하게 했다 (toggle). (3) 테스트: 마우스 차단 테스트 2개를 지우고, 메뉴 클릭과 클릭이 캐릭터를 움직이지 않는 테스트를 추가했다. (4) TEST.md B-1 의 항목을 모두 [x] 로 했고, "완료" 항목만 [ ] 로 남겼다. (5) 기획서 조작 · KeyboardOnly 설명을 고쳤다.
+**Context**: 입력 방식 변경 (minor 0.15.0). 전체 테스트는 ship.sh.

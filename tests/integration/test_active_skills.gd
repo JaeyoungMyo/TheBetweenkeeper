@@ -108,7 +108,7 @@ func test_active_skill_bar_bottom_right_with_keys_and_cooldown() -> void:
 
 
 func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
-	# 게임 중 마우스는 막지만 스킬 칸 위의 클릭은 통과하고, 누르면 그 스킬을 쓴다
+	# 스킬 칸을 마우스로 누르면 그 스킬을 쓴다
 	var room = _room()
 	await tree.process_frame
 	for id in ["sp_gain", "speed", "dash", "find_same"]:
@@ -116,9 +116,6 @@ func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
 	var bar: ActiveSkillBar = room.skill_bar
 	bar.refresh()
 	var f: ActiveSkillSlot = bar.slot_of("find_same")
-	var center := f.get_global_rect().get_center()
-	expect(KeyboardOnly._in_click_zone(center), "click on the skill slot passes the mouse block")
-	expect(not KeyboardOnly._in_click_zone(Vector2(640, 300)), "click on the map is still blocked")
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
@@ -128,7 +125,6 @@ func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
 	dash._gui_input(ev)
 	expect(room.player.dash_wait() > 0.0, "clicking dash slot dashes (cooldown %.1f)" % room.player.dash_wait())
 	room.free()
-	expect(not KeyboardOnly._in_click_zone(center), "zone removed with the room")
 	MetaService.reset_all()
 
 

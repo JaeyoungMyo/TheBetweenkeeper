@@ -46,8 +46,6 @@ func skill_slots() -> int:
 
 func _ready() -> void:
 	super()
-	# 키보드 전용 입력 (KeyboardOnly) 은 게임 중 마우스를 막으므로, 안내 말풍선의 버튼 (시작 · 다음) 은 예외로 둔다
-	KeyboardOnly.click_zones.append(self)
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	ItemManager.bag_size = TUTORIAL_BAG  # 튜토리얼은 아이템 목록을 10개까지 들 수 있게 (정식 기본은 1)
@@ -376,15 +374,6 @@ func _on_tutorial_village_done() -> void:
 ## B3: 긴급 요청 (회복약) 이 시간 안에 실패하면 같은 요청을 다시 낸다
 func _exit_tree() -> void:
 	DungeonManager.no_failures = false
-	KeyboardOnly.click_zones.erase(self)
-
-
-## 마우스로 누를 수 있는 곳: 안내 말풍선의 버튼 (보이는 동안만)
-func click_rects() -> Array:
-	var out: Array = []
-	if _guide_button != null and _guide_button.is_visible_in_tree():
-		out.append(_guide_button.get_global_rect())
-	return out
 
 
 
