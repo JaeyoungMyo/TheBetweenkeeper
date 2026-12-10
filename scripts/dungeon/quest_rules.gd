@@ -3,12 +3,14 @@ class_name QuestRules
 extends RefCounted
 
 
-## 긴급 요청 (실제 아이템 기준): 물약 1개를 먼저 고르고, 나머지 수량은 지금 존재하는 아이템 중 잡템 (재료 · 장신구) 과 주문서 (줍는 즉시 쓰여 전달할 수 없다) 를 뺀 것에서 고른다.
+## 긴급 요청 (실제 아이템 기준): 그 던전 회복약 1개를 먼저 고르고, 나머지 수량은 지금 존재하는 아이템 중 회복약 · 무기 · 방어구 (QUEST_CATEGORIES) 에서만 고른다 (0.12.1).
 ## 고른 아이템은 각각 한 번씩만 쓰므로 요청은 항상 채울 수 있다. 물약이 없으면 요청을 만들지 않는다 (빈 배열)
 ## potion 을 주면 그 회복약만 물약 줄에 쓰고, 다른 단계의 회복약 (지난 던전의 소 · 중) 은 요청에 넣지 않는다 (마을에서 팔게 된다)
 const JUNK_CATEGORIES := ["재료", "장신구"]
-## 요청 줄에 넣지 않는 분류 (잡템 + 주문서)
+## 요청 줄에 넣지 않는 분류 (잡템 + 주문서). 요청은 QUEST_CATEGORIES 에 있는 분류만 쓰므로 참고용
 const EXCLUDED_CATEGORIES := ["재료", "장신구", "주문서"]
+## 긴급 요청에 나오는 분류: 회복약 · 무기 · 방어구 만 (0.12.1, 새 분류가 생겨도 요청에는 안 나온다)
+const QUEST_CATEGORIES := ["물약", "무기", "방어구"]
 
 
 ## 줄 수 (종류 수) 는 제한하지 않는다 (0.12.0): 그 던전 회복약 1개 + 나머지 수량은 있는 아이템 중 무작위
@@ -18,7 +20,7 @@ static func build_lines_from_items(items: Array, quantity: int, rng: RandomNumbe
 	if potions.is_empty() or quantity < 1:
 		return []
 	var first: ItemInstance = potions[rng.randi_range(0, potions.size() - 1)]
-	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and not EXCLUDED_CATEGORIES.has(it.data.category) and not stale.call(it))
+	var pool: Array = items.filter(func(it: ItemInstance) -> bool: return it != first and QUEST_CATEGORIES.has(it.data.category) and not stale.call(it))
 	# 수량을 채울 만큼 없으면 만들지 않는다 (요청은 모자라게 나오지 않는다. 0.11.0 부터 바로 쓰러짐)
 	if pool.size() < quantity - 1:
 		return []

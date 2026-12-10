@@ -286,3 +286,25 @@ func test_midboss_battle_runs_boss_quests() -> void:
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
+
+
+func test_quest_items_only_potion_weapon_armor() -> void:
+	# 0.12.1: 긴급 요청에는 회복약 · 무기 · 방어구 분류만 나온다 (재료 · 장신구 · 주문서는 많아도 안 나온다)
+	var rng := RandomNumberGenerator.new()
+	var items: Array = [_item(1, "potion_hp"), _item(2, "sword"), _item(3, "armor")]
+	var id := 10
+	for path in ["scroll"]:
+		items.append(_item(id, path)); id += 1
+	for f in DirAccess.get_files_at("res://data/items"):
+		if not f.ends_with(".tres"):
+			continue
+		var d: Resource = load("res://data/items/" + f)
+		if d.category in ["재료", "장신구"]:
+			items.append(ItemInstance.new(id, d, 0)); id += 1
+	for trial in 30:
+		rng.seed = trial
+		var lines := QuestRules.build_lines_from_items(items, 3, rng, "potion_hp")
+		for l: Dictionary in lines:
+			var cat: String = load("res://data/items/%s.tres" % str(l["item_kind"])).category
+			expect(cat in ["물약", "무기", "방어구"], "only potion / weapon / armor (%s is %s)" % [l["item_kind"], cat])
+	expect(QuestRules.build_lines_from_items(items, 4, rng, "potion_hp").is_empty(), "junk does not count toward the quantity")

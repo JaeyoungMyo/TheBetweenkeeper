@@ -4374,3 +4374,11 @@ main_bg를 참고해줘"
 2. 왜 줄1개에 템3개야? 회복약1개 default에 회복약이나 무기나 방어구 로 2개더해서 아이템 총 3개아냐?" / "야 지금 코드 아무것도 고치지말아봐. 긴급요청에 아이템이 없는게 이해가 안되서 그래. 긴급요청시 선반과 가방과 바닥에있는 템중에 선택해서 요청하게 만들어달라고 하지않았어? 그리고 긴급요청에 줄수는 고정시킨적이없어. 회복약1개에 +나머지중에 랜덤이야" / "줄수 제한을 풀어"
 **AI Response**: 0.12.0 (minor, 요청 규칙 변경). 요청은 모든 던전 2번째 전투부터 (DungeonFlow.QUEST_FIRST_BATTLE 2, 던전 1 fixed_quest_battle 2), 던전 4 · 7 시작 때 새 회복약 던지기 삭제 (던전 1 시작 꾸러미는 고정 요청 재료라 남김). 설명: 요청은 선반 · 보자기 · 바닥 아이템에서 고르지만 0.7.7 에 기획서 표 "요청 줄 (최대)" 를 실제 제한으로 적용한 것이 사용자 의도와 달랐고 물건이 있어도 요청을 못 만든 원인 (잘못 인정). 사용자 지시로 코드를 멈췄다가 "줄수 제한을 풀어" 뒤에 진행: QuestRules._build_limited · line_max 인자 삭제, dungeons.json line_max 삭제, DungeonTable 검사 · generate.py 표에서 삭제. 바꾼 파일: scripts/dungeon/quest_rules.gd, quest_controller.gd, dungeon_flow.gd, dungeon_table.gd, data/dungeons/dungeons.json, aidlc-docs/balance/generate.py, tests (test_quest_timing 2번째 전투 · 시작 꾸러미 · 줄 수 제한 없음, test_dungeon_ui, test_edge_cases), 기획서 (0.12.0 변경 기록, 4.1, 7.1, 7.2, 7.4 표, 7.5), project.godot, TEST.md, aidlc-state.md, generate.py 재생성. 검증: 자동 테스트 284개 통과 / 실패 0. 남은 것: 0.12.0 밸런스 재측정.
 **Context**: 기획서 7.1 · 7.2 · 7.4
+
+---
+
+## 긴급 요청은 회복약 · 무기 · 방어구 분류만 (0.12.1)
+**Timestamp**: 2026-12-10T11:55:47+09:00
+**User Input**: "회복약,무기,방어구 카테고리에 있는애만 긴급요청에서 나오도록 해줘. 뭔가 너랑 나랑 알고있는게많이다르구만"
+**AI Response**: 0.12.1 (patch). QuestRules.QUEST_CATEGORIES (물약 · 무기 · 방어구) 를 두고, 요청 나머지 수량은 이 분류에서만 고르게 함 (전에는 재료 · 장신구 · 주문서를 빼는 방식이라 지금 데이터로는 결과가 같았음, 지금 아이템 분류는 무기 11 · 물약 3 · 방어구 6 · 장신구 5 · 재료 51 · 주문서 1). 바꾼 파일: scripts/dungeon/quest_rules.gd, tests/unit/test_quest_timing.gd (분류 테스트 추가), 기획서 (0.12.1 변경 기록, 7.2), project.godot, TEST.md, aidlc-state.md. 검증: 자동 테스트 285개 통과 / 실패 0.
+**Context**: 기획서 7.2
