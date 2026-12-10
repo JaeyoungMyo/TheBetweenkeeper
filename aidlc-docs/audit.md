@@ -4398,3 +4398,11 @@ main_bg를 참고해줘"
 **User Input**: "회복약이 바뀌는 타이밍에는 이전 모든 회복약을 팔수있도록 판매를 변경해줘. 판매요청도 회복약(소) (중) (대) 따로 나오게 해줘." / 중간 정정: "아니 다음던전이아니라 이전던전회복약을 팔게해야지 나오지도않는 회복약을 어케파니"
 **AI Response**: 처음에 남기는 회복약 기준을 다음 던전 회복약으로 바꾸려 했으나 사용자 정정으로 되돌리고, 방금 끝낸 던전 회복약 기준을 유지했다. VillageRules: load_config 에 potion_changes (다음 던전 회복약이 다르면 true, 던전 3 · 6 뒤) 추가, reserve_for 는 지난 단계 회복약과 단계가 바뀌는 마을의 모든 회복약을 0 으로, sell_key 는 물약을 항상 이름 (회복약 (소) · (중) · (대)) 으로, keep_text 는 회복약 이름으로 적고 단계가 바뀌는 마을에서는 빼기. 테스트: test_potion_tiers 마을 판매 테스트 고침, test_village_flow 목록 키를 "회복약 (소)" 로. 버전 0.12.3: project.godot, 기획서 머리말 · 변경 기록 · 마을 판매 절, TEST.md, aidlc-state.md. 자동 테스트 289개 통과, failed=0.
 **Context**: 일반 수정 요청, 기획서 마을 판매 절 (최소 수량)
+
+---
+
+## 밸런스 시뮬레이터를 저장소에 고정 (토큰 절약)
+**Timestamp**: 2026-12-10T12:32:44+09:00
+**User Input**: "밸런스는 토큰을 너무많이먹어...자주못돌려...ㅠㅠ" / "1번으로 해줘"
+**AI Response**: 제안한 1번 (시뮬레이터를 저장소에 고정) 을 했다. tools/balance/ 에 balance_sim.gd (실제 DungeonManager · DungeonFlow · QuestController · VillageFlow · EconomyManager · MetaService · ItemManager · MagicService 를 부르고 dungeon_ui · storage_room 의 흐름을 옮긴 시뮬레이터), personas.json (초보 · 일반 · 숙련 값, persona-rules.md 를 옮김), run_balance.gd (실행기, 환경 변수 PERSONA · CAMPAIGNS · SEED · OUT · SIM_DEBUG, 실제 저장 보호), README.md 를 추가했다. 5캠페인 수 초, 같은 시드면 같은 결과임을 확인. CLAUDE.md 밸런스 규칙을 "고정 시뮬레이터로, 서브에이전트 · 새 스크립트 없이, 큰 변경 때 먼저 묻고" 로 바꿨고 persona-rules.md 8절에 연결을 적었다. 첫 측정 (0.12.3, 숙련도 적용, 5캠페인씩): 초보 5/5 환생 9 · 3.53 h, 일반 5/5 환생 5 · 2.34 h, 숙련 5/5 환생 1 · 1.07 h (aidlc-docs/balance/2026-12-10/balance-all-0.12.3-2026-12-10.md). 측정에서 물건 부족으로 요청을 못 만든 경우 6건을 찾았다 (요청이 회복약을 2개 이상 쓰는 경우, 던전 10 에서 회복약 · 무기 · 방어구가 수량 7 보다 적은 경우). 0.12.2 의 보장이 "요청 하나당 회복약 1개" 가정에 기대고 있었다. 게임 코드는 고치지 않았다 (사용자에게 보고하고 방향을 묻는다). 게임 변경이 아니라 버전은 그대로 0.12.3. 자동 테스트 289개 통과, failed=0.
+**Context**: 일반 수정 요청, CLAUDE.md 밸런스 시뮬레이션 규칙, aidlc-docs/balance/persona-rules.md 8절, tools/balance/README.md

@@ -1,0 +1,48 @@
+{
+  "_note": "패르소나 행동 값 (aidlc-docs/balance/persona-rules.md · beginner-behavior-rules.md 를 옮긴 것). 시간은 초, 확률은 0~1. 숙련도 k = 이번 캠페인의 환생 횟수",
+  "beginner": {
+    "name": "초보",
+    "pick": 2.5, "e_open": 1.5, "drag": 2.0, "move": 1.1,
+    "multi_prob": 0.3, "multi_per": 0.8, "multi_drag": 2.0,
+    "mistake": 0.05, "mistake_cost": 2.5,
+    "confuse": 0.10, "confuse_cost": 4.5,
+    "find": 0.5, "quest_margin": 0.0,
+    "auto_pick": 0.5, "auto_pick_per_k": 0.05, "auto_pick_max": 0.9,
+    "tidy": "intake", "tidy_cap": 1,
+    "collapse_skip": 0.5,
+    "sell_time": 0.7, "sell_frac": 0.5,
+    "augment": "cheapest", "augment_order": [], "reroll": false,
+    "skills": ["speed", "fail_limit", "floor_skill", "dash"],
+    "prof": {"time_rate": 0.03, "time_min": 0.6, "slot_per": 3, "slot_max": 4, "find_rate": 0.03, "find_max": 0.9, "mistake_rate": 0.05}
+  },
+  "regular": {
+    "name": "일반",
+    "pick": 2.0, "e_open": 1.0, "drag": 1.5, "move": 0.9,
+    "multi_prob": 0.6, "multi_per": 0.6, "multi_drag": 1.5,
+    "mistake": 0.03, "mistake_cost": 2.0,
+    "confuse": 0.05, "confuse_cost": 3.5,
+    "find": 0.8, "quest_margin": 0.0,
+    "auto_pick": 0.7, "auto_pick_per_k": 0.0, "auto_pick_max": 0.7,
+    "tidy": "regular", "tidy_cap": 3,
+    "collapse_skip": 0.5,
+    "sell_time": 0.75, "sell_frac": 0.5,
+    "augment": "priority", "augment_order": ["floor_add", "quest_time_add"], "reroll": false,
+    "skills": ["floor_skill", "fail_limit", "time_bonus", "boss_time", "speed", "dash", "auto_pick", "auto_pick_cd", "auto_pick_count", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill"],
+    "prof": {"time_rate": 0.015, "time_min": 0.8, "slot_per": 6, "slot_max": 2, "find_rate": 0.015, "find_max": 0.95, "mistake_rate": 0.015}
+  },
+  "expert": {
+    "name": "숙련",
+    "pick": 1.5, "e_open": 0.8, "drag": 1.2, "move": 0.7,
+    "multi_prob": 1.0, "multi_per": 0.4, "multi_drag": 1.2,
+    "mistake": 0.0, "mistake_cost": 0.0,
+    "confuse": 0.0, "confuse_cost": 0.0,
+    "find": 0.95, "quest_margin": 1.5,
+    "auto_pick": 1.0, "auto_pick_per_k": 0.0, "auto_pick_max": 1.0,
+    "tidy": "always", "tidy_cap": 99,
+    "collapse_skip": 0.0,
+    "sell_time": 0.9, "sell_frac": 1.0,
+    "augment": "priority", "augment_order": ["quest_time_add", "floor_add", "collapse_add"], "reroll": true,
+    "skills": ["floor_skill", "fail_limit", "time_bonus", "boss_time", "speed", "auto_pick", "auto_pick_cd", "auto_pick_count", "dash", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill"],
+    "prof": {"time_rate": 0.0075, "time_min": 0.9, "slot_per": 12, "slot_max": 1, "find_rate": 0.0075, "find_max": 0.99, "mistake_rate": 0.0}
+  }
+}

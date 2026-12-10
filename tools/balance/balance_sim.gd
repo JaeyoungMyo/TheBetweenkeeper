@@ -1,0 +1,958 @@
+# 밸런스 시뮬레이터 (패르소나 캠페인). 실제 게임 코드 (DungeonManager · DungeonFlow · QuestController · VillageFlow ·
+# EconomyManager · MetaService · ItemManager · MagicService) 를 그대로 부르고, 화면 (dungeon_ui · storage_room) 이 하던
+# 순서만 옮겨 적었다. 플레이어 행동은 tools/balance/personas.json 의 값으로 흉내 낸다.
+# 실행: tools/balance/run_balance.gd (README: tools/balance/README.md)
+extends Node
+
+const DT := 0.25
+const GAP_SEC := DungeonFlow.BATTLE_GAP_SECONDS
+const MAX_RUNS := 50
+const MAX_RUN_SECONDS := 4.0 * 3600.0
+const POTIONS := ["potion_hp", "potion_hp_m", "potion_hp_l"]
+
+var P: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var shelves: Array = []
+var _data_cache := {}
+
+# 플레이어
+var queue: Array = []
+var cur: Dictionary = {}
+var interrupt := false
+var loc := "center"
+var _plan_loc := "center"
+var k := 0
+var tidy_ops := 0
+var trip := ""
+var trip_stored := false
+var reserved := {}
+var find_memo := {}
+var auto_cd := 0.0
+
+# 화면 흐름
+var phase := "dungeon"
+var battle_len := 0.0
+var battle_timer := 0.0
+var gap_timer := 0.0
+var village_pending := 0.0
+var village: VillageFlow = null
+var sell_left := {}
+var sell_spent := 0.0
+var sell_budget := 0.0
+var run_clock := 0.0
+var cur_qtype := ""
+
+# 기록
+var S := {}
+var run_log: Array = []
+
+
+func setup(persona: Dictionary) -> void:
+	P = persona
+	DungeonManager.intake_ready.connect(_on_intake)
+	DungeonManager.hero_collapsed.connect(_on_collapsed)
+	DungeonManager.floor_overflow_reached.connect(func(_n: int) -> void: _end_run("over"))
+	DungeonManager.village_visit_ready.connect(_on_village_visit)
+	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
+	DungeonManager.run_cleared.connect(func() -> void: MagicService.clear(); _end_run("cleared"))
+	DungeonManager.quest_started.connect(_on_quest_started)
+	DungeonManager.quest_result.connect(_on_quest_result)
+	DungeonManager.boss_started.connect(func() -> void: tidy_ops += 1)
+	DungeonManager.midboss_started.connect(func() -> void: tidy_ops += 1)
+
+
+func _item_data(id: String) -> ItemData:
+	if not _data_cache.has(id):
+		_data_cache[id] = load("res://data/items/%s.tres" % id)
+	return _data_cache[id]
+
+
+func _stat(key: String, n: int = 1) -> void:
+	S[key] = int(S.get(key, 0)) + n
+
+
+# ---------------- 캠페인 ----------------
+
+## 캠페인 하나: 환생 0 · 포인트 0 · 스킬 없음에서 던전 10 클리어 또는 MAX_RUNS 판까지
+func run_campaign(seed_value: int) -> Dictionary:
+	rng.seed = seed_value
+	seed(seed_value)
+	MetaService.reset_all()
+	k = 0
+	S = {}
+	run_log = []
+	var order: Array = (P["skills"] as Array).duplicate()
+	var rest: Array = []
+	for s in MetaService.SKILLS:
+		if not order.has(s["id"]):
+			rest.append(s["id"])
+	_shuffle(rest)
+	order.append_array(rest)
+	var total_sec := 0.0
+	var cleared := false
+	for r in MAX_RUNS:
+		var res := _run_one(seed_value * 100 + r)
+		total_sec += float(res["sec"])
+		run_log.append(res)
+		MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth)
+		EconomyManager.set_run_sp(0)
+		EconomyManager.run_rebirth = 0
+		if res["result"] == "cleared":
+			cleared = true
+		else:
+			k += 1
+		_buy_skills(order)
+		if cleared:
+			break
+	var lv := 0
+	for s in MetaService.SKILLS:
+		lv += MetaService.level(s["id"])
+	return {"cleared": cleared, "runs": run_log.size(), "rebirths": k, "hours": total_sec / 3600.0, "skill_levels": lv, "log": run_log.duplicate(), "stats": S.duplicate()}
+
+
+func _shuffle(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t: Variant = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+func _buy_skills(order: Array) -> void:
+	for id in order:
+		while MetaService.next_cost(id) >= 0:
+			if not _ensure_req(id) or not MetaService.upgrade(id):
+				return
+
+
+func _ensure_req(id: String) -> bool:
+	var s := MetaService.skill(id)
+	if s.get("requires") == null:
+		return true
+	var req := str(s["requires"])
+	while MetaService.level(req) < int(s.get("req_level", 0)):
+		if not _ensure_req(req) or not MetaService.upgrade(req):
+			return false
+	return true
+
+
+# ---------------- 판 하나 ----------------
+
+func _run_one(seed_value: int) -> Dictionary:
+	ItemManager.reset_run()
+	EconomyManager.rng.seed = seed_value + 1
+	EconomyManager.reset_run()
+	DungeonManager.rng.seed = seed_value + 2
+	DungeonManager.reset_run()
+	MagicService.clear()
+	shelves = []
+	for i in RoomLike.START_SHELVES + MetaService.level("shelf_skill"):
+		add_shelf()
+	var extra := mini(int(P["prof"]["slot_max"]), k / int(P["prof"]["slot_per"]))
+	for i in extra:
+		add_slot_next()
+	village = VillageFlow.new(DungeonManager.delivery, func(it: ItemInstance) -> void: it.state = ItemInstance.State.INCOMING)
+	queue = []
+	cur = {}
+	interrupt = false
+	loc = "center"
+	tidy_ops = 0
+	trip = ""
+	reserved = {}
+	find_memo = {}
+	auto_cd = 0.0
+	run_clock = 0.0
+	phase = "dungeon"
+	_start_dungeon(1)
+	while phase != "over" and phase != "cleared" and run_clock < MAX_RUN_SECONDS:
+		_tick()
+	if phase != "over" and phase != "cleared":
+		phase = "over"
+	return {"result": phase, "dungeon": DungeonManager.flow.dungeon_no, "sec": run_clock, "k": k, "battle": DungeonManager.flow.battle_index, "boss": DungeonManager.flow.is_any_boss_battle()}
+
+
+func _end_run(result: String) -> void:
+	if phase == "over" or phase == "cleared":
+		return
+	phase = result
+	if result == "over":
+		_stat("over_d%d" % DungeonManager.flow.dungeon_no)
+
+
+func _tick() -> void:
+	run_clock += DT
+	auto_cd = maxf(0.0, auto_cd - DT)
+	_player(DT)
+	if phase == "over" or phase == "cleared":
+		return
+	DungeonManager._process(DT)
+	MagicService._process(DT)
+	if phase == "over" or phase == "cleared":
+		return
+	match phase:
+		"village_pending":
+			village_pending -= DT
+			if village_pending <= 0.0:
+				_open_village()
+		"village":
+			village.tick(DT)
+			sell_spent += DT
+			if village.state == VillageFlow.State.SELL and sell_spent >= sell_budget:
+				village.finish_now()
+			if village.state == VillageFlow.State.DONE:
+				_finish_village()
+		"dungeon":
+			if DungeonManager.quests.is_active():
+				return
+			var flow := DungeonManager.flow
+			if flow.state == DungeonFlow.State.IN_BATTLE:
+				battle_timer -= DT
+				DungeonManager.boss_tick(battle_len - battle_timer)
+				if battle_timer <= 0.0:
+					DungeonManager.finish_battle()
+					gap_timer = GAP_SEC
+			elif flow.state == DungeonFlow.State.READY:
+				gap_timer -= DT
+				if gap_timer <= 0.0:
+					_begin_battle()
+
+
+func _start_dungeon(no: int) -> void:
+	DungeonManager.start_dungeon(no)
+	reserved = {}
+	phase = "dungeon"
+	var kit: Array = DungeonFlow.start_drop(no)
+	var count := DungeonFlow.start_drop_count(no)
+	if count > 0:
+		_on_intake(count, kit)
+	_begin_battle()
+
+
+func _begin_battle() -> void:
+	DungeonManager.start_battle()
+	battle_len = DungeonManager.flow.battle_seconds()
+	battle_timer = battle_len
+	if P["tidy"] == "regular":
+		tidy_ops = mini(tidy_ops + 1, int(P["tidy_cap"]))
+
+
+# ---------------- 게임 신호 (dungeon_ui 와 같은 처리) ----------------
+
+func _on_intake(count: int, kinds: Array) -> void:
+	var pool: Array = DungeonManager.flow.intake_pool()
+	var ids: Array = []
+	for i in count:
+		if i >= kinds.size() and ScrollEffects.is_scroll_roll(rng):
+			ids.append(ScrollEffects.SCROLL_ITEM_ID)
+		else:
+			ids.append(kinds[i] if i < kinds.size() else pool[rng.randi_range(0, pool.size() - 1)])
+	var flow := DungeonManager.flow
+	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(flow.dungeon_no), flow.potions_needed_next())
+	EconomyManager.stat_add("intake", intake_ids.size())
+	for id in intake_ids:
+		ItemManager.create_item(_item_data(id), flow.dungeon_no)
+	tidy_ops = mini(tidy_ops + 1, int(P["tidy_cap"]))
+
+
+func _on_collapsed(_count: int) -> void:
+	_stat("collapse")
+	var stored: Array = []
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.STORED:
+			stored.append(item)
+	_shuffle(stored)
+	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
+	var skip := int(floor(n * float(P["collapse_skip"])))
+	for i in n:
+		var item: ItemInstance = stored[i]
+		if StorageService.take_out(item, shelf_of(item)):
+			StorageService.drop_at_feet(item, Vector2.ZERO)
+			_stat("collapse_items")
+			if i < skip:
+				reserved[item.instance_id] = true
+
+
+func _on_village_visit() -> void:
+	MagicService.clear()
+	phase = "village_pending"
+	village_pending = 2.5
+
+
+func _on_dungeon_completed(_no: int) -> void:
+	MagicService.clear()
+	reserved = {}
+	_buy_augment()
+
+
+func _on_quest_started() -> void:
+	var flow := DungeonManager.flow
+	cur_qtype = "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
+	_stat("q_%s" % cur_qtype)
+	interrupt = true
+
+
+func _on_quest_result(r: Dictionary) -> void:
+	if r.get("short", false):
+		var flow := DungeonManager.flow
+		var t := "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
+		_stat("short_%s" % t)
+		if OS.get_environment("SIM_DEBUG") != "":
+			var cnt := {}
+			for it: ItemInstance in DungeonManager._quest_items():
+				var c := String(it.data.category)
+				cnt[c] = int(cnt.get(c, 0)) + 1
+			var pots := 0
+			for it: ItemInstance in DungeonManager._quest_items():
+				if String(it.data.item_id) == DungeonRules.potion_for(flow.dungeon_no):
+					pots += 1
+			print("SHORT D%d 전투 %d/%d %s 수량 %s, 지금 회복약 %d, 분류 %s" % [flow.dungeon_no, flow.battle_index, flow.battle_total, t, str(flow.config["quest_quantity"]), pots, str(cnt)])
+		return
+	_stat("%s_%s" % [cur_qtype, r["result"]])
+
+
+func _buy_augment() -> void:
+	EconomyManager.refresh_offers()
+	var pick := _choose_offer()
+	if pick < 0 and bool(P["reroll"]) and EconomyManager.run_sp >= EconomyManager.reroll_price() + 0 and EconomyManager.reroll_price() <= 3:
+		if EconomyManager.reroll():
+			pick = _choose_offer()
+	if pick < 0:
+		pick = _choose_any()
+	if pick >= 0 and EconomyManager.buy_offer(pick, ItemManager, self):
+		_stat("augments")
+
+
+## 우선순위 증강 (살 수 있는 것). 없으면 -1
+func _choose_offer() -> int:
+	if P["augment"] == "cheapest":
+		return _choose_any()
+	for id in P["augment_order"]:
+		for i in EconomyManager.offers.size():
+			var a: Dictionary = EconomyManager.offers[i]
+			if a["id"] == id and EconomyManager.price_of(a) <= EconomyManager.run_sp:
+				return i
+	return -1
+
+
+## 살 수 있는 후보 중 하나: 초보는 가장 싼 것 (같으면 무작위), 나머지는 무작위
+func _choose_any() -> int:
+	var ok: Array = []
+	for i in EconomyManager.offers.size():
+		if EconomyManager.price_of(EconomyManager.offers[i]) <= EconomyManager.run_sp:
+			ok.append(i)
+	if ok.is_empty():
+		return -1
+	if P["augment"] == "cheapest":
+		var best := 1 << 30
+		for i in ok:
+			best = mini(best, EconomyManager.price_of(EconomyManager.offers[i]))
+		ok = ok.filter(func(i: int) -> bool: return EconomyManager.price_of(EconomyManager.offers[i]) == best)
+	return ok[rng.randi_range(0, ok.size() - 1)]
+
+
+# ---------------- 선반 (storage_room 대역: EconomyManager.buy_offer 가 부른다) ----------------
+
+class RoomLike:
+	const START_SHELVES := 3
+
+
+func add_shelf() -> void:
+	var fs := FacilityState.new("shelf_%d" % (shelves.size() + 1), 3, 6)
+	for i in mini(MetaService.level("slot_skill"), 6 - fs.slot_count):
+		fs.add_slot()
+	shelves.append(fs)
+	EconomyManager.shelves_full = shelves.size() >= 6
+
+
+func grant_shelf() -> bool:
+	if shelves.size() >= 6:
+		return false
+	add_shelf()
+	return true
+
+
+func add_slot_next() -> bool:
+	for fs: FacilityState in shelves:
+		if fs.slot_count < 6:
+			fs.add_slot()
+			return true
+	return false
+
+
+func shelf_of(item: ItemInstance) -> FacilityState:
+	for fs: FacilityState in shelves:
+		if fs.facility_id == item.facility_id:
+			return fs
+	return shelves[0]
+
+
+func _shelf_free() -> int:
+	var n := 0
+	for fs: FacilityState in shelves:
+		n += fs.max_items() - fs.total_items()
+	return n
+
+
+# ---------------- 마을 ----------------
+
+func _open_village() -> void:
+	phase = "village"
+	village.open({}, DungeonManager.flow.dungeon_no)
+	sell_spent = 0.0
+	sell_budget = village.time_left * float(P["sell_time"])
+	if village.state != VillageFlow.State.SELL:
+		_finish_village()
+		return
+	_auto_sell(MetaService.sell_auto_count())
+	sell_left = {}
+	for key in village.sell_list:
+		var n := int(village.sell_list[key])
+		var all := false
+		for item: ItemInstance in ItemManager.items.values():
+			if item.state != ItemInstance.State.SOLD and VillageRules.sell_key(village.config, item) == key:
+				all = item.data.category == "물약" and VillageRules.reserve_for(village.config, item) == 0
+				break
+		sell_left[key] = n if all else ceili(n * float(P["sell_frac"]))
+	_drop_plan()
+	if village.state == VillageFlow.State.DONE:
+		_finish_village()
+
+
+func _auto_sell(n: int) -> void:
+	if n <= 0:
+		return
+	var left := village.sell_list.duplicate()
+	for item: ItemInstance in ItemManager.items.values():
+		if n <= 0:
+			break
+		if item.state != ItemInstance.State.INCOMING and item.state != ItemInstance.State.STORED:
+			continue
+		var key: String = VillageRules.sell_key(village.config, item)
+		if int(left.get(key, 0)) > 0:
+			if not StorageService.prepare_for_sale(item, shelf_of(item)):
+				continue
+			left[key] -= 1
+			n -= 1
+			DungeonManager.put_in_delivery(item)
+	village.on_output_changed()
+
+
+func _finish_village() -> void:
+	village.close()
+	_drop_plan()
+	_start_dungeon(DungeonManager.flow.dungeon_no + 1)
+
+
+# ---------------- 플레이어 ----------------
+
+func _mul() -> float:
+	return maxf(float(P["prof"]["time_min"]), 1.0 - float(P["prof"]["time_rate"]) * k)
+
+
+func _p_mistake() -> float:
+	return maxf(0.0, float(P["mistake"]) - float(P["prof"]["mistake_rate"]) * k)
+
+
+func _p_confuse() -> float:
+	return maxf(0.0, float(P["confuse"]) - float(P["prof"]["mistake_rate"]) * k)
+
+
+func _p_find() -> float:
+	return minf(float(P["prof"]["find_max"]), float(P["find"]) + float(P["prof"]["find_rate"]) * k)
+
+
+func _p_auto() -> float:
+	return minf(float(P["auto_pick_max"]), float(P["auto_pick"]) + float(P["auto_pick_per_k"]) * k)
+
+
+func _speed_div() -> float:
+	return (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul()
+
+
+## 조작 한 번 (실수면 시간 추가)
+func _op(base: float) -> float:
+	var t := base * _mul()
+	if rng.randf() < _p_mistake():
+		t += float(P["mistake_cost"]) * _mul()
+		_stat("mistakes")
+	return t
+
+
+func _act(t: float, fn: Callable = Callable()) -> void:
+	queue.append({"t": t, "fn": fn})
+
+
+func _move(to: String) -> void:
+	if _plan_loc == to:
+		return
+	_plan_loc = to
+	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to)
+
+
+## 끌기 m 개: 여러 개 고르기를 쓰면 (개당 multi_per + 끌기 1회) 를 나눠 쓴다
+func _drag_times(m: int) -> Array:
+	var out: Array = []
+	var multi := m >= 2 and rng.randf() < float(P["multi_prob"])
+	for i in m:
+		var t: float = ((m * float(P["multi_per"]) + float(P["multi_drag"])) / m) * _mul() if multi else _op(float(P["drag"]))
+		out.append(t)
+	return out
+
+
+func _drop_plan() -> void:
+	queue = []
+	cur = {}
+	interrupt = false
+	if trip == "tidy" and not trip_stored:
+		tidy_ops += 1
+	trip = ""
+
+
+func _player(dt: float) -> void:
+	var left := dt
+	while left > 0.0:
+		if cur.is_empty():
+			if interrupt:
+				_drop_plan()
+			if queue.is_empty():
+				_plan()
+				if queue.is_empty():
+					return
+			cur = queue.pop_front()
+		var t: float = cur["t"]
+		if t > left:
+			cur["t"] = t - left
+			return
+		left -= t
+		var fn: Callable = cur["fn"]
+		cur = {}
+		if fn.is_valid():
+			fn.call()
+		if phase == "over" or phase == "cleared":
+			return
+
+
+func _plan() -> void:
+	_plan_loc = loc
+	trip = ""
+	trip_stored = false
+	if phase == "village" and village.state == VillageFlow.State.SELL:
+		_plan_sell()
+		return
+	if phase != "dungeon" and phase != "village_pending":
+		return
+	var flow := DungeonManager.flow
+	if DungeonManager.quests.is_active():
+		_plan_quest()
+		return
+	if flow.state == DungeonFlow.State.SLEEP:
+		if not _plan_tidy(true):
+			flow.wake_up()
+		return
+	if P["tidy"] == "always" or tidy_ops > 0:
+		if _plan_tidy(false):
+			trip = "tidy"
+			if P["tidy"] != "always":
+				tidy_ops -= 1
+
+
+func _floor_items(include_reserved: bool) -> Array:
+	var out: Array = []
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING and item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and (include_reserved or not reserved.has(item.instance_id)):
+			out.append(item)
+	return out
+
+
+func _floor_scrolls() -> Array:
+	var out: Array = []
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING and item.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
+			out.append(item)
+	return out
+
+
+## 정리 한 번: 보자기 빈자리와 선반 빈칸 중 작은 수만큼 줍고 → 선반 → E → 끌기
+func _plan_tidy(sleeping: bool) -> bool:
+	var carried: Array = ItemManager.carried_items()
+	var free := _shelf_free() - carried.size()
+	var n := mini(ItemManager.capacity() - carried.size(), free)
+	var cands := _floor_items(sleeping)
+	var scrolls := _floor_scrolls()
+	if carried.is_empty() and (n <= 0 or (cands.is_empty() and scrolls.is_empty())):
+		return false
+	var picks := mini(n, cands.size())
+	if picks > 0 or not scrolls.is_empty():
+		_move("floor")
+		var a := 0
+		if picks > 0 and MetaService.has_auto_pick() and auto_cd <= 0.0 and rng.randf() < _p_auto():
+			a = mini(picks, MetaService.auto_pick_count())
+			_act(0.5 * _mul(), func() -> void: _auto_pick(a, sleeping))
+		for i in picks - a:
+			_act(_op(float(P["pick"])), func() -> void: _pick_floor(sleeping))
+		for i in mini(2, scrolls.size()):
+			_act(_op(float(P["pick"])), _pick_scroll)
+	var total := carried.size() + picks
+	if total <= 0:
+		return true
+	_move("shelf")
+	_act(_op(float(P["e_open"])))
+	for t in _drag_times(total):
+		_act(t, _store_one)
+	return true
+
+
+func _auto_pick(a: int, include_reserved: bool) -> void:
+	auto_cd = MetaService.auto_pick_cooldown()
+	_stat("auto_pick")
+	for i in a:
+		_pick_floor(include_reserved)
+
+
+func _pick_floor(include_reserved: bool) -> void:
+	if not ItemManager.has_room():
+		return
+	var cands := _floor_items(include_reserved)
+	if cands.is_empty():
+		return
+	var it: ItemInstance = cands[rng.randi_range(0, cands.size() - 1)]
+	ItemManager.try_pick_up(it, it.world_position)
+
+
+func _pick_scroll() -> void:
+	var s := _floor_scrolls()
+	if s.is_empty():
+		return
+	var item: ItemInstance = s[0]
+	ItemManager.consume_scroll(item)
+	EconomyManager.stat_add("scroll")
+	_stat("scrolls")
+	var e := MagicService.cast(rng)
+	match e["id"]:
+		"floor_clear":
+			ItemManager.floor_to_shelves(shelves)
+		"sp_gain":
+			EconomyManager.add_run_sp(int(e["sp"]))
+		"sp_random":
+			EconomyManager.add_run_sp(rng.randi_range(int(e["sp_min"]), int(e["sp_max"])))
+
+
+## 든 것 하나를 앞 선반 · 앞 칸부터 넣는다. 자리가 없으면 발밑에 내려놓는다
+func _store_one() -> void:
+	if ItemManager.carried_ids.is_empty():
+		return
+	var id: int = ItemManager.carried_ids[0]
+	trip_stored = true
+	for fs: FacilityState in shelves:
+		for slot in fs.slot_count:
+			if ItemManager.place_carried(id, fs, slot)["ok"]:
+				return
+	_drop_carried(id)
+
+
+func _drop_carried(id: int) -> void:
+	var item: ItemInstance = ItemManager.items[id]
+	ItemManager.carried_ids.erase(id)
+	StorageService.drop_at_feet(item, Vector2.ZERO)
+
+
+## 긴급 요청: 물약 줄 먼저, 나머지는 필요 수량 순. 바닥 먼저, 모자라면 선반 (줄마다 한 번 찾기)
+func _plan_quest() -> void:
+	var q: Quest = DungeonManager.quests.quest
+	var qid := q.get_instance_id()
+	if not find_memo.has(qid):
+		find_memo = {qid: {}}
+	var memo: Dictionary = find_memo[qid]
+	if memo.get("_gave_up", false):
+		_act(DT)
+		return
+	if float(P["quest_margin"]) > 0.0 and not memo.has("_margin"):
+		memo["_margin"] = true
+		_act(float(P["quest_margin"]))  # 숙련: 요청마다 조작 여유
+	var potion := DungeonRules.potion_for(DungeonManager.flow.dungeon_no)
+	var zone := DungeonManager.delivery.counts()
+	var lines: Array = q.lines.duplicate()
+	lines.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if (a["item_kind"] == potion) != (b["item_kind"] == potion):
+			return a["item_kind"] == potion
+		return int(a["required"]) > int(b["required"]))
+	var need := {}
+	var kinds: Array = []
+	var total_need := 0
+	for l: Dictionary in lines:
+		var r := int(l["required"]) - int(zone.get(l["item_kind"], 0))
+		if r > 0:
+			need[l["item_kind"]] = r
+			kinds.append(l["item_kind"])
+			total_need += r
+	if total_need <= 0:
+		_act(DT)
+		return
+	var carried: Array = ItemManager.carried_items()
+	var keep := 0
+	var other: Array = []
+	for it: ItemInstance in carried:
+		var kind := String(it.data.item_id)
+		if int(need.get(kind, 0)) > 0:
+			need[kind] = int(need[kind]) - 1
+			keep += 1
+		else:
+			other.append(it)
+	var room := ItemManager.capacity() - carried.size()
+	if not other.is_empty() and room < total_need - keep:
+		if _shelf_free() >= other.size():
+			_move("shelf")
+			_act(_op(float(P["e_open"])))
+			for t in _drag_times(other.size()):
+				_act(t, _store_other)
+		else:
+			for it: ItemInstance in other:
+				_act(_op(2.0), _drop_if_carried.bind(it))
+		room += other.size()
+	var floor_picks: Array = []
+	var shelf_takes: Array = []
+	for kind in kinds:
+		var r: int = need[kind]
+		if r <= 0:
+			continue
+		for it: ItemInstance in ItemManager.items.values():
+			if r <= 0 or room <= 0:
+				break
+			if it.state == ItemInstance.State.INCOMING and String(it.data.item_id) == kind:
+				floor_picks.append(it)
+				r -= 1
+				room -= 1
+		if r > 0:
+			if not memo.has(kind):
+				memo[kind] = kind == potion or rng.randf() < _p_find()
+			if not memo[kind]:
+				memo["_gave_up"] = true
+				_stat("gave_up")
+				queue = []
+				_act(DT)
+				return
+			for it: ItemInstance in ItemManager.items.values():
+				if r <= 0 or room <= 0:
+					break
+				if it.state == ItemInstance.State.STORED and String(it.data.item_id) == kind:
+					shelf_takes.append(it)
+					r -= 1
+					room -= 1
+	if not floor_picks.is_empty():
+		_move("floor")
+		for it: ItemInstance in floor_picks:
+			_act(_op(float(P["pick"])), _pick_item.bind(it))
+	if not shelf_takes.is_empty():
+		_move("shelf")
+		_act(_op(float(P["e_open"])))
+		var ts := _drag_times(shelf_takes.size())
+		for i in shelf_takes.size():
+			var it: ItemInstance = shelf_takes[i]
+			_act(ts[i], _take_item.bind(it))
+	var deliver := keep + floor_picks.size() + shelf_takes.size()
+	if deliver <= 0:
+		_act(DT)
+		return
+	_move("portal")
+	_act(_op(float(P["e_open"])), _confuse_roll)
+	for t in _drag_times(deliver):
+		_act(t, _deliver_one)
+
+
+func _store_other() -> void:
+	for id in ItemManager.carried_ids:
+		var item: ItemInstance = ItemManager.items[id]
+		if not _wanted(item):
+			for fs: FacilityState in shelves:
+				for slot in fs.slot_count:
+					if ItemManager.place_carried(id, fs, slot)["ok"]:
+						return
+			_drop_carried(id)
+			return
+
+
+func _wanted(item: ItemInstance) -> bool:
+	if not DungeonManager.quests.is_active():
+		return false
+	var zone := DungeonManager.delivery.counts()
+	for l: Dictionary in DungeonManager.quests.quest.lines:
+		if l["item_kind"] == item.data.item_id and int(zone.get(item.data.item_id, 0)) < int(l["required"]):
+			return true
+	return false
+
+
+## 헷갈림: 엉뚱한 것 (지난 단계 회복약 먼저) 을 같이 넣어 포탈이 맵에 뱉는다
+func _confuse_roll() -> void:
+	if rng.randf() >= _p_confuse():
+		return
+	_stat("confused")
+	var cur_potion := DungeonRules.potion_for(DungeonManager.flow.dungeon_no)
+	var pick: ItemInstance = null
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.STORED:
+			if POTIONS.has(String(it.data.item_id)) and String(it.data.item_id) != cur_potion:
+				pick = it
+				break
+			if pick == null:
+				pick = it
+	queue.push_front({"t": float(P["confuse_cost"]) * _mul(), "fn": Callable()})
+	if pick != null and StorageService.take_out(pick, shelf_of(pick)):
+		StorageService.drop_at_feet(pick, Vector2.ZERO)
+
+
+func _deliver_one() -> void:
+	for id in ItemManager.carried_ids:
+		var item: ItemInstance = ItemManager.items[id]
+		if _wanted(item):
+			ItemManager.carried_ids.erase(id)
+			DungeonManager.put_in_delivery(item)
+			return
+
+
+## 판매: 판매 목록에서 고른 것을 든 것 → 바닥 → 선반 순으로 보자기만큼 가져와 포탈에 넣는다
+func _plan_sell() -> void:
+	var left := sell_left.duplicate()
+	var cfg: Dictionary = village.config
+	var carried: Array = ItemManager.carried_items()
+	var keep := 0
+	var other: Array = []
+	for it: ItemInstance in carried:
+		var key: String = VillageRules.sell_key(cfg, it)
+		if int(left.get(key, 0)) > 0:
+			left[key] = int(left[key]) - 1
+			keep += 1
+		else:
+			other.append(it)
+	if not other.is_empty():
+		_move("shelf")
+		_act(_op(float(P["e_open"])))
+		for t in _drag_times(other.size()):
+			_act(t, _store_unsold)
+	var room := ItemManager.capacity() - keep
+	var floor_picks: Array = []
+	var shelf_takes: Array = []
+	for state in [ItemInstance.State.INCOMING, ItemInstance.State.STORED]:
+		for it: ItemInstance in ItemManager.items.values():
+			if room <= 0:
+				break
+			if it.state != state or it.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
+				continue
+			var key: String = VillageRules.sell_key(cfg, it)
+			if int(left.get(key, 0)) > 0:
+				left[key] = int(left[key]) - 1
+				room -= 1
+				(floor_picks if state == ItemInstance.State.INCOMING else shelf_takes).append(it)
+	if keep + floor_picks.size() + shelf_takes.size() <= 0:
+		village.finish_now()
+		return
+	if not floor_picks.is_empty():
+		_move("floor")
+		var a := 0
+		if MetaService.has_auto_pick() and auto_cd <= 0.0 and rng.randf() < _p_auto():
+			a = mini(floor_picks.size(), MetaService.auto_pick_count())
+			auto_cd = MetaService.auto_pick_cooldown()
+			_act(0.5 * _mul())
+		for i in floor_picks.size():
+			var it: ItemInstance = floor_picks[i]
+			_act(0.0 if i < a else _op(float(P["pick"])), _pick_item.bind(it))
+	if not shelf_takes.is_empty():
+		_move("shelf")
+		_act(_op(float(P["e_open"])))
+		var ts := _drag_times(shelf_takes.size())
+		for i in shelf_takes.size():
+			var it: ItemInstance = shelf_takes[i]
+			_act(ts[i], _take_item.bind(it))
+	_move("portal")
+	_act(_op(float(P["e_open"])))
+	for t in _drag_times(keep + floor_picks.size() + shelf_takes.size()):
+		_act(t, _sell_one)
+
+
+func _store_unsold() -> void:
+	for id in ItemManager.carried_ids:
+		var item: ItemInstance = ItemManager.items[id]
+		if int(sell_left.get(VillageRules.sell_key(village.config, item), 0)) <= 0:
+			for fs: FacilityState in shelves:
+				for slot in fs.slot_count:
+					if ItemManager.place_carried(id, fs, slot)["ok"]:
+						return
+			_drop_carried(id)
+			return
+
+
+func _sell_one() -> void:
+	if village.state != VillageFlow.State.SELL:
+		return
+	for id in ItemManager.carried_ids:
+		var item: ItemInstance = ItemManager.items[id]
+		var key: String = VillageRules.sell_key(village.config, item)
+		if int(sell_left.get(key, 0)) > 0:
+			ItemManager.carried_ids.erase(id)
+			DungeonManager.put_in_delivery(item)
+			village.on_output_changed()
+			if item.state == ItemInstance.State.SOLD:
+				sell_left[key] = int(sell_left[key]) - 1
+				_stat("sold")
+			return
+
+
+func _pick_item(it: ItemInstance) -> void:
+	if it.state == ItemInstance.State.INCOMING:
+		ItemManager.try_pick_up(it, it.world_position)
+
+
+func _take_item(it: ItemInstance) -> void:
+	if it.state == ItemInstance.State.STORED:
+		ItemManager.take_out(it, shelf_of(it))
+
+
+func _drop_if_carried(it: ItemInstance) -> void:
+	if ItemManager.carried_ids.has(it.instance_id):
+		_drop_carried(it.instance_id)
+
+
+# ---------------- 요약 표 ----------------
+
+func _median(a: Array) -> float:
+	if a.is_empty():
+		return 0.0
+	var b := a.duplicate()
+	b.sort()
+	var n := b.size()
+	return float(b[n / 2]) if n % 2 == 1 else (float(b[n / 2 - 1]) + float(b[n / 2])) / 2.0
+
+
+func report(results: Array, seed_base: int) -> String:
+	var out := PackedStringArray()
+	var reb: Array = []
+	var hrs: Array = []
+	var clears := 0
+	var agg := {}
+	out.append("## %s · %d캠페인 (시드 %d + c, 게임 %s)" % [P["name"], results.size(), seed_base, ProjectSettings.get_setting("application/config/version")])
+	out.append("")
+	out.append("| 캠페인 | 클리어 | 판 수 | 환생 | 시간 | 스킬 레벨 합 | 판마다 (도달 던전 · 분) |")
+	out.append("|---|---|---|---|---|---|---|")
+	for i in results.size():
+		var r: Dictionary = results[i]
+		if r["cleared"]:
+			clears += 1
+			reb.append(r["rebirths"])
+			hrs.append(r["hours"])
+		var runs := PackedStringArray()
+		for x: Dictionary in r["log"]:
+			runs.append("D%d%s·%.0f" % [x["dungeon"], "클리어" if x["result"] == "cleared" else "", float(x["sec"]) / 60.0])
+		out.append("| %d | %s | %d | %d | %.2f h | %d | %s |" % [i + 1, "O" if r["cleared"] else "X", r["runs"], r["rebirths"], r["hours"], r["skill_levels"], ", ".join(runs)])
+		for key in r["stats"]:
+			agg[key] = int(agg.get(key, 0)) + int(r["stats"][key])
+	out.append("")
+	out.append("- 클리어 %d / %d, 클리어까지 환생 중앙값 %.1f, 시간 중앙값 %.2f h" % [clears, results.size(), _median(reb), _median(hrs)])
+	var overs := PackedStringArray()
+	for d in range(1, 11):
+		overs.append("D%d %d" % [d, int(agg.get("over_d%d" % d, 0))])
+	out.append("- 게임오버 던전별: %s" % " · ".join(overs))
+	for t in ["normal", "midboss", "boss"]:
+		var started := int(agg.get("q_%s" % t, 0))
+		var ok := int(agg.get("%s_success" % t, 0))
+		out.append("- 요청 %s: %d건, 성공 %d (%.0f%%), 물건 부족 (바로 쓰러짐) %d" % [{"normal": "일반", "midboss": "중간 보스", "boss": "보스"}[t], started, ok, 100.0 * ok / maxi(1, started), int(agg.get("short_%s" % t, 0))])
+	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
+	return "\n".join(out)
