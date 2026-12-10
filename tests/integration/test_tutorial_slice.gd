@@ -217,3 +217,21 @@ func test_tutorial_has_only_core_lessons() -> void:
 	for kept in ["1. 아이템 적재", "1. 여러 개 꺼내기", "2. 긴급 퀘스트", "3. 수면", "4. 마을 판매", "튜토리얼 완료", "모험하면서"]:
 		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()
+
+
+func test_last_step_button_finishes_tutorial() -> void:
+	# 마지막 단계의 "시작" 버튼 (pressed) 은 튜토리얼을 끝내고 완료를 저장한다
+	SaveService.delete_save()
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	room._guide_running = true
+	room._steps = room._build_steps()
+	room._step = room._steps.size() - 1
+	room._show_step()
+	expect(room._guide_button.visible and room._guide_button.text == "시작", "last step shows the 시작 button")
+	room._guide_button.pressed.emit()
+	expect(room.completed and SaveService.tutorial_done_saved(), "pressing 시작 finishes and saves the tutorial")
+	room.free()
+	SaveService.delete_save()
