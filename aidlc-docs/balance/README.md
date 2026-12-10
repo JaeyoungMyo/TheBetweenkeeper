@@ -11,6 +11,10 @@
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
 | `augments.md` | 증강 목록, 등급, 값, 증강 가격 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
+| `persona-rules.md` · `beginner-behavior-rules.md` | 밸런스 시뮬레이션 패르소나 규칙 | `tools/balance/personas.json` 에 같은 값 |
+
+## 밸런스 시뮬레이션 (2026-12-10 부터)
+저장소의 고정 시뮬레이터로 돌린다: `PERSONA=<beginner|regular|expert> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법 · 행동 모델은 `tools/balance/README.md`. 결과는 날짜 폴더에 적는다.
 
 ## 값을 바꾸는 법
 1. 원본 파일을 고친다 (아래 표).
@@ -19,7 +23,8 @@
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec`, `intake_potion_ratio` (입고 회복약 비율), `boss_*` · `midboss_*` (보스 · 중간 보스) |
+| 마을 최소 수량 | `data/village/village.json` | `sell_reserve_by_dungeon` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |

@@ -4422,3 +4422,11 @@ main_bg를 참고해줘"
 **User Input**: "그리고 최종적으로 b로 고쳐줘" / (중간에 멈춘 뒤) "B로 해줘. 그리고 아이템이 늘어남에 따라(던전이 진행됨에따라) 드랍 아이템 에서 일정부분은 무조건 회복약이 나오게해줘. 개수는 너가 정해봐"
 **AI Response**: B: QuestRules.build_lines_from_items 에 keep_potions 인자 (이 요청 뒤에 나올 요청 수만큼 회복약을 무작위 줄 후보의 맨 뒤로 미뤄, 다른 아이템으로 못 채울 때만 씀), QuestController 가 spec.keep_potions 를 넘기고 DungeonManager.start_battle (같은 전투의 남은 일반 요청 수 due - 1 - i) · boss_tick (남은 보스 요청 수 boss_queue.size()) 이 정한다. 입고 회복약 비율: dungeons.json intake_potion_ratio (1 ~ 3 = 0.10, 4 ~ 6 = 0.15, 7 · 8 = 0.20, 9 · 10 = 0.25, 제가 정함), DungeonFlow.intake_potions(size) = max(1, 올림(입고 수 x 비율), potions_needed_next), dungeon_ui._on_intake 와 시뮬레이터가 사용. 테스트 3개 추가 (test_quest_supply: 회복약 남기기 · keep_potions 전달 · 비율). 기획서 변경 기록 · 7.2 · 입고 규칙 2곳, TEST.md, aidlc-state.md, project.godot 0.12.5. 자동 테스트 292개 통과, failed=0. 고정 시뮬레이터 세 패르소나 20캠페인씩 물건 부족 0건 (aidlc-docs/balance/2026-12-10/balance-all-0.12.5-2026-12-10.md).
 **Context**: 일반 수정 요청, 기획서 7.2 · 입고 규칙, tools/balance
+
+---
+
+## 미비한 문서 갱신 (하루 마무리)
+**Timestamp**: 2026-12-10T12:49:03+09:00
+**User Input**: "모든 문서 미비한거 업데이트 진행해줘. 오늘 업무는끝! 대신 내가 요청하거나 너가답변한거에서 뭔가 토큰을 줄일수있는 방법에 있을까? 이번 테스터들 테스트돌리는것처럼"
+**AI Response**: 문서만 고쳤다 (코드 변경 없음, 버전 그대로 0.12.5). 기획서 17절 확정 규칙 요약의 긴급 요청 (두 번째 전투부터, 회복약 · 무기 · 방어구 · 포탈, 다음 요청 몫 회복약, 시간 멈춤, 못 만들면 쓰러짐) · 입고 (회복약 비율) · 마을 판매 (회복약 단계별, 단계가 바뀌는 마을) 줄을 지금 규칙으로 고침. aidlc-docs/balance/generate.py: 던전 표에 입고 회복약 비율 열, 마을 최소 수량 값, README 에 고정 시뮬레이터 · 새 키 (intake_potion_ratio, boss_* · midboss_*, sell_reserve_by_dungeon) 를 넣고 다시 생성 (dungeon-difficulty.md · README.md). u3 domain-entities 의 DungeonConfig 키 (line_max 제거), aidlc-state.md 에 밸런스 측정 위치. 토큰 절약 방법은 답변으로만 제안 (적용은 사용자 결정).
+**Context**: 일반 수정 요청, 기획서 17절, aidlc-docs/balance

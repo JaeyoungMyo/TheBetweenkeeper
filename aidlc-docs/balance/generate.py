@@ -71,6 +71,7 @@ def gen_dungeons():
             f'{tl}초', x["quest_reward_sp"],
             f"{sell_time}초",
             x["sleep_sec"],
+            f'{round(x.get("intake_potion_ratio", 0) * 100)}%',
         ])
     kinds_txt = "\n".join(f"{i + 1}. {order[i]} ({it.get(order[i], {}).get('name', '')})" for i in range(len(order)))
     return f"""# 던전 난이도 값 (자동 생성)
@@ -79,11 +80,12 @@ def gen_dungeons():
 
 ## 표
 
-{table(["던전", "이름", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량, 줄)", "제한 시간", "긴급 SP", "마을 판매 시간", "수면(초)"], rows)}
+{table(["던전", "이름", "전투 수", "드랍 (전투당)", "드랍 기대치", "입고 종류", "긴급 요청 (수 x 수량)", "제한 시간", "긴급 SP", "마을 판매 시간", "수면(초)", "입고 회복약 비율"], rows)}
 
 열 설명:
 - 드랍 기대치 = 전투 수 평균 x 드랍 평균 (던전 한 번에 떨어지는 대략의 개수)
 - 제한 시간 = `quest_time_limit_sec` (0.7.3 부터 20초 고정, 스킬 · 증강 보너스 제외)
+- 입고 회복약 비율 = `intake_potion_ratio` (0.12.5): 입고 수 x 비율 (올림) 만큼은 무조건 그 던전 회복약. 다음 입고 전까지 나올 요청 수가 더 크면 그만큼 (최소 1)
 - 마을 판매 시간 = 전투 수 평균 x 드랍 평균 x 아이템당 {vil["sell_sec_per_item"]}초 (최소 {vil["sell_min_time"]}초, `data/village/village.json`)
 
 ## 입고 종류 순서 (던전이 깊어질수록 앞에서부터 늘어난다, `data/dungeons/dungeon_items.json`. 주문서는 입고 풀에 없고 입고 1개당 1.5% 추첨)
@@ -94,7 +96,7 @@ def gen_dungeons():
 ## 마을 판매
 - 마을 방문 중 제한 시간 동안 전달 영역에 넣은 아이템이 팔린다. 퀘스트가 아니며 성공 · 실패는 없다
 - 판매한 아이템 {vil["sell_items_per_sp"]}개마다 SP 1 (`sell_items_per_sp`)
-- 분류별 보관 최소치는 던전마다 다르다 (`sell_reserve_by_dungeon`, 기획서 6.2절). 최소치를 넘는 것만 판다. 표에 없는 분류 (재료 · 장신구) 는 `sell_reserve_default` ({vil['sell_reserve_default']}) 개를 남긴다
+- 분류별 보관 최소치는 던전마다 다르다 (`sell_reserve_by_dungeon`, 기획서 6.2절, 방금 끝낸 던전 기준): {" / ".join(f"{i + 1}: " + " · ".join(f"{k} {v}" for k, v in r.items()) for i, r in enumerate(vil["sell_reserve_by_dungeon"]))}. 회복약은 소 · 중 · 대 따로 팔고, 회복약 단계가 바뀌는 마을 (던전 3 · 6 뒤) 은 회복약을 남기지 않는다 (0.12.3). 최소치를 넘는 것만 판다. 표에 없는 분류 (재료 · 장신구) 는 `sell_reserve_default` ({vil['sell_reserve_default']}) 개를 남긴다
 - 시간이 끝나면 남은 아이템은 맵으로 돌아간다. 많이 비울수록 다음 던전을 더 채울 수 있다
 - 선반 한 칸에는 아이템 {slot_limit}개까지 들어간다 (무게 없음, `SLOT_ITEM_LIMIT`)
 """
@@ -189,6 +191,10 @@ def gen_readme():
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
 | `augments.md` | 증강 목록, 등급, 값, 증강 가격 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
+| `persona-rules.md` · `beginner-behavior-rules.md` | 밸런스 시뮬레이션 패르소나 규칙 | `tools/balance/personas.json` 에 같은 값 |
+
+## 밸런스 시뮬레이션 (2026-12-10 부터)
+저장소의 고정 시뮬레이터로 돌린다: `PERSONA=<beginner|regular|expert> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법 · 행동 모델은 `tools/balance/README.md`. 결과는 날짜 폴더에 적는다.
 
 ## 값을 바꾸는 법
 1. 원본 파일을 고친다 (아래 표).
@@ -197,7 +203,8 @@ def gen_readme():
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |
 |---|---|---|
-| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec` |
+| 던전 난이도, 드랍 개수, 긴급 요청 | `data/dungeons/dungeons.json` | `battle_min/max`, `intake_min/max`, `intake_kinds`, `quest_count`, `quest_quantity`, `quest_time_limit_sec`, `quest_reward_sp`, `sleep_sec`, `intake_potion_ratio` (입고 회복약 비율), `boss_*` · `midboss_*` (보스 · 중간 보스) |
+| 마을 최소 수량 | `data/village/village.json` | `sell_reserve_by_dungeon` |
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
