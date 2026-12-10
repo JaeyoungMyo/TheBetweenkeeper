@@ -27,7 +27,7 @@
     "collapse_skip": 0.5,
     "sell_time": 0.75, "sell_frac": 0.5,
     "augment": "priority", "augment_order": ["floor_add", "quest_time_add"], "reroll": false,
-    "skills": ["floor_skill", "fail_limit", "time_bonus", "boss_time", "speed", "dash", "auto_pick", "auto_pick_cd", "auto_pick_count", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill", "auto_sort", "auto_sort_cd"],
+    "skills": ["floor_skill", "bag_skill", "shelf_skill", "slot_skill", "auto_sort", "auto_sort_cd", "fail_limit", "time_bonus", "boss_time", "speed", "dash", "auto_pick", "auto_pick_cd", "auto_pick_count", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill"],
     "prof": {"time_rate": 0.015, "time_min": 0.8, "slot_per": 6, "slot_max": 2, "find_rate": 0.015, "find_max": 0.95, "mistake_rate": 0.015}
   },
   "expert": {
@@ -42,7 +42,7 @@
     "collapse_skip": 0.0,
     "sell_time": 0.9, "sell_frac": 1.0,
     "augment": "priority", "augment_order": ["quest_time_add", "floor_add", "collapse_add"], "reroll": true,
-    "skills": ["floor_skill", "fail_limit", "time_bonus", "boss_time", "speed", "auto_pick", "auto_pick_cd", "auto_pick_count", "dash", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill", "auto_sort", "auto_sort_cd"],
+    "skills": ["floor_skill", "bag_skill", "shelf_skill", "slot_skill", "auto_sort", "auto_sort_cd", "fail_limit", "time_bonus", "boss_time", "speed", "auto_pick", "auto_pick_cd", "auto_pick_count", "dash", "find_same", "reroll_free", "bag_skill", "shelf_skill", "slot_skill"],
     "prof": {"time_rate": 0.0075, "time_min": 0.9, "slot_per": 12, "slot_max": 1, "find_rate": 0.0075, "find_max": 0.99, "mistake_rate": 0.0}
   }
 }
