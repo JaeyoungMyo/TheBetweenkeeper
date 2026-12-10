@@ -35,13 +35,6 @@ var _theme: Texture2D
 const HERO_H := 22.0
 const HERO_SPEED := 180.0
 const FAINT_SEC := 1.2
-## 용사 그림 (샘플, 0.12.7): 걷기 시트 4프레임 (프레임당 64x64) 과 쓰러짐 그림. 없으면 위 코드 모양을 쓴다
-const WALK_SHEET_PATH := "res://art/ui/dungeon_bar/hero_walk_sheet.png"
-const FAINT_SPRITE_PATH := "res://art/ui/dungeon_bar/hero_faint.png"
-const SPRITE_FRAME := 64.0
-const SPRITE_DRAW := 48.0  # 화면에 그리는 크기 (프레임 64px 의 약 3/4)
-const WALK_FPS := 8.0
-static var _tex_cache := {}
 var _walking := false
 var _hero_x := -1.0
 var _walk_t := 0.0
@@ -196,33 +189,11 @@ func _hero_target_x() -> float:
 	return x0
 
 
-## 그림 파일을 한 번만 읽어 쓴다. 파일이 없으면 null (코드 모양으로 그린다)
-static func _load_tex(path: String) -> Texture2D:
-	if not _tex_cache.has(path):
-		var img := Image.load_from_file(path)
-		_tex_cache[path] = ImageTexture.create_from_image(img) if img != null and not img.is_empty() else null
-	return _tex_cache[path]
-
-
 func _draw_hero() -> void:
 	if _total <= 0 or _hero_x < 0.0:
 		return
 	var r := inner_rect()
-	# 틀이 있으면 칸 막대 (노란색 · 하늘색 칸) 안쪽, 칸의 아랫edge 에 발을 댄다 (칸 위에 겹쳐서 걷는다). 틀이 없으면 칸 막대 위
-	var base := Vector2(_hero_x, BAR_TOP - 4.0)
-	if _theme != null:
-		base = Vector2(_hero_x, r.end.y - 2.0)
-	var walk_tex := _load_tex(WALK_SHEET_PATH)
-	var faint_tex := _load_tex(FAINT_SPRITE_PATH)
-	if walk_tex != null and faint_tex != null:
-		var feet := base + Vector2(-SPRITE_DRAW * 0.5, 0)
-		if _faint_left > 0.0:
-			draw_texture_rect(faint_tex, Rect2(feet + Vector2(-SPRITE_DRAW * 0.5, -SPRITE_DRAW), Vector2(SPRITE_DRAW, SPRITE_DRAW)), false)
-		else:
-			var frame := int(_walk_t * WALK_FPS) % 4 if _walking else 0
-			var src := Rect2(frame * SPRITE_FRAME, 0, SPRITE_FRAME, SPRITE_FRAME)
-			draw_texture_rect_region(walk_tex, Rect2(feet + Vector2(0, -SPRITE_DRAW), Vector2(SPRITE_DRAW, SPRITE_DRAW)), src)
-		return
+	var base := Vector2(_hero_x, r.end.y - THEME_BAR_H - 4.0 if _theme != null else BAR_TOP - 4.0)
 	var col := Color(0.97, 0.93, 0.85)
 	var line := Color(0.2, 0.12, 0.1)
 	if _faint_left > 0.0:
