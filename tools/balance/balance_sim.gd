@@ -639,7 +639,7 @@ func _quest_wants(item: ItemInstance) -> bool:
 		return false
 	var in_zone: Dictionary = DungeonManager.delivery.counts()
 	for l: Dictionary in DungeonManager.quests.quest.lines:
-		if l["item_kind"] == item.data.item_id and int(in_zone.get(item.data.item_id, 0)) < int(l["required"]):
+		if QuestRules.line_matches(l["item_kind"], item.data) and int(in_zone.get(l["item_kind"], 0)) < int(l["required"]):
 			return true
 	return false
 
@@ -734,8 +734,12 @@ func _plan_quest() -> void:
 	var keep := 0
 	var other: Array = []
 	for it: ItemInstance in carried:
-		var kind := String(it.data.item_id)
-		if int(need.get(kind, 0)) > 0:
+		var kind := ""
+		for k in need.keys():
+			if int(need[k]) > 0 and QuestRules.line_matches(k, it.data):
+				kind = k
+				break
+		if kind != "":
 			need[kind] = int(need[kind]) - 1
 			keep += 1
 		else:
@@ -760,7 +764,7 @@ func _plan_quest() -> void:
 		for it: ItemInstance in ItemManager.items.values():
 			if r <= 0 or room <= 0:
 				break
-			if it.state == ItemInstance.State.INCOMING and String(it.data.item_id) == kind:
+			if it.state == ItemInstance.State.INCOMING and QuestRules.line_matches(kind, it.data):
 				floor_picks.append(it)
 				r -= 1
 				room -= 1
@@ -776,7 +780,7 @@ func _plan_quest() -> void:
 			for it: ItemInstance in ItemManager.items.values():
 				if r <= 0 or room <= 0:
 					break
-				if it.state == ItemInstance.State.STORED and String(it.data.item_id) == kind:
+				if it.state == ItemInstance.State.STORED and QuestRules.line_matches(kind, it.data):
 					shelf_takes.append(it)
 					r -= 1
 					room -= 1
@@ -818,7 +822,7 @@ func _wanted(item: ItemInstance) -> bool:
 		return false
 	var zone := DungeonManager.delivery.counts()
 	for l: Dictionary in DungeonManager.quests.quest.lines:
-		if l["item_kind"] == item.data.item_id and int(zone.get(item.data.item_id, 0)) < int(l["required"]):
+		if QuestRules.line_matches(l["item_kind"], item.data) and int(zone.get(l["item_kind"], 0)) < int(l["required"]):
 			return true
 	return false
 
