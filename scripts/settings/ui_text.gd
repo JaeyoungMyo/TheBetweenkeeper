@@ -80,6 +80,7 @@ const EN := {
 	"스킬 (예정)": "Skills (coming)",
 	"같은 아이템 찾기 (스킬)": "Find same item (skill)",
 	"자동 줍기 (스킬)": "Auto pick (skill)",
+	"자동 정리 (스킬)": "Auto sort (skill)",
 	"리롤": "Reroll",
 	"넘기기 · 구매": "Skip · buy",
 	"개발용 메뉴": "Debug menu",

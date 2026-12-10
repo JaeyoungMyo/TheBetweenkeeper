@@ -4542,3 +4542,19 @@ main_bg를 참고해줘"
 **User Input**: "todo리스트항목중에 어떤게 진행이 좋을지 판단해봐"
 **AI Response**: feature-todo.md 의 남은 항목 (1 용사 · 3 시크릿 엔딩 · 6 액티브 스킬 · 7 맵 효과, 8 보스 그림) 을 비교해 6번 (액티브 스킬 하나 더) 을 먼저 하자고 추천했다. 이유: 그림 · 사용자 디자인 문서 없이 코드로 끝나고, 정할 것이 스킬 종류 하나뿐. 다음은 7번, 3번은 그림 · 규칙 결정이 많아 뒤로. 1번은 사용자가 문서를 다시 쓰기로 해 보류. 코드 변경 없음.
 **Context**: aidlc-docs/backlog/feature-todo.md
+
+---
+
+## 액티브 스킬 자동 정리 구현 방법 의논
+**Timestamp**: 2026-12-11T06:35:59+09:00
+**User Input**: "자동 정리로 해줘. 바로 코딩하지말고 어떻게 구현할지등을 나랑 의논해보자"
+**AI Response**: 코드 변경 없이 구현안을 정리해 물었다: 넣는 칸 순서 (같은 종류 칸 → 빈 칸), 거리 무관, 전달 선반 제외, 긴급 요청 아이템 남김, 주문서 제외, 쿨타임 40초 + 강화, 트리 자리 (칸 늘리기 아래, 12 SP), 즉시 넣기 + 알림, 키 3.
+**Context**: aidlc-docs/backlog/feature-todo.md 6번
+
+---
+
+## 자동 정리 스킬 구현 (0.13.0) · 문서만 바뀌면 테스트 생략
+**Timestamp**: 2026-12-11T06:35:59+09:00
+**User Input**: "방금처럼 audit만 넣거나처럼 코드변경이없으면 따로 테스트는 돌리지말아줘. 그리고 추천대로 진행해줘"
+**AI Response**: (1) tools/ship.sh: 코드 · 데이터 변경 없이 문서 (md 등) 만 바뀌면 테스트를 건너뛰고 바로 커밋 · push (CLAUDE.md master 합치기 규칙에도 적음, 이전 커밋 d0c303a). (2) 자동 정리 (3) 구현: ItemManager.bag_to_shelves (같은 종류 칸 → 빈 칸, keep 콜백), storage_room.auto_sort · 쿨타임 · 스킬 칸, dungeon_ui 가 wants_for_quest 를 keep_for_quest 로 넘김, MetaService.has_auto_sort · auto_sort_cooldown, skills.json auto_sort (12 SP) · auto_sort_cd (8 · 12 · 16 SP), KeyBindings 3 (고정 키에서 뺌), ActiveSkillBar 네 번째 칸, 스킬 트리 자리 · 코드 아이콘, 조작 안내 · 번역. 기획서 키 표 · 스킬 표 · 트리 · 설정 절, feature-todo 6번 [x], code-map 갱신. 테스트 3개 추가 (test_active_skills), 관련 테스트 통과 (active_skills 13 · key_bindings 7 · settings 16 · skill 21 등 failed 0). 남은 것: 밸런스 시뮬레이터 패르소나는 이 스킬을 쓰지 않음, 실제 플레이 확인.
+**Context**: feature-todo.md 6번, 기획서 3.1 · 5.4 · 설정 절 (버전 0.13.0, minor)

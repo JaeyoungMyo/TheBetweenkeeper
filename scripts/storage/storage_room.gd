@@ -29,6 +29,8 @@ var inventory: InventoryWindow
 ## 플레이어가 전달구역 위에 서 있는지 · 전달구역이 열렸는지 (던전 UI 가 채운다)
 var zone_check: Callable
 var zone_open_check: Callable
+## 자동 정리가 보자기에 남길 아이템 (긴급 요청에 필요한 것). dungeon_ui 가 wants_for_quest 를 넣는다
+var keep_for_quest: Callable
 ## 전달 모드 끌어 놓기 (던전 UI 가 채운다): zone_deliver(ids) -> 넣은 개수, zone_take_back(ids) -> 되찾은 개수
 var zone_deliver: Callable
 var zone_take_back: Callable
@@ -397,6 +399,9 @@ func _process(_d: float) -> void:
 	_auto_cd = maxf(0.0, _auto_cd - _d)
 	if Input.is_action_just_pressed("auto_pick"):
 		use_active_skill("auto_pick")
+	_sort_cd = maxf(0.0, _sort_cd - _d)
+	if Input.is_action_just_pressed("auto_sort"):
+		use_active_skill("auto_sort")
 	_update_find_highlight(_d)
 
 
@@ -421,6 +426,13 @@ func use_active_skill(id: String) -> void:
 				show_message("자동 줍기 준비 중 (%d초)" % ceili(_auto_cd))
 			elif auto_pick() > 0:
 				_auto_cd = MetaService.auto_pick_cooldown()  # 하나도 못 주웠으면 쿨타임을 쓰지 않는다
+		"auto_sort":
+			if not MetaService.has_auto_sort():
+				return
+			if _sort_cd > 0.0:
+				show_message("자동 정리 준비 중 (%d초)" % ceili(_sort_cd))
+			elif auto_sort() > 0:
+				_sort_cd = MetaService.auto_sort_cooldown()  # 하나도 못 넣었으면 쿨타임을 쓰지 않는다
 
 
 func _has_active_skill(id: String) -> bool:
@@ -429,6 +441,8 @@ func _has_active_skill(id: String) -> bool:
 			return MetaService.has_dash()
 		"auto_pick":
 			return MetaService.has_auto_pick()
+		"auto_sort":
+			return MetaService.has_auto_sort()
 	return MetaService.has_find_same()
 
 
@@ -438,6 +452,8 @@ func _active_cooldown(id: String) -> Array:
 		return [player.dash_wait(), MetaService.dash_cooldown()]
 	if id == "auto_pick":
 		return [_auto_cd, MetaService.auto_pick_cooldown()]
+	if id == "auto_sort":
+		return [_sort_cd, MetaService.auto_sort_cooldown()]
 	return [_find_cd, MetaService.find_same_cooldown()]
 
 
@@ -471,6 +487,33 @@ func auto_pick() -> int:
 	if got > 0:
 		show_message("자동 줍기: %d개" % got)
 	return got
+
+
+## 자동 정리 쿨타임 남은 시간 (초)
+var _sort_cd := 0.0
+
+
+## 자동 정리 (키 3): 보자기 아이템을 거리와 상관없이 같은 종류가 있는 선반 칸 → 빈 칸에 넣는다 (ItemManager.bag_to_shelves).
+## 전달 선반에는 넣지 않고, 긴급 요청에 필요한 아이템은 보자기에 남긴다. 넣은 개수를 돌려준다
+func auto_sort() -> int:
+	if ItemManager.carried_ids.is_empty():
+		show_message("보자기에 정리할 아이템이 없습니다")
+		return 0
+	var states: Array = []
+	for s in shelves:
+		states.append(s.state)
+	var from_world := player.bag_world_position()
+	var moved: Array = ItemManager.bag_to_shelves(states, keep_for_quest)
+	for it: ItemInstance in moved:
+		for s in shelves:
+			if s.state.facility_id == it.facility_id:
+				_fly_icon(it, from_world, s.bounds().get_center())
+	_refresh()
+	if moved.is_empty():
+		show_message("정리할 자리가 없습니다 (같은 종류 칸 · 빈 칸이 없어요)")
+	else:
+		show_message("자동 정리: %d개" % moved.size())
+	return moved.size()
 
 
 ## 같은 아이템 찾기 (숫자 1, KEY-12): 들고 있는 아이템과 같은 종류를 바닥에서 잠깐 밝게 보여 준다

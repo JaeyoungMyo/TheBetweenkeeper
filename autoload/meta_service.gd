@@ -192,6 +192,15 @@ func auto_pick_count() -> int:
 	return int(_skill_cfg("auto_pick_count", 1)) + int(_skill_cfg("auto_pick_count_add", 2)) * level("auto_pick_count")
 
 
+## 자동 정리 (액티브, 키 3): 배웠는지, 쿨타임 (초). 값은 skills.json auto_sort_*
+func has_auto_sort() -> bool:
+	return level("auto_sort") >= 1
+
+
+func auto_sort_cooldown() -> float:
+	return float(_skill_cfg("auto_sort_cooldown", 40.0)) - float(_skill_cfg("auto_sort_cooldown_cut", 5.0)) * level("auto_sort_cd")
+
+
 ## skills.json 의 스킬 밖 설정값 하나
 var _cfg_cache: Dictionary = {}
 

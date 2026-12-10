@@ -317,7 +317,7 @@ func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 ## AC-25-3: 스킬은 12종이다
 func test_ac_25_3_twelve_skills() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
-	expect(d is Dictionary and (d["skills"] as Array).size() == 19, "19 skills (획득 SP 증가 루트, 줍기 범위 · 자동 줍기 3종, 보스 요청 시간 추가)")
+	expect(d is Dictionary and (d["skills"] as Array).size() == 21, "21 skills (획득 SP 증가 루트, 줍기 범위 · 자동 줍기 3종, 보스 요청 시간, 자동 정리 2종 추가)")
 
 
 ## AC-12-3: 10번째 던전을 클리어하면 수면 · 마을 없이 판이 끝나고, SP 를 적립하고 저장을 지운다 (FR-31)

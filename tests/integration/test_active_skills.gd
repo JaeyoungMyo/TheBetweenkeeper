@@ -219,3 +219,91 @@ func test_auto_pick_slot_and_tree() -> void:
 		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
 	room.free()
 	MetaService.reset_all()
+
+
+func _sort_room():
+	var room = _room()
+	await tree.process_frame
+	for it in room.tutorial_items:
+		it.state = ItemInstance.State.SOLD  # 튜토리얼 기본 아이템은 이 검사에서 뺀다
+	return room
+
+
+func _carry(room, path: String):
+	var it = room.add_item(load(path), room.player.position)
+	expect(ItemManager.try_pick_up(it, it.world_position), "picked %s" % path)
+	return it
+
+
+func test_auto_sort_same_kind_then_empty_slot() -> void:
+	# 자동 정리: 같은 종류가 있는 칸 먼저, 없으면 빈 칸. 섞인 칸은 새로 만들지 않는다
+	var room = await _sort_room()
+	expect(not MetaService.has_auto_sort(), "locked before learning")
+	MetaService.levels["auto_sort"] = 1
+	var im = tree.root.get_node("ItemManager")
+	var st: FacilityState = room.shelves[0].state
+	for slot in st.slot_count:
+		st.slot_items[slot].clear()
+	# 칸 1 에 검 하나를 미리 둔다
+	var stored_sword = _carry(room, "res://data/items/sword.tres")
+	im.place_carried(stored_sword.instance_id, st, 1)
+	var sword = _carry(room, "res://data/items/sword.tres")
+	var bread = _carry(room, "res://data/items/bread.tres")
+	room.use_active_skill("auto_sort")
+	expect(im.carried_ids.is_empty(), "bag emptied (%d left)" % im.carried_ids.size())
+	expect(st.slot_items[1].has(sword.instance_id), "sword joined the sword slot")
+	expect(st.slot_items[0].has(bread.instance_id), "bread went to the first empty slot")
+	expect(room._sort_cd > 39.0, "cooldown 40s started (%.1f)" % room._sort_cd)
+	var again = _carry(room, "res://data/items/bread.tres")
+	room.use_active_skill("auto_sort")
+	expect(im.carried_ids.has(again.instance_id), "blocked during cooldown")
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_sort_keeps_quest_items_and_no_cooldown_when_nothing_moved() -> void:
+	var room = await _sort_room()
+	MetaService.levels["auto_sort"] = 1
+	var im = tree.root.get_node("ItemManager")
+	room.use_active_skill("auto_sort")
+	expect(room._sort_cd == 0.0, "empty bag: no cooldown spent")
+	var sword = _carry(room, "res://data/items/sword.tres")
+	var bread = _carry(room, "res://data/items/bread.tres")
+	room.keep_for_quest = func(it: ItemInstance) -> bool: return it.data.item_id == sword.data.item_id
+	room.use_active_skill("auto_sort")
+	expect(im.carried_ids.has(sword.instance_id) and not im.carried_ids.has(bread.instance_id), "quest item stays in the bag")
+	room._sort_cd = 0.0
+	room.keep_for_quest = Callable()
+	# 같은 종류 칸 · 빈 칸이 하나도 없으면 넣지 않고 쿨타임도 쓰지 않는다
+	for s in room.shelves:
+		for slot in s.state.slot_count:
+			if s.state.slot_items[slot].is_empty():
+				s.state.slot_items[slot].append(-1)
+	room.use_active_skill("auto_sort")
+	expect(im.carried_ids.has(sword.instance_id) and room._sort_cd == 0.0, "no room: item stays, no cooldown")
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_sort_levels_slot_key_and_tree() -> void:
+	var room = await _sort_room()
+	MetaService.levels["auto_sort"] = 1
+	var cds := []
+	for lv in range(0, 4):
+		MetaService.levels["auto_sort_cd"] = lv
+		cds.append(MetaService.auto_sort_cooldown())
+	expect(cds == [40.0, 35.0, 30.0, 25.0], "cooldown 40 35 30 25 (got %s)" % [cds])
+	for id in ["sp_gain", "speed", "dash", "find_same", "auto_pick"]:
+		MetaService.levels[id] = 1
+	var bar: ActiveSkillBar = room.skill_bar
+	bar.refresh()
+	var a: ActiveSkillSlot = bar.slot_of("auto_sort")
+	expect(a.visible and a.key_text() == "3", "auto sort slot with key 3 (%s)" % a.key_text())
+	expect(a.get_global_rect().end.x > bar.slot_of("auto_pick").get_global_rect().end.x, "fourth, rightmost slot")
+	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort")[0]
+	expect(s["requires"] == "slot_skill" and s["kind"] == "active" and s["costs"].size() == 1 and int(s["costs"][0]) == 12, "auto sort hangs under slot skill, 12 SP")
+	expect(MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort_cd")[0]["requires"] == "auto_sort", "cooldown skill requires auto sort")
+	for id in ["auto_sort", "auto_sort_cd"]:
+		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
+	room.free()
+	MetaService.reset_all()

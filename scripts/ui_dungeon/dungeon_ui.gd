@@ -95,6 +95,7 @@ func _ready() -> void:
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
 	room.zone_open_check = Callable(self, "zone_open")
+	room.keep_for_quest = Callable(self, "wants_for_quest")
 	room.zone_deliver = Callable(self, "deliver_ids")
 	room.zone_take_back = Callable(self, "take_back_ids")
 

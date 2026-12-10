@@ -1,4 +1,4 @@
-# 액티브 스킬 칸 (화면 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기) 을 아이콘 + 단축키로 보여 주고,
+# 액티브 스킬 칸 (화면 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리) 을 아이콘 + 단축키로 보여 주고,
 # 쿨타임은 주문서 효과 아이콘처럼 원형 호와 남은 초로 보여 준다. 마우스로 칸을 누르면 그 스킬을 쓴다
 class_name ActiveSkillBar
 extends Control
@@ -12,6 +12,7 @@ const SKILLS := [
 	{"id": "dash", "action": "dash", "icon": "dash"},
 	{"id": "find_same", "action": "find_same", "icon": "find_same"},
 	{"id": "auto_pick", "action": "auto_pick", "icon": "auto_pick"},
+	{"id": "auto_sort", "action": "auto_sort", "icon": "auto_sort"},
 ]
 const READY_COLOR := Color(1.0, 0.84, 0.3)
 const WAIT_COLOR := Color(0.55, 0.57, 0.62)

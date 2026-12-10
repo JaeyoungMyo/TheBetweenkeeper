@@ -378,6 +378,42 @@
         "한 번에 5개",
         "한 번에 7개"
       ]
+    },
+    {
+      "id": "auto_sort",
+      "name": "자동 정리 (3)",
+      "kind": "active",
+      "costs": [
+        12
+      ],
+      "desc": "보자기에 든 아이템을 같은 종류가 있는 선반 칸에, 없으면 빈 칸에 한 번에 넣는다 (거리 상관없음, 전달 선반 · 긴급 요청에 필요한 아이템 제외). 쿨타임 40초",
+      "col": 3,
+      "row": 3,
+      "req_level": 1,
+      "requires": "slot_skill",
+      "effects": [
+        "보자기 아이템을 선반에 한 번에 정리 · 쿨타임 40초"
+      ]
+    },
+    {
+      "id": "auto_sort_cd",
+      "name": "자동 정리 쿨타임",
+      "kind": "passive",
+      "costs": [
+        8,
+        12,
+        16
+      ],
+      "desc": "자동 정리 쿨타임 -5초 (레벨마다, 40초 → 25초)",
+      "col": 3,
+      "row": 4,
+      "req_level": 1,
+      "requires": "auto_sort",
+      "effects": [
+        "쿨타임 35초",
+        "쿨타임 30초",
+        "쿨타임 25초"
+      ]
     }
   ],
   "speed_per_level": 0.2,
@@ -397,5 +433,7 @@
   "auto_pick_cooldown": 30.0,
   "auto_pick_cooldown_cut": 5.0,
   "auto_pick_count": 1,
-  "auto_pick_count_add": 2
+  "auto_pick_count_add": 2,
+  "auto_sort_cooldown": 40.0,
+  "auto_sort_cooldown_cut": 5.0
 }

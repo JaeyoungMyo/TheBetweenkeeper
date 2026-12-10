@@ -26,7 +26,7 @@
 | 마을 판매 | `VillageRules` (`load_config`, `sell_key`, `reserve_for`, `keep_text`, `time_limit`) | `VillageFlow` (`open`, `build_list`, `_sell_ready`, `tick`, `finish_now`) | `dungeon_ui`: `_on_village_visit`, `_open_village`, `_auto_sell`, `_process_village`, `_finish_village` |
 | 증강 (던전 끝) | `AugmentPool` | `EconomyManager` (`refresh_offers`, `buy_offer`, `choose_augment`, `price_of`, `reroll`) | `growth_ui.gd` (`open_run_end`) |
 | 스킬 · 환생 · 포인트 | - | `MetaService` (`upgrade`, `requirement_met`, `bank`, 스킬별 효과 함수) | `skill_panel.gd` |
-| 선반 · 보자기 · 줍기 | `SlotRules`, `CarryRules`, `FloorRules`, `StorageService`, `InventoryMode` | `ItemManager` (`try_pick_up`, `place_carried`, `take_out`, `drop_stored`, `floor_to_shelves`), `FacilityState` | `storage_room.gd` (`add_shelf`, `grant_shelf`, `add_slot_next`, `auto_pick`, `_use_scroll`, `shelf_of`), `inventory_window.gd` (E 창), `player_controller.gd` (이동 속도) |
+| 선반 · 보자기 · 줍기 | `SlotRules`, `CarryRules`, `FloorRules`, `StorageService`, `InventoryMode` | `ItemManager` (`try_pick_up`, `place_carried`, `take_out`, `drop_stored`, `floor_to_shelves`, `bag_to_shelves` = 자동 정리), `FacilityState` | `storage_room.gd` (`add_shelf`, `grant_shelf`, `add_slot_next`, `auto_pick`, `auto_sort`, `_use_scroll`, `shelf_of`), `inventory_window.gd` (E 창), `player_controller.gd` (이동 속도) |
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
 | 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |

@@ -16,7 +16,7 @@ func test_rebind_to_used_key_swaps_the_two_actions() -> void:
 
 
 func test_fixed_keys_are_rejected() -> void:
-	for key in [KEY_P, KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_3, KEY_4, KEY_F1]:
+	for key in [KEY_P, KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_4, KEY_F1]:
 		var r := KeyBindings.rebind(KeyBindings.defaults(), "dash", key)
 		expect(not r["ok"] and r["reason"] == "fixed_key", "fixed key %d rejected" % key)
 		expect(r["binds"]["dash"] == KEY_SHIFT, "binding unchanged after reject")
@@ -52,6 +52,7 @@ func test_new_default_layout() -> void:
 	expect(d["interact"] == KEY_SPACE and d["open_shelf"] == KEY_E and d["dash"] == KEY_SHIFT and d["find_same"] == KEY_1, "Space · E · Shift · 1")
 	expect(d["auto_pick"] == KEY_2, "auto pick = 2 (rebindable, no longer a fixed key)")
 	expect(not KeyBindings.FIXED_KEYS.has(KEY_2), "2 is not fixed any more")
+	expect(d["auto_sort"] == KEY_3 and not KeyBindings.FIXED_KEYS.has(KEY_3), "auto sort = 3 (rebindable)")
 	for gone in ["drop_item", "mark_item"]:
 		expect(not d.has(gone), "%s removed" % gone)
 	for gone in ["drop_item", "mark_item", "shelf_up", "shelf_left", "slot_1", "slot_6"]:
