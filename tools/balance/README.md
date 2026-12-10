@@ -10,7 +10,7 @@ PERSONA=regular CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run
 
 | 환경 변수 | 뜻 | 기본 |
 |---|---|---|
-| `PERSONA` | `beginner` · `regular` · `expert` | `regular` |
+| `PERSONA` | `beginner` · `regular` | `regular` |
 | `CAMPAIGNS` | 캠페인 수 (캠페인마다 환생 0 · 포인트 0 · 스킬 없음에서 시작, 던전 10 클리어 또는 50판) | 5 |
 | `SEED` | 시드 기준 (캠페인 c = SEED + c). 같은 시드면 결과가 같다 | 20261600 |
 | `OUT` | 요약 표를 쓸 파일 (없으면 화면에만) | 없음 |
