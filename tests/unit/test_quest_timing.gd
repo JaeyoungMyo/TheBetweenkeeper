@@ -95,9 +95,9 @@ func test_final_boss_gets_more_time_for_more_items() -> void:
 		while flow.battle_index < flow.battle_total:
 			flow.begin_battle()
 			if flow.is_midboss_battle():
-				expect(is_equal_approx(flow.boss_quest_time_limit(), 15.0 + MetaService.boss_time_bonus()), "mid-boss quest keeps 15 s")
+				expect(is_equal_approx(flow.boss_quest_time_limit(), float(flow.config["boss_quest_time_limit_sec"]) + MetaService.boss_time_bonus()), "mid-boss quest keeps 15 s")
 			if flow.is_boss_battle():
-				var want := 15.0 + 4.0 * flow.midboss_battles.size() + MetaService.boss_time_bonus()
+				var want := float(flow.config["boss_quest_time_limit_sec"]) + 4.0 * flow.midboss_battles.size() + MetaService.boss_time_bonus()
 				expect(is_equal_approx(flow.boss_quest_time_limit(), want), "dungeon %d final boss limit %.0f s" % [no, want])
 			flow.finish_battle()
 
@@ -168,13 +168,13 @@ func test_boss_battle_is_the_last_battle() -> void:
 				var times := flow.boss_quest_times()
 				expect(times.size() >= 2 and times.size() <= 3, "2-3 boss quests (%s)" % str(times))
 				for k in times.size():
-					var end_at := float(times[k]) + 15.0
+					var end_at := float(times[k]) + float(flow.config["boss_quest_time_limit_sec"])
 					expect(float(times[k]) < 36.0, "boss quest inside the boss clock (%s)" % str(times))
 					if k + 1 < times.size():
 						expect(float(times[k + 1]) - float(times[k]) >= 11.0, "at least 11 s of boss clock to clean up between quests (%s)" % str(times))
 				var spec := flow.boss_quest_spec()
 				var add := flow.midboss_battles.size()
-				expect(int(spec["quantity"]) >= 1 + add and int(spec["quantity"]) <= 2 + add and is_equal_approx(float(spec["time_limit"]), 15.0 + 4.0 * add), "small, short boss quest")
+				expect(int(spec["quantity"]) >= 1 + add and int(spec["quantity"]) <= 2 + add and is_equal_approx(float(spec["time_limit"]), float(flow.config["boss_quest_time_limit_sec"]) + 4.0 * add), "small, short boss quest")
 			elif not flow.is_midboss_battle():
 				expect(is_equal_approx(flow.battle_seconds(), 12.0), "normal battle 12 s (0.11.0)")
 			flow.finish_battle()
@@ -196,7 +196,7 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 	expect(DungeonManager.boss_queue.size() >= 2, "boss quests scheduled (%s)" % str(DungeonManager.boss_queue))
 	expect(not DungeonManager.quests.is_active(), "no quest right at the start")
 	DungeonManager.boss_tick(2.5)
-	expect(DungeonManager.quests.is_active() and is_equal_approx(DungeonManager.quests.quest.time_limit, 15.0), "first boss quest (15 s) starts")
+	expect(DungeonManager.quests.is_active() and is_equal_approx(DungeonManager.quests.quest.time_limit, float(DungeonManager.flow.config["boss_quest_time_limit_sec"])), "first boss quest starts at the dungeon base limit")
 	var left := DungeonManager.boss_queue.size()
 	DungeonManager.boss_tick(35.0)
 	expect(DungeonManager.boss_queue.size() == left, "next boss quest waits while one is active (0.9.0)")
@@ -219,7 +219,7 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 	var normal := float(flow.quest_spec()["time_limit"])
 	for lv in range(0, 6):
 		MetaService.levels["boss_time"] = lv
-		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 15.0 + lv), "level %d: boss limit %d s" % [lv, 15 + lv])
+		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 11.0 + lv), "level %d: boss limit %d s" % [lv, 11 + lv])
 		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), normal), "regular quest limit unchanged")
 	while flow.battle_index < flow.battle_total - 1:
 		flow.begin_battle()
