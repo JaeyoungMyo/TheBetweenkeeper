@@ -1,0 +1,46 @@
+# 코드 지도 (어디에 무엇이 있나)
+
+큰 파일 (`dungeon_ui.gd` 938줄, `storage_room.gd` 909줄 등) 을 다 읽기 전에 이 표로 자리를 찾는다. 함수 이름으로 적었으니 `grep -n "func 이름"` 으로 바로 간다. 구조가 바뀌면 이 문서도 고친다.
+
+## 데이터 (값은 코드가 아니라 여기서 바꾼다)
+
+| 무엇 | 파일 · 키 |
+|---|---|
+| 던전 (전투 수, 입고, 요청 수 · 수량 · 시간, 보스 · 중간 보스, 입고 회복약 비율) | `data/dungeons/dungeons.json` (`battle_*`, `intake_*`, `quest_*`, `boss_*`, `midboss_*`, `intake_potion_ratio`) |
+| 던전별 입고 풀 (잡템 포함) | `data/dungeons/dungeon_items.json` |
+| 마을 판매 (시간, 최소 수량) | `data/village/village.json` (`sell_reserve_by_dungeon`) |
+| 스킬 · 판 포인트 | `data/skills/skills.json` |
+| 증강 · 등급 · 가격 | `data/augments/augments.json`, `rarity.json`, `data/economy/economy.json` |
+| 아이템 (이름 · 분류) | `data/items/*.tres` |
+| 값 표 문서 다시 만들기 | `python3 aidlc-docs/balance/generate.py` |
+
+## 흐름별 위치
+
+| 흐름 | 순수 규칙 (테스트하기 쉬움) | 상태 · 진행 | 화면 쪽 |
+|---|---|---|---|
+| 던전 진행 (전투 · 쉬는 시간 · 보스 · 수면) | `DungeonRules` (`midboss_battles`, `spawn_battles_in`, `ensure_potion`, `potion_for`) | `DungeonFlow` (`start`, `begin_battle`, `finish_battle`, `battle_seconds`, `boss_quest_times`, `boss_quest_spec`, `quest_spec`, `potions_needed_next`, `intake_potions`, `begin_sleep` · `tick_sleep`) / `DungeonManager` (`start_dungeon`, `start_battle`, `boss_tick`, `finish_battle`, `_process` = 바닥 게임오버 · 요청 시간 · 수면) | `dungeon_ui.gd`: `_start_dungeon`, `_begin_battle`, `_process` (요청 중이면 시간 멈춤) |
+| 입고 | `DungeonRules.ensure_potion`, `ScrollEffects.is_scroll_roll` | `DungeonFlow.intake_pool`, `fixed_intake_kinds`, `start_drop` | `dungeon_ui._on_intake` (회복약 보장 · 주문서 1.5%) |
+| 긴급 요청 | `QuestRules.build_lines_from_items` (회복약 1 + 회복약 · 무기 · 방어구 무작위, `keep_potions`) | `QuestController` (`spawn`, `_start` = short 판정 · `before_start` 흩기 · `_evaluate`, `activate_pending`), `Quest`, `DeliverySpace` / `DungeonManager._quest_items` (선반 · 바닥 · 손 · 포탈), `_outcome` · `_handle` | `dungeon_ui`: `deliver_ids`, `wants_for_quest`, `_on_quest_result` |
+| 쓰러짐 | `MetaService.collapse_drop_ratio` | `FailureCounter`, `DungeonManager._handle` → `hero_collapsed` | `dungeon_ui._on_hero_collapsed` (선반 → 바닥) |
+| 게임오버 · 판 끝 | `DungeonManager.floor_limit` | `DungeonManager._process` → `floor_overflow_reached` / `run_cleared` | `dungeon_ui._show_game_over`, `_on_run_cleared`, `_bank_run` |
+| 마을 판매 | `VillageRules` (`load_config`, `sell_key`, `reserve_for`, `keep_text`, `time_limit`) | `VillageFlow` (`open`, `build_list`, `_sell_ready`, `tick`, `finish_now`) | `dungeon_ui`: `_on_village_visit`, `_open_village`, `_auto_sell`, `_process_village`, `_finish_village` |
+| 증강 (던전 끝) | `AugmentPool` | `EconomyManager` (`refresh_offers`, `buy_offer`, `choose_augment`, `price_of`, `reroll`) | `growth_ui.gd` (`open_run_end`) |
+| 스킬 · 환생 · 포인트 | - | `MetaService` (`upgrade`, `requirement_met`, `bank`, 스킬별 효과 함수) | `skill_panel.gd` |
+| 선반 · 보자기 · 줍기 | `SlotRules`, `CarryRules`, `FloorRules`, `StorageService`, `InventoryMode` | `ItemManager` (`try_pick_up`, `place_carried`, `take_out`, `drop_stored`, `floor_to_shelves`), `FacilityState` | `storage_room.gd` (`add_shelf`, `grant_shelf`, `add_slot_next`, `auto_pick`, `_use_scroll`, `shelf_of`), `inventory_window.gd` (E 창), `player_controller.gd` (이동 속도) |
+| 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
+| 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
+| 튜토리얼 | - | - | `tutorial_storage.gd` |
+| 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
+
+## 신호 (DungeonManager → 화면)
+
+`intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`
+
+## 도구
+
+| 도구 | 쓰임 |
+|---|---|
+| `tools/bump_version.py <새 버전> "<요약>" ["<변경 줄>" ...]` | 버전 올리기: `project.godot`, 기획서 머리말 · 변경 기록 새 절, `TEST.md` 머리말, `aidlc-state.md` 를 한 번에 |
+| `tools/ship.sh "<커밋 메시지>"` | 마무리: master 받기 → 전체 테스트 → `TEST.md` · `aidlc-state.md` 테스트 수 갱신 → 커밋 → 브랜치 push → master fast-forward |
+| `tools/balance/run_balance.gd` | 밸런스 시뮬레이션 (`tools/balance/README.md`) |
+| `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd` | 관련 테스트만 빠르게 |

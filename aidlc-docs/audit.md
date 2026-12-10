@@ -4430,3 +4430,11 @@ main_bg를 참고해줘"
 **User Input**: "모든 문서 미비한거 업데이트 진행해줘. 오늘 업무는끝! 대신 내가 요청하거나 너가답변한거에서 뭔가 토큰을 줄일수있는 방법에 있을까? 이번 테스터들 테스트돌리는것처럼"
 **AI Response**: 문서만 고쳤다 (코드 변경 없음, 버전 그대로 0.12.5). 기획서 17절 확정 규칙 요약의 긴급 요청 (두 번째 전투부터, 회복약 · 무기 · 방어구 · 포탈, 다음 요청 몫 회복약, 시간 멈춤, 못 만들면 쓰러짐) · 입고 (회복약 비율) · 마을 판매 (회복약 단계별, 단계가 바뀌는 마을) 줄을 지금 규칙으로 고침. aidlc-docs/balance/generate.py: 던전 표에 입고 회복약 비율 열, 마을 최소 수량 값, README 에 고정 시뮬레이터 · 새 키 (intake_potion_ratio, boss_* · midboss_*, sell_reserve_by_dungeon) 를 넣고 다시 생성 (dungeon-difficulty.md · README.md). u3 domain-entities 의 DungeonConfig 키 (line_max 제거), aidlc-state.md 에 밸런스 측정 위치. 토큰 절약 방법은 답변으로만 제안 (적용은 사용자 결정).
 **Context**: 일반 수정 요청, 기획서 17절, aidlc-docs/balance
+
+---
+
+## 토큰 절약 도구 · 규칙 추가
+**Timestamp**: 2026-12-10T12:52:11+09:00
+**User Input**: "응 그렇게 해줘"
+**AI Response**: 제안한 1 ~ 3번 도구와 4 · 7번 규칙을 넣었다. tools/bump_version.py (project.godot · 기획서 머리말 · 변경 기록 새 절 · TEST.md · aidlc-state.md 버전을 한 번에, 복사본에서 확인), tools/ship.sh (master 받기 → 전체 테스트 → 테스트 수 갱신 → 커밋 → 브랜치 · master push, 이 커밋에 처음 사용), aidlc-docs/code-map.md (흐름별 파일 · 함수 · 신호 · 도구 지도). CLAUDE.md: 보고는 표 위주로 짧게, 버전은 bump_version.py, master 합치기는 ship.sh, 토큰 절약 규칙 절 (code-map 먼저, 고치는 중에는 TEST_ONLY, 출력은 요약 줄만). 게임 변경이 아니라 버전 그대로 0.12.5.
+**Context**: 일반 수정 요청, CLAUDE.md
