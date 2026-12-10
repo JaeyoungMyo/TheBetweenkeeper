@@ -4734,3 +4734,11 @@ main_bg를 참고해줘"
 **User Input**: "보스 요청 시간 스킬 값 올리고 전용 증강도 만들어줘"
 **AI Response**: 스킬 "보스 요청 시간 +" 레벨당 +1초 → +2초 (최대 +10초, skills.json boss_time_per_level 2, 설명 · 효과 문구 갱신). 증강 "보스 요청 시간" (boss_time_add, 희귀, +5초) 을 augments.json 에 추가, DungeonFlow.boss_quest_time_limit 에 더함 (보스 · 중간 보스). 테스트 기대값 (quest_timing, 증강 탭 11 → 12) 맞춤, 관련 테스트 통과. 난이도 측정은 아직 안 함. 버전 0.15.9.
 **Context**: 밸런스 조정 (보스 요청 시간 스킬 · 보스 전용 증강).
+
+---
+
+## 시뮬레이터에 0.15.9 보스 요청 시간 반영 (측정 중)
+**Timestamp**: 2026-12-11T08:29:37+09:00
+**User Input**: "해당 내용을 모두 시뮬레이터에 반영하고 초보랑 일반이랑 전문가 돌려봐"
+**AI Response**: 보스 요청 시간 스킬 (+2초) 은 게임 설정을 그대로 읽어 자동 반영. 보스 전용 증강 boss_time_add 를 일반 · 숙련 증강 우선순위 목록 끝에 추가 (personas.json). persona-rules.md 에 0.15.9 반영 기록. 초보 · 일반 · 숙련 5캠페인 측정 중 (summary-{beginner,regular,expert}-0.15.9.md).
+**Context**: 밸런스 시뮬레이션 (0.15.9 반영).
