@@ -41,6 +41,9 @@ const FAINT_SPRITE_PATH := "res://art/ui/dungeon_bar/hero_faint.png"
 const SPRITE_FRAME := 64.0
 const SPRITE_DRAW := 32.0  # 칸 막대에 맞춰 화면에 그리는 크기 (그림 원본의 절반)
 const WALK_FPS := 8.0
+## 3번 던전 틀의 오른쪽 바위 윗면 가운데 (틀 그림 픽셀 좌표). 걷지 않을 때 용사가 여기 선다
+const ROCK_THEME := 3
+const ROCK_TOP := Vector2(937, 89)
 static var _tex_cache := {}
 var _walking := false
 var _hero_x := -1.0
@@ -209,6 +212,10 @@ func _draw_hero() -> void:
 		return
 	var r := inner_rect()
 	var base := Vector2(_hero_x, r.end.y - THEME_BAR_H - 4.0 if _theme != null else BAR_TOP - 4.0)
+	# 쉬는 동안 (걷지 않을 때) 3번 던전 틀의 오른쪽 바위 위에 올라선다 (그림 좌표 기준 바위 윗면 가운데)
+	if _theme != null and _theme_no == ROCK_THEME and not _walking:
+		var d := theme_rect()
+		base = d.position + ROCK_TOP * (d.size.x / _theme.get_size().x)
 	var walk_tex := _load_tex(WALK_SHEET_PATH)
 	var faint_tex := _load_tex(FAINT_SPRITE_PATH)
 	if walk_tex != null and faint_tex != null:

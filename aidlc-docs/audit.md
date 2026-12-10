@@ -4478,3 +4478,11 @@ main_bg를 참고해줘"
 **User Input**: "이거를 일단 샘플이지만 넣자. 자세한건 더 바꿔야할듯하네" (첨부 이미지 2장: 걷기 4프레임 시트, 쓰러짐 그림)
 **AI Response**: 첨부 이미지를 투명 배경 PNG 로 정리해 art/ui/dungeon_bar/hero_walk_sheet.png (256x64, 4프레임 64x64) 와 hero_faint.png (64x64) 로 저장했다. dungeon_progress_bar.gd 의 _draw_hero 가 그림을 쓰도록 바꿨고, 그림 파일이 없으면 기존 코드 모양을 그린다. 화면에는 32px 로 그린다. 관련 테스트 7개 통과 (failed 0). 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다. 남은 것: 그림 자세 · 크기는 나중에 다시 만든다.
 **Context**: 기능 TODO 1번 그림 항목 (샘플 적용), 버전 0.12.7 (패치)
+
+---
+
+## 용사 쉴 때 바위 위에 서기 (0.12.8)
+**Timestamp**: 2026-12-10T15:56:15+09:00
+**User Input**: "그 바위로 올라가게 해줘."
+**AI Response**: 용사가 걷지 않을 때 (쉬는 중) 3번 던전 틀의 오른쪽 바위 윗면 가운데에 서도록 바꿨다 (scripts/ui_dungeon/dungeon_progress_bar.gd, ROCK_TOP = 틀 그림 좌표 (937, 89)). 걸을 때는 칸 위를 걷는다. 다른 던전 틀에는 바위 위치를 넣지 않았다 (쉬는 중에도 칸 위에 선다). 캡처로 바위 위에 선 모습을 확인했다. 관련 테스트 7개 통과 (failed 0). 전체 테스트 · 커밋 · master 합치기는 tools/ship.sh 로 한다.
+**Context**: 용사 샘플 그림 후속 (버전 0.12.8, 패치)
