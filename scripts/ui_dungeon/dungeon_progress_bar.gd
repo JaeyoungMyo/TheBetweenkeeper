@@ -41,10 +41,6 @@ const FAINT_SPRITE_PATH := "res://art/ui/dungeon_bar/hero_faint.png"
 const SPRITE_FRAME := 64.0
 const SPRITE_DRAW := 48.0  # 화면에 그리는 크기 (프레임 64px 의 약 3/4)
 const WALK_FPS := 8.0
-## 틀 그림에서 틀 윗edge 의 y (그림 픽셀 좌표). 용사의 발이 여기에 닿는다 (10장 모두 약 23~28)
-const FRAME_TOP := 24.0
-## 용사 발을 틀 윗edge 보다 이만큼 더 위에 둔다 (진행 바 위에 떠서 걷는 느낌)
-const HERO_LIFT := 12.0
 static var _tex_cache := {}
 var _walking := false
 var _hero_x := -1.0
@@ -212,11 +208,10 @@ func _draw_hero() -> void:
 	if _total <= 0 or _hero_x < 0.0:
 		return
 	var r := inner_rect()
-	# 틀이 있으면 틀의 윗edge 위에 선다 (용사가 바 위를 걷는다). 틀이 없으면 칸 막대 위
+	# 틀이 있으면 칸 막대 (노란색 · 하늘색 칸) 윗면 위를 걷는다. 틀이 없으면 칸 막대 위
 	var base := Vector2(_hero_x, BAR_TOP - 4.0)
 	if _theme != null:
-		var d := theme_rect()
-		base = Vector2(_hero_x, d.position.y + FRAME_TOP * (d.size.x / _theme.get_size().x) - HERO_LIFT)
+		base = Vector2(_hero_x, r.end.y - THEME_BAR_H - 2.0)
 	var walk_tex := _load_tex(WALK_SHEET_PATH)
 	var faint_tex := _load_tex(FAINT_SPRITE_PATH)
 	if walk_tex != null and faint_tex != null:
