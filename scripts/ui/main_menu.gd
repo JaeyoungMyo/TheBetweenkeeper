@@ -61,11 +61,10 @@ func _ready() -> void:
 	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
 	_settings_button = _button("설정", _open_settings)
 	box.add_child(_settings_button)
-	if OS.is_debug_build():
-		# 개발용 메뉴 (디버그 빌드만): 판 시작 · 초기화 테스트 (F1 과 같은 메뉴)
-		box.add_child(_button("개발용 메뉴", _open_debug))
 	box.add_child(_button("게임 종료", _quit))
 	_focus_first_button(box)
+	if OS.is_debug_build():
+		_open_debug()  # F1 은 DebugMenu 가 받는다 (패널은 처음에 숨김)
 
 
 func _focus_first_button(box: Node) -> void:
@@ -170,12 +169,14 @@ func _tutorial() -> void:
 	get_tree().change_scene_to_file(TUTORIAL_SCENE)
 
 
+## 디버그 메뉴 (디버그 빌드만): F1 으로 메인 화면에서도 연다. 목록 버튼은 없다 (0.15.15)
 func _open_debug() -> void:
+	if get_node_or_null("DebugMenu") != null:
+		return
 	var d := DebugMenu.new()
 	d.name = "DebugMenu"
 	d.menu_mode = true
 	add_child(d)
-	d.panel.show()
 
 
 func _quit() -> void:
