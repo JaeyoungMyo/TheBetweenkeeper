@@ -183,7 +183,15 @@ func _quit() -> void:
 
 
 func _texture(path: String) -> Texture2D:
-	return load(ART + path + ".png")
+	return _load_png(ART + path + ".png")
+
+
+# .import 파일 없이도 읽도록 PNG 를 직접 읽는다 (저장소에 .import 가 없음)
+func _load_png(full_path: String) -> Texture2D:
+	var img := Image.load_from_file(full_path)
+	if img == null:
+		return null
+	return ImageTexture.create_from_image(img)
 
 
 func _refresh_logo() -> void:
@@ -191,6 +199,6 @@ func _refresh_logo() -> void:
 	var language := locale.get_slice("_", 0)
 	for candidate in [locale, language, "ko"]:
 		var path := ART + "logo/logo_%s.png" % candidate
-		if ResourceLoader.exists(path, "Texture2D"):
-			_logo.texture = load(path)
+		if FileAccess.file_exists(path):
+			_logo.texture = _load_png(path)
 			return

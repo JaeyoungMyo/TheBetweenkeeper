@@ -5232,3 +5232,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "master로 push해줘"
 **AI Response**: 원격 master의 최신 문서 변경을 통합하고, 메인 메뉴 H2 코드와 에셋 및 검증 기록을 커밋 대상으로 확인했다. H2 전체 테스트 297개와 실제 실행 검증 50개에서 실패 0건을 확인했다.
 **Context**: 메인 메뉴 H2 배포
+
+---
+
+## 메인 메뉴 이미지가 안 보이는 문제 수정
+**Timestamp**: 2026-12-12T01:10:00+09:00
+**User Input**: "master 최신으로 메인창 스샷찍어봐" → "응 고쳐서 다시 캡처해줘" → "커밋하고 push해줘"
+**AI Response**: 최신 master (1025fc0) 캡처에서 메인 메뉴 그림 (배경 · 선반 · 로고 · 물품 · 버튼 판) 이 빠지는 것을 확인. 원인은 저장소에 `.import` 파일이 없어 `load()` 로 새 PNG 를 읽지 못한 것. `scripts/ui/main_menu.gd` 에 `_load_png` 를 추가해 `Image.load_from_file` 로 읽고, 로고 존재 확인은 `FileAccess.file_exists` 로 바꿈. 수정 후 캡처에서 그림 전부 정상 표시. `TEST_ONLY=main_menu` 2개 통과.
+**Context**: 일반 수정 요청 (메인 메뉴 리소스 로딩 버그, 캡처 검증)
