@@ -9,6 +9,7 @@ const TABS := ["그래픽", "사운드", "키보드", "언어"]
 const DIM := Color(0.75, 0.72, 0.82)
 const WARN := Color(1, 0.8, 0.45)
 const TEXT := Color(1, 0.95, 0.85)
+const KeyScrollBarScript := preload("res://scripts/ui/key_scroll_bar.gd")
 const OK_COLOR := Color(0.6, 0.95, 0.65)
 
 ## 닫힌 프레임 (같은 프레임에 메뉴가 ESC 입력을 다시 받아 열리지 않도록)
@@ -286,13 +287,22 @@ func _build_keyboard() -> void:
 	var page := _page("키보드")
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page.add_child(scroll)
-	# 스크롤바는 숨긴다 (마우스 휠 스크롤은 그대로). 다시 만들 때까지 빈 그림
+	# 가로 줄: 목록 (왼쪽) + 직접 그린 스크롤바 (오른쪽, 24px). 목록은 바 왼쪽 12px 에서 끝난다
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 12)
+	page.add_child(row)
+	row.add_child(scroll)
+	# 기본 스크롤바는 숨긴다 (휠 스크롤은 그대로). 보이는 바는 아래 KeyScrollBar
 	var vb := scroll.get_v_scroll_bar()
 	vb.custom_minimum_size.x = 0
 	for state in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
 		vb.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var bar: Control = KeyScrollBarScript.new()
+	row.add_child(bar)
+	bar.call("attach", scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
