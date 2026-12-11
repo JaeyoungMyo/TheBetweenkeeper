@@ -50,9 +50,9 @@ const ZONE_CLOSED_TEX := "res://art/floor/delivery_zone/closed.png"
 const SUCK_SECONDS := 0.7
 const SPIT_SECONDS := 0.6
 
-## ESC 로 창을 닫은 프레임: 같은 입력이 메뉴를 열지 않게 메뉴가 본다
-static var closed_by_esc_frame := -1
 var mode: InventoryMode.Mode = InventoryMode.Mode.BAG
+## 보자기 아래 닫기 버튼을 눌렀을 때 (창을 닫는 일은 방이 맡는다)
+signal close_requested
 var _bag_panel: PanelContainer
 var _title: Label
 var _mode_label: Label
@@ -158,6 +158,15 @@ func _build_bag_panel() -> void:
 	_mode_label = _label("")
 	_mode_label.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(_mode_label)
+	# 보자기 아래 닫기 버튼 (마우스). 키 표기는 하지 않는다 (E 는 튜토리얼에서 배운다). 포커스를 주지 않아 Enter 와 겹치지 않는다
+	var close_btn := Button.new()
+	close_btn.name = "CloseButton"
+	close_btn.text = "닫기"
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.custom_minimum_size = Vector2(120, 36)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(func() -> void: close_requested.emit())
+	box.add_child(close_btn)
 
 
 func _build_zone_panel() -> void:

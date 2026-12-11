@@ -4899,3 +4899,11 @@ main_bg를 참고해줘"
 **User Input**: "튜토리얼에서 \"4. 마을 판매\" 이런식으로 적혀있는거는 제거해줘. 가이드 대사만 적혀있게."
 **AI Response**: `scripts/storage/tutorial_storage.gd` 가이드 대사 12곳의 "[b]N. 단계 이름[/b]" 머리말 제거. 테스트 `tests/integration/test_tutorial_slice.gd` 의 단계 이름 확인을 대사 내용 확인으로 바꿈. 버전 0.15.21 (patch). tutorial 테스트 9/9 통과.
 **Context**: 일반 수정 요청 (튜토리얼 문구, 0.15.21)
+
+---
+
+## 보자기 창 닫기 버튼 추가, ESC 는 메뉴만 (0.15.22)
+**Timestamp**: 2026-12-11T14:00:00+09:00
+**User Input**: "보자기쪽 아래에 닫기버튼을 넣어줘 마우스로도 닫을수있게. 따로 e/esc는 표기하지않아도되 그걸배우는게 튜토리얼이니깐. 그리고 닫는건 esc말고 e키로만. esc는 메뉴야."
+**AI Response**: `scripts/ui/inventory_window.gd` 보자기 패널 아래에 "닫기" 버튼 추가 (`close_requested` 신호, 키 표기 없음, 포커스 없음). `scripts/storage/storage_room.gd` 는 신호를 `close_inventory` 에 연결하고, ESC 로 창을 닫던 코드를 제거 (ESC 는 메뉴). `scripts/ui/pause_menu.gd` 의 창 닫기 직후 ESC 무시 분기 제거. 마우스 닫기는 튜토리얼의 E 닫기 기록을 남기지 않는다. 버전 0.15.22 (patch). 테스트 `test_esc_closes_window_without_pause_menu` 를 "ESC 는 메뉴, E 로 닫기" 로 바꿈. inventory_window 27/27, storage 10/10, pause 2/2 통과. 남은 것: 닫기 버튼 위치 화면 확인.
+**Context**: 일반 수정 요청 (보자기 창 조작, 0.15.22)

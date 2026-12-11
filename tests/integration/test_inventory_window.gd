@@ -62,15 +62,19 @@ func test_e_opens_bag_mode_away_from_shelf_and_closes() -> void:
 	room.free()
 
 
-func test_esc_closes_window_without_pause_menu() -> void:
+func test_esc_opens_menu_and_e_closes_window() -> void:
+	# ESC 는 메뉴 (창을 닫지 않는다). 창을 닫는 키는 E 뿐
 	var room = _room()
 	await _frames(3)
 	room.player.position = Vector2(560, 500)
 	await _frames(2)
 	await _key(KEY_E)
 	await _key(KEY_ESCAPE)
-	expect(not room.inventory_open(), "ESC closes the window")
-	expect(not tree.paused, "ESC on the window does not open the pause menu")
+	expect(room.inventory_open(), "ESC keeps the window open")
+	expect(tree.paused, "ESC opens the pause menu")
+	tree.paused = false
+	await _key(KEY_E)
+	expect(not room.inventory_open(), "E closes the window")
 	room.free()
 
 

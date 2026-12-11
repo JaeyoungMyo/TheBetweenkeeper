@@ -253,6 +253,7 @@ func _build_ui() -> void:
 	inventory.drop_handler = Callable(self, "_inventory_drop")
 	inventory.message_handler = Callable(self, "show_message")
 	inventory.land_handler = Callable(self, "_on_spit_landed")
+	inventory.close_requested.connect(close_inventory)  # 보자기 아래 닫기 버튼 (마우스)
 	layer.add_child(inventory)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
@@ -390,11 +391,6 @@ func _process(_d: float) -> void:
 		_pick_buffer = maxf(0.0, _pick_buffer - _d)
 		if not (inventory_open() and InventoryMode.locks_player(inventory.mode)) and _pick_nearest():
 			_pick_buffer = 0.0
-	# ESC: E 창이 열려 있으면 메뉴 대신 창만 닫는다
-	if inventory_open() and Input.is_action_just_pressed("pause"):
-		close_inventory()
-		shelf_closed_by_key = true
-		InventoryWindow.closed_by_esc_frame = Engine.get_process_frames()
 	if Input.is_action_just_pressed("open_shelf"):
 		toggle_shelf()
 	# 선반 · 전달 모드 창이 열려 있는 동안에는 캐릭터가 움직이지 않는다 (INV-14)

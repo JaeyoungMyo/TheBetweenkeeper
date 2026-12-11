@@ -132,9 +132,6 @@ func _process(_delta: float) -> void:
 		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
 		if Engine.get_process_frames() == _codex_closed_frame:
 			return
-		# 보자기 창을 ESC 로 방금 닫은 같은 입력도 메뉴를 열지 않는다
-		if Engine.get_process_frames() == InventoryWindow.closed_by_esc_frame:
-			return
 		# 증강 제안을 ESC 로 방금 넘긴 같은 입력도 메뉴를 열지 않는다
 		if Engine.get_process_frames() == GrowthUi.closed_by_esc_frame:
 			return
