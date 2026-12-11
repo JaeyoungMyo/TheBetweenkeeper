@@ -4915,3 +4915,11 @@ main_bg를 참고해줘"
 **User Input**: "튜토리얼 처음에는 아이템 1개만 있고 그거를 주워서 넣도록. 그리고 나머지도 같은방법일때 아이템 4개가 추가로 떨어지게해줘"
 **AI Response**: `scripts/storage/tutorial_storage.gd` 시작 시 아이템 1개만 떨어뜨리고 (`_create_tutorial_items`), "나머지도 같은 방법으로" 단계 진입 시 `_spawn_rest_items` 로 나머지 4개를 떨어뜨린다. 테스트 `test_tutorial_slice.gd` 를 1개 → 4개 추가 순서로 맞춤. 버전 0.15.23 (patch). tutorial 9/9 통과.
 **Context**: 일반 수정 요청 (튜토리얼 흐름, 0.15.23)
+
+---
+
+## 보자기 키 안내 제거, 닫기 버튼 고정, 증강 마우스오버 선택 (0.15.24)
+**Timestamp**: 2026-12-11T15:00:00+09:00
+**User Input**: "보자기에 선반 e esc:닫기 를 없애줘. 닫기버튼은 보자기 아래쪽중앙에 위치하게해줘 고정으로. 증강에서 증강에 마우스오버를 시키면 해당 증강으로 포커스가 이동되도록 해줘"
+**AI Response**: `scripts/ui/inventory_window.gd` 보자기 모드의 "E · ESC: 닫기" 문구 제거, 닫기 버튼을 보자기 패널 아래 가운데 고정 위치로 이동. `scripts/ui/growth_ui.gd` 카드에 마우스가 올라가면 `_sel` 을 그 카드로 옮기고 선택 표시 갱신. 버전 0.15.24 (patch). 테스트 결과는 아래 ship 기록 참고.
+**Context**: 일반 수정 요청 (보자기 · 증강 조작, 0.15.24)

@@ -164,9 +164,10 @@ func _build_bag_panel() -> void:
 	close_btn.text = "닫기"
 	close_btn.focus_mode = Control.FOCUS_NONE
 	close_btn.custom_minimum_size = Vector2(120, 36)
-	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_btn.pressed.connect(func() -> void: close_requested.emit())
-	box.add_child(close_btn)
+	# 보자기 패널 아래쪽 가운데에 고정 (목록 높이와 상관없이 같은 자리)
+	close_btn.position = Vector2((PANEL_RECT.size.x - 120) / 2.0, PANEL_RECT.size.y - 36 - 10)
+	_bag_panel.add_child(close_btn)
 
 
 func _build_zone_panel() -> void:
@@ -212,7 +213,7 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	_set_zone_title(zone_open)
 	match m:
 		InventoryMode.Mode.BAG:
-			_mode_label.text = "보자기 · E · ESC: 닫기"
+			_mode_label.text = ""  # 보자기는 키 안내를 두지 않는다 (E 는 튜토리얼에서 배운다)
 		InventoryMode.Mode.SHELF:
 			_mode_label.text = "선반 · E · ESC: 닫기"
 		InventoryMode.Mode.ZONE:

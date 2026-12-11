@@ -199,6 +199,11 @@ func _card(i: int, a: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	card.name = "offer-%d-card" % i
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	# 마우스를 올리면 그 증강으로 선택이 옮겨 간다 (키보드 선택과 같은 표시)
+	card.mouse_entered.connect(func() -> void:
+		if _open and _run_end and _sel != i:
+			_sel = i
+			_apply_selection())
 	card.gui_input.connect(func(ev: InputEvent) -> void:
 		# 카드 클릭 = 바로 구매 (SP 가 모자라면 구매 실패 메시지)
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and _open and _run_end:
