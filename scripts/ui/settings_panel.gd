@@ -311,7 +311,7 @@ func _build_keyboard() -> void:
 	# 키캡이 스크롤바에 붙지 않게 오른쪽 여백 18px
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_right", 18)
+	pad.add_theme_constant_override("margin_right", 36)
 	scroll.add_child(pad)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
