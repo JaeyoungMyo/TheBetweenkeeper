@@ -184,24 +184,24 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"text": "[b]1. 아이템 적재[/b] 반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
+	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
+	s.append({"text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
-	s.append({"text": "[b]1. 아이템 적재[/b] 보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
+	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
-	s.append({"text": "[b]1. 아이템 적재[/b] 잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "[b]1. 아이템 적재[/b] 나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "check": func() -> bool: return _all_stored()})
+	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
+	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "[b]1. 여러 개 꺼내기[/b] [b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "[b]2. 긴급 퀘스트[/b] 오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
-	s.append({"text": "[b]2. 긴급 퀘스트[/b] 회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
+	s.append({"text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
+	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
 	# 3. 수면
-	s.append({"text": "[b]3. 수면[/b] 용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"text": "[b]4. 마을 판매[/b] 용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 나머지는 모험하면서 알아보자옹.\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
 	return s
 

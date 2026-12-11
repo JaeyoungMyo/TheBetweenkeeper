@@ -4891,3 +4891,11 @@ main_bg를 참고해줘"
 **User Input**: "enter: 끝내기 문구는 제거해줘"
 **AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` 의 `_show_village` 에서 "Enter: 끝내기" 줄 제거. Enter 동작과 판매 끝내기 버튼은 그대로. 버전 0.15.20 (patch). dungeon_ui 테스트 3/3 통과.
 **Context**: 일반 수정 요청 (문구 정리, 0.15.20)
+
+---
+
+## 튜토리얼 가이드의 단계 머리말 제거 (0.15.21)
+**Timestamp**: 2026-12-11T13:30:00+09:00
+**User Input**: "튜토리얼에서 \"4. 마을 판매\" 이런식으로 적혀있는거는 제거해줘. 가이드 대사만 적혀있게."
+**AI Response**: `scripts/storage/tutorial_storage.gd` 가이드 대사 12곳의 "[b]N. 단계 이름[/b]" 머리말 제거. 테스트 `tests/integration/test_tutorial_slice.gd` 의 단계 이름 확인을 대사 내용 확인으로 바꿈. 버전 0.15.21 (patch). tutorial 테스트 9/9 통과.
+**Context**: 일반 수정 요청 (튜토리얼 문구, 0.15.21)

@@ -175,7 +175,7 @@ func test_tutorial_quest_steps_with_the_window() -> void:
 	room._steps = room._build_steps()
 	var quest_step := -1
 	for i in room._steps.size():
-		if "2. 긴급 퀘스트" in room._steps[i]["text"] and quest_step < 0:
+		if "긴급 요청" in room._steps[i]["text"] and quest_step < 0:
 			quest_step = i
 	expect(quest_step >= 0, "quest step exists")
 	room._step = quest_step
@@ -214,7 +214,7 @@ func test_tutorial_has_only_core_lessons() -> void:
 	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)
-	for kept in ["1. 아이템 적재", "1. 여러 개 꺼내기", "2. 긴급 퀘스트", "3. 수면", "4. 마을 판매", "튜토리얼 완료", "모험하면서"]:
+	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "튜토리얼 완료", "모험하면서"]:
 		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()
 
