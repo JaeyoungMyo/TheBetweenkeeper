@@ -271,13 +271,12 @@ func _build_keyboard() -> void:
 		var v := _key_label("", TEXT)
 		grid.add_child(v)
 		_key_values[action] = v
-	grid.add_child(_key_label("", DIM))
-	grid.add_child(_key_label("", DIM))
-	grid.add_child(_key_label("바꿀 수 없는 키", DIM))
-	grid.add_child(_key_label("", DIM))
+	# 고정 키도 같은 목록에 (개발용 메뉴 F1 은 설정 화면에 넣지 않는다)
 	for row in KeyBindings.FIXED_ROWS:
-		for t in row:
-			grid.add_child(_key_label(t, DIM))
+		if row[0] == "개발용 메뉴":
+			continue
+		grid.add_child(_key_label(row[0], TEXT))
+		grid.add_child(_key_label(row[1], TEXT))
 
 
 func _key_label(text: String, color: Color) -> Label:
