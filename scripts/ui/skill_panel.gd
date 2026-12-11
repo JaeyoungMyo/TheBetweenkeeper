@@ -194,7 +194,13 @@ func _add_node(s: Dictionary) -> void:
 	panel.name = "skill-%s" % id
 	panel.size = Vector2(dia, dia)
 	panel.position = c - Vector2(dia, dia) / 2.0
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP  # 마우스로 고른다 (0.15.17)
+	panel.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_reset_selected = false
+			_sel_id = id
+			refresh()
+			panel.get_viewport().set_input_as_handled())
 	_canvas.add_child(panel)
 	var icon := TextureRect.new()
 	icon.name = "icon"
