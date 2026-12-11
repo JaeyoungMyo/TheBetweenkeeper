@@ -25,7 +25,7 @@
 | 게임오버 · 판 끝 | `DungeonManager.floor_limit` | `DungeonManager._process` → `floor_overflow_reached` / `run_cleared` | `dungeon_ui._show_game_over`, `_on_run_cleared`, `_bank_run` |
 | 마을 판매 | `VillageRules` (`load_config`, `sell_key`, `reserve_for`, `keep_text`, `time_limit`) | `VillageFlow` (`open`, `build_list`, `_sell_ready`, `tick`, `finish_now`) | `dungeon_ui`: `_on_village_visit`, `_open_village`, `_auto_sell`, `_process_village`, `_finish_village`, `_village_end_btn` (판매 끝내기 → `_on_village_end_pressed`) |
 | 증강 (던전 끝) | `AugmentPool` | `EconomyManager` (`refresh_offers`, `buy_offer`, `choose_augment`, `price_of`, `reroll`) | `growth_ui.gd` (`open_run_end`) |
-| 스킬 · 환생 · 포인트 | - | `MetaService` (`upgrade`, `requirement_met`, `bank`, 스킬별 효과 함수) | `skill_panel.gd` |
+| 스킬 · 환생 · 포인트 | - | `MetaService` (`upgrade`, `requirement_met`, `bank`, 스킬별 효과 함수) | `skill_panel.gd`, `skill_book_node.gd` |
 | 선반 · 보자기 · 줍기 | `SlotRules`, `CarryRules`, `FloorRules`, `StorageService`, `InventoryMode` | `ItemManager` (`try_pick_up`, `place_carried`, `take_out`, `drop_stored`, `floor_to_shelves`, `bag_to_shelves` = 자동 정리), `FacilityState` | `storage_room.gd` (`add_shelf`, `grant_shelf`, `add_slot_next`, `auto_pick`, `auto_sort`, `_use_scroll`, `shelf_of`, `_unhandled_input` = 바닥 · 선반 · 전달 영역 클릭, `_make_bag_button` = 보자기 버튼), `inventory_window.gd` (E 창, `close_requested` · 닫기 버튼 `BagCloseFrame`), `active_skill_slot.gd` (PNG 아이콘 · 흑백 쿨타임), `player_controller.gd` (이동 속도) |
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
 | 메인 메뉴 H2 | `docs/design/main_menu/layout.json` (1280×720 기준 좌표) | `main_menu.gd` (`_build_rows`, `_fit_layout`) | `main_menu_row.gd` (버튼 상태, 물품 Hover와 클릭) |
