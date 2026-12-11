@@ -213,11 +213,11 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	_set_zone_title(zone_open)
 	match m:
 		InventoryMode.Mode.BAG:
-			_mode_label.text = ""  # 보자기는 키 안내를 두지 않는다 (E 는 튜토리얼에서 배운다)
+			_mode_label.text = ""  # 키 안내는 두지 않는다 (E · ESC 는 튜토리얼에서 배운다)
 		InventoryMode.Mode.SHELF:
-			_mode_label.text = "선반 · E · ESC: 닫기"
+			_mode_label.text = ""
 		InventoryMode.Mode.ZONE:
-			_mode_label.text = "전달구역 · E · ESC: 닫기"
+			_mode_label.text = ""
 
 
 ## 보자기 칸: 손에 드는 개수만큼 칸을 그리고, 주운 순서대로 아이콘을 놓는다 (INV-04, 05)
