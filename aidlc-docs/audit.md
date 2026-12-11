@@ -4963,3 +4963,11 @@ main_bg를 참고해줘"
 **User Input**: "위에 sp0이랑 메뉴도 없애보자. ... p키로 메뉴 여는것도 없애줘. 그리고 비어진만큼 맵이 위로 커지는거야" / "진행" / "혹시 이거를 mockup으로해서 이미지만들수있나?"
 **AI Response**: `scripts/storage/storage_room.gd` ROOM 과 `scripts/ui/inventory_window.gd` MAP_AREA 를 (24, 24, 1232, 600) 로 (위로 48px 확장, 아래는 그대로). `scripts/ui/growth_ui.gd` SP 표시 숨김. `scripts/ui/pause_menu.gd` 상단 "메뉴 (P · ESC)" 글자 제거. P 키를 메뉴 키에서 뺌 (`player_controller.gd` pause = ESC, `key_bindings.gd` FIXED_KEYS 에서 P 제거). 테스트 갱신 (P 메뉴 테스트 → 메뉴 키 아님 확인, 메뉴 글자 없음 확인). 버전 0.15.29 (patch). 전체 297개 통과. 스크린샷 (보자기 창) 에서 상단 띠 제거와 방 확장 확인.
 **Context**: 일반 수정 요청 (상단 HUD 정리, 0.15.29). 목업 이미지 요청 포함
+
+---
+
+## 스킬 칸 레이아웃 (검은 판 제거, 아이콘 41px, 간격 4px, 단축키 아래) (0.15.30)
+**Timestamp**: 2026-12-11T19:30:00+09:00
+**User Input**: "스킬때문에 아래쪽 이미지가 가린다... 스킬에 검은색 테두리 없애고 ... 예상그림보여줘" 이후 목업 여러 차례, "진행"
+**AI Response**: `scripts/ui/active_skill_slot.gd` 검은 판과 테두리 제거, 아이콘 41px 고정 (칸 위쪽 가운데), 쿨타임 호와 숫자는 아이콘 위, 단축키는 칸 가운데 아이콘 바로 아래. `scripts/ui/active_skill_bar.gd` 칸 44x56, 간격 4px, 기준점 (1268, 710) 그대로 (진행 바 오른쪽 바깥). 버전 0.15.30 (patch). skill 21/21 통과. 아이콘 그림은 아직 코드 도형 그대로 (목업의 아트 아이콘 교체는 별도 확인 필요).
+**Context**: 일반 수정 요청 (스킬 칸 배치, 0.15.30)

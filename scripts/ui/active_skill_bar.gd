@@ -3,8 +3,8 @@
 class_name ActiveSkillBar
 extends Control
 
-const SLOT := Vector2(56, 56)
-const GAP := 8.0
+const SLOT := Vector2(44, 56)  # 칸 44px (아이콘 41px + 단축키)
+const GAP := 4.0
 ## 오른쪽 아래 기준점 (화면 1280 x 720, 진행 바 오른쪽 빈자리)
 const RIGHT_BOTTOM := Vector2(1268, 710)
 ## 스킬 id -> 입력 액션 (단축키 표시용), 아이콘 종류
