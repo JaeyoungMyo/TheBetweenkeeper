@@ -1,4 +1,4 @@
-# 액티브 스킬 칸 하나: 어두운 판 위 아이콘, 오른쪽 아래 단축키, 쿨타임 중이면 어둡게 + 남은 초 + 원형 호
+# 액티브 스킬 칸 하나: 아이콘 (41px), 아이콘 아래 단축키. 쿨타임 중이면 흑백 아이콘 + 아이콘 가운데 남은 초 숫자
 class_name ActiveSkillSlot
 extends Control
 
@@ -10,6 +10,7 @@ var icon_kind := ""
 var left := 0.0
 var total := 1.0
 var _tex: Texture2D
+var _tex_gray: Texture2D
 const ICON := 41.0
 ## 스킬별 아이콘 그림 (art/ui/active_skill, 투명 배경 PNG)
 const ICON_PATHS := {
@@ -31,7 +32,16 @@ func _ready() -> void:
 	# 가져오기 (.import) 파일이 없는 새 클론에서도 보이도록 파일을 직접 읽는다
 	var img := Image.load_from_file(ProjectSettings.globalize_path(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])))
 	if img != null:
+		# 작게 줄인 뒤 흑백 사본을 만든다 (쿨타임 중 표시용)
+		img.resize(96, 96, Image.INTERPOLATE_LANCZOS)
 		_tex = ImageTexture.create_from_image(img)
+		var gray := img.duplicate()
+		for y in gray.get_height():
+			for x in gray.get_width():
+				var px: Color = gray.get_pixel(x, y)
+				var v: float = px.r * 0.299 + px.g * 0.587 + px.b * 0.114
+				gray.set_pixel(x, y, Color(v, v, v, px.a))
+		_tex_gray = ImageTexture.create_from_image(gray)
 
 
 func set_cooldown(l: float, t: float) -> void:
@@ -65,15 +75,12 @@ func _draw() -> void:
 	# 검은 판 · 테두리 없이 아이콘만 그린다. 쿨타임은 아이콘 위에 호 · 남은 초
 	var icon_rect := Rect2(Vector2((size.x - ICON) / 2.0, 0), Vector2(ICON, ICON))
 	var c := icon_rect.get_center()
-	var rad := ICON / 2.0 - 1.0
 	var f: Font = ThemeDB.fallback_font
-	if _tex != null:
-		# 쿨타임 중에는 그림을 어둡게
-		var tint := Color(1, 1, 1) if left <= 0.0 else Color(0.5, 0.5, 0.55)
-		draw_texture_rect(_tex, icon_rect, false, tint)
+	# 쿨타임 중에는 흑백 아이콘, 준비되면 원래 색
+	var tex := _tex_gray if (left > 0.0 and _tex_gray != null) else _tex
+	if tex != null:
+		draw_texture_rect(tex, icon_rect, false)
 	if left > 0.0:
-		draw_rect(icon_rect, Color(0, 0, 0, 0.5))
-		draw_arc(c, rad, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left / total), 40, ActiveSkillBar.WAIT_COLOR, 3.0, true)
 		var t := "%d" % ceili(left)
 		draw_string_outline(f, Vector2(0, c.y + 8), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, 4, Color.BLACK)
 		draw_string(f, Vector2(0, c.y + 8), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, Color.WHITE)
