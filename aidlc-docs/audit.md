@@ -4827,3 +4827,11 @@ main_bg를 참고해줘"
 **User Input**: "숙련 패르소나에 관련된거 모두 제거해줘."
 **AI Response**: 숙련 (Expert) 규칙 절 (persona-rules.md 1절) 삭제, 주의 · 숙련도 · 0.2.0 ~ 0.7.6 표에서 숙련 열 제거, 실행 명령 (CLAUDE.md, aidlc-docs/balance/README.md, generate.py) 을 beginner|regular 로 변경, 파일럿 2 (숙련) 절 삭제 (pilot-beginner.md), 숙련 측정 결과 파일 6개 삭제 (2026-12-02 · 12-08 · 12-10). 이전 audit 기록은 append-only 규칙에 따라 그대로 둠. 코드 · 테스트에는 숙련 패르소나 참조가 없었음.
 **Context**: 밸런스 시뮬레이션 패르소나 정리.
+
+---
+
+## 2026-12-09 까지 밸런스 결과 · 불필요한 밸런스 문서 정리
+**Timestamp**: 2026-12-11T11:34:55+09:00
+**User Input**: "9일까지의 밸런스 결과를 모두 삭제해줘. 불필요해진 문서들을 찾아서 삭제해줘."
+**AI Response**: 삭제: 2026-12-01 ~ 12-09 의 밸런스 측정 결과 (balance-*, difficulty-change, persona-results). 2026-12-10 의 중간 버전 측정 (balance-*-0.7.6 ~ 0.12.5) 과 버전 없는 중간 요약 (summary-beginner · regular · fixed · sort · ad). 루트의 낡은 문서 persona-results.md (1차 결과), usage-estimate.md (토큰 측정), pilot-beginner.md (파일럿), personas.md (폐기된 4패르소나 정의). 남김: 리뷰 · UI 점검 문서 (review-*, ui-review-*: 밸런스 결과가 아니므로), 2026-12-10 의 0.15.9 ~ 0.15.11 요약, 2026-12-11 요약, 규칙 · 생성 문서 (persona-rules, beginner-behavior-rules, dungeon-difficulty, augments, skill-points, skill-tree.json, generate.py). README 의 날짜 폴더 설명 갱신.
+**Context**: 밸런스 문서 정리.
