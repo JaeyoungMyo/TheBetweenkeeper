@@ -381,7 +381,14 @@ func _process(_d: float) -> void:
 	_update_inventory()
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
+		var carried_before := ItemManager.carried_ids.size()
 		interact()
+		# 줍지 못한 누름만 잠깐 기다린다 (달리는 중에 범위에 들어올 때까지). 한 번 누름에 한 개만 줍는다
+		_pick_buffer = PICK_BUFFER_SEC if ItemManager.carried_ids.size() == carried_before else 0.0
+	elif _pick_buffer > 0.0:
+		_pick_buffer = maxf(0.0, _pick_buffer - _d)
+		if not (inventory_open() and InventoryMode.locks_player(inventory.mode)) and _pick_nearest():
+			_pick_buffer = 0.0
 	# ESC: E 창이 열려 있으면 메뉴 대신 창만 닫는다
 	if inventory_open() and Input.is_action_just_pressed("pause"):
 		close_inventory()
@@ -605,6 +612,9 @@ func near_shelf() -> bool:
 ## Space: 가까운 아이템 줍기 (창 열고 닫기는 E 만 쓴다)
 ## 바닥 줍기 다음으로 시도하는 훅 (던전 UI 가 전달 영역에서 꺼내기를 맡는다). true 면 처리됨
 var pickup_override: Callable
+## Space 를 누른 뒤 줍기 범위에 들어오면 줍는 시간 (초). 이동 중 누르면 몇 걸음 안에 들어올 때 줍는다
+const PICK_BUFFER_SEC := 0.25
+var _pick_buffer := 0.0
 
 
 func interact() -> void:

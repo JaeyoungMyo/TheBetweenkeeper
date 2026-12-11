@@ -4835,3 +4835,11 @@ main_bg를 참고해줘"
 **User Input**: "9일까지의 밸런스 결과를 모두 삭제해줘. 불필요해진 문서들을 찾아서 삭제해줘."
 **AI Response**: 삭제: 2026-12-01 ~ 12-09 의 밸런스 측정 결과 (balance-*, difficulty-change, persona-results). 2026-12-10 의 중간 버전 측정 (balance-*-0.7.6 ~ 0.12.5) 과 버전 없는 중간 요약 (summary-beginner · regular · fixed · sort · ad). 루트의 낡은 문서 persona-results.md (1차 결과), usage-estimate.md (토큰 측정), pilot-beginner.md (파일럿), personas.md (폐기된 4패르소나 정의). 남김: 리뷰 · UI 점검 문서 (review-*, ui-review-*: 밸런스 결과가 아니므로), 2026-12-10 의 0.15.9 ~ 0.15.11 요약, 2026-12-11 요약, 규칙 · 생성 문서 (persona-rules, beginner-behavior-rules, dungeon-difficulty, augments, skill-points, skill-tree.json, generate.py). README 의 날짜 폴더 설명 갱신.
 **Context**: 밸런스 문서 정리.
+
+---
+
+## 이동 중 줍기 입력 버퍼 (0.15.14)
+**Timestamp**: 2026-12-11T11:37:30+09:00
+**User Input**: "뭔가 케릭터가 이동하면서 스페이스를 누르면 잘 안주워지는 느낌이야"
+**AI Response**: 원인: 줍기는 Space 를 누르는 그 순간의 줍기 범위 (24px) 안에 있어야 해서, 달리는 중에는 범위를 스치기만 하고 놓쳤다. 수정: Space 를 누르면 0.25초 동안 범위에 들어오는 대로 줍는다 (PICK_BUFFER_SEC, scripts/storage/storage_room.gd). 기존 즉시 줍기와 메시지는 그대로. 관련 테스트 (storage · inventory) 통과. 실제 플레이 확인 필요.
+**Context**: 일반 수정 요청 (조작 감도).
