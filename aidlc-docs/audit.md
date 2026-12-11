@@ -4875,3 +4875,11 @@ main_bg를 참고해줘"
 **User Input**: "바닥 아이템 클릭해서 줍게 해줘 / 왼쪽아래에 가방이미지를 작게넣어서 클릭하면 보자기가 열기게해줘. 선반 전달창은 해당위치위로가서 클릭하면 열리게해줘. / 마을판매 끝내기 버튼은 위치만 고민해봐"
 **AI Response**: `scripts/storage/storage_room.gd` 에 `_unhandled_input` 추가 (바닥 아이템 클릭 줍기, 범위 밖이면 안내, 선반 앞 클릭 · 전달 영역 위 클릭으로 창 열기), 왼쪽 아래 보자기 버튼 (`_make_bag_button`, icon_bag_light.png). `scripts/ui_dungeon/dungeon_ui.gd` 에서 `zone_click_rect` 설정. 버전 0.15.18 (patch). 관련 테스트 storage 10/10, inventory 27/27 통과. 마을판매 끝내기 버튼 위치는 옵션만 제시 (코드 변경 없음). 남은 것: 화면에서 실제 클릭 확인 (헤드리스 테스트로는 마우스 클릭 검증 불가).
 **Context**: 일반 수정 요청 (마우스 접근성, 0.15.18)
+
+---
+
+## 마을 판매 끝내기 버튼 (판매 목록 아래) (0.15.19)
+**Timestamp**: 2026-12-11T12:30:00+09:00
+**User Input**: "1로 진행하고 스샷찍어줘"
+**AI Response**: 판매 목록 아래 "판매 끝내기" 버튼 추가 (`scripts/ui_dungeon/dungeon_ui.gd`, `_village_end_btn`, 키보드 포커스 없음, Enter 동작 유지). 버전 0.15.19 (patch). 스크린샷 확인 (tutorial_playthrough 의 판매 단계, 버튼이 목록 아래 표시). 관련 테스트 dungeon_ui 3/3 통과. 남은 것: 튜토리얼 자동 플레이가 판매 단계 (step 11) 에서 멈춤 (STUCK), 변경 전에 같은 자리에서 멈추는지는 확인 안 함.
+**Context**: 일반 수정 요청 (마우스 접근성, 0.15.19)

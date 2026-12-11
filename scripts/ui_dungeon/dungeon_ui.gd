@@ -40,6 +40,7 @@ static func _make_rng() -> RandomNumberGenerator:
 	return r
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
+var _village_end_btn: Button
 var _progress: DungeonProgressBar
 var _zone_glow: Panel
 var _zone_glow_tw: Tween
@@ -383,8 +384,14 @@ func _mark_quest_items() -> void:
 
 
 ## 마을 판매 창: 남은 시간과 판매 목록 (한 줄에 분류 하나, 넣을 때마다 줄어든다)
+func _on_village_end_pressed() -> void:
+	if _village_active and village != null and village.state == VillageFlow.State.SELL:
+		village.finish_now()
+
+
 func _show_village() -> void:
 	_quest_box.visible = true
+	_village_end_btn.visible = true
 	var lines := village.list_lines()
 	var list := "
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
@@ -401,6 +408,7 @@ func _show_village() -> void:
 func _show_quest(ctrl: QuestController, title: String) -> void:
 	var active := ctrl.is_active()
 	_quest_box.visible = active
+	_village_end_btn.visible = false
 	if not active:
 		return
 	var q := ctrl.quest
@@ -867,7 +875,26 @@ func _build_hud() -> void:
 	_quest_text.fit_content = true
 	_quest_text.custom_minimum_size = Vector2(168, 0)
 	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quest_box.add_child(_quest_text)
+	# 마을 판매 끝내기 버튼: 판매 목록 아래 (마우스). 키보드 포커스는 주지 않아 Enter 가 두 번 처리되지 않는다
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	column.add_child(_quest_text)
+	_village_end_btn = Button.new()
+	_village_end_btn.text = "판매 끝내기"
+	_village_end_btn.focus_mode = Control.FOCUS_NONE
+	_village_end_btn.visible = false
+	_village_end_btn.custom_minimum_size = Vector2(168, 32)
+	for state in ["normal", "hover", "pressed"]:
+		var btn_style := StyleBoxFlat.new()
+		btn_style.bg_color = Color(0.25, 0.2, 0.1, 0.9) if state != "hover" else Color(0.4, 0.32, 0.15, 0.95)
+		btn_style.border_color = Color(0.95, 0.8, 0.35)
+		btn_style.set_border_width_all(2)
+		btn_style.set_corner_radius_all(4)
+		_village_end_btn.add_theme_stylebox_override(state, btn_style)
+	_village_end_btn.add_theme_font_size_override("font_size", 18)
+	_village_end_btn.pressed.connect(_on_village_end_pressed)
+	column.add_child(_village_end_btn)
+	_quest_box.add_child(column)
 	add_child(_quest_box)
 	# 아래쪽 던전 진행 바: 전투 칸과 지금 단계 (전투 · 정비 · 수면 · 마을 방문)
 	_progress = DungeonProgressBar.new()
