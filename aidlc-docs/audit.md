@@ -5107,3 +5107,11 @@ main_bg를 참고해줘"
 **User Input**: "나 분명 png로 주지않았니?" / "@...scrollbar_art_assets_fixed.zip 이거로 다시해볼래?" / "좀 밋밋하지만 일단 이걸로하자" / "커밋하고 master에 반영해줘"
 **AI Response**: 스크롤바를 직접 그리는 컨트롤 (scripts/ui/key_scroll_bar.gd) 로 바꿈. 틀은 위 끝 · 가운데 (늘림) · 아래 끝, 손잡이도 같은 방식. 끝 조각은 늘리지 않아 연결부가 눌리지 않음. 손잡이 길이는 목록 비율대로, 최소 24px (끝 두 조각 합). 그림은 사용자가 준 평면 스타일 조각 (art/ui/settings/scroll_*.png, 배경 투명, 이음새 색 일치). 휠 스크롤 유지, 손잡이 드래그 연결. 설정 테스트 통과 (16개). 맨 위와 맨 아래 캡처로 확인. 이전 시도 (그림 가공, 이음새 블렌딩) 는 모두 되돌림.
 **Context**: 일반 수정 요청 (설정창 키보드 스크롤바, 0.15.45)
+
+---
+
+## 자석 대시 기획을 feature-todo 로 옮기고 TODO.md 제거
+**Timestamp**: 2026-12-12T00:50:00+09:00
+**User Input**: "[개선] 대시 스킬 리워크 — 자석 대시 (Magnetic Dash)" 기획 등록 요청 → "TODO.md는 버려진파일이야. 피쳐투두에 넣어줘야해. TODO.md는 제거해줘" → "커밋하고 push해줘"
+**AI Response**: 자석 대시 기획 (배경 · 목표 · 기본 동작 · 성장 Lv.1 ~ 4 · 역할 구분 · 시각 피드백 · 구현 주의 · 밸런스 테스트 8항목) 을 `aidlc-docs/backlog/feature-todo.md` 9번 절과 목록 9번 행으로 등록. 기획만 등록, 구현 · 스킬 데이터 수정 없음. `aidlc-docs/backlog/TODO.md` 는 제거 (git 기록에 남음). feature-todo 상단의 TODO.md 안내 문장 삭제. 문서만 변경되어 테스트는 건너뜀 (ship.sh 규칙).
+**Context**: 일반 수정 요청 (기획 문서 · backlog 정리, feature-todo 9번)
