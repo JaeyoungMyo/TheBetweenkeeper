@@ -5019,3 +5019,11 @@ main_bg를 참고해줘"
 **User Input**: "전달영역에 아이템을 다 전달하고나면 자동으로 보자기랑 전달영역 화면이 닫히고 맵으로 돌아가게 해줘" / "긴급 요청에 필요한 물건을 다 넣거나 보자기가 비거나 두 경우 모두. 전달완료 안내문구 없이. 그리고 전달영역에 아이템을 주면 ... 넣은거는 그대로 포탈타고 사라지는거야."
 **AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` `deliver_ids` 끝에서 보자기가 비었거나 (`carried_ids` 비어 있음) 긴급 요청 필요 물건을 다 넣었으면 `room.close_inventory()`. 문구 없음. 전달된 아이템은 `scripts/storage/item_view.gd` 에서 화면에 보이지 않게 함 (데이터는 그대로 두어 퀘스트 판정 유지). 테스트 `test_take_back_from_portal_until_bag_full` 은 자동 닫힘 뒤 다시 여는 것으로 고침. 버전 0.15.36 (patch). 전체 297개 통과. 실제 플레이 확인은 안 함.
 **Context**: 일반 수정 요청 (전달 영역 흐름, 0.15.36)
+
+---
+
+## 하루 마감: 기획서 · 코드 지도 현재 상태로 맞춤
+**Timestamp**: 2026-12-11T06:25:52+09:00
+**User Input**: "오늘 업무끝! 오늘 진행한거에서 문서와 다른부분이있다면 업데이트해줘."
+**AI Response**: 기획서 (아공간_관리인_최종_게임_기획서_Godot_개발명세서.md) 본문을 0.15.36 상태로 고침: 조작 설명 (메뉴 버튼 제거, 바닥 클릭 줍기, 보자기 · 판매 끝내기 버튼), 3.1 표 (메뉴 = ESC, P 제거), 상시 HUD (SP 줄 제거, 스킬 칸 44x56 · 41px PNG · 아래 단축키 · 흑백 쿨타임 · 이름 툴팁), 11.1 방 Rect2(24, 24, 1232, 600) 와 보자기 버튼, 11.2 (E 로만 닫기, 닫기 버튼, 자동 닫힘, 전달 아이템 사라짐), 11.8 메뉴 (ESC). aidlc-docs/code-map.md 에 새 함수와 파일 (_unhandled_input, _make_bag_button, _quest_needs_met, _village_end_btn, active_skill_slot.gd, close_requested) 을 추가. 코드는 바꾸지 않음. 테스트는 문서만 바뀌어 건너뜀.
+**Context**: 일반 수정 요청 (문서 동기화, 0.15.36 기준)
