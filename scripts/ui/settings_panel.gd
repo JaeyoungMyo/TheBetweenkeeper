@@ -288,14 +288,35 @@ func _build_keyboard() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
+	# 스크롤바: 그림을 원본 비율대로 줄여 손잡이로 쓴다 (찌그러뜨리지 않음)
+	var vb := scroll.get_v_scroll_bar()
+	var grab := _proportional_tex(ART + "scrollbar_vertical.png", 24)
+	# 스크롤바 손잡이는 아이콘이 아니라 스타일 상자로 칠한다
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var sbt := StyleBoxTexture.new()
+		sbt.texture = grab
+		vb.add_theme_stylebox_override(state, sbt)
+	# 키캡이 스크롤바에 붙지 않게 오른쪽 여백 18px
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 18)
+	scroll.add_child(pad)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
+	pad.add_child(list)
 	for group in KEY_GROUPS:
 		list.add_child(_key_group_title(group["title"]))
 		for row_spec in group["rows"]:
 			list.add_child(_key_row(row_spec))
+
+
+## 그림을 가로 width 픽셀로 줄이되 원본 비율을 지킨다
+func _proportional_tex(path: String, width: int) -> Texture2D:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	var h := int(round(float(width) * img.get_height() / img.get_width()))
+	img.resize(width, h, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(img)
 
 
 func _key_group_title(title: String) -> Control:
