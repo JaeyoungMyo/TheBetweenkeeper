@@ -246,6 +246,7 @@ func _build_ui() -> void:
 	skill_bar.cooldown_of = Callable(self, "_active_cooldown")
 	skill_bar.use_skill = Callable(self, "use_active_skill")
 	layer.add_child(skill_bar)
+	_make_bag_button(layer)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
@@ -615,6 +616,67 @@ var pickup_override: Callable
 ## Space 를 누른 뒤 줍기 범위에 들어오면 줍는 시간 (초). 이동 중 누르면 몇 걸음 안에 들어올 때 줍는다
 const PICK_BUFFER_SEC := 0.25
 var _pick_buffer := 0.0
+
+
+## 마우스 클릭: 바닥 아이템 줍기 · 선반 / 전달 영역 클릭으로 창 열기 (player 이동 · 키 조작과 같은 규칙)
+## 던전 UI 의 GUI 버튼이 먼저 처리한 클릭은 여기까지 오지 않는다 (_unhandled_input)
+var zone_click_rect := Rect2()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if inventory_open() and InventoryMode.locks_player(inventory.mode):
+		return
+	var world := get_global_mouse_position()
+	# 1) 바닥 아이템: 범위 안이면 줍고, 멀면 안내만 한다
+	for v: ItemView in views.values():
+		if v.item.state == ItemInstance.State.INCOMING and v.hit(to_local(world)):
+			_click_pick(v.item)
+			get_viewport().set_input_as_handled()
+			return
+	# 2) 선반: 선반 앞에 서서 클릭하면 보자기 선반 창 (E 와 같다)
+	for s in shelves:
+		if s.bounds().has_point(world) and StorageService.near_rect(player.global_position, s.bounds()):
+			shelf = s
+			toggle_shelf()
+			get_viewport().set_input_as_handled()
+			return
+	# 3) 전달 영역: 위에 서서 클릭하면 전달 창
+	if zone_click_rect.has_point(world) and _on_zone():
+		toggle_shelf()
+		get_viewport().set_input_as_handled()
+
+
+func _click_pick(item: ItemInstance) -> void:
+	if item.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
+		_use_scroll(item)
+		return
+	if StorageService.can_pick_up(item, player.position, ItemManager.has_room()):
+		var from_world := item.world_position
+		if ItemManager.try_pick_up(item, player.position):
+			_fly_icon(item, from_world, player.bag_world_position())
+			return
+	if not ItemManager.has_room():
+		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+	else:
+		show_message("아이템에 더 가까이 가서 누르세요")
+
+
+## 왼쪽 아래 보자기 버튼: 누르면 E 와 같이 보자기 창을 연다
+func _make_bag_button(layer: CanvasLayer) -> void:
+	var bag := TextureButton.new()
+	bag.name = "BagButton"
+	bag.texture_normal = load("res://art/ui/magic_icon/icon_bag_light.png")
+	bag.ignore_texture_size = true
+	bag.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	bag.custom_minimum_size = Vector2(56, 56)
+	bag.size = Vector2(56, 56)
+	bag.position = Vector2(16, 720 - 72)
+	bag.focus_mode = Control.FOCUS_NONE
+	bag.tooltip_text = "보자기 (E)"
+	bag.pressed.connect(toggle_shelf)
+	layer.add_child(bag)
 
 
 func interact() -> void:
