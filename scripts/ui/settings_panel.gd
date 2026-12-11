@@ -259,32 +259,106 @@ func _build_sound() -> void:
 	page.add_child(_note("효과음: 긴급 요청 사이렌 · 실패 (아이템 쏟아짐) 소리"))
 
 
+## 키보드 탭: 묶음 제목 + 한 줄씩 (이름 왼쪽, 키캡 오른쪽). 줄이 넘치면 목록 영역에서 스크롤.
+## 이동은 W A S D 를 한 줄에 묶는다. 키는 바꿀 수 없어 글자만 보여 준다 (개발용 메뉴 F1 은 넣지 않음).
+const KEY_GROUPS := [
+	{"title": "이동 · 행동", "rows": [
+		{"name": "이동", "actions": ["move_up", "move_left", "move_down", "move_right"]},
+		{"name": "줍기", "actions": ["interact"]},
+		{"name": "보자기 창 열기 · 닫기", "actions": ["open_shelf"]},
+	]},
+	{"title": "스킬", "rows": [
+		{"name": "대시", "actions": ["dash"]},
+		{"name": "같은 아이템 찾기", "actions": ["find_same"]},
+		{"name": "자동 줍기", "actions": ["auto_pick"]},
+		{"name": "자동 정리", "actions": ["auto_sort"]},
+		{"name": "스킬 (예정)", "fixed": "4"},
+	]},
+	{"title": "메뉴 · 기타", "rows": [
+		{"name": "메뉴", "fixed": "ESC"},
+		{"name": "리롤", "fixed": "R"},
+		{"name": "넘기기 · 구매", "fixed": "Enter"},
+	]},
+]
+
+
 func _build_keyboard() -> void:
 	var page := _page("키보드")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 4)
-	page.add_child(grid)
-	for action in KeyBindings.DEFAULTS:
-		grid.add_child(_key_label(KeyBindings.LABELS[action], TEXT))
-		var v := _key_label("", TEXT)
-		grid.add_child(v)
-		_key_values[action] = v
-	# 고정 키도 같은 목록에 (개발용 메뉴 F1 은 설정 화면에 넣지 않는다)
-	for row in KeyBindings.FIXED_ROWS:
-		if row[0] == "개발용 메뉴":
-			continue
-		grid.add_child(_key_label(row[0], TEXT))
-		grid.add_child(_key_label(row[1], TEXT))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	for group in KEY_GROUPS:
+		list.add_child(_key_group_title(group["title"]))
+		for row_spec in group["rows"]:
+			list.add_child(_key_row(row_spec))
 
 
-func _key_label(text: String, color: Color) -> Label:
+func _key_group_title(title: String) -> Control:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	var t := Label.new()
+	t.text = title
+	t.add_theme_font_size_override("font_size", 22)
+	t.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
+	box.add_child(t)
+	var line := HSeparator.new()
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(line)
+	box.add_theme_constant_override("separation", 14)
+	return box
+
+
+func _key_row(spec: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_label := Label.new()
+	name_label.text = spec["name"]
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.add_theme_font_size_override("font_size", 24)
+	name_label.add_theme_color_override("font_color", TEXT)
+	row.add_child(name_label)
+	var caps := HBoxContainer.new()
+	caps.add_theme_constant_override("separation", 8)
+	caps.alignment = BoxContainer.ALIGNMENT_END
+	row.add_child(caps)
+	if spec.has("actions"):
+		for action in spec["actions"]:
+			var cap := _keycap("")
+			caps.add_child(cap)
+			_key_values[action] = cap.get_child(0)
+	else:
+		caps.add_child(_keycap(spec["fixed"]))
+	return row
+
+
+## 키캡 모양 박스 (글자 가운데). 자식 0 번이 글자 Label
+func _keycap(text: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(64, 36)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.10, 0.15)
+	sb.border_color = Color(0.78, 0.63, 0.31)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	panel.add_theme_stylebox_override("panel", sb)
 	var l := Label.new()
 	l.text = text
-	l.custom_minimum_size = Vector2(260, 0)
-	l.add_theme_color_override("font_color", color)
-	return l
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", Color(1, 0.92, 0.75))
+	panel.add_child(l)
+	return panel
 
 
 func _build_language() -> void:
