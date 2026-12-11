@@ -288,56 +288,19 @@ func _build_keyboard() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
-	# 스크롤바: 그림을 원본 비율대로 줄여 가로 24px 로 쓴다 (찌그러뜨리지 않음)
+	# 스크롤바는 숨긴다 (마우스 휠 스크롤은 그대로). 다시 만들 때까지 빈 그림
 	var vb := scroll.get_v_scroll_bar()
-	# 폭을 그림 폭과 맞춘다. 안 맞추면 기본 폭 (약 8px) 에 눌려 찌그러진다
-	vb.custom_minimum_size.x = 24
-	# 트랙: 그림 전체 (위 · 아래 화살표 포함). 위 아래 화살표 부분은 늘리지 않고 가운데만 늘린다
-	var track := _proportional_tex(ART + "scrollbar_vertical.png", 24)
-	var track_box := StyleBoxTexture.new()
-	track_box.texture = track
-	track_box.texture_margin_top = 22
-	track_box.texture_margin_bottom = 22
-	vb.add_theme_stylebox_override("scroll", track_box)
-	vb.add_theme_stylebox_override("scroll_focus", track_box)
-	# 손잡이: 가운데 금색 알약 부분만 잘라 쓴다 (움직이는 것은 손잡이뿐)
-	var grab := _cropped_tex(ART + "scrollbar_vertical.png", Rect2i(0, 110, 59, 98), 24)
-	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		var sbt := StyleBoxTexture.new()
-		sbt.texture = grab
-		sbt.texture_margin_top = 10  # 둥근 양 끝은 그대로, 가운데만 늘림
-		sbt.texture_margin_bottom = 10
-		vb.add_theme_stylebox_override(state, sbt)
-	# 키캡이 스크롤바에 붙지 않게 오른쪽 여백 18px
-	var pad := MarginContainer.new()
-	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_right", 36)
-	scroll.add_child(pad)
+	vb.custom_minimum_size.x = 0
+	for state in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+		vb.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
-	pad.add_child(list)
+	scroll.add_child(list)
 	for group in KEY_GROUPS:
 		list.add_child(_key_group_title(group["title"]))
 		for row_spec in group["rows"]:
 			list.add_child(_key_row(row_spec))
-
-
-## 그림의 일부 (rect) 를 잘라 가로 width 픽셀로 줄인다 (비율 유지)
-func _cropped_tex(path: String, rect: Rect2i, width: int) -> Texture2D:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-	img = img.get_region(rect)
-	var h := int(round(float(width) * img.get_height() / img.get_width()))
-	img.resize(width, h, Image.INTERPOLATE_LANCZOS)
-	return ImageTexture.create_from_image(img)
-
-
-## 그림을 가로 width 픽셀로 줄이되 원본 비율을 지킨다
-func _proportional_tex(path: String, width: int) -> Texture2D:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-	var h := int(round(float(width) * img.get_height() / img.get_width()))
-	img.resize(width, h, Image.INTERPOLATE_LANCZOS)
-	return ImageTexture.create_from_image(img)
 
 
 func _key_group_title(title: String) -> Control:
