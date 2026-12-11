@@ -27,7 +27,17 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
 
 
+## 스킬 이름 (마우스를 올리면 툴팁으로 이름만 보인다)
+const NAMES := {
+	"dash": "대시",
+	"find_same": "같은 아이템 찾기",
+	"auto_pick": "자동 줍기",
+	"auto_sort": "자동 정리",
+}
+
+
 func _ready() -> void:
+	tooltip_text = NAMES.get(skill_id, "")
 	# 그림 아이콘 (41px 고정, 칸 위쪽 가운데). 단축키는 아이콘 바로 아래 (겹치지 않게)
 	# 가져오기 (.import) 파일이 없는 새 클론에서도 보이도록 파일을 직접 읽는다
 	var img := Image.load_from_file(ProjectSettings.globalize_path(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])))
@@ -63,6 +73,23 @@ func key_text() -> String:
 			var k: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
 			return OS.get_keycode_string(k)
 	return ""
+
+
+## 툴팁: 어두운 바탕 · 금색 테두리 · 흰 글씨 이름 한 줄
+func _make_custom_tooltip(for_text: String) -> Object:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.07, 0.11, 0.92)
+	style.border_color = Color(1.0, 0.84, 0.3)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	var label := Label.new()
+	label.text = for_text
+	label.add_theme_font_size_override("font_size", 16)
+	panel.add_child(label)
+	return panel
 
 
 func _gui_input(event: InputEvent) -> void:
