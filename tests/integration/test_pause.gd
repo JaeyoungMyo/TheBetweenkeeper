@@ -15,14 +15,13 @@ func _key(k: Key) -> void:
 		await tree.process_frame
 
 
-func test_p_key_pauses_and_resumes() -> void:
+func test_p_key_does_not_open_menu() -> void:
+	# P 는 메뉴 키가 아니다 (메뉴는 ESC 만)
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	tree.root.add_child(room)
 	await tree.process_frame
 	await _key(KEY_P)
-	expect(tree.paused, "P pauses the game")
-	await _key(KEY_P)
-	expect(not tree.paused, "P resumes the game")
+	expect(not tree.paused, "P does not pause the game")
 	room.free()
 
 

@@ -5,7 +5,6 @@ extends CanvasLayer
 
 var _user_paused := false
 var _overlay: ColorRect
-var _hint: Label
 var _buttons: VBoxContainer
 var _codex: CodexPanel
 var _codex_closed_frame := -1
@@ -17,14 +16,6 @@ var _rebirth_armed := false
 func _ready() -> void:
 	layer = 7
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# 오른쪽 위 "메뉴 (P · ESC)" 은 마우스로도 누를 수 있다 (게임 화면에서 메뉴 열기)
-	_hint = _corner_label("메뉴 (P · ESC)", 1098, 8)
-	_hint.mouse_filter = Control.MOUSE_FILTER_STOP
-	_hint.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_hint.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			toggle())
-	add_child(_hint)
 	_overlay = ColorRect.new()
 	# 메뉴 뒤 화면은 흐리게 (블러 + 어둡게). 뒤의 물건이나 퀘스트 위치를 읽을 수 없게 한다
 	_overlay.material = ShaderMaterial.new()

@@ -4,7 +4,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-23T20:59:03+09:00
 - **Current Stage**: 완료 (AI-DLC 워크플로 마무리, OPERATIONS 전체 SKIP, 2026-11-30)
-- **현재 버전 (2026-12-11)**: 0.15.28 (`project.godot` `config/version`, 기획서 머리말). 자동 테스트 297개 통과. 버전 규칙은 `CLAUDE.md` 의 버전 규칙 절
+- **현재 버전 (2026-12-11)**: 0.15.29 (`project.godot` `config/version`, 기획서 머리말). 자동 테스트 297개 통과. 버전 규칙은 `CLAUDE.md` 의 버전 규칙 절
 - **밸런스 측정 (2026-12-10)**: 고정 시뮬레이터 `tools/balance/` (사용법 `tools/balance/README.md`). 최근 결과 `balance/2026-12-10/balance-all-0.12.5-2026-12-10.md`
 - **현재 상태 (2026-11-30 갱신)**: `construction/current-state-2026-11-29.md` 를 본다. 이 파일은 문서 색인도 겸한다. 이 파일의 단계 표는 설계 진행 기록이다 (환생 · 스킬 · 키보드 전용 · 마을 방문 등은 설계 단계 이후 추가된 기능이며 `audit.md` 에 기록)
 

@@ -14,7 +14,7 @@ const PANEL_RECT := Rect2(640 - PANEL_GAP / 2 - 384, 156, 384, 384)
 const SHELF_RECT := Rect2(640 + PANEL_GAP / 2, 156, 384, 384)
 const ZONE_RECT := Rect2(640 + PANEL_GAP / 2, 156, 384, 384)
 ## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
-const MAP_AREA := Rect2(24, 72, 1232, 552)
+const MAP_AREA := Rect2(24, 24, 1232, 600)
 const BLUR_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;

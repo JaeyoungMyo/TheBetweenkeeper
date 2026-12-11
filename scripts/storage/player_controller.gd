@@ -146,7 +146,7 @@ static func _ensure_actions() -> void:
 		"village_skip": [KEY_ENTER, KEY_KP_ENTER],
 		"reroll": [KEY_R],
 		"debug_menu": [KEY_F1],
-		"pause": [KEY_P, KEY_ESCAPE],
+		"pause": [KEY_ESCAPE],
 	}
 	for action in KeyBindings.DEFAULTS:
 		binds[action] = [KeyBindings.DEFAULTS[action]]

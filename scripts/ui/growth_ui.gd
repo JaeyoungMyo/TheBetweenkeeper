@@ -25,9 +25,7 @@ var _skip_armed := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 2
-	hud.position = Vector2(32, 12)
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_theme_font_size_override("font_size", 20)
+	hud.visible = false  # SP 표시는 화면 위에 두지 않는다 (던전 끝 증강 창에서 SP 를 본다)
 	add_child(hud)
 	# 화면 가운데 (맵 중간)에 놓는다
 	panel.set_anchors_preset(Control.PRESET_CENTER)

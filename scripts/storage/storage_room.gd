@@ -11,7 +11,7 @@ const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", 
 	"sand_bag", "sausage", "scorpion", "scroll", "shield", "short_blade", "sickle", "skull", "snowball", "spear", "spellbook", "spider", "staff",
 	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
-const ROOM := Rect2(24, 72, 1232, 552)
+const ROOM := Rect2(24, 24, 1232, 600)  # 위쪽 상단 띠를 없애고 방을 위로 키운다 (아래 벽 위치는 그대로)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다

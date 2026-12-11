@@ -24,27 +24,26 @@ func test_menu_hint_opens_menu_by_mouse_and_click_does_not_move_player() -> void
 	var pause = room.get_node("PauseMenu")
 	room.player.position = Vector2(560, 500)
 	var before: Vector2 = room.player.position
-	var ev := InputEventMouseButton.new()
-	ev.button_index = MOUSE_BUTTON_LEFT
-	ev.pressed = true
-	pause._hint.gui_input.emit(ev)
-	await tree.process_frame
-	expect(tree.paused and pause._user_paused, "menu hint click opens the menu")
-	pause.toggle()
-	expect(not tree.paused, "second click on the hint closes it")
+	# 상단 "메뉴" 글자는 없앴다 (메뉴는 ESC 만). 클릭해도 메뉴가 열리지 않고 캐릭터도 움직이지 않는다
+	var hint_left := 0
+	for c in pause.get_children():
+		if c is Label and c.text.find("메뉴") >= 0:
+			hint_left += 1
+	expect(hint_left == 0, "no menu hint label (got %d)" % hint_left)
+	expect(not tree.paused, "no mouse menu opening")
 	expect(room.player.position == before, "mouse click does not move the player")
 	room.free()
 
 
 func test_pause_menu_is_keyboard_operated() -> void:
-	# P 로 일시정지하면 "계속하기" 에 포커스가 가고, Enter 로 다시 시작한다
+	# ESC 로 메뉴를 열면 "계속하기" 에 포커스가 가고, Enter 로 다시 시작한다 (P 는 메뉴 키가 아니다)
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
 	tree.root.add_child(room)
 	await tree.process_frame
-	await _key(KEY_P)
+	await _key(KEY_ESCAPE)
 	await tree.process_frame
-	expect(tree.paused, "P pauses the game")
+	expect(tree.paused, "ESC pauses the game")
 	var pause = room.get_node("PauseMenu")
 	await tree.process_frame
 	expect(pause._resume_button.has_focus(), "resume button has keyboard focus")

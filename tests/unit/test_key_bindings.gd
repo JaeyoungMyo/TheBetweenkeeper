@@ -16,7 +16,7 @@ func test_rebind_to_used_key_swaps_the_two_actions() -> void:
 
 
 func test_fixed_keys_are_rejected() -> void:
-	for key in [KEY_P, KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_4, KEY_F1]:
+	for key in [KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_4, KEY_F1]:
 		var r := KeyBindings.rebind(KeyBindings.defaults(), "dash", key)
 		expect(not r["ok"] and r["reason"] == "fixed_key", "fixed key %d rejected" % key)
 		expect(r["binds"]["dash"] == KEY_SHIFT, "binding unchanged after reject")
@@ -37,7 +37,7 @@ func test_no_duplicate_keys_after_many_rebinds() -> void:
 
 
 func test_sanitize_drops_bad_values() -> void:
-	var s := KeyBindings.sanitize({"dash": KEY_P, "interact": KEY_C, "unknown": KEY_A})
+	var s := KeyBindings.sanitize({"dash": KEY_ESCAPE, "interact": KEY_C, "unknown": KEY_A})
 	expect(s["dash"] == KEY_SHIFT, "fixed key in save falls back to default")
 	expect(s["interact"] == KEY_C, "valid value kept")
 	expect(not s.has("unknown"), "unknown action dropped")

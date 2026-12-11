@@ -4955,3 +4955,11 @@ main_bg를 참고해줘"
 **User Input**: "아니....아래에 바닥에 붙여달라고.....중앙말고 아래바닥몰라? 밑바닥?"
 **AI Response**: 원인: 닫기 버튼이 PanelContainer 자식이라 위치가 무시되어 패널 중간에 떠 있었다. `scripts/ui/inventory_window.gd` 에서 같은 크기의 고정 틀 (Control) 을 따로 두고 그 맨 아래 가운데에 버튼을 붙였다. 스크린샷 (보자기 창) 으로 바닥에 붙은 것 확인. 버전 0.15.28 (patch). inventory 27/27 통과.
 **Context**: 일반 수정 요청 (보자기 UI 위치, 0.15.28)
+
+---
+
+## 상단 띠 제거 (SP · 메뉴 표시와 P 메뉴 키 제거), 방 위로 확장 (0.15.29)
+**Timestamp**: 2026-12-11T18:30:00+09:00
+**User Input**: "위에 sp0이랑 메뉴도 없애보자. ... p키로 메뉴 여는것도 없애줘. 그리고 비어진만큼 맵이 위로 커지는거야" / "진행" / "혹시 이거를 mockup으로해서 이미지만들수있나?"
+**AI Response**: `scripts/storage/storage_room.gd` ROOM 과 `scripts/ui/inventory_window.gd` MAP_AREA 를 (24, 24, 1232, 600) 로 (위로 48px 확장, 아래는 그대로). `scripts/ui/growth_ui.gd` SP 표시 숨김. `scripts/ui/pause_menu.gd` 상단 "메뉴 (P · ESC)" 글자 제거. P 키를 메뉴 키에서 뺌 (`player_controller.gd` pause = ESC, `key_bindings.gd` FIXED_KEYS 에서 P 제거). 테스트 갱신 (P 메뉴 테스트 → 메뉴 키 아님 확인, 메뉴 글자 없음 확인). 버전 0.15.29 (patch). 전체 297개 통과. 스크린샷 (보자기 창) 에서 상단 띠 제거와 방 확장 확인.
+**Context**: 일반 수정 요청 (상단 HUD 정리, 0.15.29). 목업 이미지 요청 포함
