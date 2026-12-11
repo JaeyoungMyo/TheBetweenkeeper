@@ -1,6 +1,6 @@
 # 세 패르소나 측정: 0.12.3 (고정 시뮬레이터 첫 측정) (2026-12-10)
 
-**측정 방식**: 저장소의 고정 시뮬레이터 `tools/balance/` (사용법 · 행동 모델은 `tools/balance/README.md`) 로 패르소나마다 5캠페인, 숙련도 적용. 명령: `PERSONA=<beginner|regular|expert> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd` (시드 20261601 ~ 20261605, 결정적). 세 패르소나 합쳐 약 15초.
+**측정 방식**: 저장소의 고정 시뮬레이터 `tools/balance/` (사용법 · 행동 모델은 `tools/balance/README.md`) 로 패르소나마다 5캠페인, 숙련도 적용. 명령: `PERSONA=<beginner|regular> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd` (시드 20261601 ~ 20261605, 결정적). 세 패르소나 합쳐 약 15초.
 
 **이전 측정 (0.10.0, 서브에이전트가 매번 새로 짠 드라이버) 과 비교**: 초보 환생 9 · 3.33 h → 이번 9 · 3.53 h, 일반 4 · 2.15 h → 5 · 2.34 h, 숙련 1 · 1.41 h → 1 · 1.07 h. 0.10.0 뒤 바뀐 게임 (0.11.0 ~ 0.12.3) 과 드라이버 구현 차이가 섞여 있다.
 

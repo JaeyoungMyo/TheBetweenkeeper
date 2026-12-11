@@ -85,7 +85,7 @@ timeout 1500 $G --headless --path . -s res://tests/_sim_regular_tmp.gd
 
 1. **쓰러짐 3회로 게임오버가 나지 않는다 (코드 읽기 기준)**. `FailureCounter.LIMIT = 3` 이지만 `DungeonManager._handle` 은 `failures.add_failure()` 의 반환값을 쓰지 않고, `game_over_reached` 신호는 어디서도 발신되지 않는다 (연결만 있다). 게임오버는 바닥 기준 초과 (`flow.game_over()`) 로만 난다. 기존 문서 (`../2026-12-01/persona-results-2026-12-01.md`, 이전 Python 모델) 는 "실패 3회 게임오버"를 가정했으므로 이 기록과 다르다. 이번 실측에서는 한 판에 쓰러짐이 3회 쌓인 경우가 없어 관측으로는 확인하지 못했다 (시뮬 중 쓰러짐 수는 판 안에서 최대 1 로 보였다). 확인하려면 쓰러짐 3회 이상을 일부러 만드는 테스트가 필요하다.
 2. **바닥 기준 상수와 주석이 다르다**. `DungeonManager.FLOOR_OVERFLOW = 35` 인데 주석은 "40개". 이 기록은 상수 (35) 를 썼다.
-3. **판매 자동화 (`DungeonUi._auto_sell`) 가 선반 아이템을 꺼내지 않는다 (코드 읽기 기준, 실행 확인 안 함)**. 선반 아이템을 `put_in_delivery` 로 바로 넣으면 `FacilityState` 목록에 판 아이템 번호가 남을 수 있다. 이 시뮬은 `판매 자동화`를 사지 않으므로 이 기록의 결과에는 영향이 없다. 숙련 기록 (`balance-expert-godot-2026-12-02.md`) 에도 같은 발견이 있다.
+3. **판매 자동화 (`DungeonUi._auto_sell`) 가 선반 아이템을 꺼내지 않는다 (코드 읽기 기준, 실행 확인 안 함)**. 선반 아이템을 `put_in_delivery` 로 바로 넣으면 `FacilityState` 목록에 판 아이템 번호가 남을 수 있다. 이 시뮬은 `판매 자동화`를 사지 않으므로 이 기록의 결과에는 영향이 없다. 에도 같은 발견이 있다.
 4. **임시 경로 충돌**: 측정 중 같은 저장소의 `tests/_sim_tmp.gd` 를 다른 세션이 덮어썼다. 이 기록은 드라이버를 `tests/_sim_regular_tmp.gd` 로 옮겨 실행했다. 다른 세션의 드라이버와 기록 파일은 건드리지 않았다.
 
 ## 임시 파일
