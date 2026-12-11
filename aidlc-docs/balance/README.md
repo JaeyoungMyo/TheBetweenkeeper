@@ -14,7 +14,7 @@
 | `persona-rules.md` · `beginner-behavior-rules.md` | 밸런스 시뮬레이션 패르소나 규칙 | `tools/balance/personas.json` 에 같은 값 |
 
 ## 밸런스 시뮬레이션 (2026-12-10 부터)
-저장소의 고정 시뮬레이터로 돌린다: `PERSONA=<beginner|regular|expert> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법 · 행동 모델은 `tools/balance/README.md`. 결과는 날짜 폴더에 적는다.
+저장소의 고정 시뮬레이터로 돌린다: `PERSONA=<beginner|regular> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법 · 행동 모델은 `tools/balance/README.md`. 결과는 날짜 폴더에 적는다.
 
 ## 값을 바꾸는 법
 1. 원본 파일을 고친다 (아래 표).

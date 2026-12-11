@@ -4819,3 +4819,11 @@ main_bg를 참고해줘"
 **User Input**: "b"
 **AI Response**: 일반 5캠페인 (1.2배): 클리어 5 / 5, 환생 중앙값 4 (1.5배는 2, 0.15.11 은 6, 초보는 8). 일반 요청 성공 77%. 기록: aidlc-docs/balance/2026-12-11/summary-regular-0.15.13.md.
 **Context**: 밸런스 시뮬레이션 (0.15.13 측정).
+
+---
+
+## 숙련 패르소나 관련 문서 · 기록 전부 제거
+**Timestamp**: 2026-12-11T11:30:52+09:00
+**User Input**: "숙련 패르소나에 관련된거 모두 제거해줘."
+**AI Response**: 숙련 (Expert) 규칙 절 (persona-rules.md 1절) 삭제, 주의 · 숙련도 · 0.2.0 ~ 0.7.6 표에서 숙련 열 제거, 실행 명령 (CLAUDE.md, aidlc-docs/balance/README.md, generate.py) 을 beginner|regular 로 변경, 파일럿 2 (숙련) 절 삭제 (pilot-beginner.md), 숙련 측정 결과 파일 6개 삭제 (2026-12-02 · 12-08 · 12-10). 이전 audit 기록은 append-only 규칙에 따라 그대로 둠. 코드 · 테스트에는 숙련 패르소나 참조가 없었음.
+**Context**: 밸런스 시뮬레이션 패르소나 정리.
