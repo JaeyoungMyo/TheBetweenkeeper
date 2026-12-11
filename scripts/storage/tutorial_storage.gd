@@ -63,11 +63,21 @@ func _ready() -> void:
 	_start_guide()
 
 
+## 처음에는 아이템 1개만 떨어진다. 나머지는 첫 번째를 선반에 넣고 나서 떨어진다 (_spawn_rest_items)
 func _create_tutorial_items() -> void:
 	tutorial_items.clear()
-	for i in TUTORIAL_IDS.size():
-		var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
-		tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
+	_spawn_tutorial_item(0)
+
+
+func _spawn_tutorial_item(i: int) -> void:
+	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
+	tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
+
+
+## 나머지 4개 아이템을 떨어뜨린다 ("나머지도 같은 방법으로" 단계에서 호출)
+func _spawn_rest_items() -> void:
+	for i in range(tutorial_items.size(), TUTORIAL_IDS.size()):
+		_spawn_tutorial_item(i)
 
 
 ## 튜토리얼 마을 판매 고정 세트: 물약 3 · 무기 2 · 방어구 2 (보관 최소치 물약 2 · 무기 1 · 방어구 1 → 판매 목록 각 1개)
@@ -192,7 +202,7 @@ func _build_steps() -> Array:
 	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
 	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "check": func() -> bool: return _all_stored()})
+	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)

@@ -4907,3 +4907,11 @@ main_bg를 참고해줘"
 **User Input**: "보자기쪽 아래에 닫기버튼을 넣어줘 마우스로도 닫을수있게. 따로 e/esc는 표기하지않아도되 그걸배우는게 튜토리얼이니깐. 그리고 닫는건 esc말고 e키로만. esc는 메뉴야."
 **AI Response**: `scripts/ui/inventory_window.gd` 보자기 패널 아래에 "닫기" 버튼 추가 (`close_requested` 신호, 키 표기 없음, 포커스 없음). `scripts/storage/storage_room.gd` 는 신호를 `close_inventory` 에 연결하고, ESC 로 창을 닫던 코드를 제거 (ESC 는 메뉴). `scripts/ui/pause_menu.gd` 의 창 닫기 직후 ESC 무시 분기 제거. 마우스 닫기는 튜토리얼의 E 닫기 기록을 남기지 않는다. 버전 0.15.22 (patch). 테스트 `test_esc_closes_window_without_pause_menu` 를 "ESC 는 메뉴, E 로 닫기" 로 바꿈. inventory_window 27/27, storage 10/10, pause 2/2 통과. 남은 것: 닫기 버튼 위치 화면 확인.
 **Context**: 일반 수정 요청 (보자기 창 조작, 0.15.22)
+
+---
+
+## 튜토리얼 아이템 단계적 등장 (0.15.23)
+**Timestamp**: 2026-12-11T14:30:00+09:00
+**User Input**: "튜토리얼 처음에는 아이템 1개만 있고 그거를 주워서 넣도록. 그리고 나머지도 같은방법일때 아이템 4개가 추가로 떨어지게해줘"
+**AI Response**: `scripts/storage/tutorial_storage.gd` 시작 시 아이템 1개만 떨어뜨리고 (`_create_tutorial_items`), "나머지도 같은 방법으로" 단계 진입 시 `_spawn_rest_items` 로 나머지 4개를 떨어뜨린다. 테스트 `test_tutorial_slice.gd` 를 1개 → 4개 추가 순서로 맞춤. 버전 0.15.23 (patch). tutorial 9/9 통과.
+**Context**: 일반 수정 요청 (튜토리얼 흐름, 0.15.23)

@@ -72,7 +72,9 @@ func test_esc_opens_menu_and_e_closes_window() -> void:
 	await _key(KEY_ESCAPE)
 	expect(room.inventory_open(), "ESC keeps the window open")
 	expect(tree.paused, "ESC opens the pause menu")
-	tree.paused = false
+	await _key(KEY_ESCAPE)  # 메뉴를 닫는다 (테스트 뒤에 메뉴가 남지 않게)
+	await _frames(2)
+	expect(not tree.paused, "ESC closes the menu again")
 	await _key(KEY_E)
 	expect(not room.inventory_open(), "E closes the window")
 	room.free()

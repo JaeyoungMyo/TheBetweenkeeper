@@ -47,6 +47,7 @@ func test_removed_keys_do_nothing() -> void:
 	# X · Z · Q · 숫자 1 ~ 6 (선반) · 방향키는 더 이상 쓰지 않는다 (KEY-10, 14)
 	var room = _room()
 	await _frames(3)
+	room._spawn_rest_items()  # 나머지 아이템 (튜토리얼은 처음에 1개)
 	var target = room.tutorial_items[1]
 	room.player.position = target.world_position + Vector2(0, 20)
 	await _frames(2)
@@ -119,6 +120,10 @@ func test_menu_keys_open_and_close() -> void:
 	# F1 디버그 메뉴, ESC 메뉴 토글
 	var room = _room()
 	await _frames(3)
+	# 앞 테스트가 남긴 방은 치운다 (남은 방의 메뉴가 ESC 를 먼저 받으면 이 방의 메뉴가 열리지 않는다)
+	for c in tree.root.get_children():
+		if c != room and c.has_node("PauseMenu"):
+			c.free()
 	var debug = room.get_node("DebugMenu")
 	await _key(KEY_F1)
 	await _frames(2)

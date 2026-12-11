@@ -37,11 +37,14 @@ func _hold(action: String, frames: int) -> void:
 
 
 ## AC-01-1: 튜토리얼 시작 시 연습 아이템 5개가 바닥에 놓여 있다
-func test_ac_01_1_tutorial_starts_with_five_floor_items() -> void:
+func test_ac_01_1_tutorial_starts_with_one_floor_item() -> void:
+	# 처음에는 1개만 떨어진다. 나머지 4개는 첫 아이템을 선반에 넣은 뒤 떨어진다
 	var room = _room()
 	await _frames(3)
-	expect(room.tutorial_items.size() == 5, "5 tutorial items (got %d)" % room.tutorial_items.size())
+	expect(room.tutorial_items.size() == 1, "1 tutorial item (got %d)" % room.tutorial_items.size())
 	expect(room.tutorial_items.all(func(it): return it.state == ItemInstance.State.INCOMING), "all on the floor")
+	room._spawn_rest_items()
+	expect(room.tutorial_items.size() == 5, "5 after the rest drop (got %d)" % room.tutorial_items.size())
 	room.free()
 
 

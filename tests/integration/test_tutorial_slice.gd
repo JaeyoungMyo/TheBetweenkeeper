@@ -9,7 +9,9 @@ func test_tutorial_pieces() -> void:
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	tree.root.add_child(room)
 	await tree.process_frame
-	expect(room.tutorial_items.size() == 5, "tutorial has 5 items")
+	expect(room.tutorial_items.size() == 1, "tutorial starts with 1 item (got %d)" % room.tutorial_items.size())
+	room._spawn_rest_items()
+	expect(room.tutorial_items.size() == 5, "tutorial has 5 items after the rest drop")
 	var shelf_center: Vector2 = room.shelves[0].position
 	for it in room.tutorial_items:
 		expect(it.world_position.distance_to(shelf_center) < 260.0, "item placed near the shelf")
@@ -108,6 +110,7 @@ func test_tutorial_lesson_one_with_keys_then_finish_marks_done() -> void:
 	await tree.process_frame
 	var shelf = room.shelves[0]
 	var front: Vector2 = shelf.position + Vector2(0, 60)
+	room._spawn_rest_items()
 	for i in room.tutorial_items.size():
 		var it = room.tutorial_items[i]
 		room.player.position = it.world_position + Vector2(0, 8)
