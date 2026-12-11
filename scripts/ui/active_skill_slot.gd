@@ -9,8 +9,15 @@ var action := ""
 var icon_kind := ""
 var left := 0.0
 var total := 1.0
-var _icon: SkillIcon
+var _tex: Texture2D
 const ICON := 41.0
+## 스킬별 아이콘 그림 (art/ui/active_skill, 투명 배경 PNG)
+const ICON_PATHS := {
+	"dash": "res://art/ui/active_skill/icon_dash.png",
+	"find_same": "res://art/ui/active_skill/icon_find_same.png",
+	"auto_pick": "res://art/ui/active_skill/icon_pickup_skill.png",
+	"auto_sort": "res://art/ui/active_skill/icon_shelf_sort.png",
+}
 
 
 func _init() -> void:
@@ -20,20 +27,13 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_icon = SkillIcon.new()
-	# 아이콘 41px 고정, 칸 위쪽 가운데. 단축키는 아이콘 바로 아래 (겹치지 않게)
-	_icon.position = Vector2((size.x - ICON) / 2.0, 0)
-	_icon.size = Vector2(ICON, ICON)
-	add_child(_icon)
-	_icon.set_kind(icon_kind, ActiveSkillBar.READY_COLOR)
+	# 그림 아이콘 (41px 고정, 칸 위쪽 가운데). 단축키는 아이콘 바로 아래 (겹치지 않게)
+	_tex = load(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"]))
 
 
 func set_cooldown(l: float, t: float) -> void:
-	var was_ready := left <= 0.0
 	left = maxf(0.0, l)
 	total = maxf(0.01, t)
-	if _icon != null and was_ready != (left <= 0.0):
-		_icon.set_kind(icon_kind, ActiveSkillBar.READY_COLOR if left <= 0.0 else ActiveSkillBar.WAIT_COLOR)
 	queue_redraw()
 
 
@@ -64,6 +64,10 @@ func _draw() -> void:
 	var c := icon_rect.get_center()
 	var rad := ICON / 2.0 - 1.0
 	var f: Font = ThemeDB.fallback_font
+	if _tex != null:
+		# 쿨타임 중에는 그림을 어둡게
+		var tint := Color(1, 1, 1) if left <= 0.0 else Color(0.5, 0.5, 0.55)
+		draw_texture_rect(_tex, icon_rect, false, tint)
 	if left > 0.0:
 		draw_rect(icon_rect, Color(0, 0, 0, 0.5))
 		draw_arc(c, rad, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left / total), 40, ActiveSkillBar.WAIT_COLOR, 3.0, true)

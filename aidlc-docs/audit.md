@@ -4979,3 +4979,11 @@ main_bg를 참고해줘"
 **User Input**: "아이콘 그림용 md 만들어줘"
 **AI Response**: `art/ui/active_skill/prompt.md` 추가. 공통 조건 (투명 배경 PNG, 128px 원본, 41px 표시), 공통 네거티브 · 스타일 문구, 스킬 4개 (대시, 같은 아이템 찾기, 자동 줍기, 자동 정리) 프롬프트와 저장 위치. 게임 코드는 바꾸지 않음. 버전 0.15.31 (patch).
 **Context**: 일반 수정 요청 (아이콘 그림 프롬프트 문서, 0.15.31). 이미지 프롬프트 규칙 (투명 배경 PNG) 준수
+
+---
+
+## 스킬 칸 아이콘을 그림 4장으로 교체 (0.15.32)
+**Timestamp**: 2026-12-11T20:30:00+09:00
+**User Input**: "이걸로 가능할까?" (그림 4개 시트 첨부) / "진행"
+**AI Response**: 첨부 시트를 4등분해 투명 배경 PNG 4장 저장 (`art/ui/active_skill/icon_dash.png`, `icon_find_same.png`, `icon_pickup_skill.png`, `icon_shelf_sort.png`). `scripts/ui/active_skill_slot.gd` 는 코드 도형 (SkillIcon) 대신 이 그림을 41px 로 그리고, 쿨타임 중에는 그림을 어둡게 한다. skill 21/21 통과. 실제 화면 확인은 하지 않음.
+**Context**: 일반 수정 요청 (스킬 아이콘 교체, 0.15.32)
