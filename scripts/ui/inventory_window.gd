@@ -166,8 +166,19 @@ func _build_bag_panel() -> void:
 	close_btn.custom_minimum_size = Vector2(120, 36)
 	close_btn.pressed.connect(func() -> void: close_requested.emit())
 	# 보자기 패널 아래쪽 가운데에 고정 (목록 높이와 상관없이 같은 자리)
-	close_btn.position = Vector2((PANEL_RECT.size.x - 120) / 2.0, PANEL_RECT.size.y - 36)  # 보자기 패널 맨 아래 가운데
-	_bag_panel.add_child(close_btn)
+	# 패널 (PanelContainer) 은 자식 위치를 정해 버리므로, 같은 자리의 고정 틀 (Control) 을 따로 두고 그 맨 아래 가운데에 붙인다
+	var frame := Control.new()
+	frame.name = "BagCloseFrame"
+	frame.position = PANEL_RECT.position
+	frame.size = PANEL_RECT.size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
+	close_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	close_btn.offset_left = -60
+	close_btn.offset_right = 60
+	close_btn.offset_top = -36
+	close_btn.offset_bottom = 0
+	frame.add_child(close_btn)
 
 
 func _build_zone_panel() -> void:
