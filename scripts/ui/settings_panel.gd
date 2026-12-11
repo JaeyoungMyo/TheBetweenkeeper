@@ -291,6 +291,8 @@ func _build_keyboard() -> void:
 	# 스크롤바: 그림을 원본 비율대로 줄여 손잡이로 쓴다 (찌그러뜨리지 않음)
 	var vb := scroll.get_v_scroll_bar()
 	var grab := _proportional_tex(ART + "scrollbar_vertical.png", 24)
+	# 스크롤바 폭을 그림 폭 (24px) 과 맞춘다. 안 맞추면 기본 폭 (약 8px) 에 눌려 찌그러진다
+	vb.custom_minimum_size.x = 24
 	# 스크롤바 손잡이는 아이콘이 아니라 스타일 상자로 칠한다
 	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		var sbt := StyleBoxTexture.new()
