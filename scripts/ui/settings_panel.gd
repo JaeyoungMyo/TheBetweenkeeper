@@ -8,6 +8,7 @@ extends Control
 const TABS := ["그래픽", "사운드", "키보드", "언어"]
 const DIM := Color(0.75, 0.72, 0.82)
 const WARN := Color(1, 0.8, 0.45)
+const TEXT := Color(1, 0.95, 0.85)
 const OK_COLOR := Color(0.6, 0.95, 0.65)
 
 ## 닫힌 프레임 (같은 프레임에 메뉴가 ESC 입력을 다시 받아 열리지 않도록)
@@ -18,7 +19,6 @@ signal closed
 ## 편집 중인 값 (SettingsService.values() 사본)
 var _draft: Dictionary = {}
 ## 키 입력을 기다리는 동작 ("" 이면 아님)
-var _capturing := ""
 
 var _tabs: TabContainer
 var _fullscreen: CheckBox
@@ -27,9 +27,8 @@ var _vsync: CheckBox
 var _fps: OptionButton
 var _sliders := {}
 var _slider_labels := {}
-var _key_buttons := {}
-var _key_message: Label
 var _language: OptionButton
+var _key_values := {}  # 키 보기 전용 글자 (동작 → Label)
 var _status: Label
 var _buttons_row: HBoxContainer
 var _confirm_row: HBoxContainer
@@ -121,8 +120,6 @@ func show_panel() -> void:
 	size = get_viewport_rect().size
 	z_index = 50
 	_draft = SettingsService.values()
-	_capturing = ""
-	_key_message.text = ""
 	_confirm_row.visible = false
 	_buttons_row.visible = true
 	_set_status("", Color.WHITE)
@@ -154,8 +151,6 @@ func set_draft_value(key: String, value: Variant) -> void:
 
 func reset_defaults() -> void:
 	_draft = SettingsService.defaults()
-	_capturing = ""
-	_key_message.text = ""
 	_set_status("", Color.WHITE)
 	_refresh()
 
@@ -180,7 +175,6 @@ func request_close() -> void:
 
 func discard_and_close() -> void:
 	_draft = {}
-	_capturing = ""
 	_close()
 
 
@@ -197,23 +191,6 @@ func _hide_confirm() -> void:
 	_focus_tab(_tabs.current_tab)
 
 
-## 키 재지정: action 에 key 를 정한다 (겹치면 교환, 고정 키 거부)
-func rebind(action: String, key: int) -> Dictionary:
-	var r := KeyBindings.rebind(_draft["keys"], action, key)
-	var key_label := KeyBindings.key_name(key)
-	if r["ok"]:
-		_draft["keys"] = r["binds"]
-		if r["swapped"] == "":
-			_key_message.text = tr("%s: %s 키로 정했다") % [tr(KeyBindings.LABELS[action]), key_label]
-		else:
-			_key_message.text = tr("%s 키는 %s 가 쓰던 키라 서로 바꿨다") % [key_label, tr(KeyBindings.LABELS[r["swapped"]])]
-	else:
-		_key_message.text = tr("%s 키는 고정 키라 쓸 수 없다") % key_label
-	_set_status("", Color.WHITE)
-	_refresh()
-	return r
-
-
 func next_tab(step: int) -> void:
 	_tabs.current_tab = posmod(_tabs.current_tab + step, TABS.size())
 
@@ -227,12 +204,12 @@ func _on_tab_changed(i: int) -> void:
 func _focus_tab(i: int) -> void:
 	if _language == null:
 		return  # 만드는 중 (탭이 추가될 때도 tab_changed 가 온다)
-	var first: Control = [_fullscreen, _sliders["master_volume"], _key_buttons["move_up"], _language][i]
+	var first: Control = [_fullscreen, _sliders["master_volume"], _tabs, _language][i]
 	first.call_deferred("grab_focus")
 
 
 func focused_tab_first() -> Control:
-	return [_fullscreen, _sliders["master_volume"], _key_buttons["move_up"], _language][_tabs.current_tab]
+	return [_fullscreen, _sliders["master_volume"], _tabs, _language][_tabs.current_tab]
 
 
 func current_tab() -> int:
@@ -284,53 +261,31 @@ func _build_sound() -> void:
 
 func _build_keyboard() -> void:
 	var page := _page("키보드")
-	page.add_child(_note("바꿀 동작을 고르고 새 키를 누른다. 다른 동작이 쓰던 키면 서로 바뀐다."))
-	# 왼쪽: 바꿀 수 있는 키, 오른쪽: 바꿀 수 없는 키 (스크롤 없이 함께 보인다, UI K1)
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 40)
-	page.add_child(cols)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 4)
-	cols.add_child(grid)
+	page.add_child(grid)
 	for action in KeyBindings.DEFAULTS:
-		var l := Label.new()
-		l.text = KeyBindings.LABELS[action]
-		l.custom_minimum_size = Vector2(230, 0)
-		grid.add_child(l)
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(260, 30)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.pressed.connect(func() -> void: _start_capture(action))
-		grid.add_child(b)
-		_key_buttons[action] = b
-	var fixed := GridContainer.new()
-	fixed.columns = 2
-	fixed.add_theme_constant_override("h_separation", 20)
-	fixed.add_theme_constant_override("v_separation", 8)
-	cols.add_child(fixed)
-	var fixed_title := Label.new()
-	fixed_title.text = "바꿀 수 없는 키"
-	fixed_title.add_theme_color_override("font_color", DIM)
-	var lock := TextureRect.new()
-	lock.texture = load(ART + "lock_icon.png")
-	lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	var title_box := HBoxContainer.new()
-	title_box.add_theme_constant_override("separation", 6)
-	title_box.add_child(lock)
-	title_box.add_child(fixed_title)
-	fixed.add_child(title_box)
-	fixed.add_child(Control.new())
+		grid.add_child(_key_label(KeyBindings.LABELS[action], TEXT))
+		var v := _key_label("", TEXT)
+		grid.add_child(v)
+		_key_values[action] = v
+	grid.add_child(_key_label("", DIM))
+	grid.add_child(_key_label("", DIM))
+	grid.add_child(_key_label("바꿀 수 없는 키", DIM))
+	grid.add_child(_key_label("", DIM))
 	for row in KeyBindings.FIXED_ROWS:
 		for t in row:
-			var a := Label.new()
-			a.text = t
-			a.add_theme_color_override("font_color", DIM)
-			fixed.add_child(a)
-	_key_message = Label.new()
-	_key_message.add_theme_color_override("font_color", WARN)
-	page.add_child(_key_message)
+			grid.add_child(_key_label(t, DIM))
+
+
+func _key_label(text: String, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.custom_minimum_size = Vector2(260, 0)
+	l.add_theme_color_override("font_color", color)
+	return l
 
 
 func _build_language() -> void:
@@ -357,12 +312,8 @@ func _refresh() -> void:
 	for key in _sliders:
 		_sliders[key].set_value_no_signal(float(_draft[key]) * 100.0)
 		_slider_labels[key].text = "%d%%" % int(round(float(_draft[key]) * 100.0))
-	for action in _key_buttons:
-		var b: Button = _key_buttons[action]
-		var waiting: bool = action == _capturing
-		b.text = tr("키를 누르세요 (ESC 취소)") if waiting else KeyBindings.key_name(int(_draft["keys"][action]))
-		# 입력 대기 버튼은 호박색으로 강조 (UI K2)
-		_skin_key(b, waiting)
+	for action in _key_values:
+		_key_values[action].text = KeyBindings.key_name(int(_draft["keys"][action]))
 	_language.select(SettingsService.LANGUAGES.find(_draft["language"]))
 	for i in TABS.size():
 		_tabs.set_tab_title(i, tr(TABS[i]))
@@ -429,8 +380,6 @@ func _skin() -> void:
 		sl.add_theme_icon_override("grabber_highlight", load(ART + "slider_grabber_focus.png"))
 		sl.focus_entered.connect(func() -> void: sl.add_theme_icon_override("grabber", load(ART + "slider_grabber_focus.png")))
 		sl.focus_exited.connect(func() -> void: sl.add_theme_icon_override("grabber", load(ART + "slider_grabber.png")))
-	for action in _key_buttons:
-		_skin_key(_key_buttons[action], false)
 
 
 ## 체크 상자 포커스: 포커스 그림 (체크된 것은 합성한 그림)
@@ -440,29 +389,10 @@ func _skin_check(cb: CheckBox, focused: bool) -> void:
 
 
 ## 키 버튼: 일반 · 포커스 · 입력 대기 (호박색)
-func _skin_key(b: Button, waiting: bool) -> void:
-	var m := Vector4(12, 10, 12, 10)
-	var normal := _tex("key_cap_waiting" if waiting else "key_cap_normal", m, Vector2(10, 2))
-	var focus := _tex("key_cap_waiting" if waiting else "key_cap_focus", m, Vector2(10, 2))
-	b.add_theme_stylebox_override("normal", normal)
-	for state in ["hover", "focus", "pressed"]:
-		b.add_theme_stylebox_override(state, focus)
-	b.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
-	b.add_theme_color_override("font_focus_color", Color(1, 0.92, 0.6))
-	b.add_theme_color_override("font_hover_color", Color(1, 0.92, 0.6))
-
-
 func _set_status(text: String, color: Color) -> void:
 	_dirty_dot.visible = text == tr("적용하지 않은 변경 있음")
 	_status.text = text
 	_status.add_theme_color_override("font_color", color)
-
-
-func _start_capture(action: String) -> void:
-	_capturing = action
-	_key_message.text = ""
-	_set_status("", Color.WHITE)
-	_refresh()
 
 
 func _page(tab_name: String) -> VBoxContainer:
@@ -534,17 +464,6 @@ func _close() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
-		return
-	# 키 입력 대기 중이면 다음 키를 그 동작에 정한다 (ESC 는 대기만 취소)
-	if _capturing != "":
-		get_viewport().set_input_as_handled()
-		var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-		var action := _capturing
-		_capturing = ""
-		if key == KEY_ESCAPE:
-			_refresh()
-			return
-		rebind(action, key)
 		return
 	# Ctrl+Tab · Ctrl+Shift+Tab: 탭 전환 (UX 높음 2)
 	if event.keycode == KEY_TAB and event.ctrl_pressed and not _confirm_row.visible:

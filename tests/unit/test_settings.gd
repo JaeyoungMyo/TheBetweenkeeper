@@ -52,14 +52,13 @@ func test_apply_save_load_roundtrip_and_panel_draft() -> void:
 	panel.show_panel()
 	panel.set_draft_value("max_fps", 144)
 	panel.set_draft_value("language", "en")
-	var r: Dictionary = panel.rebind("interact", KEY_1)
-	expect(r["swapped"] == "find_same", "panel rebind swaps")
+	panel._draft["keys"]["interact"] = KEY_C  # 키는 화면에서 못 바꾼다. 저장 경로만 확인
 	panel.apply()
 	expect(svc.max_fps == 144 and Engine.max_fps == 144, "applied fps")
 	expect(TranslationServer.get_locale().begins_with("en"), "locale switched")
 	expect(TranslationServer.translate("설정") == "Settings", "english text for menu")
 	svc.load_settings()
-	expect(svc.max_fps == 144 and svc.keys["interact"] == KEY_1, "values survive save and reload")
+	expect(svc.max_fps == 144 and svc.keys["interact"] == KEY_C, "values survive save and reload")
 	# 기본값으로: 사본만 기본값, 적용해야 반영
 	panel.reset_defaults()
 	expect(panel.draft()["keys"] == KeyBindings.defaults(), "defaults reset keys in draft")
