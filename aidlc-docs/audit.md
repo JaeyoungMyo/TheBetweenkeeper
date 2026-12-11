@@ -4987,3 +4987,11 @@ main_bg를 참고해줘"
 **User Input**: "이걸로 가능할까?" (그림 4개 시트 첨부) / "진행"
 **AI Response**: 첨부 시트를 4등분해 투명 배경 PNG 4장 저장 (`art/ui/active_skill/icon_dash.png`, `icon_find_same.png`, `icon_pickup_skill.png`, `icon_shelf_sort.png`). `scripts/ui/active_skill_slot.gd` 는 코드 도형 (SkillIcon) 대신 이 그림을 41px 로 그리고, 쿨타임 중에는 그림을 어둡게 한다. skill 21/21 통과. 실제 화면 확인은 하지 않음.
 **Context**: 일반 수정 요청 (스킬 아이콘 교체, 0.15.32)
+
+---
+
+## 스킬 아이콘이 안 보이던 문제 수정 (0.15.33)
+**Timestamp**: 2026-12-11T21:30:00+09:00
+**User Input**: "너가봐봐" (스킬 칸에 단축키만 보이고 아이콘이 없는 화면 첨부)
+**AI Response**: 원인: 새 아이콘 PNG 의 `.import` 파일이 git 제외 (`*.import`) 라서 가져오기 전에는 `load()` 가 실패. `scripts/ui/active_skill_slot.gd` 가 `Image.load_from_file` 로 파일을 직접 읽도록 바꿈. 로컬에서 가져오기 후 캡처로 아이콘 표시 확인. skill 21/21 통과.
+**Context**: 버그 수정 (스킬 아이콘 표시, 0.15.33)

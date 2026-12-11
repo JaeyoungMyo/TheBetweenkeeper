@@ -28,7 +28,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	# 그림 아이콘 (41px 고정, 칸 위쪽 가운데). 단축키는 아이콘 바로 아래 (겹치지 않게)
-	_tex = load(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"]))
+	# 가져오기 (.import) 파일이 없는 새 클론에서도 보이도록 파일을 직접 읽는다
+	var img := Image.load_from_file(ProjectSettings.globalize_path(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])))
+	if img != null:
+		_tex = ImageTexture.create_from_image(img)
 
 
 func set_cooldown(l: float, t: float) -> void:
