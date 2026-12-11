@@ -157,7 +157,10 @@ func _build_guide() -> void:
 	_guide_label = RichTextLabel.new()
 	_guide_label.bbcode_enabled = true
 	_guide_label.fit_content = true
-	_guide_label.custom_minimum_size = Vector2(570, 0)
+	_guide_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 긴 문구는 말풍선 안에서 줄바꿈 (0.15.16)
+	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 줄마다 가운데 (말풍선 안 폭 = 패널 폭 - 여백)
+	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_guide_label.custom_minimum_size = Vector2(556, 0)  # 패널 590 - 좌우 여백 32 = 558 보다 작게: 패널이 라벨보다 넓어 한쪽으로 쏠리지 않게
 	_guide_label.add_theme_color_override("default_color", Color(0.18, 0.13, 0.22))
 	box.add_child(_guide_label)
 	_guide_button = Button.new()
