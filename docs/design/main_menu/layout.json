@@ -1,0 +1,99 @@
+{
+  "viewport": [
+    1280,
+    720
+  ],
+  "logo_rect": [
+    408,
+    0,
+    464,
+    142
+  ],
+  "item_size": [
+    100,
+    50
+  ],
+  "button_size": [
+    276,
+    48
+  ],
+  "rows": [
+    {
+      "id": "continue",
+      "item_bottom_center": [
+        479,
+        209
+      ],
+      "button_center": [
+        690,
+        179
+      ]
+    },
+    {
+      "id": "new_game",
+      "item_bottom_center": [
+        479,
+        281
+      ],
+      "button_center": [
+        690,
+        253
+      ]
+    },
+    {
+      "id": "skill",
+      "item_bottom_center": [
+        479,
+        349
+      ],
+      "button_center": [
+        690,
+        322
+      ]
+    },
+    {
+      "id": "collection",
+      "item_bottom_center": [
+        479,
+        412
+      ],
+      "button_center": [
+        690,
+        388
+      ]
+    },
+    {
+      "id": "tutorial",
+      "item_bottom_center": [
+        479,
+        476
+      ],
+      "button_center": [
+        690,
+        451
+      ]
+    },
+    {
+      "id": "settings",
+      "item_bottom_center": [
+        479,
+        536
+      ],
+      "button_center": [
+        690,
+        512
+      ]
+    },
+    {
+      "id": "exit",
+      "item_bottom_center": [
+        479,
+        604
+      ],
+      "button_center": [
+        690,
+        577
+      ]
+    }
+  ]
+}

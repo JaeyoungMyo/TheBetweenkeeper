@@ -5,92 +5,107 @@ const GAME_SCENE := "res://scenes/game/game.tscn"
 const TUTORIAL_SCENE := "res://scenes/storage/tutorial_storage.tscn"
 
 
+const Row := preload("res://scripts/ui/main_menu_row.gd")
+const ART := "res://art/main_menu/"
+const DESIGN_SIZE := Vector2(1280, 720)
+const ROW_SIZE := Vector2(276, 48)
+const ITEM_SIZE := Vector2(100, 50)
+const ITEMS := ["continue", "new_game", "skill", "collection", "tutorial", "settings", "exit"]
+const TEXTS := ["이어하기", "새 게임", "", "도감", "", "설정", "게임 종료"]
+# docs/design/main_menu/layout.json의 1280×720 표시 좌표.
+const ITEM_BOTTOM := [209, 281, 349, 412, 476, 536, 604]
+const BUTTON_CENTER_Y := [179, 253, 322, 388, 451, 512, 577]
+const LOGO_RECT := Rect2(408, 0, 464, 142)
+
+var _layout := Control.new()
+var _logo: TextureRect
+var _rows: Array[Row] = []
+var _skills: SkillPanel
+var _skill_button: Row
+var _tutorial_button: Row
+
+
 func _ready() -> void:
-	# 화면 전체 (배경 그림과 가운데 정렬의 기준). 부모 크기에 기대지 않고 뷰포트 크기를 쓴다
-	position = Vector2.ZERO
-	size = get_viewport_rect().size
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	# 배경 그림 (화면을 꽉 채우고, 메뉴 글자가 읽히도록 어두운 막을 한 겹 덮는다)
-	var bg := TextureRect.new()
-	bg.texture = load("res://art/main_bg/main_bg.png")
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	var shade := ColorRect.new()
-	shade.color = Color(0.06, 0.04, 0.1, 0.45)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
-	var box := VBoxContainer.new()
-	# 타이틀 로고: 화면 위쪽 가운데 (가로 420)
-	var logo := TextureRect.new()
-	logo.name = "title-logo"
-	logo.texture = load("res://art/ui/title_logo.png")
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.anchor_left = 0.5
-	logo.anchor_right = 0.5
-	logo.offset_left = -210
-	logo.offset_right = 210
-	logo.offset_top = 24
-	logo.offset_bottom = 260
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(logo)
-	box.position = Vector2(500, 290)
-	box.custom_minimum_size = Vector2(280, 0)
-	box.add_theme_constant_override("separation", 8)  # 버튼 사이 간격 (48px 버튼 + 8px)
-	add_child(box)
-	# 순서: 자주 쓰는 것 위로 (이어하기 → 새 게임 → 스킬 → 도감 → 튜토리얼 → 설정 → 게임 종료)
-	var cont := _button("이어하기", _continue)
-	cont.disabled = not SaveService.has_save()
-	box.add_child(cont)
-	box.add_child(_button("새 게임", _new_game))
-	_skill_button = _button("", _open_skills)
-	box.add_child(_skill_button)
-	_refresh_skill_button()
-	# 도감: 얻은 아이템 · 스킬 · 증강 (0.5.0 에 다시 열었다)
-	_codex_button = _button("도감", _open_codex)
-	box.add_child(_codex_button)
-	_tutorial_button = _button("", _tutorial)
-	box.add_child(_tutorial_button)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_layout)
+	_layout.name = "ShelfMenu"
+	_layout.size = DESIGN_SIZE
+	_layout.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	resized.connect(_fit_layout)
+	_fit_layout()
+	_place_art(Rect2(Vector2.ZERO, DESIGN_SIZE)).texture = _texture("background/main_bg")
+	_build_rows()
+	_logo = _place_art(LOGO_RECT)
 	_refresh_texts()
 	SettingsService.changed.connect(_refresh_texts)
 	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
-	_settings_button = _button("설정", _open_settings)
-	box.add_child(_settings_button)
-	box.add_child(_button("게임 종료", _quit))
-	_focus_first_button(box)
+	var first := 1 if _rows[0].disabled else 0
+	_rows[first].call_deferred("grab_focus")
 	if OS.is_debug_build():
-		_open_debug()  # F1 은 DebugMenu 가 받는다 (패널은 처음에 숨김)
+		_open_debug()
 
 
-func _focus_first_button(box: Node) -> void:
-	for c in box.get_children():
-		if c is Button and not c.disabled:
-			c.call_deferred("grab_focus")
-			return
+func _fit_layout() -> void:
+	var factor := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	_layout.scale = Vector2.ONE * factor
+	_layout.position = (size - DESIGN_SIZE * factor) * 0.5
 
 
-## 스킬 화면: 메인 메뉴 위에 덮어서 연다
-var _skills: SkillPanel
+func _place_art(rect: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = rect.position
+	art.size = rect.size
+	_layout.add_child(art)
+	return art
 
 
-var _skill_button: Button
-var _tutorial_button: Button
+func _build_rows() -> void:
+	var actions: Array[Callable] = [_continue, _new_game, _open_skills, _open_codex, _tutorial, _open_settings, _quit]
+	var plates := {}
+	for kind in ["normal", "focus", "pressed", "disabled"]:
+		plates[kind] = _texture("buttons/" + kind)
+	for index in ITEMS.size():
+		var row := Row.new()
+		row.name = ITEMS[index].to_pascal_case() + "Button"
+		row.position = Vector2(690, BUTTON_CENTER_Y[index]) - ROW_SIZE * 0.5
+		row.size = ROW_SIZE
+		row.disabled = index == 0 and not SaveService.has_save()
+		_layout.add_child(row)
+		row.configure(plates)
+		row.pressed.connect(actions[index])
+		_rows.append(row)
+		row.add_item(_layout, _texture("items/" + ITEMS[index]), Rect2(Vector2(429, ITEM_BOTTOM[index]) - Vector2(0, ITEM_SIZE.y), ITEM_SIZE))
+	# 물품은 버튼판 뒤에 보이고, 히트 영역은 PNG의 불투명 부분만 사용한다.
+	for row in _rows:
+		_layout.move_child(row, -1)
+	_skill_button = _rows[2]
+	_codex_button = _rows[3]
+	_tutorial_button = _rows[4]
+	_settings_button = _rows[5]
+	var enabled := _rows.filter(func(row: Row) -> bool: return not row.disabled)
+	for index in enabled.size():
+		var row: Row = enabled[index]
+		var next: Row = enabled[(index + 1) % enabled.size()]
+		var previous: Row = enabled[posmod(index - 1, enabled.size())]
+		row.focus_neighbor_top = row.get_path_to(previous)
+		row.focus_neighbor_bottom = row.get_path_to(next)
+		row.focus_previous = row.focus_neighbor_top
+		row.focus_next = row.focus_neighbor_bottom
 
 
-## 언어를 바꾸면 조합한 문구 (포인트 수, 완료 표시) 를 다시 만든다
 func _refresh_texts() -> void:
+	_refresh_logo()
+	for index in [0, 1, 3, 5, 6]:
+		_rows[index].set_caption(tr(TEXTS[index]))
 	_refresh_skill_button()
 	var done := tr("  ✔ 완료") if SaveService.tutorial_done_saved() else ""
-	_tutorial_button.text = tr("튜토리얼") + done
+	_tutorial_button.set_caption(tr("튜토리얼") + done)
 
 
 func _refresh_skill_button() -> void:
-	_skill_button.text = tr("스킬 (포인트 %d)") % MetaService.points
+	_skill_button.set_caption(tr("스킬 (포인트 %d)") % MetaService.points)
 
 
 func _open_skills() -> void:
@@ -132,22 +147,6 @@ func _on_skills_closed() -> void:
 	_skill_button.call_deferred("grab_focus")
 
 
-func _button(text: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(280, 48)
-	# 버튼 그림 (일반 · 선택 · 비활성). 모서리 22px 를 9-슬라이스로 두고 가운데를 늘린다
-	b.add_theme_stylebox_override("normal", _button_style("normal"))
-	b.add_theme_stylebox_override("hover", _button_style("focus"))
-	b.add_theme_stylebox_override("focus", _button_style("focus"))
-	b.add_theme_stylebox_override("pressed", _button_style("focus"))
-	b.add_theme_stylebox_override("disabled", _button_style("disabled"))
-	b.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
-	b.add_theme_color_override("font_disabled_color", Color(0.82, 0.78, 0.88))  # 비활성이지만 읽을 수 있게 (UI 담당자 발견 2)
-	b.pressed.connect(action)
-	return b
-
-
 func _new_game() -> void:
 	SaveService.delete_save()
 	SaveService.village_visits = 0
@@ -183,11 +182,15 @@ func _quit() -> void:
 	get_tree().quit()
 
 
-func _button_style(kind: String) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load("res://art/ui/menu_button/%s.png" % kind)
-	sb.texture_margin_left = 22
-	sb.texture_margin_right = 22
-	sb.texture_margin_top = 12  # 위아래는 버튼 높이를 48px 로 맞추려고 줄임 (텍스처가 1:1 로 그려지므로 모서리 변형 없음)
-	sb.texture_margin_bottom = 12
-	return sb
+func _texture(path: String) -> Texture2D:
+	return load(ART + path + ".png")
+
+
+func _refresh_logo() -> void:
+	var locale := TranslationServer.get_locale().replace("-", "_").to_lower()
+	var language := locale.get_slice("_", 0)
+	for candidate in [locale, language, "ko"]:
+		var path := ART + "logo/logo_%s.png" % candidate
+		if ResourceLoader.exists(path, "Texture2D"):
+			_logo.texture = load(path)
+			return

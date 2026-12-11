@@ -1,7 +1,7 @@
-# 테스트 목록 (버전 0.15.45)
+# 테스트 목록 (버전 0.16.0)
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-최종 자동 테스트 결과: **297개 통과, failed=0, SCRIPT ERROR 0** (2026-12-10).
+최종 자동 테스트 결과: **297개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 이 문서는 두 부분으로 나뉜다.
 
@@ -19,7 +19,7 @@ godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=269 failed=0`, `SCRIPT ERROR` 없음.
+- 성공 기준: 마지막 줄 `PBT seed=20261124 tests=297 failed=0`, `SCRIPT ERROR` 없음.
 - 일부 파일만: `TEST_ONLY=<경로 일부> godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 

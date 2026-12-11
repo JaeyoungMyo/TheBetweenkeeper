@@ -28,6 +28,7 @@
 | 스킬 · 환생 · 포인트 | - | `MetaService` (`upgrade`, `requirement_met`, `bank`, 스킬별 효과 함수) | `skill_panel.gd` |
 | 선반 · 보자기 · 줍기 | `SlotRules`, `CarryRules`, `FloorRules`, `StorageService`, `InventoryMode` | `ItemManager` (`try_pick_up`, `place_carried`, `take_out`, `drop_stored`, `floor_to_shelves`, `bag_to_shelves` = 자동 정리), `FacilityState` | `storage_room.gd` (`add_shelf`, `grant_shelf`, `add_slot_next`, `auto_pick`, `auto_sort`, `_use_scroll`, `shelf_of`, `_unhandled_input` = 바닥 · 선반 · 전달 영역 클릭, `_make_bag_button` = 보자기 버튼), `inventory_window.gd` (E 창, `close_requested` · 닫기 버튼 `BagCloseFrame`), `active_skill_slot.gd` (PNG 아이콘 · 흑백 쿨타임), `player_controller.gd` (이동 속도) |
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
+| 메인 메뉴 H2 | `docs/design/main_menu/layout.json` (1280×720 기준 좌표) | `main_menu.gd` (`_build_rows`, `_fit_layout`) | `main_menu_row.gd` (버튼 상태, 물품 Hover와 클릭) |
 | 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
 | 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
