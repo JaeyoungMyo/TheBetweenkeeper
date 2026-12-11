@@ -16,6 +16,7 @@ const TEXTS := ["이어하기", "새 게임", "", "도감", "", "설정", "게�
 const ITEM_BOTTOM := [209, 281, 349, 412, 476, 536, 604]
 const BUTTON_CENTER_Y := [179, 253, 322, 388, 451, 512, 577]
 const LOGO_RECT := Rect2(408, 0, 464, 142)
+const MENU_FADE_DURATION := 0.4
 
 var _layout := Control.new()
 var _logo: TextureRect
@@ -37,6 +38,9 @@ func _ready() -> void:
 	_build_rows()
 	_logo = _place_art(LOGO_RECT)
 	_refresh_texts()
+	# 최초 진입 페이드인 (검은 화면 → 전체 밝아짐). 화면 안 복귀 때는 다시 재생하지 않는다
+	modulate.a = 0.0
+	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(self, "modulate:a", 1.0, MENU_FADE_DURATION)
 	SettingsService.changed.connect(_refresh_texts)
 	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
 	var first := 1 if _rows[0].disabled else 0
