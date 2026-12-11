@@ -65,8 +65,6 @@ var _village_active := false
 var _village_close_timer := 0.0
 var _village_pending := 0.0
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
-var _guard_body: StaticBody2D
-var _guard_shape: CollisionShape2D
 var _zone_floor: TextureRect
 const ZONE_OPEN_TEX := preload("res://art/floor/delivery_zone/open.png")
 const ZONE_CLOSED_TEX := preload("res://art/floor/delivery_zone/closed.png")
@@ -768,16 +766,13 @@ func set_zone_guide(on: bool) -> void:
 	_update_guard()
 
 
-## 가드 상태를 맞춘다. 닫힐 때 플레이어가 영역 안에 있으면 오른쪽 밖으로 내보낸다
+## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 캐릭터는 열림 · 닫힘과 상관없이 지나갈 수 있다 (물리 벽 없음)
 func _update_guard() -> void:
 	var open := zone_open()
 	if open == _guard_open:
 		return
 	_guard_open = open
-	_guard_shape.set_deferred("disabled", open)
 	_set_zone_floor(open)
-	if not open and DELIVERY_SHELF.grow(10).has_point(room.player.position):
-		room.player.position = Vector2(DELIVERY_SHELF.end.x + 24, clampf(room.player.position.y, DELIVERY_SHELF.position.y, DELIVERY_SHELF.end.y))
 
 
 ## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 그림 크기의 절반으로, 전달 영역 가운데에 맞춰 놓는다
@@ -793,15 +788,6 @@ func _build_zone() -> void:
 	var blocked := DELIVERY_SHELF.grow(6)
 	room.extra_blocked.append(blocked)
 	ItemManager.floor_blocked.append(blocked)
-	_guard_body = StaticBody2D.new()
-	_guard_body.position = DELIVERY_SHELF.get_center()
-	_guard_shape = CollisionShape2D.new()
-	var gs := RectangleShape2D.new()
-	gs.size = DELIVERY_SHELF.size
-	_guard_shape.shape = gs
-	_guard_shape.disabled = true
-	_guard_body.add_child(_guard_shape)
-	room.add_child(_guard_body)
 	# 전달 영역 바닥: 열림 (보라 소용돌이 러그) / 닫힘 (보라 러그) 두 장을 상태에 따라 바꾼다 (art/floor/delivery_zone)
 	# 그림은 2배 해상도로 저장돼 있어 절반 크기로 보여 준다. 열림 그림은 러그 밖으로 퍼지는 기운까지 담아 영역보다 조금 크다
 	_zone_floor = TextureRect.new()

@@ -157,3 +157,16 @@ func test_only_e_closes_shelf() -> void:
 	await _frames(1)
 	expect(not room.room_panel_visible(), "E closes the shelf")
 	room.free()
+
+
+func test_delivery_zone_has_no_wall_when_closed() -> void:
+	# 전달 영역은 열림 · 닫힘과 상관없이 캐릭터가 지나갈 수 있다 (물리 벽이 없다)
+	var room = _room()
+	await _frames(3)
+	var ui = room.find_child("DungeonUi", true, false)
+	var walls := 0
+	for c in room.get_children():
+		if c is StaticBody2D and c.position.distance_to(ui.DELIVERY_SHELF.get_center()) < 1.0:
+			walls += 1
+	expect(walls == 0, "no body blocks the delivery zone (got %d)" % walls)
+	room.free()

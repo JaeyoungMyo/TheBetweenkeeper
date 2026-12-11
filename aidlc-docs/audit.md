@@ -4931,3 +4931,11 @@ main_bg를 참고해줘"
 **User Input**: "선반 전달창에도 문구 없애줘...."
 **AI Response**: `scripts/ui/inventory_window.gd` 선반 · 전달 모드의 "E · ESC: 닫기" 문구 제거 (보자기와 같이 빈 문구). 버전 0.15.25 (patch). 전체 테스트 296개 통과.
 **Context**: 일반 수정 요청 (창 문구 정리, 0.15.25)
+
+---
+
+## 전달 영역 닫힘 상태에서도 통과 가능 (0.15.26)
+**Timestamp**: 2026-12-11T16:00:00+09:00
+**User Input**: "전달 영역이 닫혀있을때도 유저가 지나갈수있게해줘."
+**AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` 의 전달 영역 가드 (닫힐 때 켜지는 물리 벽과 밀어내기) 를 제거. 바닥 그림만 열림 · 닫힘에 맞춰 바뀐다. 아이템이 영역 안에 떨어지지 않는 막이 (`ItemManager.floor_blocked`) 는 그대로. 테스트 추가 (`test_behavior_input.gd`, 전달 영역에 물리 벽 없음). 버전 0.15.26 (patch). 전체 297개 통과.
+**Context**: 일반 수정 요청 (전달 영역 이동, 0.15.26)
