@@ -4883,3 +4883,11 @@ main_bg를 참고해줘"
 **User Input**: "1로 진행하고 스샷찍어줘"
 **AI Response**: 판매 목록 아래 "판매 끝내기" 버튼 추가 (`scripts/ui_dungeon/dungeon_ui.gd`, `_village_end_btn`, 키보드 포커스 없음, Enter 동작 유지). 버전 0.15.19 (patch). 스크린샷 확인 (tutorial_playthrough 의 판매 단계, 버튼이 목록 아래 표시). 관련 테스트 dungeon_ui 3/3 통과. 남은 것: 튜토리얼 자동 플레이가 판매 단계 (step 11) 에서 멈춤 (STUCK), 변경 전에 같은 자리에서 멈추는지는 확인 안 함.
 **Context**: 일반 수정 요청 (마우스 접근성, 0.15.19)
+
+---
+
+## 마을 판매 목록의 Enter 끝내기 문구 제거 (0.15.20)
+**Timestamp**: 2026-12-11T13:00:00+09:00
+**User Input**: "enter: 끝내기 문구는 제거해줘"
+**AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` 의 `_show_village` 에서 "Enter: 끝내기" 줄 제거. Enter 동작과 판매 끝내기 버튼은 그대로. 버전 0.15.20 (patch). dungeon_ui 테스트 3/3 통과.
+**Context**: 일반 수정 요청 (문구 정리, 0.15.20)

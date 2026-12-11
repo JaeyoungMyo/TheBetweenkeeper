@@ -396,8 +396,7 @@ func _show_village() -> void:
 	var list := "
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
 	var body := "남은 시간 %d초
-%s
-[color=#aaaaaa]Enter: 끝내기[/color]" % [ceili(village.time_left), list]
+%s" % [ceili(village.time_left), list]
 	if body != _shown_quest_text:
 		_shown_quest_text = body
 		_quest_text.text = "[b]마을 판매[/b]
