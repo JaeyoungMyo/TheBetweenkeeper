@@ -29,7 +29,7 @@ func setup(instance: ItemInstance) -> void:
 
 func sync() -> void:
 	position = item.world_position
-	visible = item.state in [ItemInstance.State.INCOMING, ItemInstance.State.CARRIED, ItemInstance.State.DELIVERED]
+	visible = item.state in [ItemInstance.State.INCOMING, ItemInstance.State.CARRIED]  # 전달된 아이템은 포탈로 사라진다 (화면에 쌓이지 않는다)
 
 
 ## 입고 연출: from_world (맵 위) 에서 떨어져 내려와 한 번 튀고 멈춘다. 그림만 움직이고 위치 판정은 그대로

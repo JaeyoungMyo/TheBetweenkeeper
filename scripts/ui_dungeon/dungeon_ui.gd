@@ -281,7 +281,22 @@ func deliver_ids(ids: Array) -> Dictionary:
 		else:
 			out["sucked"].append(id)
 	room.refresh()
+	# 보자기가 비었거나 긴급 요청에 필요한 물건을 다 넣으면 보자기 · 전달 창을 닫고 맵으로 돌아간다 (문구 없음)
+	if not out["sucked"].is_empty() or not out["spat"].is_empty():
+		if ItemManager.carried_ids.is_empty() or _quest_needs_met():
+			room.close_inventory()
 	return out
+
+
+## 긴급 요청의 필요한 물건이 모두 포탈에 들어갔는지
+func _quest_needs_met() -> bool:
+	if not DungeonManager.quests.is_active():
+		return false
+	var in_zone: Dictionary = DungeonManager.delivery.counts()
+	for l: Dictionary in DungeonManager.quests.quest.lines:
+		if int(in_zone.get(l["item_kind"], 0)) < int(l["required"]):
+			return false
+	return true
 
 
 ## 긴급 요청에 아직 모자란 종류인지 (포탈에 이미 넣어 둔 개수까지 센다)

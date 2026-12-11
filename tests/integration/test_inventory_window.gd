@@ -491,6 +491,9 @@ func test_take_back_from_portal_until_bag_full() -> void:
 	_ctrl_click(win.bag_slot(2))
 	win.drop("zone", win.bag_slot(0).make_drag_data())
 	await _frames(1)
+	# 보자기가 비어서 창이 자동으로 닫혔다 (전달 후 자동 닫기). 다시 연다
+	room.open_inventory()
+	await _frames(1)
 	ItemManager.bag_size = 2
 	_ctrl_click(win.zone_cell(0))
 	_ctrl_click(win.zone_cell(1))
