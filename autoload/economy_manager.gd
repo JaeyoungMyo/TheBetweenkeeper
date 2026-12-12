@@ -20,6 +20,11 @@ var run_stats: Dictionary = {}
 var run_id := 0
 ## 증강 상점의 현재 후보 3개
 var offers: Array = []
+## 증강 V2.2 (플레이테스트) 사용 여부. 켜면 42종 · 무료 선택 · 회차 상태를 쓴다. 꺼져 있으면 기존 증강 상점 그대로
+var v22_mode := false
+var v22: AugmentV22Round = AugmentV22Round.new()
+## 새 판에서 V2.2 를 켤지 (기본 꺼짐: 플레이테스트 빌드에서만 켠다)
+const V22_DEFAULT_ON := false
 var rng := RandomNumberGenerator.new()
 
 
@@ -39,6 +44,8 @@ func reset_run() -> void:
 	run_sp = 0
 	run_stats = {}
 	offers = []
+	v22 = AugmentV22Round.new()
+	v22_mode = V22_DEFAULT_ON
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -63,7 +70,9 @@ func add_run_sp(value: int) -> void:
 
 ## 증강 한 장의 구매 가격: 등급별 고정 가격 (economy.json augment_price_by_rarity: 노말 0, 레어 10, 에픽 20)
 func price_of(a: Dictionary) -> int:
-	var price := int(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 0))
+	if v22_mode:
+		return 0
+	var price :=int(config.get("augment_price_by_rarity", {}).get(a.get("rarity", "normal"), 0))
 	# 가방 확장: 손에 드는 칸이 늘어날 때마다 가격이 오른다 (기본 2칸 기준, economy.json bag_price_per_slot)
 	if str(a.get("id", "")).begins_with("bag_add"):
 		price += int(config.get("bag_price_per_slot", 0)) * maxi(0, ItemManager.bag_size - 2)
@@ -71,7 +80,44 @@ func price_of(a: Dictionary) -> int:
 
 
 func reroll_price() -> int:
+	if v22_mode:
+		return v22.next_paid_price()
 	return int(config["augment_reroll_price"])
+
+
+## V2.2: 보유 증강 ID 목록 (추첨 제외용)
+func held_ids() -> Array:
+	return augments.keys()
+
+
+## V2.2: 클리어 확정 (수면 전 저장 직전에 부른다). 후보는 아직 뽑지 않는다
+func v22_mark_pending(dungeon_no: int) -> void:
+	if v22_mode:
+		v22.mark_pending(dungeon_no)
+
+
+## V2.2: 선택 화면을 끝낸다 (고르거나 넘김). 제시 중이던 회차는 완료로 바꾼다
+func v22_close() -> void:
+	if v22_mode and v22.is_active():
+		v22.skip_done()
+
+
+## V2.2 리롤: 무료 먼저 (런 잔여 무료 소진), 그다음 유료 (회차 안에서 3 → 6). 새 집합이 없으면 아무것도 차감하지 않는다
+func _reroll_v22() -> bool:
+	var r := v22.reroll(run_id, held_ids())
+	if not bool(r["ok"]):
+		return false
+	var free := free_rerolls > 0
+	var cost := 0 if free else v22.next_paid_price()
+	if not free and run_sp < cost:
+		return false
+	if free:
+		free_rerolls -= 1
+	else:
+		run_sp -= cost
+	v22.commit_reroll(int(r["next_index"]), r["new_ids"], not free)
+	offers = r["offers"]
+	return true
 
 
 ## 이번 판에 산 증강 수 (증강 값의 합이 아니라 고른 횟수)
@@ -124,6 +170,10 @@ func _draw_taken() -> Dictionary:
 
 
 func refresh_offers(must: Array = []) -> void:
+	if v22_mode:
+		# V2.2: 회차 후보는 한 번만 뽑고 저장된 ID 로 복원한다 (다시 뽑지 않음)
+		offers = v22.open(DungeonManager.flow.dungeon_no, run_id, held_ids())
+		return
 	offers = []
 	for id in must:
 		var a := _find(id)
@@ -143,6 +193,13 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 	if index < 0 or index >= offers.size():
 		return false
 	var a: Dictionary = offers[index]
+	if v22_mode:
+		# V2.2: 무료 선택 1장. 환생 포인트 보상 없음
+		if not choose_augment(a["id"], items, room):
+			return false
+		v22.pick_done()
+		offers = []
+		return true
 	var price := price_of(a)
 	if run_sp < price or not choose_augment(a["id"], items, room):
 		return false
@@ -155,6 +212,8 @@ func buy_offer(index: int, items: Node, room: Node = null) -> bool:
 
 ## 리롤: SP 를 내고 후보를 다시 뽑는다
 func reroll(items: Node = null, room: Node = null) -> bool:
+	if v22_mode:
+		return _reroll_v22()
 	if free_rerolls > 0:
 		free_rerolls -= 1
 		refresh_offers()
@@ -168,6 +227,13 @@ func reroll(items: Node = null, room: Node = null) -> bool:
 
 ## 증강 적용. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다 (SP 는 buy_offer 가 낸다)
 func choose_augment(id: String, items: Node, room: Node = null) -> bool:
+	if v22_mode:
+		# V2.2 카드: 한 판에 한 번만. 효과 처리기는 계열별로 붙인다 (아직 없는 카드는 보유 기록만)
+		if AugmentV22Round.card_by_id(id).is_empty() or augments.get(id, 0) >= 1:
+			return false
+		augments[id] = 1
+		MetaService.record_augment(id)
+		return true
 	for a: Dictionary in augment_table:
 		if a["id"] == id and augments.get(id, 0) < int(a["max"]) and augment_valid(id):
 			# 효과가 실제로 적용될 때만 횟수를 올린다 (최대 선반 · 칸이면 구매가 실패하고 SP 도 나가지 않는다)

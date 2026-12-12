@@ -713,6 +713,10 @@ func _on_sell_finished(r: Dictionary) -> void:
 
 ## 이어하기: 던전 완료 저장 시점 → 상점부터
 func resume_at_village() -> void:
+	# V2.2: 선택이 끝나지 않은 채 저장됐다면 선택 화면을 먼저 다시 연다 (완료된 선택은 다시 열지 않는다)
+	if EconomyManager.v22_mode and EconomyManager.v22.is_active() and room != null and room.growth != null:
+		room.growth.open_run_end(Callable(self, "_on_village_visit"))
+		return
 	_on_village_visit()
 
 

@@ -167,6 +167,8 @@ func finish_battle() -> void:
 			run_cleared.emit()
 			return
 		flow.begin_sleep()
+		# V2.2: 클리어 확정을 저장에 남겨 두면 복원 때 선택 화면을 다시 연다 (후보는 아직 뽑지 않음)
+		EconomyManager.v22_mark_pending(flow.dungeon_no)
 		SaveService.save_point("dungeon_clear")
 		dungeon_completed.emit(flow.dungeon_no)
 

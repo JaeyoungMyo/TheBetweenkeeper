@@ -303,6 +303,10 @@ func _finish() -> void:
 	close()
 	_run_end = false
 	EconomyManager.offers = []
+	if EconomyManager.v22_mode:
+		# V2.2: 고르거나 넘긴 결과를 저장한다 (복원해도 선택 화면을 다시 열지 않는다)
+		EconomyManager.v22_close()
+		SaveService.save_point("dungeon_clear")
 	var d := _done
 	_done = Callable()
 	if d.is_valid():
@@ -313,6 +317,9 @@ func _reroll() -> void:
 	_skip_armed = false
 	if EconomyManager.reroll():
 		_message = "후보를 다시 뽑았어요"
+		if EconomyManager.v22_mode:
+			# V2.2: 리롤 한 번을 저장한다 (로드해도 횟수 · 후보가 되돌아가지 않도록)
+			SaveService.save_point("dungeon_clear")
 	else:
 		_message = "SP 가 모자라요"
 	_rebuild()

@@ -65,6 +65,8 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"run_rebirth": EconomyManager.run_rebirth,
 		"run_stats": EconomyManager.run_stats,
 		"free_rerolls": EconomyManager.free_rerolls,
+		"v22_mode": EconomyManager.v22_mode,
+		"v22": EconomyManager.v22.to_dict(),
 		"run_id": EconomyManager.run_id,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
@@ -100,6 +102,9 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
 	EconomyManager.run_stats = d.get("run_stats", {}) if d.get("run_stats", {}) is Dictionary else {}
 	EconomyManager.free_rerolls = int(d.get("free_rerolls", 0))
+	# V2.2 회차 상태 (옛 저장에는 없다 → 꺼진 채로 복원: 기존 증강 규칙 그대로)
+	EconomyManager.v22_mode = bool(d.get("v22_mode", false))
+	EconomyManager.v22 = AugmentV22Round.from_dict(d.get("v22", {}))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])
 	DungeonManager.ext_restore(d.get("ext", {}))
