@@ -207,7 +207,8 @@ func _tick() -> void:
 			if village.state == VillageFlow.State.DONE:
 				_finish_village()
 		"dungeon":
-			if DungeonManager.quests.is_active():
+			# 긴급 요청 중 · 시간 정지 중에는 전투 · 쉬는 시간이 멈춘다 (dungeon_ui 와 같음)
+			if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 				return
 			var flow := DungeonManager.flow
 			if flow.state == DungeonFlow.State.IN_BATTLE:
@@ -261,6 +262,10 @@ func _on_intake(count: int, kinds: Array) -> void:
 
 func _on_collapsed(_count: int) -> void:
 	_stat("collapse")
+	# 기적의 보호막: 판당 최초 긴급 실패의 낙하만 막는다 (dungeon_ui 와 같은 순서)
+	if DungeonManager.try_guard():
+		_stat("guard")
+		return
 	var stored: Array = []
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.STORED:
@@ -291,6 +296,9 @@ func _on_dungeon_completed(_no: int) -> void:
 
 func _on_quest_started() -> void:
 	var flow := DungeonManager.flow
+	# 시간 정지: 요청이 시작될 때 persona 확률로 쓴다 (쿨타임 · 보스 절반은 DungeonManager 가 적용)
+	if MetaService.has_time_stop() and rng.randf() < float(P.get("time_stop_use", 0.0)) and DungeonManager.use_time_stop():
+		_stat("time_stop")
 	cur_qtype = "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
 	_stat("q_%s" % cur_qtype)
 	var pot := DungeonRules.potion_for(flow.dungeon_no)
@@ -475,7 +483,8 @@ func _p_auto() -> float:
 
 
 func _speed_div() -> float:
-	return (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul()
+	var ctx := {"quest": DungeonManager.quests.is_active()}
+	return (1.0 + EconomyManager.augment_bonus("speed") + MetaService.move_bonus(ctx)) * MagicService.speed_mul()
 
 
 ## 조작 한 번 (실수면 시간 추가)

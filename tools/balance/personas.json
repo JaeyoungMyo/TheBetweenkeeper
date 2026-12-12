@@ -33,7 +33,13 @@
       "auto_pick",
       "speed",
       "floor_skill",
-      "dash"
+      "dash",
+      "guard",
+      "time_stop",
+      "swift_delivery",
+      "temp_store",
+      "sort_master",
+      "light_step"
     ],
     "prof": {
       "time_rate": 0.03,
@@ -43,7 +49,8 @@
       "find_rate": 0.03,
       "find_max": 0.9,
       "mistake_rate": 0.05
-    }
+    },
+    "time_stop_use": 0.5
   },
   "regular": {
     "name": "일반",
@@ -95,7 +102,13 @@
       "reroll_free",
       "bag_skill",
       "shelf_skill",
-      "slot_skill"
+      "slot_skill",
+      "guard",
+      "time_stop",
+      "swift_delivery",
+      "temp_store",
+      "sort_master",
+      "light_step"
     ],
     "prof": {
       "time_rate": 0.03,
@@ -105,7 +118,8 @@
       "find_rate": 0.03,
       "find_max": 0.9,
       "mistake_rate": 0.05
-    }
+    },
+    "time_stop_use": 0.6
   },
   "master": {
     "name": "숙련",
@@ -152,7 +166,10 @@
       "shelf_skill",
       "sort_master",
       "light_step",
-      "time_stop"
+      "time_stop",
+      "guard",
+      "swift_delivery",
+      "temp_store"
     ],
     "prof": {
       "time_rate": 0.03,
@@ -162,6 +179,7 @@
       "find_rate": 0.03,
       "find_max": 0.9,
       "mistake_rate": 0.05
-    }
+    },
+    "time_stop_use": 0.9
   }
 }
