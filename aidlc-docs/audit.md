@@ -5296,3 +5296,19 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "시뮬레이터 5회씩 돌리고 문서작성하고 master에 넣어줘" / "끝나면 정리해서 master에 넣어줘"
 **AI Response**: 신규 스킬 (시간 정지 · 보호막 · 신속한 배달) 을 시뮬레이터에 반영하고, 기준 빌드와 같은 시뮬레이터를 쓰도록 함수 유무 보호. 초보 · 일반 · 숙련 각 5개 시드 블록 (블록당 30캠페인) 으로 master (3b02a30) 와 브랜치를 비교. 전부 150/150 클리어 (두 빌드 모두). 보고서: aidlc-docs/balance/2026-12-12/comparison-5seeds.md, 원본: matrix-5seeds/. 버전 0.17.0 → 0.18.0 (tools/bump_version.py). 테스트 310개 통과. 남은 것: 초보 환생 +2 경계 (블록 평균 +1.5), 쓰러짐 +17~28%, 신규 스킬별 사용 집계 · 분리 실험.
 **Context**: 스킬 v2 명세, 밸런스 규칙 (CLAUDE.md), 버전 규칙 (큰 변경 minor), master 합치기 규칙
+
+---
+
+## 스킬창 27종 UI 리뉴얼 (skill27_final 적용)
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "@skill27_final.zip 아공간 관리인의 스킬창 UI 리뉴얼 작업을 진행해줘 ... 자동 Commit 및 Push는 하지 않는다."
+**AI Response**: zip 을 프로젝트 루트에 풀고 (docs/skill27, art/ui/skill_book27) apply.py 를 dry run 후 --write 로 적용. 바뀐 파일: scripts/ui/skill_panel.gd (배치 · 아이콘 번호 · 4개 리본 · 연결선 · 상태 이미지), 신규 art/ui/skill_book27 (34 PNG), docs/skill27 (적용 도구 · 백업 skill_panel.gd.bak). 검증: 전체 테스트 310개 통과. 상호작용 스크립트 (방향키 이동, 강화 · SP 차감, 초기화 20 SP · 환급) 6개 통과. 1280×720 · 1536×864 · 1920×1080 에서 미습득 · 일부 습득 · 전체 최대 · SP 부족 상태 캡처 (scratchpad/s27). boss_time (5단계) 최대 시 보석 5개 확인. 미검증: 내보낸 빌드 (내보내기 설정과 템플릿 없음, Image.load_from_file 은 export 에서 동작하지 않을 수 있다는 경고가 나옴, 기존 로딩 방식 유지), 선택 상태의 습득 상태 독립 표시는 화면 확인만. 임시 아이콘: 시간 정지 (구급함), 수면 시간 (넘어지는 인물), 자동 정리 쿨타임 (상자 화살표). 커밋 · push 는 하지 않음.
+**Context**: 스킬 v2 명세 (UI 개편 · 마법서 디자인 유지), 일반 수정 요청
+
+---
+
+## 스킬창 임시 아이콘 교체 · 버전 0.18.1 · 커밋
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "아이콘 세개 교체하고 버전은 patch로해서 올려줘 그리고 커밋하고푸시"
+**AI Response**: 수면 시간은 프로젝트의 기존 달과 베개 그림 (icon_sleep_time) 을 원형으로 잘라 사용. 시간 정지는 정지 시계 (새로 그림), 자동 정리 쿨타임은 선반과 시계 (새로 그림). ICON_FILES 로 연결 (skill_panel.gd). 버전 0.18.0 → 0.18.1 (patch, tools/bump_version.py). 테스트 310개 통과. 캡처 재확인 중. 커밋 · push 는 사용자 요청에 따라 수행 (master 합치기는 하지 않음).
+**Context**: 스킬창 UI 리뉴얼 후속, 버전 규칙 (패치), 일반 수정 요청

@@ -1,0 +1,507 @@
+## 메인 메뉴에서 여는 마법서. 스킬 규칙과 재화는 MetaService가 관리한다.
+class_name SkillPanel
+extends Control
+
+signal closed
+
+const BookNode := preload("res://scripts/ui/skill_book_node.gd")
+const ART := "res://art/ui/skill_screen/"
+const BOOK := ART + "book/"
+const CANVAS := Vector2(1536, 864)
+const RESET_FEE := 20
+const GOLD := Color("#ffe6a6")
+const INK := Color("#3b2119")
+const LINE_OFF := Color("#664153")
+const LINE_ON := Color("#b07a2c")
+const DETAIL_TIME := 0.15
+const BUTTON_HOVER_SCALE := 1.03
+const BUTTON_PRESS_SCALE := 0.97
+
+# layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
+const POS := {
+	# 공통 루트 (획득 SP 증가) → 4개 그룹 (이동·탐색 / 긴급·생존 / 보관·정리 / 자동화·경영). v2 명세 (2026-12-12)
+	"sp_gain": Vector2(460, 150),
+	"speed": Vector2(130, 250), "dash": Vector2(90, 335), "pickup_skill": Vector2(175, 335),
+	"light_step": Vector2(90, 420), "find_same": Vector2(175, 420),
+	"swift_delivery": Vector2(90, 505), "quest_mark": Vector2(175, 505),
+	"fail_limit": Vector2(350, 250), "time_bonus": Vector2(300, 335), "floor_skill": Vector2(400, 335),
+	"boss_time": Vector2(300, 420), "sleep_time": Vector2(400, 420),
+	"time_stop": Vector2(300, 505), "guard": Vector2(400, 505),
+	"bag_skill": Vector2(570, 250), "shelf_skill": Vector2(520, 335), "sort_master": Vector2(620, 335),
+	"slot_skill": Vector2(520, 420), "auto_sort": Vector2(620, 420),
+	"temp_store": Vector2(520, 505), "auto_sort_cd": Vector2(620, 505),
+	"auto_pick": Vector2(790, 250), "auto_pick_count": Vector2(735, 335), "auto_pick_cd": Vector2(845, 335),
+	"sell_auto": Vector2(790, 420), "reroll_free": Vector2(790, 505),
+}
+# 아이콘 번호 (art/ui/skill_screen/book/nodeNN.png). 신규 6종은 기존 그림을 임시로 재사용한다
+const ICON_NUMBERS := {
+	"sp_gain": 0, "speed": 1, "dash": 2, "find_same": 3, "quest_mark": 4,
+	"fail_limit": 5, "time_bonus": 6, "floor_skill": 7, "boss_time": 8, "sleep_time": 9,
+	"bag_skill": 10, "shelf_skill": 11, "sell_auto": 12, "slot_skill": 13, "reroll_free": 14,
+	"pickup_skill": 15, "auto_sort": 16, "auto_pick": 17, "auto_sort_cd": 18,
+	"auto_pick_cd": 19, "auto_pick_count": 20,
+	# 신규 (임시 재사용)
+	"light_step": 2, "swift_delivery": 1, "guard": 7, "time_stop": 8, "sort_master": 16, "temp_store": 10,
+}
+
+static var _textures: Dictionary[String, Texture2D] = {}
+var _canvas := Control.new()
+var _links := Control.new()
+var _nodes: Dictionary[String, BookNode] = {}
+var _plaque_font_sizes: Dictionary[Label, int] = {}
+var _points: Label
+var _rebirths: Label
+var _back: Button
+var _buy: Button
+var _reset_button: Button
+var _reset_label: Label
+var _reset_selected := false
+var _reset_armed := false
+var _sel_id := ""
+var _detail := Control.new()
+var _detail_id := ""
+var _detail_tween: Tween
+var _d_icon: TextureRect
+var _d_name: Label
+var _d_tag: Label
+var _d_lv: Label
+var _d_now: Label
+var _d_next: Label
+var _d_cost: Label
+var _d_state: Label
+var _button_tweens: Dictionary[Button, Tween] = {}
+var _button_presses: Dictionary[Button, Tween] = {}
+
+
+func _ready() -> void:
+	top_level = true
+	size = get_viewport_rect().size
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_canvas)
+	_canvas.size = CANVAS
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resized.connect(_fit_book)
+	_fit_book()
+	_art(_canvas, _texture(BOOK + "background.png"), Rect2(Vector2.ZERO, CANVAS))
+
+	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_links)
+	_links.draw.connect(_draw_lines)
+	_build_headings()
+	for skill in MetaService.SKILLS:
+		_add_node(skill)
+	_build_detail()
+	SettingsService.changed.connect(refresh)
+	hide()
+
+
+func _fit_book() -> void:
+	var factor := minf(size.x / CANVAS.x, size.y / CANVAS.y)
+	_canvas.scale = Vector2.ONE * factor
+	_canvas.position = (size - CANVAS * factor) * 0.5
+
+
+func _build_headings() -> void:
+	_plaque("title", Vector2(315, 65), Vector2(380, 81), "관리인의 스킬", 31, INK)
+	_points = _plaque("category", Vector2(601, 78), Vector2(190, 38), "", 19)
+	_rebirths = _plaque("category", Vector2(823, 78), Vector2(190, 38), "", 19)
+	_plaque("category", Vector2(248, 246), Vector2(190, 38), "이동 · 탐색", 20)
+	_plaque("category", Vector2(459, 246), Vector2(190, 38), "긴급 · 생존", 20)
+	_plaque("category", Vector2(753, 246), Vector2(214, 42), "가방 · 선반 · 정리", 20)
+
+
+func _build_detail() -> void:
+	_canvas.add_child(_detail)
+	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_d_icon = _art(_detail, null, Rect2(1155, 69, 108, 108))
+	_d_name = _label(_detail, "", Rect2(1000, 181, 420, 43), 30)
+	_d_tag = _label(_detail, "", Rect2(1000, 226, 420, 34), 19)
+	_d_lv = _label(_detail, "", Rect2(1000, 260, 420, 35), 23)
+	for y in [302.0, 468.0]:
+		var rule := Line2D.new()
+		rule.points = PackedVector2Array([Vector2(1028, y), Vector2(1392, y)])
+		rule.width = 1.5
+		rule.default_color = Color("#925a38")
+		_detail.add_child(rule)
+	_label(_detail, "현재 효과", Rect2(1028, 312, 364, 28), 17, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	_d_now = _label(_detail, "", Rect2(1028, 341, 364, 42), 20, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	_label(_detail, "다음 레벨", Rect2(1028, 389, 364, 28), 17, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	_d_next = _label(_detail, "", Rect2(1028, 418, 364, 42), 20, Color("#215333"), HORIZONTAL_ALIGNMENT_LEFT)
+	_label(_detail, "필요 스킬 포인트", Rect2(1028, 476, 250, 30), 17, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	_d_cost = _label(_detail, "", Rect2(1280, 476, 112, 30), 21, INK, HORIZONTAL_ALIGNMENT_RIGHT)
+	_d_state = _label(_detail, "", Rect2(1028, 506, 364, 29), 15, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	_buy = _button("action", Rect2(1028, 538, 364, 56), 23, _on_buy_pressed)
+	_reset_button = _button("action", Rect2(1028, 609, 364, 56), 18, _on_reset_pressed)
+	_reset_label = _label(_canvas, "", Rect2(1028, 666, 364, 22), 14)
+	_back = _button("back", Rect2(1096, 689, 228, 50), 20, _close_after_press)
+	_back.text = "뒤로 (ESC)"
+	_back.focus_mode = Control.FOCUS_ALL
+
+
+func _texture(path: String, muted := false) -> Texture2D:
+	var key := path + "#muted" if muted else path
+	if _textures.has(key):
+		return _textures[key]
+	var image: Image
+	if muted:
+		var original := _texture(path)
+		if original:
+			image = original.get_image()
+			image.adjust_bcs(0.83, 1.0, 0.22)
+	else:
+		image = Image.load_from_file(path)
+	if image == null:
+		return null
+	var texture := ImageTexture.create_from_image(image)
+	_textures[key] = texture
+	return texture
+
+
+func _icon(id: String, muted := false) -> Texture2D:
+	var file := BOOK + "node%02d.png" % ICON_NUMBERS[id] if ICON_NUMBERS.has(id) else ART + "icon_%s.png" % id
+	return _texture(file, muted) if FileAccess.file_exists(file) else null
+
+
+func _art(parent: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
+	var node := TextureRect.new()
+	node.texture = texture
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.position = rect.position
+	node.size = rect.size
+	parent.add_child(node)
+	return node
+
+
+func _label(parent: Control, text: String, rect: Rect2, font_size: int, color := INK, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = align
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.position = rect.position
+	label.size = rect.size
+	parent.add_child(label)
+	return label
+
+
+func _plaque(asset: String, center: Vector2, dimensions: Vector2, text: String, font_size: int, color := GOLD) -> Label:
+	var rect := Rect2(center - dimensions * 0.5, dimensions)
+	_art(_canvas, _texture(BOOK + asset + ".png"), rect)
+	var caption := _label(_canvas, text, rect.grow_individual(-20, 0, -20, 0), font_size, color)
+	_plaque_font_sizes[caption] = font_size
+	return caption
+
+
+func _button(asset: String, rect: Rect2, font_size: int, action: Callable) -> Button:
+	var button := Button.new()
+	button.position = rect.position
+	button.size = rect.size
+	button.pivot_offset = rect.size * 0.5
+	button.focus_mode = Control.FOCUS_NONE
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", GOLD)
+	button.add_theme_color_override("font_hover_color", GOLD)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_color_override("font_focus_color", GOLD)
+	button.add_theme_color_override("font_disabled_color", Color("#e0c6b7"))
+	var plate := _button_style(asset)
+	for state in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, plate)
+	button.add_theme_stylebox_override("disabled", _button_style("disabled"))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.pressed.connect(action)
+	button.mouse_entered.connect(_sync_button.bind(button))
+	button.mouse_exited.connect(_sync_button.bind(button))
+	button.focus_entered.connect(_sync_button.bind(button))
+	button.focus_exited.connect(_sync_button.bind(button))
+	button.button_down.connect(_press_button.bind(button))
+	button.button_up.connect(func() -> void: _sync_button.call_deferred(button))
+	_canvas.add_child(button)
+	return button
+
+
+func _button_style(asset: String) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = _texture(BOOK + asset + ".png")
+	box.set_content_margin_all(14)
+	return box
+
+
+func _press_button(button: Button) -> void:
+	if _button_presses.has(button):
+		return
+	var tween := _animate_button(button, BUTTON_PRESS_SCALE, 0.07)
+	_button_presses[button] = tween
+	tween.finished.connect(func() -> void:
+		_button_presses.erase(button)
+		_sync_button(button))
+
+
+func _sync_button(button: Button) -> void:
+	if _button_presses.has(button) or (not button.disabled and button.get_draw_mode() == BaseButton.DRAW_PRESSED):
+		return
+	var active := not button.disabled and (button.is_hovered() or button.has_focus() or (button == _reset_button and _reset_selected))
+	_animate_button(button, BUTTON_HOVER_SCALE if active else 1.0, 0.15)
+
+
+func _animate_button(button: Button, factor: float, duration: float) -> Tween:
+	if _button_tweens.has(button):
+		_button_tweens[button].kill()
+	var tween := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "scale", Vector2.ONE * factor, duration)
+	_button_tweens[button] = tween
+	return tween
+
+
+func _close_after_press() -> void:
+	if _button_presses.has(_back):
+		await _button_presses[_back].finished
+	if visible:
+		_close()
+
+
+func _add_node(skill: Dictionary) -> void:
+	var id := str(skill["id"])
+	var node := BookNode.new()
+	node.name = "skill-%s" % id
+	node.setup(_dia(id), (skill["costs"] as Array).size(), _texture(BOOK + "selected.png"))
+	node.position = POS[id] - node.size * 0.5
+	node.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_reset_selected = false
+			_sel_id = id
+			refresh()
+			node.accept_event())
+	_canvas.add_child(node)
+	_nodes[id] = node
+
+
+func _dia(id: String) -> float:
+	if id == "sp_gain":
+		return 98.0
+	return 60.0 if ICON_NUMBERS.get(id, 0) >= 15 else 70.0
+
+
+func _draw_lines() -> void:
+	for s in MetaService.SKILLS:
+		var parent = s.get("requires")
+		if parent == null:
+			continue
+		var id := str(s["id"])
+		var a: Vector2 = POS[parent]
+		var b: Vector2 = POS[id]
+		var start_y := a.y + _dia(parent) * 0.6 + 13.0
+		var end_y := b.y - _dia(id) * 0.48
+		var mid_y := (start_y + end_y) * 0.5
+		if parent == "sp_gain":
+			start_y = a.y
+			mid_y = 198.0
+		var points := PackedVector2Array([Vector2(a.x, start_y), Vector2(a.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, end_y)])
+		_links.draw_polyline(points, LINE_ON if MetaService.requirement_met(id) else LINE_OFF, 2.75, true)
+
+
+func show_panel() -> void:
+	_reset_selected = false
+	_reset_armed = false
+	_reset_label.text = ""
+	show()
+	# 쓸 수 있는 첫 스킬을 고른다. 없으면 뒤로에 포커스
+	_sel_id = ""
+	for s in MetaService.SKILLS:
+		if MetaService.can_upgrade(s["id"]):
+			_sel_id = str(s["id"])
+			break
+	# 뒤에 있던 메인 메뉴 버튼의 포커스를 풀어야 방향키가 스킬만 움직인다
+	get_viewport().gui_release_focus()
+	if _sel_id == "":
+		_sel_id = str(MetaService.SKILLS[0]["id"])
+		_back.focus_neighbor_left = _back.get_path()
+		_back.focus_neighbor_right = _back.get_path()
+		_back.call_deferred("grab_focus")
+	refresh()
+
+
+func _close() -> void:
+	hide()
+	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_close()
+		get_viewport().set_input_as_handled()
+		return
+	if _reset_selected:
+		if event.is_action_pressed("ui_up"):
+			_reset_selected = false
+			_reset_armed = false
+			_reset_label.text = ""
+			refresh()
+		elif GrowthUi.is_confirm_key(event):
+			_on_reset_pressed()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_right"):
+		_move(Vector2.RIGHT)
+	elif event.is_action_pressed("ui_left"):
+		_move(Vector2.LEFT)
+	elif event.is_action_pressed("ui_down"):
+		_move(Vector2.DOWN)
+	elif event.is_action_pressed("ui_up"):
+		_move(Vector2.UP)
+	elif GrowthUi.is_confirm_key(event) and _sel_id != "":
+		_upgrade(_sel_id)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## 방향키: 그 방향(±45도 안)에서 가장 가까운 스킬로 옮긴다
+func _move(dir: Vector2) -> void:
+	if _sel_id == "":
+		return
+	var from: Vector2 = POS[_sel_id]
+	var best := ""
+	var best_score := INF
+	for s in MetaService.SKILLS:
+		var id := str(s["id"])
+		if id == _sel_id:
+			continue
+		var d: Vector2 = (POS[id] as Vector2) - from
+		var along := d.dot(dir)
+		if along <= 0.0:
+			continue
+		var across := absf(d.x * dir.y - d.y * dir.x)
+		if across > along:
+			continue
+		var score := along + across * 2.0
+		if score < best_score:
+			best_score = score
+			best = id
+	if best != "":
+		_sel_id = best
+		refresh()
+	elif dir == Vector2.DOWN:
+		# 아래에 스킬이 없으면 초기화 버튼을 고른다
+		_reset_selected = true
+		refresh()
+
+
+## 초기화 버튼: 한 번 누르면 확인, 한 번 더 누르면 초기화 (찍은 포인트 전부 환급, 비용 20 SP)
+func _on_reset_pressed() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		refresh()
+		return
+	_reset_armed = false
+	if MetaService.reset_skills(RESET_FEE):
+		_sel_id = str(MetaService.SKILLS[0]["id"])
+		_reset_label.text = tr("스킬을 초기화했어요 (%d SP 사용, 찍은 포인트 환급)") % RESET_FEE
+	else:
+		_reset_label.text = tr("포인트가 모자라요 (초기화 비용 %d SP)") % RESET_FEE
+	refresh()
+
+
+func _skill(id: String) -> Dictionary:
+	for s in MetaService.SKILLS:
+		if s["id"] == id:
+			return s
+	return {}
+
+
+func refresh() -> void:
+	_points.text = tr("보유 SP: %d") % MetaService.points
+	_rebirths.text = tr("환생 %d 회") % MetaService.rebirths
+	for caption in _plaque_font_sizes:
+		_fit_text(caption, _plaque_font_sizes[caption], caption.size.x)
+	var empty := _texture(BOOK + "empty.png")
+	var filled := _texture(BOOK + "filled.png")
+	for skill in MetaService.SKILLS:
+		var id := str(skill["id"])
+		var lv := MetaService.level(id)
+		var unlocked := MetaService.requirement_met(id)
+		var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
+		_nodes[id].update_state(_icon(id, not unlocked), _texture(BOOK + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+	_links.queue_redraw()
+	_refresh_detail()
+	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
+	_fit_text(_reset_button, 18, 336)
+	_sync_button(_reset_button)
+	if _reset_selected and not _reset_armed and _reset_label.text == "":
+		_reset_label.text = tr("Enter: 초기화 선택 · ↑: 스킬로 돌아가기")
+	_fit_text(_reset_label, 14, _reset_label.size.x)
+
+
+func _refresh_detail() -> void:
+	var s := _skill(_sel_id)
+	if s.is_empty():
+		return
+	var id := str(s["id"])
+	if _detail_id != "" and id != _detail_id:
+		if _detail_tween:
+			_detail_tween.kill()
+		_detail.modulate.a = 0.0
+		_detail_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_detail_tween.tween_property(_detail, "modulate:a", 1.0, DETAIL_TIME)
+	_detail_id = id
+	var lv := MetaService.level(id)
+	var max_lv: int = (s["costs"] as Array).size()
+	var cost := MetaService.next_cost(id)
+	var effects: Array = s["effects"]
+	_d_icon.texture = _texture(BOOK + "detail.png") if id == "sp_gain" else _icon(id)
+	_d_name.text = tr(str(s["name"]))
+	var passive := str(s["kind"]) == "passive"
+	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"
+	_d_tag.add_theme_color_override("font_color", Color("#235639") if passive else Color("#443674"))
+	_d_lv.text = "Lv. %d / %d" % [lv, max_lv]
+	_d_now.text = tr(str(effects[lv - 1])) if lv > 0 and lv <= effects.size() else tr("아직 찍지 않았어요")
+	_d_next.text = tr(str(effects[lv])) if lv < effects.size() else tr("최대 레벨입니다")
+	_d_cost.text = "%d SP" % cost if cost >= 0 else "–"
+	if cost < 0:
+		_d_state.text = ""
+		_buy.text = "최대 레벨"
+	elif not MetaService.requirement_met(id):
+		var requirement := str(s["requires"])
+		_d_state.text = tr("잠김: %s 를 먼저 배워야 해요") % tr(str(_skill(requirement).get("name", requirement)))
+		_buy.text = "잠김"
+	elif MetaService.points < cost:
+		_d_state.text = tr("포인트가 %d 모자라요") % (cost - MetaService.points)
+		_buy.text = "포인트 부족"
+	else:
+		_d_state.text = "Enter 로 찍을 수 있어요"
+		_buy.text = "스킬 습득" if lv == 0 else "스킬 강화 (Enter)"
+	_buy.disabled = not MetaService.can_upgrade(id)
+	_fit_text(_buy, 23, 336)
+	_sync_button(_buy)
+	for label in [_d_name, _d_now, _d_next, _d_state]:
+		var font_size := 30 if label == _d_name else (15 if label == _d_state else 20)
+		_fit_text(label, font_size, label.size.x)
+
+
+func _fit_text(control: Control, maximum_size: int, width: float) -> void:
+	var message := tr(str(control.get("text")))
+	var font := control.get_theme_font("font")
+	var font_size := maximum_size
+	while font_size > 1 and font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		font_size -= 1
+	control.add_theme_font_size_override("font_size", font_size)
+
+
+func _on_buy_pressed() -> void:
+	if _sel_id != "":
+		_upgrade(_sel_id)
+
+
+func _upgrade(id: String) -> void:
+	MetaService.upgrade(id)
+	refresh()

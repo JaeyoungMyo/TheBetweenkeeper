@@ -18,32 +18,45 @@ const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
 
 # layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
+const NEW_BOOK := "res://art/ui/skill_book27/"
 const POS := {
-	# 공통 루트 (획득 SP 증가) → 4개 그룹 (이동·탐색 / 긴급·생존 / 보관·정리 / 자동화·경영). v2 명세 (2026-12-12)
-	"sp_gain": Vector2(460, 150),
-	"speed": Vector2(130, 250), "dash": Vector2(90, 335), "pickup_skill": Vector2(175, 335),
-	"light_step": Vector2(90, 420), "find_same": Vector2(175, 420),
-	"swift_delivery": Vector2(90, 505), "quest_mark": Vector2(175, 505),
-	"fail_limit": Vector2(350, 250), "time_bonus": Vector2(300, 335), "floor_skill": Vector2(400, 335),
-	"boss_time": Vector2(300, 420), "sleep_time": Vector2(400, 420),
-	"time_stop": Vector2(300, 505), "guard": Vector2(400, 505),
-	"bag_skill": Vector2(570, 250), "shelf_skill": Vector2(520, 335), "sort_master": Vector2(620, 335),
-	"slot_skill": Vector2(520, 420), "auto_sort": Vector2(620, 420),
-	"temp_store": Vector2(520, 505), "auto_sort_cd": Vector2(620, 505),
-	"auto_pick": Vector2(790, 250), "auto_pick_count": Vector2(735, 335), "auto_pick_cd": Vector2(845, 335),
-	"sell_auto": Vector2(790, 420), "reroll_free": Vector2(790, 505),
+	"sp_gain": Vector2(508, 157),
+	"speed": Vector2(208, 335),
+	"dash": Vector2(161, 459),
+	"pickup_skill": Vector2(255, 459),
+	"light_step": Vector2(161, 583),
+	"find_same": Vector2(255, 583),
+	"swift_delivery": Vector2(161, 707),
+	"quest_mark": Vector2(255, 707),
+	"fail_limit": Vector2(408, 335),
+	"time_bonus": Vector2(361, 459),
+	"floor_skill": Vector2(455, 459),
+	"boss_time": Vector2(361, 583),
+	"sleep_time": Vector2(455, 583),
+	"time_stop": Vector2(361, 707),
+	"guard": Vector2(455, 707),
+	"bag_skill": Vector2(608, 335),
+	"shelf_skill": Vector2(561, 459),
+	"sort_master": Vector2(655, 459),
+	"slot_skill": Vector2(561, 583),
+	"auto_sort": Vector2(655, 583),
+	"temp_store": Vector2(561, 707),
+	"auto_sort_cd": Vector2(655, 707),
+	"auto_pick": Vector2(808, 335),
+	"auto_pick_count": Vector2(761, 459),
+	"auto_pick_cd": Vector2(855, 459),
+	"sell_auto": Vector2(761, 583),
+	"reroll_free": Vector2(855, 583),
 }
 # 아이콘 번호 (art/ui/skill_screen/book/nodeNN.png). 신규 6종은 기존 그림을 임시로 재사용한다
-const ICON_NUMBERS := {
-	"sp_gain": 0, "speed": 1, "dash": 2, "find_same": 3, "quest_mark": 4,
-	"fail_limit": 5, "time_bonus": 6, "floor_skill": 7, "boss_time": 8, "sleep_time": 9,
-	"bag_skill": 10, "shelf_skill": 11, "sell_auto": 12, "slot_skill": 13, "reroll_free": 14,
-	"pickup_skill": 15, "auto_sort": 16, "auto_pick": 17, "auto_sort_cd": 18,
-	"auto_pick_cd": 19, "auto_pick_count": 20,
-	# 신규 (임시 재사용)
-	"light_step": 2, "swift_delivery": 1, "guard": 7, "time_stop": 8, "sort_master": 16, "temp_store": 10,
-}
+const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_sort_cd": 20, "auto_pick": 23, "auto_pick_count": 24, "auto_pick_cd": 22, "sell_auto": 25, "reroll_free": 26}
 
+## 아이콘 파일을 따로 쓰는 스킬 (번호 대신 그림 파일): 수면 시간 (달과 베개, 기존 그림), 시간 정지 (정지 시계), 자동 정리 쿨타임 (선반과 시계)
+const ICON_FILES := {
+	"sleep_time": "res://art/ui/skill_book27/icon_sleep_time.png",
+	"time_stop": "res://art/ui/skill_book27/icon_time_stop.png",
+	"auto_sort_cd": "res://art/ui/skill_book27/icon_auto_sort_cd.png",
+}
 static var _textures: Dictionary[String, Texture2D] = {}
 var _canvas := Control.new()
 var _links := Control.new()
@@ -102,12 +115,13 @@ func _fit_book() -> void:
 
 
 func _build_headings() -> void:
+	_plaque("category", Vector2(208, 262), Vector2(180, 36), "이동 · 탐색", 18)
+	_plaque("category", Vector2(408, 262), Vector2(180, 36), "긴급 · 생존", 18)
+	_plaque("category", Vector2(608, 262), Vector2(180, 36), "보관 · 정리", 18)
+	_plaque("category", Vector2(808, 262), Vector2(180, 36), "자동화 · 경영", 18)
 	_plaque("title", Vector2(315, 65), Vector2(380, 81), "관리인의 스킬", 31, INK)
 	_points = _plaque("category", Vector2(601, 78), Vector2(190, 38), "", 19)
 	_rebirths = _plaque("category", Vector2(823, 78), Vector2(190, 38), "", 19)
-	_plaque("category", Vector2(248, 246), Vector2(190, 38), "이동 · 탐색", 20)
-	_plaque("category", Vector2(459, 246), Vector2(190, 38), "긴급 · 생존", 20)
-	_plaque("category", Vector2(753, 246), Vector2(214, 42), "가방 · 선반 · 정리", 20)
 
 
 func _build_detail() -> void:
@@ -158,7 +172,7 @@ func _texture(path: String, muted := false) -> Texture2D:
 
 
 func _icon(id: String, muted := false) -> Texture2D:
-	var file := BOOK + "node%02d.png" % ICON_NUMBERS[id] if ICON_NUMBERS.has(id) else ART + "icon_%s.png" % id
+	var file: String = ICON_FILES.get(id, NEW_BOOK + "node%02d.png" % ICON_NUMBERS[id])
 	return _texture(file, muted) if FileAccess.file_exists(file) else null
 
 
@@ -270,7 +284,7 @@ func _add_node(skill: Dictionary) -> void:
 	var id := str(skill["id"])
 	var node := BookNode.new()
 	node.name = "skill-%s" % id
-	node.setup(_dia(id), (skill["costs"] as Array).size(), _texture(BOOK + "selected.png"))
+	node.setup(_dia(id), (skill["costs"] as Array).size(), _texture(NEW_BOOK + "selected.png"))
 	node.position = POS[id] - node.size * 0.5
 	node.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -284,8 +298,8 @@ func _add_node(skill: Dictionary) -> void:
 
 func _dia(id: String) -> float:
 	if id == "sp_gain":
-		return 98.0
-	return 60.0 if ICON_NUMBERS.get(id, 0) >= 15 else 70.0
+		return 88.0
+	return 64.0
 
 
 func _draw_lines() -> void:
@@ -296,13 +310,16 @@ func _draw_lines() -> void:
 		var id := str(s["id"])
 		var a: Vector2 = POS[parent]
 		var b: Vector2 = POS[id]
-		var start_y := a.y + _dia(parent) * 0.6 + 13.0
+		var start_y := a.y + _dia(parent) * 0.6 + 9.0
 		var end_y := b.y - _dia(id) * 0.48
 		var mid_y := (start_y + end_y) * 0.5
 		if parent == "sp_gain":
 			start_y = a.y
-			mid_y = 198.0
+			mid_y = 226.0
 		var points := PackedVector2Array([Vector2(a.x, start_y), Vector2(a.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, end_y)])
+		if id in ["sell_auto", "reroll_free"]:
+			var lane := 705.0 if id == "sell_auto" else 911.0
+			points = PackedVector2Array([a, Vector2(a.x, mid_y), Vector2(lane, mid_y), Vector2(lane, b.y), b])
 		_links.draw_polyline(points, LINE_ON if MetaService.requirement_met(id) else LINE_OFF, 2.75, true)
 
 
@@ -424,14 +441,16 @@ func refresh() -> void:
 	_rebirths.text = tr("환생 %d 회") % MetaService.rebirths
 	for caption in _plaque_font_sizes:
 		_fit_text(caption, _plaque_font_sizes[caption], caption.size.x)
-	var empty := _texture(BOOK + "empty.png")
-	var filled := _texture(BOOK + "filled.png")
+	var empty := _texture(NEW_BOOK + "empty.png")
+	var filled := _texture(NEW_BOOK + "filled.png")
 	for skill in MetaService.SKILLS:
 		var id := str(skill["id"])
 		var lv := MetaService.level(id)
 		var unlocked := MetaService.requirement_met(id)
 		var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
-		_nodes[id].update_state(_icon(id, not unlocked), _texture(BOOK + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+		if lv >= _skill(id)["costs"].size():
+			state = "max"
+		_nodes[id].update_state(_icon(id, not unlocked), _texture(NEW_BOOK + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
 	_links.queue_redraw()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
@@ -458,7 +477,7 @@ func _refresh_detail() -> void:
 	var max_lv: int = (s["costs"] as Array).size()
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s["effects"]
-	_d_icon.texture = _texture(BOOK + "detail.png") if id == "sp_gain" else _icon(id)
+	_d_icon.texture = _icon(id)
 	_d_name.text = tr(str(s["name"]))
 	var passive := str(s["kind"]) == "passive"
 	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"
