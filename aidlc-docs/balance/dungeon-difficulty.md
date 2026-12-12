@@ -1,6 +1,6 @@
 # 던전 난이도 값 (자동 생성)
 
-> 게임 버전 **0.17.0** · 생성 기준 커밋 `86a6a48` (자동 생성, `generate.py`)
+> 게임 버전 **0.18.0** · 생성 기준 커밋 `0db21a9` (자동 생성, `generate.py`)
 
 > 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/dungeons/dungeons.json` 을 고친 뒤 스크립트를 다시 실행한다.
 

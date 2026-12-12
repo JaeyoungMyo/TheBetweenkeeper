@@ -5288,3 +5288,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "초보 패르소나 값 고쳐서 다시 돌려줘"
 **AI Response**: 초보 스킬 우선순위를 sp_gain → fail_limit → auto_pick → speed → floor_skill → dash 로 바꿈 (`tools/balance/personas.json`, `aidlc-docs/balance/persona-rules.md` 0-6 같이 수정). 시드 20261600, 캠페인 5 재실행: 환생 중앙값 10 → 8, 시간 3.98 h → 3.14 h, 요청 성공 58% → 60%, 클리어 5/5 유지. 경보 없음. 쓰러짐 252 (기준 209 대비 +21%, 경보 기준 아님, 남김). 테스트 310개 통과. 커밋 · push 는 하지 않음.
 **Context**: 밸런스 시뮬레이션 (CLAUDE.md), 스킬 v2 밸런스 검토, 일반 수정 요청
+
+---
+
+## 시뮬레이터 신규 스킬 반영 · 5개 시드 비교 · 0.18.0 · master 합치기
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "시뮬레이터 5회씩 돌리고 문서작성하고 master에 넣어줘" / "끝나면 정리해서 master에 넣어줘"
+**AI Response**: 신규 스킬 (시간 정지 · 보호막 · 신속한 배달) 을 시뮬레이터에 반영하고, 기준 빌드와 같은 시뮬레이터를 쓰도록 함수 유무 보호. 초보 · 일반 · 숙련 각 5개 시드 블록 (블록당 30캠페인) 으로 master (3b02a30) 와 브랜치를 비교. 전부 150/150 클리어 (두 빌드 모두). 보고서: aidlc-docs/balance/2026-12-12/comparison-5seeds.md, 원본: matrix-5seeds/. 버전 0.17.0 → 0.18.0 (tools/bump_version.py). 테스트 310개 통과. 남은 것: 초보 환생 +2 경계 (블록 평균 +1.5), 쓰러짐 +17~28%, 신규 스킬별 사용 집계 · 분리 실험.
+**Context**: 스킬 v2 명세, 밸런스 규칙 (CLAUDE.md), 버전 규칙 (큰 변경 minor), master 합치기 규칙
