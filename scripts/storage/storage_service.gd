@@ -11,7 +11,7 @@ const PICKUP_MAX_MUL := 3.3
 
 ## 스킬 + 증강 배율 (상한 적용 전). 상한 판정과 증강 검사가 같이 쓴다
 static func pickup_multiplier() -> float:
-	return 1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare")
+	return 1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare") + EconomyManager.v22_pickup_bonus()
 
 
 static func pickup_range() -> float:

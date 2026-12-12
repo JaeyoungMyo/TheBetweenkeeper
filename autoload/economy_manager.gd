@@ -46,6 +46,7 @@ func reset_run() -> void:
 	offers = []
 	v22 = AugmentV22Round.new()
 	v22_mode = V22_DEFAULT_ON
+	v22_walk_sec = 0.0
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -88,6 +89,24 @@ func reroll_price() -> int:
 ## V2.2: 보유 증강 ID 목록 (추첨 제외용)
 func held_ids() -> Array:
 	return augments.keys()
+
+
+## V2.2: 걸은 시간 (초). 플레이어가 매 틱 갱신한다 (정지 0.25초 뒤 0). 저장하지 않는다
+var v22_walk_sec := 0.0
+
+
+## V2.2 이동 보너스 (V2.2 꺼져 있으면 0)
+func v22_move_bonus() -> float:
+	if not v22_mode:
+		return 0.0
+	return AugmentV22Effects.move_bonus(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
+
+
+## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)
+func v22_pickup_bonus() -> float:
+	if not v22_mode:
+		return 0.0
+	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec})
 
 
 ## V2.2: 클리어 확정 (수면 전 저장 직전에 부른다). 후보는 아직 뽑지 않는다

@@ -89,6 +89,7 @@ var _dash_cd := 0.0
 # 2단계: 경쾌한 발걸음 (대시 직후), 정리의 달인 (직접 적재 5초 가속), 게임 시계
 var _light_left := 0.0
 var _sort_left := 0.0
+var _idle_sec := 0.0
 var _clock := 0.0
 var _placed_at: Array[float] = []
 var _dash_dir := Vector2.DOWN
@@ -108,6 +109,14 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	_light_left = maxf(0.0, _light_left - delta)
 	_sort_left = maxf(0.0, _sort_left - delta)
+	# V2.2 걸음 시간: 움직이는 동안 쌓고, 0.25초 이상 멈추면 0 으로 되돌린다 (M03)
+	if Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
+		_idle_sec = 0.0
+		EconomyManager.v22_walk_sec += delta
+	else:
+		_idle_sec += delta
+		if _idle_sec >= 0.25:
+			EconomyManager.v22_walk_sec = 0.0
 	# WASD (다시 정한 키) 로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
@@ -127,7 +136,7 @@ func _physics_process(delta: float) -> void:
 ## 든 아이템과 무관 (BR-U1-09). 이동 속도 증강 · 스킬 · 주문서만 반영
 func current_speed() -> float:
 	var ctx := {"dash_recent": _light_left > 0.0, "quest": _quest_active(), "sort_fast": _sort_left > 0.0}
-	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.move_bonus(ctx)) * MagicService.speed_mul()
+	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.move_bonus(ctx) + EconomyManager.v22_move_bonus()) * MagicService.speed_mul()
 
 
 ## 긴급 요청 진행 중인지 (신속한 배달)
