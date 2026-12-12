@@ -5256,3 +5256,27 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 — 스킬창 마법서 디자인 최종 적용"
 **AI Response**: 제공 마법서 PNG 34개와 번역·상태별 노드·버튼·보석 애니메이션을 적용했다. 스킬 데이터와 선행 조건, 강화·환급 동작을 유지했다. 메인 메뉴에서 열린 실제 화면의 검증 30개, 프로젝트 테스트 297개, PCK 원본 PNG 검증 34개가 모두 통과했다. 스킬 매핑과 내보내기 설정은 skill_book/implementation.md에 정리했다.
 **Context**: 스킬창 시각 개편 (0.17.0), 기존 master 기반
+
+---
+
+## 스킬 v2 구현 2~5단계 (이동 보너스 · 생존 스킬 · 자동화 규칙 · 시간 정지 키 연결)
+**Timestamp**: 2026-12-11T00:00:00+09:00
+**User Input**: "2단계 진행" (이전: "10단계까지 쭈욱 진행해줘 자고일어나서볼게")
+**AI Response**: 이동 보너스 상한 (+80%) · 시간 정지 · 기적의 보호막 · 임시 보관 · 자동 정리 규칙 · 시간 정지 키 4 (재지정 가능) 를 구현. 바꾼 파일: autoload/meta_service.gd, autoload/dungeon_manager.gd, autoload/item_manager.gd, scripts/storage/player_controller.gd, scripts/storage/storage_room.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/settings/key_bindings.gd, scripts/settings/settings_panel.gd, scripts/settings/ui_text.gd, scripts/ui/active_skill_bar.gd, scripts/ui/active_skill_slot.gd, tests 일부. 검증: 전체 테스트 307개 / 실패 0. 커밋 · push 는 하지 않음 (사용자 승인 대기). 남은 것: 6단계 (증강 충돌 공통 함수), 7단계 (스킬창 상세), 8단계 (밸런스 시뮬레이터 갱신), 9단계 (밸런스 재실행), 10단계 (스크린샷 · 최종 보고). 시간 정지 전용 아이콘 PNG 없음 (대시 아이콘 임시 사용).
+**Context**: 스킬 v2 명세 (Claude_skill_balance_v2.md) 2~5단계, 일반 수정 요청
+
+---
+
+## 스킬 v2 구현 6·8단계 (증강 공통 검사 · 밸런스 시뮬레이터 선행 조건)
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "이어서 진행해줘"
+**AI Response**: 증강 공통 검사 `EconomyManager.augment_valid` 추가 (제안 · 리롤 후보 · 구매에서 같이 사용, 무효면 SP·횟수·환생 보상 불변). 줍기 범위 배율 상한 3.3배 (`StorageService.PICKUP_MAX_MUL`), 요청 제한 시간 상한 일반 34초·보스 35초 (`dungeon_flow.gd`). 밸런스 시뮬레이터의 선행 스킬 조건을 req_level 없이 레벨 1 이상으로 변경. 검증: 전체 테스트 310개 / 실패 0, 시뮬레이터 1캠페인 스모크 실행 오류 없음. 남은 것: 7단계 (스킬창 상세 · 키보드 탐색), 9단계 (밸런스 전체 재실행: 큰 변경이라 실행 전 사용자 확인 필요), 10단계 (스크린샷 · 최종 보고). 현행 기본 줍기 범위는 24px 이라 명세의 48px 기준 상한 158.4px 대신 79.2px 로 적용. 증강 칸 · 선반 무효 검사는 구매 시점에만 적용 (리롤 후보 단계에서는 칸 상태를 알 수 없음).
+**Context**: 스킬 v2 명세 (Claude_skill_balance_v2.md) 3·8단계, 일반 수정 요청
+
+---
+
+## 스킬 v2 구현 7·9·10단계 (스킬창 점검 · 밸런스 재실행 · 해상도별 캡처)
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "모두진행"
+**AI Response**: 7단계: 스킬창은 기존 키보드 탐색과 상세 (효과·비용·잠김 사유·최대 레벨) 가 이미 있어 추가 코드 변경 없음. 9단계: 초보·일반 5캠페인 (시드 20261600) 재실행, 결과와 경보를 aidlc-docs/balance/2026-12-12/README.md 에 기록. 경보: 초보 환생 +2, 시간 +24%. 10단계: 스킬창 1280×720 · 1536×864 · 1920×1080 캡처 (scratchpad/res). 캡처에서 "가방·선반" 그룹 제목이 오른쪽 위 노드에 가려지는 문제 확인 (미수정). 커밋·push 는 하지 않음.
+**Context**: 스킬 v2 명세 7·9·10단계, 밸런스 규칙 (CLAUDE.md), 일반 수정 요청

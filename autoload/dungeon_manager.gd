@@ -51,6 +51,12 @@ func reset_run() -> void:
 	quests.quest = null
 	delivery.items.clear()
 	failures.reset()
+	stop_left = 0.0
+	stop_cd = 0.0
+	guard_used = false
+	temp_ids.clear()
+	temp_left = 0.0
+	temp_cd = 0.0
 
 
 ## 지정한 퀘스트를 바로 발생 (튜토리얼용)
@@ -205,13 +211,134 @@ func _add_play_ms(delta: float) -> void:
 func _process(delta: float) -> void:
 	# 걸린 시간 (엔딩 크레딧): 게임이 멈춘 동안에는 이 함수가 돌지 않으므로 메뉴 · 증강 창 시간은 빠진다
 	_add_play_ms(delta)
+	# 자체 지속시간과 쿨타임은 실제 플레이 시간으로 흐른다 (시간 정지 중에도)
+	_tick_skill_timers(delta)
+	# 바닥 한도 판정 직전 임시 보관함 (한 번만). 분리 후 바닥 수가 줄면 게임오버 없이 진행
 	if not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
-		flow.game_over()
-		floor_overflow_reached.emit(floor_count())
+		if not (try_temp_store() and floor_count() <= floor_limit()):
+			flow.game_over()
+			floor_overflow_reached.emit(floor_count())
+	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다
+	if time_stopped():
+		return
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
 	if flow.tick_sleep(delta):
 		village_visit_ready.emit()
+
+
+## 시간 정지 (4): 던전 진행 · 입고 · 요청 시간 · 다른 스킬 쿨타임을 멈춘다. 보스전에서는 지속시간이 절반
+const TIME_STOP_DEFAULT_COOLDOWN := 90.0
+const TEMP_SECONDS := 15.0
+var stop_left := 0.0
+var stop_cd := 0.0
+var guard_used := false
+var temp_ids: Array[int] = []
+var temp_left := 0.0
+var temp_cd := 0.0
+
+
+func time_stopped() -> bool:
+	return stop_left > 0.0
+
+
+func time_stop_cooldown() -> float:
+	return float(MetaService.skill("time_stop").get("cooldown", TIME_STOP_DEFAULT_COOLDOWN))
+
+
+## 발동: 배웠고, 쿨타임이 없고, 이미 멈춰 있지 않을 때만. 반환: 발동했는지
+func use_time_stop() -> bool:
+	if MetaService.level("time_stop") <= 0 or stop_cd > 0.0 or stop_left > 0.0:
+		return false
+	var dur := MetaService.value("time_stop")
+	if flow.is_any_boss_battle():
+		dur *= 0.5
+	stop_left = dur
+	stop_cd = time_stop_cooldown()
+	return true
+
+
+## 기적의 보호막: 판당 최초 긴급 실패 낙하 무효 1회
+func try_guard() -> bool:
+	if MetaService.level("guard") <= 0 or guard_used:
+		return false
+	guard_used = true
+	return true
+
+
+## 보호 대상: 지금 진행 중인 긴급 요청에 필요한 물건 (자동 줍기 · 자동 판매 · 임시 보관에서 제외)
+func is_protected(item: ItemInstance) -> bool:
+	if not quests.is_active():
+		return false
+	for line in quests.quest.lines:
+		if line["item_kind"] == item.data.item_id:
+			return true
+	return false
+
+
+## 임시 보관함: 바닥 한도 직전에 일반 아이템을 레벨 한도만큼 분리한다. 보호 대상 (현재 요청 물건) 은 뺀다
+func temp_ready() -> bool:
+	return MetaService.level("temp_store") > 0 and temp_cd <= 0.0 and temp_ids.is_empty()
+
+
+func try_temp_store() -> bool:
+	if not temp_ready():
+		return false
+	var protected := {}
+	if quests.is_active():
+		for line in quests.quest.lines:
+			protected[line["item_kind"]] = true
+	var cands: Array[ItemInstance] = []
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING and not protected.has(item.data.item_id):
+			cands.append(item)
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.instance_id < b.instance_id)
+	var n := mini(int(MetaService.value("temp_store")), cands.size())
+	if n <= 0:
+		return false
+	for i in n:
+		cands[i].state = ItemInstance.State.TEMP
+		temp_ids.append(cands[i].instance_id)
+	temp_left = TEMP_SECONDS
+	temp_cd = MetaService.skill("temp_store").get("cooldown", 120.0)
+	return true
+
+
+## 보관 시간이 끝나면 원위치로 돌린다 (빈 자리가 없으면 바닥에 그대로 둔다: 소실 없음)
+func _return_temp() -> void:
+	for id in temp_ids:
+		var item: ItemInstance = ItemManager.items.get(id)
+		if item != null and item.state == ItemInstance.State.TEMP:
+			item.state = ItemInstance.State.INCOMING
+	temp_ids.clear()
+	temp_left = 0.0
+
+
+func _tick_skill_timers(delta: float) -> void:
+	stop_left = maxf(0.0, stop_left - delta)
+	stop_cd = maxf(0.0, stop_cd - delta)
+	temp_cd = maxf(0.0, temp_cd - delta)
+	if temp_left > 0.0:
+		temp_left = maxf(0.0, temp_left - delta)
+		if temp_left <= 0.0:
+			_return_temp()
+
+
+## 저장 (SaveData) 에 함께 쓰는 판 추가 상태
+func ext_capture() -> Dictionary:
+	return {"stop_left": stop_left, "stop_cd": stop_cd, "guard_used": guard_used,
+		"temp_ids": temp_ids.duplicate(), "temp_left": temp_left, "temp_cd": temp_cd}
+
+
+func ext_restore(d: Dictionary) -> void:
+	stop_left = float(d.get("stop_left", 0.0))
+	stop_cd = float(d.get("stop_cd", 0.0))
+	guard_used = bool(d.get("guard_used", false))
+	temp_ids.clear()
+	for id in d.get("temp_ids", []):
+		temp_ids.append(int(id))
+	temp_left = float(d.get("temp_left", 0.0))
+	temp_cd = float(d.get("temp_cd", 0.0))
 
 
 ## spawn 결과 중 끝난 퀘스트 결과만 꺼낸다. 물건이 모자라 요청을 못 낸 것 (short) 은 실패 (0.11.0)

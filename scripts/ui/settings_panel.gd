@@ -273,7 +273,7 @@ const KEY_GROUPS := [
 		{"name": "같은 아이템 찾기", "actions": ["find_same"]},
 		{"name": "자동 줍기", "actions": ["auto_pick"]},
 		{"name": "자동 정리", "actions": ["auto_sort"]},
-		{"name": "스킬 (예정)", "fixed": "4"},
+		{"name": "시간 정지", "actions": ["time_stop"]},
 	]},
 	{"title": "메뉴 · 기타", "rows": [
 		{"name": "메뉴", "fixed": "ESC"},

@@ -36,6 +36,8 @@ static func _saved_state(state: ItemInstance.State) -> String:
 			return "stored"
 		ItemInstance.State.SOLD:
 			return "sold"
+		ItemInstance.State.TEMP:
+			return "temp"
 		_:
 			return "incoming"
 
@@ -70,6 +72,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"village_visits": village_visits,
 		"items": items,
 		"shelves": shelves,
+		"ext": DungeonManager.ext_capture(),
 	}
 
 
@@ -82,7 +85,7 @@ static func restore(d: Dictionary) -> void:
 	for row: Dictionary in d["items"]:
 		var data: ItemData = load("res://data/items/%s.tres" % row["kind"])
 		var item := ItemInstance.new(int(row["id"]), data, int(row["stage"]))
-		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else ItemInstance.State.INCOMING)
+		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else (ItemInstance.State.TEMP if row["state"] == "temp" else ItemInstance.State.INCOMING))
 		item.facility_id = row["facility"]
 		item.slot_index = int(row["slot"])
 		item.world_position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
@@ -99,4 +102,5 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.free_rerolls = int(d.get("free_rerolls", 0))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])
+	DungeonManager.ext_restore(d.get("ext", {}))
 	DungeonManager.flow.dungeon_no = int(d["dungeon_no"])

@@ -40,6 +40,9 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 
 ## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
 const BATTLE_SECONDS := 12.0
+## 요청 제한 시간 상한 (명세 3): 일반 34초, 보스 35초
+const QUEST_TIME_CAP := 34.0
+const BOSS_TIME_CAP := 35.0
 ## 전투 사이 쉬는 시간 (초). 요청 중에는 전투 · 쉬는 시간이 멈춘다 (0.9.0)
 const BATTLE_GAP_SECONDS := 4.0
 
@@ -97,7 +100,7 @@ func boss_quest_time_limit() -> float:
 	var t := float(config.get("boss_quest_time_limit_sec", 15)) + MetaService.boss_time_bonus() + EconomyManager.augment_bonus("boss_time_add")
 	if is_boss_battle():
 		t += midboss_battles.size() * int(config.get("boss_quantity_per_midboss", 0)) * float(config.get("boss_time_per_midboss", 0))
-	return t
+	return minf(t, BOSS_TIME_CAP)
 
 
 ## 보스전 요청: 아이템 1 ~ 2개, 짧은 제한 시간.
@@ -220,7 +223,7 @@ func quest_spec() -> Dictionary:
 	var spec := {
 		"quantity": int(config["quest_quantity"]),
 		# 기본 20초 고정 (0.7.3) + 요청 제한시간 스킬 + 증강
-		"time_limit": float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
+		"time_limit": minf(float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"), QUEST_TIME_CAP),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),  # 요청의 물약 줄은 이 던전의 회복약만
 	}

@@ -16,7 +16,7 @@ func test_rebind_to_used_key_swaps_the_two_actions() -> void:
 
 
 func test_fixed_keys_are_rejected() -> void:
-	for key in [KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_4, KEY_F1]:
+	for key in [KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_F1]:
 		var r := KeyBindings.rebind(KeyBindings.defaults(), "dash", key)
 		expect(not r["ok"] and r["reason"] == "fixed_key", "fixed key %d rejected" % key)
 		expect(r["binds"]["dash"] == KEY_SHIFT, "binding unchanged after reject")

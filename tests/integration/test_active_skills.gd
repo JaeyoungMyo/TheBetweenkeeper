@@ -139,12 +139,12 @@ func test_auto_pick_levels_cooldown_and_count() -> void:
 	for lv in range(1, 5):
 		MetaService.levels["auto_pick_cd"] = lv
 		cds.append(MetaService.auto_pick_cooldown())
-	expect(cds == [25.0, 20.0, 15.0, 10.0], "cooldown 25 20 15 10 (got %s)" % [cds])
+	expect(cds == [26.0, 22.0, 18.0, 14.0], "cooldown 26 22 18 14 (표 값, got %s)" % [cds])
 	var counts := []
 	for lv in range(1, 4):
 		MetaService.levels["auto_pick_count"] = lv
 		counts.append(MetaService.auto_pick_count())
-	expect(counts == [3, 5, 7], "count 3 5 7 (got %s)" % [counts])
+	expect(counts == [2, 3, 4], "count 2 3 4 (표 값, got %s)" % [counts])
 	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_cd")[0]["costs"].size() == 4, "cooldown skill has 4 levels")
 	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_count")[0]["costs"].size() == 3, "count skill has 3 levels")
 	room.free()
@@ -155,7 +155,7 @@ func test_auto_pick_takes_nearest_floor_items_from_anywhere() -> void:
 	var room = _room()
 	await tree.process_frame
 	MetaService.levels["auto_pick"] = 1
-	MetaService.levels["auto_pick_count"] = 1  # 3개
+	MetaService.levels["auto_pick_count"] = 1  # 2개 (표 값)
 	var im = tree.root.get_node("ItemManager")
 	room.player.position = Vector2(200, 300)
 	# 멀리 있는 아이템 4개 + 주문서 1개 (주문서는 줍지 않는다)
@@ -167,8 +167,8 @@ func test_auto_pick_takes_nearest_floor_items_from_anywhere() -> void:
 		if it.state == ItemInstance.State.INCOMING:
 			it.state = ItemInstance.State.SOLD  # 튜토리얼 기본 아이템은 이 검사에서 뺀다
 	room.use_active_skill("auto_pick")
-	expect(im.carried_ids.size() == 3, "picked 3 items (got %d)" % im.carried_ids.size())
-	expect(im.carried_ids.has(far[0].instance_id) and im.carried_ids.has(far[2].instance_id) and not im.carried_ids.has(far[3].instance_id), "nearest three, regardless of pickup range")
+	expect(im.carried_ids.size() == 2, "picked 2 items (got %d)" % im.carried_ids.size())
+	expect(im.carried_ids.has(far[0].instance_id) and im.carried_ids.has(far[1].instance_id) and not im.carried_ids.has(far[2].instance_id), "nearest two, regardless of pickup range")
 	expect(scroll.state == ItemInstance.State.INCOMING, "scroll left on the floor")
 	expect(room._auto_cd > 29.0, "cooldown started (%.1f)" % room._auto_cd)
 	var before: int = im.carried_ids.size()
@@ -209,7 +209,7 @@ func test_auto_pick_slot_and_tree() -> void:
 	expect(a.visible and a.key_text() == "2", "auto pick slot with key 2 (%s)" % a.key_text())
 	expect(a.get_global_rect().end.x > bar.slot_of("find_same").get_global_rect().end.x, "rightmost slot")
 	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_pick")[0]
-	expect(s["requires"] == "pickup_skill" and s["kind"] == "active", "auto pick hangs under pickup range")
+	expect(s["requires"] == "sp_gain" and s["kind"] == "active", "auto pick hangs under the root (sp_gain)")
 	for id in ["auto_pick_cd", "auto_pick_count"]:
 		expect(MetaService.SKILLS.filter(func(x): return x["id"] == id)[0]["requires"] == "auto_pick", "%s requires auto pick" % id)
 		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
@@ -232,7 +232,7 @@ func _carry(room, path: String):
 
 
 func test_auto_sort_same_kind_then_empty_slot() -> void:
-	# 자동 정리: 같은 종류가 있는 칸 먼저, 없으면 빈 칸. 섞인 칸은 새로 만들지 않는다
+	# 자동 정리 (v2): 같은 종류가 있는 칸에만 넣는다. 빈 칸 배정은 없다 (새 빈칸은 수동)
 	var room = await _sort_room()
 	expect(not MetaService.has_auto_sort(), "locked before learning")
 	MetaService.levels["auto_sort"] = 1
@@ -246,9 +246,9 @@ func test_auto_sort_same_kind_then_empty_slot() -> void:
 	var sword = _carry(room, "res://data/items/sword.tres")
 	var bread = _carry(room, "res://data/items/bread.tres")
 	room.use_active_skill("auto_sort")
-	expect(im.carried_ids.is_empty(), "bag emptied (%d left)" % im.carried_ids.size())
+	expect(im.carried_ids.size() == 1 and im.carried_ids.has(bread.instance_id), "only the sword moved; bread has no same-kind slot (%d left)" % im.carried_ids.size())
 	expect(st.slot_items[1].has(sword.instance_id), "sword joined the sword slot")
-	expect(st.slot_items[0].has(bread.instance_id), "bread went to the first empty slot")
+	expect(not st.slot_items[0].has(bread.instance_id), "bread not sent to an empty slot (v2)")
 	expect(room._sort_cd > 39.0, "cooldown 40s started (%.1f)" % room._sort_cd)
 	var again = _carry(room, "res://data/items/bread.tres")
 	room.use_active_skill("auto_sort")
@@ -267,7 +267,7 @@ func test_auto_sort_keeps_quest_items_and_no_cooldown_when_nothing_moved() -> vo
 	var bread = _carry(room, "res://data/items/bread.tres")
 	room.keep_for_quest = func(it: ItemInstance) -> bool: return it.data.item_id == sword.data.item_id
 	room.use_active_skill("auto_sort")
-	expect(im.carried_ids.has(sword.instance_id) and not im.carried_ids.has(bread.instance_id), "quest item stays in the bag")
+	expect(im.carried_ids.has(sword.instance_id), "quest item stays in the bag")
 	room._sort_cd = 0.0
 	room.keep_for_quest = Callable()
 	# 같은 종류 칸 · 빈 칸이 하나도 없으면 넣지 않고 쿨타임도 쓰지 않는다
@@ -288,7 +288,7 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	for lv in range(0, 4):
 		MetaService.levels["auto_sort_cd"] = lv
 		cds.append(MetaService.auto_sort_cooldown())
-	expect(cds == [60.0, 55.0, 50.0, 45.0], "cooldown 60 55 50 45 (got %s)" % [cds])
+	expect(cds == [40.0, 35.0, 30.0, 25.0], "cooldown 40 35 30 25 (표 값, got %s)" % [cds])
 	for id in ["sp_gain", "speed", "dash", "find_same", "auto_pick"]:
 		MetaService.levels[id] = 1
 	var bar: ActiveSkillBar = room.skill_bar
@@ -297,7 +297,7 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	expect(a.visible and a.key_text() == "3", "auto sort slot with key 3 (%s)" % a.key_text())
 	expect(a.get_global_rect().end.x > bar.slot_of("auto_pick").get_global_rect().end.x, "fourth, rightmost slot")
 	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort")[0]
-	expect(s["requires"] == "slot_skill" and s["kind"] == "active" and s["costs"].size() == 1 and int(s["costs"][0]) == 12, "auto sort hangs under slot skill, 12 SP")
+	expect(s["requires"] == "sort_master" and s["kind"] == "active" and s["costs"].size() == 1 and int(s["costs"][0]) == 12, "auto sort hangs under sort master, 12 SP")
 	expect(MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort_cd")[0]["requires"] == "auto_sort", "cooldown skill requires auto sort")
 	for id in ["auto_sort", "auto_sort_cd"]:
 		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)

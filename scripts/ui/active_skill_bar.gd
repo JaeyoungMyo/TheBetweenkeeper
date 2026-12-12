@@ -13,6 +13,7 @@ const SKILLS := [
 	{"id": "find_same", "action": "find_same", "icon": "find_same"},
 	{"id": "auto_pick", "action": "auto_pick", "icon": "auto_pick"},
 	{"id": "auto_sort", "action": "auto_sort", "icon": "auto_sort"},
+	{"id": "time_stop", "action": "time_stop", "icon": "dash"},
 ]
 const READY_COLOR := Color(1.0, 0.84, 0.3)
 const WAIT_COLOR := Color(0.55, 0.57, 0.62)

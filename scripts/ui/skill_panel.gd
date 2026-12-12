@@ -19,23 +19,29 @@ const BUTTON_PRESS_SCALE := 0.97
 
 # layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
 const POS := {
-	"sp_gain": Vector2(540, 154),
-	"speed": Vector2(248, 294), "dash": Vector2(248, 390),
-	"find_same": Vector2(248, 490), "quest_mark": Vector2(248, 590),
-	"fail_limit": Vector2(459, 294), "time_bonus": Vector2(459, 390),
-	"floor_skill": Vector2(405, 488), "boss_time": Vector2(511, 488), "sleep_time": Vector2(405, 588),
-	"bag_skill": Vector2(753, 294), "shelf_skill": Vector2(654, 390), "sell_auto": Vector2(855, 390),
-	"slot_skill": Vector2(654, 487), "reroll_free": Vector2(855, 487),
-	"pickup_skill": Vector2(654, 578), "auto_sort": Vector2(802, 578),
-	"auto_pick": Vector2(654, 664), "auto_sort_cd": Vector2(802, 664),
-	"auto_pick_cd": Vector2(603, 750), "auto_pick_count": Vector2(715, 750),
+	# 공통 루트 (획득 SP 증가) → 4개 그룹 (이동·탐색 / 긴급·생존 / 보관·정리 / 자동화·경영). v2 명세 (2026-12-12)
+	"sp_gain": Vector2(460, 150),
+	"speed": Vector2(130, 250), "dash": Vector2(90, 335), "pickup_skill": Vector2(175, 335),
+	"light_step": Vector2(90, 420), "find_same": Vector2(175, 420),
+	"swift_delivery": Vector2(90, 505), "quest_mark": Vector2(175, 505),
+	"fail_limit": Vector2(350, 250), "time_bonus": Vector2(300, 335), "floor_skill": Vector2(400, 335),
+	"boss_time": Vector2(300, 420), "sleep_time": Vector2(400, 420),
+	"time_stop": Vector2(300, 505), "guard": Vector2(400, 505),
+	"bag_skill": Vector2(570, 250), "shelf_skill": Vector2(520, 335), "sort_master": Vector2(620, 335),
+	"slot_skill": Vector2(520, 420), "auto_sort": Vector2(620, 420),
+	"temp_store": Vector2(520, 505), "auto_sort_cd": Vector2(620, 505),
+	"auto_pick": Vector2(790, 250), "auto_pick_count": Vector2(735, 335), "auto_pick_cd": Vector2(845, 335),
+	"sell_auto": Vector2(790, 420), "reroll_free": Vector2(790, 505),
 }
+# 아이콘 번호 (art/ui/skill_screen/book/nodeNN.png). 신규 6종은 기존 그림을 임시로 재사용한다
 const ICON_NUMBERS := {
 	"sp_gain": 0, "speed": 1, "dash": 2, "find_same": 3, "quest_mark": 4,
 	"fail_limit": 5, "time_bonus": 6, "floor_skill": 7, "boss_time": 8, "sleep_time": 9,
 	"bag_skill": 10, "shelf_skill": 11, "sell_auto": 12, "slot_skill": 13, "reroll_free": 14,
 	"pickup_skill": 15, "auto_sort": 16, "auto_pick": 17, "auto_sort_cd": 18,
 	"auto_pick_cd": 19, "auto_pick_count": 20,
+	# 신규 (임시 재사용)
+	"light_step": 2, "swift_delivery": 1, "guard": 7, "time_stop": 8, "sort_master": 16, "temp_store": 10,
 }
 
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -466,7 +472,7 @@ func _refresh_detail() -> void:
 		_buy.text = "최대 레벨"
 	elif not MetaService.requirement_met(id):
 		var requirement := str(s["requires"])
-		_d_state.text = tr("잠김: %s Lv %d 이상이 필요해요") % [tr(str(_skill(requirement).get("name", requirement))), int(s["req_level"])]
+		_d_state.text = tr("잠김: %s 를 먼저 배워야 해요") % tr(str(_skill(requirement).get("name", requirement)))
 		_buy.text = "잠김"
 	elif MetaService.points < cost:
 		_d_state.text = tr("포인트가 %d 모자라요") % (cost - MetaService.points)

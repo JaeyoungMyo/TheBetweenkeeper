@@ -112,15 +112,11 @@ func bag_to_shelves(facilities: Array, keep: Callable = Callable()) -> Array:
 	return moved
 
 
-## [선반, 칸]: 같은 종류가 있고 자리가 남은 칸, 없으면 빈 칸. 둘 다 없으면 []
+## [선반, 칸]: 같은 종류가 이미 들어 있고 자리가 남은 일반 칸만 (v2: 새 빈칸 배정 금지). 없으면 []
 func _sort_target(facilities: Array, item_id: String) -> Array:
 	for facility: FacilityState in facilities:
 		for slot in facility.slot_count:
 			if facility.slot_items[slot].size() < facility.slot_limit and _slot_has_item_kind(facility, slot, item_id):
-				return [facility, slot]
-	for facility: FacilityState in facilities:
-		for slot in facility.slot_count:
-			if facility.slot_items[slot].is_empty():
 				return [facility, slot]
 	return []
 

@@ -86,6 +86,11 @@ var locked := false
 ## 대시 (환생 스킬): 남은 돌진 시간, 쿨타임, 돌진 방향, 마지막으로 향한 방향
 var _dash_left := 0.0
 var _dash_cd := 0.0
+# 2단계: 경쾌한 발걸음 (대시 직후), 정리의 달인 (직접 적재 5초 가속), 게임 시계
+var _light_left := 0.0
+var _sort_left := 0.0
+var _clock := 0.0
+var _placed_at: Array[float] = []
 var _dash_dir := Vector2.DOWN
 var _last_dir := Vector2.DOWN
 const DASH_SECONDS := 0.15
@@ -98,7 +103,11 @@ func _physics_process(delta: float) -> void:
 		_dash_left = 0.0
 		_update_anim(Vector2.ZERO)
 		return
-	_dash_cd = maxf(0.0, _dash_cd - delta)
+	if not DungeonManager.time_stopped():  # 시간 정지 중에는 대시 쿨타임이 멈춘다 (이동은 허용)
+		_dash_cd = maxf(0.0, _dash_cd - delta)
+	_clock += delta
+	_light_left = maxf(0.0, _light_left - delta)
+	_sort_left = maxf(0.0, _sort_left - delta)
 	# WASD (다시 정한 키) 로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
@@ -117,7 +126,25 @@ func _physics_process(delta: float) -> void:
 
 ## 든 아이템과 무관 (BR-U1-09). 이동 속도 증강 · 스킬 · 주문서만 반영
 func current_speed() -> float:
-	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.speed_bonus()) * MagicService.speed_mul()
+	var ctx := {"dash_recent": _light_left > 0.0, "quest": _quest_active(), "sort_fast": _sort_left > 0.0}
+	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.move_bonus(ctx)) * MagicService.speed_mul()
+
+
+## 긴급 요청 진행 중인지 (신속한 배달)
+func _quest_active() -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	return tree.root.has_node("DungeonManager") and tree.root.get_node("DungeonManager").quests.is_active()
+
+
+## 직접 적재 한 번 (보자기 → 선반, 플레이어가 직접 한 것만). 최근 5초에 3개 이상이면 정리의 달인 가속
+func note_direct_placement() -> void:
+	_placed_at.append(_clock)
+	while not _placed_at.is_empty() and _clock - _placed_at[0] > MetaService.SORT_WINDOW:
+		_placed_at.pop_front()
+	if _placed_at.size() >= MetaService.SORT_COUNT:
+		_sort_left = MetaService.SORT_WINDOW  # 활성 중 추가 적재는 갱신 (중첩 없음)
 
 
 ## 대시를 쓸 수 있으면 0, 아니면 남은 쿨타임 (초)
@@ -132,6 +159,7 @@ func try_dash() -> bool:
 	_dash_dir = _last_dir.normalized()
 	_dash_left = DASH_SECONDS
 	_dash_cd = MetaService.dash_cooldown()
+	_light_left = MetaService.light_step_seconds() if MetaService.level("light_step") > 0 else 0.0
 	return true
 
 

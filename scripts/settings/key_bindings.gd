@@ -17,6 +17,7 @@ const DEFAULTS := {
 	"find_same": KEY_1,
 	"auto_pick": KEY_2,
 	"auto_sort": KEY_3,
+	"time_stop": KEY_4,
 }
 
 ## 설정창에 보이는 이름 (번역 키 = 한국어 원문)
@@ -31,21 +32,20 @@ const LABELS := {
 	"find_same": "같은 아이템 찾기 (스킬)",
 	"auto_pick": "자동 줍기 (스킬)",
 	"auto_sort": "자동 정리 (스킬)",
+	"time_stop": "시간 정지 (스킬)",
 }
 
 ## 바꿀 수 없는 동작 (설정창에 보이기만 한다): [이름, 키 표시]
 const FIXED_ROWS := [
 	["메뉴", "ESC"],
-	["스킬 (예정)", "4"],
 	["리롤", "R"],
 	["넘기기 · 구매", "Enter"],
 	["개발용 메뉴", "F1"],
 ]
 
-## 고정 동작이 쓰는 키: 재지정에 쓸 수 없다. 숫자 4 는 나중 액티브 스킬 자리 (KEY-12, 2 는 자동 줍기, 3 은 자동 정리)
+## 고정 동작이 쓰는 키: 재지정에 쓸 수 없다 (KEY-12). 숫자 1 · 2 · 3 · 4 는 액티브 스킬 기본 키
 const FIXED_KEYS := [
 	KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_KP_ENTER, KEY_F1,
-	KEY_4, KEY_KP_4,
 ]
 
 

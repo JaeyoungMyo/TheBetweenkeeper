@@ -18,6 +18,7 @@ const ICON_PATHS := {
 	"find_same": "res://art/ui/active_skill/icon_find_same.png",
 	"auto_pick": "res://art/ui/active_skill/icon_pickup_skill.png",
 	"auto_sort": "res://art/ui/active_skill/icon_shelf_sort.png",
+	"time_stop": "res://art/ui/active_skill/icon_dash.png",  # 시간 정지 전용 그림 없음: 임시로 대시 그림
 }
 
 
@@ -33,6 +34,7 @@ const NAMES := {
 	"find_same": "같은 아이템 찾기",
 	"auto_pick": "자동 줍기",
 	"auto_sort": "자동 정리",
+	"time_stop": "시간 정지",
 }
 
 

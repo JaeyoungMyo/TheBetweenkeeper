@@ -5,8 +5,17 @@ extends RefCounted
 const PICKUP_RANGE := 24.0
 
 ## 줍기 범위 = 기본 x (1 + 스킬 비율 + 줍기 범위 증강 비율). 스킬 최대 +100%, 증강 노말 +50% · 레어 +100% (각 한 번씩)
+## 줍기 범위 배율 상한 (기본값 대비 3.3배, 명세 3). 현행 기본은 24px 이라 상한은 79.2px
+const PICKUP_MAX_MUL := 3.3
+
+
+## 스킬 + 증강 배율 (상한 적용 전). 상한 판정과 증강 검사가 같이 쓴다
+static func pickup_multiplier() -> float:
+	return 1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare")
+
+
 static func pickup_range() -> float:
-	return PICKUP_RANGE * (1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare")) * MagicService.pickup_mul()
+	return PICKUP_RANGE * minf(pickup_multiplier(), PICKUP_MAX_MUL) * MagicService.pickup_mul()
 const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 

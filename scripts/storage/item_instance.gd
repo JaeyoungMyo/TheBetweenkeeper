@@ -2,7 +2,7 @@
 class_name ItemInstance
 extends RefCounted
 
-enum State { INCOMING, CARRIED, STORED, SOLD, DELIVERED }  # DELIVERED: U3 전달 공간 (판매 불가)
+enum State { INCOMING, CARRIED, STORED, SOLD, DELIVERED, TEMP }  # DELIVERED: U3 전달 공간 (판매 불가). TEMP: 임시 보관함 (바닥 수에서 뺀다)
 
 var instance_id: int
 var data: ItemData

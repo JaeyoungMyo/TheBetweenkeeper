@@ -26,11 +26,10 @@ func test_quests_start_after_the_first_battle() -> void:
 	expect(flow.quest_battles == [2], "dungeon 1 fixed quest at battle 2")
 
 
-func test_time_bonus_is_five_seconds_per_level() -> void:
+func test_time_bonus_is_table_seconds() -> void:
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
-	expect(is_equal_approx(float(cfg["quest_time_per_level"]), 5.0), "skills.json quest_time_per_level 5")
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "time_bonus")[0]
-	expect(skill["effects"] == ["긴급 요청 제한 시간 +5초", "긴급 요청 제한 시간 +10초", "긴급 요청 제한 시간 +15초"], "effect text matches: %s" % str(skill["effects"]))
+	expect(skill["values"] == [3.0, 6.0, 9.0], "time_bonus values 3/6/9 (table, not per level): %s" % str(skill["values"]))
 
 
 func test_dungeon_battles_and_quests_0_7_3() -> void:
@@ -208,7 +207,6 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 func test_boss_time_skill_adds_one_second_per_level() -> void:
 	# 0.8.1 스킬 "보스 요청 시간 +": 레벨당 +1초 (5레벨), 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 수는 그대로
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
-	expect(is_equal_approx(float(cfg["boss_time_per_level"]), 2.0), "skills.json boss_time_per_level 2")
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "boss_time")[0]
 	expect((skill["costs"] as Array).size() == 5, "5 levels")
 	var saved := MetaService.levels.duplicate()

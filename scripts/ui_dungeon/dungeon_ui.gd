@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 		return
 	var flow := DungeonManager.flow
 	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
-	if DungeonManager.quests.is_active():
+	if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 		return
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
@@ -491,6 +491,9 @@ func _on_quest_result(r: Dictionary) -> void:
 
 ## 용사가 쓰러지면: 선반 아이템의 절반 (쓰러짐 스킬로 줄어든다) 이 바닥 랜덤 위치로 떨어진다
 func _on_hero_collapsed(count: int) -> void:
+	# 기적의 보호막: 판당 최초 긴급 실패의 낙하만 막는다 (실패 횟수와 보상 손실은 그대로)
+	if DungeonManager.try_guard():
+		return
 	var stored: Array[ItemInstance] = []
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.STORED:
@@ -632,6 +635,8 @@ func _auto_sell(n: int) -> void:
 		if n <= 0:
 			break
 		if item.state != ItemInstance.State.INCOMING and item.state != ItemInstance.State.STORED:
+			continue
+		if DungeonManager.is_protected(item):  # 자동 판매도 요청 대상은 팔지 않는다
 			continue
 		var cat: String = VillageRules.sell_key(village.config, item)
 		if int(left.get(cat, 0)) > 0:

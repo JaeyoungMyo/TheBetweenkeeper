@@ -397,15 +397,20 @@ func _process(_d: float) -> void:
 	player.locked = inventory_open() and InventoryMode.locks_player(inventory.mode)
 	if Input.is_action_just_pressed("dash"):
 		use_active_skill("dash")
-	_find_cd = maxf(0.0, _find_cd - _d)
+	if not DungeonManager.time_stopped():  # 시간 정지 중에는 다른 스킬 쿨타임이 멈춘다
+		_find_cd = maxf(0.0, _find_cd - _d)
 	if Input.is_action_just_pressed("find_same"):
 		use_active_skill("find_same")
-	_auto_cd = maxf(0.0, _auto_cd - _d)
+	if not DungeonManager.time_stopped():
+		_auto_cd = maxf(0.0, _auto_cd - _d)
 	if Input.is_action_just_pressed("auto_pick"):
 		use_active_skill("auto_pick")
-	_sort_cd = maxf(0.0, _sort_cd - _d)
+	if not DungeonManager.time_stopped():
+		_sort_cd = maxf(0.0, _sort_cd - _d)
 	if Input.is_action_just_pressed("auto_sort"):
 		use_active_skill("auto_sort")
+	if Input.is_action_just_pressed("time_stop"):
+		use_active_skill("time_stop")
 	_update_find_highlight(_d)
 
 
@@ -437,6 +442,13 @@ func use_active_skill(id: String) -> void:
 				show_message("자동 정리 준비 중 (%d초)" % ceili(_sort_cd))
 			elif auto_sort() > 0:
 				_sort_cd = MetaService.auto_sort_cooldown()  # 하나도 못 넣었으면 쿨타임을 쓰지 않는다
+		"time_stop":
+			if not MetaService.has_time_stop():
+				return
+			if DungeonManager.use_time_stop():
+				show_message("시간 정지 (%d초)" % ceili(MetaService.value("time_stop")))
+			else:
+				show_message("시간 정지 준비 중 (%d초)" % ceili(DungeonManager.stop_cd))
 
 
 func _has_active_skill(id: String) -> bool:
@@ -447,6 +459,8 @@ func _has_active_skill(id: String) -> bool:
 			return MetaService.has_auto_pick()
 		"auto_sort":
 			return MetaService.has_auto_sort()
+		"time_stop":
+			return MetaService.has_time_stop()
 	return MetaService.has_find_same()
 
 
@@ -458,6 +472,8 @@ func _active_cooldown(id: String) -> Array:
 		return [_auto_cd, MetaService.auto_pick_cooldown()]
 	if id == "auto_sort":
 		return [_sort_cd, MetaService.auto_sort_cooldown()]
+	if id == "time_stop":
+		return [DungeonManager.stop_cd, DungeonManager.time_stop_cooldown()]
 	return [_find_cd, MetaService.find_same_cooldown()]
 
 
@@ -471,7 +487,7 @@ func auto_pick() -> int:
 	var cands: Array = []
 	for v: ItemView in views.values():
 		var it := v.item
-		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it):
 			cands.append(it)
 	if cands.is_empty():
 		show_message("바닥에 주울 아이템이 없습니다")
@@ -802,6 +818,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
 				if ItemManager.place_carried(id, shelf.state, k).get("ok", false):  # 보자기 → 선반 (INV-20)
+					if player != null:
+						player.note_direct_placement()
 					moved += 1
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다

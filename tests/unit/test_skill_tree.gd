@@ -28,14 +28,16 @@ func test_every_skill_connects_to_the_single_root() -> void:
 		expect(cur == "sp_gain", "%s reaches sp_gain" % str(s["id"]))
 
 
-func test_sp_gain_bonus_rounds_up_per_level() -> void:
+func test_sp_gain_bonus_uses_residual_per_run() -> void:
 	var m = _meta()
+	m.sp_residual = 0
 	m.levels["sp_gain"] = 0
 	expect(m.sp_gain_bonus(30) == 0, "no bonus without the skill")
 	m.levels["sp_gain"] = 1
-	expect(m.sp_gain_bonus(3) == 1, "10% of 3 rounds up to 1")
-	expect(m.sp_gain_bonus(30) == 3, "10% of 30 is 3")
+	expect(m.sp_gain_bonus(3) == 0, "10%% of 3 = 0.3 goes to residual (preview 0)")
+	expect(m.sp_gain_bonus(30) == 3, "10%% of 30 is 3")
 	m.levels["sp_gain"] = 3
-	expect(m.sp_gain_bonus(30) == 9, "level 3 gives 30% of 30 = 9")
+	expect(m.sp_gain_bonus(30) == 9, "level 3 (30%%) gives 9")
 	m.levels["sp_gain"] = 0
 	m.reset_all()
+

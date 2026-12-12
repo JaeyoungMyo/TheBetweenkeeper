@@ -4,281 +4,292 @@
       "id": "sp_gain",
       "name": "획득 SP 증가",
       "kind": "passive",
+      "requires": null,
       "costs": [
         1,
-        2,
-        3
+        4,
+        8
       ],
-      "desc": "판이 끝날 때 얻는 SP 를 레벨 x 10% 만큼 더 받는다 (올림, 최소 1)",
+      "values": [
+        10,
+        20,
+        30
+      ],
       "effects": [
-        "획득 SP +10%",
-        "획득 SP +20%",
-        "획득 SP +30%"
+        "판 종료 대상 SP +10%",
+        "판 종료 대상 SP +20%",
+        "판 종료 대상 SP +30%"
       ],
-      "col": 1,
+      "desc": "판 종료 대상 SP 원금에 보너스 % 적용 (정수 잔여분 방식, 판매 중복 없음)",
+      "col": 0,
       "row": 0
     },
     {
       "id": "speed",
       "name": "이동 속도",
       "kind": "passive",
+      "requires": "sp_gain",
       "costs": [
         4,
         8,
         12
       ],
-      "desc": "이동 속도 +20% (레벨마다)",
-      "col": 0,
-      "row": 1,
-      "req_level": 1,
-      "requires": "sp_gain",
-      "effects": [
-        "이동 속도 +20%",
-        "이동 속도 +40%",
-        "이동 속도 +60%"
-      ]
-    },
-    {
-      "id": "fail_limit",
-      "name": "쓰러짐 피해 줄이기",
-      "kind": "passive",
-      "costs": [
-        12,
-        24,
-        36
+      "values": [
+        15,
+        30,
+        45
       ],
-      "desc": "쓰러질 때 바닥에 떨어지는 아이템 비율 -7% (레벨마다, 기본 50%)",
-      "col": 1,
-      "row": 1,
-      "requires": "sp_gain",
-      "req_level": 1,
       "effects": [
-        "쓰러짐 시 바닥 낙하 40% (기본 50%)",
-        "쓰러짐 시 바닥 낙하 30%",
-        "쓰러짐 시 바닥 낙하 20%"
-      ]
+        "이동 속도 +15%",
+        "이동 속도 +30%",
+        "이동 속도 +45%"
+      ],
+      "desc": "이동 속도 보너스 (합산 후 +80% 상한, 대시 제외)",
+      "col": 0,
+      "row": 1
     },
     {
       "id": "dash",
       "name": "대시 (Shift)",
       "kind": "active",
+      "requires": "speed",
       "costs": [
         8,
         16
       ],
-      "desc": "짧게 빠르게 달린다. 레벨 2 부터 쿨타임이 줄어든다",
-      "col": 0,
-      "row": 2,
-      "req_level": 1,
-      "requires": "speed",
+      "values": [
+        5,
+        3
+      ],
       "effects": [
-        "짧게 빠르게 달리기 · 쿨타임 4.0초",
-        "쿨타임 2.5초"
-      ]
+        "대시 쿨타임 5초",
+        "대시 쿨타임 3초"
+      ],
+      "desc": "짧게 빠르게 달린다. 쿨타임은 표 값 (레벨 1 = 5초, 레벨 2 = 3초)",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "pickup_skill",
+      "name": "줍기 범위",
+      "kind": "passive",
+      "requires": "speed",
+      "costs": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "values": [
+        20,
+        40,
+        60,
+        80
+      ],
+      "effects": [
+        "줍기 범위 +20%",
+        "줍기 범위 +40%",
+        "줍기 범위 +60%",
+        "줍기 범위 +80%"
+      ],
+      "desc": "줍기 범위 보너스 (비율)",
+      "col": 0,
+      "row": 3
     },
     {
       "id": "find_same",
       "name": "같은 아이템 찾기 (1)",
       "kind": "active",
+      "requires": "pickup_skill",
       "costs": [
         8,
         10,
         14
       ],
-      "desc": "같은 아이템 찾기 (레벨 1 에 열림). 레벨 2·3 은 쿨타임 -10초씩 (40초 → 30 → 20초)",
-      "col": 0,
-      "row": 3,
-      "requires": "dash",
-      "req_level": 1,
+      "values": [
+        40,
+        30,
+        20
+      ],
       "effects": [
         "같은 아이템 찾기 · 쿨타임 40초",
         "쿨타임 30초",
         "쿨타임 20초"
-      ]
-    },
-    {
-      "id": "reroll_free",
-      "name": "리롤 무료",
-      "kind": "passive",
-      "costs": [
-        8,
-        16,
-        24
       ],
-      "desc": "판마다 리롤 무료 횟수 (레벨 1·2·3 = 1·2·3회)",
-      "col": 2,
-      "row": 3,
-      "req_level": 1,
-      "requires": "sell_auto",
-      "effects": [
-        "판마다 리롤 무료 1회",
-        "판마다 리롤 무료 2회",
-        "판마다 리롤 무료 3회"
-      ]
-    },
-    {
-      "id": "time_bonus",
-      "name": "요청 제한시간 +",
-      "kind": "passive",
-      "costs": [
-        6,
-        12,
-        18
-      ],
-      "desc": "긴급 요청 제한 시간 +5초 (레벨마다)",
-      "col": 1,
-      "row": 2,
-      "requires": "fail_limit",
-      "req_level": 1,
-      "effects": [
-        "긴급 요청 제한 시간 +5초",
-        "긴급 요청 제한 시간 +10초",
-        "긴급 요청 제한 시간 +15초"
-      ]
-    },
-    {
-      "id": "bag_skill",
-      "name": "가방 확장 (스킬)",
-      "kind": "passive",
-      "costs": [
-        8,
-        16,
-        24
-      ],
-      "desc": "손에 드는 개수 +2 (레벨마다)",
-      "icon": "bag",
-      "col": 2,
-      "row": 1,
-      "requires": "sp_gain",
-      "req_level": 1,
-      "effects": [
-        "손에 드는 개수 +2",
-        "손에 드는 개수 +4",
-        "손에 드는 개수 +6"
-      ]
-    },
-    {
-      "id": "shelf_skill",
-      "name": "선반 추가 (스킬)",
-      "kind": "passive",
-      "costs": [
-        12,
-        24
-      ],
-      "desc": "판을 시작할 때 선반 +1 (레벨마다)",
-      "icon": "shelf",
-      "col": 2,
-      "row": 2,
-      "requires": "bag_skill",
-      "req_level": 1,
-      "effects": [
-        "판 시작 시 선반 +1",
-        "판 시작 시 선반 +2"
-      ]
-    },
-    {
-      "id": "slot_skill",
-      "name": "선반 칸 추가 (스킬)",
-      "kind": "passive",
-      "costs": [
-        8,
-        16,
-        24
-      ],
-      "desc": "판을 시작할 때 모든 선반 칸 +1 (레벨마다, 선반당 최대 6칸)",
-      "icon": "slot",
-      "col": 2,
-      "row": 3,
-      "requires": "shelf_skill",
-      "req_level": 1,
-      "effects": [
-        "모든 선반 칸 +1 (선반당 최대 6칸)",
-        "모든 선반 칸 +2 (선반당 최대 6칸)",
-        "모든 선반 칸 +3 (선반당 최대 6칸)"
-      ]
-    },
-    {
-      "id": "floor_skill",
-      "name": "게임오버 완화 (스킬)",
-      "kind": "passive",
-      "costs": [
-        10,
-        20,
-        30
-      ],
-      "desc": "바닥 게임오버 기준 +10개 (레벨마다, 최대 3단계)",
-      "icon": "floor",
-      "col": 1,
-      "row": 3,
-      "requires": "time_bonus",
-      "req_level": 1,
-      "effects": [
-        "바닥 게임오버 기준 +10개",
-        "바닥 게임오버 기준 +20개",
-        "바닥 게임오버 기준 +30개"
-      ]
-    },
-    {
-      "id": "sell_auto",
-      "name": "판매 자동화",
-      "kind": "passive",
-      "costs": [
-        10,
-        20,
-        30
-      ],
-      "desc": "마을 방문 때 최소 수량을 넘는 물건을 레벨 x 2개씩 자동으로 판다 (판매 SP 는 같다)",
-      "col": 2,
-      "row": 2,
-      "requires": "bag_skill",
-      "req_level": 1,
-      "effects": [
-        "마을 방문 시 2개씩 자동 판매",
-        "마을 방문 시 4개씩 자동 판매",
-        "마을 방문 시 6개씩 자동 판매"
-      ]
+      "desc": "같은 아이템 찾기. 쿨타임은 표 값",
+      "col": 0,
+      "row": 4
     },
     {
       "id": "quest_mark",
       "name": "요청 물건 표시",
       "kind": "passive",
+      "requires": "find_same",
       "costs": [
         16
       ],
-      "desc": "긴급 요청에 필요한 바닥 아이템을 노랗게 표시한다 (한 번 찍으면 계속 켜진다)",
-      "col": 0,
-      "row": 4,
-      "requires": "find_same",
-      "req_level": 1,
+      "values": [
+        1
+      ],
       "effects": [
         "긴급 요청 물건을 노랗게 표시"
-      ]
+      ],
+      "desc": "긴급 요청에 필요한 바닥 아이템을 표시",
+      "col": 0,
+      "row": 5
+    },
+    {
+      "id": "light_step",
+      "name": "경쾌한 발걸음",
+      "kind": "passive",
+      "requires": "dash",
+      "costs": [
+        10,
+        20
+      ],
+      "values": [
+        20,
+        20
+      ],
+      "effects": [
+        "대시 직후 속도 +20% (2초)",
+        "대시 직후 속도 +20% (3초)"
+      ],
+      "desc": "대시 직후 속도 보너스. 지속 2 / 3초 (지속 시간은 레벨 표)",
+      "col": -1,
+      "row": 2,
+      "durations": [
+        2,
+        3
+      ],
+      "is_new": true
+    },
+    {
+      "id": "swift_delivery",
+      "name": "신속한 배달",
+      "kind": "passive",
+      "requires": "light_step",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "values": [
+        10,
+        20,
+        30
+      ],
+      "effects": [
+        "긴급 요청 중 속도 +10%",
+        "긴급 요청 중 속도 +20%",
+        "긴급 요청 중 속도 +30%"
+      ],
+      "desc": "긴급 요청 진행 중 이동 속도 보너스",
+      "col": -1,
+      "row": 3,
+      "is_new": true
+    },
+    {
+      "id": "fail_limit",
+      "name": "쓰러짐 피해 감소",
+      "kind": "passive",
+      "requires": "sp_gain",
+      "costs": [
+        12,
+        24,
+        36
+      ],
+      "values": [
+        40,
+        30,
+        20
+      ],
+      "effects": [
+        "쓰러짐 시 바닥 낙하 40% (기본 50%)",
+        "쓰러짐 시 바닥 낙하 30%",
+        "쓰러짐 시 바닥 낙하 20%"
+      ],
+      "desc": "쓰러짐 때 바닥에 떨어지는 비율 (기본 50%, 표 값)",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "time_bonus",
+      "name": "요청 제한시간 증가",
+      "kind": "passive",
+      "requires": "fail_limit",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "values": [
+        3,
+        6,
+        9
+      ],
+      "effects": [
+        "일반 요청 +3초",
+        "일반 요청 +6초",
+        "일반 요청 +9초"
+      ],
+      "desc": "일반 긴급 요청 제한 시간 (표 값, 누적 아님)",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "floor_skill",
+      "name": "게임오버 완화",
+      "kind": "passive",
+      "requires": "fail_limit",
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "values": [
+        5,
+        10,
+        15
+      ],
+      "effects": [
+        "바닥 한도 +5개",
+        "바닥 한도 +10개",
+        "바닥 한도 +15개"
+      ],
+      "desc": "바닥 게임오버 기준 (표 값)",
+      "col": 1,
+      "row": 3
     },
     {
       "id": "sleep_time",
-      "name": "수면 시간 +",
+      "name": "수면 시간 증가",
       "kind": "passive",
+      "requires": "floor_skill",
       "costs": [
         8,
         16,
         24
       ],
-      "desc": "수면 (정리) 시간 +10초 (레벨마다)",
-      "icon": "sleep",
-      "col": 1,
-      "row": 4,
-      "requires": "floor_skill",
-      "req_level": 1,
+      "values": [
+        10,
+        20,
+        30
+      ],
       "effects": [
-        "수면 (정리) 시간 +10초",
-        "수면 (정리) 시간 +20초",
-        "수면 (정리) 시간 +30초"
-      ]
+        "수면 시간 +10초",
+        "수면 시간 +20초",
+        "수면 시간 +30초"
+      ],
+      "desc": "수면 (정리) 시간 (표 값)",
+      "col": 1,
+      "row": 4
     },
     {
       "id": "boss_time",
-      "name": "보스 요청 시간 +",
+      "name": "보스 요청 시간 증가",
       "kind": "passive",
+      "requires": "time_bonus",
       "costs": [
         6,
         9,
@@ -286,154 +297,358 @@
         15,
         18
       ],
-      "desc": "보스전 긴급 요청 제한 시간 +2초 (레벨마다, 최대 5레벨 +10초)",
-      "col": 1,
-      "row": 3,
-      "requires": "time_bonus",
-      "req_level": 1,
+      "values": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
       "effects": [
-        "보스 요청 시간 +2초",
-        "보스 요청 시간 +4초",
-        "보스 요청 시간 +6초",
-        "보스 요청 시간 +8초",
-        "보스 요청 시간 +10초"
-      ]
+        "보스 요청 +2초",
+        "보스 요청 +4초",
+        "보스 요청 +6초",
+        "보스 요청 +8초",
+        "보스 요청 +10초"
+      ],
+      "desc": "보스 긴급 요청 제한 시간 (표 값)",
+      "col": 1,
+      "row": 3
     },
     {
-      "id": "pickup_skill",
-      "name": "줍기 범위",
+      "id": "guard",
+      "name": "기적의 보호막",
       "kind": "passive",
+      "requires": "sleep_time",
       "costs": [
+        30
+      ],
+      "values": [
+        1
+      ],
+      "effects": [
+        "판당 최초 긴급 실패 낙하 무효 1회"
+      ],
+      "desc": "판당 최초 긴급 실패의 낙하를 막는다 (실패·보상 손실은 유지)",
+      "col": 1,
+      "row": 5,
+      "is_new": true
+    },
+    {
+      "id": "time_stop",
+      "name": "시간 정지",
+      "kind": "active",
+      "requires": "boss_time",
+      "costs": [
+        15,
+        25,
+        40
+      ],
+      "values": [
+        3,
         4,
+        5
+      ],
+      "effects": [
+        "3초 정지 · 쿨타임 90초",
+        "4초 정지 · 쿨타임 90초",
+        "5초 정지 · 쿨타임 90초"
+      ],
+      "desc": "던전 진행 · 입고 · 요청 시간을 멈춘다 (보스전은 절반)",
+      "col": 1,
+      "row": 6,
+      "cooldown": 90,
+      "is_new": true
+    },
+    {
+      "id": "bag_skill",
+      "name": "가방 확장",
+      "kind": "passive",
+      "requires": "sp_gain",
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "values": [
+        2,
+        4,
+        6
+      ],
+      "effects": [
+        "손에 드는 개수 +2",
+        "손에 드는 개수 +4",
+        "손에 드는 개수 +6"
+      ],
+      "desc": "손에 드는 개수 (표 값)",
+      "col": 2,
+      "row": 1,
+      "icon": "bag"
+    },
+    {
+      "id": "shelf_skill",
+      "name": "선반 추가",
+      "kind": "passive",
+      "requires": "bag_skill",
+      "costs": [
+        12,
+        24
+      ],
+      "values": [
+        1,
+        2
+      ],
+      "effects": [
+        "판 시작 시 선반 +1",
+        "판 시작 시 선반 +2"
+      ],
+      "desc": "판 시작 시 선반 추가 (표 값)",
+      "col": 2,
+      "row": 2,
+      "icon": "shelf"
+    },
+    {
+      "id": "slot_skill",
+      "name": "선반 칸 추가",
+      "kind": "passive",
+      "requires": "shelf_skill",
+      "costs": [
+        8,
+        16,
+        24
+      ],
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "effects": [
+        "모든 선반 칸 +1 (선반당 최대 6칸)",
+        "모든 선반 칸 +2 (선반당 최대 6칸)",
+        "모든 선반 칸 +3 (선반당 최대 6칸)"
+      ],
+      "desc": "선반 칸 (표 값, 선반당 최대 6칸)",
+      "col": 2,
+      "row": 3,
+      "icon": "slot"
+    },
+    {
+      "id": "sort_master",
+      "name": "정리의 달인",
+      "kind": "passive",
+      "requires": "bag_skill",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "values": [
+        10,
+        20,
+        30
+      ],
+      "effects": [
+        "조건 달성 시 속도 +10%",
+        "조건 달성 시 속도 +20%",
+        "조건 달성 시 속도 +30%"
+      ],
+      "desc": "정리 조건 달성 때 속도 보너스",
+      "col": 3,
+      "row": 2,
+      "is_new": true
+    },
+    {
+      "id": "auto_sort",
+      "name": "자동 정리",
+      "kind": "active",
+      "requires": "sort_master",
+      "costs": [
+        12
+      ],
+      "values": [
+        40
+      ],
+      "effects": [
+        "보자기 아이템을 선반에 정리 · 쿨타임 40초"
+      ],
+      "desc": "동종 적재 (기존 칸 여유만, 새 빈칸 배정 없음). 쿨타임은 표 값",
+      "col": 3,
+      "row": 3
+    },
+    {
+      "id": "auto_sort_cd",
+      "name": "자동 정리 쿨타임",
+      "kind": "passive",
+      "requires": "auto_sort",
+      "costs": [
         8,
         12,
         16
       ],
-      "desc": "줍기 범위 +25% (레벨마다)",
+      "values": [
+        35,
+        30,
+        25
+      ],
+      "effects": [
+        "쿨타임 35초",
+        "쿨타임 30초",
+        "쿨타임 25초"
+      ],
+      "desc": "자동 정리 쿨타임 (표 값)",
+      "col": 3,
+      "row": 4
+    },
+    {
+      "id": "temp_store",
+      "name": "임시 보관함",
+      "kind": "passive",
+      "requires": "slot_skill",
+      "costs": [
+        12,
+        24,
+        36
+      ],
+      "values": [
+        3,
+        5,
+        7
+      ],
+      "effects": [
+        "보관 3개 · 15초 · 쿨타임 120초",
+        "보관 5개 · 15초 · 쿨타임 120초",
+        "보관 7개 · 15초 · 쿨타임 120초"
+      ],
+      "desc": "바닥 한도 판정 직전 자동 발동 (보관 개수 표 값, 15초, 쿨타임 120초)",
       "col": 2,
       "row": 4,
-      "req_level": 1,
-      "requires": "slot_skill",
-      "effects": [
-        "줍기 범위 +25%",
-        "줍기 범위 +50%",
-        "줍기 범위 +75%",
-        "줍기 범위 +100%"
-      ]
+      "is_new": true,
+      "duration": 15,
+      "cooldown": 120
     },
     {
       "id": "auto_pick",
-      "name": "자동 줍기 (2)",
+      "name": "자동 줍기",
       "kind": "active",
+      "requires": "sp_gain",
       "costs": [
         12
       ],
-      "desc": "가장 가까운 바닥 아이템을 거리와 상관없이 보자기로 끌어온다 (주문서는 제외). 쿨타임 30초, 1개",
-      "col": 2,
-      "row": 5,
-      "req_level": 2,
-      "requires": "pickup_skill",
+      "values": [
+        1
+      ],
       "effects": [
-        "가까운 바닥 아이템 1개 자동 줍기 · 쿨타임 30초"
-      ]
+        "가까운 바닥 아이템 1개 · 쿨타임 30초"
+      ],
+      "desc": "가까운 바닥 아이템을 보자기로 끌어온다 (일반 아이템만). 쿨타임 30초",
+      "col": -1,
+      "row": 5,
+      "cooldown": 30
+    },
+    {
+      "id": "auto_pick_count",
+      "name": "자동 줍기 개수",
+      "kind": "passive",
+      "requires": "auto_pick",
+      "costs": [
+        10,
+        20,
+        30
+      ],
+      "values": [
+        2,
+        3,
+        4
+      ],
+      "effects": [
+        "한 번에 2개",
+        "한 번에 3개",
+        "한 번에 4개"
+      ],
+      "desc": "자동 줍기 개수 (표 값)",
+      "col": -1,
+      "row": 6
     },
     {
       "id": "auto_pick_cd",
       "name": "자동 줍기 쿨타임",
       "kind": "passive",
+      "requires": "auto_pick",
       "costs": [
         6,
         10,
         14,
         18
       ],
-      "desc": "자동 줍기 쿨타임 -5초 (레벨마다, 30초 → 10초)",
-      "col": 1,
-      "row": 5,
-      "req_level": 1,
-      "requires": "auto_pick",
+      "values": [
+        26,
+        22,
+        18,
+        14
+      ],
       "effects": [
-        "쿨타임 25초",
-        "쿨타임 20초",
-        "쿨타임 15초",
-        "쿨타임 10초"
-      ]
+        "쿨타임 26초",
+        "쿨타임 22초",
+        "쿨타임 18초",
+        "쿨타임 14초"
+      ],
+      "desc": "자동 줍기 쿨타임 (표 값)",
+      "col": -1,
+      "row": 7
     },
     {
-      "id": "auto_pick_count",
-      "name": "자동 줍기 개수",
+      "id": "sell_auto",
+      "name": "판매 자동화",
       "kind": "passive",
+      "requires": "sp_gain",
       "costs": [
         10,
         20,
         30
       ],
-      "desc": "자동 줍기로 한 번에 줍는 개수 +2 (레벨마다, 1개 → 7개)",
-      "col": 3,
-      "row": 5,
-      "req_level": 1,
-      "requires": "auto_pick",
-      "effects": [
-        "한 번에 3개",
-        "한 번에 5개",
-        "한 번에 7개"
-      ]
-    },
-    {
-      "id": "auto_sort",
-      "name": "자동 정리 (3)",
-      "kind": "active",
-      "costs": [
-        12
+      "values": [
+        2,
+        4,
+        6
       ],
-      "desc": "보자기에 든 아이템을 같은 종류가 있는 선반 칸에, 없으면 빈 칸에 한 번에 넣는다 (거리 상관없음, 전달 선반 · 긴급 요청에 필요한 아이템 제외). 쿨타임 40초",
-      "col": 3,
-      "row": 3,
-      "req_level": 1,
-      "requires": "slot_skill",
       "effects": [
-        "보자기 아이템을 선반에 한 번에 정리 · 쿨타임 40초"
-      ]
+        "마을 방문 시 2개씩 자동 판매",
+        "마을 방문 시 4개씩 자동 판매",
+        "마을 방문 시 6개씩 자동 판매"
+      ],
+      "desc": "판매 자동화 개수 (기존 SP 지급 규칙 유지)",
+      "col": 3,
+      "row": 0
     },
     {
-      "id": "auto_sort_cd",
-      "name": "자동 정리 쿨타임",
+      "id": "reroll_free",
+      "name": "리롤 무료",
       "kind": "passive",
+      "requires": "sp_gain",
       "costs": [
         8,
-        12,
-        16
+        16,
+        24
       ],
-      "desc": "자동 정리 쿨타임 -5초 (레벨마다, 40초 → 25초)",
-      "col": 3,
-      "row": 4,
-      "req_level": 1,
-      "requires": "auto_sort",
+      "values": [
+        1,
+        2,
+        3
+      ],
       "effects": [
-        "쿨타임 35초",
-        "쿨타임 30초",
-        "쿨타임 25초"
-      ]
+        "판마다 리롤 무료 1회",
+        "판마다 리롤 무료 2회",
+        "판마다 리롤 무료 3회"
+      ],
+      "desc": "판마다 무료 리롤 횟수 (갱신 주기 유지)",
+      "col": 3,
+      "row": 1
     }
   ],
   "speed_per_level": 0.2,
-  "quest_time_per_level": 5,
-  "boss_time_per_level": 2,
-  "dash_cooldown": [
-    4.0,
-    2.5
-  ],
   "point_rules": {
     "battle_finished": 1,
     "dungeon_clear": 5
   },
-  "find_same_cooldown": 40.0,
-  "find_same_cooldown_min": 5.0,
-  "find_same_cooldown_cut": 10.0,
-  "auto_pick_cooldown": 30.0,
-  "auto_pick_cooldown_cut": 5.0,
-  "auto_pick_count": 1,
-  "auto_pick_count_add": 2,
-  "auto_sort_cooldown": 60.0,
-  "auto_sort_cooldown_cut": 5.0
+  "spec": "Claude_skill_balance_v2 (2026-12-12)"
 }

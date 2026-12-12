@@ -96,15 +96,15 @@ func test_pickup_range_augments_stack_once_each() -> void:
 	eco.reset_run()
 
 
-func test_pickup_skill_adds_25_percent_per_level() -> void:
+func test_pickup_skill_uses_table_percent() -> void:
 	var eco = Engine.get_main_loop().root.get_node("EconomyManager")
 	var meta = Engine.get_main_loop().root.get_node("MetaService")
 	eco.reset_run()
 	var saved: Dictionary = meta.levels.duplicate()
 	meta.levels["pickup_skill"] = 2
-	expect(StorageService.pickup_range() == 36.0, "skill level 2 gives +50% (24 -> 36)")
+	expect(is_equal_approx(StorageService.pickup_range(), 24.0 * 1.4), "skill level 2 gives +40%% (24 -> 33.6), got %f" % StorageService.pickup_range())
 	meta.levels["pickup_skill"] = 4
-	expect(StorageService.pickup_range() == 48.0, "skill level 4 gives +100% (24 -> 48)")
+	expect(is_equal_approx(StorageService.pickup_range(), 24.0 * 1.8), "skill level 4 gives +80%% (24 -> 43.2), got %f" % StorageService.pickup_range())
 	meta.levels = saved
 	eco.reset_run()
 

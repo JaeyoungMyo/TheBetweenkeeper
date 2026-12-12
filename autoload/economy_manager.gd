@@ -87,6 +87,22 @@ func aug_count(id: String) -> int:
 	return int(augments.get(id, 0))
 
 
+## 증강 공통 검사 (제안 · 리롤 · 구매 직전이 같이 쓴다). 적용하면 효과가 생기는지 본다.
+## 무효면 구매가 막히고 SP · 횟수 · 환생 보상이 바뀌지 않는다 (명세 3)
+func augment_valid(id: String) -> bool:
+	match id:
+		"bag_add", "bag_add_rare", "bag_add_epic":
+			return ItemManager.bag_size < CarryRules.MAX_BAG
+		"collapse_add":
+			return MetaService.collapse_drop_ratio() > 0.0
+		"pickup_range", "pickup_range_rare":
+			return StorageService.pickup_multiplier() < StorageService.PICKUP_MAX_MUL
+		"quest_time_add", "boss_time_add":
+			# 제한 시간은 dungeon_flow 에서 상한 (일반 34초, 보스 35초) 으로 자른다
+			return true
+	return true
+
+
 func augment_bonus(id: String) -> float:
 	for a: Dictionary in augment_table:
 		if a["id"] == id:
@@ -111,13 +127,14 @@ func refresh_offers(must: Array = []) -> void:
 	offers = []
 	for id in must:
 		var a := _find(id)
-		if not a.is_empty() and augments.get(id, 0) < int(a["max"]):
+		if not a.is_empty() and augments.get(id, 0) < int(a["max"]) and augment_valid(id):
 			offers.append(a)
 	var rest := AugmentPool.draw(augment_table, _draw_taken(), 3, rng, rarity_weights)
 	for a: Dictionary in rest:
 		if offers.size() >= 3:
 			break
-		if not _has_offer(a["id"]):
+		# 무효 후보는 내놓지 않는다 (유효한 대체가 없으면 있는 만큼만 보인다)
+		if not _has_offer(a["id"]) and augment_valid(a["id"]):
 			offers.append(a)
 
 
@@ -152,7 +169,7 @@ func reroll(items: Node = null, room: Node = null) -> bool:
 ## 증강 적용. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다 (SP 는 buy_offer 가 낸다)
 func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 	for a: Dictionary in augment_table:
-		if a["id"] == id and augments.get(id, 0) < int(a["max"]):
+		if a["id"] == id and augments.get(id, 0) < int(a["max"]) and augment_valid(id):
 			# 효과가 실제로 적용될 때만 횟수를 올린다 (최대 선반 · 칸이면 구매가 실패하고 SP 도 나가지 않는다)
 			if id.begins_with("bag_add"):
 				if not items.upgrade_bag(int(a["value"])):
