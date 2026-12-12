@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03", "C02"]
+const IMPLEMENTED := ["M01", "M03", "C02", "C03"]
 ## C02 만차 출발: 가방을 채우면 5초간 +30%
 const C02_MOVE_BONUS := 0.3
 ## 증강 이동 보너스 합 상한 (기획: +60%p)
@@ -34,6 +34,13 @@ static func pickup_bonus(held: Array, ctx: Dictionary) -> float:
 	if held.has("M03") and float(ctx.get("walk_sec", 0.0)) >= M03_WALK_SEC:
 		total += M03_PICK_BONUS
 	return total
+
+
+## 적재 거리 배율. C03 마지막 한 짐: 가방에 하나만 남았으면 두 배 거리 (ctx: {carried_count})
+static func store_range_mul(held: Array, ctx: Dictionary) -> float:
+	if held.has("C03") and int(ctx.get("carried_count", 0)) == 1:
+		return 2.0
+	return 1.0
 
 
 static func is_implemented(id: String) -> bool:

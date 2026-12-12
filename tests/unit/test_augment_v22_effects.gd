@@ -39,3 +39,10 @@ func test_direct_store_counts_and_source_resets() -> void:
 	im.action_source = "direct"
 	expect(im.action_source == "direct", "source resets to direct")
 	e.v22_counts = {"pick": 0, "store": 0}
+
+
+func test_c03_doubles_store_range_only_with_one_item() -> void:
+	expect(AugmentV22Effects.store_range_mul(["C03"], {"carried_count": 1}) == 2.0, "C03 x2 with one item")
+	expect(AugmentV22Effects.store_range_mul(["C03"], {"carried_count": 2}) == 1.0, "C03 off with two items")
+	expect(AugmentV22Effects.store_range_mul([], {"carried_count": 1}) == 1.0, "no card, no change")
+	expect(AugmentV22Effects.is_implemented("C03"), "C03 implemented")

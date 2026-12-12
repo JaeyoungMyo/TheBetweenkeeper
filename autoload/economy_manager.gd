@@ -108,6 +108,13 @@ func v22_move_bonus() -> float:
 	})
 
 
+## V2.2 적재 거리 배율 (V2.2 꺼져 있으면 1)
+func v22_store_range_mul() -> float:
+	if not v22_mode:
+		return 1.0
+	return AugmentV22Effects.store_range_mul(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
+
+
 ## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다
 var v22_counts := {"pick": 0, "store": 0}
 ## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
