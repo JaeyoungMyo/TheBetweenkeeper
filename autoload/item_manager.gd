@@ -182,7 +182,7 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	item_state_changed.emit(item_id, item.state)
 	item_stored.emit(item)
 	if action_source == "direct":
-		EconomyManager.v22_on_direct_store()
+		EconomyManager.v22_on_direct_store(facility.facility_id)
 	return result
 
 

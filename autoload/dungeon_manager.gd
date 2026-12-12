@@ -77,6 +77,7 @@ func debug_spawn_quest() -> void:
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
 func _begin_quest() -> void:
+	EconomyManager.v22_on_quest_started()  # V2.2 D01: 요청 ID 당 1회
 	quest_started.emit()
 
 

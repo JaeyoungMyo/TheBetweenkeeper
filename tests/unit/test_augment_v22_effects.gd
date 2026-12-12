@@ -72,3 +72,33 @@ func test_o02_charge_only_when_card_held_and_consumed_once() -> void:
 	e.v22_mode = saved_mode
 	e.augments = saved_aug
 	e.v22_o02_charge = false
+
+
+func test_o03_and_d01_move_bonus_while_active() -> void:
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["O03"], {"o03_active": true}), 0.25), "O03 +25% active")
+	expect(AugmentV22Effects.move_bonus(["O03"], {"o03_active": false}) == 0.0, "O03 off")
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["D01"], {"d01_active": true}), 0.35), "D01 +35% active")
+	expect(AugmentV22Effects.move_bonus(["D01"], {"d01_active": false}) == 0.0, "D01 off")
+	expect(AugmentV22Effects.move_bonus(["M01", "O03", "D01"], {"carried_count": 0, "o03_active": true, "d01_active": true}) == 0.6, "combined move bonus capped at 60%p")
+
+
+func test_o03_streak_starts_on_second_store_to_same_shelf() -> void:
+	var e = Engine.get_main_loop().root.get_node("EconomyManager")
+	var saved_mode: bool = e.v22_mode
+	var saved_aug = e.augments.duplicate()
+	e.v22_mode = true
+	e.augments = {"O03": 1}
+	e.v22_timers = {}
+	e.v22_last_shelf = ""
+	e.v22_streak = 0
+	e.v22_on_direct_store("shelf_a")
+	expect(not e.v22_timers.has("O03"), "first store does not start O03")
+	e.v22_on_direct_store("shelf_a")
+	expect(e.v22_timers.has("O03"), "second consecutive store starts O03")
+	e.v22_timers = {}
+	e.v22_on_direct_store("shelf_b")
+	expect(not e.v22_timers.has("O03"), "changing shelf resets the streak")
+	e.v22_mode = saved_mode
+	e.augments = saved_aug
+	e.v22_timers = {}
+	e.v22_streak = 0

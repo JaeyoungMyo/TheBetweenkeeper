@@ -4,7 +4,10 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O02"]
+const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O02", "O03", "D01"]
+## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
+const O03_MOVE_BONUS := 0.25
+const D01_MOVE_BONUS := 0.35
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
 ## C05 일괄 하역: 추가로 넣는 최대 개수
@@ -28,6 +31,10 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 	# C02 만차 출발: 가방을 채운 뒤 5초 동안 +30% (타이머는 EconomyManager 가 관리)
 	if held.has("C02") and bool(ctx.get("c02_active", false)):
 		total += C02_MOVE_BONUS
+	if held.has("O03") and bool(ctx.get("o03_active", false)):
+		total += O03_MOVE_BONUS
+	if held.has("D01") and bool(ctx.get("d01_active", false)):
+		total += D01_MOVE_BONUS
 	return minf(total, MOVE_BONUS_CAP)
 
 

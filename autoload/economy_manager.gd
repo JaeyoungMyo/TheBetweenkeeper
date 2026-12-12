@@ -51,6 +51,8 @@ func reset_run() -> void:
 	v22_timers = {}
 	v22_c02_armed = true
 	v22_o02_charge = false
+	v22_last_shelf = ""
+	v22_streak = 0
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -106,6 +108,8 @@ func v22_move_bonus() -> float:
 	return AugmentV22Effects.move_bonus(held_ids(), {
 		"carried_count": ItemManager.carried_ids.size(),
 		"c02_active": v22_timers.has("C02"),
+		"o03_active": v22_timers.has("O03"),
+		"d01_active": v22_timers.has("D01"),
 	})
 
 
@@ -151,10 +155,28 @@ func v22_on_direct_pick(full_now: bool) -> void:
 	_v22_rearm()
 
 
-## 직접 적재 1회
-func v22_on_direct_store() -> void:
+## 직접 적재 1회. sid: 적재한 선반 ID (같은 선반 연속 적재 판정에 쓴다)
+var v22_last_shelf := ""
+var v22_streak := 0
+
+
+func v22_on_direct_store(sid: String = "") -> void:
 	v22_counts["store"] += 1
+	if sid != "" and sid == v22_last_shelf:
+		v22_streak += 1
+	else:
+		v22_streak = 1
+		v22_last_shelf = sid
+	# O03 정리의 리듬: 같은 선반에 연이어 적재한 2번째부터 3초간 +25%
+	if v22_mode and augments.has("O03") and v22_streak >= 2:
+		v22_timers["O03"] = 3.0
 	_v22_rearm()
+
+
+## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%)
+func v22_on_quest_started() -> void:
+	if v22_mode and augments.has("D01"):
+		v22_timers["D01"] = 4.0
 
 
 func _v22_rearm() -> void:
