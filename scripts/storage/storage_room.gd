@@ -833,10 +833,15 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
+				var full_before := _all_shelves_full()
 				if ItemManager.place_carried(id, shelf.state, k).get("ok", false):  # 보자기 → 선반 (INV-20)
 					if player != null:
 						player.note_direct_placement()
 					moved += 1
+					# V2.2: 원 행동 완료 뒤, 보조 처리 전에 O02 (빈칸 0 전환) 와 C05 (같은 품목 추가 적재) 를 판정한다
+					if not full_before and _all_shelves_full():
+						EconomyManager.v22_on_shelves_full()
+					_v22_c05_extra(shelf.state, k, str(item.data.item_id))
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
@@ -905,7 +910,63 @@ func _pick_nearest() -> bool:
 	if not ItemManager.try_pick_up(best, player.position):
 		return false
 	_fly_icon(best, from_world, player.bag_world_position())
+	_v22_o02_extra()
 	return true
+
+
+## V2.2 O02 진열 완료: 충전이 있으면 다음 직접 줍기 뒤 근처 물건을 최대 2개 더 줍는다 (보조 처리, 직접 집계 제외)
+func _v22_o02_extra() -> void:
+	var n := EconomyManager.v22_o02_pending()
+	if n <= 0:
+		return
+	var cands: Array = []
+	for v: ItemView in views.values():
+		if v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(v.item) and StorageService.can_pick_up(v.item, player.position, ItemManager.has_room()):
+			cands.append(v.item)
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
+	var got := 0
+	ItemManager.action_source = "augment"
+	for it: ItemInstance in cands:
+		if got >= n or not ItemManager.has_room():
+			break
+		if ItemManager.try_pick_up(it, it.world_position):
+			got += 1
+	ItemManager.action_source = "direct"
+	# 실제로 한 개도 못 주우면 충전을 쓰지 않는다
+	if got > 0:
+		EconomyManager.v22_o02_done()
+
+
+func _all_shelves_full() -> bool:
+	if shelves.is_empty():
+		return false
+	for s in shelves:
+		if s.state.total_items() < s.state.max_items():
+			return false
+	return true
+
+
+## V2.2 C05 일괄 하역: 방금 적재한 품목과 같은 가방 물건을 같은 선반에 최대 4개 더 넣는다 (보조 처리, 직접 집계 제외)
+func _v22_c05_extra(facility: FacilityState, slot: int, kind_id: String) -> void:
+	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C05"):
+		return
+	var n := 0
+	ItemManager.action_source = "augment"
+	for id in ItemManager.carried_ids.duplicate():
+		if n >= 4:
+			break
+		var it: ItemInstance = ItemManager.items[id]
+		if str(it.data.item_id) != kind_id:
+			continue
+		var order: Array = [slot]
+		for s in facility.slot_count:
+			if s != slot:
+				order.append(s)
+		for s in order:
+			if ItemManager.place_carried(id, facility, s).get("ok", false):
+				n += 1
+				break
+	ItemManager.action_source = "direct"
 
 
 ## 지속 효과 아이콘 갱신: 목록이 바뀔 때만 행을 새로 만들고, 매 프레임 남은 시간을 반영한다

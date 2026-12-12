@@ -50,6 +50,7 @@ func reset_run() -> void:
 	v22_counts = {"pick": 0, "store": 0}
 	v22_timers = {}
 	v22_c02_armed = true
+	v22_o02_charge = false
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -113,6 +114,24 @@ func v22_store_range_mul() -> float:
 	if not v22_mode:
 		return 1.0
 	return AugmentV22Effects.store_range_mul(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
+
+
+## V2.2 O02 진열 완료 충전 (이번 판). 빈칸 0 이 된 직접 적재 뒤 켜지고, 다음 직접 줍기 뒤 2개를 더 줍고 꺼진다
+var v22_o02_charge := false
+
+
+func v22_on_shelves_full() -> void:
+	if v22_mode and augments.has("O02"):
+		v22_o02_charge = true
+
+
+## 다음 직접 줍기 뒤 더 주울 개수 (충전이 없으면 0)
+func v22_o02_pending() -> int:
+	return AugmentV22Effects.O02_EXTRA if v22_o02_charge else 0
+
+
+func v22_o02_done() -> void:
+	v22_o02_charge = false
 
 
 ## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다

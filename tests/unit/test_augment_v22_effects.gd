@@ -46,3 +46,29 @@ func test_c03_doubles_store_range_only_with_one_item() -> void:
 	expect(AugmentV22Effects.store_range_mul(["C03"], {"carried_count": 2}) == 1.0, "C03 off with two items")
 	expect(AugmentV22Effects.store_range_mul([], {"carried_count": 1}) == 1.0, "no card, no change")
 	expect(AugmentV22Effects.is_implemented("C03"), "C03 implemented")
+
+
+func test_o02_and_c05_are_registered_as_implemented() -> void:
+	expect(AugmentV22Effects.is_implemented("O02"), "O02 implemented")
+	expect(AugmentV22Effects.is_implemented("C05"), "C05 implemented")
+	expect(AugmentV22Effects.O02_EXTRA == 2, "O02 gives two extra picks")
+	expect(AugmentV22Effects.C05_EXTRA == 4, "C05 gives four extra stores")
+
+
+func test_o02_charge_only_when_card_held_and_consumed_once() -> void:
+	var e = Engine.get_main_loop().root.get_node("EconomyManager")
+	var saved_mode: bool = e.v22_mode
+	var saved_aug = e.augments.duplicate()
+	e.v22_mode = true
+	e.augments = {}
+	e.v22_o02_charge = false
+	e.v22_on_shelves_full()
+	expect(e.v22_o02_pending() == 0, "no charge without O02")
+	e.augments = {"O02": 1}
+	e.v22_on_shelves_full()
+	expect(e.v22_o02_pending() == 2, "O02 charged after filling shelves")
+	e.v22_o02_done()
+	expect(e.v22_o02_pending() == 0, "charge consumed once")
+	e.v22_mode = saved_mode
+	e.augments = saved_aug
+	e.v22_o02_charge = false

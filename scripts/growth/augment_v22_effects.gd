@@ -4,7 +4,11 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03", "C02", "C03"]
+const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O02"]
+## O02 진열 완료: 추가로 줍는 개수
+const O02_EXTRA := 2
+## C05 일괄 하역: 추가로 넣는 최대 개수
+const C05_EXTRA := 4
 ## C02 만차 출발: 가방을 채우면 5초간 +30%
 const C02_MOVE_BONUS := 0.3
 ## 증강 이동 보너스 합 상한 (기획: +60%p)
