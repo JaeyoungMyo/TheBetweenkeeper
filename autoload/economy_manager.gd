@@ -187,6 +187,12 @@ func v22_on_direct_store(sid: String = "") -> void:
 	_v22_rearm()
 
 
+## V2.2: 배달 성공 시 1회 (D03 업무 복귀: 5초간 줍기 범위 +60%)
+func v22_on_delivery_success() -> void:
+	if v22_mode and augments.has("D03"):
+		v22_timers["D03"] = 5.0
+
+
 ## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%)
 func v22_on_quest_started() -> void:
 	if v22_mode and augments.has("D01"):
@@ -210,7 +216,7 @@ func v22_tick(delta: float) -> void:
 func v22_pickup_bonus() -> float:
 	if not v22_mode:
 		return 0.0
-	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec})
+	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec, "d03_active": v22_timers.has("D03")})
 
 
 ## V2.2: 클리어 확정 (수면 전 저장 직전에 부른다). 후보는 아직 뽑지 않는다

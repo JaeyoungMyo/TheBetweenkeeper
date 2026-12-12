@@ -358,6 +358,7 @@ func _handle(r: Dictionary) -> void:
 	if r["result"] == "success":
 		EconomyManager.stat_add("quest_success")
 		EconomyManager.add_run_sp(int(r["sp"]))
+		EconomyManager.v22_on_delivery_success()
 	elif r["result"] == "failed":
 		EconomyManager.stat_add("quest_failed")
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)

@@ -5344,3 +5344,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "보석이미지랑 스킬 아이콘이랑 좀 더 붙게해줘"
 **AI Response**: 보석 중심 오프셋 56.97 → 53.97 (64px). 최대 확대 여백 기준을 3px 에서 0 으로 바꿔, 평상시 선택 상태에서는 약 2.9px 여백, 습득 펄스 순간 (0.2초) 에만 맞닿도록 함. 단위 테스트 3개 갱신 (313 / 실패 0). 3해상도 최대 캡처 SCRIPT ERROR 0, 선택 시작 스킬 포함 확인. 버전 0.18.4 → 0.18.5 (patch). 레이아웃 · 연결선 · 선택 링 · 애니메이션 구조 변경 없음. master 병합 안 함.
 **Context**: 스킬창 보석 간격 조정 (사용자 요청)
+
+---
+
+## 남은 카드 구현: D03 업무 복귀
+**Timestamp**: 2026-12-12T00:00:00+09:00
+**User Input**: "다음 남은 카드 구현"
+**AI Response**: D03 구현 (배달 성공 시 5초간 줍기 범위 +60%). 바꾼 파일: scripts/growth/augment_v22_effects.gd, autoload/economy_manager.gd, autoload/dungeon_manager.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A01–A07, R02–R07.
+**Context**: 일반 수정 요청 (augment V2.2 lite 구현)

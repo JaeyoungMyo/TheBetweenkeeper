@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01"]
+const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03"]
 ## M02 가벼운 발걸음 (+20%, 2초), M05 황금 동선 (+40%, 4초), R01 비상 근무 (+25%, 바닥 한계 70% 이상)
 const M02_MOVE_BONUS := 0.2
 const M05_MOVE_BONUS := 0.4
@@ -12,6 +12,7 @@ const R01_MOVE_BONUS := 0.25
 ## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
+const D03_PICK_BONUS := 0.6
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
 ## C05 일괄 하역: 추가로 넣는 최대 개수
@@ -54,6 +55,9 @@ static func pickup_bonus(held: Array, ctx: Dictionary) -> float:
 	# M03 도움닫기: 2초 이상 계속 걸으면 줍기 범위 +50%
 	if held.has("M03") and float(ctx.get("walk_sec", 0.0)) >= M03_WALK_SEC:
 		total += M03_PICK_BONUS
+	# D03 업무 복귀: 배달 성공 뒤 5초간 줍기 범위 +60%
+	if held.has("D03") and bool(ctx.get("d03_active", false)):
+		total += D03_PICK_BONUS
 	return total
 
 
