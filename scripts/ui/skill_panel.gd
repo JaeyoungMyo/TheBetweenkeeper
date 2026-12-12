@@ -19,34 +19,36 @@ const BUTTON_PRESS_SCALE := 0.97
 
 # layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
 const NEW_BOOK := "res://art/ui/skill_book27/"
+## 연결선은 노드 아래 레벨 보석 줄 (중심 +15, 높이 12) 바로 밑에서 시작해 보석을 가리지 않는다
+const GEM_BELOW := 23.0
 const POS := {
 	"sp_gain": Vector2(508, 157),
-	"speed": Vector2(208, 335),
-	"dash": Vector2(161, 459),
-	"pickup_skill": Vector2(255, 459),
-	"light_step": Vector2(161, 583),
-	"find_same": Vector2(255, 583),
-	"swift_delivery": Vector2(161, 707),
-	"quest_mark": Vector2(255, 707),
-	"fail_limit": Vector2(408, 335),
-	"time_bonus": Vector2(361, 459),
-	"floor_skill": Vector2(455, 459),
-	"boss_time": Vector2(361, 583),
-	"sleep_time": Vector2(455, 583),
-	"time_stop": Vector2(361, 707),
-	"guard": Vector2(455, 707),
-	"bag_skill": Vector2(608, 335),
-	"shelf_skill": Vector2(561, 459),
-	"sort_master": Vector2(655, 459),
-	"slot_skill": Vector2(561, 583),
-	"auto_sort": Vector2(655, 583),
-	"temp_store": Vector2(561, 707),
-	"auto_sort_cd": Vector2(655, 707),
-	"auto_pick": Vector2(808, 335),
-	"auto_pick_count": Vector2(761, 459),
-	"auto_pick_cd": Vector2(855, 459),
-	"sell_auto": Vector2(761, 583),
-	"reroll_free": Vector2(855, 583),
+	"speed": Vector2(208, 330),
+	"dash": Vector2(161, 440),
+	"pickup_skill": Vector2(255, 440),
+	"light_step": Vector2(161, 550),
+	"find_same": Vector2(255, 550),
+	"swift_delivery": Vector2(161, 660),
+	"quest_mark": Vector2(255, 660),
+	"fail_limit": Vector2(408, 330),
+	"time_bonus": Vector2(361, 440),
+	"floor_skill": Vector2(455, 440),
+	"boss_time": Vector2(361, 550),
+	"sleep_time": Vector2(455, 550),
+	"time_stop": Vector2(361, 660),
+	"guard": Vector2(455, 660),
+	"bag_skill": Vector2(608, 330),
+	"shelf_skill": Vector2(561, 440),
+	"sort_master": Vector2(655, 440),
+	"slot_skill": Vector2(561, 550),
+	"auto_sort": Vector2(655, 550),
+	"temp_store": Vector2(561, 660),
+	"auto_sort_cd": Vector2(655, 660),
+	"auto_pick": Vector2(808, 330),
+	"auto_pick_count": Vector2(761, 440),
+	"auto_pick_cd": Vector2(855, 440),
+	"sell_auto": Vector2(761, 550),
+	"reroll_free": Vector2(855, 550),
 }
 # 아이콘 번호 (art/ui/skill_screen/book/nodeNN.png). 신규 6종은 기존 그림을 임시로 재사용한다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_sort_cd": 20, "auto_pick": 23, "auto_pick_count": 24, "auto_pick_cd": 22, "sell_auto": 25, "reroll_free": 26}
@@ -284,7 +286,7 @@ func _add_node(skill: Dictionary) -> void:
 	var id := str(skill["id"])
 	var node := BookNode.new()
 	node.name = "skill-%s" % id
-	node.setup(_dia(id), (skill["costs"] as Array).size(), _texture(NEW_BOOK + "selected.png"))
+	node.setup(_dia(id), (skill["costs"] as Array).size())
 	node.position = POS[id] - node.size * 0.5
 	node.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -310,11 +312,10 @@ func _draw_lines() -> void:
 		var id := str(s["id"])
 		var a: Vector2 = POS[parent]
 		var b: Vector2 = POS[id]
-		var start_y := a.y + _dia(parent) * 0.6 + 9.0
+		var start_y := a.y + _dia(parent) * 0.5 + GEM_BELOW
 		var end_y := b.y - _dia(id) * 0.48
 		var mid_y := (start_y + end_y) * 0.5
 		if parent == "sp_gain":
-			start_y = a.y
 			mid_y = 226.0
 		var points := PackedVector2Array([Vector2(a.x, start_y), Vector2(a.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, end_y)])
 		if id in ["sell_auto", "reroll_free"]:
@@ -438,7 +439,7 @@ func _skill(id: String) -> Dictionary:
 
 func refresh() -> void:
 	_points.text = tr("보유 SP: %d") % MetaService.points
-	_rebirths.text = tr("환생 %d 회") % MetaService.rebirths
+	_rebirths.text = tr("환생 %d회") % MetaService.rebirths
 	for caption in _plaque_font_sizes:
 		_fit_text(caption, _plaque_font_sizes[caption], caption.size.x)
 	var empty := _texture(NEW_BOOK + "empty.png")
@@ -449,7 +450,7 @@ func refresh() -> void:
 		var unlocked := MetaService.requirement_met(id)
 		var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
 		if lv >= _skill(id)["costs"].size():
-			state = "max"
+			state = "learned"  # 최대 레벨 링은 노드가 그린다 (스킬 노드 _draw_max_ring)
 		_nodes[id].update_state(_icon(id, not unlocked), _texture(NEW_BOOK + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
 	_links.queue_redraw()
 	_refresh_detail()
@@ -483,7 +484,7 @@ func _refresh_detail() -> void:
 	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"
 	_d_tag.add_theme_color_override("font_color", Color("#235639") if passive else Color("#443674"))
 	_d_lv.text = "Lv. %d / %d" % [lv, max_lv]
-	_d_now.text = tr(str(effects[lv - 1])) if lv > 0 and lv <= effects.size() else tr("아직 찍지 않았어요")
+	_d_now.text = tr(str(effects[lv - 1])) if lv > 0 and lv <= effects.size() else tr("아직 습득하지 않았어요")
 	_d_next.text = tr(str(effects[lv])) if lv < effects.size() else tr("최대 레벨입니다")
 	_d_cost.text = "%d SP" % cost if cost >= 0 else "–"
 	if cost < 0:
@@ -491,13 +492,13 @@ func _refresh_detail() -> void:
 		_buy.text = "최대 레벨"
 	elif not MetaService.requirement_met(id):
 		var requirement := str(s["requires"])
-		_d_state.text = tr("잠김: %s 를 먼저 배워야 해요") % tr(str(_skill(requirement).get("name", requirement)))
-		_buy.text = "잠김"
+		_d_state.text = tr("선행 스킬을 먼저 습득하세요")
+		_buy.text = tr("선행 스킬 필요")
 	elif MetaService.points < cost:
-		_d_state.text = tr("포인트가 %d 모자라요") % (cost - MetaService.points)
+		_d_state.text = tr("%d SP가 부족해요") % (cost - MetaService.points)
 		_buy.text = "포인트 부족"
 	else:
-		_d_state.text = "Enter 로 찍을 수 있어요"
+		_d_state.text = tr("Enter 키로 강화할 수 있어요") if lv > 0 else tr("Enter 키로 습득할 수 있어요")
 		_buy.text = "스킬 습득" if lv == 0 else "스킬 강화 (Enter)"
 	_buy.disabled = not MetaService.can_upgrade(id)
 	_fit_text(_buy, 23, 336)
