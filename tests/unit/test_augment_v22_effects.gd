@@ -102,3 +102,14 @@ func test_o03_streak_starts_on_second_store_to_same_shelf() -> void:
 	e.augments = saved_aug
 	e.v22_timers = {}
 	e.v22_streak = 0
+
+
+func test_o01_o04_take_o05_multipliers() -> void:
+	expect(is_equal_approx(AugmentV22Effects.store_mul(["O01"], ["ore", "wood"], "ore"), 1.5), "O01 1.5 when same kind on shelf")
+	expect(AugmentV22Effects.store_mul(["O01"], ["wood"], "ore") == 1.0, "O01 off when kind absent")
+	expect(AugmentV22Effects.store_mul(["O04"], ["ore", "ore"], "ore") == 2.0, "O04 2x for single-kind shelf with 2+")
+	expect(AugmentV22Effects.store_mul(["O04"], ["ore"], "ore") == 1.0, "O04 needs 2+ items")
+	expect(AugmentV22Effects.store_mul(["O01", "O04"], ["ore", "ore"], "ore") == 2.0, "O01 and O04 take max, not sum")
+	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "ore"]) == 2.0, "O05 2x take from single-kind shelf")
+	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "wood"]) == 1.0, "O05 off for mixed shelf")
+	expect(AugmentV22Effects.is_implemented("O01") and AugmentV22Effects.is_implemented("O04") and AugmentV22Effects.is_implemented("O05"), "O01 O04 O05 implemented")

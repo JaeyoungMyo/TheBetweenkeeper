@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O02", "O03", "D01"]
+const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "D01"]
 ## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
@@ -52,6 +52,31 @@ static func store_range_mul(held: Array, ctx: Dictionary) -> float:
 	if held.has("C03") and int(ctx.get("carried_count", 0)) == 1:
 		return 2.0
 	return 1.0
+
+
+## 선반 적재 배율 (O01 · O04). kinds: 선반에 든 품목 ID 목록, kind: 넣을 품목 ID ("" 이면 가능성만 본다)
+## 두 카드의 배율은 더하지 않고 큰 값만 쓴다. O01: 같은 품목이 있는 선반 1.5배, O04: 한 품목만 2개 이상 둔 선반 2배
+static func store_mul(held: Array, kinds: Array, kind: String) -> float:
+	var m := 1.0
+	if held.has("O01") and not kinds.is_empty() and (kind == "" or kinds.has(kind)):
+		m = maxf(m, 1.5)
+	if held.has("O04") and kinds.size() >= 2 and _single_kind(kinds) and (kind == "" or str(kinds[0]) == kind):
+		m = maxf(m, 2.0)
+	return m
+
+
+## 선반 꺼내기 배율 (O05): 한 품목만 2개 이상 둔 선반은 두 배 거리
+static func take_mul(held: Array, kinds: Array) -> float:
+	if held.has("O05") and kinds.size() >= 2 and _single_kind(kinds):
+		return 2.0
+	return 1.0
+
+
+static func _single_kind(kinds: Array) -> bool:
+	for k in kinds:
+		if str(k) != str(kinds[0]):
+			return false
+	return true
 
 
 static func is_implemented(id: String) -> bool:

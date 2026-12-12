@@ -632,10 +632,44 @@ func on_take_out_done() -> void:
 func near_shelf() -> bool:
 	if not (inventory_open() and inventory.mode == InventoryMode.Mode.SHELF):
 		for s in shelves:
-			if StorageService.near_rect(player.global_position, s.bounds()):
+			if StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")):
 				shelf = s
 				return true
-	return shelf != null and StorageService.near_rect(player.global_position, shelf.bounds())
+	return shelf != null and StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", ""))
+
+
+## 선반 거리 배율 (V2.2). 행동별로 따로 판정한다 (배율은 최대값만 쓴다)
+## action: "store" (가방 → 선반), "take" (선반 → 가방), "gate" (창을 열 때: 가능한 가장 큰 값)
+func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
+	if not EconomyManager.v22_mode:
+		return 1.0
+	var held := EconomyManager.held_ids()
+	var kinds := _shelf_kinds(s.state)
+	var carried := ItemManager.carried_ids.size()
+	var c03 := AugmentV22Effects.store_range_mul(held, {"carried_count": carried})
+	if action == "store":
+		return maxf(c03, AugmentV22Effects.store_mul(held, kinds, kind))
+	if action == "take":
+		return AugmentV22Effects.take_mul(held, kinds)
+	return maxf(c03, maxf(AugmentV22Effects.store_mul(held, kinds, ""), AugmentV22Effects.take_mul(held, kinds)))
+
+
+func _shelf_kinds(state: FacilityState) -> Array:
+	var out: Array = []
+	for slot in state.slot_items:
+		for id in slot:
+			out.append(str(ItemManager.items[id].data.item_id))
+	return out
+
+
+## 이 품목을 이 선반에 넣을 수 있는 거리인지 (행동별 배율)
+func _store_ok(item: ItemInstance, s: StorageFacility) -> bool:
+	return StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "store", str(item.data.item_id)))
+
+
+## 이 품목을 이 선반에서 꺼낼 수 있는 거리인지
+func _take_ok(s: StorageFacility) -> bool:
+	return StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "take", ""))
 
 
 ## Space: 가까운 아이템 줍기 (창 열고 닫기는 E 만 쓴다)
@@ -665,7 +699,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# 2) 선반: 선반 앞에 서서 클릭하면 보자기 선반 창 (E 와 같다)
 	for s in shelves:
-		if s.bounds().has_point(world) and StorageService.near_rect(player.global_position, s.bounds()):
+		if s.bounds().has_point(world) and StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")):
 			shelf = s
 			toggle_shelf()
 			get_viewport().set_input_as_handled()
@@ -783,7 +817,7 @@ func _update_inventory() -> void:
 			if m != InventoryMode.Mode.BAG:
 				_apply_inventory_mode(m)
 		InventoryMode.Mode.SHELF:
-			if shelf == null or not StorageService.near_rect(player.global_position, shelf.bounds()):
+			if shelf == null or not StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", "")):
 				close_inventory()
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():
@@ -805,14 +839,14 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 			return false  # 거미줄 칸이거나 가득 찬 칸
 		if from == "shelf":
 			return data["ids"].any(func(id: int) -> bool: return ItemManager.items[id].slot_index != k)
-		return from == "bag"
+		return from == "bag" and data["ids"].any(func(id: int) -> bool: return _store_ok(ItemManager.items[id], shelf))
 	if target == "zone":
 		# 보자기 → 포탈: 전달구역이 열려 있을 때만 (INV-22). 선반 → 포탈은 없다 (INV-26)
 		return from == "bag" and inventory.mode == InventoryMode.Mode.ZONE and zone_open_check.is_valid() and zone_open_check.call()
 	if target == "bag":
 		if from == "zone":
 			return inventory.mode == InventoryMode.Mode.ZONE and ItemManager.has_room()
-		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and ItemManager.has_room()
+		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and ItemManager.has_room() and _take_ok(shelf)
 	return false
 
 
@@ -833,6 +867,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
+				if not _store_ok(item, shelf):
+					continue
 				var full_before := _all_shelves_full()
 				if ItemManager.place_carried(id, shelf.state, k).get("ok", false):  # 보자기 → 선반 (INV-20)
 					if player != null:
@@ -844,6 +880,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					_v22_c05_extra(shelf.state, k, str(item.data.item_id))
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다
+			elif not _take_ok(shelf):
+				continue
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
 	elif target == "zone":
@@ -867,7 +905,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		reason = "보자기가 가득 찼어요"
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
-			if item.state == ItemInstance.State.STORED and ItemManager.take_out(item, shelf.state):
+			if item.state == ItemInstance.State.STORED and _take_ok(shelf) and ItemManager.take_out(item, shelf.state):
 				moved += 1
 		if moved > 0:
 			on_take_out_done()

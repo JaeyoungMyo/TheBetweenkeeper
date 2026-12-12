@@ -416,7 +416,7 @@ func _near_any_item() -> bool:
 
 
 func _near_shelf0() -> bool:
-	return StorageService.near_rect(player.position, shelves[0].bounds())
+	return StorageService.near_rect(player.position, shelves[0].bounds(), 1.0)
 
 
 func _stored_count() -> int:

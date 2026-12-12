@@ -29,8 +29,8 @@ static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool)
 
 
 ## 선반 테두리까지의 거리로 "선반 앞" 을 판정
-static func near_rect(pos: Vector2, rect: Rect2) -> bool:
-	return pos.distance_to(pos.clamp(rect.position, rect.end)) <= SHELF_RANGE * EconomyManager.v22_store_range_mul()
+static func near_rect(pos: Vector2, rect: Rect2, mul: float = 1.0) -> bool:
+	return pos.distance_to(pos.clamp(rect.position, rect.end)) <= SHELF_RANGE * mul
 
 
 static func can_hover(item: ItemInstance, player_pos: Vector2) -> bool:
