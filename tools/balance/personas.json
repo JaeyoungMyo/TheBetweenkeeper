@@ -106,5 +106,62 @@
       "find_max": 0.9,
       "mistake_rate": 0.05
     }
+  },
+  "master": {
+    "name": "숙련",
+    "pick": 1.6,
+    "e_open": 0.9,
+    "drag": 1.2,
+    "move": 0.7,
+    "multi_prob": 0.5,
+    "multi_per": 0.8,
+    "multi_drag": 1.2,
+    "mistake": 0.012,
+    "mistake_cost": 2.5,
+    "confuse": 0.02,
+    "confuse_cost": 4.5,
+    "find": 0.9,
+    "quest_margin": 0.3,
+    "auto_pick": 0.9,
+    "auto_pick_per_k": 0.0,
+    "auto_pick_max": 0.9,
+    "sort": 0.9,
+    "tidy": "always",
+    "tidy_cap": 6,
+    "collapse_skip": 0.5,
+    "sell_time": 0.85,
+    "sell_frac": 0.6,
+    "augment": "priority",
+    "augment_order": [
+      "floor_add",
+      "quest_time_add",
+      "boss_time_add",
+      "collapse_add",
+      "speed"
+    ],
+    "reroll": true,
+    "skills": [
+      "sp_gain",
+      "fail_limit",
+      "speed",
+      "dash",
+      "auto_pick",
+      "find_same",
+      "floor_skill",
+      "bag_skill",
+      "shelf_skill",
+      "sort_master",
+      "light_step",
+      "time_stop"
+    ],
+    "prof": {
+      "time_rate": 0.03,
+      "time_min": 0.6,
+      "slot_per": 3,
+      "slot_max": 4,
+      "find_rate": 0.03,
+      "find_max": 0.9,
+      "mistake_rate": 0.05
+    }
   }
 }

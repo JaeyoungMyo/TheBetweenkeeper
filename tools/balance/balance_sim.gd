@@ -130,11 +130,13 @@ func _ensure_req(id: String) -> bool:
 	var s := MetaService.skill(id)
 	if s.get("requires") == null:
 		return true
-	# v2: 선행 스킬은 1레벨 이상이면 된다 (req_level 폐기)
+	# 선행 스킬 필요 레벨: v2 는 1레벨 이상 (req_level 키 없음). 기존 master 데이터의 req_level 이 있으면 그 값을 따른다
 	var req := str(s["requires"])
-	if MetaService.level(req) >= 1:
-		return true
-	return _ensure_req(req) and MetaService.upgrade(req)
+	var need := maxi(1, int(s.get("req_level", 1)))
+	while MetaService.level(req) < need:
+		if not _ensure_req(req) or not MetaService.upgrade(req):
+			return false
+	return true
 
 
 # ---------------- 판 하나 ----------------

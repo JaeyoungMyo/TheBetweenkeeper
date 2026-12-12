@@ -102,6 +102,13 @@ def gen_dungeons():
 """
 
 
+def dash_cooldowns(sk: dict) -> list:
+    """대시 쿨타임 (레벨별 초). v2 는 대시 스킬의 values 가 쿨타임 표, 기존 데이터는 dash_cooldown 키"""
+    if "dash_cooldown" in sk:
+        return sk["dash_cooldown"]
+    return next(s for s in sk["skills"] if s["id"] == "dash")["values"]
+
+
 def gen_skills():
     sk = load("data/skills/skills.json")
     eco = load("data/economy/economy.json")
@@ -122,7 +129,7 @@ def gen_skills():
 
 - 비용: 스킬마다 레벨별 비용 표를 따로 가진다 (표의 값을 그대로 쓴다). 쓰는 포인트는 판 포인트 (SP) 와 같은 재화
 - 모든 스킬 합계: **{sum(sum(s["costs"]) for s in sk["skills"])} 포인트**
-- 대시 쿨타임 (레벨별): {" → ".join(f"{c}초" for c in sk["dash_cooldown"])}
+- 대시 쿨타임 (레벨별): {" → ".join(f"{c}초" for c in dash_cooldowns(sk))}
 
 ## 판 포인트 (스킬 포인트를 얻는 방법)
 
@@ -259,10 +266,28 @@ def gen_skill_tree():
     return json.dumps(tree, ensure_ascii=False, indent=2) + "\n"
 
 
+def game_stamp() -> str:
+    """게임 버전 (project.godot) 과 생성 시점 커밋 SHA. 값은 저장소에서 읽는다 (손으로 쓰지 않는다)"""
+    m = re.search(r'config/version="([^"]*)"', (ROOT / "project.godot").read_text(encoding="utf-8"))
+    version = m.group(1) if m else "unknown"
+    try:
+        import subprocess
+        sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        sha = "unknown"
+    return f"> 게임 버전 **{version}** · 생성 기준 커밋 `{sha}` (자동 생성, `generate.py`)"
+
+
+def stamped(text: str) -> str:
+    """첫 제목 줄 바로 아래에 버전 · 커밋을 넣는다"""
+    head, sep, rest = text.partition("\n")
+    return head + "\n\n" + game_stamp() + "\n" + rest
+
+
 if __name__ == "__main__":
-    (OUT / "dungeon-difficulty.md").write_text(gen_dungeons(), encoding="utf-8")
-    (OUT / "skill-points.md").write_text(gen_skills(), encoding="utf-8")
-    (OUT / "augments.md").write_text(gen_augments(), encoding="utf-8")
-    (OUT / "README.md").write_text(gen_readme(), encoding="utf-8")
+    (OUT / "dungeon-difficulty.md").write_text(stamped(gen_dungeons()), encoding="utf-8")
+    (OUT / "skill-points.md").write_text(stamped(gen_skills()), encoding="utf-8")
+    (OUT / "augments.md").write_text(stamped(gen_augments()), encoding="utf-8")
+    (OUT / "README.md").write_text(stamped(gen_readme()), encoding="utf-8")
     (OUT / "skill-tree.json").write_text(gen_skill_tree(), encoding="utf-8")
     print("generated:", ", ".join(p.name for p in sorted(OUT.glob("*.md"))))

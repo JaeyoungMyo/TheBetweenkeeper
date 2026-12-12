@@ -21,7 +21,7 @@ func _run() -> void:
 	var out_path := _env("OUT", "")
 	var personas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/balance/personas.json"))
 	if not personas.has(persona_id):
-		printerr("PERSONA 는 beginner · regular 중 하나")
+		printerr("PERSONA 는 beginner · regular · master 중 하나")
 		quit(1)
 		return
 	var save_path := ProjectSettings.globalize_path("user://save.dat")
