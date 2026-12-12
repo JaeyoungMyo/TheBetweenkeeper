@@ -19,8 +19,8 @@ func test_m03_pickup_after_two_seconds_of_walking() -> void:
 func test_unimplemented_cards_have_no_effect_yet() -> void:
 	expect(AugmentV22Effects.is_implemented("M01"), "M01 implemented")
 	expect(AugmentV22Effects.is_implemented("M03"), "M03 implemented")
-	expect(not AugmentV22Effects.is_implemented("M02"), "M02 not implemented yet")
-	expect(AugmentV22Effects.move_bonus(["M02"], {"carried_count": 0}) == 0.0, "unimplemented M02 adds nothing")
+	expect(not AugmentV22Effects.is_implemented("D02"), "D02 not implemented yet")
+	expect(AugmentV22Effects.move_bonus(["D02"], {"carried_count": 0}) == 0.0, "unimplemented D02 adds nothing")
 
 
 func test_c02_bonus_only_while_timer_active() -> void:
@@ -113,3 +113,11 @@ func test_o01_o04_take_o05_multipliers() -> void:
 	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "ore"]) == 2.0, "O05 2x take from single-kind shelf")
 	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "wood"]) == 1.0, "O05 off for mixed shelf")
 	expect(AugmentV22Effects.is_implemented("O01") and AugmentV22Effects.is_implemented("O04") and AugmentV22Effects.is_implemented("O05"), "O01 O04 O05 implemented")
+
+
+func test_m02_m05_r01_move_bonus() -> void:
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["M02"], {"m02_active": true}), 0.2), "M02 +20% active")
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["M05"], {"m05_active": true}), 0.4), "M05 +40% active")
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["R01"], {"floor_high": true}), 0.25), "R01 +25% when floor high")
+	expect(AugmentV22Effects.move_bonus(["R01"], {"floor_high": false}) == 0.0, "R01 off when floor low")
+	expect(AugmentV22Effects.is_implemented("C01") and AugmentV22Effects.is_implemented("M02") and AugmentV22Effects.is_implemented("M05") and AugmentV22Effects.is_implemented("R01"), "M02 M05 C01 R01 implemented")

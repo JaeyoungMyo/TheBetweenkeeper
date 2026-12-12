@@ -4,7 +4,11 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "D01"]
+const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01"]
+## M02 가벼운 발걸음 (+20%, 2초), M05 황금 동선 (+40%, 4초), R01 비상 근무 (+25%, 바닥 한계 70% 이상)
+const M02_MOVE_BONUS := 0.2
+const M05_MOVE_BONUS := 0.4
+const R01_MOVE_BONUS := 0.25
 ## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
@@ -35,6 +39,12 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 		total += O03_MOVE_BONUS
 	if held.has("D01") and bool(ctx.get("d01_active", false)):
 		total += D01_MOVE_BONUS
+	if held.has("M02") and bool(ctx.get("m02_active", false)):
+		total += M02_MOVE_BONUS
+	if held.has("M05") and bool(ctx.get("m05_active", false)):
+		total += M05_MOVE_BONUS
+	if held.has("R01") and bool(ctx.get("floor_high", false)):
+		total += R01_MOVE_BONUS
 	return minf(total, MOVE_BONUS_CAP)
 
 

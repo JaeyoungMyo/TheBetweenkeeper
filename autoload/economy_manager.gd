@@ -110,7 +110,15 @@ func v22_move_bonus() -> float:
 		"c02_active": v22_timers.has("C02"),
 		"o03_active": v22_timers.has("O03"),
 		"d01_active": v22_timers.has("D01"),
+		"m02_active": v22_timers.has("M02"),
+		"m05_active": v22_timers.has("M05"),
+		"floor_high": v22_floor_high(),
 	})
+
+
+## R01 판정: 바닥 물건이 한계의 70% 이상
+func v22_floor_high() -> bool:
+	return DungeonManager.floor_count() * 10 >= DungeonManager.floor_limit() * 7
 
 
 ## V2.2 적재 거리 배율 (V2.2 꺼져 있으면 1)
@@ -162,6 +170,12 @@ var v22_streak := 0
 
 func v22_on_direct_store(sid: String = "") -> void:
 	v22_counts["store"] += 1
+	# M02 가벼운 발걸음: 새 물건을 적재하면 2초간 +20%
+	if v22_mode and augments.has("M02"):
+		v22_timers["M02"] = 2.0
+	# M05 황금 동선: 직전과 다른 선반에 적재하면 4초간 +40% (첫 선반은 기록만)
+	if v22_mode and augments.has("M05") and v22_last_shelf != "" and sid != v22_last_shelf:
+		v22_timers["M05"] = 4.0
 	if sid != "" and sid == v22_last_shelf:
 		v22_streak += 1
 	else:

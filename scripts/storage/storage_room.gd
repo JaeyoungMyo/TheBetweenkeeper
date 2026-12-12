@@ -949,7 +949,26 @@ func _pick_nearest() -> bool:
 		return false
 	_fly_icon(best, from_world, player.bag_world_position())
 	_v22_o02_extra()
+	_v22_c01_extra(str(best.data.item_id))
 	return true
+
+
+## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외)
+func _v22_c01_extra(kind_id: String) -> void:
+	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C01") or not ItemManager.has_room():
+		return
+	var best: ItemInstance = null
+	for v: ItemView in views.values():
+		var it := v.item
+		if str(it.data.item_id) == kind_id and StorageService.can_pick_up(it, player.position, true):
+			if best == null or it.world_position.distance_to(player.position) < best.world_position.distance_to(player.position):
+				best = it
+	if best == null:
+		return
+	ItemManager.action_source = "augment"
+	if ItemManager.try_pick_up(best, best.world_position):
+		_fly_icon(best, best.world_position, player.bag_world_position())
+	ItemManager.action_source = "direct"
 
 
 ## V2.2 O02 진열 완료: 충전이 있으면 다음 직접 줍기 뒤 근처 물건을 최대 2개 더 줍는다 (보조 처리, 직접 집계 제외)
