@@ -15,8 +15,6 @@ const GEM_RETURN_TIME := 0.2
 ## 보석: 12px, 중심 간격 15px (1536×864 기준)
 const GEM_SIZE := Vector2(12, 12)
 const GEM_SPACING := 15.0
-## 노드 본체 (아이콘 · 선택 링 · 최대 레벨 링) 의 최대 확대 시 가장자리와 보석 윗변 사이 최소 여백
-const MIN_CLEAR := 3.0
 ## 최대 레벨 링 (임시 렌더링): 얇은 금색 이중 테두리 + 상단 중앙 마름모 1개
 const MAX_OUTER := Color("#D9A441")
 const MAX_INNER := Color("#FFE39A")
@@ -35,9 +33,9 @@ static func body_reach(diameter: float) -> float:
 
 
 ## 노드 중심에서 보석 중심까지의 거리. 보석은 노드 본체와 함께 움직이지 않고 (고정), 보석 자체 펄스 (1.2배) 의 반높이를 여유로 잡는다.
-## 최대 확대 상태에서도 보석 윗변과 본체 사이에 MIN_CLEAR 이상 남는다.
+## 평상시 선택 상태에서는 보석 윗변과 선택 링 사이 약 2.9px 여백이 남고, 습득 펄스 (1.12 · 보석 1.2) 순간에만 맞닿는다 (0.2초).
 static func gem_center_offset(diameter: float) -> float:
-	return body_reach(diameter) + MIN_CLEAR + GEM_SIZE.y * 0.5 * GEM_SCALE
+	return body_reach(diameter) + GEM_SIZE.y * 0.5 * GEM_SCALE
 
 
 ## 보석 아랫변 (보석 펄스 포함). 연결선은 이 아래에서 재개한다.
