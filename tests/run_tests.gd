@@ -54,6 +54,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_save_properties.gd",
 	"res://tests/unit/test_edge_cases.gd",
 	"res://tests/unit/test_augment_rarity.gd",
+	"res://tests/unit/test_augment_v22_draw.gd",
 	"res://tests/integration/test_run_end_offer.gd",
 	"res://tests/integration/test_multi_take.gd",
 	"res://tests/integration/test_save_flow.gd",
