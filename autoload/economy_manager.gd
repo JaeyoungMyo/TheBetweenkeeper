@@ -47,6 +47,9 @@ func reset_run() -> void:
 	v22 = AugmentV22Round.new()
 	v22_mode = V22_DEFAULT_ON
 	v22_walk_sec = 0.0
+	v22_counts = {"pick": 0, "store": 0}
+	v22_timers = {}
+	v22_c02_armed = true
 	run_id = rng.randi_range(1, 2147483646)
 
 
@@ -99,7 +102,46 @@ var v22_walk_sec := 0.0
 func v22_move_bonus() -> float:
 	if not v22_mode:
 		return 0.0
-	return AugmentV22Effects.move_bonus(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
+	return AugmentV22Effects.move_bonus(held_ids(), {
+		"carried_count": ItemManager.carried_ids.size(),
+		"c02_active": v22_timers.has("C02"),
+	})
+
+
+## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다
+var v22_counts := {"pick": 0, "store": 0}
+## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
+var v22_timers: Dictionary = {}
+## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
+var v22_c02_armed := true
+
+
+## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지
+func v22_on_direct_pick(full_now: bool) -> void:
+	v22_counts["pick"] += 1
+	if full_now and v22_mode and v22_c02_armed and augments.has("C02"):
+		v22_timers["C02"] = 5.0
+		v22_c02_armed = false
+	_v22_rearm()
+
+
+## 직접 적재 1회
+func v22_on_direct_store() -> void:
+	v22_counts["store"] += 1
+	_v22_rearm()
+
+
+func _v22_rearm() -> void:
+	if ItemManager.carried_ids.size() * 2 <= ItemManager.capacity():
+		v22_c02_armed = true
+
+
+## 매 틱: 남은 시간을 줄인다 (선택 · 메뉴 정지는 플레이어 틱이 멈출 때 같이 멈춘다)
+func v22_tick(delta: float) -> void:
+	for k in v22_timers.keys():
+		v22_timers[k] = float(v22_timers[k]) - delta
+		if float(v22_timers[k]) <= 0.0:
+			v22_timers.erase(k)
 
 
 ## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)

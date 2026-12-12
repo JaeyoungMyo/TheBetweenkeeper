@@ -4,7 +4,9 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M03"]
+const IMPLEMENTED := ["M01", "M03", "C02"]
+## C02 만차 출발: 가방을 채우면 5초간 +30%
+const C02_MOVE_BONUS := 0.3
 ## 증강 이동 보너스 합 상한 (기획: +60%p)
 const MOVE_BONUS_CAP := 0.6
 ## M03: 이만큼 계속 걸어야 발동
@@ -19,6 +21,9 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 	# M01 빈손의 자유: 가방 실제 수량 0 인 동안만 +25%
 	if held.has("M01") and int(ctx.get("carried_count", 0)) == 0:
 		total += 0.25
+	# C02 만차 출발: 가방을 채운 뒤 5초 동안 +30% (타이머는 EconomyManager 가 관리)
+	if held.has("C02") and bool(ctx.get("c02_active", false)):
+		total += C02_MOVE_BONUS
 	return minf(total, MOVE_BONUS_CAP)
 
 

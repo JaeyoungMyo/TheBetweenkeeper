@@ -11,6 +11,8 @@ const REJECT_MESSAGE := "칸이 가득 찼어요"
 
 var items: Dictionary = {}
 var carried_ids: Array[int] = []
+## 지금 처리 중인 행동의 출처: "direct" (플레이어 직접) 또는 "auto" (자동 줍기 · 자동 정리). V2.2 직접 행동 집계에 쓴다
+var action_source := "direct"
 var bag_size: int = CarryRules.BASE_BAG
 var _next_id: int = 1
 const ITEM_HALF := 10.0  # 맵 아이템 반지름 (ItemView 20px)
@@ -150,6 +152,8 @@ func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
 	carried_ids.append(item.instance_id)
 	MetaService.record_item(item.data.item_id)
 	item_state_changed.emit(item.instance_id, item.state)
+	if action_source == "direct":
+		EconomyManager.v22_on_direct_pick(not has_room())
 	return true
 
 
@@ -177,6 +181,8 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	carried_ids.erase(item_id)
 	item_state_changed.emit(item_id, item.state)
 	item_stored.emit(item)
+	if action_source == "direct":
+		EconomyManager.v22_on_direct_store()
 	return result
 
 

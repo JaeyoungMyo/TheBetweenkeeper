@@ -484,6 +484,14 @@ var _auto_cd := 0.0
 ## 자동 줍기 (키 2): 플레이어에게 가까운 바닥 아이템부터 거리와 상관없이 보자기로 끌어온다.
 ## 개수는 MetaService.auto_pick_count(), 보자기 빈 칸만큼만. 주문서는 줍지 않는다 (발동은 직접 줍기로). 주운 개수를 돌려준다
 func auto_pick() -> int:
+	# V2.2: 자동 줍기는 직접 행동으로 세지 않는다
+	ItemManager.action_source = "auto"
+	var n := _auto_pick_impl()
+	ItemManager.action_source = "direct"
+	return n
+
+
+func _auto_pick_impl() -> int:
 	var cands: Array = []
 	for v: ItemView in views.values():
 		var it := v.item
@@ -516,6 +524,14 @@ var _sort_cd := 0.0
 ## 자동 정리 (키 3): 보자기 아이템을 거리와 상관없이 같은 종류가 있는 선반 칸 → 빈 칸에 넣는다 (ItemManager.bag_to_shelves).
 ## 전달 선반에는 넣지 않고, 긴급 요청에 필요한 아이템은 보자기에 남긴다. 넣은 개수를 돌려준다
 func auto_sort() -> int:
+	# V2.2: 자동 정리는 직접 행동으로 세지 않는다
+	ItemManager.action_source = "auto"
+	var n := _auto_sort_impl()
+	ItemManager.action_source = "direct"
+	return n
+
+
+func _auto_sort_impl() -> int:
 	if ItemManager.carried_ids.is_empty():
 		show_message("보자기에 정리할 아이템이 없습니다")
 		return 0

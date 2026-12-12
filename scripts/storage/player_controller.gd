@@ -117,6 +117,7 @@ func _physics_process(delta: float) -> void:
 		_idle_sec += delta
 		if _idle_sec >= 0.25:
 			EconomyManager.v22_walk_sec = 0.0
+	EconomyManager.v22_tick(delta)
 	# WASD (다시 정한 키) 로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:

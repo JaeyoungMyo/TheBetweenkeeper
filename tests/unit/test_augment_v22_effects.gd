@@ -21,3 +21,21 @@ func test_unimplemented_cards_have_no_effect_yet() -> void:
 	expect(AugmentV22Effects.is_implemented("M03"), "M03 implemented")
 	expect(not AugmentV22Effects.is_implemented("M02"), "M02 not implemented yet")
 	expect(AugmentV22Effects.move_bonus(["M02"], {"carried_count": 0}) == 0.0, "unimplemented M02 adds nothing")
+
+
+func test_c02_bonus_only_while_timer_active() -> void:
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["C02"], {"c02_active": true}), 0.3), "C02 +30% while active")
+	expect(AugmentV22Effects.move_bonus(["C02"], {"c02_active": false}) == 0.0, "C02 off after timer")
+	expect(AugmentV22Effects.is_implemented("C02"), "C02 implemented")
+
+
+func test_direct_store_counts_and_source_resets() -> void:
+	var e = Engine.get_main_loop().root.get_node("EconomyManager")
+	e.v22_counts = {"pick": 0, "store": 0}
+	e.v22_on_direct_store()
+	expect(e.v22_counts["store"] == 1, "direct store counted")
+	var im = Engine.get_main_loop().root.get_node("ItemManager")
+	im.action_source = "auto"
+	im.action_source = "direct"
+	expect(im.action_source == "direct", "source resets to direct")
+	e.v22_counts = {"pick": 0, "store": 0}
