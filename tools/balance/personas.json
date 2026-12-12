@@ -28,8 +28,10 @@
     "augment_order": [],
     "reroll": false,
     "skills": [
-      "speed",
+      "sp_gain",
       "fail_limit",
+      "auto_pick",
+      "speed",
       "floor_skill",
       "dash"
     ],

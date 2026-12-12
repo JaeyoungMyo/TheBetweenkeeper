@@ -33,3 +33,18 @@
 - 초보: /tmp/claude-0/s/750785818523/scratchpad/after_beginner.txt
 - 일반: /tmp/claude-0/s/750785818523/scratchpad/after_regular.txt
 - 기준: /tmp/claude-0/s/750785818523/scratchpad/baseline/beginner.md, regular.md
+
+## 초보 보정 후 재실행
+
+보정: `tools/balance/personas.json` 초보 스킬 순서를 쓰러짐 완화 · 자동 줍기를 앞으로 옮김 (sp_gain → fail_limit → auto_pick → speed → floor_skill → dash). `aidlc-docs/balance/persona-rules.md` 0-6 도 같이 고침. 시드 20261600, 캠페인 5.
+
+| 항목 | 기준 | 보정 전 | 보정 후 | 경보 |
+|---|---|---|---|---|
+| 클리어 | 5/5 | 5/5 | 5/5 | 없음 |
+| 환생 중앙값 | 8 | 10 | 8 | 없음 (+2 기준 통과) |
+| 시간 중앙값 | 3.21 h | 3.98 h | 3.14 h | 없음 (-2%) |
+| 요청 일반 성공 | 64% | 58% | 60% | 없음 (-4%p) |
+| 보스 성공 | 90% | 91% | 88% | 없음 |
+| 쓰러짐 | 209 | 296 | 252 | 주의 (+21%, 경보 기준 아님) |
+
+남은 것: 쓰러짐은 기준보다 21% 많다. 변경 후 낙하율 감소가 설계보다 약한지 확인이 필요하다.
