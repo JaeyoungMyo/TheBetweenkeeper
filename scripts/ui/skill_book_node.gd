@@ -12,10 +12,11 @@ const PRESS_TIME := 0.12
 const LEARN_TIME := 0.20
 const GEM_SCALE := 1.2
 const GEM_RETURN_TIME := 0.2
-## 보석: 12px, 중심 간격 15px, 노드 중심에서 보석 중심까지 Y 오프셋 = 반지름 + 15px (1536×864 기준)
+## 보석: 12px, 중심 간격 15px (1536×864 기준)
 const GEM_SIZE := Vector2(12, 12)
 const GEM_SPACING := 15.0
-const GEM_DROP := 15.0
+## 보석 윗변과 선택 링 바깥 끝 사이의 여백 (선택 링 선 두께 절반 2px + 여백 3px)
+const GEM_CLEAR := 5.0
 ## 최대 레벨 링 (임시 렌더링): 얇은 금색 이중 테두리 + 상단 중앙 마름모 1개
 const MAX_OUTER := Color("#D9A441")
 const MAX_INNER := Color("#FFE39A")
@@ -23,6 +24,12 @@ const MAX_INNER := Color("#FFE39A")
 const SEL_LIGHT := Color("#D8A4FF")
 const SEL_DARK := Color("#572970")
 const SEL_OUTER := 1.18
+
+
+## 노드 중심에서 보석 중심까지의 거리. 선택 상태(1.08배)의 링 바깥 끝 아래에 보석이 놓이도록 계산한다.
+## 보석은 노드 본체와 함께 커지지 않으므로 선택·hover 때 움직이지 않는다.
+static func gem_center_offset(diameter: float) -> float:
+	return diameter * 0.5 * SEL_OUTER * 1.08 + GEM_CLEAR + GEM_SIZE.y * 0.5
 
 var _visual := Control.new()
 var _body := Control.new()
@@ -58,9 +65,10 @@ func setup(diameter: float, max_level: int) -> void:
 	_selection = _overlay(_body, size * 1.3, _draw_selection)
 	_selection.position = (size - _selection.size) * 0.5
 	_selection.hide()
+	var gem_y := size.y * 0.5 + gem_center_offset(size.x)
 	for i in max_level:
 		var gem := _image(GEM_SIZE)
-		gem.position = Vector2(size.x * 0.5 + (i - (max_level - 1) * 0.5) * GEM_SPACING, size.y * 0.5 + GEM_DROP) - GEM_SIZE * 0.5
+		gem.position = Vector2(size.x * 0.5 + (i - (max_level - 1) * 0.5) * GEM_SPACING, gem_y) - GEM_SIZE * 0.5
 		gem.pivot_offset = GEM_SIZE * 0.5
 		add_child(gem)
 		_gems.append(gem)

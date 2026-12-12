@@ -11,16 +11,25 @@ const CANVAS := Vector2(1536, 864)
 const RESET_FEE := 20
 const GOLD := Color("#ffe6a6")
 const INK := Color("#3b2119")
-const LINE_OFF := Color("#664153")
-const LINE_ON := Color("#b07a2c")
+## 연결선 색상 (잠금 · 선행 충족 · 습득 경로 · 최대 레벨 경로)
+const LINE_OFF := Color("#80666A")
+const LINE_MET := Color("#A0793E")
+const LINE_PATH := Color("#926020")
+const LINE_MAX := Color("#A36B21")
+const LINE_WIDTH := 2.75
+const GROUP_HALF_H := 18.0
 const DETAIL_TIME := 0.15
 const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
 
 # layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
 const NEW_BOOK := "res://art/ui/skill_book27/"
-## 연결선은 노드 아래 레벨 보석 줄 (중심 +15, 높이 12) 바로 밑에서 시작해 보석을 가리지 않는다
-const GEM_BELOW := 23.0
+## UI 전용 그룹 앵커 (스킬이 아니다). 경영 리본은 판매 자동화 · 리롤 무료의 시각적 부모일 뿐이고,
+## 실제 선행 조건은 skills.json 의 requires (둘 다 sp_gain) 를 그대로 쓴다.
+const GROUP_POS := {"management": Vector2(808, 550)}
+const VISUAL_PARENT := {"sell_auto": "management", "reroll_free": "management"}
+## sp_gain 의 자식 가로 분기선 Y: 보석 줄 아래, 카테고리 리본 (244) 위
+const SP_BRANCH_Y := 238.0
 const POS := {
 	"sp_gain": Vector2(508, 157),
 	"speed": Vector2(208, 330),
@@ -47,8 +56,8 @@ const POS := {
 	"auto_pick": Vector2(808, 330),
 	"auto_pick_count": Vector2(761, 440),
 	"auto_pick_cd": Vector2(855, 440),
-	"sell_auto": Vector2(761, 550),
-	"reroll_free": Vector2(855, 550),
+	"sell_auto": Vector2(761, 660),
+	"reroll_free": Vector2(855, 660),
 }
 # 아이콘 번호 (art/ui/skill_screen/book/nodeNN.png). 신규 6종은 기존 그림을 임시로 재사용한다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_sort_cd": 20, "auto_pick": 23, "auto_pick_count": 24, "auto_pick_cd": 22, "sell_auto": 25, "reroll_free": 26}
@@ -120,7 +129,8 @@ func _build_headings() -> void:
 	_plaque("category", Vector2(208, 262), Vector2(180, 36), "이동 · 탐색", 18)
 	_plaque("category", Vector2(408, 262), Vector2(180, 36), "긴급 · 생존", 18)
 	_plaque("category", Vector2(608, 262), Vector2(180, 36), "보관 · 정리", 18)
-	_plaque("category", Vector2(808, 262), Vector2(180, 36), "자동화 · 경영", 18)
+	_plaque("category", Vector2(808, 262), Vector2(180, 36), "자동화", 18)
+	_plaque("category", GROUP_POS["management"], Vector2(180, 36), "경영", 18)
 	_plaque("title", Vector2(315, 65), Vector2(380, 81), "관리인의 스킬", 31, INK)
 	_points = _plaque("category", Vector2(601, 78), Vector2(190, 38), "", 19)
 	_rebirths = _plaque("category", Vector2(823, 78), Vector2(190, 38), "", 19)
@@ -304,24 +314,47 @@ func _dia(id: String) -> float:
 	return 64.0
 
 
+## 연결선: 부모 아이콘 아래 짧은 줄기 → 보석 줄 건너뜀 → 보석 아래 3px 에서 재개 → 자식 아이콘 윗변
+## 보석 위치와 선택 링은 BookNode.gem_center_offset 한 곳에서만 계산한다 (여기서는 같은 함수를 쓴다)
 func _draw_lines() -> void:
 	for s in MetaService.SKILLS:
 		var parent = s.get("requires")
 		if parent == null:
 			continue
 		var id := str(s["id"])
-		var a: Vector2 = POS[parent]
 		var b: Vector2 = POS[id]
-		var start_y := a.y + _dia(parent) * 0.5 + GEM_BELOW
-		var end_y := b.y - _dia(id) * 0.48
-		var mid_y := (start_y + end_y) * 0.5
-		if parent == "sp_gain":
-			mid_y = 226.0
-		var points := PackedVector2Array([Vector2(a.x, start_y), Vector2(a.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, end_y)])
-		if id in ["sell_auto", "reroll_free"]:
-			var lane := 705.0 if id == "sell_auto" else 911.0
-			points = PackedVector2Array([a, Vector2(a.x, mid_y), Vector2(lane, mid_y), Vector2(lane, b.y), b])
-		_links.draw_polyline(points, LINE_ON if MetaService.requirement_met(id) else LINE_OFF, 2.75, true)
+		var child_top := b.y - _dia(id) * 0.5 - 1.0
+		var color := _link_color(str(parent), id)
+		var start: Vector2
+		if VISUAL_PARENT.has(id):
+			var group: Vector2 = GROUP_POS[VISUAL_PARENT[id]]
+			start = Vector2(group.x, group.y + GROUP_HALF_H + 3.0)
+		else:
+			var a: Vector2 = POS[parent]
+			var radius := _dia(parent) * 0.5
+			var gem_top := a.y + BookNode.gem_center_offset(_dia(parent)) - BookNode.GEM_SIZE.y * 0.5
+			_links.draw_polyline(PackedVector2Array([Vector2(a.x, a.y + radius), Vector2(a.x, gem_top - 1.0)]), color, LINE_WIDTH, true)
+			start = Vector2(a.x, gem_top + BookNode.GEM_SIZE.y + 3.0)
+		var points: PackedVector2Array
+		if absf(start.x - b.x) < 0.5:
+			points = PackedVector2Array([start, Vector2(b.x, child_top)])
+		else:
+			# SP_BRANCH_Y 는 sp_gain 의 실제 보석 줄 아래 분기 높이다. 경영 리본 (UI 앵커) 에서 나가는 선에는 쓰지 않는다
+			var on_sp_row: bool = str(parent) == "sp_gain" and not VISUAL_PARENT.has(id)
+			var mid_y := SP_BRANCH_Y if on_sp_row else (start.y + child_top) * 0.5
+			points = PackedVector2Array([start, Vector2(start.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, child_top)])
+		_links.draw_polyline(points, color, LINE_WIDTH, true)
+
+
+## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
+func _link_color(parent_id: String, child_id: String) -> Color:
+	if not MetaService.requirement_met(child_id):
+		return LINE_OFF
+	if MetaService.level(parent_id) >= _skill(parent_id)["costs"].size():
+		return LINE_MAX
+	if MetaService.level(child_id) > 0:
+		return LINE_PATH
+	return LINE_MET
 
 
 func show_panel() -> void:
@@ -492,7 +525,7 @@ func _refresh_detail() -> void:
 		_buy.text = "최대 레벨"
 	elif not MetaService.requirement_met(id):
 		var requirement := str(s["requires"])
-		_d_state.text = tr("선행 스킬을 먼저 습득하세요")
+		_d_state.text = tr("선행 스킬 필요: %s") % tr(str(_skill(str(s["requires"]))["name"]))
 		_buy.text = tr("선행 스킬 필요")
 	elif MetaService.points < cost:
 		_d_state.text = tr("%d SP가 부족해요") % (cost - MetaService.points)
