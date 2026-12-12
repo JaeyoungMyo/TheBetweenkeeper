@@ -15,8 +15,8 @@ const GEM_RETURN_TIME := 0.2
 ## 보석: 12px, 중심 간격 15px (1536×864 기준)
 const GEM_SIZE := Vector2(12, 12)
 const GEM_SPACING := 15.0
-## 보석 윗변과 선택 링 바깥 끝 사이의 여백 (선택 링 선 두께 절반 2px + 여백 3px)
-const GEM_CLEAR := 5.0
+## 노드 본체 (아이콘 · 선택 링 · 최대 레벨 링) 의 최대 확대 시 가장자리와 보석 윗변 사이 최소 여백
+const MIN_CLEAR := 3.0
 ## 최대 레벨 링 (임시 렌더링): 얇은 금색 이중 테두리 + 상단 중앙 마름모 1개
 const MAX_OUTER := Color("#D9A441")
 const MAX_INNER := Color("#FFE39A")
@@ -24,12 +24,25 @@ const MAX_INNER := Color("#FFE39A")
 const SEL_LIGHT := Color("#D8A4FF")
 const SEL_DARK := Color("#572970")
 const SEL_OUTER := 1.18
+## 선택 링 마름모가 링 중심선 밖으로 튀어나오는 거리 (마름모 반폭 4px)
+const SEL_DIAMOND := 4.0
 
 
-## 노드 중심에서 보석 중심까지의 거리. 선택 상태(1.08배)의 링 바깥 끝 아래에 보석이 놓이도록 계산한다.
-## 보석은 노드 본체와 함께 커지지 않으므로 선택·hover 때 움직이지 않는다.
+## 노드 본체가 보일 수 있는 최대 반경 (중심에서 가장 바깥 픽셀까지).
+## 선택 링 (1.18배 + 마름모 4px) 에 선택 상태 배율 (1.08) 과 습득 펄스 배율 (1.12) 중 큰 값을 곱한다.
+static func body_reach(diameter: float) -> float:
+	return (diameter * 0.5 * SEL_OUTER + SEL_DIAMOND) * maxf(SELECT_SCALE, LEARN_SCALE)
+
+
+## 노드 중심에서 보석 중심까지의 거리. 보석은 노드 본체와 함께 움직이지 않고 (고정), 보석 자체 펄스 (1.2배) 의 반높이를 여유로 잡는다.
+## 최대 확대 상태에서도 보석 윗변과 본체 사이에 MIN_CLEAR 이상 남는다.
 static func gem_center_offset(diameter: float) -> float:
-	return diameter * 0.5 * SEL_OUTER * 1.08 + GEM_CLEAR + GEM_SIZE.y * 0.5
+	return body_reach(diameter) + MIN_CLEAR + GEM_SIZE.y * 0.5 * GEM_SCALE
+
+
+## 보석 아랫변 (보석 펄스 포함). 연결선은 이 아래에서 재개한다.
+static func gem_bottom_offset(diameter: float) -> float:
+	return gem_center_offset(diameter) + GEM_SIZE.y * 0.5 * GEM_SCALE
 
 var _visual := Control.new()
 var _body := Control.new()
@@ -62,7 +75,7 @@ func setup(diameter: float, max_level: int) -> void:
 	_previous = _layer(_visual, 1.0)
 	_frame = _layer(_visual, 1.0)
 	_max_ring = _overlay(_body, size, _draw_max_ring)
-	_selection = _overlay(_body, size * 1.3, _draw_selection)
+	_selection = _overlay(_body, size * 1.5, _draw_selection)
 	_selection.position = (size - _selection.size) * 0.5
 	_selection.hide()
 	var gem_y := size.y * 0.5 + gem_center_offset(size.x)
@@ -120,7 +133,7 @@ func _draw_selection(layer: Control) -> void:
 	layer.draw_arc(c, r, 0.0, TAU, 96, SEL_LIGHT, 2.5, true)
 	for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
 		var p: Vector2 = c + dir * r
-		layer.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -4), p + Vector2(4, 0), p + Vector2(0, 4), p + Vector2(-4, 0)]), SEL_LIGHT)
+		layer.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -SEL_DIAMOND), p + Vector2(SEL_DIAMOND, 0), p + Vector2(0, SEL_DIAMOND), p + Vector2(-SEL_DIAMOND, 0)]), SEL_LIGHT)
 
 
 func _on_hover(inside: bool) -> void:

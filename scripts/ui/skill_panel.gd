@@ -28,8 +28,10 @@ const NEW_BOOK := "res://art/ui/skill_book27/"
 ## 실제 선행 조건은 skills.json 의 requires (둘 다 sp_gain) 를 그대로 쓴다.
 const GROUP_POS := {"management": Vector2(808, 550)}
 const VISUAL_PARENT := {"sell_auto": "management", "reroll_free": "management"}
-## sp_gain 의 자식 가로 분기선 Y: 보석 줄 아래, 카테고리 리본 (244) 위
-const SP_BRANCH_Y := 238.0
+## 카테고리 리본 윗변 (262 - 높이 36 / 2). SP 분기선은 보석 아랫변과 이 값 사이에서 계산한다
+const CATEGORY_TOP := 244.0
+## 연결선이 보석 아랫변에서 떨어지는 간격
+const LINK_GAP := 3.0
 const POS := {
 	"sp_gain": Vector2(508, 157),
 	"speed": Vector2(208, 330),
@@ -326,24 +328,35 @@ func _draw_lines() -> void:
 		var child_top := b.y - _dia(id) * 0.5 - 1.0
 		var color := _link_color(str(parent), id)
 		var start: Vector2
+		var on_sp_row: bool = str(parent) == "sp_gain" and not VISUAL_PARENT.has(id)
 		if VISUAL_PARENT.has(id):
 			var group: Vector2 = GROUP_POS[VISUAL_PARENT[id]]
 			start = Vector2(group.x, group.y + GROUP_HALF_H + 3.0)
 		else:
 			var a: Vector2 = POS[parent]
 			var radius := _dia(parent) * 0.5
-			var gem_top := a.y + BookNode.gem_center_offset(_dia(parent)) - BookNode.GEM_SIZE.y * 0.5
+			var gem_top := a.y + BookNode.gem_center_offset(_dia(parent)) - BookNode.GEM_SIZE.y * 0.5 * BookNode.GEM_SCALE
 			_links.draw_polyline(PackedVector2Array([Vector2(a.x, a.y + radius), Vector2(a.x, gem_top - 1.0)]), color, LINE_WIDTH, true)
-			start = Vector2(a.x, gem_top + BookNode.GEM_SIZE.y + 3.0)
+			start = Vector2(a.x, a.y + BookNode.gem_bottom_offset(_dia(parent)) + LINK_GAP)
+		if child_top - start.y < 1.0:
+			continue  # 가용 공간이 없으면 음수 길이 선을 그리지 않는다
 		var points: PackedVector2Array
 		if absf(start.x - b.x) < 0.5:
 			points = PackedVector2Array([start, Vector2(b.x, child_top)])
 		else:
-			# SP_BRANCH_Y 는 sp_gain 의 실제 보석 줄 아래 분기 높이다. 경영 리본 (UI 앵커) 에서 나가는 선에는 쓰지 않는다
-			var on_sp_row: bool = str(parent) == "sp_gain" and not VISUAL_PARENT.has(id)
-			var mid_y := SP_BRANCH_Y if on_sp_row else (start.y + child_top) * 0.5
+			var mid_y := (start.y + child_top) * 0.5
+			if on_sp_row:
+				mid_y = _sp_branch_y(start.y)
 			points = PackedVector2Array([start, Vector2(start.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, child_top)])
 		_links.draw_polyline(points, color, LINE_WIDTH, true)
+
+
+## sp_gain 가로 분기선: 보석 아랫변 + 여백 (start_y) 과 카테고리 리본 윗변 사이의 가용 공간 중앙.
+## 공간이 모자라면 start_y 에 붙인다 (좌표 역전 · 음수 길이 방지)
+func _sp_branch_y(start_y: float) -> float:
+	var top := CATEGORY_TOP - LINE_WIDTH - 1.0
+	var mid := (start_y + top) * 0.5
+	return clampf(mid, start_y, maxf(start_y, top))
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
