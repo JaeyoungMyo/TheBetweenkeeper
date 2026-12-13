@@ -1,0 +1,30 @@
+baseline.log:PBT seed=20261124 tests=372 failed=0
+delivery-focus.log:PBT seed=20261124 tests=67 failed=0
+delivery-full.log:PBT seed=20261124 tests=380 failed=0
+CAPTURE 01-main-1280 (1280, 720) result=0
+CAPTURE 02-settings-1280 (1280, 720) result=0
+SETTINGS_ESCAPE true
+CAPTURE 03-skills-1920 (1920, 1080) result=0
+SKILLS_ESCAPE true
+CAPTURE 04-tutorial-1280 (1280, 720) result=0
+TUTORIAL_ENTERED true
+CAPTURE 05-pause-1280 (1280, 720) result=0
+PAUSE_OPEN true
+PAUSE_CLOSED true
+V019-QA-01 second_battle=2 request_active=true
+CAPTURE 06-request-1280 (1280, 720) result=0
+CAPTURE 07-rare-1280 (1280, 720) result=0
+CAPTURE 08-normal-1536 (1536, 864) result=0
+CAPTURE 09-epic-16x10 (1440, 810) result=0
+SKIP_CANCEL true
+MOUSE_HOVER true
+MOUSE_PICK true
+HUD_RESTORE true
+CAPTURE 10-debug-1280 (1280, 720) result=0
+DEBUG_BANNER true [P: (1150.0, 698.0), S: (130.0, 23.0)]
+CATALOG 6 42
+DEBUG_ESC true
+DEBUG_F1_CLOSE true
+CAPTURE 11-village-1280 (1280, 720) result=0
+CAPTURE 12-game-over-1280 (1280, 720) result=0
+보조 프로브 통과 41건. 회귀 수치와 별개.
