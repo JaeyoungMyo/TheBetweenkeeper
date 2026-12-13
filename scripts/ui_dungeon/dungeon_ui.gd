@@ -104,6 +104,7 @@ func _ready() -> void:
 
 ## 튜토리얼 완료 후 던전 1 을 시작한다 (U3-CG-2 = A)
 func start_run() -> void:
+	EconomyManager.reset_run(true)
 	_start_dungeon(1)
 
 
@@ -645,6 +646,8 @@ func tutorial_reopen_village() -> void:
 
 ## 수면이 끝나면 먼저 "상점 방문 중" 을 보여 주고, 잠시 뒤 상점 판매 퀘스트를 연다
 func _on_village_visit() -> void:
+	if EconomyManager.v22_mode and DungeonManager.flow.state == DungeonFlow.State.VILLAGE_HANDOFF:
+		SaveService.save_point("dungeon_clear")
 	_running = false
 	_village_pending = 2.5
 
@@ -734,13 +737,19 @@ func _on_sell_finished(r: Dictionary) -> void:
 
 
 
-## 이어하기: 던전 완료 저장 시점 → 상점부터
-func resume_at_village() -> void:
-	# V2.2: 선택이 끝나지 않은 채 저장됐다면 선택 화면을 먼저 다시 연다 (완료된 선택은 다시 열지 않는다)
-	if EconomyManager.v22_mode and EconomyManager.v22.is_active() and room != null and room.growth != null:
-		room.growth.open_run_end(Callable(self, "_on_village_visit"))
+## 이어하기: V2.2 판은 증강 선택과 수면을 복원하고, 구형 판은 상점부터 시작한다
+func resume_at_village(saved_sleep: Variant = null) -> void:
+	if not EconomyManager.v22_mode or room == null or room.growth == null:
+		_on_village_visit()
 		return
-	_on_village_visit()
+	# 수면을 복원하되 던전 시작의 신규 입고·전투 신호는 다시 발생시키지 않는다.
+	var flow := DungeonManager.flow
+	flow.config = DungeonTable.get_config(flow.dungeon_no)
+	flow.begin_sleep()
+	if saved_sleep != null:
+		flow.sleep_left = maxf(0.0, float(saved_sleep))
+	if EconomyManager.v22.is_active():
+		room.growth.open_run_end(Callable())
 
 
 ## 이어하기: 상점 완료 저장 시점 → 다음 던전 시작

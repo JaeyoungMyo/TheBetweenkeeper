@@ -164,7 +164,7 @@ def gen_augments():
 
 > 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
-던전 하나가 끝나면 (수면 전) 증강 제안이 뜬다. 증강은 던전마다 적용된다 (게임오버 · 마지막 던전 클리어 때는 제안이 없다). 후보 3개 중 하나를 SP 로 살 수 있다. 구매하거나 Esc 로 넘기면 제안이 닫히고 후보는 다시 나오지 않는다 (B 키 상점은 없다). R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 판마다 한 번만 얻을 수 있다 (항목당 1회).
+던전 하나가 끝나면 (수면 전) 증강 제안이 뜬다. 증강은 던전마다 적용된다 (게임오버 · 마지막 던전 클리어 때는 제안이 없다). 후보 3개 중 하나를 SP 로 살 수 있다. 구매하거나 Esc 로 넘기면 제안이 닫힌다. V2.2에서는 미선택 후보가 이후 회차에 다시 등장할 수 있다 (B 키 상점은 없다). R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 판마다 한 번만 얻을 수 있다 (항목당 1회).
 
 ## 가격
 - 등급별 고정 가격: 노말 {eco["augment_price_by_rarity"]["normal"]} SP · 레어 {eco["augment_price_by_rarity"]["rare"]} SP · 에픽 {eco["augment_price_by_rarity"]["epic"]} SP

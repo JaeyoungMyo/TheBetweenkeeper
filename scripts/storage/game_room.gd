@@ -34,6 +34,11 @@ func _continue_game(ui: DungeonUi) -> void:
 		return
 	restore_layout(d["shelves"])
 	if d["point"] == "dungeon_clear":
-		ui.resume_at_village()
+		ui.resume_at_village(d.get("sleep_left"))
 	else:
 		ui.resume_next_dungeon()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		SaveService.save_v22_sleep()

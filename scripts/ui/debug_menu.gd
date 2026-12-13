@@ -2,6 +2,8 @@
 class_name DebugMenu
 extends CanvasLayer
 
+static var handled_escape_frame := -1
+
 var room: StorageRoom
 ## 메인 메뉴에서 열면 true (room 이 없다)
 var menu_mode := false
@@ -56,8 +58,22 @@ func _build_room_actions() -> void:
 
 func _process(_delta: float) -> void:
 	_banner.visible = DebugPlay.active
-	if Input.is_action_just_pressed("debug_menu"):
-		panel.visible = not panel.visible
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_menu"):
+		var was_open := panel.visible or _v22_panel.visible
+		_v22_panel.hide()
+		panel.visible = not was_open
+	elif event.is_action_pressed("ui_cancel") and (panel.visible or _v22_panel.visible):
+		handled_escape_frame = Engine.get_process_frames()
+		if _v22_panel.visible:
+			_close_v22()
+		else:
+			panel.hide()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _add(text: String, action: Callable) -> void:
@@ -132,6 +148,10 @@ var _banner := Label.new()
 func _v22_init() -> void:
 	_v22_panel.position = Vector2(20, 40)
 	var wrap := VBoxContainer.new()
+	var close_btn := Button.new()
+	close_btn.text = "닫기 (ESC)"
+	close_btn.pressed.connect(_close_v22)
+	wrap.add_child(close_btn)
 	wrap.add_child(_v22_held)
 	var clear_btn := Button.new()
 	clear_btn.text = "보유 증강 전부 해제 (이번 판 테스트 초기화)"
@@ -142,7 +162,7 @@ func _v22_init() -> void:
 	wrap.add_child(clear_btn)
 	wrap.add_child(_v22_status)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(620, 560)
+	scroll.custom_minimum_size = Vector2(620, 480)
 	_v22_box.custom_minimum_size.x = 600
 	scroll.add_child(_v22_box)
 	wrap.add_child(scroll)
@@ -158,9 +178,14 @@ func _end_debug_play() -> void:
 
 
 func _v22_toggle() -> void:
-	_v22_panel.visible = not _v22_panel.visible
-	if _v22_panel.visible:
-		_v22_rebuild()
+	panel.hide()
+	_v22_panel.show()
+	_v22_rebuild()
+
+
+func _close_v22() -> void:
+	_v22_panel.hide()
+	panel.show()
 
 
 func _v22_reason(id: String) -> String:

@@ -418,43 +418,47 @@ func _process(_d: float) -> void:
 
 ## 액티브 스킬 쓰기: 단축키 (Shift · 1) 와 오른쪽 아래 스킬 칸 마우스 클릭이 같이 쓴다
 func use_active_skill(id: String) -> void:
-	EconomyManager.v22_a02_arm()  # A02 잔류 마력: 수동 액티브 사용 뒤 다음 줍기 +3
-	if _active_cooldown(id)[0] <= 0.0:
-		EconomyManager.v22_cd_cut.erase(id)  # 새 쿨타임: 단축 상한을 다시 센다
-		_v22_a04_on_use(id)
+	if not _cast_active_skill(id):
+		return
+	EconomyManager.v22_a02_arm()
+	EconomyManager.v22_cd_cut.erase(id)
+	_v22_a04_on_use(id)
+
+
+func _cast_active_skill(id: String) -> bool:
+	if not _has_active_skill(id):
+		return false
 	match id:
 		"dash":
-			if MetaService.has_dash() and player.try_dash() == false and player.dash_wait() > 0.0:
+			if player.try_dash():
+				return true
+			if player.dash_wait() > 0.0:
 				show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
 		"find_same":
-			if not MetaService.has_find_same():
-				return
 			if _find_cd > 0.0:
 				show_message("같은 아이템 찾기 준비 중 (%d초)" % ceili(_find_cd))
 			else:
 				find_same()
 				_find_cd = MetaService.find_same_cooldown()
+				return true
 		"auto_pick":
-			if not MetaService.has_auto_pick():
-				return
 			if _auto_cd > 0.0:
 				show_message("자동 줍기 준비 중 (%d초)" % ceili(_auto_cd))
 			elif auto_pick() > 0:
-				_auto_cd = MetaService.auto_pick_cooldown()  # 하나도 못 주웠으면 쿨타임을 쓰지 않는다
+				_auto_cd = MetaService.auto_pick_cooldown()
+				return true
 		"auto_sort":
-			if not MetaService.has_auto_sort():
-				return
 			if _sort_cd > 0.0:
 				show_message("자동 정리 준비 중 (%d초)" % ceili(_sort_cd))
 			elif auto_sort() > 0:
-				_sort_cd = MetaService.auto_sort_cooldown()  # 하나도 못 넣었으면 쿨타임을 쓰지 않는다
+				_sort_cd = MetaService.auto_sort_cooldown()
+				return true
 		"time_stop":
-			if not MetaService.has_time_stop():
-				return
 			if DungeonManager.use_time_stop():
 				show_message("시간 정지 (%d초)" % ceili(MetaService.value("time_stop")))
-			else:
-				show_message("시간 정지 준비 중 (%d초)" % ceili(DungeonManager.stop_cd))
+				return true
+			show_message("시간 정지 준비 중 (%d초)" % ceili(DungeonManager.stop_cd))
+	return false
 
 
 func _has_active_skill(id: String) -> bool:
@@ -508,9 +512,10 @@ var _auto_cd := 0.0
 ## 개수는 MetaService.auto_pick_count(), 보자기 빈 칸만큼만. 주문서는 줍지 않는다 (발동은 직접 줍기로). 주운 개수를 돌려준다
 func auto_pick() -> int:
 	# V2.2: 자동 줍기는 직접 행동으로 세지 않는다
+	var prev := ItemManager.action_source
 	ItemManager.action_source = "auto"
 	var n := _auto_pick_impl()
-	ItemManager.action_source = "direct"
+	ItemManager.action_source = prev
 	return n
 
 
@@ -548,9 +553,10 @@ var _sort_cd := 0.0
 ## 전달 선반에는 넣지 않고, 긴급 요청에 필요한 아이템은 보자기에 남긴다. 넣은 개수를 돌려준다
 func auto_sort() -> int:
 	# V2.2: 자동 정리는 직접 행동으로 세지 않는다
+	var prev := ItemManager.action_source
 	ItemManager.action_source = "auto"
 	var n := _auto_sort_impl()
-	ItemManager.action_source = "direct"
+	ItemManager.action_source = prev
 	return n
 
 
@@ -747,6 +753,7 @@ func _click_pick(item: ItemInstance) -> void:
 	if _v22_try_restore(item):
 		return
 	if EconomyManager.v22_a06_armed and _v22_remote_pick(item):
+		_after_direct_pick(item, item.incident_id)
 		return
 	if not ItemManager.has_room() and _v22_direct_ship(item):
 		return
@@ -755,7 +762,7 @@ func _click_pick(item: ItemInstance) -> void:
 		var tag := item.incident_id
 		if ItemManager.try_pick_up(item, player.position):
 			_fly_icon(item, from_world, player.bag_world_position())
-			_v22_after_pick(item, tag)
+			_after_direct_pick(item, tag)
 			return
 	if not ItemManager.has_room():
 		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
@@ -909,7 +916,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			if from == "bag":
 				if not _store_ok(item, shelf):
 					continue
-				var full_before := _all_shelves_full()
+				var full_before: bool = shelf.state.total_items() >= shelf.state.max_items()
 				var bag_was_full := not ItemManager.has_room()
 				var floor_heavy := DungeonManager.floor_count() * 10 >= DungeonManager.floor_limit() * 7  # R05: 적재 직전 판정
 				var m07_remote := EconomyManager.v22_m07_applies(shelf.state.facility_id)
@@ -920,10 +927,13 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					placed = ItemManager.place_carried(id, shelf.state, k).get("ok", false)  # 보자기 → 선반 (INV-20)
 				if not placed:
 					var alt := _v22_o07_alt(item, shelf)
-					if not alt.is_empty() and ItemManager.place_carried(id, alt[0].state, alt[1]).get("ok", false):
-						placed = true
-						dest = alt[0]
-						dest_k = alt[1]
+					if not alt.is_empty():
+						var alt_state: FacilityState = alt[0].state
+						full_before = alt_state.total_items() >= alt_state.max_items()
+						if ItemManager.place_carried(id, alt_state, alt[1]).get("ok", false):
+							placed = true
+							dest = alt[0]
+							dest_k = alt[1]
 				if placed:
 					if player != null:
 						player.note_direct_placement()
@@ -933,7 +943,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					if m07_remote:
 						EconomyManager.v22_m07_done()
 					# V2.2: 원 행동 완료 뒤, 보조 처리 전에 O02 (빈칸 0 전환) 와 C05 (같은 품목 추가 적재) 를 판정한다
-					if EconomyManager.v22_new_store and not full_before and _all_shelves_full():
+					if EconomyManager.v22_new_store and not full_before and dest.state.total_items() >= dest.state.max_items():
 						EconomyManager.v22_on_shelves_full()
 					_v22_c05_extra(dest.state, dest_k, str(item.data.item_id))
 					_v22_a05_extra(dest)
@@ -987,7 +997,7 @@ func _refresh_inventory() -> void:
 
 func _has_pickable_nearby() -> bool:
 	for v: ItemView in views.values():
-		if v.item.state == ItemInstance.State.INCOMING and player.position.distance_to(v.item.world_position) <= StorageService.pickup_range():
+		if StorageService.can_pick_up(v.item, player.position, true):
 			return true
 	return false
 
@@ -1013,11 +1023,17 @@ func _pick_nearest() -> bool:
 	if not ItemManager.try_pick_up(best, player.position):
 		return false
 	_fly_icon(best, from_world, player.bag_world_position())
+	_after_direct_pick(best, tag)
+	return true
+
+
+func _after_direct_pick(item: ItemInstance, tag: int) -> void:
+	if ItemManager.action_source != "direct":
+		return
 	_v22_o02_extra()
 	_v22_a02_extra()
-	_v22_c01_extra(str(best.data.item_id))
-	_v22_after_pick(best, tag)
-	return true
+	_v22_c01_extra(str(item.data.item_id))
+	_v22_after_pick(item, tag)
 
 
 ## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외)
@@ -1032,10 +1048,10 @@ func _v22_c01_extra(kind_id: String) -> void:
 				best = it
 	if best == null:
 		return
-	ItemManager.action_source = "augment"
+	var source := _v22_aux_begin()
 	if ItemManager.try_pick_up(best, best.world_position):
 		_fly_icon(best, best.world_position, player.bag_world_position())
-	ItemManager.action_source = "direct"
+	_v22_aux_end(source)
 
 
 ## V2.2 O02 진열 완료: 충전이 있으면 다음 직접 줍기 뒤 근처 물건을 최대 2개 더 줍는다 (보조 처리, 직접 집계 제외)
@@ -1064,23 +1080,14 @@ func _v22_pick_extra(n: int, pred: Callable = Callable()) -> int:
 			cands.append(v.item)
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
 	var got := 0
-	ItemManager.action_source = "augment"
+	var source := _v22_aux_begin()
 	for it: ItemInstance in cands:
 		if got >= n or not ItemManager.has_room():
 			break
 		if ItemManager.try_pick_up(it, it.world_position):
 			got += 1
-	ItemManager.action_source = "direct"
+	_v22_aux_end(source)
 	return got
-
-
-func _all_shelves_full() -> bool:
-	if shelves.is_empty():
-		return false
-	for s in shelves:
-		if s.state.total_items() < s.state.max_items():
-			return false
-	return true
 
 
 ## V2.2 C05 일괄 하역: 방금 적재한 품목과 같은 가방 물건을 같은 선반에 최대 4개 더 넣는다 (보조 처리, 직접 집계 제외)
@@ -1088,7 +1095,7 @@ func _v22_c05_extra(facility: FacilityState, slot: int, kind_id: String) -> void
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C05"):
 		return
 	var n := 0
-	ItemManager.action_source = "augment"
+	var source := _v22_aux_begin()
 	for id in ItemManager.carried_ids.duplicate():
 		if n >= 4:
 			break
@@ -1103,7 +1110,7 @@ func _v22_c05_extra(facility: FacilityState, slot: int, kind_id: String) -> void
 			if ItemManager.place_carried(id, facility, s).get("ok", false):
 				n += 1
 				break
-	ItemManager.action_source = "direct"
+	_v22_aux_end(source)
 
 
 ## 지속 효과 아이콘 갱신: 목록이 바뀔 때만 행을 새로 만들고, 매 프레임 남은 시간을 반영한다
@@ -1239,13 +1246,13 @@ func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: b
 func _v22_a05_extra(dest: StorageFacility) -> void:
 	if not (EconomyManager.v22_mode and EconomyManager.v22_a05_armed):
 		return
-	var c := dest.bounds().get_center()
+	var bounds := dest.bounds()
 	var cands: Array = []
 	for v: ItemView in views.values():
 		var it: ItemInstance = v.item
-		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it) and it.world_position.distance_to(c) <= StorageService.PICKUP_RANGE:
+		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it) and _distance_to_shelf(it.world_position, bounds) <= StorageService.PICKUP_RANGE:
 			cands.append(it)
-	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(c) < b.world_position.distance_to(c))
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _distance_to_shelf(a.world_position, bounds) < _distance_to_shelf(b.world_position, bounds))
 	var n := 0
 	for it: ItemInstance in cands:
 		if n >= 3:
@@ -1254,6 +1261,10 @@ func _v22_a05_extra(dest: StorageFacility) -> void:
 			n += 1
 	if n > 0:
 		EconomyManager.v22_a05_armed = false
+
+
+func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
+	return point.distance_to(point.clamp(bounds.position, bounds.end))
 
 
 ## D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (보스 · 중간보스 제외). 불가하면 그냥 가방에 둔다
@@ -1320,26 +1331,28 @@ func _v22_direct_ship(item: ItemInstance) -> bool:
 
 ## A06 마법 도서관: 클릭한 품목만 최대 6개 (거리 무관, 여유 칸 준수). 성공하면 충전 소모
 func _v22_remote_pick(item: ItemInstance) -> bool:
-	if item.state != ItemInstance.State.INCOMING or item.data.item_id == ScrollEffects.SCROLL_ITEM_ID or not ItemManager.has_room():
+	if item.state != ItemInstance.State.INCOMING or item.data.item_id == ScrollEffects.SCROLL_ITEM_ID or not ItemManager.has_room() or DungeonManager.is_protected(item):
 		return false
+	if not ItemManager.try_pick_up(item, item.world_position):
+		return false
+	EconomyManager.v22_a06_armed = false
+	var origin := item.world_position
 	var kind := str(item.data.item_id)
 	var cands: Array = []
 	for v: ItemView in views.values():
 		var it: ItemInstance = v.item
 		if it.state == ItemInstance.State.INCOMING and str(it.data.item_id) == kind and not DungeonManager.is_protected(it):
 			cands.append(it)
-	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(item.world_position) < b.world_position.distance_to(item.world_position))
-	var n := 0
-	var prev := ItemManager.action_source
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(origin) < b.world_position.distance_to(origin))
+	var source := _v22_aux_begin()
+	var count := 1
 	for it: ItemInstance in cands:
-		if n >= 6 or not ItemManager.has_room():
+		if count >= 6 or not ItemManager.has_room():
 			break
 		if ItemManager.try_pick_up(it, it.world_position):
-			n += 1
-	ItemManager.action_source = prev
-	if n > 0:
-		EconomyManager.v22_a06_armed = false
-	return n > 0
+			count += 1
+	_v22_aux_end(source)
+	return true
 
 
 ## M06 질풍가도: 최근 3초 경로의 기본 반경 안 물건을 최근 위치 우선으로 최대 5개 (보조)
@@ -1411,8 +1424,6 @@ func _v22_cut_cd(id: String, amount: float) -> float:
 ## A04 마력 순환: 서로 다른 수동 스킬(대시 제외)을 쓰면 직전 스킬의 남은 시간을 20% 줄인다 (시전 1회당 1번)
 func _v22_a04_on_use(id: String) -> void:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("A04")) or id == "dash":
-		return
-	if _active_cooldown(id)[0] > 0.0:
 		return
 	var prev := EconomyManager.v22_a04_last
 	EconomyManager.v22_a04_last = id

@@ -58,6 +58,7 @@ func test_held_cards_are_excluded() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var out := AugmentV22Draw.draw(_cards(), "normal", {"held": ["M01", "M02", "M03", "C01"]}, rng)
+	expect(out["offers"].size() == 3, "held fixture still yields three cards")
 	for c: Dictionary in out["offers"]:
 		expect(not ["M01", "M02", "M03", "C01"].has(c["id"]), "held %s excluded" % c["id"])
 
@@ -67,6 +68,7 @@ func test_blocked_cards_are_excluded() -> void:
 	rng.seed = 9
 	var blocked := ["O06", "O07", "C06", "C07", "M07", "A06"]
 	var out := AugmentV22Draw.draw(_cards(), "epic", {"blocked": blocked}, rng)
+	expect(out["offers"].size() == 3, "blocked fixture still yields three cards")
 	for c: Dictionary in out["offers"]:
 		expect(not blocked.has(c["id"]), "blocked %s excluded" % c["id"])
 

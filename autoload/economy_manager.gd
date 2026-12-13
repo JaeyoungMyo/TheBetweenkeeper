@@ -24,7 +24,6 @@ var offers: Array = []
 var v22_mode := false
 var v22: AugmentV22Round = AugmentV22Round.new()
 ## 새 판에서 V2.2 를 켤지 (기본 꺼짐: 플레이테스트 빌드에서만 켠다)
-const V22_DEFAULT_ON := false
 var rng := RandomNumberGenerator.new()
 
 
@@ -36,7 +35,7 @@ func _init() -> void:
 
 
 ## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
-func reset_run() -> void:
+func reset_run(enable_v22 := false) -> void:
 	augments = {}
 	shelves_full = false
 	run_rebirth = 0
@@ -45,7 +44,7 @@ func reset_run() -> void:
 	run_stats = {}
 	offers = []
 	v22 = AugmentV22Round.new()
-	v22_mode = V22_DEFAULT_ON
+	v22_mode = enable_v22
 	v22_walk_sec = 0.0
 	v22_counts = {"pick": 0, "store": 0}
 	v22_timers = {}
@@ -350,13 +349,22 @@ func v22_close() -> void:
 
 
 ## V2.2 리롤: 무료 먼저 (런 잔여 무료 소진), 그다음 유료 (회차 안에서 3 → 6). 새 집합이 없으면 아무것도 차감하지 않는다
+var v22_reroll_error := ""
+
+
 func _reroll_v22() -> bool:
-	var r := v22.reroll(run_id, held_ids(), v22_blocked())
-	if not bool(r["ok"]):
+	v22_reroll_error = ""
+	if v22.rerolls_used >= AugmentV22Round.MAX_REROLLS_PER_ROUND:
+		v22_reroll_error = "round_limit"
 		return false
 	var free := free_rerolls > 0
 	var cost := 0 if free else v22.next_paid_price()
 	if not free and run_sp < cost:
+		v22_reroll_error = "insufficient_sp"
+		return false
+	var r := v22.reroll(run_id, held_ids(), v22_blocked())
+	if not bool(r["ok"]):
+		v22_reroll_error = str(r["reason"])
 		return false
 	if free:
 		free_rerolls -= 1

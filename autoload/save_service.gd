@@ -21,6 +21,12 @@ func save_point(point: String) -> bool:
 	return ok
 
 
+## 수면에서 정상적으로 나갈 때만 남은 시간을 체크포인트에 갱신한다.
+func save_v22_sleep() -> void:
+	if EconomyManager.v22_mode and DungeonManager.flow.state == DungeonFlow.State.SLEEP:
+		save_point("dungeon_clear")
+
+
 func has_save() -> bool:
 	if DebugPlay.active:
 		return DebugPlay.save_present

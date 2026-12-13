@@ -98,10 +98,12 @@ func _on_rebirth_pressed() -> void:
 	if fresh:
 		MetaService.rebirth()
 	SaveService.delete_save()
-	go_to_menu()
+	go_to_menu(false)
 
 
-func go_to_menu() -> void:
+func go_to_menu(save_sleep := true) -> void:
+	if save_sleep:
+		SaveService.save_v22_sleep()
 	# 진행 중 · 대기 중 긴급 요청을 정리한다 (사이렌 · 요청 타이머 · 실패 소리가 메인 메뉴로 넘어가지 않게, QA S-1).
 	# 판 진행은 마지막 저장에서 이어지므로 여기서 지워도 된다
 	DungeonManager.quests.clear_pending()
@@ -120,6 +122,8 @@ func _process(_delta: float) -> void:
 	if _settings != null and _settings.visible:
 		return
 	if Input.is_action_just_pressed("pause"):
+		if Engine.get_process_frames() == DebugMenu.handled_escape_frame:
+			return
 		# 도감을 방금 닫은 같은 입력은 메뉴를 다시 열지 않는다
 		if Engine.get_process_frames() == _codex_closed_frame:
 			return

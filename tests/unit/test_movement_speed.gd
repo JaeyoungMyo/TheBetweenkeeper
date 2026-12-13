@@ -5,6 +5,7 @@ extends TestBase
 func test_speed_does_not_change_with_carried_items() -> void:
 	ItemManager.reset_run()
 	var p := PlayerController.new()
+	Engine.get_main_loop().root.add_child(p)
 	var before := p.current_speed()
 	ItemManager.bag_size = 5
 	for i in 5:

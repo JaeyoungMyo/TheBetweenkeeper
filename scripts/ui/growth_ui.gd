@@ -50,6 +50,9 @@ func refresh_hud() -> void:
 func open_run_end(done: Callable) -> void:
 	EconomyManager.refresh_offers()
 	if EconomyManager.offers.is_empty():
+		if EconomyManager.v22_mode and EconomyManager.v22.is_active():
+			EconomyManager.v22_close()
+			SaveService.save_point("dungeon_clear")
 		if done.is_valid():
 			done.call()
 		return
@@ -59,6 +62,8 @@ func open_run_end(done: Callable) -> void:
 	_skip_armed = false
 	_message = ""
 	open()
+	if EconomyManager.v22_mode:
+		SaveService.save_point("dungeon_clear")
 
 
 ## 처음 골라 둘 카드: 살 수 있는 첫 카드 (없으면 맨 왼쪽). Enter 만 눌러도 "SP 부족" 에 막히지 않게
@@ -173,6 +178,9 @@ func _rebuild() -> void:
 	var reroll_btn := Button.new()
 	reroll_btn.name = "reroll-button"
 	reroll_btn.text = "리롤 (R)  ·  무료 %d회 남음" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "리롤 (R)  ·  %d SP" % EconomyManager.reroll_price()
+	if EconomyManager.v22_mode and EconomyManager.v22.rerolls_used >= AugmentV22Round.MAX_REROLLS_PER_ROUND:
+		reroll_btn.text = "리롤 소진 (2/2)"
+		reroll_btn.disabled = true
 	reroll_btn.focus_mode = Control.FOCUS_NONE
 	reroll_btn.pressed.connect(_reroll)
 	foot.add_child(reroll_btn)
@@ -187,7 +195,7 @@ func _rebuild() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(status)
 	var hint := Label.new()
-	hint.text = "카드 클릭 · 또는 ←→ 고르고 Enter · R 리롤 · Esc 넘기기 (넘기면 이 증강은 다시 못 봐요)"
+	hint.text = "카드 클릭 · 또는 ←→ 고르고 Enter · R 리롤 · Esc 넘기기"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
 
@@ -290,7 +298,7 @@ func _buy(index: int) -> void:
 func _request_skip() -> void:
 	if not _skip_armed:
 		_skip_armed = true
-		_message = "정말 넘길까요? Esc 또는 Enter 를 한 번 더 누르세요"
+		_message = "이번 증강을 선택하지 않고 넘어가시겠습니까?\n이번 획득 기회는 사라지며, 표시된 증강은 이후 다시 등장할 수 있습니다."
 		_rebuild()
 		return
 	_finish()
@@ -321,7 +329,13 @@ func _reroll() -> void:
 			# V2.2: 리롤 한 번을 저장한다 (로드해도 횟수 · 후보가 되돌아가지 않도록)
 			SaveService.save_point("dungeon_clear")
 	else:
-		_message = "SP 가 모자라요"
+		match EconomyManager.v22_reroll_error if EconomyManager.v22_mode else "insufficient_sp":
+			"round_limit":
+				_message = "리롤 소진 (2/2)"
+			"insufficient_sp":
+				_message = "SP 가 모자라요"
+			_:
+				_message = "바꿀 수 있는 후보가 없어요"
 	_rebuild()
 
 

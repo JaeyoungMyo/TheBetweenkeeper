@@ -29,16 +29,13 @@ func test_c02_bonus_only_while_timer_active() -> void:
 	expect(AugmentV22Effects.is_implemented("C02"), "C02 implemented")
 
 
-func test_direct_store_counts_and_source_resets() -> void:
+func test_direct_store_event_counts() -> void:
 	var e = Engine.get_main_loop().root.get_node("EconomyManager")
-	e.v22_counts = {"pick": 0, "store": 0}
-	e.v22_on_direct_store(1)
-	expect(e.v22_counts["store"] == 1, "direct store counted")
-	var im = Engine.get_main_loop().root.get_node("ItemManager")
-	im.action_source = "auto"
-	im.action_source = "direct"
-	expect(im.action_source == "direct", "source resets to direct")
-	e.v22_counts = {"pick": 0, "store": 0}
+	var before: int = e.v22_counts["store"]
+	e.v22_on_direct_store(10001)
+	expect(e.v22_counts["store"] == before + 1, "direct store counted")
+	e.v22_first_store.erase(10001)
+	e.v22_counts["store"] = before
 
 
 func test_c03_doubles_store_range_only_with_one_item() -> void:
@@ -126,12 +123,12 @@ func test_m02_m05_r01_move_bonus() -> void:
 	expect(AugmentV22Effects.is_implemented("C01") and AugmentV22Effects.is_implemented("M02") and AugmentV22Effects.is_implemented("M05") and AugmentV22Effects.is_implemented("R01"), "M02 M05 C01 R01 implemented")
 
 
-func test_all_42_cards_are_implemented() -> void:
+func test_all_42_cards_are_registered_in_effect_registry() -> void:
 	var n := 0
 	for c in AugmentV22Round.cards():
 		if AugmentV22Effects.is_implemented(str(c["id"])):
 			n += 1
-	expect(AugmentV22Round.cards().size() == 42 and n == 42, "all 42 V2.2 cards implemented (got %d)" % n)
+	expect(AugmentV22Round.cards().size() == 42 and n == 42, "all 42 V2.2 IDs in effect registry (got %d)" % n)
 
 
 func test_r06_last_chance_once_per_run() -> void:
@@ -176,12 +173,18 @@ func test_debug_play_protects_meta_and_save_files() -> void:
 	var meta = Engine.get_main_loop().root.get_node("MetaService")
 	var e = Engine.get_main_loop().root.get_node("EconomyManager")
 	var saved_path: String = meta.path
+	var saved_points: int = meta.points
+	var saved_aug: Dictionary = e.augments.duplicate()
+	var saved_mode: bool = e.v22_mode
+	var original_save := FileAccess.get_file_as_bytes(SaveService.PATH) if FileAccess.file_exists(SaveService.PATH) else PackedByteArray()
 	var meta_path := "user://meta_debug_play_test.cfg"
 	meta.path = meta_path
 	meta.points = 7
 	meta.save_meta()  # 실제 테스트용 파일에만 쓴다
 	var before := FileAccess.get_file_as_string(meta_path)
-	var save_before := FileAccess.file_exists(SaveService.PATH)
+	SaveService.save_point("village_clear")
+	var save_before := FileAccess.get_sha256(SaveService.PATH)
+	expect(not save_before.is_empty(), "real save fixture exists")
 	DebugPlay.enter()
 	meta.points = 999
 	meta.codex_augments = ["TEST"]
@@ -189,10 +192,20 @@ func test_debug_play_protects_meta_and_save_files() -> void:
 	expect(FileAccess.get_file_as_string(meta_path) == before, "test mode does not write the permanent meta file")
 	SaveService._write("debug-only")
 	expect(SaveService.has_save() and SaveService._read() == "debug-only", "test mode keeps the save in memory")
-	expect(FileAccess.file_exists(SaveService.PATH) == save_before, "test mode does not touch the real save file")
+	expect(FileAccess.get_sha256(SaveService.PATH) == save_before, "test mode does not touch the real save file")
 	e.debug_v22_grant("M01")
 	DebugPlay.end()
 	expect(meta.points == 7 and not meta.codex_augments.has("TEST"), "ending the test restores permanent data")
 	expect(not SaveService.has_save() or SaveService._read() != "debug-only", "ending the test discards the memory save")
+	expect(FileAccess.get_sha256(SaveService.PATH) == save_before, "real save unchanged after exiting debug")
 	meta.path = saved_path
+	meta.points = saved_points
+	e.augments = saved_aug
+	e.v22_mode = saved_mode
+	if original_save.is_empty():
+		SaveService.delete_save()
+	else:
+		var original := FileAccess.open(SaveService.PATH, FileAccess.WRITE)
+		original.store_buffer(original_save)
+		original.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(meta_path))

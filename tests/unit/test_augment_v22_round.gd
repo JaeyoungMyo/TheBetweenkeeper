@@ -85,3 +85,55 @@ func test_pending_state_survives_save_and_opens_offers() -> void:
 	var restored := AugmentV22Round.from_dict(before.to_dict())
 	var offers := restored.open(4, 61, [])
 	expect(offers.size() == 3 and restored.stage == "offered", "pending restores into offered")
+
+
+func test_reroll_prefers_unseen_and_preserves_round_history() -> void:
+	for seed_value in [5, 919, 20261124]:
+		var round_state := AugmentV22Round.new()
+		round_state.mark_pending(1)
+		round_state.open(1, seed_value, [])
+		var initial := round_state.offer_ids.duplicate()
+		var next := round_state.reroll(seed_value, [])
+		expect(next.get("ok", false), "first reroll has a replacement set")
+		var ids: Array = next.get("new_ids", [])
+		expect(ids.size() == 3 and ids.all(func(id): return not initial.has(id)), "six eligible cards allow a disjoint first reroll")
+		round_state.commit_reroll(int(next["next_index"]), ids, true)
+		round_state = AugmentV22Round.from_dict(round_state.to_dict())
+		expect(round_state.seen_ids.size() == 6, "seen sets survive save/load")
+		var third := round_state.reroll(seed_value, [])
+		expect(third.get("ok", false), "previous candidates can be reused once the unseen pool is exhausted")
+		expect(not AugmentV22Round._same_set(ids, third.get("new_ids", [])), "reordering the same cards does not count")
+
+
+func test_skipping_allows_later_reappearance_but_held_cards_are_excluded() -> void:
+	var round_state := AugmentV22Round.new()
+	round_state.mark_pending(1)
+	round_state.open(1, 919, [])
+	var skipped := round_state.offer_ids.duplicate()
+	round_state.skip_done()
+	var held := [skipped[0]]
+	round_state.mark_pending(7)
+	var blocked: Array = []
+	for card: Dictionary in AugmentV22Round.cards():
+		if not skipped.has(card["id"]):
+			blocked.append(card["id"])
+	round_state.open(7, 919, held, blocked)
+	expect(round_state.offer_ids.size() == 2 and not round_state.offer_ids.has(held[0]), "unselected previous cards can return while a held card cannot")
+
+
+func test_reroll_reasons_and_failed_draw_keep_sp_and_use_count() -> void:
+	EconomyManager.reset_run(true)
+	var round_state := EconomyManager.v22
+	round_state.mark_pending(1)
+	round_state.open(1, 919, [])
+	EconomyManager.free_rerolls = 0
+	EconomyManager.set_run_sp(0)
+	expect(not EconomyManager.reroll() and EconomyManager.v22_reroll_error == "insufficient_sp", "SP shortage is reported separately")
+	EconomyManager.set_run_sp(20)
+	for card: Dictionary in AugmentV22Round.cards():
+		var id: String = card["id"]
+		if not round_state.offer_ids.has(id):
+			EconomyManager.augments[id] = 1
+	expect(not EconomyManager.reroll() and EconomyManager.run_sp == 20 and round_state.rerolls_used == 0, "same candidate set cannot spend SP or a reroll")
+	round_state.rerolls_used = 2
+	expect(not EconomyManager.reroll() and EconomyManager.v22_reroll_error == "round_limit", "exhausted rerolls are reported separately")

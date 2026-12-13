@@ -25,7 +25,8 @@ static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool)
 		return false
 	if item.state != ItemInstance.State.INCOMING:
 		return false
-	return item.world_position.distance_to(player_pos) <= pickup_range()
+	var kind_mul := EconomyManager.v22_item_pick_mul(item) if ItemManager.action_source == "direct" else 1.0
+	return item.world_position.distance_to(player_pos) <= pickup_range() * kind_mul
 
 
 ## 선반 테두리까지의 거리로 "선반 앞" 을 판정

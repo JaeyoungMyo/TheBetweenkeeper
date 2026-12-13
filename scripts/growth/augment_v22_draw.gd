@@ -15,6 +15,7 @@ const FIRST_OFFER_ALLOW := ["M04", "C04", "C05", "O04", "D04", "A05"]
 static func draw(cards: Array, rarity: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var held: Array = ctx.get("held", [])
 	var previous: Array = ctx.get("previous", [])
+	var seen: Array = ctx.get("seen", previous)
 	var blocked: Array = ctx.get("blocked", [])
 	var first: bool = bool(ctx.get("first", false))
 
@@ -46,27 +47,34 @@ static func draw(cards: Array, rarity: String, ctx: Dictionary, rng: RandomNumbe
 	var prev_sorted := previous.duplicate()
 	prev_sorted.sort()
 
-	for level in [0, 1, 2, 3]:
-		var ok: Array = []
-		for t: Array in triples:
-			# 같은 집합이면 리롤 무효 (순서 무시)
-			if not previous.is_empty() and _same_set(t, prev_sorted):
-				continue
-			if _satisfies(t, level, held_tags, held_fams, min_fam_count, previous):
-				ok.append(t)
-		if not ok.is_empty():
-			var pick: Array = ok[rng.randi_range(0, ok.size() - 1)]
-			return {"offers": _shuffled(pick, rng), "level": level, "reason": ""}
+	var best: Array = []
+	var best_repeats := OFFER_COUNT + 1
+	var best_level := 4
+	for triple: Array in triples:
+		if not previous.is_empty() and _same_set(triple, prev_sorted):
+			continue
+		var repeats := 0
+		for card: Dictionary in triple:
+			repeats += int(seen.has(card["id"]))
+		if repeats > best_repeats:
+			continue
+		var level := 0
+		while not _satisfies(triple, level, held_tags, held_fams, min_fam_count):
+			level += 1
+		if repeats < best_repeats or level < best_level:
+			best.clear()
+			best_repeats = repeats
+			best_level = level
+		if level == best_level:
+			best.append(triple)
+	if best.is_empty():
+		return {"offers": [], "level": -1, "reason": "no_new_set"}
+	var pick: Array = best[rng.randi_range(0, best.size() - 1)]
+	return {"offers": _shuffled(pick, rng), "level": best_level, "reason": ""}
 
-	return {"offers": _shuffled(pool.slice(0, OFFER_COUNT), rng), "level": 4, "reason": "forced_fallback"}
 
-
-## 제약 단계
-## 0: 계열 3종 서로 다름 + 연계 1 (보유 태그와 공유) + 확장 1 (보유 최소 계열) + 직전 3장 중 신규 우선
-## 1: 계열 3종 서로 다름 + 연계 1 (보유 있을 때)
-## 2: 계열 3종 서로 다름
-## 3: 같은 집합 제외만 (직전 겹침 최소)
-static func _satisfies(t: Array, level: int, held_tags: Array, held_fams: Dictionary, min_fam: int, previous: Array) -> bool:
+## 미등장 수가 같으면 기존 계열·연계 조건의 가장 엄격한 단계를 사용한다.
+static func _satisfies(t: Array, level: int, held_tags: Array, held_fams: Dictionary, min_fam: int) -> bool:
 	if level <= 2:
 		var fams := {}
 		for c: Dictionary in t:

@@ -77,9 +77,20 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"tutorial_done": tutorial_done,
 		"village_visits": village_visits,
 		"items": items,
+		"next_item_id": ItemManager._next_id,
+		"sleep_left": _sleep_checkpoint(),
 		"shelves": shelves,
 		"ext": DungeonManager.ext_capture(),
 	}
+
+
+static func _sleep_checkpoint() -> Variant:
+	var flow := DungeonManager.flow
+	if flow.state == DungeonFlow.State.SLEEP:
+		return flow.sleep_left
+	if flow.state == DungeonFlow.State.VILLAGE_HANDOFF:
+		return 0.0
+	return null
 
 
 ## 저장값을 자동 로드 (아이템 · SP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
@@ -100,7 +111,11 @@ static func restore(d: Dictionary) -> void:
 		item.world_position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
 		ItemManager.items[item.instance_id] = item
 		max_id = maxi(max_id, item.instance_id)
-	ItemManager._next_id = max_id + 1
+	var actions: Dictionary = d.get("v22_run", {})
+	for key in ["first_pick", "first_store"]:
+		for id in actions.get(key, []):
+			max_id = maxi(max_id, int(id))
+	ItemManager._next_id = maxi(max_id + 1, int(d.get("next_item_id", 1)))
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
