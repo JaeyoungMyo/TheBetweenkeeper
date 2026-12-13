@@ -15,6 +15,7 @@ func _ready() -> void:
 	panel.add_child(_box)
 	panel.hide()
 	add_child(panel)
+	_v22_init()
 	if menu_mode:
 		# 메인 메뉴에서 연 것: 방 (창고) 이 없으므로 판을 시작하거나 초기화하는 것만 쓴다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
@@ -26,6 +27,7 @@ func _ready() -> void:
 
 ## 창고 (방) 안에서 쓰는 테스트 버튼
 func _build_room_actions() -> void:
+		_add("증강 테스트 (V2.2) 창 열기", _v22_toggle)
 		_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
 		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
 		_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
@@ -102,4 +104,99 @@ func fill_floor_to_limit() -> void:
 		var id: String = room.ITEM_IDS.pick_random()
 		var item = room.add_item(load("res://data/items/%s.tres" % id), room.player.feet_position())
 		item.state = ItemInstance.State.INCOMING
+
+
+## ---- V2.2 증강 테스트 창 (디버그 빌드 전용, 기능 위주) ----
+const V22_FAMILY_ORDER := ["move", "carry", "sort", "deliver", "magic", "crisis"]
+const V22_FAMILY_NAMES := {"move": "이동", "carry": "운반", "sort": "정리", "deliver": "배송", "magic": "마법", "crisis": "위기"}
+const V22_RARITY_NAMES := {"normal": "일반", "rare": "레어", "epic": "에픽"}
+const V22_RARITY_COLORS := {"normal": Color(0.9, 0.9, 0.9), "rare": Color(0.4, 0.7, 1.0), "epic": Color(0.8, 0.5, 1.0)}
+
+var _v22_panel := PanelContainer.new()
+var _v22_box := VBoxContainer.new()
+var _v22_held := Label.new()
+var _v22_status := Label.new()
+
+
+func _v22_init() -> void:
+	_v22_panel.position = Vector2(20, 40)
+	var wrap := VBoxContainer.new()
+	wrap.add_child(_v22_held)
+	var clear_btn := Button.new()
+	clear_btn.text = "보유 증강 전부 해제 (이번 판 테스트 초기화)"
+	clear_btn.pressed.connect(func() -> void:
+		EconomyManager.debug_v22_clear()
+		_v22_status.text = "보유 증강을 모두 해제했습니다"
+		_v22_rebuild())
+	wrap.add_child(clear_btn)
+	wrap.add_child(_v22_status)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(620, 560)
+	_v22_box.custom_minimum_size.x = 600
+	scroll.add_child(_v22_box)
+	wrap.add_child(scroll)
+	_v22_panel.add_child(wrap)
+	_v22_panel.hide()
+	add_child(_v22_panel)
+
+
+func _v22_toggle() -> void:
+	_v22_panel.visible = not _v22_panel.visible
+	if _v22_panel.visible:
+		_v22_rebuild()
+
+
+func _v22_reason(id: String) -> String:
+	match id:
+		"A01":
+			return "필요 조건: 대시 외 수동 쿨타임 스킬 1개 이상"
+		"A04":
+			return "필요 조건: 수동 스킬 2종 이상 (대시 제외)"
+	return "필요 조건 미충족"
+
+
+func _v22_grant(id: String) -> void:
+	var r: Dictionary = EconomyManager.debug_v22_grant(id)
+	_v22_status.text = ("획득: %s" % id) if r["ok"] else ("실패 (%s): %s" % [id, r["reason"]])
+	_v22_rebuild()
+
+
+func _v22_rebuild() -> void:
+	for c in _v22_box.get_children():
+		c.queue_free()
+	var held: Array = EconomyManager.augments.keys()
+	_v22_held.text = "보유 (%d): %s" % [held.size(), ", ".join(held)]
+	var blocked: Array = EconomyManager.v22_blocked()
+	for family in V22_FAMILY_ORDER:
+		var head := Label.new()
+		head.text = "■ %s" % V22_FAMILY_NAMES[family]
+		_v22_box.add_child(head)
+		for card: Dictionary in AugmentV22Round.cards():
+			if str(card["family"]) != family:
+				continue
+			var id := str(card["id"])
+			var rarity := str(card["rarity"])
+			var row := HBoxContainer.new()
+			var info := Label.new()
+			info.text = "[%s] %s (%s)\n%s" % [V22_RARITY_NAMES.get(rarity, rarity), card["name"], id, card["desc"]]
+			info.add_theme_color_override("font_color", V22_RARITY_COLORS.get(rarity, Color.WHITE))
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.custom_minimum_size.x = 460
+			var btn := Button.new()
+			if EconomyManager.augments.has(id):
+				btn.text = "보유"
+				btn.disabled = true
+			elif blocked.has(id):
+				btn.text = "불가"
+				btn.disabled = true
+			else:
+				btn.text = "획득"
+			btn.pressed.connect(_v22_grant.bind(id))
+			row.add_child(info)
+			row.add_child(btn)
+			_v22_box.add_child(row)
+			if not EconomyManager.augments.has(id) and blocked.has(id):
+				var why := Label.new()
+				why.text = "  ↳ " + _v22_reason(id)
+				_v22_box.add_child(why)
 

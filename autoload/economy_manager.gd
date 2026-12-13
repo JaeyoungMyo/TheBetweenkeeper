@@ -473,13 +473,14 @@ func reroll(items: Node = null, room: Node = null) -> bool:
 
 
 ## 증강 적용. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다 (SP 는 buy_offer 가 낸다)
-func choose_augment(id: String, items: Node, room: Node = null) -> bool:
+func choose_augment(id: String, items: Node, room: Node = null, record := true) -> bool:
 	if v22_mode:
 		# V2.2 카드: 한 판에 한 번만. 효과 처리기는 계열별로 붙인다 (아직 없는 카드는 보유 기록만)
 		if AugmentV22Round.card_by_id(id).is_empty() or augments.get(id, 0) >= 1:
 			return false
 		augments[id] = 1
-		MetaService.record_augment(id)
+		if record:
+			MetaService.record_augment(id)
 		return true
 	for a: Dictionary in augment_table:
 		if a["id"] == id and augments.get(id, 0) < int(a["max"]) and augment_valid(id):
@@ -494,7 +495,8 @@ func choose_augment(id: String, items: Node, room: Node = null) -> bool:
 				if not room.add_slot_next():
 					return false
 			augments[id] = augments.get(id, 0) + 1
-			MetaService.record_augment(id)
+			if record:
+				MetaService.record_augment(id)
 			return true
 	return false
 
@@ -736,3 +738,32 @@ func v22_r06_start() -> bool:
 ## V2.2 R06 테스트 · 개발자용 확인: 판당 1회 제한
 func v22_r06_test_state() -> Dictionary:
 	return {"used": v22_r06_used, "active": v22_r06_active, "left": v22_r06_left}
+
+
+## ---- V2.2 개발자 테스트 (디버그 빌드 전용) ----
+## 디버그 빌드에서만 켜진다. 세이브 쓰기 · 영구 도감 기록을 건너뛰어 일반 세이브와 영구 데이터를 건드리지 않는다
+var v22_debug_granted := false
+
+
+## 증강 즉시 획득 (기존 choose_augment 의 V2.2 경로 재사용). {"ok": bool, "reason": String}
+func debug_v22_grant(id: String) -> Dictionary:
+	if not OS.is_debug_build():
+		return {"ok": false, "reason": "디버그 빌드에서만 쓸 수 있습니다"}
+	if AugmentV22Round.card_by_id(id).is_empty():
+		return {"ok": false, "reason": "없는 증강: %s" % id}
+	if augments.has(id):
+		return {"ok": false, "reason": "이미 보유 중"}
+	if v22_blocked().has(id):
+		return {"ok": false, "reason": "필요 조건 미충족"}
+	v22_mode = true
+	v22_debug_granted = true
+	var ok := choose_augment(id, ItemManager, null, false)
+	return {"ok": ok, "reason": "" if ok else "획득 실패"}
+
+
+## 테스트 증강 전부 해제 (이번 판 V2.2 상태 초기화). 영구 데이터는 건드리지 않는다
+func debug_v22_clear() -> void:
+	augments.clear()
+	v22_timers = {}
+	_v22_reset_run_state()
+	v22_debug_granted = true

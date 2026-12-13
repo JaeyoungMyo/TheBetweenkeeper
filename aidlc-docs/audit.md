@@ -5384,3 +5384,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "다음과 같이 최종 결정할게 … R06 입고 정지 보완 필수 … R05 자가 발동은 허용 … 커밋 및 push, master 병합 금지"
 **AI Response**: R06 발동 중에는 전투 · 쉬는 시간 · 요청 타이머 · 수면 · 전투 종료 입고를 멈추고, 이동과 창고 조작은 허용. 전투 종료 입고는 정지 중에 일어나지 않으므로 중복 · 유실 없음. 판당 1회 유지 (테스트 추가). M07 기준 선반을 모든 직접 적재 선반으로 바꿨다 (저장 포함). D06 은 보스 · 중간보스 제외 확인. R05 는 자가 발동 허용, 재귀 없음 (보조 적재는 집계 · 발동 제외). 바꾼 파일: autoload/dungeon_manager.gd, autoload/economy_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 31, 전체 344 pass / 0 fail. 개발자용 증강 지정 기능은 없음 (디버그 메뉴에 V2.2 증강 지정 항목 없음).
 **Context**: augment V2.2 lite 최종 결정 반영
+
+---
+
+## V2.2 개발자용 증강 테스트 기능 추가 (F1 디버그 메뉴)
+**Timestamp**: 2026-12-13T20:00:00+09:00
+**User Input**: "아공간 관리인 증강 V2.2 개발자용 테스트 기능을 추가해줘 … 릴리즈 빌드에서는 기능 비활성화"
+**AI Response**: 창고 F1 메뉴에 "증강 테스트 (V2.2) 창 열기" 추가. 42종을 계열별 · 등급색으로 표시, 획득 버튼 (기존 choose_augment V2.2 경로 재사용), 보유 목록, 보유 전부 해제, 미충족 사유 (A01 · A04) 표시. 디버그 빌드에서만 동작. 테스트 증강을 준 판은 세이브 쓰기 건너뜀, 영구 도감 기록 안 함. 바꾼 파일: autoload/economy_manager.gd, autoload/save_service.gd, scripts/ui/debug_menu.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 32 pass, 전체 345 pass / 0 fail. 실제 플레이 검증 없음.
+**Context**: augment V2.2 개발자 테스트 기능

@@ -13,6 +13,8 @@ var shelves_provider: Callable
 
 ## point: "dungeon_clear" 또는 "village_clear". 실패해도 게임은 계속 (메시지만)
 func save_point(point: String) -> bool:
+	if EconomyManager.v22_debug_granted:
+		return true  # V2.2 개발자 테스트로 증강을 준 판은 세이브를 쓰지 않는다 (일반 세이브 보호)
 	var shelves: Array = shelves_provider.call() if shelves_provider.is_valid() else []
 	var data := SaveData.capture(shelves, point, tutorial_done, village_visits)
 	var ok := _write(SaveCodec.encode(data))
