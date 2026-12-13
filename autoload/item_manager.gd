@@ -153,7 +153,7 @@ func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
 	MetaService.record_item(item.data.item_id)
 	item_state_changed.emit(item.instance_id, item.state)
 	if action_source == "direct":
-		EconomyManager.v22_on_direct_pick(not has_room())
+		EconomyManager.v22_on_direct_pick(item.instance_id, not has_room())
 	return true
 
 
@@ -182,8 +182,20 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	item_state_changed.emit(item_id, item.state)
 	item_stored.emit(item)
 	if action_source == "direct":
-		EconomyManager.v22_on_direct_store(facility.facility_id)
+		EconomyManager.v22_on_direct_store(item_id, facility.facility_id)
 	return result
+
+
+## V2.2 보조 배치: 바닥(INCOMING) 아이템을 선반 칸에 넣는다. 신규 집계 · 충전과 무관 (복구 · 직송 · 보조 적재용)
+func floor_into(item: ItemInstance, facility: FacilityState, slot: int) -> bool:
+	if item.state != ItemInstance.State.INCOMING:
+		return false
+	item.state = ItemInstance.State.CARRIED
+	if StorageService.place_into_facility(item, facility, slot)["ok"]:
+		item_state_changed.emit(item.instance_id, item.state)
+		return true
+	item.state = ItemInstance.State.INCOMING
+	return false
 
 
 func take_out(item: ItemInstance, facility: FacilityState) -> bool:

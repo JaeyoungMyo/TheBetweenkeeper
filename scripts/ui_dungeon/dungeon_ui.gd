@@ -81,6 +81,7 @@ func _ready() -> void:
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
+	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("최후의 야근! %d초 안에 바닥을 정리하고 선반에 넣으세요" % ceili(sec), Color(1, 0.8, 0.3)))
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
@@ -97,6 +98,7 @@ func _ready() -> void:
 	room.zone_click_rect = DELIVERY_SHELF  # 전달 영역 클릭 (마우스)
 	room.keep_for_quest = Callable(self, "wants_for_quest")
 	room.zone_deliver = Callable(self, "deliver_ids")
+	room.express_deliver = Callable(self, "_express_deliver")
 	room.zone_take_back = Callable(self, "take_back_ids")
 
 
@@ -259,6 +261,19 @@ func _deliver_item(id: int) -> void:
 ## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
 ## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
 ## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
+## V2.2 D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
+func _express_deliver(id: int) -> bool:
+	if not ItemManager.carried_ids.has(id) or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER:
+		return false
+	var item: ItemInstance = ItemManager.items[id]
+	if not wants_for_quest(item):
+		return false
+	ItemManager.carried_ids.erase(id)
+	DungeonManager.put_in_delivery(item)
+	_layout_delivery()
+	return true
+
+
 func deliver_ids(ids: Array) -> Dictionary:
 	var out := {"sucked": [], "spat": [], "reason": ""}
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():
@@ -506,7 +521,12 @@ func _on_hero_collapsed(count: int) -> void:
 		var item := stored[i]
 		var from := _shelf_center(room.shelf_of(item))
 		var spot := intake_spot()
-		if ItemManager.drop_stored(item, room.shelf_of(item), spot):
+		var origin := room.shelf_of(item)
+		var origin_slot := item.slot_index
+		if ItemManager.drop_stored(item, origin, spot):
+			item.incident_id = DungeonManager.failures.count  # V2.2 R02 · R04 · R07: 사고 태그
+			item.origin_facility = origin.facility_id
+			item.origin_slot = origin_slot
 			dropped += 1
 			flying.append([item, from])
 	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)

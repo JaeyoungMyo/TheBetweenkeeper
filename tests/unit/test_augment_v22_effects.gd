@@ -19,8 +19,8 @@ func test_m03_pickup_after_two_seconds_of_walking() -> void:
 func test_unimplemented_cards_have_no_effect_yet() -> void:
 	expect(AugmentV22Effects.is_implemented("M01"), "M01 implemented")
 	expect(AugmentV22Effects.is_implemented("M03"), "M03 implemented")
-	expect(not AugmentV22Effects.is_implemented("D02"), "D02 not implemented yet")
-	expect(AugmentV22Effects.move_bonus(["D02"], {"carried_count": 0}) == 0.0, "unimplemented D02 adds nothing")
+	expect(not AugmentV22Effects.is_implemented("ZZ99"), "ZZ99 not implemented yet")
+	expect(AugmentV22Effects.move_bonus(["ZZ99"], {"carried_count": 0}) == 0.0, "unimplemented ZZ99 adds nothing")
 
 
 func test_c02_bonus_only_while_timer_active() -> void:
@@ -32,7 +32,7 @@ func test_c02_bonus_only_while_timer_active() -> void:
 func test_direct_store_counts_and_source_resets() -> void:
 	var e = Engine.get_main_loop().root.get_node("EconomyManager")
 	e.v22_counts = {"pick": 0, "store": 0}
-	e.v22_on_direct_store()
+	e.v22_on_direct_store(1)
 	expect(e.v22_counts["store"] == 1, "direct store counted")
 	var im = Engine.get_main_loop().root.get_node("ItemManager")
 	im.action_source = "auto"
@@ -94,12 +94,12 @@ func test_o03_streak_starts_on_second_store_to_same_shelf() -> void:
 	e.v22_timers = {}
 	e.v22_last_shelf = ""
 	e.v22_streak = 0
-	e.v22_on_direct_store("shelf_a")
+	e.v22_on_direct_store(101, "shelf_a")
 	expect(not e.v22_timers.has("O03"), "first store does not start O03")
-	e.v22_on_direct_store("shelf_a")
+	e.v22_on_direct_store(102, "shelf_a")
 	expect(e.v22_timers.has("O03"), "second consecutive store starts O03")
 	e.v22_timers = {}
-	e.v22_on_direct_store("shelf_b")
+	e.v22_on_direct_store(103, "shelf_b")
 	expect(not e.v22_timers.has("O03"), "changing shelf resets the streak")
 	e.v22_mode = saved_mode
 	e.augments = saved_aug
@@ -124,3 +124,11 @@ func test_m02_m05_r01_move_bonus() -> void:
 	expect(is_equal_approx(AugmentV22Effects.move_bonus(["R01"], {"floor_high": true}), 0.25), "R01 +25% when floor high")
 	expect(AugmentV22Effects.move_bonus(["R01"], {"floor_high": false}) == 0.0, "R01 off when floor low")
 	expect(AugmentV22Effects.is_implemented("C01") and AugmentV22Effects.is_implemented("M02") and AugmentV22Effects.is_implemented("M05") and AugmentV22Effects.is_implemented("R01"), "M02 M05 C01 R01 implemented")
+
+
+func test_all_42_cards_are_implemented() -> void:
+	var n := 0
+	for c in AugmentV22Round.cards():
+		if AugmentV22Effects.is_implemented(str(c["id"])):
+			n += 1
+	expect(AugmentV22Round.cards().size() == 42 and n == 42, "all 42 V2.2 cards implemented (got %d)" % n)

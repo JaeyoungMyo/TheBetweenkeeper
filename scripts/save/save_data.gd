@@ -54,6 +54,9 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 			"state": _saved_state(item.state),
 			"facility": item.facility_id,
 			"slot": item.slot_index,
+			"inc": item.incident_id,
+			"orf": item.origin_facility,
+			"ors": item.origin_slot,
 			"pos": [item.world_position.x, item.world_position.y],
 		})
 	return {
@@ -67,6 +70,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"free_rerolls": EconomyManager.free_rerolls,
 		"v22_mode": EconomyManager.v22_mode,
 		"v22": EconomyManager.v22.to_dict(),
+		"v22_run": EconomyManager.v22_run_to_dict(),
 		"run_id": EconomyManager.run_id,
 		"augments": EconomyManager.augments.duplicate(),
 		"bag_size": ItemManager.bag_size,
@@ -90,6 +94,9 @@ static func restore(d: Dictionary) -> void:
 		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else (ItemInstance.State.TEMP if row["state"] == "temp" else ItemInstance.State.INCOMING))
 		item.facility_id = row["facility"]
 		item.slot_index = int(row["slot"])
+		item.incident_id = int(row.get("inc", 0))
+		item.origin_facility = str(row.get("orf", ""))
+		item.origin_slot = int(row.get("ors", -1))
 		item.world_position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
 		ItemManager.items[item.instance_id] = item
 		max_id = maxi(max_id, item.instance_id)
@@ -105,6 +112,7 @@ static func restore(d: Dictionary) -> void:
 	# V2.2 회차 상태 (옛 저장에는 없다 → 꺼진 채로 복원: 기존 증강 규칙 그대로)
 	EconomyManager.v22_mode = bool(d.get("v22_mode", false))
 	EconomyManager.v22 = AugmentV22Round.from_dict(d.get("v22", {}))
+	EconomyManager.v22_run_from_dict(d.get("v22_run", {}))
 	EconomyManager.run_id = int(d.get("run_id", 0))
 	DungeonManager.failures.count = int(d["failures"])
 	DungeonManager.ext_restore(d.get("ext", {}))

@@ -11,6 +11,10 @@ var state: State = State.INCOMING
 var world_position: Vector2 = Vector2.ZERO
 var facility_id: String = ""
 var slot_index: int = -1
+## V2.2 낙하 사고 (쓰러짐) 태그: 0 = 없음. 사고 번호, 원래 선반 (ID), 원래 칸
+var incident_id := 0
+var origin_facility := ""
+var origin_slot := -1
 
 
 func _init(id: int, item_data: ItemData, stage: int) -> void:

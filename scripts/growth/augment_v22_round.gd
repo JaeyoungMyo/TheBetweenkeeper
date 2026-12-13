@@ -54,7 +54,7 @@ func mark_pending(no: int) -> void:
 
 
 ## 후보를 준비한다. 이미 제시 중이면 저장된 후보를 그대로 돌려준다 (다시 뽑지 않는다)
-func open(no: int, run_seed: int, held: Array) -> Array:
+func open(no: int, run_seed: int, held: Array, blocked: Array = []) -> Array:
 	if stage == "offered":
 		return _offers_from_ids()
 	if stage == "done" or stage == "idle":
@@ -62,21 +62,21 @@ func open(no: int, run_seed: int, held: Array) -> Array:
 	dungeon_no = no
 	var rng := _rng(run_seed, dungeon_no, 0)
 	rarity = _roll_rarity(rng)
-	var res := AugmentV22Draw.draw(cards(), rarity, {"held": held, "first": dungeon_no == 1}, rng)
+	var res := AugmentV22Draw.draw(cards(), rarity, {"held": held, "blocked": blocked, "first": dungeon_no == 1}, rng)
 	offer_ids = _ids_of(res["offers"])
 	stage = "offered"
 	return res["offers"]
 
 
 ## 리롤 결과. 반환: {ok, reason, offers}. 무료 · 유료 차감은 호출한 쪽이 한다 (ok 일 때만)
-func reroll(run_seed: int, held: Array) -> Dictionary:
+func reroll(run_seed: int, held: Array, blocked: Array = []) -> Dictionary:
 	if stage != "offered":
 		return {"ok": false, "reason": "not_offered", "offers": []}
 	if rerolls_used >= MAX_REROLLS_PER_ROUND:
 		return {"ok": false, "reason": "round_limit", "offers": []}
 	var next_index := reroll_index + 1
 	var rng := _rng(run_seed, dungeon_no, next_index)
-	var res := AugmentV22Draw.draw(cards(), rarity, {"held": held, "previous": offer_ids, "first": false}, rng)
+	var res := AugmentV22Draw.draw(cards(), rarity, {"held": held, "blocked": blocked, "previous": offer_ids, "first": false}, rng)
 	var new_ids := _ids_of(res["offers"])
 	if new_ids.is_empty() or _same_set(new_ids, offer_ids):
 		return {"ok": false, "reason": "no_new_set", "offers": _offers_from_ids()}

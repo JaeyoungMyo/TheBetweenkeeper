@@ -5368,3 +5368,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 이어진행해줘"
 **AI Response**: A01 (신규 직접 적재 5개마다 남은 시간 최장인 수동 스킬 쿨타임 2초 감소, 대시 제외, 대상 없으면 이월 없음), A03 (신규 직접 수거 6개마다 다음 줍기 범위 3배, 성공 시 소모) 구현. 바꾼 파일: autoload/economy_manager.gd, scripts/storage/storage_room.gd, scripts/storage/storage_service.gd, scripts/growth/augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A04–A07, R02–R07. 제한: A03 배율은 소모 전까지 자동 줍기에도 적용될 수 있음.
 **Context**: 일반 수정 요청 (augment V2.2 lite 구현)
+
+---
+
+## 남은 증강 23종 구현 및 공통 규칙 정리 (A01 · A03 · 신규 규칙)
+**Timestamp**: 2026-12-13T12:00:00+09:00
+**User Input**: "다음과 같이 결정할게 … 42종 전체 구현까지 이어서 진행해줘 … 테스트는 실패 항목 중심으로"
+**AI Response**: 결정 반영: A01 은 대시 제외, 대시만 보유 시 후보 제외 (A04 는 수동 스킬 2종 미만 제외). A03 은 직접 줍기에만 범위 3배, 성공 시 소모. 신규 규칙: 아이템별 최초 직접 수거 · 최초 직접 적재만 '신규' (UID 기준, 저장 포함, 재적재 · 재수거 미계상). 남은 카드 구현: D02 D04 D05 D06 D07 M04 M06 M07 C04 C06 C07 O06 O07 A04 A05 A06 A07 R02 R03 R04 R05 R06 R07. 바꾼 파일: autoload/economy_manager.gd, autoload/item_manager.gd, autoload/dungeon_manager.gd, scripts/storage/storage_room.gd, storage_service.gd, player_controller.gd, item_instance.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/save/save_data.gd, scripts/growth/augment_v22_round.gd · augment_v22_effects.gd, tests. 검증: V2.2 부분 30, 전체 343 pass / 0 fail. 해석 및 제한: (1) D06 은 보스 · 중간보스 외 모든 요청을 일반 요청으로 본다. (2) R06 은 입고(전투 종료 시 입고)를 완전히 멈추지 않는다 (요청 시간 · 수면만 멈춤). (3) R05 자가 발동은 바닥 70% (24개 이상) 필요로 허용. (4) M07 원격 적재 선반은 마지막 직접 적재 선반. (5) 실제 플레이 검증 없음.
+**Context**: augment V2.2 lite 구현 (42종 전체 구현 시도)

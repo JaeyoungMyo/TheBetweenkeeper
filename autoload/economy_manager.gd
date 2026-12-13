@@ -52,10 +52,7 @@ func reset_run() -> void:
 	v22_c02_armed = true
 	v22_o02_charge = false
 	v22_a02_charge = false
-	v22_a01_progress = 0
-	v22_a01_bonus = 0
-	v22_a03_progress = 0
-	v22_a03_armed = false
+	_v22_reset_run_state()
 	v22_last_shelf = ""
 	v22_streak = 0
 	run_id = rng.randi_range(1, 2147483646)
@@ -117,6 +114,7 @@ func v22_move_bonus() -> float:
 		"d01_active": v22_timers.has("D01"),
 		"m02_active": v22_timers.has("M02"),
 		"m05_active": v22_timers.has("M05"),
+		"d05_active": v22_d05_active(),
 		"floor_high": v22_floor_high(),
 	})
 
@@ -172,6 +170,30 @@ var v22_timers: Dictionary = {}
 ## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
 var v22_c02_armed := true
 var v22_a02_charge := false
+var v22_d02_pending := false
+var v22_r07_count := {}
+var v22_clock := 0.0
+var v22_path: Array = []  # [시각, 위치] (3초 경로, 저장하지 않는다)
+var v22_first_pick := {}
+var v22_first_store := {}
+var v22_new_store := false
+var v22_a05_progress := 0
+var v22_a05_armed := false
+var v22_a06_progress := 0
+var v22_a06_armed := false
+var v22_a04_last := ""
+var v22_cd_cut := {}
+var v22_d02_charge := 0
+var v22_d04_charge := 0
+var v22_d07_streak := 0
+var v22_d07_pick := 0
+var v22_d07_store := 0
+var v22_a07_charge := false
+var v22_m07_shelf := ""
+var v22_r06_used := false
+var v22_r06_active := false
+var v22_r06_left := 0.0
+var v22_r06_stored := false
 ## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
 var v22_a01_progress := 0
 var v22_a01_bonus := 0
@@ -181,19 +203,25 @@ var v22_a03_armed := false
 
 
 ## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지
-func v22_on_direct_pick(full_now: bool) -> void:
+func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 	v22_counts["pick"] += 1
+	var first := not v22_first_pick.has(item_id)
+	if first:
+		v22_first_pick[item_id] = true  # 아이템별 첫 직접 수거만 '신규'
 	if v22_mode and augments.has("A03"):
 		if v22_a03_armed:
-			v22_a03_armed = false  # 성공 시 소모
-		else:
+			v22_a03_armed = false  # 직접 수거 성공 시 소모
+		elif first:
 			v22_a03_progress += 1
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
 				v22_a03_armed = true
-	if full_now and v22_mode and v22_c02_armed and augments.has("C02"):
+	if first and full_now and v22_mode and v22_c02_armed and augments.has("C02"):
 		v22_timers["C02"] = 5.0
 		v22_c02_armed = false
+	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
+	if full_now and v22_mode and augments.has("M07"):
+		v22_m07_shelf = v22_last_shelf
 	_v22_rearm()
 
 
@@ -202,18 +230,41 @@ var v22_last_shelf := ""
 var v22_streak := 0
 
 
-func v22_on_direct_store(sid: String = "") -> void:
+func v22_on_direct_store(item_id: int, sid: String = "") -> void:
 	v22_counts["store"] += 1
-	if v22_mode and augments.has("A01"):
+	if v22_r06_active:
+		v22_r06_stored = true  # 최후의 야근 중 직접 적재
+	var first := not v22_first_store.has(item_id)
+	v22_new_store = first
+	if first:
+		v22_first_store[item_id] = true  # 아이템별 첫 직접 적재만 '신규'
+		if v22_mode:
+			_v22_store_new(sid)
+	_v22_rearm()
+
+
+## 신규 직접 적재 1회 (UNIQUE 는 호출 전에 걸러진다)
+func _v22_store_new(sid: String) -> void:
+	if augments.has("A01"):
 		v22_a01_progress += 1
 		if v22_a01_progress >= 5:
 			v22_a01_progress = 0
 			v22_a01_bonus += 1
+	if augments.has("A05"):
+		v22_a05_progress += 1
+		if v22_a05_progress >= 8:
+			v22_a05_progress = 0
+			v22_a05_armed = true
+	if augments.has("A06"):
+		v22_a06_progress += 1
+		if v22_a06_progress >= 10:
+			v22_a06_progress = 0
+			v22_a06_armed = true
 	# M02 가벼운 발걸음: 새 물건을 적재하면 2초간 +20%
-	if v22_mode and augments.has("M02"):
+	if augments.has("M02"):
 		v22_timers["M02"] = 2.0
 	# M05 황금 동선: 직전과 다른 선반에 적재하면 4초간 +40% (첫 선반은 기록만)
-	if v22_mode and augments.has("M05") and v22_last_shelf != "" and sid != v22_last_shelf:
+	if augments.has("M05") and v22_last_shelf != "" and sid != v22_last_shelf:
 		v22_timers["M05"] = 4.0
 	if sid != "" and sid == v22_last_shelf:
 		v22_streak += 1
@@ -221,21 +272,42 @@ func v22_on_direct_store(sid: String = "") -> void:
 		v22_streak = 1
 		v22_last_shelf = sid
 	# O03 정리의 리듬: 같은 선반에 연이어 적재한 2번째부터 3초간 +25%
-	if v22_mode and augments.has("O03") and v22_streak >= 2:
+	if augments.has("O03") and v22_streak >= 2:
 		v22_timers["O03"] = 3.0
-	_v22_rearm()
 
 
 ## V2.2: 배달 성공 시 1회 (D03 업무 복귀: 5초간 줍기 범위 +60%)
-func v22_on_delivery_success() -> void:
-	if v22_mode and augments.has("D03"):
-		v22_timers["D03"] = 5.0
+func v22_on_delivery_success(fast: bool) -> void:
+	if not v22_mode:
+		return
+	if augments.has("D03"):
+		v22_timers["D03"] = 5.0  # D03 업무 복귀
+	if v22_d02_pending:
+		v22_d02_charge = 3  # D02 선배송: 다음 줍기 +3
+		v22_d02_pending = false
+	if augments.has("D04") and fast:
+		v22_d04_charge = 4  # D04 정시 배송: 다음 적재 +4
+	if augments.has("D07"):
+		v22_d07_streak += 1
+		if v22_d07_streak >= 2:
+			v22_d07_streak = 0
+			v22_d07_pick = 6  # D07 단골 용사: 다음 줍기 +6, 다음 적재 +6 (별개 충전)
+			v22_d07_store = 6
+	if augments.has("A07"):
+		v22_a07_charge = true  # A07 아공간 공명: 다음 적재에서 가방 물건 최대 6개
 
 
 ## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%)
-func v22_on_quest_started() -> void:
+func v22_on_quest_started(covered: bool) -> void:
 	if v22_mode and augments.has("D01"):
 		v22_timers["D01"] = 4.0
+	if v22_mode and augments.has("D02") and covered:
+		v22_d02_pending = true  # 요청 시작 시 이미 들고 있었다: 배달 성공하면 충전
+
+## V2.2 요청 실패: 연속 배달 기록과 선배송 대기를 끊는다
+func v22_on_quest_failed() -> void:
+	v22_d07_streak = 0
+	v22_d02_pending = false
 
 
 func _v22_rearm() -> void:
@@ -253,7 +325,7 @@ func v22_tick(delta: float) -> void:
 
 ## V2.2 A03: 줍기 범위 배율 (armed 이면 3배, 아니면 1)
 func v22_pickup_mul() -> float:
-	return 3.0 if (v22_mode and augments.has("A03") and v22_a03_armed) else 1.0
+	return 3.0 if (v22_mode and augments.has("A03") and v22_a03_armed and ItemManager.action_source == "direct") else 1.0
 
 
 ## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)
@@ -277,7 +349,7 @@ func v22_close() -> void:
 
 ## V2.2 리롤: 무료 먼저 (런 잔여 무료 소진), 그다음 유료 (회차 안에서 3 → 6). 새 집합이 없으면 아무것도 차감하지 않는다
 func _reroll_v22() -> bool:
-	var r := v22.reroll(run_id, held_ids())
+	var r := v22.reroll(run_id, held_ids(), v22_blocked())
 	if not bool(r["ok"]):
 		return false
 	var free := free_rerolls > 0
@@ -345,7 +417,7 @@ func _draw_taken() -> Dictionary:
 func refresh_offers(must: Array = []) -> void:
 	if v22_mode:
 		# V2.2: 회차 후보는 한 번만 뽑고 저장된 ID 로 복원한다 (다시 뽑지 않음)
-		offers = v22.open(DungeonManager.flow.dungeon_no, run_id, held_ids())
+		offers = v22.open(DungeonManager.flow.dungeon_no, run_id, held_ids(), v22_blocked())
 		return
 	offers = []
 	for id in must:
@@ -437,3 +509,221 @@ func _has_offer(id: String) -> bool:
 		if a["id"] == id:
 			return true
 	return false
+
+
+## 이번 판 상태 (저장 · 복원). 중복 방지 기록과 충전을 잇는다. 경로(M06)는 저장하지 않는다
+func _v22_reset_run_state() -> void:
+	v22_a01_progress = 0
+	v22_a01_bonus = 0
+	v22_a03_progress = 0
+	v22_a03_armed = false
+	v22_first_pick = {}
+	v22_first_store = {}
+	v22_new_store = false
+	v22_a05_progress = 0
+	v22_a05_armed = false
+	v22_a06_progress = 0
+	v22_a06_armed = false
+	v22_a04_last = ""
+	v22_cd_cut = {}
+	v22_d02_charge = 0
+	v22_d04_charge = 0
+	v22_d07_streak = 0
+	v22_d07_pick = 0
+	v22_d07_store = 0
+	v22_a07_charge = false
+	v22_m07_shelf = ""
+	v22_r06_used = false
+	v22_r06_active = false
+	v22_r06_left = 0.0
+	v22_r06_stored = false
+	v22_d02_pending = false
+	v22_r07_count = {}
+	v22_clock = 0.0
+	v22_path = []
+
+
+func v22_run_to_dict() -> Dictionary:
+	return {
+		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(),
+		"a01_progress": v22_a01_progress, "a01_bonus": v22_a01_bonus,
+		"a03_progress": v22_a03_progress, "a03_armed": v22_a03_armed,
+		"a05_progress": v22_a05_progress, "a05_armed": v22_a05_armed,
+		"a06_progress": v22_a06_progress, "a06_armed": v22_a06_armed,
+		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
+		"d02_charge": v22_d02_charge, "d04_charge": v22_d04_charge,
+		"d07_streak": v22_d07_streak, "d07_pick": v22_d07_pick, "d07_store": v22_d07_store,
+		"a07_charge": v22_a07_charge, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
+		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
+		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
+		"c02_armed": v22_c02_armed, "o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
+		"streak": v22_streak, "last_shelf": v22_last_shelf,
+	}
+
+
+func v22_run_from_dict(d: Dictionary) -> void:
+	_v22_reset_run_state()
+	v22_first_pick = {}
+	for id in d.get("first_pick", []):
+		v22_first_pick[int(id)] = true
+	v22_first_store = {}
+	for id in d.get("first_store", []):
+		v22_first_store[int(id)] = true
+	v22_a01_progress = int(d.get("a01_progress", 0))
+	v22_a01_bonus = int(d.get("a01_bonus", 0))
+	v22_a03_progress = int(d.get("a03_progress", 0))
+	v22_a03_armed = bool(d.get("a03_armed", false))
+	v22_a05_progress = int(d.get("a05_progress", 0))
+	v22_a05_armed = bool(d.get("a05_armed", false))
+	v22_a06_progress = int(d.get("a06_progress", 0))
+	v22_a06_armed = bool(d.get("a06_armed", false))
+	v22_a04_last = str(d.get("a04_last", ""))
+	v22_cd_cut = d.get("cd_cut", {})
+	v22_d02_charge = int(d.get("d02_charge", 0))
+	v22_d04_charge = int(d.get("d04_charge", 0))
+	v22_d07_streak = int(d.get("d07_streak", 0))
+	v22_d07_pick = int(d.get("d07_pick", 0))
+	v22_d07_store = int(d.get("d07_store", 0))
+	v22_a07_charge = bool(d.get("a07_charge", false))
+	v22_m07_shelf = str(d.get("m07_shelf", ""))
+	v22_r06_used = bool(d.get("r06_used", false))
+	v22_r06_active = bool(d.get("r06_active", false))
+	v22_r06_left = float(d.get("r06_left", 0.0))
+	v22_r06_stored = bool(d.get("r06_stored", false))
+	v22_d02_pending = bool(d.get("d02_pending", false))
+	v22_r07_count = {}
+	for k in d.get("r07_count", {}):
+		v22_r07_count[int(k)] = int(d["r07_count"][k])
+	v22_c02_armed = bool(d.get("c02_armed", true))
+	v22_o02_charge = bool(d.get("o02_charge", false))
+	v22_a02_charge = bool(d.get("a02_charge", false))
+	v22_streak = int(d.get("streak", 0))
+	v22_last_shelf = str(d.get("last_shelf", ""))
+
+
+## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만)
+func v22_blocked() -> Array:
+	var skills := 0
+	if MetaService.has_find_same():
+		skills += 1
+	if MetaService.has_auto_pick():
+		skills += 1
+	if MetaService.has_auto_sort():
+		skills += 1
+	if MetaService.has_time_stop():
+		skills += 1
+	var out: Array = []
+	if skills < 1:
+		out.append("A01")
+	if skills < 2:
+		out.append("A04")
+	return out
+
+
+## ---- V2.2 후속 카드 상태 판정 ----
+
+func v22_quest():
+	return DungeonManager.quests.quest if DungeonManager.quests.is_active() else null
+
+
+func _v22_line_kinds(q) -> Dictionary:
+	var out := {}
+	for l in q.lines:
+		out[str(l["item_kind"])] = true
+	return out
+
+
+## D05: 진행 중 요청 물건을 들고 있는 동안
+func v22_d05_active() -> bool:
+	if not (v22_mode and augments.has("D05")):
+		return false
+	var q = v22_quest()
+	if q == null:
+		return false
+	var kinds := _v22_line_kinds(q)
+	for id in ItemManager.carried_ids:
+		if kinds.has(QuestRules.line_kind(ItemManager.items[id].data)):
+			return true
+	return false
+
+
+## R03 구조 신호: 요청 남은 시간 25% 이하, 해당 품목은 두 배 거리에서 꺼낸다
+func v22_r03_mul(item: ItemInstance) -> float:
+	if not (v22_mode and augments.has("R03")):
+		return 1.0
+	var q = v22_quest()
+	if q == null or q.remaining > q.time_limit * 0.25:
+		return 1.0
+	return 2.0 if _v22_line_kinds(q).has(QuestRules.line_kind(item.data)) else 1.0
+
+
+## C04 묶음 배송: 가방에 이미 든 품목은 두 배 거리
+func v22_item_pick_mul(item: ItemInstance) -> float:
+	if not (v22_mode and augments.has("C04")) or ItemManager.bag_size < 2:
+		return 1.0
+	var kind := str(item.data.item_id)
+	for id in ItemManager.carried_ids:
+		if str(ItemManager.items[id].data.item_id) == kind:
+			return 2.0
+	return 1.0
+
+
+## O06 완벽한 진열: 한 품목만 3개 이상 든 선반 (칸 용량 4 이상) 에는 어디서든 같은 품목을 넣는다
+func v22_o06_ok(state: FacilityState, kind: String) -> bool:
+	if not (v22_mode and augments.has("O06")) or state.slot_limit < 4:
+		return false
+	var kinds := {}
+	var count := 0
+	for slot in state.slot_items:
+		for id in slot:
+			kinds[str(ItemManager.items[id].data.item_id)] = true
+			count += 1
+	return kinds.size() == 1 and kinds.has(kind) and count >= 3
+
+
+## M07: 원격 적재 대상 선반인지 (만차인 동안만, 가방이 비면 종료)
+func v22_m07_applies(facility_id: String) -> bool:
+	if not v22_mode or v22_m07_shelf == "":
+		return false
+	if ItemManager.has_room():
+		v22_m07_shelf = ""
+		return false
+	return facility_id == v22_m07_shelf
+
+
+func v22_m07_done() -> void:
+	v22_m07_shelf = ""
+
+
+## M04 / M06: 걸음 확인 (입력 직전 0.3초 이상 이동)
+func v22_walking() -> bool:
+	return v22_walk_sec >= 0.3
+
+
+## M06: 최근 3초 경로 (최근 위치가 앞). 매 물리 틱에 기록한다
+func v22_record_path(pos: Vector2, delta: float) -> void:
+	if not v22_mode:
+		return
+	v22_clock += delta
+	if v22_path.is_empty() or v22_clock - float(v22_path[-1][0]) >= 0.1:
+		v22_path.append([v22_clock, pos])
+	while not v22_path.is_empty() and v22_clock - float(v22_path[0][0]) > 3.0:
+		v22_path.pop_front()
+
+
+func v22_path_points() -> Array:
+	var out: Array = []
+	for i in range(v22_path.size() - 1, -1, -1):
+		out.append(v22_path[i][1])
+	return out
+
+
+## V2.2 R06 최후의 야근: 판당 1회. 시작하면 true (패배 대신 8초)
+func v22_r06_start() -> bool:
+	if not (v22_mode and augments.has("R06")) or v22_r06_used:
+		return false
+	v22_r06_used = true
+	v22_r06_active = true
+	v22_r06_left = 8.0
+	v22_r06_stored = false
+	return true

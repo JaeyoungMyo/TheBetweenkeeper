@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03", "A01", "A02", "A03"]
+const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03", "D02", "D04", "D05", "D06", "D07", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "C04", "C06", "C07", "O06", "O07", "M04", "M06", "M07", "R02", "R03", "R04", "R05", "R06", "R07"]
 ## M02 가벼운 발걸음 (+20%, 2초), M05 황금 동선 (+40%, 4초), R01 비상 근무 (+25%, 바닥 한계 70% 이상)
 const M02_MOVE_BONUS := 0.2
 const M05_MOVE_BONUS := 0.4
@@ -13,6 +13,7 @@ const R01_MOVE_BONUS := 0.25
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
 const D03_PICK_BONUS := 0.6
+const D05_MOVE_BONUS := 0.45
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
 const A02_EXTRA := 3
@@ -47,6 +48,9 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 		total += M05_MOVE_BONUS
 	if held.has("R01") and bool(ctx.get("floor_high", false)):
 		total += R01_MOVE_BONUS
+	# D05 배송 전용 통로: 진행 중 요청 물건을 들고 있는 동안 +45%
+	if held.has("D05") and bool(ctx.get("d05_active", false)):
+		total += D05_MOVE_BONUS
 	return minf(total, MOVE_BONUS_CAP)
 
 

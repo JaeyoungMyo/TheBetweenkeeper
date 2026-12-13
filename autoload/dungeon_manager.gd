@@ -10,6 +10,9 @@ const FLOOR_OVERFLOW := 35
 ## 이 던전을 클리어하면 판이 끝난다 (FR-31)
 const LAST_DUNGEON := 10
 signal floor_overflow_reached(count: int)
+## V2.2 R06 최후의 야근 시작 / 끝 (생존 여부)
+signal last_chance_started(seconds: float)
+signal last_chance_ended(survived: bool)
 signal village_visit_ready()
 ## 마지막 던전 (LAST_DUNGEON) 을 클리어해 판이 끝났다 (FR-31). 엔딩 연출은 미정 (D-17)
 signal run_cleared()
@@ -77,8 +80,23 @@ func debug_spawn_quest() -> void:
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
 func _begin_quest() -> void:
-	EconomyManager.v22_on_quest_started()  # V2.2 D01: 요청 ID 당 1회
+	EconomyManager.v22_on_quest_started(_carried_covers_quest())  # V2.2 D01 · D02: 요청 시작 시 1회
 	quest_started.emit()
+
+
+## V2.2 D02: 요청 물건을 이미 전부 들고 있는지
+func _carried_covers_quest() -> bool:
+	var q: Quest = quests.quest
+	if q == null or q.lines.is_empty():
+		return false
+	var have := {}
+	for id in ItemManager.carried_ids:
+		var k := QuestRules.line_kind(ItemManager.items[id].data)
+		have[k] = int(have.get(k, 0)) + 1
+	for line in q.lines:
+		if int(have.get(str(line["item_kind"]), 0)) < int(line["required"]):
+			return false
+	return true
 
 
 ## 전달 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건 · 앞 요청에 넣고 남은 물건으로 요청을 채우지 못하게)
@@ -217,17 +235,39 @@ func _process(delta: float) -> void:
 	# 자체 지속시간과 쿨타임은 실제 플레이 시간으로 흐른다 (시간 정지 중에도)
 	_tick_skill_timers(delta)
 	# 바닥 한도 판정 직전 임시 보관함 (한 번만). 분리 후 바닥 수가 줄면 게임오버 없이 진행
-	if not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
+	if EconomyManager.v22_r06_active:
+		_r06_tick(delta)
+	elif not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		if not (try_temp_store() and floor_count() <= floor_limit()):
-			flow.game_over()
-			floor_overflow_reached.emit(floor_count())
+			if EconomyManager.v22_r06_start():  # V2.2 R06: 판당 1회, 8초 정리 기회
+				last_chance_started.emit(EconomyManager.v22_r06_left)
+			else:
+				flow.game_over()
+				floor_overflow_reached.emit(floor_count())
 	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다
 	if time_stopped():
 		return
+	if EconomyManager.v22_r06_active:
+		return  # 최후의 야근 동안 요청 시간 · 수면을 멈춘다
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
 	if flow.tick_sleep(delta):
 		village_visit_ready.emit()
+
+
+## V2.2 R06: 남은 시간을 줄이고, 바닥이 기준 이하이면서 직접 적재가 1번 있었으면 생존, 시간이 다 되면 패배
+func _r06_tick(delta: float) -> void:
+	var E := EconomyManager
+	if E.v22_r06_stored and floor_count() <= floor_limit():
+		E.v22_r06_active = false
+		last_chance_ended.emit(true)
+		return
+	E.v22_r06_left -= delta
+	if E.v22_r06_left <= 0.0:
+		E.v22_r06_active = false
+		last_chance_ended.emit(false)
+		flow.game_over()
+		floor_overflow_reached.emit(floor_count())
 
 
 ## 시간 정지 (4): 던전 진행 · 입고 · 요청 시간 · 다른 스킬 쿨타임을 멈춘다. 보스전에서는 지속시간이 절반
@@ -358,9 +398,11 @@ func _handle(r: Dictionary) -> void:
 	if r["result"] == "success":
 		EconomyManager.stat_add("quest_success")
 		EconomyManager.add_run_sp(int(r["sp"]))
-		EconomyManager.v22_on_delivery_success()
+		var q: Quest = quests.quest
+		EconomyManager.v22_on_delivery_success(q != null and q.remaining >= q.time_limit * 0.5)
 	elif r["result"] == "failed":
 		EconomyManager.stat_add("quest_failed")
+		EconomyManager.v22_on_quest_failed()
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
 		if not no_failures:
 			failures.add_failure()  # 쓰러짐 횟수만 센다 (게임오버와 무관)
