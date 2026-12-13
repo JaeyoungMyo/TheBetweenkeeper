@@ -6,6 +6,10 @@ var room: StorageRoom
 var hud := Label.new()
 var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
+const OfferCardB := preload("res://scripts/ui/augment_offer_card.gd")
+var _offer_canvas := Control.new()
+var _offer_status: Label
+var _showing_v22 := false
 var _message := ""
 var _open := false
 ## 제안이 열려 있는지 (다른 화면이 같은 Enter 를 중복 처리하지 않도록)
@@ -33,6 +37,8 @@ func _ready() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	panel.add_child(_box)
+	panel.add_child(_offer_canvas)
+	_offer_canvas.hide()
 	panel.hide()
 	add_child(panel)
 	refresh_hud()
@@ -110,6 +116,9 @@ static func is_confirm_key(event: InputEvent) -> bool:
 func _move_sel(delta: int) -> void:
 	if _cards.is_empty():
 		return
+	if _skip_armed and _showing_v22:
+		_message = ""
+		_offer_status.text = ""
 	_skip_armed = false
 	_sel = posmod(_sel + delta, _cards.size())
 	_apply_selection()
@@ -118,6 +127,9 @@ func _move_sel(delta: int) -> void:
 ## 선택된 카드만 두꺼운 흰 테두리로 강조한다
 func _apply_selection() -> void:
 	for i in _cards.size():
+		if _showing_v22:
+			_cards[i].select(i == _sel)
+			continue
 		var card: PanelContainer = _cards[i]
 		var rarity: String = str(card.get_meta("rarity"))
 		card.add_theme_stylebox_override("panel", _card_style(rarity, i == _sel, bool(card.get_meta("affordable"))))
@@ -149,6 +161,22 @@ func close() -> void:
 
 ## 후보 3개 · 리롤 · 닫기 버튼을 다시 그린다 (키보드로 ↑↓ 고르고 Enter)
 func _rebuild() -> void:
+	var use_v22 := EconomyManager.v22_mode and _run_end
+	if _showing_v22 != use_v22:
+		_showing_v22 = use_v22
+		_box.visible = not use_v22
+		_offer_canvas.visible = use_v22
+		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if use_v22 else _panel_style())
+		panel.position = Vector2.ZERO if use_v22 else get_viewport().get_visible_rect().size / 2.0
+		panel.size = Vector2(1280, 720) if use_v22 else Vector2.ZERO
+		if use_v22:
+			panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		else:
+			panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	if use_v22:
+		_rebuild_v22()
+		return
+	_clear(_offer_canvas)
 	_clear(_box)
 	var title := Label.new()
 	var any_affordable := false
@@ -198,6 +226,84 @@ func _rebuild() -> void:
 	hint.text = "카드 클릭 · 또는 ←→ 고르고 Enter · R 리롤 · Esc 넘기기"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(hint)
+
+
+func _rebuild_v22() -> void:
+	_clear(_offer_canvas)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.7)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_offer_canvas.add_child(shade)
+	var layout := Control.new()
+	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.set_anchors_preset(Control.PRESET_CENTER)
+	layout.offset_left = -640
+	layout.offset_top = -360
+	layout.offset_right = 640
+	layout.offset_bottom = 360
+	_offer_canvas.add_child(layout)
+	_offer_label(layout, "아공간의 축복", Rect2(400, 32, 480, 56), 38)
+	var points := _offer_label(layout, "보유 SP  %d" % EconomyManager.run_sp, Rect2(970, 38, 260, 44), 23)
+	points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cards = []
+	for i in EconomyManager.offers.size():
+		var data: Dictionary = EconomyManager.offers[i]
+		var card := OfferCardB.new()
+		card.position = Vector2(640 + (i - (EconomyManager.offers.size() - 1) / 2.0) * 320 - 144, 120)
+		layout.add_child(card)
+		card.setup(data, _rarity_name(str(data["rarity"])))
+		card.mouse_entered.connect(func() -> void:
+			if _open and _sel != i and not _skip_armed:
+				_sel = i
+				_apply_selection())
+		card.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _open and _run_end:
+				card.accept_event()
+				_sel = i
+				_buy(i))
+		_cards.append(card)
+		card.play_intro(i)
+	_sel = clampi(_sel, 0, maxi(0, _cards.size() - 1))
+	_apply_selection()
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 20)
+	actions.position = Vector2(300, 604)
+	actions.size = Vector2(680, 34)
+	layout.add_child(actions)
+	var used := EconomyManager.v22.rerolls_used
+	var cost := "무료 %d회" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "%d SP" % EconomyManager.reroll_price()
+	var reroll := _offer_button(actions, "reroll-button", "리롤 (R) · %s · %d/2" % [cost, used], _reroll)
+	reroll.disabled = used >= AugmentV22Round.MAX_REROLLS_PER_ROUND
+	if reroll.disabled:
+		reroll.text = "리롤 소진 (2/2)"
+	_offer_button(actions, "skip-button", "넘기기 (Esc)", _request_skip)
+	_offer_status = _offer_label(layout, _message, Rect2(140, 639, 1000, 38), 15)
+	_offer_label(layout, "카드 클릭 · ← → 선택 · Enter 확정 · R 리롤 · Esc 넘기기", Rect2(240, 682, 800, 28), 16)
+
+
+func _offer_label(parent: Control, value: String, bounds: Rect2, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.position = bounds.position
+	label.size = bounds.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("#fff4dc"))
+	parent.add_child(label)
+	return label
+
+
+func _offer_button(parent: Control, node_name: String, value: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = value
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
 
 
 ## 증강 카드 한 장: 등급 색 배경, 등급 · 이름 · 설명 · 보유 · 구매 버튼
@@ -291,7 +397,7 @@ func _buy(index: int) -> void:
 		_finish()
 	else:
 		_message = "SP 가 모자라요"
-		_rebuild()
+		_update_offer_message()
 
 
 ## 넘기기는 한 번 더 확인한다 (Esc 실수로 증강을 잃지 않도록). 첫 누름은 확인 문구만 보인다
@@ -299,9 +405,16 @@ func _request_skip() -> void:
 	if not _skip_armed:
 		_skip_armed = true
 		_message = "이번 증강을 선택하지 않고 넘어가시겠습니까?\n이번 획득 기회는 사라지며, 표시된 증강은 이후 다시 등장할 수 있습니다."
-		_rebuild()
+		_update_offer_message()
 		return
 	_finish()
+
+
+func _update_offer_message() -> void:
+	if _showing_v22:
+		_offer_status.text = _message
+	else:
+		_rebuild()
 
 
 ## 제안을 닫고 후보를 버린다 (다시 뽑지 않는다). 판 마무리를 부른다
@@ -328,6 +441,7 @@ func _reroll() -> void:
 		if EconomyManager.v22_mode:
 			# V2.2: 리롤 한 번을 저장한다 (로드해도 횟수 · 후보가 되돌아가지 않도록)
 			SaveService.save_point("dungeon_clear")
+		_rebuild()
 	else:
 		match EconomyManager.v22_reroll_error if EconomyManager.v22_mode else "insufficient_sp":
 			"round_limit":
@@ -336,7 +450,7 @@ func _reroll() -> void:
 				_message = "SP 가 모자라요"
 			_:
 				_message = "바꿀 수 있는 후보가 없어요"
-	_rebuild()
+		_update_offer_message()
 
 
 func _rarity_name(r: String) -> String:
