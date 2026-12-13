@@ -166,6 +166,7 @@ func test_m01_empty_bag_changes_actual_movement_speed() -> void:
 
 func test_m02_and_m05_store_trigger_and_expire_separately() -> void:
 	var levels := MetaService.levels
+	var augments_before: Dictionary = EconomyManager.augments.duplicate()
 	MetaService.levels = {}
 	_room()
 	EconomyManager.augments = {"M02": 1, "M05": 1}
@@ -187,6 +188,7 @@ func test_m02_and_m05_store_trigger_and_expire_separately() -> void:
 	EconomyManager.v22_tick(2.0)
 	expect(is_equal_approx(room.player.current_speed(), base), "M05 ends after four seconds")
 	room.free()
+	EconomyManager.augments = augments_before  # 2차 QA: 다른 회귀로 증강 상태가 새지 않게 복원
 	MetaService.levels = levels
 
 

@@ -5454,3 +5454,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "이번 작업은 v0.19.0 정식 통합, 수동 테스트 문서 통합, Git 브랜치 정리 및 master 병합이다."
 **AI Response**: 승인 커밋을 기준으로 표시 버전과 변경 이력을 올리고 TEST.md에 210개 미완료 체크, 두 판 기록표와 누적 규칙을 정리했다. 구형 저장 구조와 기존 체크·기록을 보존했다.
 **Context**: 증강 V2.2 · TEST.md B-12~B-14
+
+---
+
+## v0.19.0 독립 2차 QA (재고 판정 심층 검증)
+**Timestamp**: 2026-12-13T00:00:00+09:00
+**User Input**: "아공간 관리인 v0.19.0 독립 2차 QA를 진행해줘." (선행 codex/manual-qa-automation-v019 eb78b40 기준, claude/manual-qa-phase2-v019 신규 브랜치)
+**AI Response**: 재고 판정 참고표 12행을 자동 테스트 14개 (`tests/unit/test_quest_stock_phase2.gd`)로 확인했다. 1차 참고표의 행 5·9·11 설명 오류를 정정했다. M02/M05 통합 테스트의 증강 상태 복원을 보강했다 (기대값 불변). 프로덕션 코드는 변경하지 않았다. 전체 회귀 394/0, 증강 회귀 67/0. TEST.md 상태 집계를 PARTIAL 87 · NOT_TESTED 14로 갱신했고, PLAN-03 선택지를 재작성하고 PLAN-04~06을 추가했다. 상세는 docs/qa/manual-v019-phase2.md. 남은 것: 실기 재고 확인, A01·조합·UI 항목 (NOT_TESTED 14), 기획 결정 6건 (미정).
+**Context**: TEST.md 수동 테스트 대시보드, B-4-08, B-12-4-09, PLAN-01~06, docs/qa/manual-v019-phase2.md

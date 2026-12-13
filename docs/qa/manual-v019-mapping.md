@@ -63,7 +63,7 @@
 | B-4-05 | P1 | 열림 | PARTIAL | 전달 창 (포탈 위 E) 에서 요청에 필요한 아이템을 포탈로 끌면 빙글빙글 돌며 빨려 들어가고, 요청에 없거나 이미 다 채운 것은 포탈이 뱉어 맵 바닥으로 날아간다 (필요 없는 것은 사라지지 않는다) | test_inventory_window.gd::test_drag_bag_items_into_portal; test_inventory_window.gd::test_unwanted_item_is_spat_onto_the_map — 흡입·반환 및 아이템 상태. 회전/비행 애니메이션 실기 미검증. |
 | B-4-06 | P1 | 열림 | PARTIAL | 요청이 시작되면 전달 영역의 아이템이 맵에 흩어지고 "요청이 시작되어 판매 영역의 아이템 N개가 맵에 흩어졌어요" 가 나온다 | test_junk_policy.gd::test_quest_start_scatters_delivery_zone_items — 아이템 흩어짐 확인. 메시지 전문 미검증. |
 | B-4-07 | P1 | 열림 | AUTO_PASS | 제한 시간 안에 전달하면 SP 보상, 초과하면 쓰러짐 (게임오버 아님) | test_augment_v22_remaining.gd::test_d02_d03_real_deliveries_consumption_and_failure; test_game_over_flow.gd::test_failed_request_collapses_hero_without_game_over — 요청 실제 전달 보상, 요청 실패가 쓰러짐이 되며 게임오버는 아님. |
-| B-4-08 | P1 | 열림 | FAIL | 후보가 모자라면 요청이 나오지 않고 대기한다 (수량이 줄어서 나오지 않는다) | V019-QA-01/02/03. 오류 보고서 참조. |
+| B-4-08 | P1 | 열림 | FAIL | 후보가 모자라면 요청이 나오지 않고 대기한다 (수량이 줄어서 나오지 않는다) | V019-QA-01/02/03. 오류 보고서 참조.  2차 QA: 활성 요청 없음 재고 부족은 `test_stock_5`·`test_stock_8`에서 대기 대신 즉시 실패로 확인. 기획 승인 전까지 FAIL 유지. |
 | B-4-1-01 | P1 | 열림 | PARTIAL | 긴급 요청 수량은 던전별 3·3·6·6·8·9·11·12·14·20 이다 (dungeons.json) | test_quest_timing.gd::test_dungeon_battles_and_quests_0_7_3 — 던전 설정 표 및 일부 타이밍 확인. 모든 던전의 실제 요청 수량은 미실행. |
 | B-4-1-02 | P1 | 열림 | PARTIAL | 제한 시간 = 던전 기본값 + 수량 2 초과분 1개당 2초 + 스킬 + 증강 (요청 제한 시간 증강 +5초) | test_quest_timing.gd::test_time_bonus_is_table_seconds — 스킬 시간표만 확인. 수량 공식 및 구형 +5초 효과 결합 미확인. |
 | B-4-1-03 | P1 | 열림 | PARTIAL | 쓰러짐 낙하 기본 비율은 50% 다 (스킬 · 증강으로 줄어든다) | test_meta.gd::test_fail_limit_skill_reduces_collapse_drop — 낙하율 규칙 일부. 구형 증강·하한 및 실제 낙하 비율 결합 미확인. |
@@ -211,7 +211,7 @@
 | B-12-4-06 | P1 | 열림 | PARTIAL | A04 수동 스킬 2종 미만 보유 시 후보에서 제외 → 선택창에 A04 가 안 나온다 | test_augment_v22_draw.gd::test_blocked_cards_are_excluded — blocked 부정 후보는 확인. 1→2 스킬 경계 전환의 실제 화면 미실행. |
 | B-12-4-07 | P1 | 열림 | PARTIAL | D06 보스 및 중간보스 요청 적용 제외 → 보스·중간보스 요청 물건은 일반 꺼내기만 된다 | manual_qa_augment_actions.gd/D06_boss_excluded — 최종 보스 제외만 실행. 중간보스 미실행. |
 | B-12-4-08 | P1 | 열림 | AUTO_PASS | M07 마지막 직접 적재 선반 기준 동작 → 가장 최근에 적재한 선반에서 원격 1회 적재된다 | manual_qa_augment_actions.gd/M07 — 마지막 적재 선반 기준으로 실제 원격 적재 한 번. |
-| B-12-4-09 | P1 | 열림 | NOT_TESTED | M07 저장 및 복원 후 기준 선반 유지 → 저장 후 재실행해도 기준 선반이 같다 | 저장·복구 후 M07 기준 선반 원격 적재 미실행. |
+| B-12-4-09 | P1 | 열림 | PARTIAL | M07 저장 및 복원 후 기준 선반 유지 → 저장 후 재실행해도 기준 선반이 같다 | 2차 QA: `test_stock_phase2.gd::test_m07_reference_shelf_survives_run_dict_round_trip` 으로 실행 중 사전 왕복만 확인. 실제 세이브 파일 재실행 및 원격 적재 화면은 미확인. |
 | B-12-4-10 | P1 | 열림 | AUTO_PASS | R05 위험 상태 자가 발동 허용 → 바닥을 일부러 많이 두고 적재해도 3개 추가가 된다 | manual_qa_augment_actions.gd/R05_no_recursion — 바닥을 채운 픽스처에서 자동 추가 적재 작동. |
 | B-12-4-11 | P1 | 열림 | AUTO_PASS | R05 보조 적재를 통한 재귀 발동 방지 → 추가로 넣은 물건이 다시 추가 적재를 부르지 않는다 | manual_qa_augment_actions.gd/R05_no_recursion — 추가 수량이 다시 추가 적재를 부르지 않음. |
 | B-12-4-12 | P1 | 열림 | PARTIAL | R06 발동 중 8초간 신규 입고 및 던전 진행 정지 → 8초 동안 타이머 · 요청 · 입고가 멈춘다 | test_augment_v22_qa_fix.gd::test_r06_holds_and_delivers_one_intake — 전투 시계·입고 정지. 활성 요청의 시간 변화까지 동시 검증 안 함. |
