@@ -16,6 +16,14 @@ func _ready() -> void:
 	panel.hide()
 	add_child(panel)
 	_v22_init()
+	_banner.text = "DEBUG PLAY"
+	_banner.modulate = Color(1, 0.8, 0.3, 0.8)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_banner.offset_left = -130
+	_banner.offset_top = -22
+	_banner.hide()
+	add_child(_banner)
 	if menu_mode:
 		# 메인 메뉴에서 연 것: 방 (창고) 이 없으므로 판을 시작하거나 초기화하는 것만 쓴다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
@@ -37,6 +45,7 @@ func _build_room_actions() -> void:
 		_add("바닥 아이템 모두 제거", clear_floor)
 		# 디버그 던전 (새 판): SP 300, 바닥 아이템 8개로 시작한다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
+		_add("테스트 종료 (일반 데이터로 메인 메뉴)", _end_debug_play)
 		# 테스트 버튼 (현재 판에서)
 		_add("쓰러짐 발생 (낙하 테스트)", func() -> void: DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1))
 		_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
@@ -46,6 +55,7 @@ func _build_room_actions() -> void:
 
 
 func _process(_delta: float) -> void:
+	_banner.visible = DebugPlay.active
 	if Input.is_action_just_pressed("debug_menu"):
 		panel.visible = not panel.visible
 
@@ -87,7 +97,7 @@ func full_reset() -> void:
 
 ## 디버그 던전: 새 판을 시작한다 (세이브를 지우고 진행 값을 처음으로)
 func start_debug_dungeon() -> void:
-	SaveService.delete_save()
+	DebugPlay.enter()  # 실제 세이브 · 영구 데이터는 건드리지 않는다 (메모리 테스트 모드)
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
@@ -116,6 +126,7 @@ var _v22_panel := PanelContainer.new()
 var _v22_box := VBoxContainer.new()
 var _v22_held := Label.new()
 var _v22_status := Label.new()
+var _banner := Label.new()
 
 
 func _v22_init() -> void:
@@ -138,6 +149,12 @@ func _v22_init() -> void:
 	_v22_panel.add_child(wrap)
 	_v22_panel.hide()
 	add_child(_v22_panel)
+
+
+func _end_debug_play() -> void:
+	DebugPlay.end()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _v22_toggle() -> void:

@@ -742,7 +742,6 @@ func v22_r06_test_state() -> Dictionary:
 
 ## ---- V2.2 개발자 테스트 (디버그 빌드 전용) ----
 ## 디버그 빌드에서만 켜진다. 세이브 쓰기 · 영구 도감 기록을 건너뛰어 일반 세이브와 영구 데이터를 건드리지 않는다
-var v22_debug_granted := false
 
 
 ## 증강 즉시 획득 (기존 choose_augment 의 V2.2 경로 재사용). {"ok": bool, "reason": String}
@@ -755,15 +754,15 @@ func debug_v22_grant(id: String) -> Dictionary:
 		return {"ok": false, "reason": "이미 보유 중"}
 	if v22_blocked().has(id):
 		return {"ok": false, "reason": "필요 조건 미충족"}
+	DebugPlay.enter()
 	v22_mode = true
-	v22_debug_granted = true
 	var ok := choose_augment(id, ItemManager, null, false)
 	return {"ok": ok, "reason": "" if ok else "획득 실패"}
 
 
 ## 테스트 증강 전부 해제 (이번 판 V2.2 상태 초기화). 영구 데이터는 건드리지 않는다
 func debug_v22_clear() -> void:
+	DebugPlay.enter()
 	augments.clear()
 	v22_timers = {}
 	_v22_reset_run_state()
-	v22_debug_granted = true

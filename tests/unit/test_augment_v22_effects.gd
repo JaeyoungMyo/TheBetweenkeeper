@@ -157,16 +157,42 @@ func test_debug_grant_is_isolated_from_meta_and_saves() -> void:
 	var saved_aug: Dictionary = e.augments
 	var saved_mode: bool = e.v22_mode
 	e.augments = {}
-	e.v22_debug_granted = false
+	DebugPlay.end()
 	var had: bool = meta.codex_augments.has("M01")
 	var r: Dictionary = e.debug_v22_grant("M01")
 	expect(r["ok"] and e.augments.has("M01"), "debug grant gives the card")
 	expect(meta.codex_augments.has("M01") == had, "debug grant does not write the permanent codex")
-	expect(e.v22_debug_granted, "debug grant marks the run so saves are skipped")
+	expect(DebugPlay.active, "debug grant enters the isolated test mode")
 	expect(not e.debug_v22_grant("M01")["ok"], "duplicate grant is refused")
 	expect(not e.debug_v22_grant("ZZ99")["ok"], "unknown card is refused")
 	e.debug_v22_clear()
 	expect(e.augments.is_empty(), "clear removes test augments")
 	e.augments = saved_aug
 	e.v22_mode = saved_mode
-	e.v22_debug_granted = false
+	DebugPlay.end()
+
+
+func test_debug_play_protects_meta_and_save_files() -> void:
+	var meta = Engine.get_main_loop().root.get_node("MetaService")
+	var e = Engine.get_main_loop().root.get_node("EconomyManager")
+	var saved_path: String = meta.path
+	var meta_path := "user://meta_debug_play_test.cfg"
+	meta.path = meta_path
+	meta.points = 7
+	meta.save_meta()  # 실제 테스트용 파일에만 쓴다
+	var before := FileAccess.get_file_as_string(meta_path)
+	var save_before := FileAccess.file_exists(SaveService.PATH)
+	DebugPlay.enter()
+	meta.points = 999
+	meta.codex_augments = ["TEST"]
+	meta.save_meta()
+	expect(FileAccess.get_file_as_string(meta_path) == before, "test mode does not write the permanent meta file")
+	SaveService._write("debug-only")
+	expect(SaveService.has_save() and SaveService._read() == "debug-only", "test mode keeps the save in memory")
+	expect(FileAccess.file_exists(SaveService.PATH) == save_before, "test mode does not touch the real save file")
+	e.debug_v22_grant("M01")
+	DebugPlay.end()
+	expect(meta.points == 7 and not meta.codex_augments.has("TEST"), "ending the test restores permanent data")
+	expect(not SaveService.has_save() or SaveService._read() != "debug-only", "ending the test discards the memory save")
+	meta.path = saved_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(meta_path))

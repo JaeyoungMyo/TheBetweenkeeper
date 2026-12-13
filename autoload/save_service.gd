@@ -13,8 +13,6 @@ var shelves_provider: Callable
 
 ## point: "dungeon_clear" 또는 "village_clear". 실패해도 게임은 계속 (메시지만)
 func save_point(point: String) -> bool:
-	if EconomyManager.v22_debug_granted:
-		return true  # V2.2 개발자 테스트로 증강을 준 판은 세이브를 쓰지 않는다 (일반 세이브 보호)
 	var shelves: Array = shelves_provider.call() if shelves_provider.is_valid() else []
 	var data := SaveData.capture(shelves, point, tutorial_done, village_visits)
 	var ok := _write(SaveCodec.encode(data))
@@ -24,6 +22,8 @@ func save_point(point: String) -> bool:
 
 
 func has_save() -> bool:
+	if DebugPlay.active:
+		return DebugPlay.save_present
 	return FileAccess.file_exists(PATH)
 
 
@@ -56,6 +56,8 @@ func tutorial_done_saved() -> bool:
 
 ## 디버그 완전 초기화용: 튜토리얼 완료 표시를 지운다
 func clear_tutorial_done() -> void:
+	if DebugPlay.active:
+		return
 	var cfg := ConfigFile.new()
 	cfg.load(settings_path)
 	cfg.set_value("progress", "tutorial_done", false)
@@ -63,6 +65,8 @@ func clear_tutorial_done() -> void:
 
 
 func mark_tutorial_done() -> void:
+	if DebugPlay.active:
+		return
 	var cfg := ConfigFile.new()
 	cfg.load(settings_path)
 	cfg.set_value("progress", "tutorial_done", true)
@@ -70,11 +74,19 @@ func mark_tutorial_done() -> void:
 
 
 func delete_save() -> void:
+	if DebugPlay.active:
+		DebugPlay.save_text = ""
+		DebugPlay.save_present = false
+		return
 	if has_save():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
 
 func _write(text: String) -> bool:
+	if DebugPlay.active:
+		DebugPlay.save_text = text  # 테스트 모드: 파일 대신 메모리
+		DebugPlay.save_present = true
+		return true
 	var f := FileAccess.open_encrypted_with_pass(PATH, FileAccess.WRITE, SaveCodec.KEY)
 	if f == null:
 		return false
@@ -84,6 +96,8 @@ func _write(text: String) -> bool:
 
 
 func _read() -> String:
+	if DebugPlay.active:
+		return DebugPlay.save_text if DebugPlay.save_present else ""
 	if not has_save():
 		return ""
 	var f := FileAccess.open_encrypted_with_pass(PATH, FileAccess.READ, SaveCodec.KEY)

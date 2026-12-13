@@ -5392,3 +5392,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 증강 V2.2 개발자용 테스트 기능을 추가해줘 … 릴리즈 빌드에서는 기능 비활성화"
 **AI Response**: 창고 F1 메뉴에 "증강 테스트 (V2.2) 창 열기" 추가. 42종을 계열별 · 등급색으로 표시, 획득 버튼 (기존 choose_augment V2.2 경로 재사용), 보유 목록, 보유 전부 해제, 미충족 사유 (A01 · A04) 표시. 디버그 빌드에서만 동작. 테스트 증강을 준 판은 세이브 쓰기 건너뜀, 영구 도감 기록 안 함. 바꾼 파일: autoload/economy_manager.gd, autoload/save_service.gd, scripts/ui/debug_menu.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 32 pass, 전체 345 pass / 0 fail. 실제 플레이 검증 없음.
 **Context**: augment V2.2 개발자 테스트 기능
+
+---
+
+## V2.2 디버그 테스트 최종 보완: 메모리 테스트 모드 격리
+**Timestamp**: 2026-12-13T22:00:00+09:00
+**User Input**: "디버그 던전 시작 시 실제 세이브 삭제 금지 … 메모리 기반 임시 테스트 모드 … 테스트 종료 시 일반 데이터 복원"
+**AI Response**: scripts/ui/debug_play.gd 추가 (DebugPlay: 진입 시 영구 데이터 복사본, 종료 시 복원, 메모리 저장). SaveService 쓰기 · 읽기 · 삭제 · 튜토리얼 표시를 테스트 모드에서 메모리로 전환. MetaService save_meta · reset_all 파일 쓰기 차단. 디버그 던전 시작에서 실제 세이브 삭제 제거. 증강 지정 · 해제는 최초 변경 전에 테스트 모드 진입. 메인 메뉴 진입 시 종료. 창고 화면 우하단 DEBUG PLAY 표시. 테스트 종료 버튼 추가. 검증: V2.2 부분 33 pass, 전체 346 pass / 0 fail. 실제 플레이 검증 없음.
+**Context**: augment V2.2 디버그 테스트 최종 보완

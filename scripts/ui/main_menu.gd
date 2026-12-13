@@ -27,6 +27,7 @@ var _tutorial_button: Row
 
 
 func _ready() -> void:
+	DebugPlay.end()  # 메인 메뉴로 돌아오면 디버그 테스트 상태를 버리고 일반 데이터를 쓴다
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_layout)
 	_layout.name = "ShelfMenu"

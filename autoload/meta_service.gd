@@ -270,11 +270,13 @@ func reset_all() -> void:
 	codex_skills = []
 	codex_augments = []
 	codex_scrolls = []
-	if FileAccess.file_exists(path):
+	if FileAccess.file_exists(path) and not DebugPlay.active:
 		DirAccess.remove_absolute(path)
 
 
 func save_meta() -> void:
+	if DebugPlay.active:
+		return  # 테스트 모드: 영구 데이터 파일을 쓰지 않는다
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "points", points)
 	cfg.set_value("meta", "rebirths", rebirths)
