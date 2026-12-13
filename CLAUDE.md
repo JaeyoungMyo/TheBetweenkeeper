@@ -68,3 +68,5 @@
 ## 수동 테스트 관리
 
 [TEST.md의 수동 테스트 관리 규칙](TEST.md#향후-수동-테스트-관리-규칙)을 기능, 버그 수정, UI 변경을 마칠 때 적용한다. 사람의 확인이 필요한 항목과 미검증 조건은 TEST.md에 누적한다.
+
+TEST.md 감사 시 AUTO_PASS, AGENT_PASS, HUMAN_REQUIRED, PARTIAL, FAIL, BLOCKED, NOT_TESTED, OUT_OF_SCOPE를 원문 ID 및 실행 근거와 함께 저장한다. 원본 체크는 사용자가 직접 확인할 때까지 유지한다.

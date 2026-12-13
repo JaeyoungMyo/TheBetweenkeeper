@@ -59,6 +59,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_augment_v22_effects.gd",
 	"res://tests/integration/test_augment_v22_qa_fix.gd",
 	"res://tests/integration/test_augment_v22_remaining.gd",
+	"res://tests/integration/test_augment_v22_manual_qa.gd",
 	"res://tests/integration/test_augment_v22_card_b.gd",
 	"res://tests/integration/test_run_end_offer.gd",
 	"res://tests/integration/test_multi_take.gd",
