@@ -5376,3 +5376,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "다음과 같이 결정할게 … 42종 전체 구현까지 이어서 진행해줘 … 테스트는 실패 항목 중심으로"
 **AI Response**: 결정 반영: A01 은 대시 제외, 대시만 보유 시 후보 제외 (A04 는 수동 스킬 2종 미만 제외). A03 은 직접 줍기에만 범위 3배, 성공 시 소모. 신규 규칙: 아이템별 최초 직접 수거 · 최초 직접 적재만 '신규' (UID 기준, 저장 포함, 재적재 · 재수거 미계상). 남은 카드 구현: D02 D04 D05 D06 D07 M04 M06 M07 C04 C06 C07 O06 O07 A04 A05 A06 A07 R02 R03 R04 R05 R06 R07. 바꾼 파일: autoload/economy_manager.gd, autoload/item_manager.gd, autoload/dungeon_manager.gd, scripts/storage/storage_room.gd, storage_service.gd, player_controller.gd, item_instance.gd, scripts/ui_dungeon/dungeon_ui.gd, scripts/save/save_data.gd, scripts/growth/augment_v22_round.gd · augment_v22_effects.gd, tests. 검증: V2.2 부분 30, 전체 343 pass / 0 fail. 해석 및 제한: (1) D06 은 보스 · 중간보스 외 모든 요청을 일반 요청으로 본다. (2) R06 은 입고(전투 종료 시 입고)를 완전히 멈추지 않는다 (요청 시간 · 수면만 멈춤). (3) R05 자가 발동은 바닥 70% (24개 이상) 필요로 허용. (4) M07 원격 적재 선반은 마지막 직접 적재 선반. (5) 실제 플레이 검증 없음.
 **Context**: augment V2.2 lite 구현 (42종 전체 구현 시도)
+
+---
+
+## 최종 결정 반영: D06 · M07 해석 승인, R06 입고 정지 보완, R05 자가 발동 허용
+**Timestamp**: 2026-12-13T18:00:00+09:00
+**User Input**: "다음과 같이 최종 결정할게 … R06 입고 정지 보완 필수 … R05 자가 발동은 허용 … 커밋 및 push, master 병합 금지"
+**AI Response**: R06 발동 중에는 전투 · 쉬는 시간 · 요청 타이머 · 수면 · 전투 종료 입고를 멈추고, 이동과 창고 조작은 허용. 전투 종료 입고는 정지 중에 일어나지 않으므로 중복 · 유실 없음. 판당 1회 유지 (테스트 추가). M07 기준 선반을 모든 직접 적재 선반으로 바꿨다 (저장 포함). D06 은 보스 · 중간보스 제외 확인. R05 는 자가 발동 허용, 재귀 없음 (보조 적재는 집계 · 발동 제외). 바꾼 파일: autoload/dungeon_manager.gd, autoload/economy_manager.gd, scripts/ui_dungeon/dungeon_ui.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 31, 전체 344 pass / 0 fail. 개발자용 증강 지정 기능은 없음 (디버그 메뉴에 V2.2 증강 지정 항목 없음).
+**Context**: augment V2.2 lite 최종 결정 반영

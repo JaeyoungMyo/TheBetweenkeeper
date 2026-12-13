@@ -168,6 +168,9 @@ func _process(delta: float) -> void:
 	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
 	if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 		return
+	# V2.2 R06 최후의 야근: 8초 동안 전투 · 쉬는 시간 · 전투 종료 입고를 멈춘다 (이동 · 창고 조작은 그대로)
+	if EconomyManager.v22_r06_active:
+		return
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta

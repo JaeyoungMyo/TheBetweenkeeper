@@ -132,3 +132,20 @@ func test_all_42_cards_are_implemented() -> void:
 		if AugmentV22Effects.is_implemented(str(c["id"])):
 			n += 1
 	expect(AugmentV22Round.cards().size() == 42 and n == 42, "all 42 V2.2 cards implemented (got %d)" % n)
+
+
+func test_r06_last_chance_once_per_run() -> void:
+	var e = Engine.get_main_loop().root.get_node("EconomyManager")
+	var saved_mode: bool = e.v22_mode
+	var saved_aug: Dictionary = e.augments
+	e.v22_mode = true
+	e.augments = {"R06": 1}
+	e.v22_r06_used = false
+	e.v22_r06_active = false
+	expect(e.v22_r06_start(), "R06 starts once")
+	expect(e.v22_r06_active and is_equal_approx(e.v22_r06_left, 8.0), "R06 lasts 8 seconds")
+	e.v22_r06_active = false
+	expect(not e.v22_r06_start(), "R06 does not start a second time in the same run")
+	e.v22_mode = saved_mode
+	e.augments = saved_aug
+	e.v22_r06_used = false

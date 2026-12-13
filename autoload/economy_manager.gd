@@ -221,17 +221,19 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 		v22_c02_armed = false
 	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
 	if full_now and v22_mode and augments.has("M07"):
-		v22_m07_shelf = v22_last_shelf
+		v22_m07_shelf = v22_last_direct_shelf
 	_v22_rearm()
 
 
 ## 직접 적재 1회. sid: 적재한 선반 ID (같은 선반 연속 적재 판정에 쓴다)
+var v22_last_direct_shelf := ""  # M07: 마지막 직접 적재 선반 (신규 여부와 무관)
 var v22_last_shelf := ""
 var v22_streak := 0
 
 
 func v22_on_direct_store(item_id: int, sid: String = "") -> void:
 	v22_counts["store"] += 1
+	v22_last_direct_shelf = sid
 	if v22_r06_active:
 		v22_r06_stored = true  # 최후의 야근 중 직접 적재
 	var first := not v22_first_store.has(item_id)
@@ -537,6 +539,7 @@ func _v22_reset_run_state() -> void:
 	v22_r06_active = false
 	v22_r06_left = 0.0
 	v22_r06_stored = false
+	v22_last_direct_shelf = ""
 	v22_d02_pending = false
 	v22_r07_count = {}
 	v22_clock = 0.0
@@ -557,7 +560,7 @@ func v22_run_to_dict() -> Dictionary:
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
 		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
 		"c02_armed": v22_c02_armed, "o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
-		"streak": v22_streak, "last_shelf": v22_last_shelf,
+		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
 	}
 
 
@@ -599,6 +602,7 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_a02_charge = bool(d.get("a02_charge", false))
 	v22_streak = int(d.get("streak", 0))
 	v22_last_shelf = str(d.get("last_shelf", ""))
+	v22_last_direct_shelf = str(d.get("last_direct_shelf", ""))
 
 
 ## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만)
@@ -727,3 +731,8 @@ func v22_r06_start() -> bool:
 	v22_r06_left = 8.0
 	v22_r06_stored = false
 	return true
+
+
+## V2.2 R06 테스트 · 개발자용 확인: 판당 1회 제한
+func v22_r06_test_state() -> Dictionary:
+	return {"used": v22_r06_used, "active": v22_r06_active, "left": v22_r06_left}
