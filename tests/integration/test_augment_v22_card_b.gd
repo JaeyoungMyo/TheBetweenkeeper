@@ -11,6 +11,10 @@ func test_all_card_names_and_descriptions_fit() -> void:
 		var card := Card.new()
 		parent.add_child(card)
 		card.setup(data, "레어")
+		var id := str(data["id"])
+		var icon := card._visual.get_child(1) as TextureRect
+		expect(icon != null and icon.texture.resource_path == Card.ICON_DIR + id + ".png",
+			"dedicated icon is loaded for " + id)
 		expect(card.text_fits(), "full name and description fit for " + str(data["id"]))
 		expect(card.tooltip_text.ends_with(str(data["desc"])), "full effect remains accessible")
 		card.free()

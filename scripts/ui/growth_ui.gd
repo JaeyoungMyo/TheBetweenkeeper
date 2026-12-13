@@ -7,6 +7,12 @@ var hud := Label.new()
 var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 const OfferCardB := preload("res://scripts/ui/augment_offer_card.gd")
+const OFFER_TITLE := preload("res://art/ui/augment_v22/common/title.png")
+const OFFER_SP := preload("res://art/ui/augment_v22/common/sp.png")
+const OFFER_REROLL := preload("res://art/ui/augment_v22/common/reroll.png")
+const OFFER_REFRESH := preload("res://art/ui/augment_v22/common/refresh.png")
+const OFFER_SKIP := preload("res://art/ui/augment_v22/common/skip.png")
+const OFFER_KEYS := preload("res://art/ui/augment_v22/common/keys.png")
 var _offer_canvas := Control.new()
 var _offer_status: Label
 var _showing_v22 := false
@@ -84,7 +90,10 @@ func first_affordable() -> int:
 func _input(event: InputEvent) -> void:
 	if not _open or not _run_end:
 		return
-	if event.is_action_pressed("reroll"):
+	if _showing_v22 and (event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev")):
+		_focus_offer_action(event.is_action_pressed("ui_focus_prev"))
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_right") or is_key(event, KEY_D):
@@ -94,14 +103,26 @@ func _input(event: InputEvent) -> void:
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
 	elif is_confirm_key(event) or is_key(event, KEY_SPACE):
+		var focused := get_viewport().gui_get_focus_owner()
 		if _skip_armed:
 			_finish()
+		elif _showing_v22 and focused != null and _offer_canvas.is_ancestor_of(focused):
+			return  # Tab으로 포커스한 버튼이 기본 확인 입력을 처리한다.
 		else:
 			_buy(_sel)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_request_skip()
 		get_viewport().set_input_as_handled()
+
+
+func _focus_offer_action(reverse: bool) -> void:
+	var reroll := _offer_canvas.find_child("reroll-button", true, false) as TextureButton
+	var skip := _offer_canvas.find_child("skip-button", true, false) as TextureButton
+	if reroll.disabled or reroll.has_focus() or (reverse and not skip.has_focus()):
+		skip.grab_focus()
+	else:
+		reroll.grab_focus()
 
 
 ## 구매 확인 Enter (Space 는 _input 에서 따로 받는다, 증강 창이 열려 있을 때만. 스킬 창은 Enter 만)
@@ -114,6 +135,9 @@ static func is_confirm_key(event: InputEvent) -> bool:
 
 
 func _move_sel(delta: int) -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if _showing_v22 and focused != null and _offer_canvas.is_ancestor_of(focused):
+		focused.release_focus()
 	if _cards.is_empty():
 		return
 	if _skip_armed and _showing_v22:
@@ -147,6 +171,8 @@ func open() -> void:
 	any_open = true
 	_message = ""
 	_rebuild()
+	if _showing_v22:
+		_set_dungeon_progress_visible(false)
 	panel.show()
 	get_tree().paused = true
 
@@ -155,8 +181,17 @@ func close() -> void:
 	_open = false
 	any_open = false
 	panel.hide()
+	if _showing_v22:
+		_set_dungeon_progress_visible(true)
 	if not _pause_menu_open():
 		get_tree().paused = false
+
+
+func _set_dungeon_progress_visible(shown: bool) -> void:
+	if room != null:
+		var dungeon := room.get_node_or_null("DungeonUi") as DungeonUi
+		if dungeon != null:
+			dungeon.set_progress_visible(shown)
 
 
 ## 후보 3개 · 리롤 · 닫기 버튼을 다시 그린다 (키보드로 ↑↓ 고르고 Enter)
@@ -242,9 +277,10 @@ func _rebuild_v22() -> void:
 	layout.offset_right = 640
 	layout.offset_bottom = 360
 	_offer_canvas.add_child(layout)
-	_offer_label(layout, "아공간의 축복", Rect2(400, 32, 480, 56), 38)
-	var points := _offer_label(layout, "보유 SP  %d" % EconomyManager.run_sp, Rect2(970, 38, 260, 44), 23)
-	points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_offer_image(layout, OFFER_TITLE, Rect2(400, 5, 480, 90))
+	_offer_label(layout, "아공간의 축복", Rect2(400, 39, 480, 42), 29)
+	_offer_image(layout, OFFER_SP, Rect2(1050, 16, 200, 68))
+	_offer_label(layout, "보유 SP  %d" % EconomyManager.run_sp, Rect2(1104, 31, 140, 38), 21)
 	_cards = []
 	for i in EconomyManager.offers.size():
 		var data: Dictionary = EconomyManager.offers[i]
@@ -265,21 +301,31 @@ func _rebuild_v22() -> void:
 		card.play_intro(i)
 	_sel = clampi(_sel, 0, maxi(0, _cards.size() - 1))
 	_apply_selection()
-	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_theme_constant_override("separation", 20)
-	actions.position = Vector2(300, 604)
-	actions.size = Vector2(680, 34)
-	layout.add_child(actions)
 	var used := EconomyManager.v22.rerolls_used
 	var cost := "무료 %d회" % EconomyManager.free_rerolls if EconomyManager.free_rerolls > 0 else "%d SP" % EconomyManager.reroll_price()
-	var reroll := _offer_button(actions, "reroll-button", "리롤 (R) · %s · %d/2" % [cost, used], _reroll)
-	reroll.disabled = used >= AugmentV22Round.MAX_REROLLS_PER_ROUND
-	if reroll.disabled:
-		reroll.text = "리롤 소진 (2/2)"
-	_offer_button(actions, "skip-button", "넘기기 (Esc)", _request_skip)
-	_offer_status = _offer_label(layout, _message, Rect2(140, 639, 1000, 38), 15)
-	_offer_label(layout, "카드 클릭 · ← → 선택 · Enter 확정 · R 리롤 · Esc 넘기기", Rect2(240, 682, 800, 28), 16)
+	var exhausted := used >= AugmentV22Round.MAX_REROLLS_PER_ROUND
+	var reroll := _offer_button(layout, "reroll-button", OFFER_REROLL, Rect2(368, 565, 304, 72),
+		"리롤 소진 (2/2)" if exhausted else "리롤 (R) · %s · %d/2" % [cost, used], _reroll)
+	_offer_image(reroll.get_child(0), OFFER_REFRESH, Rect2(43, 24, 24, 24))
+	reroll.disabled = exhausted
+	_update_offer_button(reroll)
+	_offer_button(layout, "skip-button", OFFER_SKIP, Rect2(682, 571, 216, 60), "넘기기 (Esc)", _request_skip)
+	_offer_status = _offer_label(layout, _message, Rect2(140, 629, 1000, 38), 14)
+	_offer_image(layout, OFFER_KEYS, Rect2(320, 673, 640, 44))
+	for entry in [
+		["클릭", "카드 선택", 404], ["← →", "이동", 518], ["Enter", "확정", 611],
+		["R", "리롤", 721], ["Esc", "넘기기", 803],
+	]:
+		var x: float = entry[2]
+		var width := 56.0 if entry[0] == "Enter" else 40.0
+		var cap := _offer_label(layout, entry[0], Rect2(x, 683, width, 24), 14)
+		var cap_style := StyleBoxFlat.new()
+		cap_style.bg_color = Color("#312340")
+		cap_style.border_color = Color("#c89c58")
+		cap_style.set_border_width_all(1)
+		cap_style.set_corner_radius_all(4)
+		cap.add_theme_stylebox_override("normal", cap_style)
+		_offer_label(layout, entry[1], Rect2(x + width + 3, 683, 64 if entry[0] == "클릭" else 46, 24), 14)
 
 
 func _offer_label(parent: Control, value: String, bounds: Rect2, font_size: int) -> Label:
@@ -296,14 +342,51 @@ func _offer_label(parent: Control, value: String, bounds: Rect2, font_size: int)
 	return label
 
 
-func _offer_button(parent: Control, node_name: String, value: String, action: Callable) -> Button:
-	var button := Button.new()
+func _offer_image(parent: Control, texture: Texture2D, bounds: Rect2) -> TextureRect:
+	var image := TextureRect.new()
+	image.texture = texture
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.position = bounds.position
+	image.size = bounds.size
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(image)
+	return image
+
+
+func _offer_button(parent: Control, node_name: String, texture: Texture2D, bounds: Rect2,
+		value: String, action: Callable) -> TextureButton:
+	var button := TextureButton.new()
 	button.name = node_name
-	button.text = value
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(action)
+	button.position = bounds.position
+	button.size = bounds.size
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.tooltip_text = value
 	parent.add_child(button)
+	var visual := _offer_image(button, texture, Rect2(Vector2.ZERO, bounds.size))
+	visual.pivot_offset = bounds.size / 2.0
+	var left := 60.0 if node_name == "reroll-button" else 0.0
+	_offer_label(visual, value, Rect2(left, 0, bounds.size.x - left - (24.0 if left else 0.0), bounds.size.y), 17)
+	for changed: Signal in [button.mouse_entered, button.mouse_exited, button.focus_entered,
+			button.focus_exited, button.button_down, button.button_up]:
+		changed.connect(_update_offer_button.bind(button))
+	button.pressed.connect(action)
 	return button
+
+
+func _update_offer_button(button: TextureButton) -> void:
+	var visual := button.get_child(0) as TextureRect
+	if button.disabled:
+		visual.modulate = Color(0.57, 0.53, 0.62)
+	elif button.button_pressed:
+		visual.modulate = Color(0.8, 0.73, 0.8)
+	elif button.has_focus():
+		visual.modulate = Color(1.36, 1.22, 0.86)
+	elif button.is_hovered():
+		visual.modulate = Color(1.18, 1.12, 1.22)
+	else:
+		visual.modulate = Color.WHITE
+	visual.scale = Vector2.ONE * (0.97 if button.button_pressed and not button.disabled else 1.0)
 
 
 ## 증강 카드 한 장: 등급 색 배경, 등급 · 이름 · 설명 · 보유 · 구매 버튼
