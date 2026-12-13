@@ -661,10 +661,25 @@ func on_take_out_done() -> void:
 func near_shelf() -> bool:
 	if not (inventory_open() and inventory.mode == InventoryMode.Mode.SHELF):
 		for s in shelves:
-			if StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")):
+			if _near_inventory_shelf(s):
 				shelf = s
 				return true
-	return shelf != null and StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", ""))
+	return shelf != null and _near_inventory_shelf(shelf)
+
+
+## R03은 실제 요청 품목이 든 선반의 꺼내기 창에만 추가 접근 거리를 준다.
+func _near_inventory_shelf(target: StorageFacility) -> bool:
+	if StorageService.near_rect(player.global_position, target.bounds(), _shelf_mul(target, "gate", "")):
+		return true
+	if not EconomyManager.v22_mode or not EconomyManager.augments.has("R03"):
+		return false
+	if not StorageService.near_rect(player.global_position, target.bounds(), 2.0):
+		return false
+	for slot in target.state.slot_items:
+		for id in slot:
+			if EconomyManager.v22_r03_mul(ItemManager.items[id]) > 1.0:
+				return true
+	return false
 
 
 ## 선반 거리 배율 (V2.2). 행동별로 따로 판정한다 (배율은 최대값만 쓴다)
@@ -735,7 +750,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# 2) 선반: 선반 앞에 서서 클릭하면 보자기 선반 창 (E 와 같다)
 	for s in shelves:
-		if s.bounds().has_point(world) and StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")):
+		if s.bounds().has_point(world) and _near_inventory_shelf(s):
 			shelf = s
 			toggle_shelf()
 			get_viewport().set_input_as_handled()
@@ -862,7 +877,7 @@ func _update_inventory() -> void:
 			if m != InventoryMode.Mode.BAG:
 				_apply_inventory_mode(m)
 		InventoryMode.Mode.SHELF:
-			if shelf == null or not StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", "")):
+			if shelf == null or not _near_inventory_shelf(shelf):
 				close_inventory()
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():

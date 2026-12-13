@@ -1,0 +1,438 @@
+extends TestBase
+
+const AXE := preload("res://data/items/axe.tres")
+const ORE := preload("res://data/items/ore_box.tres")
+var tree: SceneTree
+var room: StorageRoom
+var ui: DungeonUi
+var shelf: StorageFacility
+
+
+func _setup() -> void:
+	room = load("res://scenes/game/game.tscn").instantiate()
+	tree.root.add_child(room)
+	ui = room.find_child("DungeonUi", true, false)
+	shelf = room.shelves[0]
+	ui.set_process(false)
+	DungeonManager.set_process(false)
+	for view in room.views.values():
+		view.free()
+	room.views.clear()
+	var blocked := ItemManager.floor_blocked.duplicate()
+	ItemManager.reset_run()
+	ItemManager.floor_blocked = blocked
+	ItemManager.bag_size = 24
+	room.player.position = Vector2(260, 380)
+
+
+func _resume() -> void:
+	room.free()
+	# Simulate a clean process rather than inheriting the previous scene’s open request.
+	DungeonManager.reset_run()
+	GameSession.continue_requested = true
+	room = load("res://scenes/game/game.tscn").instantiate()
+	tree.root.add_child(room)
+	GameSession.continue_requested = false
+	ui = room.find_child("DungeonUi", true, false)
+	shelf = room.shelves[0]
+
+
+func _teardown() -> void:
+	room.free()
+	DungeonManager.set_process(true)
+
+
+func _spawn(data: ItemData = AXE, offset := Vector2.ZERO) -> ItemInstance:
+	return room.add_item(data, room.player.position + offset)
+
+
+func _carry(data: ItemData = AXE) -> ItemInstance:
+	var item := _spawn(data)
+	room._click_pick(item)
+	return item
+
+
+func _quest(data: ItemData = AXE, limit := 20.0) -> void:
+	DungeonManager.spawn_quest_now({
+		"fixed_lines": [{"item_kind": QuestRules.line_kind(data), "required": 1}],
+		"time_limit": limit, "sp": 3,
+	})
+
+
+func _deliver(item: ItemInstance) -> int:
+	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.open_inventory()
+	return int(room._inventory_drop("zone", {"from": "bag", "ids": [item.instance_id]})["moved"])
+
+
+func _pick_batch(count: int, mouse := true) -> int:
+	var before := ItemManager.carried_ids.size()
+	for index in count:
+		_spawn()
+	if mouse:
+		room._click_pick(_spawn())
+	else:
+		room._pick_nearest()
+	return ItemManager.carried_ids.size() - before
+
+
+func _store(item: ItemInstance, slot := 0) -> int:
+	room.player.position = shelf.bounds().get_center() + Vector2(0, 60)
+	return int(room._inventory_drop("shelf:%d" % slot, {"from": "bag", "ids": [item.instance_id]})["moved"])
+
+
+func _tick_player(seconds: float) -> void:
+	room.player._physics_process(seconds)
+
+
+func test_m03_movement_pickup_stop_and_wall() -> void:
+	_setup()
+	var base_levels := MetaService.levels
+	MetaService.levels = {"pickup_skill": 1}
+	room.player.position = Vector2(240, 380)
+	Input.action_press("move_right")
+	var start := room.player.position
+	for i in 128:
+		await tree.physics_frame
+	Input.action_release("move_right")
+	expect(room.player.position.distance_to(start) > 100, "real character movement")
+	var before := _spawn(AXE, Vector2(40, 0))
+	room._click_pick(before)
+	expect(before.state == ItemInstance.State.INCOMING, "40px is out of reach with the permanent skill alone")
+	EconomyManager.augments = {"M03": 1}
+	room._click_pick(before)
+	expect(before.state == ItemInstance.State.CARRIED, "real walking unlocks 50% range, stacking with permanent pickup")
+	_tick_player(0.26)
+	var stopped := _spawn(AXE, Vector2(40, 0))
+	room._click_pick(stopped)
+	expect(stopped.state == ItemInstance.State.INCOMING, "stopping resets extended range")
+	room.player.position = Vector2(25, 380)
+	Input.action_press("move_left")
+	for i in 128:
+		await tree.physics_frame
+	Input.action_release("move_left")
+	var wall := _spawn(AXE, Vector2(0, 40))
+	room._click_pick(wall)
+	expect(wall.state == ItemInstance.State.INCOMING, "holding movement against a wall does not build walking time")
+	MetaService.levels = base_levels
+	_teardown()
+
+
+func test_d01_starts_with_real_request_and_combines_with_swift_delivery() -> void:
+	_setup()
+	var base_levels := MetaService.levels
+	MetaService.levels = {"swift_delivery": 1}
+	_carry()
+	_quest()
+	var without := room.player.current_speed()
+	Input.action_press("move_right")
+	await tree.physics_frame
+	await tree.physics_frame
+	var base_velocity := room.player.get_real_velocity().x
+	Input.action_release("move_right")
+	DungeonManager._process(20.1)
+	EconomyManager.augments = {"D01": 1}
+	_quest()
+	var baseline := room.player.move_speed
+	expect(is_equal_approx(room.player.current_speed() - without, baseline * 0.35), "quest start adds 35% above swift delivery")
+	Input.action_press("move_right")
+	await tree.physics_frame
+	await tree.physics_frame
+	var accelerated_velocity := room.player.get_real_velocity().x
+	expect(absf(accelerated_velocity - base_velocity - baseline * 0.35) < 0.5, "D01 real movement: %.2f -> %.2f" % [base_velocity, accelerated_velocity])
+	Input.action_release("move_right")
+	_tick_player(3.8)
+	expect(room.player.current_speed() > without, "boost remains just before 4 seconds")
+	_tick_player(0.21)
+	expect(is_equal_approx(room.player.current_speed(), without), "D01 ends after four seconds while request remains active")
+	DungeonManager._process(20.1)
+	expect(is_equal_approx(room.player.current_speed(), baseline), "permanent request bonus ends on timeout")
+	MetaService.levels = base_levels
+	_teardown()
+
+
+func test_d02_d03_real_deliveries_consumption_and_failure() -> void:
+	_setup()
+	EconomyManager.augments = {"D02": 1, "D03": 1}
+	var delivered := _carry()
+	_quest()
+	var sp := EconomyManager.run_sp
+	expect(_deliver(delivered) == 1 and delivered.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 3, "real delivery succeeds and pays once")
+	room.player.position = Vector2(255, 380)
+	var far := _spawn(AXE, Vector2(38, 0))
+	for index in 3:
+		_spawn(AXE, Vector2(0, 35))
+	room._click_pick(far)
+	expect(far.state == ItemInstance.State.CARRIED and ItemManager.carried_ids.size() == 4, "D03 reaches 38px and D02 adds three real pickups")
+	expect(_pick_batch(3) == 1, "D02 expires after its first successful pick")
+	for id in ItemManager.carried_ids.duplicate():
+		ItemManager.mark_sold(ItemManager.items[id])
+	_quest()
+	delivered = _carry()
+	_deliver(delivered)
+	room.player.position = Vector2(255, 380)
+	expect(_pick_batch(3, false) == 1, "carrying after the request starts does not give D02")
+	_tick_player(4.99)
+	far = _spawn(AXE, Vector2(38, 0))
+	room._click_pick(far)
+	expect(far.state == ItemInstance.State.CARRIED, "D03 pickup works before five seconds")
+	_tick_player(0.02)
+	far = _spawn(AXE, Vector2(38, 0))
+	room._click_pick(far)
+	expect(far.state == ItemInstance.State.INCOMING, "extended pickup ends after five seconds")
+	_quest()
+	DungeonManager._process(20.1)
+	expect(_pick_batch(3) == 1, "timed out request gives no D02 bonus")
+	_teardown()
+
+
+func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
+	_setup()
+	var base_levels := MetaService.levels
+	MetaService.levels = {"auto_pick": 1, "find_same": 1}
+	EconomyManager.augments = {"D04": 1, "A07": 1, "A02": 1, "A04": 1}
+	room.use_active_skill("auto_pick")
+	expect(room._auto_cd == 0.0, "unavailable target makes auto-pick fail")
+	var direct := _carry()
+	var twin := _spawn()
+	room.use_active_skill("find_same")
+	expect(room._find_cd > 0.0 and room._find_views.any(func(view): return view.item == twin), "actual spell succeeds and highlights a matching floor item")
+	for index in 3:
+		_carry()
+	expect(_store(direct) == 1 and shelf.state.total_items() == 1, "successful and failed casts do not arm A07")
+	var correct_shelf: StorageFacility = room.shelves[1]
+	ItemManager.floor_into(_spawn(ORE), correct_shelf.state, 0)
+	var delivery := _carry()
+	_quest()
+	DungeonManager._process(10.0)
+	expect(_deliver(delivery) == 1, "delivery at exact half time")
+	room.player.position = Vector2(260, 380)
+	var ores: Array[ItemInstance] = []
+	for index in 7:
+		ores.append(_carry(ORE))
+	direct = _carry()
+	var count_before := correct_shelf.state.total_items()
+	_store(direct)
+	expect(shelf.state.total_items() == 6, "D04 adds four on exact half, including matching only if placed by existing order")
+	expect(correct_shelf.state.total_items() > count_before, "A07 routes carried goods to matching shelf after delivery")
+	expect(EconomyManager.v22_counts["store"] == 2, "neither bonus fires recursively as a direct store")
+	MetaService.levels = base_levels
+	_teardown()
+
+
+func test_d07_streak_break_save_restore_and_independent_rewards() -> void:
+	_setup()
+	EconomyManager.augments = {"D07": 1}
+	var delivered := _carry()
+	_quest()
+	_deliver(delivered)
+	room.player.position = Vector2(255, 380)
+	expect(_pick_batch(7) == 1, "one delivery gives no D07 bonus")
+	_quest()
+	DungeonManager._process(20.1)
+	var sp := EconomyManager.run_sp
+	for index in 2:
+		room.player.position = Vector2(255, 380)
+		delivered = _carry()
+		_quest()
+		expect(_deliver(delivered) == 1, "consecutive actual deliveries")
+		if index == 0:
+			room.player.position = Vector2(255, 380)
+			expect(_pick_batch(7) == 1, "timeout breaks the previous streak")
+	expect(EconomyManager.run_sp == sp + 6, "delivery SP paid exactly twice")
+	SaveService.save_point("village_clear")
+	_resume()
+	room.player.position = Vector2(255, 380)
+	expect(_pick_batch(7, false) == 7, "saved D07 pickup charge is restored and gives exactly six extra")
+	expect(_pick_batch(7) == 1, "D07 pickup only fires once")
+	var before := 0
+	for target in room.shelves:
+		before += target.state.total_items()
+	var direct: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
+	_store(direct)
+	var after := 0
+	for target in room.shelves:
+		after += target.state.total_items()
+	expect(after == before + 7, "D07 store charge independently adds six")
+	direct = ItemManager.items[ItemManager.carried_ids[0]]
+	_store(direct, 1)
+	var final_count := 0
+	for target in room.shelves:
+		final_count += target.state.total_items()
+	expect(final_count == after + 1, "D07 does not duplicate its storage reward")
+	_teardown()
+
+
+func test_r03_inventory_entry_and_taking_at_real_range() -> void:
+	_setup()
+	var requested := _spawn(load("res://data/items/sword.tres"))
+	var other := _spawn(ORE)
+	ItemManager.floor_into(requested, shelf.state, 0)
+	ItemManager.floor_into(other, shelf.state, 1)
+	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": "sword", "required": 1}], "time_limit": 20.0, "sp": 3})
+	var edge := Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y)
+	room.player.position = edge + Vector2(0, 96)
+	var payload := {"from": "shelf", "ids": [requested.instance_id]}
+	EconomyManager.augments = {"R03": 1}
+	DungeonManager._process(14.99)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "25% not reached: normal inventory at 96px")
+	room.close_inventory()
+	DungeonManager._process(0.02)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF, "R03 makes the shelf reachable at 96px through actual inventory entry")
+	expect(not room._inventory_accepts("bag", {"from": "shelf", "ids": [other.instance_id]}), "unrelated item stays out of range")
+	expect(room._inventory_accepts("bag", payload) and room._inventory_drop("bag", payload)["moved"] == 1, "actual requested item transfers at R03 boundary")
+	room.close_inventory()
+	room.player.position = edge + Vector2(0, 97)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "97px stays outside doubled range")
+	room.close_inventory()
+	expect(_deliver(requested) == 1, "requested item can be delivered after retrieval")
+	var replacement := _spawn(requested.data)
+	ItemManager.floor_into(replacement, shelf.state, 0)
+	room.player.position = edge + Vector2(0, 96)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "R03 access ends when the request succeeds")
+	_teardown()
+
+
+func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
+	_setup()
+	EconomyManager.augments = {"D01": 1, "D02": 1, "D03": 1, "D04": 1, "D07": 1}
+	var potion := _carry(load("res://data/items/potion_hp.tres"))
+	var sword := _carry(load("res://data/items/sword.tres"))
+	var armor := _carry(load("res://data/items/armor.tres"))
+	DungeonManager.finish_battle()
+	DungeonManager.start_battle()
+	expect(DungeonManager.quests.is_active(), "D1 battle starts the actual fixed-ID normal request")
+	var sp := EconomyManager.run_sp
+	_deliver(potion)
+	_deliver(sword)
+	_deliver(armor)
+	expect(sword.state == ItemInstance.State.SOLD and armor.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 2, "fixed-ID request settles once")
+	room.player.position = Vector2(255, 380)
+	expect(_pick_batch(5, false) == 4, "pre-carried fixed-ID items give D02 via real next Space pickup")
+	_quest()
+	DungeonManager.spawn_quest_now({"quantity": 99, "time_limit": 20, "sp": 3, "potion": "potion_hp"})
+	_quest()
+	DungeonManager._process(20.1)
+	expect(DungeonManager.quests.is_active(), "queued request activates after timeout and unavailable request")
+	var item: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
+	expect(_deliver(item) == 1, "queued request actually completes")
+	room.player.position = Vector2(255, 380)
+	expect(_pick_batch(6) == 4, "previous failed requests neither erase the new D02 qualification nor count toward D07")
+	_teardown()
+
+
+func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
+	_setup()
+	EconomyManager.augments = {"D01": 1, "D02": 1, "D03": 1, "D04": 1, "D07": 1}
+	DungeonManager.start_dungeon(7)
+	var flow := DungeonManager.flow
+	expect(not flow.midboss_battles.is_empty(), "dungeon has a midboss")
+	if flow.midboss_battles.is_empty():
+		_teardown()
+		return
+	var potion: ItemData = load("res://data/items/%s.tres" % DungeonRules.potion_for(7))
+	var sp := EconomyManager.run_sp
+	for battle in [flow.midboss_battles[0], flow.battle_total]:
+		flow.state = DungeonFlow.State.READY
+		room.player.position = Vector2(255, 380)
+		for index in 8:
+			_carry(potion)
+		flow.battle_index = int(battle) - 1
+		DungeonManager.start_battle()
+		DungeonManager.boss_tick(2.0)
+		expect(DungeonManager.quests.is_active() and flow.is_any_boss_battle(), "scheduled boss-class request")
+		if not DungeonManager.quests.is_active():
+			_teardown()
+			return
+		var quest := DungeonManager.quests.quest
+		var ids := ItemManager.carried_ids.duplicate()
+		for index in quest.total_quantity():
+			_deliver(ItemManager.items[ids[index]])
+		expect(quest.status == Quest.Status.SUCCESS, "actual boss-class request is fulfilled using the portal")
+		sp += quest.reward_sp
+		expect(EconomyManager.run_sp == sp, "one SP settlement per boss request")
+	room.player.position = Vector2(255, 380)
+	for id in ItemManager.carried_ids.duplicate():
+		ItemManager.mark_sold(ItemManager.items[id])
+	var before_pick: int = EconomyManager.v22_counts["pick"]
+	var collected := _pick_batch(12)
+	expect(collected == 10, "D02 and D07 add three and six exactly once, took %d" % collected)
+	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and _pick_batch(3) == 1, "auxiliary pickups do not recursively trigger more")
+	_teardown()
+
+
+func test_d03_persists_only_remaining_duration_through_sleep_resume() -> void:
+	_setup()
+	EconomyManager.augments = {"D03": 1}
+	var item := _carry()
+	_quest()
+	_deliver(item)
+	_tick_player(2.0)
+	DungeonManager.flow.battle_index = DungeonManager.flow.battle_total
+	DungeonManager.finish_battle()
+	room.growth._request_skip()
+	room.growth._request_skip()
+	_resume()
+	expect(DungeonManager.flow.state == DungeonFlow.State.SLEEP, "actual sleep checkpoint restored")
+	room.player.position = Vector2(255, 380)
+	var far := _spawn(AXE, Vector2(38, 0))
+	room._click_pick(far)
+	expect(far.state == ItemInstance.State.CARRIED, "earned D03 range is usable after sleep checkpoint restore")
+	room.player.locked = true
+	_tick_player(3.01)
+	room.player.locked = false
+	far = _spawn(AXE, Vector2(38, 0))
+	room._click_pick(far)
+	expect(far.state == ItemInstance.State.INCOMING, "only remaining duration is restored, not the full five seconds")
+	_teardown()
+
+
+func test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap() -> void:
+	_setup()
+	EconomyManager.augments = {"D04": 1, "A07": 1}
+	var delivered := _carry()
+	_quest()
+	DungeonManager._process(10.01)
+	_deliver(delivered)
+	SaveService.save_point("village_clear")
+	_resume()
+	room.player.position = Vector2(255, 380)
+	var other_shelf: StorageFacility = room.shelves[1]
+	ItemManager.floor_into(_spawn(ORE), other_shelf.state, 0)
+	ItemManager.floor_into(_spawn(ORE), other_shelf.state, 1)
+	var direct := _carry()
+	for i in 8:
+		_carry(ORE)
+	expect(_store(direct) == 1 and shelf.state.total_items() == 1, "late delivery does not give D04")
+	expect(other_shelf.state.total_items() == 8 and ItemManager.carried_ids.size() == 2, "saved A07 charge places up to six matching items")
+	direct = ItemManager.items[ItemManager.carried_ids[0]]
+	expect(_store(direct, 1) == 1 and other_shelf.state.total_items() == 8, "A07 add-on only triggers once")
+	_teardown()
+
+
+func test_debug_request_grants_d01_until_elapsed_or_new_run() -> void:
+	_setup()
+	EconomyManager.augments = {"D01": 1}
+	var baseline := room.player.current_speed()
+	DungeonManager.debug_spawn_quest()
+	expect(DungeonManager.quests.is_active() and room.player.current_speed() > baseline, "debug-spawned request invokes the same start effects")
+	_tick_player(1.0)
+	SaveService.save_point("village_clear")
+	_resume()
+	expect(room.player.current_speed() > baseline, "remaining D01 yields actual speed after checkpoint restoration")
+	_tick_player(2.99)
+	expect(room.player.current_speed() > baseline, "D01 did not expire before its restored remainder")
+	_tick_player(0.02)
+	expect(is_equal_approx(room.player.current_speed(), baseline), "D01 ends according to remaining time")
+	if DungeonManager.quests.is_active():
+		DungeonManager._process(DungeonManager.quests.quest.remaining + 0.01)
+	_quest()
+	expect(room.player.current_speed() > baseline, "next request starts a new boost")
+	room.free()
+	_setup()
+	expect(is_equal_approx(room.player.current_speed(), baseline), "new game has no lingering augment speed")
+	_teardown()

@@ -75,7 +75,7 @@ func spawn_quest_now(spec: Dictionary) -> void:
 ## F1 디버그: 전투 중이면 퀘스트를 바로 발생시킨다
 func debug_spawn_quest() -> void:
 	if flow.state == DungeonFlow.State.IN_BATTLE:
-		_handle(_outcome(quests.spawn(flow.quest_spec(), _quest_items(), rng)))
+		spawn_quest_now(flow.quest_spec())
 
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
@@ -91,8 +91,11 @@ func _carried_covers_quest() -> bool:
 		return false
 	var have := {}
 	for id in ItemManager.carried_ids:
-		var k := QuestRules.line_kind(ItemManager.items[id].data)
-		have[k] = int(have.get(k, 0)) + 1
+		var data: ItemData = ItemManager.items[id].data
+		var kind := QuestRules.line_kind(data)
+		have[kind] = int(have.get(kind, 0)) + 1
+		if kind != data.item_id:
+			have[data.item_id] = int(have.get(data.item_id, 0)) + 1
 	for line in q.lines:
 		if int(have.get(str(line["item_kind"]), 0)) < int(line["required"]):
 			return false
@@ -144,10 +147,10 @@ func _try_pending() -> void:
 	if quests.is_active() or quests.pending.is_empty():
 		return
 	var ended: Array = quests.activate_pending(_quest_items(), rng)
-	if quests.is_active() or not ended.is_empty():
-		_begin_quest()
 	for e in ended:
 		_handle(e)
+	if quests.is_active():
+		_begin_quest()
 
 
 ## 보스전 진행: 보스전 시계 (요청 중에는 멈춤) 를 받아, 시각이 된 보스 요청을 낸다

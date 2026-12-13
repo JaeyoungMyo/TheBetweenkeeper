@@ -569,6 +569,7 @@ func v22_run_to_dict() -> Dictionary:
 		"a07_charge": v22_a07_charge, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
 		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
+		"d01_left": v22_timers.get("D01", 0.0), "d03_left": v22_timers.get("D03", 0.0),
 		"c02_armed": v22_c02_armed, "o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
 		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
 	}
@@ -604,6 +605,11 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_r06_left = float(d.get("r06_left", 0.0))
 	v22_r06_stored = bool(d.get("r06_stored", false))
 	v22_d02_pending = bool(d.get("d02_pending", false))
+	var saved_timers := {"D01": "d01_left", "D03": "d03_left"}
+	for card in saved_timers:
+		var seconds := float(d.get(saved_timers[card], 0.0))
+		if seconds > 0.0 and augments.has(card):
+			v22_timers[card] = seconds
 	v22_r07_count = {}
 	for k in d.get("r07_count", {}):
 		v22_r07_count[int(k)] = int(d["r07_count"][k])
@@ -668,7 +674,10 @@ func v22_r03_mul(item: ItemInstance) -> float:
 	var q = v22_quest()
 	if q == null or q.remaining > q.time_limit * 0.25:
 		return 1.0
-	return 2.0 if _v22_line_kinds(q).has(QuestRules.line_kind(item.data)) else 1.0
+	for line in q.lines:
+		if QuestRules.line_matches(str(line["item_kind"]), item.data):
+			return 2.0
+	return 1.0
 
 
 ## C04 묶음 배송: 가방에 이미 든 품목은 두 배 거리

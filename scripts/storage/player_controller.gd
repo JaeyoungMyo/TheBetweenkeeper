@@ -99,7 +99,9 @@ const DASH_SPEED_MUL := 3.0
 
 
 func _physics_process(delta: float) -> void:
+	EconomyManager.v22_tick(delta)
 	if locked:
+		_update_walk_time(delta, false)
 		velocity = Vector2.ZERO
 		_dash_left = 0.0
 		_update_anim(Vector2.ZERO)
@@ -109,15 +111,6 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	_light_left = maxf(0.0, _light_left - delta)
 	_sort_left = maxf(0.0, _sort_left - delta)
-	# V2.2 걸음 시간: 움직이는 동안 쌓고, 0.25초 이상 멈추면 0 으로 되돌린다 (M03)
-	if Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
-		_idle_sec = 0.0
-		EconomyManager.v22_walk_sec += delta
-	else:
-		_idle_sec += delta
-		if _idle_sec >= 0.25:
-			EconomyManager.v22_walk_sec = 0.0
-	EconomyManager.v22_tick(delta)
 	EconomyManager.v22_record_path(global_position, delta)  # M06 경로
 	# WASD (다시 정한 키) 로만 이동한다 (마우스 클릭 이동 없음)
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -127,12 +120,25 @@ func _physics_process(delta: float) -> void:
 		_dash_left -= delta
 		velocity = _dash_dir * current_speed() * DASH_SPEED_MUL
 		move_and_slide()
+		_update_walk_time(delta, dir.dot(get_position_delta()) > 0.001)
 		_update_anim(velocity)
 		return
 	# BR-U1-09: 손에 든 아이템과 무관하게 속도는 일정
 	velocity = dir * current_speed()
 	move_and_slide()
+	_update_walk_time(delta, dir.dot(get_position_delta()) > 0.001)
 	_update_anim(velocity)
+
+
+## 입력으로 실제 이동한 시간만 센다. 벽에 막혀 정지하면 발걸음 효과가 끝난다.
+func _update_walk_time(delta: float, walked: bool) -> void:
+	if walked:
+		_idle_sec = 0.0
+		EconomyManager.v22_walk_sec += delta
+	else:
+		_idle_sec += delta
+		if _idle_sec >= 0.25:
+			EconomyManager.v22_walk_sec = 0.0
 
 
 ## 든 아이템과 무관 (BR-U1-09). 이동 속도 증강 · 스킬 · 주문서만 반영
