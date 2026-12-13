@@ -5360,3 +5360,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "간단한거부터 계속진행해보자 다음진행"
 **AI Response**: A02 구현 (수동 액티브 사용 뒤 다음 줍기 +3). 바꾼 파일: scripts/storage/storage_room.gd (줍기 추가 helper 공통화), autoload/economy_manager.gd, scripts/growth/augment_v22_effects.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A01, A03–A07, R02–R07.
 **Context**: 일반 수정 요청 (augment V2.2 lite 구현)
+
+---
+
+## 남은 카드 구현: A01 마력 회수 · A03 마법 자석
+**Timestamp**: 2026-12-13T00:00:00+09:00
+**User Input**: "응 이어진행해줘"
+**AI Response**: A01 (신규 직접 적재 5개마다 남은 시간 최장인 수동 스킬 쿨타임 2초 감소, 대시 제외, 대상 없으면 이월 없음), A03 (신규 직접 수거 6개마다 다음 줍기 범위 3배, 성공 시 소모) 구현. 바꾼 파일: autoload/economy_manager.gd, scripts/storage/storage_room.gd, scripts/storage/storage_service.gd, scripts/growth/augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A04–A07, R02–R07. 제한: A03 배율은 소모 전까지 자동 줍기에도 적용될 수 있음.
+**Context**: 일반 수정 요청 (augment V2.2 lite 구현)

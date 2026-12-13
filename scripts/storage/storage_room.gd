@@ -399,6 +399,7 @@ func _process(_d: float) -> void:
 		use_active_skill("dash")
 	if not DungeonManager.time_stopped():  # 시간 정지 중에는 다른 스킬 쿨타임이 멈춘다
 		_find_cd = maxf(0.0, _find_cd - _d)
+	_v22_a01_apply()
 	if Input.is_action_just_pressed("find_same"):
 		use_active_skill("find_same")
 	if not DungeonManager.time_stopped():
@@ -466,6 +467,27 @@ func _has_active_skill(id: String) -> bool:
 
 
 ## [남은 쿨타임, 전체 쿨타임] (초)
+## V2.2 A01 마력 회수: 보너스마다 남은 시간이 가장 긴 수동 스킬의 쿨타임을 2초 줄인다 (대상 없으면 이월 없음). 대시는 제외
+func _v22_a01_apply() -> void:
+	while EconomyManager.v22_a01_bonus > 0:
+		EconomyManager.v22_a01_bonus -= 1
+		var best := ""
+		var best_rem := 0.0
+		for id in ["find_same", "auto_pick", "auto_sort", "time_stop"]:
+			var rem: float = _active_cooldown(id)[0]
+			if rem > best_rem:
+				best_rem = rem
+				best = id
+		if best == "":
+			EconomyManager.v22_a01_bonus = 0
+			return
+		match best:
+			"find_same": _find_cd = maxf(0.0, _find_cd - 2.0)
+			"auto_pick": _auto_cd = maxf(0.0, _auto_cd - 2.0)
+			"auto_sort": _sort_cd = maxf(0.0, _sort_cd - 2.0)
+			"time_stop": DungeonManager.stop_cd = maxf(0.0, DungeonManager.stop_cd - 2.0)
+
+
 func _active_cooldown(id: String) -> Array:
 	if id == "dash":
 		return [player.dash_wait(), MetaService.dash_cooldown()]

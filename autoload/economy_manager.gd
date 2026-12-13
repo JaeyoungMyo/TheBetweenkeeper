@@ -52,6 +52,10 @@ func reset_run() -> void:
 	v22_c02_armed = true
 	v22_o02_charge = false
 	v22_a02_charge = false
+	v22_a01_progress = 0
+	v22_a01_bonus = 0
+	v22_a03_progress = 0
+	v22_a03_armed = false
 	v22_last_shelf = ""
 	v22_streak = 0
 	run_id = rng.randi_range(1, 2147483646)
@@ -168,11 +172,25 @@ var v22_timers: Dictionary = {}
 ## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
 var v22_c02_armed := true
 var v22_a02_charge := false
+## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
+var v22_a01_progress := 0
+var v22_a01_bonus := 0
+## A03 마법 자석: 신규 직접 수거 6개마다 armed, 다음 직접 수거 성공 시 소모
+var v22_a03_progress := 0
+var v22_a03_armed := false
 
 
 ## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지
 func v22_on_direct_pick(full_now: bool) -> void:
 	v22_counts["pick"] += 1
+	if v22_mode and augments.has("A03"):
+		if v22_a03_armed:
+			v22_a03_armed = false  # 성공 시 소모
+		else:
+			v22_a03_progress += 1
+			if v22_a03_progress >= 6:
+				v22_a03_progress = 0
+				v22_a03_armed = true
 	if full_now and v22_mode and v22_c02_armed and augments.has("C02"):
 		v22_timers["C02"] = 5.0
 		v22_c02_armed = false
@@ -186,6 +204,11 @@ var v22_streak := 0
 
 func v22_on_direct_store(sid: String = "") -> void:
 	v22_counts["store"] += 1
+	if v22_mode and augments.has("A01"):
+		v22_a01_progress += 1
+		if v22_a01_progress >= 5:
+			v22_a01_progress = 0
+			v22_a01_bonus += 1
 	# M02 가벼운 발걸음: 새 물건을 적재하면 2초간 +20%
 	if v22_mode and augments.has("M02"):
 		v22_timers["M02"] = 2.0
@@ -226,6 +249,11 @@ func v22_tick(delta: float) -> void:
 		v22_timers[k] = float(v22_timers[k]) - delta
 		if float(v22_timers[k]) <= 0.0:
 			v22_timers.erase(k)
+
+
+## V2.2 A03: 줍기 범위 배율 (armed 이면 3배, 아니면 1)
+func v22_pickup_mul() -> float:
+	return 3.0 if (v22_mode and augments.has("A03") and v22_a03_armed) else 1.0
 
 
 ## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)

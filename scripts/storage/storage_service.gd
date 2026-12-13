@@ -15,7 +15,7 @@ static func pickup_multiplier() -> float:
 
 
 static func pickup_range() -> float:
-	return PICKUP_RANGE * minf(pickup_multiplier(), PICKUP_MAX_MUL) * MagicService.pickup_mul()
+	return PICKUP_RANGE * minf(pickup_multiplier(), PICKUP_MAX_MUL) * MagicService.pickup_mul() * EconomyManager.v22_pickup_mul()
 const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 

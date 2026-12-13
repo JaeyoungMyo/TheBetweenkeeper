@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03", "A02"]
+const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03", "A01", "A02", "A03"]
 ## M02 가벼운 발걸음 (+20%, 2초), M05 황금 동선 (+40%, 4초), R01 비상 근무 (+25%, 바닥 한계 70% 이상)
 const M02_MOVE_BONUS := 0.2
 const M05_MOVE_BONUS := 0.4
