@@ -51,6 +51,7 @@ func reset_run() -> void:
 	v22_timers = {}
 	v22_c02_armed = true
 	v22_o02_charge = false
+	v22_a02_charge = false
 	v22_last_shelf = ""
 	v22_streak = 0
 	run_id = rng.randi_range(1, 2147483646)
@@ -146,12 +147,27 @@ func v22_o02_done() -> void:
 	v22_o02_charge = false
 
 
+## V2.2 A02: 수동 액티브 사용 시 충전 (보유 중일 때만)
+func v22_a02_arm() -> void:
+	if v22_mode and augments.has("A02"):
+		v22_a02_charge = true
+
+
+func v22_a02_pending() -> int:
+	return AugmentV22Effects.A02_EXTRA if v22_a02_charge else 0
+
+
+func v22_a02_done() -> void:
+	v22_a02_charge = false
+
+
 ## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다
 var v22_counts := {"pick": 0, "store": 0}
 ## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
 var v22_timers: Dictionary = {}
 ## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
 var v22_c02_armed := true
+var v22_a02_charge := false
 
 
 ## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지

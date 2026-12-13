@@ -5352,3 +5352,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "다음 남은 카드 구현"
 **AI Response**: D03 구현 (배달 성공 시 5초간 줍기 범위 +60%). 바꾼 파일: scripts/growth/augment_v22_effects.gd, autoload/economy_manager.gd, autoload/dungeon_manager.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A01–A07, R02–R07.
 **Context**: 일반 수정 요청 (augment V2.2 lite 구현)
+
+---
+
+## 남은 카드 구현: A02 잔류 마력
+**Timestamp**: 2026-12-13T00:00:00+09:00
+**User Input**: "간단한거부터 계속진행해보자 다음진행"
+**AI Response**: A02 구현 (수동 액티브 사용 뒤 다음 줍기 +3). 바꾼 파일: scripts/storage/storage_room.gd (줍기 추가 helper 공통화), autoload/economy_manager.gd, scripts/growth/augment_v22_effects.gd, tests/unit/test_augment_v22_effects.gd. 검증: V2.2 부분 29, 전체 342 pass / 0 fail. 남은 것: D02, D04–D07, M04, M06, M07, C04, C06, C07, O06, O07, A01, A03–A07, R02–R07.
+**Context**: 일반 수정 요청 (augment V2.2 lite 구현)

@@ -4,7 +4,7 @@
 class_name AugmentV22Effects
 extends RefCounted
 
-const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03"]
+const IMPLEMENTED := ["M01", "M02", "M03", "M05", "C01", "C02", "C03", "C05", "O01", "O02", "O03", "O04", "O05", "R01", "D01", "D03", "A02"]
 ## M02 가벼운 발걸음 (+20%, 2초), M05 황금 동선 (+40%, 4초), R01 비상 근무 (+25%, 바닥 한계 70% 이상)
 const M02_MOVE_BONUS := 0.2
 const M05_MOVE_BONUS := 0.4
@@ -15,6 +15,7 @@ const D01_MOVE_BONUS := 0.35
 const D03_PICK_BONUS := 0.6
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
+const A02_EXTRA := 3
 ## C05 일괄 하역: 추가로 넣는 최대 개수
 const C05_EXTRA := 4
 ## C02 만차 출발: 가방을 채우면 5초간 +30%

@@ -416,6 +416,7 @@ func _process(_d: float) -> void:
 
 ## 액티브 스킬 쓰기: 단축키 (Shift · 1) 와 오른쪽 아래 스킬 칸 마우스 클릭이 같이 쓴다
 func use_active_skill(id: String) -> void:
+	EconomyManager.v22_a02_arm()  # A02 잔류 마력: 수동 액티브 사용 뒤 다음 줍기 +3
 	match id:
 		"dash":
 			if MetaService.has_dash() and player.try_dash() == false and player.dash_wait() > 0.0:
@@ -949,6 +950,7 @@ func _pick_nearest() -> bool:
 		return false
 	_fly_icon(best, from_world, player.bag_world_position())
 	_v22_o02_extra()
+	_v22_a02_extra()
 	_v22_c01_extra(str(best.data.item_id))
 	return true
 
@@ -976,6 +978,21 @@ func _v22_o02_extra() -> void:
 	var n := EconomyManager.v22_o02_pending()
 	if n <= 0:
 		return
+	if _v22_pick_extra(n) > 0:
+		EconomyManager.v22_o02_done()
+
+
+## A02 잔류 마력: 수동 액티브 사용 뒤 다음 줍기에서 추가로 3개
+func _v22_a02_extra() -> void:
+	var n := EconomyManager.v22_a02_pending()
+	if n <= 0:
+		return
+	if _v22_pick_extra(n) > 0:
+		EconomyManager.v22_a02_done()
+
+
+## 가까운 아이템을 최대 n개 추가로 줍는다. 주운 개수를 돌려준다
+func _v22_pick_extra(n: int) -> int:
 	var cands: Array = []
 	for v: ItemView in views.values():
 		if v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(v.item) and StorageService.can_pick_up(v.item, player.position, ItemManager.has_room()):
@@ -989,9 +1006,7 @@ func _v22_o02_extra() -> void:
 		if ItemManager.try_pick_up(it, it.world_position):
 			got += 1
 	ItemManager.action_source = "direct"
-	# 실제로 한 개도 못 주우면 충전을 쓰지 않는다
-	if got > 0:
-		EconomyManager.v22_o02_done()
+	return got
 
 
 func _all_shelves_full() -> bool:
