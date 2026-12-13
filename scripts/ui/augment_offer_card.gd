@@ -1,6 +1,10 @@
 extends Control
 
 const CARD_SIZE := Vector2(288, 448)
+const ICON_CENTER := Vector2(144, 123)
+const ICON_TARGET := 96.0
+const ICON_SAFE_RADIUS := 58.0
+static var _icon_layouts: Dictionary = {}
 const FRAMES := {
 	"normal": preload("res://art/ui/augment_v22/normal.png"),
 	"rare": preload("res://art/ui/augment_v22/rare.png"),
@@ -51,12 +55,34 @@ func setup(card: Dictionary, grade: String) -> void:
 	_description.bbcode_enabled = true
 	_description.add_theme_color_override("default_color", Color("#fbf2df"))
 	_place(_description, Rect2(42, 293, 204, 71))
-	var amounts := RegEx.create_from_string("[0-9]+(?:[.,][0-9]+)?(?:%|초|개|배|회)?|두 배|한 번")
-	_description.text = "[center]%s[/center]" % amounts.sub(str(card["desc"]), "[color=#ffdf88]$0[/color]", true)
-	for font_size in [17, 16, 15, 14]:
+	var amount_pattern := "[0-9]+(?:[.,][0-9]+)?(?:%|초|개|배|회)?|두 배|한 번"
+	var amounts := RegEx.create_from_string(amount_pattern)
+	var joined_units := RegEx.create_from_string("(?>%s)(?=[가-힣])" % amount_pattern)
+	# 수치와 바로 뒤에 붙는 조사·어미가 서로 다른 줄로 갈라지지 않게 한다.
+	var effect := joined_units.sub(str(card["desc"]), "$0\u2060", true)
+	var markup := ""
+	var cursor := 0
+	for amount in amounts.search_all(effect):
+		markup += effect.substr(cursor, amount.get_start() - cursor)
+		markup += "[color=#ffdf88]%s[/color]" % "\u2060".join(amount.get_string().split(""))
+		cursor = amount.get_end()
+	var joined_markup := "[center]%s%s[/center]" % [markup, effect.substr(cursor)]
+	var font_size := _fit_description(joined_markup, 19)
+	if font_size < 17:
+		# 줄바꿈을 묶어서 기존 폰트보다 작아지는 장문은 기존 표시를 유지한다.
+		var original_markup := "[center]%s[/center]" % amounts.sub(str(card["desc"]), "[color=#ffdf88]$0[/color]", true)
+		if _fit_description(original_markup, 17) <= font_size:
+			_description.text = joined_markup
+			_description.add_theme_font_size_override("normal_font_size", font_size)
+
+
+func _fit_description(markup: String, max_size: int) -> int:
+	_description.text = markup
+	for font_size in range(max_size, 13, -1):
 		_description.add_theme_font_size_override("normal_font_size", font_size)
 		if _description.get_content_height() <= _description.size.y:
-			break
+			return font_size
+	return 14
 
 
 func text_fits() -> bool:
@@ -96,10 +122,37 @@ func _add_icon(id: String, family: String) -> void:
 		icon.texture = load(icon_path)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_place(icon, Rect2(103, 82, 82, 82))
+		var bounds := Rect2(103, 82, 82, 82)
+		if icon_path.begins_with(ICON_DIR):
+			if not _icon_layouts.has(icon_path):
+				_icon_layouts[icon_path] = _measure_icon(icon.texture)
+			bounds = _icon_layouts[icon_path]
+		_place(icon, bounds)
 	else:
 		_label(str(FAMILY_SYMBOLS.get(family, "◆")), Rect2(94, 73, 100, 66), 42, Color("#ffe4a5"))
 		_label(id, Rect2(94, 137, 100, 26), 18, Color("#fff5de"))
+
+
+## 투명 여백을 제외한 그림의 중심과 실루엣을 한 번만 측정한다.
+static func _measure_icon(texture: Texture2D) -> Rect2:
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return Rect2(103, 82, 82, 82)
+	if image.is_compressed() and image.decompress() != OK:
+		return Rect2(103, 82, 82, 82)
+	var ink := image.get_used_rect()
+	if not ink.has_area():
+		return Rect2(103, 82, 82, 82)
+	var center := Vector2(ink.position) + Vector2(ink.size) / 2.0
+	var radius_squared := 0.0
+	for y in range(ink.position.y, ink.end.y):
+		for x in range(ink.position.x, ink.end.x):
+			if image.get_pixel(x, y).a > 0.0:
+				var pixel_center := Vector2(x + 0.5, y + 0.5)
+				radius_squared = maxf(radius_squared, center.distance_squared_to(pixel_center))
+	var scale_to_ring := minf(ICON_TARGET / maxf(ink.size.x, ink.size.y),
+		ICON_SAFE_RADIUS / maxf(1.0, sqrt(radius_squared)))
+	return Rect2(ICON_CENTER - center * scale_to_ring, Vector2(image.get_size()) * scale_to_ring)
 
 
 func _label(value: String, bounds: Rect2, font_size: int, color: Color) -> Label:

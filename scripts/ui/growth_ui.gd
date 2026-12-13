@@ -15,6 +15,9 @@ const OFFER_SKIP := preload("res://art/ui/augment_v22/common/skip.png")
 const OFFER_KEYS := preload("res://art/ui/augment_v22/common/keys.png")
 var _offer_canvas := Control.new()
 var _offer_status: Label
+var _offer_warning: Label
+var _normal_hints: Control
+var _skip_hints: Control
 var _showing_v22 := false
 var _message := ""
 var _open := false
@@ -140,10 +143,11 @@ func _move_sel(delta: int) -> void:
 		focused.release_focus()
 	if _cards.is_empty():
 		return
-	if _skip_armed and _showing_v22:
-		_message = ""
-		_offer_status.text = ""
+	var canceled_skip := _skip_armed
 	_skip_armed = false
+	if canceled_skip and _showing_v22:
+		_message = ""
+		_update_offer_message()
 	_sel = posmod(_sel + delta, _cards.size())
 	_apply_selection()
 
@@ -310,22 +314,38 @@ func _rebuild_v22() -> void:
 	reroll.disabled = exhausted
 	_update_offer_button(reroll)
 	_offer_button(layout, "skip-button", OFFER_SKIP, Rect2(682, 571, 216, 60), "넘기기 (Esc)", _request_skip)
-	_offer_status = _offer_label(layout, _message, Rect2(140, 629, 1000, 38), 14)
+	_offer_warning = _offer_label(layout, "", Rect2(140, 629, 1000, 20), 15)
+	_offer_warning.add_theme_color_override("font_color", Color("#ffdf88"))
+	_offer_status = _offer_label(layout, "", Rect2(140, 629, 1000, 38), 14)
 	_offer_image(layout, OFFER_KEYS, Rect2(320, 673, 640, 44))
-	for entry in [
+	_normal_hints = _offer_hint_row(layout, [
 		["클릭", "카드 선택", 404], ["← →", "이동", 518], ["Enter", "확정", 611],
 		["R", "리롤", 721], ["Esc", "넘기기", 803],
-	]:
+	])
+	_skip_hints = _offer_hint_row(layout, [
+		["Esc / Enter / Space", "넘기기 확정", 406, 135, 84],
+		["← → / A / D", "확인 취소", 648, 96, 75],
+	])
+	_update_offer_message()
+
+
+func _offer_hint_row(layout: Control, entries: Array) -> Control:
+	var row := Control.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.add_child(row)
+	for entry in entries:
 		var x: float = entry[2]
-		var width := 56.0 if entry[0] == "Enter" else 40.0
-		var cap := _offer_label(layout, entry[0], Rect2(x, 683, width, 24), 14)
+		var width: float = entry[3] if entry.size() > 3 else (56.0 if entry[0] == "Enter" else 40.0)
+		var text_width: float = entry[4] if entry.size() > 4 else (64.0 if entry[0] == "클릭" else 46.0)
+		var cap := _offer_label(row, entry[0], Rect2(x, 683, width, 24), 14)
 		var cap_style := StyleBoxFlat.new()
 		cap_style.bg_color = Color("#312340")
 		cap_style.border_color = Color("#c89c58")
 		cap_style.set_border_width_all(1)
 		cap_style.set_corner_radius_all(4)
 		cap.add_theme_stylebox_override("normal", cap_style)
-		_offer_label(layout, entry[1], Rect2(x + width + 3, 683, 64 if entry[0] == "클릭" else 46, 24), 14)
+		_offer_label(row, entry[1], Rect2(x + width + 3, 683, text_width, 24), 14)
+	return row
 
 
 func _offer_label(parent: Control, value: String, bounds: Rect2, font_size: int) -> Label:
@@ -495,7 +515,13 @@ func _request_skip() -> void:
 
 func _update_offer_message() -> void:
 	if _showing_v22:
-		_offer_status.text = _message
+		_normal_hints.visible = not _skip_armed
+		_skip_hints.visible = _skip_armed
+		_offer_warning.visible = _skip_armed
+		_offer_warning.text = _message.get_slice("\n", 0) if _skip_armed else ""
+		_offer_status.position.y = 650.0 if _skip_armed else 629.0
+		_offer_status.size.y = 20.0 if _skip_armed else 38.0
+		_offer_status.text = _message.get_slice("\n", 1) if _skip_armed else _message
 	else:
 		_rebuild()
 

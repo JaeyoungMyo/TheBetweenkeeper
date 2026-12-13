@@ -15,6 +15,14 @@ func test_all_card_names_and_descriptions_fit() -> void:
 		var icon := card._visual.get_child(1) as TextureRect
 		expect(icon != null and icon.texture.resource_path == Card.ICON_DIR + id + ".png",
 			"dedicated icon is loaded for " + id)
+		if icon != null:
+			var source := icon.texture.get_image()
+			var ink := source.get_used_rect()
+			var ratio := icon.size.x / source.get_width()
+			var extent := maxf(ink.size.x, ink.size.y) * ratio
+			var center := icon.position + (Vector2(ink.position) + Vector2(ink.size) / 2.0) * ratio
+			expect(extent >= 84.9 and extent <= 96.01, "visible icon long side fits " + id)
+			expect(center.is_equal_approx(Card.ICON_CENTER), "visible icon center is aligned " + id)
 		expect(card.text_fits(), "full name and description fit for " + str(data["id"]))
 		expect(card.tooltip_text.ends_with(str(data["desc"])), "full effect remains accessible")
 		card.free()
@@ -34,6 +42,11 @@ func test_v22_visuals_keep_original_selection_and_skip_path() -> void:
 	expect(ui._sel == 1 and ui._cards[1]._selected and not ui._cards[0]._selected, "only one B card is selected")
 	ui._request_skip()
 	expect(ui.panel.visible and ui._offer_status.text.contains("이후 다시 등장"), "skip displays original confirmation")
+	expect(ui._skip_hints.visible and not ui._normal_hints.visible and ui._offer_warning.visible, "confirmation highlights its own controls")
+	ui._move_sel(1)
+	expect(ui.panel.visible and ui._normal_hints.visible and not ui._skip_hints.visible and not ui._offer_warning.visible,
+		"moving selection cancels confirmation and restores the normal hints")
+	ui._request_skip()
 	ui._request_skip()
 	expect(not ui.panel.visible and not tree.paused and EconomyManager.v22.stage == "done", "skip closes original offer state")
 	ui.free()
