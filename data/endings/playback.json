@@ -1,14 +1,187 @@
 {
-	"_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음.",
-	"G00": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"N00": {
-		"cuts": [{"img": "res://art/ending/cut_1.png"}, {"img": ""}, {"img": ""}, {"img": ""}],
-		"special": {"cuts": [{"img": "res://art/ending/cut_1.png"}, {"img": "res://art/ending/cut_2.png"}, {"img": ""}, {"img": "res://art/ending/cut_4.png"}]}
-	},
-	"H01": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"H02": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"H03": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"H04": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"H05": {"cuts": [{"img": ""}, {"img": ""}, {"img": ""}, {"img": ""}]},
-	"T00": {"playable": false, "cuts": []}
+ "_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음.",
+ "G00": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "N00": {
+  "cuts": [
+   {
+    "img": "res://art/ending/cut_1.png"
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ],
+  "special": {
+   "cuts": [
+    {
+     "img": "res://art/ending/cut_1.png"
+    },
+    {
+     "img": "res://art/ending/cut_2.png"
+    },
+    {
+     "img": ""
+    },
+    {
+     "img": "res://art/ending/cut_4.png"
+    }
+   ]
+  }
+ },
+ "H01": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "H02": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "H03": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "H04": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "H05": {
+  "cuts": [
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   },
+   {
+    "img": ""
+   }
+  ]
+ },
+ "T00": {
+  "playable": true,
+  "cuts": [
+   {
+    "img": "",
+    "part": "a",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "a",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "a",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "a",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": true
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": false
+   },
+   {
+    "img": "",
+    "part": "b",
+    "title": false
+   }
+  ],
+  "replay_card_after": "a"
+ }
 }

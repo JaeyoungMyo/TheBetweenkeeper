@@ -90,5 +90,5 @@ func test_replay_changes_no_meta_or_save() -> void:
 func test_replay_refused_for_unowned_and_t00() -> void:
 	# END-TEST-36: 미보유 · T00 은 재생 요청이 되지 않는다 (버튼이 있어도 조건 불충족이면 거절)
 	expect(not EndingPlayback.can_view("G00", [], false), "unowned G00 refused")
-	expect(not EndingPlayback.can_view("T00", ["T00"], false), "T00 refused even if owned")
+	expect(not EndingPlayback.can_view("T00", [], false), "T00 refused when not owned")
 	expect(not EndingPlayback.can_view("N00", ["N00"], true), "N00 special refused without T00")

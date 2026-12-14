@@ -694,6 +694,11 @@ func _settle_clear(sel: String) -> void:
 	if not bool(pl["ok"]):
 		_show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다")
 		return
+	# 진엔딩 T00: 확정 (CONFIRMED) 상태에서만 지급 (5단계). 일반 경로에서는 phase 가 NONE 이라 비어 있다
+	var true_grant := TrueEnding.grant_for(EconomyManager.true_phase, MetaService.codex_endings, DebugPlay.active)
+	for t in true_grant:
+		if not (t in pl["endings"]):
+			pl["endings"].append(t)
 	var got := _bank_run(pl)
 	if got[2]:
 		EconomyManager.final_ending = EndingRules.final_id(_clear_ev, sel)

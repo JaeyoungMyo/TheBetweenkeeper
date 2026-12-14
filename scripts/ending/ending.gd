@@ -114,8 +114,10 @@ func _show_cut(i: int) -> void:
 	if str(c["img"]) != "":
 		tex = load(str(c["img"])) as Texture2D
 	_cut_view.texture = tex
-	_title.visible = tex == null
-	_title.text = str(c["name"])
+	# 이미지가 없으면 제목 카드 (title 이 false 인 컷은 빈 화면), 감상 카드는 문구만 보인다
+	var text := str(c.get("text", ""))
+	_title.text = text if text != "" else str(c["name"])
+	_title.visible = tex == null and (text != "" or bool(c.get("title", true)))
 	_stage.modulate.a = 0.0
 	if _tween != null:
 		_tween.kill()

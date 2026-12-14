@@ -159,6 +159,12 @@ func peek_point() -> String:
 
 
 ## 선택 대기 저장이 정상적으로 복구 가능한지 (읽기 전용). 손상 · 미지원 · 읽기 실패는 false 라서 기존 정책을 탄다
+## 진엔딩 미완료 저장이 정상 복구 가능한지 (읽기 전용). 정산 저널이 남아 있으면 기존 정산 복구가 먼저다
+func peek_true_pending() -> bool:
+	var d := _peek_dict()
+	return TrueEnding.is_pending(str(d.get("true_ending", "NONE")))
+
+
 func peek_choice_ready() -> bool:
 	var d := _peek_dict()
 	if str(d.get("point", "")) != "ending_choice":

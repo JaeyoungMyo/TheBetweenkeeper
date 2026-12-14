@@ -10,8 +10,8 @@ func test_playable_endings_have_four_cuts_and_t00_is_not_playable() -> void:
 	for id in ["G00", "N00", "H01", "H02", "H03", "H04", "H05"]:
 		expect(EndingPlayback.playable(id), "%s playable" % id)
 		expect(EndingPlayback.cuts_for(id).size() == 4, "%s has four cuts" % id)
-	expect(not EndingPlayback.playable("T00"), "T00 not playable")
-	expect(EndingPlayback.cuts_for("T00").is_empty(), "T00 has no cuts to play")
+	expect(EndingPlayback.cuts_for("T00", false, true, "a").size() == 4, "T00 first part 4 cuts")
+	expect(EndingPlayback.cuts_for("T00", false, true, "b").size() == 6, "T00 second part 6 cuts")
 
 
 func test_g00_first_full_and_repeat_last_cut_only() -> void:
@@ -38,7 +38,8 @@ func test_n00_special_requires_t00_owned() -> void:
 func test_unowned_endings_cannot_be_viewed() -> void:
 	# END-TEST-28: 미보유 엔딩 다시 보기 차단, T00 은 보유 데이터가 있어도 차단
 	expect(not EndingPlayback.can_view("H03", ["N00"], false), "unowned H03 refused")
-	expect(not EndingPlayback.can_view("T00", ["N00", "H01", "H02", "H03", "H04", "H05", "T00"], false), "T00 never viewable yet")
+	expect(not EndingPlayback.can_view("T00", ["N00", "H01", "H02", "H03", "H04", "H05"], false), "T00 unowned refused")
+	expect(EndingPlayback.can_view("T00", ["T00"], false) and not EndingPlayback.can_view("T00", ["T00"], true), "T00 owned: replay only, never special")
 	expect(EndingPlayback.can_view("H03", ["N00", "H03"], false), "owned H03 viewable")
 
 

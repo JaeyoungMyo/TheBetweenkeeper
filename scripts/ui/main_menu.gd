@@ -204,18 +204,25 @@ var _notice_label: Label
 var _pending_dialog: NewGameConfirm
 
 
-func _open_pending_choice_dialog() -> void:
+func _open_pending_choice_dialog(true_ending: bool) -> void:
 	if _pending_dialog == null:
 		_pending_dialog = NewGameConfirm.new()
 		add_child(_pending_dialog)
 		_pending_dialog.confirmed.connect(_continue)
 		_pending_dialog.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
-	_pending_dialog.open(tr("선택을 기다리고 있는 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 선택하기"))
+	var t: Dictionary = EndingCodex.texts()["true_ending"]
+	if true_ending:
+		_pending_dialog.open(tr(str(t["pending_body"])), tr(str(t["pending_title"])), tr(str(t["continue"])))
+	else:
+		_pending_dialog.open(tr("선택을 기다리고 있는 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 선택하기"))
 
 
 func _open_new_game_confirm() -> void:
+	if SaveService.peek_true_pending():
+		_open_pending_choice_dialog(true)
+		return
 	if SaveService.peek_choice_ready():
-		_open_pending_choice_dialog()
+		_open_pending_choice_dialog(false)
 		return
 	if _confirm == null:
 		_confirm = NewGameConfirm.new()

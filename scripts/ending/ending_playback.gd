@@ -21,7 +21,7 @@ static func data() -> Dictionary:
 	return _data
 
 
-## 재생 가능 여부 (T00 은 데이터만 있고 진입 · 재생 비활성)
+## 재생 가능 여부 (T00 은 도감 다시 보기만 가능: 보유 조건은 can_view 가 본다)
 static func playable(id: String) -> bool:
 	var e: Variant = data().get(id)
 	if not (e is Dictionary):
@@ -33,13 +33,16 @@ static func playable(id: String) -> bool:
 static func can_view(id: String, owned_endings: Array, special: bool) -> bool:
 	if not playable(id) or not (id in owned_endings):
 		return false
+	if id == "T00":
+		return not special
 	if special:
 		return id == "N00" and "T00" in owned_endings
 	return true
 
 
 ## 컷 목록. full=false 는 반복 게임오버 (G00 은 마지막 1컷만). 이미지 파일이 없으면 img 는 "" (이름 카드)
-static func cuts_for(id: String, special := false, full := true) -> Array:
+## part: T00 의 "a" (전반부 CUT01~04) · "b" (후반부 CUT05~10) · "" (전체). 다시 보기 전체 재생은 전반부 뒤에 감상 전용 카드를 넣는다
+static func cuts_for(id: String, special := false, full := true, part := "") -> Array:
 	if not playable(id):
 		return []
 	var e: Dictionary = data()[id]
@@ -48,11 +51,15 @@ static func cuts_for(id: String, special := false, full := true) -> Array:
 		src = (e["special"] as Dictionary).get("cuts", [])
 	var out: Array = []
 	for c: Dictionary in src:
+		if part != "" and str(c.get("part", "")) != part:
+			continue
 		var img := str(c.get("img", ""))
 		if img != "" and not ResourceLoader.exists(img):
 			img = ""
 		out.append({"img": img, "hold": float(c.get("hold", CUT_HOLD_SEC)), "fade": float(c.get("fade", CUT_FADE_SEC)),
-			"name": EndingCodex.ending_name(id)})
+			"name": EndingCodex.ending_name(id), "title": bool(c.get("title", true)), "text": "", "part": str(c.get("part", ""))})
+	if id == "T00" and part == "" and full:
+		out = _insert_replay_card(out)
 	if not full and id == "G00" and not out.is_empty():
 		return [out[out.size() - 1]]
 	return out
@@ -67,3 +74,17 @@ static func take_request() -> Dictionary:
 	var r := request
 	request = {}
 	return r
+
+
+## T00 다시 보기: 전반부와 후반부 사이에 감상 전용 카드 (실제 플레이 문구 아님, 도감에서만 쓴다)
+static func _insert_replay_card(cuts: Array) -> Array:
+	var last_a := -1
+	for i in cuts.size():
+		if str(cuts[i]["part"]) == "a":
+			last_a = i
+	if last_a < 0:
+		return cuts
+	var card := {"img": "", "hold": CUT_HOLD_SEC, "fade": CUT_FADE_SEC, "name": "", "title": false,
+		"text": str(EndingCodex.texts()["true_ending"]["card"]), "part": ""}
+	cuts.insert(last_a + 1, card)
+	return cuts
