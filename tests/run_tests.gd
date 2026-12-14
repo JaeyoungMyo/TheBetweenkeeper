@@ -88,6 +88,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_codex_replay_keyboard.gd",
 	"res://tests/integration/test_last_request_state.gd",
 	"res://tests/integration/test_last_request_reach.gd",
+	"res://tests/integration/test_last_request_input.gd",
 ]
 
 

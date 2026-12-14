@@ -67,5 +67,6 @@
 | 진엔딩 자격 · 지급 · 단계 (5단계) | `TrueEnding` (`eligible`, `grant_for`, `is_pending`, `ENTRY_ENABLED`) | `EconomyManager.true_phase`, 판 저장 키 `true_ending` | `dungeon_ui.gd` `_settle_clear` (확정 단계일 때만 T00 추가), `save_data.gd`, `save_service.gd` `peek_true_pending`, `main_menu.gd` `_open_pending_choice_dialog(true)` |
 | 용사의 마지막 요청 창고 모드 (5-2) | `LastRequestMode` (`check_feet`, `retry`, `completion_requested`) | 없음 (창고 씬 로컬 상태) | `storage_room.gd` `enter_last_request` / `exit_last_request` / `_last_request_tick`, `player_controller.gd` `set_dash_disabled` |
 | 마지막 요청 전역 정지 · 백색 페이드 (5-2 잔여) | `LastRequestMode.running`, `begin_fade` / `end_fade` / `_reset_fade` | 없음 | `autoload/dungeon_manager.gd` · `autoload/magic_service.gd` · `scripts/ui_dungeon/dungeon_ui.gd` `_process` 시작 가드 |
+| 마지막 요청 HUD 숨김 · 메뉴 보존 (5-2 C) | `storage_room.gd` `_hide_hud_for_last_request` (`_last_request_hidden`) | 없음 | 일시정지 · 증강 · 디버그 · 저장 오류 안내는 유지, 스킬 바 · 던전 UI · 가방 창은 숨김 |
 | 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
 | 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |

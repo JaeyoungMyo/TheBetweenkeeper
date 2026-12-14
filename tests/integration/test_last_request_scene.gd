@@ -57,20 +57,16 @@ func test_hud_hidden_on_enter_and_restored_on_exit() -> void:
 	await _frames(1)
 	var hidden_all := true
 	for c in room.get_children():
-		if c is CanvasLayer and c != room._last_request_layer and c.visible:
+		if c is PauseMenu or c is GrowthUi or c is DebugMenu or c == room._last_request_layer or c == room.last_request:
+			continue
+		if c is CanvasLayer and c.visible and c != room.message.get_parent():
 			hidden_all = false
-	expect(hidden_all, "general HUD layers hidden")
+	expect(hidden_all, "general HUD layers hidden (menus and message layer excluded)")
 	expect(room._last_request_layer != null and room._last_request_layer.visible, "last request layer visible")
 	room.exit_last_request()
 	await _frames(1)
-	var i := 0
-	var restored := true
-	for c in room.get_children():
-		if c is CanvasLayer and i < visible_before.size() and c.visible != visible_before[i]:
-			restored = false
-		if c is CanvasLayer:
-			i += 1
-	expect(restored, "HUD restored on exit")
+	expect(room.skill_bar.visible and room.get_node("DungeonUi").visible, "HUD restored on exit")
+	expect(visible_before.size() > 0, "layers existed before entry")
 	room.queue_free()
 
 

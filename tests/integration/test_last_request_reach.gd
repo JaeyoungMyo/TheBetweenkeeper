@@ -78,6 +78,33 @@ func test_maximum_shelves_and_full_bag_still_reach_pod() -> void:
 	room.queue_free()
 
 
+func test_dense_shelves_do_not_block_the_walk() -> void:
+	var room = _room()
+	await _frames(3)
+	for i in 3:
+		room.add_shelf()
+	var stored := 0
+	for sh in room.shelves:
+		for slot in 18:
+			if stored >= 30:
+				break
+			var it: ItemInstance = room.add_item(load("res://data/items/potion_hp.tres"), Vector2(200, 300))
+			if not ItemManager.try_pick_up(it, it.world_position):
+				break
+			var r: Dictionary = ItemManager.place_carried(it.instance_id, sh.state, slot)
+			if bool(r.get("ok", false)):
+				stored += 1
+			else:
+				ItemManager.drop_carried_at(it.instance_id, Vector2(200, 300))
+	expect(stored >= 6, "shelves got dense (stored %d)" % stored)
+	var lr = room.enter_last_request()
+	room.player.position = room.ROOM.position + Vector2(40, 40) - (room.player.feet_position() - room.player.position)
+	await _frames(2)
+	expect(await _walk_to_pod(room), "dense shelves: farthest start still reaches the pod")
+	room.exit_last_request()
+	room.queue_free()
+
+
 func test_start_inside_pod_does_not_complete_until_reentry() -> void:
 	var room = _room()
 	await _frames(3)

@@ -67,7 +67,8 @@ const DELIVERY_ZONE := Rect2(580, 470, 120, 120)
 
 var last_request: LastRequestMode = null
 var _last_request_layer: CanvasLayer = null
-var _last_request_hidden: Array[CanvasLayer] = []
+## 숨긴 HUD 노드와 원래 visible 값 (복구용). 일시정지 · 설정 · 증강 · 디버그 메뉴와 저장 오류 안내는 숨기지 않는다
+var _last_request_hidden: Array = []
 var _last_request_hint_text := ""
 
 
@@ -85,11 +86,7 @@ func enter_last_request() -> LastRequestMode:
 	if player.has_method("set_dash_disabled"):
 		player.set_dash_disabled(true)
 	player.locked = false
-	_last_request_hidden.clear()
-	for child in get_children():
-		if child is CanvasLayer and child.visible:
-			_last_request_hidden.append(child)
-			child.visible = false
+	_hide_hud_for_last_request()
 	_build_last_request_layer()
 	return last_request
 
@@ -100,13 +97,40 @@ func exit_last_request() -> void:
 		last_request.exit()
 	if player != null and player.has_method("set_dash_disabled"):
 		player.set_dash_disabled(false)
-	for layer in _last_request_hidden:
-		if is_instance_valid(layer):
-			layer.visible = true
+	for rec in _last_request_hidden:
+		var node: Node = rec["node"]
+		if is_instance_valid(node):
+			node.set("visible", bool(rec["visible"]))
 	_last_request_hidden.clear()
 	if _last_request_layer != null:
 		_last_request_layer.queue_free()
 		_last_request_layer = null
+
+
+## HUD 숨김 (HUD 차단과 시스템 메뉴 차단을 구분한다).
+## - 숨김: 창고 HUD (스킬 바 · 가방 · 보자기 창 · 알림 줄 등), 던전 UI (진행 · 요청 · 타이머 · 수면 · 가드).
+## - 유지: 일시정지 메뉴 (ESC), 설정 · 도감 (일시정지 안에서 열림), 증강 창, 디버그 메뉴, 저장 오류 안내 (message 라벨).
+func _hide_hud_for_last_request() -> void:
+	_last_request_hidden.clear()
+	var keep_message_layer: Node = message.get_parent() if message != null else null
+	for child in get_children():
+		if child is PauseMenu or child is GrowthUi or child is DebugMenu:
+			continue
+		if child == _last_request_layer or child == last_request:
+			continue
+		if not (child is CanvasLayer):
+			continue
+		if child == keep_message_layer:
+			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다
+			for part in child.get_children():
+				if part == message or not (part is CanvasItem) or not part.visible:
+					continue
+				_last_request_hidden.append({"node": part, "visible": true})
+				part.set("visible", false)
+			continue
+		if child.visible:
+			_last_request_hidden.append({"node": child, "visible": true})
+			child.set("visible", false)
 
 
 func _last_request_tick() -> void:

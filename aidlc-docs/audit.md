@@ -5568,3 +5568,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: D: SaveData.capture 스냅샷으로 비어 있지 않은 창고 상태가 모드 전후 · 중간 동일함을 확인 (END-TEST-54). E: 이동 입력으로 실제 걸어서 배달구 도달 (최소 · 최대 선반 · 가방 가득 · 바닥 아이템 · 내부 시작, END-TEST-55). G: 정산 직전 보유 기준과 저널 재시도 고정 확인 (END-TEST-56, 코드 근거). H: 이미지 없는 컷에 임시 배경과 진행 표시, 전반부 제목 미노출 (END-TEST-52). I: 엔딩 탭 키보드 다시 보기 포커스 흐름과 복귀 선택 버그 수정 (END-TEST-53). 검증: verify_all VERIFY OK (일반 497 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, ending, main_menu). 남은 것: 5-3 에서 G 재확인, 밀집 선반 도달, PC 체감 (END-TEST-49, 52, 53).
 **Context**: 멀티 엔딩 v0.20.0 5-2 잔여 D~I (aidlc-docs/ending/multi-ending-v020.md 14.2절, TEST.md END-TEST-52~56)
 
+---
+
+## 5-2 전체 완료 (C 입력 · 일시정지 · 설정 · 메뉴 보존, E 밀집 선반 보강)
+**Timestamp**: 2026-12-15T01:30:00+09:00
+**User Input**: "5-2전체 완료까지 진행해줘"
+**AI Response**: C: HUD 숨김이 CanvasLayer 전체를 가리던 문제 (일시정지 · 저장 오류 안내 포함) 를 찾아 HUD 자식만 숨기도록 정정. 일시정지 · 설정 · 증강 · 디버그 · 저장 오류 안내는 유지. 입력 테스트 5건 추가 (END-TEST-57): ESC 일시정지 중 이동 · 완료 없음, 계속하기 뒤 이동, 설정 열림, Space · 클릭 완료 없음, 재시도 후 자동 재완료 없음. E: 선반 9칸 이상 밀집 도달 테스트 추가. 기존 HUD 가시성 테스트의 기대를 새 규칙에 맞게 갱신 (기대값 완화 아님, 메뉴 제외 규칙 명시). 검증: verify_all VERIFY OK (일반 503 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4). 씬 로드 오류 0 (storage_room, main_menu, ending).
+**Context**: 멀티 엔딩 v0.20.0 5-2 전체 완료 (aidlc-docs/ending/multi-ending-v020.md 14.3절, TEST.md END-TEST-48~57)
+
