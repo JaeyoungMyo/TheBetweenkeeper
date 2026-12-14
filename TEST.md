@@ -1074,8 +1074,17 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 근거: REQUEST 이어하기 → 마지막 요청 모드 복귀, 완료 신호 1회 연결 (중복 연결 없음), 전반부 재생 없음. 후반부 = part b 6컷 (CUT05~10). 도감 다시 보기 요청은 read-only (source replay, 정산 · INTRO 아님).
 - 미검증 (HUMAN_REQUIRED): 후반부 화면 연출 체감, 전반부→REQUEST 전환 화면, 완료 페이드와 메뉴 복귀 체감.
 
-### END-TEST-61 진엔딩 활성화 (5-3d, 보류)
-- 상태: NOT_TESTED (ENTRY_ENABLED = false 유지).
+### END-TEST-61 진엔딩 활성화 (5-3d)
+- 상태: AUTO_PASS (ENTRY_ENABLED = true 로 전환. 근거는 END-TEST-62).
 - 사유: D10 실제 클리어 호출 경로와 전반부 · 후반부 씬 전환을 자동 테스트로 검증하는 훅 (정적 테스트 재정의) 이 아직 없다. 이 검증 없이 켜지 않는다.
 - 활성화 조건: 실제 D10 클리어 → INTRO 저장 → 전반부 → REQUEST → 배달구 → 정산 → 후반부 흐름을 자동 통합 테스트로 한 번 통과시킨 뒤 켠다.
+
+### END-TEST-62 실제 D10 클리어 → 진엔딩 전체 연결 (5-3d, 자동 통합 테스트)
+- 상태: AUTO_PASS (실제 창고 씬 + DungeonUi._on_run_cleared, 실제 이동, 격리 저장 · 메타, 씬 전환 끔).
+- 근거: tests/integration/test_true_ending_d10_flow.gd 3함수.
+  - 전체 흐름: D10 클리어 → INTRO 저장 · 계획 고정 · 정산 없음 → 전반부 종료 REQUEST 저장 → 이어하기 → 실제 배달구 진입 → T00 1회 · 정산 1회 · done 저장 → 후반부 part b 대기.
+  - 자격 없음 (H05 없음): 진엔딩 단계 없음, INTRO 저장 없음, T00 없음 (일반 경로).
+  - INTRO 저장 실패: 재시도 버튼 노출, 정산 없음, 재시도 성공 시 INTRO.
+- 미검증 (HUMAN_REQUIRED, END-TEST-49 와 함께 PC 확인): 전반부 · 후반부 연출 체감, 씬 전환 화면, 재시도 버튼 배치.
+- 판 중간 강제 종료 후 이어하기 (INTRO · REQUEST · CONFIRMED) 는 각 단계 복구 테스트 (END-TEST-58~60) 로 확인.
 

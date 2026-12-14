@@ -664,7 +664,8 @@ func _begin_true_intro() -> void:
 	EconomyManager.true_plan = TrueEnding.build_plan(EconomyManager.run_id, EconomyManager.run_sp, EconomyManager.run_rebirth, frags)
 	if not TrueEnding.begin_intro_save():
 		EconomyManager.true_plan = {}
-		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인해 주세요")
+		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요")
+		_true_retry_btn.visible = true  # 재시도: 같은 판 정보로 INTRO 저장을 다시 한다 (정산 · 지급 없음)
 		return
 	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
 	get_tree().paused = false
@@ -740,6 +741,17 @@ func resume_true_confirmed() -> void:
 	EconomyManager.run_rebirth = 0
 	TrueEnding.finish_done_save()
 	_play_true_post()
+
+
+var _true_retry_btn: Button
+
+
+## 진엔딩 INTRO 저장 재시도 (실패 안내의 버튼). 성공하면 전반부로, 다시 실패하면 같은 안내
+func _on_true_retry() -> void:
+	_true_retry_btn.visible = false
+	_game_over.visible = false
+	get_tree().paused = false
+	_begin_true_intro()
 
 
 ## 이어하기: 진엔딩 전반부 저장 → CUT01~04 다시 재생
@@ -820,6 +832,7 @@ func _show_clear_failure(text: String) -> void:
 		_choice.show_error(text)
 	else:
 		_game_over_label.text = text
+		_true_retry_btn.visible = false
 		_game_over.visible = true
 		get_tree().paused = true
 
@@ -1248,6 +1261,13 @@ func _build_game_over() -> void:
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(_new_game)
 	column.add_child(again)
+	_true_retry_btn = Button.new()
+	_true_retry_btn.text = "다시 시도"
+	_true_retry_btn.custom_minimum_size = Vector2(160, 48)
+	_true_retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_true_retry_btn.visible = false
+	_true_retry_btn.pressed.connect(_on_true_retry)
+	column.add_child(_true_retry_btn)
 	_ending_btn = Button.new()
 	_ending_btn.text = "엔딩 보기"
 	_ending_btn.custom_minimum_size = Vector2(160, 48)

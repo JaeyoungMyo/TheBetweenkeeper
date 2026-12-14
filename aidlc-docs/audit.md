@@ -5592,3 +5592,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: 정산 계획 (run_id · SP · rebirth · T00 · 조각) 을 INTRO 에서 고정해 판 저장 키 true_plan 에 보존 (스키마 근거: 조각 판정 입력은 판 저장에서 재생성 불가). 배달구 직접 진입 → 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 고정 계획으로 영구 정산 (중복 가드, 저널 재사용). 실패 경로 (CONFIRMED 저장 실패 → REQUEST, 정산 실패 → CONFIRMED 유지) 구현. 후반부 part b 는 정산 성공 뒤에만. 테스트 신규 1 파일 7함수 (실제 창고 씬 · 실제 이동 포함). ENTRY_ENABLED 는 false 유지: D10 실제 클리어 경로 자동 검증 훅이 없어 5-3d 활성화 조건 미충족. 검증 결과는 아래 verify 기록 참조.
 **Context**: 멀티 엔딩 v0.20.0 5-3b (aidlc-docs/ending/multi-ending-v020.md 16절, TEST.md END-TEST-59~61)
 
+---
+
+## 5-3d: 실제 D10 클리어 자동 검증 · INTRO 재시도 · ENTRY_ENABLED 활성화
+**Timestamp**: 2026-12-15T05:30:00+09:00
+**User Input**: "진행해줘"
+**AI Response**: ENTRY_ENABLED 를 테스트에서 바꿀 수 있는 static var 로 바꿈. INTRO 저장 실패 시 게임 오버 패널의 "다시 시도" 버튼 추가. 실제 D10 클리어 호출부터 전반부 · 배달구 · 정산 · 후반부 대기까지 자동 통합 테스트 3함수 추가 (END-TEST-62). 자동 통과 확인 후 ENTRY_ENABLED 를 true 로 전환. 기존 "진입 꺼짐" 기대 (test_true_ending) 는 5-3d 활성화 결정에 맞춰 "켜짐" 기대로 바꿈 (통합 검증 근거 있음). 검증: verify_all VERIFY OK (일반 521 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0.
+**Context**: 멀티 엔딩 v0.20.0 5-3d (aidlc-docs/ending/multi-ending-v020.md 18절, TEST.md END-TEST-61~62)
+

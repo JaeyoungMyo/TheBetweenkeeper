@@ -1,5 +1,5 @@
 # 멀티 엔딩 5단계: 진엔딩 T00 자격 · 상태 · 지급 게이트 (정적, 순수 계산).
-# 실제 게임 안 진입 (마지막 요청 전용 플레이, 배달구) 은 아직 연결하지 않았다. ENTRY_ENABLED 가 true 가 되기 전에는 D10 클리어가 기존 경로를 그대로 탄다.
+# 실제 게임 안 진입: D10 클리어 → 진엔딩 자격 시 INTRO. ENTRY_ENABLED 는 5-3d 에서 true.
 class_name TrueEnding
 extends RefCounted
 
@@ -10,7 +10,8 @@ const CONFIRMED := "TRUE_ENDING_CONFIRMED"
 const PHASES := [INTRO, REQUEST, CONFIRMED]
 const TARGET := "T00"
 ## 실제 게임 안 진입 스위치. 마지막 요청 플레이와 배달구 연결 전까지 false
-const ENTRY_ENABLED := false
+## 진엔딩 진입 스위치 (5-3d 에서 true). 실제 D10 클리어 → INTRO → REQUEST → 배달구 → 정산 → 후반부 흐름이 자동 통합 테스트로 검증됨
+static var ENTRY_ENABLED := true
 
 
 ## 자격: 정상 D10 클리어, 판 시작 시 N00 과 H01~H05 전부 보유, T00 미보유, 디버그 아님.

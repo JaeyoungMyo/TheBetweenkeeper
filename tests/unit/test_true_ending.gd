@@ -14,9 +14,9 @@ func test_eligibility_requires_start_state_and_clear() -> void:
 	expect(not TrueEnding.eligible(["H01", "H02", "H03", "H04", "H05"], "clear", false), "no N00 -> not eligible")
 
 
-func test_entry_is_not_enabled_yet() -> void:
-	# 실제 게임 안 진입은 마지막 요청 플레이 · 배달구 연결 전까지 꺼 둔다
-	expect(not TrueEnding.ENTRY_ENABLED, "stage 5 entry switch stays off until request play is connected")
+func test_entry_switch_is_on_after_5_3d() -> void:
+	# 5-3d: 실제 D10 클리어 → INTRO → REQUEST → 배달구 → 정산 → 후반부 흐름을 자동 통합 테스트 (test_true_ending_d10_flow)로 검증한 뒤 켠다
+	expect(TrueEnding.ENTRY_ENABLED, "entry switch on after the real D10 chain is verified")
 
 
 func test_grant_only_when_confirmed_and_never_twice() -> void:
