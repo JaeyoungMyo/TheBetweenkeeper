@@ -1112,5 +1112,5 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-73 | QA-03 정수 · 양수 run_id · 음이 아닌 SP 검사, JSON 왕복 정수 허용 | 같은 파일 | AUTO_PASS |
 | END-TEST-74 | QA-05 백업만 남은 다른 판 보존, 다른 판 대기 저널이 있으면 새 지급 차단 | 같은 파일 | AUTO_PASS |
 | END-TEST-75 | QA-06 지급 후 CONFIRMED 저장은 정리 · 복구에서 삭제되지 않음 | 같은 파일 | AUTO_PASS |
-| END-TEST-76 | QA-02 INTRO 저장 실패 잠금 (`true_locked`) 의 버튼 · 핸들러 · 실제 연결 신호 검증 | 미작성 (코드만 반영) | NOT_TESTED |
+| END-TEST-76 | QA-02 INTRO 저장 실패 잠금 (`true_locked`): 실제 창고 · DungeonUi 에서 일반 정산 · 새 게임 차단 | `tests/integration/test_true_lock_5_4r3.gd` | AUTO_PASS (버튼 노출 · 연결 신호는 END-TEST-71 사람 확인) |
 | END-TEST-77 | scene_chain 에 finish_battle 자연 종료 · ESC · 비어 있지 않은 REQUEST 재접속 추가 | 미작성 | NOT_TESTED |
