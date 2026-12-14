@@ -166,83 +166,120 @@ func mark_tutorial_done() -> void:
 	cfg.save(settings_path)
 
 
-## 판 저장 파일 (본 · 임시 · 백업) 을 지운다. 새 게임 확정 뒤 · 완전 초기화에서만 부른다. 손상 원본 (.corrupt) 은 남긴다
-func abandon_run() -> void:
+## 판 저장 파일을 지운다 (새 게임 확정 · 완전 초기화). 백업 계열을 먼저 지우고 본 파일을 마지막에 지운다.
+## 도중 실패하면 본 파일이 남아 있으므로 이전 판이 되살아나지 않고, false 를 호출자에게 돌려준다.
+## 본 파일이 손상되어 있으면 지우기 전에 .corrupt 로 보존한다 (보존 실패 시 지우지 않는다).
+func abandon_run() -> bool:
 	if DebugPlay.active:
 		DebugPlay.save_text = ""
 		DebugPlay.save_present = false
-		return
-	SafeStore.remove(path)
-	SafeStore.remove(SafeStore.tmp_of(path))
-	SafeStore.remove(SafeStore.bak_of(path))
+		return true
+	if SafeStore.exists(path) and _run_check(path) == SafeStore.Status.CORRUPT:
+		if not SafeStore.preserve_corrupt(path):
+			return false
+	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
+		if not SafeStore.remove(p):
+			return false
+	return true
 
 
 func delete_save() -> void:
 	abandon_run()
 
 
-## ── 정산 기록 (v0.19.0 TECH-001). 정산 시작 전에 기록을 먼저 남기고, 메타 저장이 확정된 뒤에만 run 파일을 지운다 ──
+## ── 정산 기록 (v0.19.0 TECH-001). 정산 시작 전에 기록을 먼저 남기고, 메타 저장이 확정된 뒤에만 판 파일을 지운다 ──
+
+## 정산 기록 상태: "none" (기록 없음) · "pending" (정산 대기, rec 포함) · "broken" (있으나 읽을 수 없음 또는 값이 틀림: 진입 차단)
+func settlement_state() -> Dictionary:
+	if DebugPlay.active:
+		return {"state": "none"}
+	var st := SafeStore.resolve(settle_path, func(p: String) -> int: return _settle_check(p))
+	if st == SafeStore.Status.MISSING:
+		return {"state": "none"}
+	if st != SafeStore.Status.OK:
+		return {"state": "broken"}
+	var cfg := ConfigFile.new()
+	cfg.load(settle_path)
+	return {"state": "pending", "rec": {
+		"run_id": int(cfg.get_value("settle", "run_id")),
+		"sp": int(cfg.get_value("settle", "sp")),
+		"rebirth": int(cfg.get_value("settle", "rebirth")),
+		"rebirth_flag": bool(cfg.get_value("settle", "rebirth_flag")),
+	}}
+
 
 func settlement_pending() -> Dictionary:
-	if DebugPlay.active:
-		return {}
-	var cfg := ConfigFile.new()
-	if cfg.load(settle_path) != OK or not cfg.has_section_key("settle", "run_id"):
-		return {}
-	return {
-		"run_id": int(cfg.get_value("settle", "run_id")),
-		"sp": int(cfg.get_value("settle", "sp", 0)),
-		"rebirth": int(cfg.get_value("settle", "rebirth", 0)),
-		"rebirth_flag": bool(cfg.get_value("settle", "rebirth_flag", false)),
-	}
+	var s := settlement_state()
+	return s["rec"] if s["state"] == "pending" else {}
 
 
-func _settle_check(p: String) -> int:
+## 정산 기록 검사. 필드 누락 · 자료형 오류 · 음수 SP · 0 런 번호는 손상. expect 가 있으면 값까지 대조한다 (임시본 검증)
+func _settle_check(p: String, expect := {}) -> int:
 	if not SafeStore.exists(p):
 		return SafeStore.Status.MISSING
 	var cfg := ConfigFile.new()
-	if cfg.load(p) != OK or not cfg.has_section_key("settle", "run_id"):
+	if cfg.load(p) != OK:
 		return SafeStore.Status.CORRUPT
+	var types := {"run_id": TYPE_INT, "sp": TYPE_INT, "rebirth": TYPE_INT, "rebirth_flag": TYPE_BOOL}
+	for key in types:
+		if not cfg.has_section_key("settle", key) or typeof(cfg.get_value("settle", key)) != types[key]:
+			return SafeStore.Status.CORRUPT
+	if int(cfg.get_value("settle", "run_id")) == 0 or int(cfg.get_value("settle", "sp")) < 0 or int(cfg.get_value("settle", "rebirth")) < 0:
+		return SafeStore.Status.CORRUPT
+	for key in expect:
+		if cfg.get_value("settle", key) != expect[key]:
+			return SafeStore.Status.CORRUPT
 	return SafeStore.Status.OK
 
 
-## 판 정산. 성공(true)이면 판 파일과 정산 기록이 모두 정리된 상태다. 실패하면 판과 기록을 그대로 둔다
+## 판 정산. 메타 저장이 확정되면 true (지급 완료). 이후 파일 정리가 실패해도 지급은 되돌리지 않는다 (정산 기록이 남아 다음 복구에서 정리만 한다)
 func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
 	if DebugPlay.active:
 		MetaService.save_error = false
 		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
 		return not MetaService.save_error
+	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag}
 	var cfg := ConfigFile.new()
-	cfg.set_value("settle", "run_id", run_id)
-	cfg.set_value("settle", "sp", run_sp)
-	cfg.set_value("settle", "rebirth", rebirth_pts)
-	cfg.set_value("settle", "rebirth_flag", rebirth_flag)
-	var recorded := SafeStore.commit(settle_path, func(p: String) -> bool: return cfg.save(p) == OK, func(p: String) -> int: return _settle_check(p))
+	for key in expect:
+		cfg.set_value("settle", key, expect[key])
+	var tmp := SafeStore.tmp_of(settle_path)
+	var recorded := SafeStore.commit(settle_path,
+		func(q: String) -> bool: return cfg.save(q) == OK,
+		func(q: String) -> int: return _settle_check(q, expect if q == tmp else {}))
 	if not recorded:
 		return false
 	MetaService.save_error = false
 	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
 	if MetaService.save_error:
-		return false  # 정산 기록은 남긴다: 다음 시작 때 다시 정산한다
-	return _finish_settlement()
+		return false  # 지급되지 않았다: 정산 기록과 판을 그대로 둔다
+	_finish_settlement()
+	return true
 
 
-## 중단된 정산 복구 (메뉴 · 이어하기 · 신규 진입 전에 부른다). 이미 지급된 판은 지급하지 않고 정리만 한다
+## 중단된 정산 복구 (메뉴 · 이어하기 · 신규 진입 전에 부른다). 기록이 깨졌거나 정리가 끝나지 않으면 false (진입 차단)
 func recover_settlement() -> bool:
-	var rec := settlement_pending()
-	if rec.is_empty():
+	var s := settlement_state()
+	if s["state"] == "none":
 		return true
-	if MetaService.banked_runs.has(int(rec["run_id"])):
-		return _finish_settlement()
-	return settle_run(int(rec["sp"]), int(rec["run_id"]), int(rec["rebirth"]), bool(rec["rebirth_flag"]))
+	if s["state"] == "broken":
+		return false
+	var rec: Dictionary = s["rec"]
+	if MetaService.banked_runs.has(rec["run_id"]):
+		_finish_settlement()
+	else:
+		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"]):
+			return false
+	return settlement_state()["state"] == "none"
 
 
+## 지급 확정 후 정리: 판 파일을 먼저 지우고 (abandon 순서), 마지막에 정산 기록을 지운다
 func _finish_settlement() -> bool:
-	abandon_run()
-	SafeStore.remove(settle_path)
-	SafeStore.remove(SafeStore.tmp_of(settle_path))
-	SafeStore.remove(SafeStore.bak_of(settle_path))
-	return not SafeStore.exists(path) and not SafeStore.exists(settle_path)
+	if not abandon_run():
+		return false
+	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
+		if not SafeStore.remove(p):
+			return false
+	return SafeStore.remove(settle_path)
 
 
 ## 테스트용 직접 읽기 · 쓰기 (기존 테스트 호환). 테스트 모드에서는 메모리

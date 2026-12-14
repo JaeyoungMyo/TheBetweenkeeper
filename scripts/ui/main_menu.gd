@@ -169,7 +169,9 @@ func _new_game() -> void:
 
 
 func _start_new_game() -> void:
-	SaveService.abandon_run()
+	if not SaveService.abandon_run():
+		_notice(tr("판 파일을 지우지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요"))
+		return
 	SaveService.village_visits = 0
 	SaveService.tutorial_done = false
 	EconomyManager.reset_run()

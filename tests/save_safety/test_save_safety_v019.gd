@@ -231,3 +231,123 @@ func test_u1_confirm_is_not_armed_immediately_and_cancel_restores() -> void:
 	c._on_cancel()
 	expect(not c.visible and cancel_count[0] == 1 and ok_count[0] == 0, "cancel closes, emits cancel, no confirm")
 	c.queue_free()
+
+
+# ── 2차 보완 (SAVE-R01~R05) ──
+
+func _settle_file(p: String, values: Dictionary) -> void:
+	var cfg := ConfigFile.new()
+	for key in values:
+		cfg.set_value("settle", key, values[key])
+	cfg.save(p)
+
+
+func _valid_settle() -> Dictionary:
+	return {"run_id": 4001, "sp": 3, "rebirth": 0, "rebirth_flag": false}
+
+
+# R01: 기록이 없으면 정산 없음, 읽을 수 없으면 차단 (기록을 정상 없음으로 처리하지 않는다)
+func test_r01_missing_record_is_none_and_garbage_record_blocks() -> void:
+	_setup_paths("r01a")
+	expect(SaveService.settlement_state()["state"] == "none" and SaveService.recover_settlement(), "no record: nothing pending")
+	SafeStore.remove(SaveService.settle_path)
+	_raw_write(SaveService.settle_path, "garbage-settle")
+	var before := _bytes(SaveService.settle_path)
+	expect(SaveService.settlement_state()["state"] == "broken", "garbage record is broken, not none")
+	expect(not SaveService.recover_settlement(), "recovery refuses to continue with a broken record")
+	expect(_bytes(SaveService.settle_path) == before, "broken record kept byte for byte")
+
+
+# R05: 필드 누락 · 자료형 오류 · 음수 SP · 0 런 번호는 손상 (0 으로 대체하지 않는다)
+func test_r05_incomplete_or_invalid_record_is_broken() -> void:
+	_setup_paths("r05")
+	var bad_cases := [
+		{"run_id": 4001, "rebirth": 0, "rebirth_flag": false},
+		{"run_id": 4001, "sp": "3", "rebirth": 0, "rebirth_flag": false},
+		{"run_id": 4001, "sp": -1, "rebirth": 0, "rebirth_flag": false},
+		{"run_id": 0, "sp": 3, "rebirth": 0, "rebirth_flag": false},
+	]
+	for values in bad_cases:
+		_settle_file(SaveService.settle_path, values)
+		expect(SaveService.settlement_state()["state"] == "broken", "invalid record rejected: %s" % str(values))
+		expect(not SaveService.recover_settlement(), "recovery blocked for %s" % str(values))
+		SafeStore.remove(SaveService.settle_path)
+	MetaService.points = 100
+	expect(SaveService.settle_run(0, 4002, 0, false) and MetaService.points == 100, "a valid zero-SP settlement still completes with no payment")
+
+
+# R01: 본 기록이 깨졌고 검증된 임시본이 있으면 임시본으로 복구한다
+func test_r01_broken_main_recovers_from_verified_temp() -> void:
+	_setup_paths("r01b")
+	_raw_write(SaveService.settle_path, "garbage")
+	_settle_file(SafeStore.tmp_of(SaveService.settle_path), _valid_settle())
+	expect(SaveService.settlement_state()["state"] == "pending", "temp promoted to pending record")
+	expect(SaveService.recover_settlement() and MetaService.points == 103, "paid once from the recovered record (got %d)" % MetaService.points)
+
+
+# R02: 판 파일 삭제 실패는 false 로 돌아오고, 본 파일은 마지막에 지우므로 판이 부활하지 않는다
+func test_r02_failed_cleanup_is_reported_and_main_kept_until_last() -> void:
+	_setup_paths("r02a")
+	var p: String = SaveService.path
+	_commit_run(p, "m1")
+	_commit_run(p, "m2")
+	SafeStore.remove(SafeStore.bak_of(p))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SafeStore.bak_of(p)))
+	_raw_write(SafeStore.bak_of(p) + "/blocker", "x")  # 비어 있지 않은 디렉터리는 지울 수 없다
+	expect(not SaveService.abandon_run(), "abandon reports the failed removal")
+	expect(FileAccess.file_exists(p), "main kept so the run cannot come back from a backup")
+
+
+# R02 + 중복 지급 금지: 지급 후 정리가 막히면 지급은 유지되고, 정산 기록이 남아 정리만 재시도한다
+func test_r02_paid_settlement_with_blocked_cleanup_never_pays_twice() -> void:
+	_setup_paths("r02b")
+	var p: String = SaveService.path
+	SaveService._write_text(p, SaveCodec.encode(_run_dict("run")))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SafeStore.bak_of(p)))
+	_raw_write(SafeStore.bak_of(p) + "/blocker", "x")
+	expect(SaveService.settle_run(17, 5001, 0, false), "payment is confirmed")
+	expect(MetaService.points == 117, "credited 17 (got %d)" % MetaService.points)
+	expect(not SaveService.recover_settlement(), "cleanup not finished: new entry stays blocked")
+	expect(MetaService.points == 117, "no second payment while cleaning up")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SafeStore.bak_of(p) + "/blocker"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SafeStore.bak_of(p)))
+	expect(SaveService.recover_settlement() and MetaService.points == 117, "cleanup retried and finished, still 117")
+
+
+# R03: 원본이 없으면 복사는 실패하고 대상은 건드리지 않는다
+func test_r03_copy_from_missing_source_fails_and_keeps_target() -> void:
+	_setup_paths("r03a")
+	var dst: String = _dir + "target.dat"
+	_raw_write(dst, "keep-me")
+	expect(not SafeStore.copy(_dir + "nothing.dat", dst), "missing source reported")
+	expect(FileAccess.get_file_as_string(dst) == "keep-me", "target untouched")
+
+
+# R03: 교체 중 이름 변경이 실패하면 기존 백업은 되돌아오고 소실되지 않는다
+func test_r03_failed_replace_restores_previous_backup() -> void:
+	_setup_paths("r03b")
+	var dst: String = _dir + "backup.dat"
+	_raw_write(dst, "previous-good")
+	expect(not SafeStore.replace(_dir + "missing-new.tmp", dst), "replace reports failure")
+	expect(FileAccess.get_file_as_string(dst) == "previous-good", "previous backup restored after failed rename")
+
+
+# R03: 정상 복사는 바이트까지 같다
+func test_r03_copy_is_byte_identical() -> void:
+	_setup_paths("r03c")
+	var src: String = _dir + "src.dat"
+	var dst: String = _dir + "dst.dat"
+	_raw_write(src, "abc-123")
+	expect(SafeStore.copy(src, dst) and FileAccess.get_file_as_bytes(dst) == FileAccess.get_file_as_bytes(src), "copy byte-identical")
+
+
+# R04: 기존 .corrupt 보존본은 덮어쓰지 않고, 새 보존본은 다른 이름으로 남는다
+func test_r04_existing_corrupt_copy_is_never_overwritten() -> void:
+	_setup_paths("r04")
+	var p: String = SaveService.path
+	_raw_write(p + ".corrupt", "first-evidence")
+	_raw_write(p, "second-garbage")
+	expect(_commit_run(p, "fresh"), "commit succeeds after preserving the corrupt file")
+	expect(FileAccess.get_file_as_string(p + ".corrupt") == "first-evidence", "earlier corrupt copy untouched")
+	expect(FileAccess.get_file_as_string(p + ".corrupt.1") == "second-garbage", "new corrupt copy kept under a new name")
+	expect(_marker_of(p) == "fresh", "main is the new verified save")

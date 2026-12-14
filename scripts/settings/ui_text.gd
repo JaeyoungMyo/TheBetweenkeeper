@@ -11,6 +11,7 @@ const EN := {
 	"저장 파일을 읽을 수 없어 보존했습니다. 이어하기로 복구를 시도하거나 새 게임을 선택하세요": "The save file could not be read and was kept. Try Continue to recover, or start a New Game.",
 	"진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다.": "Give up the current expedition and unsettled SP and start a New Game? Settled SP and permanent skills are kept.",
 	"취소": "Cancel",
+	"판 파일을 지우지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요": "Could not clear the run files, so a New Game cannot start. Check your storage.",
 	"새 게임 시작": "Start New Game",
 	"정산을 저장하지 못했어요. 판은 보존되었습니다": "Settlement failed to save. The run is kept.",
 	# 메인 메뉴
