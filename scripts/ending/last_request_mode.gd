@@ -15,6 +15,9 @@ const POD_COLOR_PURPLE := Color(0.55, 0.36, 0.85)
 const POD_COLOR_GOLD := Color(1.0, 0.84, 0.35)
 const PULSE_SEC := 1.6
 
+## 전역 차단 플래그: 켜진 동안 던전 진행 · 마법 효과 · 던전 UI 의 매 프레임 처리가 멈춘다 (autoload 는 씬과 무관하게 돈다)
+static var running := false
+
 var active := false
 var _pod_rect := Rect2()
 var _outside := true
@@ -33,6 +36,7 @@ func enter(pod_rect: Rect2, start_feet: Vector2) -> void:
 	_pod_rect = pod_rect
 	_outside = not _pod_rect.has_point(start_feet)
 	position = Vector2.ZERO
+	running = true
 	_build_visual()
 
 
@@ -82,6 +86,7 @@ func end_fade() -> void:
 
 func exit() -> void:
 	active = false
+	running = false
 	_completed = false
 	_locked = false
 	if _tween:
@@ -91,6 +96,10 @@ func exit() -> void:
 		c.queue_free()
 	_pod = null
 	_glow = null
+
+
+func _exit_tree() -> void:
+	running = false
 
 
 func _complete() -> void:

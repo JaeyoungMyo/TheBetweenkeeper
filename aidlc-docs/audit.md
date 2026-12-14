@@ -5544,3 +5544,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: LastRequestMode 노드 (scripts/ending/last_request_mode.gd) 신규. StorageRoom 에 enter/exit_last_request, 모드 중 _process · 마우스 입력 차단, 요청 문구 창 · HUD 숨김 · 복구. PlayerController.set_dash_disabled. TrueEnding.grant_for 에 자격 (N00 · H01~H05) 점검 추가 (CONFIRMED 단독 지급 방지) + 테스트 3건. 신규 테스트 tests/integration/test_last_request_scene.gd 7건 (실제 씬). 검증: 일반 484 실패 0 (기존 477 + 신규 7), 저장 안전 91 실패 0, storage_room 씬 로드 오류 0. 미완: 던전 쪽 차단 경로 확인, 포탈 아트, 이미지 없음 대체 화면, Codex 키보드 접근, PC 수동 확인 (END-TEST-49). END-TEST-45 미완료 유지.
 **Context**: 멀티 엔딩 v0.20.0 5-2단계 (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-48~49, code-map 마지막 요청 행)
 
+---
+
+## 5-2 잔여 B: 던전 쪽 차단 격리 테스트
+**Timestamp**: 2026-12-14T23:30:00+09:00
+**User Input**: "던전 쪽 차단 격리 테스트부터 진행해"
+**AI Response**: 던전 UI · 던전 매니저 · 마법 서비스 매 프레임 처리가 창고 모드와 무관하게 돌고 있던 것을 확인. LastRequestMode.running 전역 플래그를 추가해 세 곳의 _process 를 멈춤 (autoload 는 씬과 무관). 격리 테스트 3건 추가 (TEST.md END-TEST-50). 검증: 일반 488건 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: 입고·요청 등 외부 신호 경로 직접 테스트, 백색 페이드 (F), 상태 불변 (D), 도달 가능성 (E), T00 정산 재시도 (G), 이미지 누락 (H), 도감 키보드 (I).
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 B (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-50)
+

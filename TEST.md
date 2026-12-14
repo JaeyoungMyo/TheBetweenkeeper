@@ -1018,3 +1018,8 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 상태: HUMAN_REQUIRED. 마지막 요청 문구 창 · 금빛 포탈 · 이동 · ESC 일시정지 · 설정 열기 · 포탈 진입 시 완료 신호 (1회).
 - 5-3 에서 진입 버튼 (ENTRY_ENABLED) 을 켜기 전까지 실제 사용자 경로에서는 진입하지 않는다.
 
+### END-TEST-50 용사의 마지막 요청 중 던전 · 마법 처리 정지 (5-2 잔여 B, 자동 테스트)
+- 상태: AUTO_PASS (실제 DungeonManager · MagicService 노드의 _process 직접 호출, 격리. 저장 · 메타 미변경).
+- 근거: tests/integration/test_last_request_isolation.gd 3개 (전역 running 플래그 수명 · 스킬 타이머 · 쿨타임 · 플레이 시간 정지 · 마법 효과 정지, 모드 종료 후 재개).
+- 게임 씬 구조: DungeonUi 는 game_room 에서 창고와 함께 떠 있는 CanvasLayer 이므로 _process 도 같은 플래그로 멈춘다 (코드 확인, 전용 테스트는 없음).
+

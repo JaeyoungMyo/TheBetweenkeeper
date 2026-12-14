@@ -237,6 +237,8 @@ func _add_play_ms(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if LastRequestMode.running:
+		return  # 용사의 마지막 요청 (진엔딩 5-2): 던전 진행 · 요청 · 수면 · 바닥 한도 판정 정지
 	# 걸린 시간 (엔딩 크레딧): 게임이 멈춘 동안에는 이 함수가 돌지 않으므로 메뉴 · 증강 창 시간은 빠진다
 	_add_play_ms(delta)
 	# 자체 지속시간과 쿨타임은 실제 플레이 시간으로 흐른다 (시간 정지 중에도)

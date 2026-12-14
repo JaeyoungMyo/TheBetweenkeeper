@@ -145,6 +145,8 @@ func _update_flash(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if LastRequestMode.running:
+		return  # 용사의 마지막 요청: 던전 HUD · 요청 · 수면 · 가드 갱신 정지
 	_update_flash(delta)
 	if _intake_open > 0.0:
 		_intake_open = maxf(0.0, _intake_open - delta)
