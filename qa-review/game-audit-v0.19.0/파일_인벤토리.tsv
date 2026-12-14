@@ -1,0 +1,994 @@
+경로	Git blob	크기(바이트)	분류	PNG 폭	PNG 높이	알파 최솟값	알파 최댓값
+.aidlc-rule-details/VERSION	e09ccca45318e0bcc7db60055a2b29406ee5a825	12	텍스트 색인
+.aidlc-rule-details/common/ascii-diagram-standards.md	7744def5013355266671b149c8c0dcb184afce43	3435	텍스트 색인
+.aidlc-rule-details/common/content-validation.md	ac1cfd5884f57d7452cfdd3714750027db6ad368	3118	텍스트 색인
+.aidlc-rule-details/common/depth-levels.md	e4fe1c865358098dcaf0487fb304581e9dbac107	3422	텍스트 색인
+.aidlc-rule-details/common/error-handling.md	274b50b6d02c5ffabbb32b577e2724eda5e78409	15592	텍스트 색인
+.aidlc-rule-details/common/overconfidence-prevention.md	5f81c3926120532e085c538cebde4085788c54b2	4730	텍스트 색인
+.aidlc-rule-details/common/process-overview.md	b253aa508e919d28d3e20edb6fe5af25fd920726	8364	텍스트 색인
+.aidlc-rule-details/common/question-format-guide.md	7e8097702be1e1a15e12e7223cc84da1b62ca01b	10714	텍스트 색인
+.aidlc-rule-details/common/session-continuity.md	ff5fc2d74a8825dfa0103297ea618069afbb5522	3486	텍스트 색인
+.aidlc-rule-details/common/stage-checklists.md	3294037e6ce6d9cba1a4a89b5e8f7202e0e2ffdc	6249	텍스트 색인
+.aidlc-rule-details/common/terminology.md	8e528053ba9ae12bf385be7c67106e69353ee40a	8482	텍스트 색인
+.aidlc-rule-details/common/welcome-message.md	0c282e14e99cf3d233c6b72f979281dcb4f49c82	5142	텍스트 색인
+.aidlc-rule-details/common/workflow-changes.md	31f5777a0da89a017103875fa269c9fe94ae7090	12412	텍스트 색인
+.aidlc-rule-details/construction/build-and-test.md	36b637c1d6498b673c324d6b4f4f800d18857a78	11930	텍스트 색인
+.aidlc-rule-details/construction/code-generation.md	f4daf0d4a3ad8a9c7cfbe26264a22b156dcf8c39	11884	텍스트 색인
+.aidlc-rule-details/construction/functional-design.md	2d4138ae12d5d25ce560495228f5d6f79bcc9a77	7078	텍스트 색인
+.aidlc-rule-details/construction/infrastructure-design.md	b93421c831923409ede6e37db496964ecb79a9cd	6052	텍스트 색인
+.aidlc-rule-details/construction/nfr-design.md	59abc1c05246ea9a9dd7c0a6b2567f33d1615615	5316	텍스트 색인
+.aidlc-rule-details/construction/nfr-requirements.md	3004c130f8b4f1fba776cda97b1176cb3e7f176c	6181	텍스트 색인
+.aidlc-rule-details/core-workflow.md	22b2a05551d01924bc89fedc3807622d2f9ab44b	23657	텍스트 색인
+.aidlc-rule-details/core-workflow.sha256	e08edf91f0ff44092289fb7944579c8366ca43bd	65	텍스트 색인
+.aidlc-rule-details/extensions/resiliency/baseline/resiliency-baseline.md	6c74e381b5a436aad8b28d5f2e90a6a583cc2152	32220	텍스트 색인
+.aidlc-rule-details/extensions/resiliency/baseline/resiliency-baseline.opt-in.md	234188f83707d62f8a3be06c173696e8cc0be219	2045	텍스트 색인
+.aidlc-rule-details/extensions/security/baseline/security-baseline.md	05ad08ccb96055548f171ab4ba6b9951c9f12029	22718	텍스트 색인
+.aidlc-rule-details/extensions/security/baseline/security-baseline.opt-in.md	91415ca4b117a8569d2e6f7fa6d87a69a021111e	650	텍스트 색인
+.aidlc-rule-details/extensions/testing/property-based/property-based-testing.md	7bcd0fc243cdd1ae40fc69765af9b3d419081c2c	21550	텍스트 색인
+.aidlc-rule-details/extensions/testing/property-based/property-based-testing.opt-in.md	576b277bf402cf825a69cca42af2011cba9639b2	996	텍스트 색인
+.aidlc-rule-details/inception/application-design.md	88d6b88442e93c87d28a89861402dc76f9c932a3	8359	텍스트 색인
+.aidlc-rule-details/inception/requirements-analysis.md	4989e9b4b87ab16e5c92d2be47057341cc6e3bda	9587	텍스트 색인
+.aidlc-rule-details/inception/reverse-engineering.md	96c6922769171171a9380bf07432b6b79768d28e	9421	텍스트 색인
+.aidlc-rule-details/inception/units-generation.md	e84a80b8ecb2b1d0f5bd2d35da90b1a97ce08128	10892	텍스트 색인
+.aidlc-rule-details/inception/user-stories.md	a70a9252db0aa2f40ce79b6cf9c485cc30294b30	18087	텍스트 색인
+.aidlc-rule-details/inception/workflow-planning.md	45719c4d28000afd972fca453fdd5134ad9f6ba5	19441	텍스트 색인
+.aidlc-rule-details/inception/workspace-detection.md	7e5f28ab805e5112bf2ccb5e3c807d59fd014e90	4684	텍스트 색인
+.aidlc-rule-details/operations/deployment-execution.md	1323ac750039d244ac73bb24c2d4f368122be8d5	7269	텍스트 색인
+.aidlc-rule-details/operations/deployment-pipeline.md	b02a24b42bc0207d13aca82f71d299194bd3050b	6632	텍스트 색인
+.aidlc-rule-details/operations/environment-provisioning.md	5d29cc025786b0c542750f94fc2ce232d2f22605	6703	텍스트 색인
+.aidlc-rule-details/operations/feedback-optimization.md	803b2e16387d471a011b77f360cf67ccaca6eb67	6610	텍스트 색인
+.aidlc-rule-details/operations/incident-response.md	689a70c2274a1f70293cd1d78a9df8630408afcb	6508	텍스트 색인
+.aidlc-rule-details/operations/observability-setup.md	a72a287392496487539137c6e135077e34e86976	6639	텍스트 색인
+.aidlc-rule-details/operations/operations.md	3711a04eef6c525326a208b3a327d340a809ce5f	6097	텍스트 색인
+.aidlc-rule-details/operations/performance-validation.md	65ff6f17b669203318deb80fcd6bd3d14c4e6578	6762	텍스트 색인
+.aidlc-rule-details/operations/reference/README.md	73ec828e9b356aa88e006ed69c4b32d20213c41e	2022	텍스트 색인
+.aidlc-rule-details/operations/reference/agent-operations.md	bf3ff0f619acacbbd203fd1692466377072cb906	5405	텍스트 색인
+.aidlc-rule-details/operations/reference/agent-pipeline-deploy.md	e4f6b4d1762b9ef70a2351b10b025c2d761869e2	5157	텍스트 색인
+.aidlc-rule-details/operations/reference/incident-response-guide.md	c8ee7444d1829420cacc7e243a77c2c9e546497a	7020	텍스트 색인
+.aidlc-rule-details/operations/reference/nfr-performance-guide.md	c1d995ebf1db8a53fc17c5d2701a35de94174587	3953	텍스트 색인
+.aidlc-rule-details/operations/reference/observability-patterns.md	eafa0fbbdd1b6ab761bfd8d21b81fe0c3f1d2022	5644	텍스트 색인
+.aidlc-rule-details/operations/reference/slo-sli-patterns.md	508f115c0f8aa6e6cd772c5db818c529c5f4808c	6539	텍스트 색인
+.claude/hooks/auto-push.ps1	4ed73257a85e9cb60f8f17067477aad2361817c1	2723	텍스트 색인
+.claude/settings.json	7e59c8e294dd13a6297ea4bce1b9414ba16dba57	274	텍스트 색인
+.claude/skills/aidlc-construction-build-and-test/SKILL.md	dcf0cae1e27486f69ca9d74106c1f6ccfd170eb1	1998	텍스트 색인
+.claude/skills/aidlc-construction-code-generation/SKILL.md	a9d63313919ef4f5608c2c2897d67bbc698d3572	1445	텍스트 색인
+.claude/skills/aidlc-construction-functional-design/SKILL.md	2bac96938a125c055e142703839f586c10288283	1426	텍스트 색인
+.claude/skills/aidlc-construction-infrastructure-design/SKILL.md	dc7144ef8a483d39d8aad993264c2c22685c7788	1479	텍스트 색인
+.claude/skills/aidlc-construction-nfr-design/SKILL.md	72b9316aa2fe28d832849506f039e6602ccc0547	1336	텍스트 색인
+.claude/skills/aidlc-construction-nfr-requirements/SKILL.md	a17676e37a941774ea22b91e5752d68f559c2dd6	1439	텍스트 색인
+.claude/skills/aidlc-inception-application-design/SKILL.md	8ba9f06ad1f8a7e5f5fc93f9e3401ebe4c48f425	1436	텍스트 색인
+.claude/skills/aidlc-inception-requirements-analysis/SKILL.md	2f40e4de50e50f564e748ac46297c7ade30f2482	1314	텍스트 색인
+.claude/skills/aidlc-inception-reverse-engineering/SKILL.md	935e06ba770f310ba947e0e6e4224fe69c79c506	1352	텍스트 색인
+.claude/skills/aidlc-inception-units-generation/SKILL.md	3373992561a72fb71b5a6f18c4dafdc28d3aea5d	1390	텍스트 색인
+.claude/skills/aidlc-inception-user-stories/SKILL.md	6dab8b38c91b2c18ae632c989da6872f357ba520	1288	텍스트 색인
+.claude/skills/aidlc-inception-workflow-planning/SKILL.md	dab30db1f4253a2e5d5cc700bab3d746b6434e6a	1320	텍스트 색인
+.claude/skills/aidlc-inception-workspace-detection/SKILL.md	b8e3f2cda8db6a67e76dad5f53b113b12703ead1	1254	텍스트 색인
+.claude/skills/aidlc-operations-deployment-execution/SKILL.md	435b5f19aa909f4b9245bea5d0848ec6fea20766	1493	텍스트 색인
+.claude/skills/aidlc-operations-deployment-pipeline/SKILL.md	2d6dd283dc02a080434300f8b72e96b9fe47ba46	1449	텍스트 색인
+.claude/skills/aidlc-operations-environment-provisioning/SKILL.md	b222936132ad7e35519b14829debc511611f1d2e	1494	텍스트 색인
+.claude/skills/aidlc-operations-feedback-optimization/SKILL.md	314efbb57a4db81d37e6cbe0c5d790b857f9cba8	1479	텍스트 색인
+.claude/skills/aidlc-operations-incident-response/SKILL.md	3b7a9de6ff2962a2185ec72f9d3b09398552eeb7	1406	텍스트 색인
+.claude/skills/aidlc-operations-observability-setup/SKILL.md	a0b56666e03cbc38bcd8cb01a0558bb3a6fc4902	1450	텍스트 색인
+.claude/skills/aidlc-operations-performance-validation/SKILL.md	32567b24a208d5c0b5fd5223649fddfb7f6a2644	1476	텍스트 색인
+.claude/skills/aidlc/SKILL.md	1e60e6ce062af0fe61ecd4f36d7824b71057428d	3349	텍스트 색인
+.claude/skills/aidlc/stage-map.md	30ef1aa4fd7809ee4b1516f7f02dbecfd7fb5237	3574	텍스트 색인
+.claude/skills/aidlc/stage-runner.md	19f705223f9cbbcf189a756c3c10afb4343e8abb	6269	텍스트 색인
+.claude/skills/tdd-green/SKILL.md	050ccef79b6bc5a3ab11fb19aa52e188a7819395	3966	텍스트 색인
+.claude/skills/tdd-red/SKILL.md	a030058d8e8804d3ed6fa789d40f5e63b945c903	4300	텍스트 색인
+.claude/skills/tdd-red/tdd_snapshot.py	0839c4c3deb9091cb01044ea3d455ae69bf44bde	3672	텍스트 색인
+.claude/skills/tdd-red/test-antipatterns.md	802c003a87e429b02688905a33dc49e701aed9d9	2222	텍스트 색인
+.claude/skills/tdd-refactor/SKILL.md	46c4f72c8f5498c75a16ace7401e896e299ba977	3906	텍스트 색인
+.claude/skills/traceability-check/SKILL.md	5bb3115ea02a1af2a08eb93846516fd5ef4448d2	9045	텍스트 색인
+.claude/skills/traceability-check/result-template.md	a1922a1c3463888602d2806583446f2399874629	2980	텍스트 색인
+.gitignore	319642b0502ccbee86c3337590de88a2dd6bbcdb	231	텍스트 색인
+.vscode/launch.json	19ab6a0603d24635cce0f664c39e3e16830272a9	345	텍스트 색인
+CLAUDE.md	7a3881299fc700e4c1dd99d297e51e9243eccf50	6440	텍스트 색인
+TEST.md	c09ffd07b306ef21142e90da15eceeddc0aa1a30	66970	텍스트 색인
+aidlc-docs/aidlc-state.md	e5d165eade895ae571a0518c24c92ce68c8c70fb	5015	텍스트 색인
+aidlc-docs/audit.md	af0df9053f74e86f713e708341ab8396059c52cd	580294	텍스트 색인
+aidlc-docs/backlog/feature-todo.md	689f6d72f5be2aecead8c16b73aee7f02dee5fb7	16185	텍스트 색인
+aidlc-docs/backlog/junk-by-dungeon-plan.md	724bdd320eb13dc6d9bb7af7acad30f9b74f8df9	3530	텍스트 색인
+aidlc-docs/backlog/junk-by-dungeon-plan.png	b9cb85ffd2134097da83d254a7a9a825465986af	52677	PNG 메타데이터	890	1110	255	255
+aidlc-docs/balance/2026-12-01/ui-review-2026-12-01.md	3b34570ca0226626dc841ac893378897eed4bd26	11436	텍스트 색인
+aidlc-docs/balance/2026-12-03/review-qa-2026-12-03-1610.md	79adca57815f64ddcb8d0c6fa01f89c482323387	15213	텍스트 색인
+aidlc-docs/balance/2026-12-03/review-ui-2026-12-03-1610.md	fc422d77267b4e76d0b3b8300bc86e393cbad770	14303	텍스트 색인
+aidlc-docs/balance/2026-12-03/review-ux-2026-12-03-1610.md	5b0afc21f0492ce92856eb88bd8a1734ee9d9ace	16328	텍스트 색인
+aidlc-docs/balance/2026-12-03/ui-review-main-menu-2026-12-03.md	b4a01cca408ff94df5d183240ddc2b3d2c60e3df	7727	텍스트 색인
+aidlc-docs/balance/2026-12-03/ui-review-skill-screen-2026-12-03.md	1d727305d93ea9e829fc43388c4ce31d71d1eae2	23920	텍스트 색인
+aidlc-docs/balance/2026-12-05/review-qa-settings-2026-12-05.md	aec488c501a8b1b6d80cab9a9849589585f68f7b	11253	텍스트 색인
+aidlc-docs/balance/2026-12-05/review-ui-settings-2026-12-05.md	ba705bd5cc980684bc868235a48389fce86758d8	12846	텍스트 색인
+aidlc-docs/balance/2026-12-05/review-ux-settings-2026-12-05.md	9caca018ebc7998f18423135095640d58ba3ab5d	11051	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-beginner-0.15.10.md	440da61407c206321ba7f9b33e94b59bebf4071d	1460	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-beginner-0.15.11.md	440da61407c206321ba7f9b33e94b59bebf4071d	1460	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-beginner-0.15.9.md	8a0ce6400577e2582bcd01f267ae597639dbcfb7	1436	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-regular-0.15.10.md	97b04f07feca193da7b157453b385cb1ce569d3d	1291	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-regular-0.15.11.md	209a8c68c2e7ab3001804c302ab671be433209ce	1403	텍스트 색인
+aidlc-docs/balance/2026-12-10/summary-regular-0.15.9.md	63cc0b133f3853493fce6339a8442d3abe0d4595	1260	텍스트 색인
+aidlc-docs/balance/2026-12-11/summary-regular-0.15.12.md	af53d76a587eb1cb07311ea3996df6550f1abd9c	1245	텍스트 색인
+aidlc-docs/balance/2026-12-11/summary-regular-0.15.13.md	b2df5c524e245e659170a828f5a68f0ae687ca34	1335	텍스트 색인
+aidlc-docs/balance/2026-12-12/README.md	39c240cb352ed0ebc8b1034a5579d15cc418ec23	3045	텍스트 색인
+aidlc-docs/balance/2026-12-12/comparison-5seeds.md	ac4bc9a551b5080b51deaa6acf1c1b4952f6b96a	3454	텍스트 색인
+aidlc-docs/balance/2026-12-12/comparison.md	78d61a846c0734f8fcc0278e0d271b6b3f3ce307	3050	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_beginner_s0.md	49c6c150bf09fad44fa331e4b5c5314fb07d440a	4129	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_beginner_s1.md	6eea57cfa45e038310f37028aaefe6a1adfd2990	4109	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_beginner_s2.md	24455e28a9bb9fdd7d321dd39942d907ea28e41c	4129	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_beginner_s3.md	6aa1fb334a80d8aacb85df683c312a24323c2d31	4194	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_beginner_s4.md	f009e77080a6f6e4732281e1592e760c0aee1e7d	4186	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_master_s0.md	78645a7fe55473e5776319da6e2a7f69f00fef7e	3081	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_master_s1.md	ceaa1061df03da19953dcb207b600d3405cf1ad5	3096	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_master_s2.md	fb01ad279adf85b8e9d27ab4d675344f9c6d645c	3103	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_master_s3.md	879c1d189460cf907696bdcdfa6dc7c92038ed19	3099	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_master_s4.md	e6e40ae1e1936fcbaaf62f30b12b88cbbb57ba71	3095	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_regular_s0.md	c079775c999aadbb72e31489ee767dcdeb0271cb	3429	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_regular_s1.md	5dd40b8f0b3d6a5458f8d3db6547a29231205e45	3412	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_regular_s2.md	1294c86acd7c19f67f3595cfead64e2c5a1173a8	3411	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_regular_s3.md	0d31394949a85cdbc7793e30385640a5b96d0ca0	3433	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/A_master_regular_s4.md	743f9d8634be75fb467384805c15f53fa611e610	3411	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_beginner_s0.md	32560bede921149a5fb3aa1ea7eeab741a3d79fc	4614	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_beginner_s1.md	fdad654933dd304710b2bc1cb860a4749d3fc5fb	4681	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_beginner_s2.md	7c1a61d95e115e63ed4e9c863eb91590e4be56d5	4606	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_beginner_s3.md	2ce43b069ab3670500160fa207e5f4a04bc54e1d	4629	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_beginner_s4.md	99e4ad1f0ce79f614104631177f2918d1a385edd	4680	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_master_s0.md	446550cbed67d582027567fc421bbda02f4a93fd	3178	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_master_s1.md	af357cc803ab8f837cc606a11da6676315587d0e	3150	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_master_s2.md	457a373265e96a13af68fdb61df0d7ee82fe8885	3147	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_master_s3.md	3abf146ff9f6492206365a2c3bf7e625195158b5	3160	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_master_s4.md	5280b64e74f2e2098bbebf319e3f9a50193566ef	3166	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_regular_s0.md	087df3df6b155b5e7b4e37abe3fcd88dfe26ea4b	3594	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_regular_s1.md	061bb7190761a57c70355f5ec919f15355fc05b6	3609	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_regular_s2.md	952ff2835d305aada12138f6cf7d3fd3ce70c93f	3641	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_regular_s3.md	16722ef456b93e612a2449d625acd30a6eb3e1a1	3618	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix-5seeds/B_branch_regular_s4.md	2247cb1a489ec275c6a3e04f6ab843d44e82a617	3609	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/A_master_beginner.md	49c6c150bf09fad44fa331e4b5c5314fb07d440a	4129	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/A_master_master.md	78645a7fe55473e5776319da6e2a7f69f00fef7e	3081	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/A_master_regular.md	c079775c999aadbb72e31489ee767dcdeb0271cb	3429	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/B_branch_beginner.md	0a9627564a5dd1536bfeee6ad5bca3bfdd47dc8a	4601	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/B_branch_master.md	3904f802e3b45da3e9f7b8563154edd2a287a640	3193	텍스트 색인
+aidlc-docs/balance/2026-12-12/matrix/B_branch_regular.md	6350951d150d85c5f091ec84d247939efb533427	3594	텍스트 색인
+aidlc-docs/balance/README.md	205ca226518dce1731196366eee5c8a9e5764fc9	3009	텍스트 색인
+aidlc-docs/balance/augments.md	29580badbe260e05fcbe89bd32d64932132b7a25	3011	텍스트 색인
+aidlc-docs/balance/beginner-behavior-rules.md	21e4a8072299ac6e7e057705c762a6ebfae2c655	10350	텍스트 색인
+aidlc-docs/balance/dungeon-difficulty.md	953842bf79c1937bde30fb833972140e198060e7	4436	텍스트 색인
+aidlc-docs/balance/generate.py	579ec463604711bf237f96c1a352095382d2ef69	17113	텍스트 색인
+aidlc-docs/balance/master-persona.md	e9ef2689ef0e85605bc59209f10addd766c95804	2471	텍스트 색인
+aidlc-docs/balance/persona-rules.md	2b6595ad515330b4f49a64f9b8903ee47766d886	11392	텍스트 색인
+aidlc-docs/balance/skill-points.md	06f09da04d31f5fd67590f6efba12e71e36665f3	4889	텍스트 색인
+aidlc-docs/balance/skill-tree.json	79f1d3e256c2c4a3061d9fc56abf5f2b6b9dc98a	10527	텍스트 색인
+aidlc-docs/code-map.md	9c02d2de549a9b33e68420a17baeea9645eda82e	5929	텍스트 색인
+aidlc-docs/construction/archive/drops-storage-speed-by-dungeon-2026-11-29.md	1e8a6f5f8eff53605ec4954d769b160842116c66	4111	텍스트 색인
+aidlc-docs/construction/build-and-test/build-and-test-summary.md	45b3fdbfe85b8bae7f3baddfbe24e037b48a141e	3832	텍스트 색인
+aidlc-docs/construction/build-and-test/build-instructions.md	ce59a1512135bb36c69a4b8dd1bca8f898721ece	1917	텍스트 색인
+aidlc-docs/construction/build-and-test/coverage-hold.md	84702804d1280a42783a1e42d267ae2356c4507c	1363	텍스트 색인
+aidlc-docs/construction/build-and-test/integration-test-instructions.md	80f76b3c6720c02292ffd3b91364d2db890c8122	1442	텍스트 색인
+aidlc-docs/construction/build-and-test/logs/test-run-2026-12-01.log	17757a23f7357f99b5242ad3e2628a82bb4765a9	22789	텍스트 색인
+aidlc-docs/construction/build-and-test/performance-test-instructions.md	b47a648a5f996ba7a86f9399d1e03873da3b5cf3	944	텍스트 색인
+aidlc-docs/construction/build-and-test/test-gap-survey.md	b7cac9f76fef1deb466921789deff1d12fb99319	1468	텍스트 색인
+aidlc-docs/construction/build-and-test/unit-test-instructions.md	2aa7976d553026d157e9e0a8c0e19fdae2f65883	1698	텍스트 색인
+aidlc-docs/construction/current-state-2026-11-29.md	1660d5012422c4271edb81eb20a836d82bd76bb5	11599	텍스트 색인
+aidlc-docs/construction/difficulty-by-dungeon.md	735bddb0fb0ff6392bdda90f3165b34777f4242c	3686	텍스트 색인
+aidlc-docs/construction/dungeon-items.md	06f787b3dc4c6e6cccbdb93fe2687a3367f412da	6853	텍스트 색인
+aidlc-docs/construction/inventory-mouse/plan.md	83055c3b227871bf4002241a370b805f60a7dbbe	5491	텍스트 색인
+aidlc-docs/construction/inventory-mouse/requirements-questions.md	1eefea9ddddb1715a119707ea51b46d54f696ecf	9575	텍스트 색인
+aidlc-docs/construction/inventory-mouse/requirements.md	f2bc862baededc7c60a532821d5c9d075aa1e0c9	8100	텍스트 색인
+aidlc-docs/construction/plans/code-generation-plan.md	0ffc60a3eb8fd1234a437ac27cb16834571986c4	12390	텍스트 색인
+aidlc-docs/construction/plans/u1-storage-controls-code-generation-plan.md	fccac9df792472a4932745289ceb4f0f40085d82	8065	텍스트 색인
+aidlc-docs/construction/plans/u1-storage-controls-functional-design-plan.md	c59d7335258144346a512ca4f409f18838d451f3	6142	텍스트 색인
+aidlc-docs/construction/plans/u2-growth-economy-code-generation-plan.md	28eaca1bbbc5f171a92188ab484271361d96b809	3633	텍스트 색인
+aidlc-docs/construction/plans/u3-dungeon-requests-code-generation-plan.md	251cd43631de4f88144090ee1dc0530cb4f5bac2	10409	텍스트 색인
+aidlc-docs/construction/plans/u3-dungeon-requests-functional-design-plan.md	9c4b11d70fcf9fe02a979daf1d991ce9854077bb	2849	텍스트 색인
+aidlc-docs/construction/plans/u4-shop-code-generation-plan.md	d155e28e1b5f0ab942e1be526eef8b4411dba4e0	8626	텍스트 색인
+aidlc-docs/construction/plans/u4-shop-functional-design-plan.md	138156e746d69910269aa67361d43433d3cdf72c	8400	텍스트 색인
+aidlc-docs/construction/plans/u4-village-sale-functional-design-plan.md	7954722e8405ccc2fb806d0780d3d14aebadd31b	3914	텍스트 색인
+aidlc-docs/construction/plans/u5-save-platform-code-generation-plan.md	db5a667f0fc1d39a9dc77f1fb27036e248bc5a9d	7471	텍스트 색인
+aidlc-docs/construction/plans/u5-save-platform-functional-design-plan.md	d82476c591ca55576533831b2b6922c21ede2414	6709	텍스트 색인
+aidlc-docs/construction/scroll-magic/design.md	777eff29d4ddb75038f896afa231af679a036fba	8815	텍스트 색인
+aidlc-docs/construction/scroll-magic/plan.md	eac2a6b714cd59b56c1dffd4db201df9ae81f7ad	7456	텍스트 색인
+aidlc-docs/construction/scroll-magic/requirements.md	c0a655021464f79c542ef59393d8def1b9bc4bef	4660	텍스트 색인
+aidlc-docs/construction/settings-window/fix-plan-v3.md	b5a2d6bf1473ec5bebe2fa6075bfd9a83c0619b6	3602	텍스트 색인
+aidlc-docs/construction/settings-window/plan.md	54285b0bea1d24256d0512966df1b12dd2f52d14	2874	텍스트 색인
+aidlc-docs/construction/settings-window/requirements-questions.md	f6426baccaa4325348ab973983d16ac2db99e349	3482	텍스트 색인
+aidlc-docs/construction/settings-window/requirements.md	a2a3a036324eb2755eb5620d4d257a516e1ed69c	4449	텍스트 색인
+aidlc-docs/construction/tuning/pace-2026-11-27.md	d511a0484bf209f37756aa2d55f6e05130bbd221	1926	텍스트 색인
+aidlc-docs/construction/u1-storage-controls/code/code-summary.md	bae1fb4560925f6e07022bbc1ead87f833db7a23	1528	텍스트 색인
+aidlc-docs/construction/u1-storage-controls/functional-design/business-logic-model.md	4e3496309f11da1988f03f3a04841fbac8b9e087	4110	텍스트 색인
+aidlc-docs/construction/u1-storage-controls/functional-design/business-rules.md	758538e2e8c13ebb8a88d37bd78d48b2a68990f1	6094	텍스트 색인
+aidlc-docs/construction/u1-storage-controls/functional-design/domain-entities.md	f5928f61fc6e369eff80229f884e990c25e8dc91	3594	텍스트 색인
+aidlc-docs/construction/u2-growth-economy/code/code-summary.md	df9e4a77e8d52df120760f26faf5c7b8fd5cad09	795	텍스트 색인
+aidlc-docs/construction/u3-dungeon-requests/code/code-summary.md	42015160afbe0a393bed582ce3be9cccd6cf8e3c	6540	텍스트 색인
+aidlc-docs/construction/u3-dungeon-requests/functional-design/business-logic-model.md	615e2e6d3b8e4ee1cf8b640407494fec4f515d96	2080	텍스트 색인
+aidlc-docs/construction/u3-dungeon-requests/functional-design/business-rules.md	88d89c5d1d2ecaa3c5cce6ec7e406593a7f04722	3052	텍스트 색인
+aidlc-docs/construction/u3-dungeon-requests/functional-design/domain-entities.md	bc42b372bdaa658b883dd6f9ec0718ca6efb9982	1436	텍스트 색인
+aidlc-docs/construction/u3-dungeon-requests/functional-design/frontend-components.md	0b864d90316e30899e399e980da66310e2c23f3e	2733	텍스트 색인
+aidlc-docs/construction/u4-shop/code/code-summary.md	e3948d0ccc6200351d457872b8c9378260d04c7f	2830	텍스트 색인
+aidlc-docs/construction/u4-shop/functional-design/business-logic-model.md	c066752c1411cd978b3bab66ef28fbe305d80380	2927	텍스트 색인
+aidlc-docs/construction/u4-shop/functional-design/business-rules.md	ad57fadd884cb2429b8d348f8cfe96df10dddd44	2729	텍스트 색인
+aidlc-docs/construction/u4-shop/functional-design/domain-entities.md	c0b71034c232420bd3534a9778d969d74d72104c	731	텍스트 색인
+aidlc-docs/construction/u4-shop/functional-design/frontend-components.md	f94483ad30ec685c26a7096f7ed3b9896c9ac200	685	텍스트 색인
+aidlc-docs/construction/u4-village-sale/functional-design/business-logic-model.md	588dc80ce47487509a8060739ff7d8ff7f201805	1301	텍스트 색인
+aidlc-docs/construction/u4-village-sale/functional-design/business-rules.md	0fb93008cabc8271b4ceb622be0fc1f7490e37dc	1905	텍스트 색인
+aidlc-docs/construction/u4-village-sale/functional-design/domain-entities.md	7941db9f1ef6c8ee6861cb8c32b3e5149561fe48	899	텍스트 색인
+aidlc-docs/construction/u5-save-platform/code/code-summary.md	d83a98431c86ad9f805726ceff1a73c7798e508e	2572	텍스트 색인
+aidlc-docs/construction/u5-save-platform/functional-design/business-logic-model.md	4f33bfc88c5d0d5cdd94f208992053ce30a42a44	2216	텍스트 색인
+aidlc-docs/construction/u5-save-platform/functional-design/business-rules.md	acd01ff5415b6472ae29fd38253805e4069cc09d	1749	텍스트 색인
+aidlc-docs/construction/u5-save-platform/functional-design/domain-entities.md	806fadae5264b3e18fb5d4e998ba37f7fbc0f430	823	텍스트 색인
+aidlc-docs/construction/u5-save-platform/functional-design/frontend-components.md	25f9de2545822fc215e209762d19aad597dc59c2	744	텍스트 색인
+aidlc-docs/inception/application-design/application-design.md	35795793ad8658a40de98848120304aa02404261	2873	텍스트 색인
+aidlc-docs/inception/application-design/component-dependency.md	6c7c94f0976a8871105f5b379d16d95f54b2648a	2841	텍스트 색인
+aidlc-docs/inception/application-design/component-methods.md	bce8f8bd89ae54f9b3ea1e7fb373851545d16916	5859	텍스트 색인
+aidlc-docs/inception/application-design/components.md	b113f2a2b54b74854ec3cfd5440a3968c251c0d2	4796	텍스트 색인
+aidlc-docs/inception/application-design/services.md	c476ce3d8cd16c830ccce0b9c36e146be7d0411c	3105	텍스트 색인
+aidlc-docs/inception/application-design/unit-of-work-dependency.md	2c6978238a88fc8dcbd35e8cbd733373f8522e82	1080	텍스트 색인
+aidlc-docs/inception/application-design/unit-of-work-story-map.md	4d3d469c148cac9e8853f483cbd9254bdf997438	3044	텍스트 색인
+aidlc-docs/inception/application-design/unit-of-work.md	8e2131488fc746b5674fea845502c284f4deeb2a	6662	텍스트 색인
+aidlc-docs/inception/plans/application-design-plan.md	149b8888650f5ed66d82d4d16359040cc128d7a6	4241	텍스트 색인
+aidlc-docs/inception/plans/execution-plan.md	6856512dfc90febe80ffdc18a02ba4e760deeb8e	8400	텍스트 색인
+aidlc-docs/inception/plans/story-generation-plan.md	46ca9f0e1b0458cbca10d59298c4489d5285d84a	4391	텍스트 색인
+aidlc-docs/inception/plans/unit-of-work-plan.md	e58f8e9b05584ed0290529970a083176355afbe8	3979	텍스트 색인
+aidlc-docs/inception/plans/user-stories-assessment.md	ef0f984c648123eed9bbbe09aa3c70584f1e52b6	2151	텍스트 색인
+aidlc-docs/inception/requirements/requirement-clarification-questions.md	d9bb5022d0330b14dcd9aeb7ee888ffe702e731b	6267	텍스트 색인
+aidlc-docs/inception/requirements/requirement-clarification-round2-questions.md	963f5132f043dacc701128b3476fa0b7359d3fe7	3010	텍스트 색인
+aidlc-docs/inception/requirements/requirement-verification-questions.md	c2667434b430ff51efaae899cfbf1c6c48d8f56b	13165	텍스트 색인
+aidlc-docs/inception/requirements/requirements.md	fa873e796ebf82680be68ab1970b250dad433026	20489	텍스트 색인
+aidlc-docs/inception/user-stories/personas.md	18e920c52c0ceb9181e2beb6da86984d390aed5c	2014	텍스트 색인
+aidlc-docs/inception/user-stories/stories.md	c424fe7cc6fa6da07b12e7b1c45084211086a648	16681	텍스트 색인
+aidlc-docs/operations/deployment/deployment-plan.md	d5519e340a610c1951e49def07235660f86134cc	2189	텍스트 색인
+aidlc-docs/operations/performance/performance-validation.md	2762a39288dfa80f07a016fb229e38cc3678cab3	2083	텍스트 색인
+aidlc-docs/verification/active-skill-bar/skills_crop.png	92bfa13e9d54b740be1521e6e49d6ef804cff203	69501	PNG 메타데이터	504	192	255	255
+aidlc-docs/verification/active-skill-bar/skills_full.png	dbb221514f90b70edfe7fb3a79ed2e8fe9c1a4d3	332746	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/delivery-zone-center/zone_mid.png	2beb9c7882c3257cd4808771099baf7854839d96	323614	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/all_bars.png	e4ff2fe461d97c066c8caf03bdadb85dc7067e22	1334815	PNG 메타데이터	1072	1534	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_01_bar.png	0289613be8642fc3d94023184a097d361d5c1c39	132625	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_01_full.png	46a24a2ce3966b5815a42fe125de5f04eab63baa	312234	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_02_bar.png	5b6cfc285a7051eeb1f9358e9e1b99edb1c7bdc8	140759	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_02_full.png	b4fcc2acc99b6908c308154ed2990d62acfe9174	294239	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_03_bar.png	054209a1ad0f44fbed871ae85e04f7b0efb716fd	173481	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_03_full.png	aa5a2dd4ce457c4fd3bfc9b46fc6ed5ca098bfa0	327071	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_04_bar.png	73fed05692716918d5b5a9068dcb48ca5e1d6b21	146954	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_04_full.png	7246cb3c9e5f35772366e214135af25be62df7e7	299883	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_05_bar.png	015edbc3f9d72e55ecb32fe782e6e43317ccbd32	160870	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_05_full.png	af6da7c801ec2edbca77fd772cdbaae9835397d2	313751	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_06_bar.png	944c19d46c39a496052e9c36a98a9ba7596dc42d	141478	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_06_full.png	c8438000e4a50d5fc21348824f3999592313c7f2	293155	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_07_bar.png	844e9153459e42c3ddaa3614cff1a78914cf1a6f	149752	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_07_full.png	d2f13d311b2d314dea5d601aac798bd01dce588c	301004	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_08_bar.png	aad956255620a4cd229484ea8426cb872dd9935d	141481	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_08_full.png	ef7e4dc27aec13fc69fa8ff8918448924f3b0d41	293876	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_09_bar.png	cf1bbc6fcca855a9a664c14b471282e4ebb999a8	166146	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_09_full.png	f4acbdca99e746a178c1fcd5b467d4df975a5834	320032	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_10_bar.png	7f7d7d222af7793a45bc83fea135d8f8e48345e8	168610	PNG 메타데이터	1072	148	0	255
+aidlc-docs/verification/dungeon-bar-screens/dungeon_10_full.png	6ff99f82ddb318d758625acd3cd75cc8bd58d607	321500	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/inventory-mouse-qa.md	1be833c56fd364ca61c587001e7002befe9c1c2a	8232	텍스트 색인
+aidlc-docs/verification/map-shelf-center/sh_six.png	0bfda3f578fa39ba4d6dbefec528977b36bbf021	303676	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/map-shelf-center/sh_start.png	0d2c3d04dc16e138a4c7459e9fccaf653ebe40cc	289314	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/map-shelf-cobweb/web_0.png	bfc4f137c8c7965f2831b816904e7adda05edccc	13487	PNG 메타데이터	417	378	255	255
+aidlc-docs/verification/map-shelf-cobweb/web_1.png	bda8e37a6800415426ceef2d5615d43517763364	17009	PNG 메타데이터	417	378	255	255
+aidlc-docs/verification/map-shelf-cobweb/web_full.png	dcbcde4cf2017b72f60fb97f33da1291a19fd474	290498	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/phase-check-construction.md	cf2dd665f392ed2484e64281e9f977bc213bbf2c	9724	텍스트 색인
+aidlc-docs/verification/scroll-magic-qa.md	61f96e5e2efa09e419df70bcea89b9964b01e154	14994	텍스트 색인
+aidlc-docs/verification/tutorial-playthrough/README.md	e418bed051cd475943ddb5ec3b73d0bba705137d	2500	텍스트 색인
+aidlc-docs/verification/tutorial-playthrough/end.png	29984c4b46494c617f8999500d129f8a200be48c	342457	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/tutorial-playthrough/step00_start.png	0105dbd007cfbb77420e622cc7979286e4cad3a9	382008	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/tutorial-playthrough/step04_drag.png	bc7a3bc27ba38b39032dd0aea48a7fdaa410b8d9	399920	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/tutorial-playthrough/step12_offer.png	e72dfcac4df31ef58d6d39c03b34e0e7cd2243cb	483361	PNG 메타데이터	1536	864	255	255
+aidlc-docs/verification/tutorial-playthrough/step14_village.png	dda770373ed960de96c5a5af6b3501c37845b12a	398550	PNG 메타데이터	1536	864	255	255
+art/cat_guide/guide.png	9c9710ea7fdc51f84ea2f2ba2cc74bb563bb5814	69105	PNG 메타데이터	187	256	0	255
+art/cat_guide/prompt.md	77be7f6eb40d8b9c83d4b218498580737863561b	1256	텍스트 색인
+art/cat_guide/source/guide_green_ref.png	1d0061e8fa707f4cf0887a9ddda0c8c515108c7e	942454	PNG 메타데이터	1408	768	255	255
+art/cat_guide/source/guide_ref.png	355e8044f397dcc651c4c428b403f5a6c8cd7ebe	1160625	PNG 메타데이터	1408	768	255	255
+art/cat_player/player_sheet.png	6854d1964a62d6766d1538f07eb34808fec71017	152757	PNG 메타데이터	256	1024	0	255
+art/cat_player/prompt.md	282f0383a32c385da7929ce8a871a4dae78c9851	1634	텍스트 색인
+art/cat_player/source/player_ref_4view.png	104ca507eefa6b69601bd02a436d7e5c3062caec	1385898	PNG 메타데이터	1200	896	255	255
+art/ending/cut_1.png	d234fe6f0df946323a29822106fd1cfeb6430fb1	1071308	PNG 메타데이터	1280	720	255	255
+art/ending/cut_2.png	2260e2e6c6e2f189eef302e62a6294d705f9a1a5	991741	PNG 메타데이터	1280	720	255	255
+art/ending/cut_3.png	084be8d31d0604d2369ea691a3b46ef54b5323a3	1165739	PNG 메타데이터	1280	720	255	255
+art/ending/cut_4.png	932d4e2f215a46c90ea2cf4c3a988794e8b7baac	1149175	PNG 메타데이터	1280	720	255	255
+art/ending/prompt.md	02a0a960aa985e745a8c90ce52a9fe1fd30f6dd2	4092	텍스트 색인
+art/floor/License.txt	1b269f6a34a6dd92aae10fdf7b2f795c26e6b181	570	텍스트 색인
+art/floor/delivery_tile.png	1d2d96230f9939a5a4e803c3cb7d8fe54ccbcaab	130	PNG 메타데이터	16	16	255	255
+art/floor/delivery_zone/closed.png	4483e52a9d80df7db1065f065cef33437baeec51	105117	PNG 메타데이터	220	220	0	255
+art/floor/delivery_zone/open.png	57569d1c6274a774c21ca599d489c3fb9a858853	126504	PNG 메타데이터	275	276	0	255
+art/floor/delivery_zone/prompt.md	3e468f8aec2fb1081cfe247e67f356d01cf712f7	5368	텍스트 색인
+art/floor/delivery_zone/source/closed_provided.png	0c785f0055a5225d1b868218279c6e234fe99466	2009409	PNG 메타데이터	1254	1254	0	255
+art/floor/delivery_zone/source/open_provided.png	6d63dd4a9ccb5d84448b2d480ebacab70fcb1b30	1575151	PNG 메타데이터	1254	1254	0	255
+art/floor/floor_tile.png	c7d072220ac4ba39f4f4e917a362ac94e8c5cc5f	130	PNG 메타데이터	16	16	255	255
+art/floor/room/floor.png	981c417f0a4fbe41ecf6a6fe541fa14d91126296	898	PNG 메타데이터	128	128	255	255
+art/floor/room/prompt.md	85be2658a3934dc3b36da63e755d5fad045022e0	6240	텍스트 색인
+art/floor/room/source/ref_floor_sheet.png	84aa291d36a1438b8d1b2772471ae5d945706453	2035792	PNG 메타데이터	1254	1254	193	246
+art/floor/room/source/ref_isometric_sheet.png	f071e000d4d6bfe2bd69f58d1224ae9563903dee	1765840	PNG 메타데이터	1536	1024	255	255
+art/floor/room/wall_corner.png	5854a1c9e039282d4e5830d315a528ab14eba0ea	771	PNG 메타데이터	20	20	255	255
+art/floor/room/wall_h.png	a02015be49159e75fafcc3bad02318d911ce7b71	1143	PNG 메타데이터	32	20	255	255
+art/floor/room/wall_v.png	c662a08f8965ce2be79b506d853894356a3a5ff8	1166	PNG 메타데이터	20	32	255	255
+art/items/items_sheet.png	4bd684bf3230a364223c1226d991312e1d965d9f	108230	PNG 메타데이터	576	560	0	255
+art/items/potions_sheet.png	a23c98ddb4e498c1d806b245bf21aed12e7936ef	13811	PNG 메타데이터	464	144	0	255
+art/items/scroll_icon.png	35d517001f283d12eb7b1e9168092bb1769b1946	934	PNG 메타데이터	16	16	0	255
+art/main_bg/main_bg.png	3778521c6ffaa952437664376199bcd7c8917eb7	1218496	PNG 메타데이터	1280	720	255	255
+art/main_bg/prompt.md	b4a0cb660a127556551997a36e98edfc346cfa87	1507	텍스트 색인
+art/main_bg/source/main_bg_provided.png	315d487f97abd368a5ffcc0dcf9373b9b474b51b	2011916	PNG 메타데이터	1672	941	255	255
+art/main_bg/source/placeholder_procedural.png	978d36f444f1779bf42177355f2450d853b4e534	19167	PNG 메타데이터	1280	720	255	255
+art/main_menu/background/main_bg.png	32b5f8fc07540ed06e8da9632f22f8d4aa54c9e8	1435246	PNG 메타데이터	1280	720	255	255
+art/main_menu/buttons/disabled.png	e642b0090a0146209a7ce5890c0213d799fd340b	47165	PNG 메타데이터	512	92	0	255
+art/main_menu/buttons/focus.png	92f4e7391aca3419936b7eb6e640b780656cbebe	60405	PNG 메타데이터	512	92	0	255
+art/main_menu/buttons/normal.png	15c17a0f2a1233fd394cb1131d766d7e1564bad0	52981	PNG 메타데이터	512	92	0	255
+art/main_menu/buttons/pressed.png	a4f7b391edcb8ecdbe123354d3bb986e1b8ab857	48413	PNG 메타데이터	512	92	0	255
+art/main_menu/items/collection.png	54d354e013f3ed5d0ad81483b49883337376926b	21430	PNG 메타데이터	160	80	0	255
+art/main_menu/items/continue.png	e1ccccd3d4e7c46b24cfc5cf893ce6ad3bfaa232	17258	PNG 메타데이터	160	80	0	255
+art/main_menu/items/exit.png	d833048f62059265e797f45bf32387069d746506	12143	PNG 메타데이터	160	80	0	255
+art/main_menu/items/new_game.png	bf8f5366373a64aa4c15fe6a4435b3c0e7a306e2	20171	PNG 메타데이터	160	80	0	255
+art/main_menu/items/settings.png	29fbf2dba013ec620f6d6ccea8f50fffa2f786e9	19104	PNG 메타데이터	160	80	0	255
+art/main_menu/items/skill.png	5ba2a65c2923abcf033919b82deeff711642440c	16833	PNG 메타데이터	160	80	0	255
+art/main_menu/items/tutorial.png	f4598fd5605cbe8343736de3b938da4c50e31d16	17890	PNG 메타데이터	160	80	0	255
+art/main_menu/logo/logo_ko.png	f37f3f0911397a86764606cc4eb7abc7c0daf418	171780	PNG 메타데이터	592	198	0	255
+art/shelf/License.txt	1b269f6a34a6dd92aae10fdf7b2f795c26e6b181	570	텍스트 색인
+art/shelf/shelf_sheet.png	3f774d5874b70e7fa9913f29b87392517cdf7509	87590	PNG 메타데이터	576	480	0	255
+art/ui/active_skill/icon_dash.png	69ef8cb83116f8aaf67caf459eeca5a4f32b1b8b	263623	PNG 메타데이터	573	573	0	255
+art/ui/active_skill/icon_find_same.png	bd3e34d533bc729c138e911bb16cce868ed18913	221479	PNG 메타데이터	521	521	0	255
+art/ui/active_skill/icon_pickup_skill.png	3104a5972fba4a5e79d7e56d76601b6231d90c04	255216	PNG 메타데이터	544	544	0	255
+art/ui/active_skill/icon_shelf_sort.png	6d639f23be9ac0972e208a88a64f2db36cce7e38	233529	PNG 메타데이터	454	454	0	255
+art/ui/active_skill/prompt.md	f39d461b10ad5e91f3c710f5c37ac81e45cf6301	2803	텍스트 색인
+art/ui/augment_v22/common/keys.png	918265a49a98de989076f37709033de098522aee	120083	PNG 메타데이터	1280	88	0	255
+art/ui/augment_v22/common/refresh.png	db816c967e5e9a97641d4c71f072a2f5d85f6498	10722	PNG 메타데이터	64	64	0	255
+art/ui/augment_v22/common/reroll.png	cc040d6fc04b456590989ecae95800d43f18e950	113628	PNG 메타데이터	608	156	0	255
+art/ui/augment_v22/common/skip.png	0fb2a7ac8c7fb5f08db8be5e817a9ff6954cc88d	75015	PNG 메타데이터	432	136	0	255
+art/ui/augment_v22/common/sp.png	d49da0096613fcf7414ab8d57f43af42f73fed58	75645	PNG 메타데이터	400	136	0	255
+art/ui/augment_v22/common/title.png	db05298b680e490c29b3fd8b4cf420838e582041	145332	PNG 메타데이터	960	180	0	255
+art/ui/augment_v22/epic.png	fa536ec5c3dc0a3963c315a2f149c58474e4d3da	715576	PNG 메타데이터	576	896	0	255
+art/ui/augment_v22/icons/A01.png	e178d595da93f4ec8c899908586237528c710066	52135	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/A02.png	3d7c4af113784376ccc53aa2b22e5b7d0ed389f3	53346	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/A03.png	dfc390fcc916e55b3712efcf012a7bae37424be9	43372	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/A04.png	34180e966cbba0565a204ee8970ab20a59b766b6	54765	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/A05.png	9d3fdd598f611e2b3730ce796c16145beead67f7	52575	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/A06.png	0dec9156d2f029e1d0872dd062c91d346ae7b0d0	51387	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/A07.png	f0a29d91bee6815f86716e34e502a9b3ca04ff90	56943	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/C01.png	d0ef33497b0441022727a7381415644554f25386	44784	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/C02.png	aa657efa18a1fb039f9f55349f1cc9c20922d949	59701	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/C03.png	e37388e4175ff46903916e00fd242a795e1bc70f	37679	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/C04.png	0b5c97bf4300dd4fd29007f7c3b506247319dc95	49347	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/C05.png	2b0b927fceb6424135d6d73ca3912bfbdf7efe58	50417	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/C06.png	392b47c2d25991cd038fffac09e4500e7e393b92	45513	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/C07.png	0e974eafc970b86aa15c3b05049ae6e9be986985	54871	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/D01.png	2a819eea0a2baf65226a5242476d0b14d3f61bf6	45968	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/D02.png	239cfe8a5a417528467cf4015367b09a06537a73	44427	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/D03.png	1158e7e421dbb8f09d36df91a725843add2ecde1	45227	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/D04.png	645620fe9c27a7de73fb042551904105cb1d9b3c	47750	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/D05.png	a59089535d4275631853b6405f84523965ca95b4	38067	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/D06.png	80892736aa26082ad5baba37dcc6f516a16f4e56	53039	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/D07.png	e315137769eebc3696a0a2ecd55c70c3e831ce8c	52572	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/M01.png	b8e8b302f9da9ab0e8ecf354378d589f21fb4c21	57943	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/M02.png	6b9b7537706d3f09d330f0d0d0f0d477c3279e81	54229	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/M03.png	c0584f65a721f0df5316b33030972a9b35b61ead	49400	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/M04.png	4ef8560b8dc229951852d10e416ca5429bd7a995	58690	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/M05.png	a70ebd75334fdd8f36e21a09f714837ab5b1359e	59030	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/M06.png	1c52f97dee4751631882f61ba5b41a12ccbec623	57026	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/M07.png	208d18be0abab0cd354f464f7d030233e68e6482	62516	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/O01.png	59a5127e5e1f8f863562e500b1a52a186bf78fd7	52322	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O02.png	2d73c8b50bab0c745c426439653fa079d8e03cbd	42090	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O03.png	c408076e35da52bee61512def5e79d78243da184	53460	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O04.png	0f6b0080febe4abeccf8ab7c010bc2ae6cabf48b	45967	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O05.png	a4667f64ad09022cbed810186c9573cb7c7fd941	37786	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O06.png	629d6f82feb4a9da75c05b13b5409ec52ef5c2d6	52112	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/O07.png	0448da10bcc76596fc4881cbf3cb9b80f0f359b2	43430	PNG 메타데이터	256	256	0	253
+art/ui/augment_v22/icons/R01.png	4341410a96868e9be5ae36484459e28d59642639	47741	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/R02.png	01a33c0d83fdc03c04927feb780c3650712a112e	54264	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/R03.png	46cffd94e127820f80449fee064a300435f2bf61	35555	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/R04.png	9cf0852132e16b81bb5258cf747afebcbd0b99f7	49157	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/R05.png	4139a48ed5a2e74cef01a491c0a174f830a17002	57013	PNG 메타데이터	256	256	0	254
+art/ui/augment_v22/icons/R06.png	9d8eb8a6ee4afdc8d09fea5c3a00a5c0d2586ea5	55261	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/icons/R07.png	c29640baa8a0165a8c716e9379a41f62ff463a15	58156	PNG 메타데이터	256	256	0	255
+art/ui/augment_v22/normal.png	2bbfa509d3fcf2acf0ec0c500f01f3f785b0b491	621027	PNG 메타데이터	576	896	0	255
+art/ui/augment_v22/rare.png	f4548eb4db77440cecd6c37cc5d4134aa5f6176e	648446	PNG 메타데이터	576	896	0	255
+art/ui/dungeon_bar/bar_01.png	53eae26edb3375fe2b893de743ddc0ff0c35a6a5	131022	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_02.png	f2fe28b70d35908c7b93aa167172658fc06f8aeb	138113	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_03.png	7c120c0904f59a8b40cafd02f2c1f3bea0179302	172545	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_04.png	82c5e9d9c87df8d8480050ece3eca262091375f4	144132	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_05.png	27a33fdd523870d03ba2ddc2080349e1d822e550	158538	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_06.png	ef5a86e8141fb01815433a0f9b5da94b7a2c75b2	139911	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_07.png	73f4b92e503766fba66d933a847883270bcc0bba	146678	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_08.png	181e39217c53a5e3477a52e44e372503786232ca	138789	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_09.png	d55ded550acd6638beceb14b731d798aa6ed545c	164438	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/bar_10.png	04764c12fb721ecb676c8eef517db74f2a30dc2f	168594	PNG 메타데이터	1004	125	0	255
+art/ui/dungeon_bar/prompt.md	9724db12320a1220cde218c271f1cb147d4fa505	3236	텍스트 색인
+art/ui/dungeon_bar/source/dungeon_bars_sheet.png	2938384562eddaa58f5664ecc2eefc0b5330ab73	1689016	PNG 메타데이터	1224	1285	0	255
+art/ui/inventory/prompt.md	492c3186bc03306ce67fb8dce70bf9171705b66f	6562	텍스트 색인
+art/ui/magic_icon/icon_bag_light.png	58865351eb0948644c03f7a8f2342a292757ce3f	111803	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_floor_clear.png	df75f691f6f0c12bc9b20162a655a53ead3edc85	111486	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_pickup_down.png	1a9a6a6fa8d34fcbc04d703e9726d719351f09c5	119062	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_pickup_range.png	95c4884c2229e507bc2a3e2d6e411b34151aceff	110355	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_shelf_sort.png	05c8105f0d33e3bce6f3bba3fb6f8e9507c93520	103387	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_sp_gain.png	b2434b5736732ea1aa612c051485387bab34b021	114335	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_speed_down.png	9125c417e981cffb610ac5575f24f083bfcc390d	109027	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/icon_speed_up.png	dc226af7815e4b55b1079dffecbc620842037d28	113936	PNG 메타데이터	256	256	0	255
+art/ui/magic_icon/prompt.md	e821869c31fd581d5b0551ec3412004d04712126	5042	텍스트 색인
+art/ui/menu_button/disabled.png	9879e39d32ffaecc12679a8e1c2eec3c529b2bb6	15588	PNG 메타데이터	280	48	0	255
+art/ui/menu_button/focus.png	4840d014938ed832ec900533647e2767e1ad131c	18028	PNG 메타데이터	280	48	0	255
+art/ui/menu_button/normal.png	d3fc53b433a7e3b4210d07d435aec75787720c00	16658	PNG 메타데이터	280	48	0	255
+art/ui/menu_button/prompt.md	3d57d2008ddd193e305e5ca3bd4cafc6bb5f4611	1874	텍스트 색인
+art/ui/menu_button/source/buttons_provided.png	0f287a739251fa902ab0019688488fdfc608e06f	1482380	PNG 메타데이터	1536	1024	0	254
+art/ui/settings/checkbox_disabled_off.png	c7ef880037030bb00749782be412c8d52167ce1f	11055	PNG 메타데이터	88	88	0	254
+art/ui/settings/checkbox_disabled_on.png	e7628c098ffc08633a798d4184876f26ca0b8c05	15051	PNG 메타데이터	90	87	0	254
+art/ui/settings/checkbox_focus.png	1d33a45ffe6a3327268ffb878ae74b60c489a8ff	3434	PNG 메타데이터	41	42	0	255
+art/ui/settings/checkbox_off.png	43ec2de4a5aa0c3e77d04c09dc42e209fba9428c	2159	PNG 메타데이터	35	34	0	255
+art/ui/settings/checkbox_on.png	1842d32085c70cfa437dd22520b227821195fc9f	2945	PNG 메타데이터	36	34	0	255
+art/ui/settings/checkbox_on_focus.png	b5e4a2fbab06e501782a03ebddb94ecef13746ef	3673	PNG 메타데이터	41	42	0	255
+art/ui/settings/dirty_dot.png	269afeff2c8a3317eff627595ae36dc74fc6eab1	774	PNG 메타데이터	16	16	0	255
+art/ui/settings/dropdown_arrow.png	cdf32061ffd901dd4cadd073a88db21cc7617dab	8958	PNG 메타데이터	90	60	0	253
+art/ui/settings/dropdown_bg.png	85c755fdc1f83dd91003a27b2f879d42f6aa5715	10006	PNG 메타데이터	176	40	0	255
+art/ui/settings/dropdown_disabled.png	6143e4efd4c0ffa584e87bfd019ceb496d2a4163	9859	PNG 메타데이터	175	40	0	255
+art/ui/settings/dropdown_focus.png	18c63e0cb05eb81bcad431d29a3e2168bbf45a24	8600	PNG 메타데이터	162	36	0	255
+art/ui/settings/dropdown_popup_bg.png	12bfedccf93e78597c3b8fd615cc241ce8df9d9f	23863	PNG 메타데이터	196	122	0	255
+art/ui/settings/dropdown_popup_highlight.png	5428c18b4112121808ae8d82c82ea3b33fd3d51c	8865	PNG 메타데이터	186	34	0	255
+art/ui/settings/icon_graphics.png	7034645c8acbc398df7e5ca6aef1275240aa7e26	1519	PNG 메타데이터	25	23	0	255
+art/ui/settings/icon_keyboard.png	18c2d171aae83079f26e71695537c70ad8460eb1	1534	PNG 메타데이터	24	23	0	255
+art/ui/settings/icon_language.png	4a917f64b59ab1fa1cd37209b6b96fa8d9fe434f	1670	PNG 메타데이터	23	23	0	255
+art/ui/settings/icon_sound.png	e20d49c9ba6f2f586a1d4ca741ab1d32c1ca81e5	1503	PNG 메타데이터	23	23	0	255
+art/ui/settings/key_cap_focus.png	f5e3381eace65df54033940c2657e76460f37d9e	4527	PNG 메타데이터	84	32	0	255
+art/ui/settings/key_cap_normal.png	f132880bb280fbd5667d04449d33ec1bd1adc992	4208	PNG 메타데이터	89	32	0	255
+art/ui/settings/key_cap_waiting.png	e4b9073deb90f1a6f2c3e08f6a1fbff6b842035e	4588	PNG 메타데이터	84	33	0	255
+art/ui/settings/lock_icon.png	7f726ee4c874a1c4de46461af54259c62326c725	972	PNG 메타데이터	16	21	0	255
+art/ui/settings/lock_icon_disabled.png	59574f6298f4229628319bb7e0c559a6d85f5cd1	13239	PNG 메타데이터	79	93	0	253
+art/ui/settings/prompt.md	514788515982d4630953cb156dd4c51736f9443a	9732	텍스트 색인
+art/ui/settings/radio_checked.png	b55a99d13c97889e9a5977d96217b2408e700ba5	1712	PNG 메타데이터	24	24	0	255
+art/ui/settings/radio_unchecked.png	9523a46367e628de7f5f821ecd1a0fae82625cb0	1765	PNG 메타데이터	24	24	0	255
+art/ui/settings/scroll_grab_bottom.png	32e716aa9f9e5638c7f6be5f1624eb1b3fd00878	204	PNG 메타데이터	24	12	0	255
+art/ui/settings/scroll_grab_mid.png	11e0f367c23ce824ef5dba1f7fd0a7f321205828	119	PNG 메타데이터	24	16	255	255
+art/ui/settings/scroll_grab_top.png	127c4dc9384f966d2bc528dda86259bceaaea2fb	190	PNG 메타데이터	24	12	0	255
+art/ui/settings/scroll_track_bottom.png	1d0da7bebd058ce55f8d56d8900a9d2de9ffb009	329	PNG 메타데이터	24	24	0	255
+art/ui/settings/scroll_track_mid.png	1ad9efeefa8279875bb0358b71300aa43671b047	133	PNG 메타데이터	24	16	255	255
+art/ui/settings/scroll_track_top.png	1643cd0b5625df9ccc87605fe823d92493049e8b	322	PNG 메타데이터	24	24	0	255
+art/ui/settings/scrollbar_vertical.png	3f26220aa809430eca44ea49aceac9c617a15a2e	29413	PNG 메타데이터	59	391	0	254
+art/ui/settings/settings_panel_bg.png	2f440c8e5915a0f0221968acfafb78e6d1146102	113587	PNG 메타데이터	503	246	0	255
+art/ui/settings/slider_fill.png	96fa5b311e202fa76dfb79582f51c4650184a61b	4790	PNG 메타데이터	152	20	0	255
+art/ui/settings/slider_grabber.png	5d03c197782aa333aa71701b8ccdef30b6c256b4	2933	PNG 메타데이터	32	33	0	255
+art/ui/settings/slider_grabber_focus.png	6f76210d33a6041f9de7b1dde7a1117f2590935f	3400	PNG 메타데이터	35	36	0	255
+art/ui/settings/slider_track.png	2045bc6516a79abe1694e1b126963d7d6ec339f3	6606	PNG 메타데이터	271	22	0	255
+art/ui/settings/source_sheet_v1.png	8ef229b487016fbf84796a07c331fd011cdb29da	1583292	PNG 메타데이터	1536	1024	0	254
+art/ui/settings/source_sheet_v2.png	70183b3a9b480adb4075a4c71b452b8098eacc90	1160461	PNG 메타데이터	1536	1024	0	255
+art/ui/settings/tab_hover.png	27e845a43862007e65510fb22de44b15beafbc57	8516	PNG 메타데이터	114	50	0	255
+art/ui/settings/tab_normal.png	ca20cbf655f25302ee7df5836f43753bc8564abf	8828	PNG 메타데이터	131	50	0	255
+art/ui/settings/tab_selected.png	bff6449e81dd893cb5b0e75b95f06055f34299a3	10210	PNG 메타데이터	117	52	0	255
+art/ui/skill_book27/available.png	b1af850f02ec157e4ce7879a0fa7769f51574407	17171	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/empty.png	bede15e4e3686d5b4c50ecef90873db6e3ddb85c	4568	PNG 메타데이터	42	42	0	255
+art/ui/skill_book27/filled.png	cd5c4044cf556079e88fba55f5305be4a57e57f2	4857	PNG 메타데이터	42	42	0	255
+art/ui/skill_book27/icon_auto_sort_cd.png	eb2187805712de696db70abdc440c92fc0a3b2e2	13666	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/icon_sleep_time.png	de4e2a3b6b6014078bd90186b33f62e12be79e7a	23763	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/icon_time_stop.png	8c67b269e8affda55f4443d43e7587ddac4b8987	18320	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/learned.png	ad20ebf1afb7f5b4cb5ca125e4e7798dea1e861d	17512	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/locked.png	7d41a4cef1c7d5219616360acd3479e778ea5105	17040	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/max.png	62e64fbee6f8a2c6a599a42568f702ef19b24447	26350	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node00.png	b1548fbf146ad1f907b4621156cae4bc3fcbd97a	37792	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node01.png	9bb62ae2f49df708868820905b39c925592efc23	34810	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node02.png	b57b2ef885178848755985049e1e0b14d6e082ea	36767	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node03.png	e4fcc6f4236fc1e25c6148acbfb137a132e7fd93	39460	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node04.png	9138b88d00eea33065e079b668a0361699de66f0	37897	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node05.png	87ce9b814ef1a7d2a276084b4dd5f9a6ad9858eb	35535	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node06.png	218b60295a6fc6868188178e117d52db49293d7c	35537	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node07.png	a2b72f93acd94d3d0e3d441c62e542320eb9433c	25803	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node08.png	2136ad044cf457f974f1851c80f9ee2d802a1630	34954	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node09.png	eb52fed97af8b6ce0cb94094d379bd826fb586f1	35093	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node10.png	4b6bedb78737baf995b227c9289f49b4e8a453fa	25532	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node11.png	9abe001b9abf069d49831d7438967cbb97462531	36781	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node12.png	2dc46ef1e5efbcf102c0553c17a206b5b9398d3a	28846	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node13.png	60ed2bb07537166e4fba6cb9100f95d15c91159e	27899	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node14.png	7a16ba56f2b98074605d2c95a12299cf3d4ec832	37508	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node15.png	c791c064252b13f9570fa1587a34b9c22f9b30f7	35034	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node16.png	893ce0eb49f9683cd2eacf115d839d8b3d8b5796	32402	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node17.png	1d9c4aa1f604c296fc0d58650a3aa6cc2150bdad	34113	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node18.png	b1d05985694f8000e0e50b418f15443054dc18fb	36061	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node19.png	35b12982b187c0e98d5db19ea29488c5fb160c5e	31278	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node20.png	01cfd930068bfa5b909fb3880b4bf54c0e1f6bef	26470	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node21.png	7afe2263cc0fdcfbad5c8d8dca73a89c22f7da18	37371	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node22.png	9a7f8bc246c68263da43ca5521b86e3e78dad7a4	37503	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node23.png	2317a1724efc9fc757457fccf9cea30c57270ae4	36021	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node24.png	5605fbac683b6839f3922114af52719b9ebefded	36542	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node25.png	408517a93bdefa0b6d49d499373924634cc94586	33070	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/node26.png	e24574f525b1c68b41b0756b9c54248c7758227e	34319	PNG 메타데이터	128	128	0	255
+art/ui/skill_book27/selected.png	403f669a96b5e55db6ed0b1696bad278d63159f1	16215	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/book/action.png	207bb5cbc6c5432a4e84df9039f5f74652f4e45d	5778	PNG 메타데이터	364	56	0	255
+art/ui/skill_screen/book/action.png.import	475c01797609311fd0b776d9ecc30be3821d4374	90	텍스트 색인
+art/ui/skill_screen/book/available.png	472cf0f45d0b75bea5f3ae5725e1a5725b8da627	18865	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/book/available.png.import	c19f2ec43ae2aebf959602f3e4a65c1a9337a26a	93	텍스트 색인
+art/ui/skill_screen/book/back.png	c664a610a9f0c77aeb8f897e225a04ef17ba92a0	2646	PNG 메타데이터	228	50	0	255
+art/ui/skill_screen/book/back.png.import	acd44ecc67c8101c9c9539944d902c49a759d974	88	텍스트 색인
+art/ui/skill_screen/book/background.png	01a277f15b42024fd3fe8f15a09203fdae05b0db	2158928	PNG 메타데이터	1536	864	255	255
+art/ui/skill_screen/book/background.png.import	09c44045a971434056acb23ee7278150a8ebcb6c	94	텍스트 색인
+art/ui/skill_screen/book/category.png	2124c287d224beea9deed10bdfb00f10f07b8b74	7821	PNG 메타데이터	214	42	0	255
+art/ui/skill_screen/book/category.png.import	c8b2355e27e68f9c55cb3ae01717b351fc4702fb	92	텍스트 색인
+art/ui/skill_screen/book/detail.png	44178d1caf7d0d7443d690afbba542815adb2147	28659	PNG 메타데이터	108	108	0	255
+art/ui/skill_screen/book/detail.png.import	da1de71330194f483009ca3feb8d4151bbba07b2	90	텍스트 색인
+art/ui/skill_screen/book/disabled.png	1a1f49493296f1eed6737690b3ebbbcf8feb003d	3829	PNG 메타데이터	364	56	0	255
+art/ui/skill_screen/book/disabled.png.import	47ba16a8dbc13eb313a1d4c1dcbd7d5ad888d6c2	92	텍스트 색인
+art/ui/skill_screen/book/empty.png	db479b6a97446a9489404a7596e9941e177a39e8	2392	PNG 메타데이터	32	32	0	255
+art/ui/skill_screen/book/empty.png.import	10c2b92f2715e134a8f4e640c1aaca9039c82700	89	텍스트 색인
+art/ui/skill_screen/book/filled.png	21b88208e0432e795d8b678e151b92b8ed5cd7a2	2569	PNG 메타데이터	32	32	0	255
+art/ui/skill_screen/book/filled.png.import	40124d881c2f6a1eef8c4863fc5d073afe5aa4b1	90	텍스트 색인
+art/ui/skill_screen/book/learned.png	f4d60455f9b3a7025b89a1a060f4fedcec8b98f2	20909	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/book/learned.png.import	285946fa7d6f0e694fb53a29032f16dd239ee638	91	텍스트 색인
+art/ui/skill_screen/book/locked.png	3c613f7530df3b6f3c795e712f873f13de970814	19353	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/book/locked.png.import	b45b3ff310c4dda1c61de05ac4fbc362b5bb5385	90	텍스트 색인
+art/ui/skill_screen/book/node00.png	7648ca3b30f5423edc7ac4df87209075850c5322	23677	PNG 메타데이터	98	98	0	255
+art/ui/skill_screen/book/node00.png.import	2f5dc9c7eb3200a582cddcf07e6f07a895cf3e11	90	텍스트 색인
+art/ui/skill_screen/book/node01.png	9c657e7495f133c0d0489deec3408f2f5e668b87	12585	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node01.png.import	8b9b81d96087d8f8905f2574087a0b7d880f468d	90	텍스트 색인
+art/ui/skill_screen/book/node02.png	d5f0b8318c413b60286b068d529a34c10038ccf6	12419	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node02.png.import	c3128f4aade9fb0aae5c9ecf9593578b1b701218	90	텍스트 색인
+art/ui/skill_screen/book/node03.png	72e1195b90fc8714de56ea51da4fc05becb4c9dd	12536	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node03.png.import	f0e8cc5bf261bae2ce7b98f12226496ea4047a8a	90	텍스트 색인
+art/ui/skill_screen/book/node04.png	c8402e3e6f1eaca05dc192714a94a2bb16d62620	12340	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node04.png.import	27fb219f1617bfd94abbcb2d559c937771d5cf73	90	텍스트 색인
+art/ui/skill_screen/book/node05.png	0e52628892399362c9b477bc227e34b8145d9141	12585	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node05.png.import	842f98cbfeb0511a00d2b7108086c11181f9ad14	90	텍스트 색인
+art/ui/skill_screen/book/node06.png	95e351c04f1180e4c6e0cdedb2b9200a2f818e3b	12098	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node06.png.import	265194b744c4f0ce5dc0e424c558e3f9504f5c61	90	텍스트 색인
+art/ui/skill_screen/book/node07.png	a1d17e47148bc60a1187d778afd71ed9c1ea123d	12554	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node07.png.import	2f41d7b69ffcf6ec038de7a2bcd8481c52ed0872	90	텍스트 색인
+art/ui/skill_screen/book/node08.png	6b46a95dc1f7ddcf5076ee624579c95815a7f5f8	12598	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node08.png.import	5002eac0dffebaede7b3717a6095c5d9fb502485	90	텍스트 색인
+art/ui/skill_screen/book/node09.png	aaa34595647c3265917f8e395f9efeda215cc642	12247	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node09.png.import	a28d2705cf40671b7eb7e93b3398a92265a1af47	90	텍스트 색인
+art/ui/skill_screen/book/node10.png	ef5d895c3197103a9597bd257d7d8522ec2b7de0	12353	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node10.png.import	a2b6ff6f65928ad05e3106718b381444a8b47152	90	텍스트 색인
+art/ui/skill_screen/book/node11.png	f8f05d7e2d1ba6353ea994f8b1c878509704371f	12208	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node11.png.import	be799952adbb69c36e8a9d53edcbf7d655e8364d	90	텍스트 색인
+art/ui/skill_screen/book/node12.png	75d63403c4ae47d17cec2b5a911eddaab8058e85	12781	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node12.png.import	6e7328ea05679f98244c733bdd92d248086597a5	90	텍스트 색인
+art/ui/skill_screen/book/node13.png	5f02b1d02740c158c1827affb0fef12303ed2fbc	11782	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node13.png.import	ae7ade02026e0e14f976853c90bc70f3c300a3b1	90	텍스트 색인
+art/ui/skill_screen/book/node14.png	df3b6eeae4fc3495bd158f6e3226ce72bf94fc7e	12819	PNG 메타데이터	70	70	0	255
+art/ui/skill_screen/book/node14.png.import	a7c93af0d35fb2168da55aca7e4b9ef0f85bf6e7	90	텍스트 색인
+art/ui/skill_screen/book/node15.png	5f23c723a1e37d1de2b2d7cee583fe4307361a90	11619	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node15.png.import	155a940a48ed134d7e2294fdf8a0876101446da1	90	텍스트 색인
+art/ui/skill_screen/book/node16.png	b0f4c239aee4fed2284b0c18342a3229e27a54c7	10605	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node16.png.import	a37ab8c169c255f63e7721ea12effb101107f3ca	90	텍스트 색인
+art/ui/skill_screen/book/node17.png	0e3de9b65ead785a8f72545bb06218e6909b2118	10667	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node17.png.import	e5f2aeab7b24b7761a876ee66f3e01f05b637f97	90	텍스트 색인
+art/ui/skill_screen/book/node18.png	8dce8d8e399afee994c6af2c1624e56ec4e6d3f6	10368	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node18.png.import	d11d7ea045a246db2256c9e700146a226075068a	90	텍스트 색인
+art/ui/skill_screen/book/node19.png	71f59d22d6540d565c77850c452e24db3861671e	10098	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node19.png.import	43e50cc548e9e7faaaee97beab4e7e5fb7be66ac	90	텍스트 색인
+art/ui/skill_screen/book/node20.png	967fbc15567b7b38bb83bd0d643dce6cece19e4d	10354	PNG 메타데이터	66	66	0	255
+art/ui/skill_screen/book/node20.png.import	84113418a4181f5680851177694a8d7a122fa10d	90	텍스트 색인
+art/ui/skill_screen/book/selected.png	045ea2b76344ba91835165d7e8d2bc4c939e988f	16801	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/book/selected.png.import	a33fc93cac3fab410fd2dc37406bee6e0661a2f7	92	텍스트 색인
+art/ui/skill_screen/book/title.png	648a326cb4a8e8e4bff24b9f2d8808112d40e616	22436	PNG 메타데이터	380	81	0	255
+art/ui/skill_screen/book/title.png.import	f355b00ddf89963f461e90a17eff3c79e78cf5d6	89	텍스트 색인
+art/ui/skill_screen/column_divider.png	619dfd6ffa430a579257ee67624fa9cec8a20ac0	81833	PNG 메타데이터	1055	70	0	254
+art/ui/skill_screen/detail_panel.png	ce861b2aa5e17e30a169df0a17602435917236c2	182532	PNG 메타데이터	420	520	0	255
+art/ui/skill_screen/icon_bag_skill.png	9153f6fa684f9da9c4254b931e6957111eca3946	29952	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_dash.png	88dd0eb2109f458255014f9a43afb272bd657774	31350	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_fail_limit.png	b0ad1c54e060e88a3dd0c6a3622eeb98510a45ee	30203	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_find_same.png	e498f98339c063cfe6e627704d5889dfa6b86475	32834	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_floor_skill.png	e81108c35eefd1e5e96f252e50668fe4a41888f9	33236	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_pickup_skill.png	25a6b248e157fd2b35975123e3184eccf2237ad1	13433	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_quest_mark.png	a3f36d4700cb2d5978c69ab830f1c46e566839c4	29377	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_reroll_free.png	9f86e986cd58930bdc2e990ea908fa8bfa52bc4c	31346	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_sell_auto.png	d45d2fd56807d022a6570ef50736d560a9a9bb4d	31978	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_shelf_skill.png	ea3c3a0c5a30e57d7e30fc23455b695017aa3ff0	28887	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_sleep_time.png	0b69ab297a3240184e5502184a3e0b4d69475124	30230	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_slot_skill.png	ba538b17ed24f7658fa5f68919ff989598f2bebf	26585	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_speed.png	52bf788f4eb98946c2f3d455bbfc2886f68ba2a6	32454	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/icon_time_bonus.png	1eb669c4d6bee797dc2d0d29cbec5e7bcaf623eb	29881	PNG 메타데이터	128	128	0	255
+art/ui/skill_screen/node_learned.png	7442ca0dd217701b5de30b521b10f2e9ce073931	32404	PNG 메타데이터	200	100	0	255
+art/ui/skill_screen/node_locked.png	76ea32b197311111ee8ab636a203700433bdb1f6	28917	PNG 메타데이터	200	100	0	255
+art/ui/skill_screen/node_open.png	f54719a14e108174cdb64ffafb4ebb2ee407bbe7	31218	PNG 메타데이터	200	100	0	255
+art/ui/skill_screen/node_selected.png	df4e8809b30540f30b98c148652c9669014044ac	17888	PNG 메타데이터	200	100	0	255
+art/ui/skill_screen/pip_off.png	f5d79b7939db0bcf4e86c9911d950584fdc4d8d8	2546	PNG 메타데이터	32	32	0	255
+art/ui/skill_screen/pip_on.png	463f4a9de7803559ad07ddc1e8679f960e851f2e	2660	PNG 메타데이터	32	32	0	255
+art/ui/skill_screen/prompt.md	42d2a3320e1ae990d346d15f1f2e784c6152c785	4966	텍스트 색인
+art/ui/skill_screen/source/skill_sheet_provided.png	a418c2b2cdff46c4ee79e8e6aa48989a029d3700	1775629	PNG 메타데이터	1536	1024	0	254
+art/ui/title_logo.png	f87a279cfab471890b2ee725600090745d85b8cb	1658063	PNG 메타데이터	1672	941	0	255
+audio/bgm/emergency_siren.ogg	409912432efc5e38b3d0fd0826eba13913e7643a	71354	바이너리 재생·내용 미검증
+audio/bgm/main_theme.ogg	a50773d1fe1e67fd3cf221b80894550e431d65e8	1182210	바이너리 재생·내용 미검증
+audio/bgm/source/README.md	ca6b78a162c202b403ffa4fce31e0bc39c19ea6f	2827	텍스트 색인
+audio/bgm/source/urgent_quest.mid	4f230a428938c87adfa0688c5098f8776dfe6976	10793	바이너리 재생·내용 미검증
+audio/bgm/theme_dungeon.ogg	0c6f4260f08c224b117156abd0d610013b75c05b	1214878	바이너리 재생·내용 미검증
+audio/bgm/theme_ending.ogg	187b50b2ff9211955fb84896300f9c2e9602c3f1	1166080	바이너리 재생·내용 미검증
+audio/bgm/theme_main.ogg	334b643b2f4cb5f3454a9ceaf315da75531b2a5a	1101129	바이너리 재생·내용 미검증
+audio/bgm/theme_sleep.ogg	1ec02b913f62c32837efafe953ec53eb6182715d	959541	바이너리 재생·내용 미검증
+audio/bgm/theme_urgent.ogg	2525ab8f18cfa9556dccaa0c88bedea589443b6e	1229519	바이너리 재생·내용 미검증
+audio/sfx/quest_fail_spill.ogg	bc7ffd1d53e7e1aad5251f07673a0e121d8b9b31	26062	바이너리 재생·내용 미검증
+autoload/bgm_service.gd	58a72a9a1bd9c381adbfc4de5904012ceb0c820e	5117	텍스트 색인
+autoload/bgm_service.gd.uid	e4dfdc396ced817d90101ac40609a9e803425364	20	텍스트 색인
+autoload/dungeon_manager.gd	5f07c15fa630dbd11c25a943406b65bd0d462421	16004	텍스트 색인
+autoload/dungeon_manager.gd.uid	5129dffb944ab44941b8f8dab4196d19132b1c76	20	텍스트 색인
+autoload/economy_manager.gd	3c5443e386c15520a9dc2ba962e4d342618befec	26770	텍스트 색인
+autoload/economy_manager.gd.uid	b906f18878ddef284127542de009f7d4e0b66d54	20	텍스트 색인
+autoload/item_manager.gd	d98d4cfbd7ff84098ecca0dd9e26fc4659416121	9543	텍스트 색인
+autoload/item_manager.gd.uid	c2c6612a8f5a7b0643e3b184fd0771c25ee6c9b9	20	텍스트 색인
+autoload/keyboard_only.gd	da47565ecf41d0447528be79a153fb6bc707eb6b	457	텍스트 색인
+autoload/keyboard_only.gd.uid	fee44f76b14addd3a682b8effe03ad095c6f6a6e	20	텍스트 색인
+autoload/magic_service.gd	8991900a2617709dd08fd132f767c7332e8b6ea5	2966	텍스트 색인
+autoload/magic_service.gd.uid	360f020e3a4719dc0686d5cfb4cd03a8be0c637b	20	텍스트 색인
+autoload/meta_service.gd	0572400d79a29a1a1e9784ab080975c20e666a9a	10305	텍스트 색인
+autoload/meta_service.gd.uid	b82a2d8dc40bac49ea22acdeeb7a323f65556b55	20	텍스트 색인
+autoload/save_service.gd	09f75b3d2cac0bf89f4711cad8acf24876fde1dc	3435	텍스트 색인
+autoload/save_service.gd.uid	599c381e2fc61f0a4386cfbc1a033d8d43e262b0	20	텍스트 색인
+autoload/settings_service.gd	e9f8a7d22acae0ac3d6f2ff9bd188c859f42bd88	6345	텍스트 색인
+autoload/settings_service.gd.uid	8bfe658e5eb390462cb11318f64b1f89d38bdaa8	19	텍스트 색인
+data/augments/augments.json	310110657eeaaea2828667bd654e497dff573023	2028	텍스트 색인
+data/augments/augments_v22.json	5d2c0a623ac8c4b7e852f730f9036ebe6f60d185	8770	텍스트 색인
+data/augments/rarity.json	4307d7972ae7b1c4a3e006bf9bc0ab992c0e1990	211	텍스트 색인
+data/dungeons/dungeon_items.json	9680c0d6b06b5a2c71ee804b8ccd8b86dcb16162	8261	텍스트 색인
+data/dungeons/dungeons.json	e4c4ce4e597fb4d769e20ce9d950ec32b8ba2396	7844	텍스트 색인
+data/economy/economy.json	b406f88eb62181abd4101bb2df38a242299c9851	219	텍스트 색인
+data/facilities/shelf_basic.tres	1a848be576429d4a9bb2b5ec4715e7d752437ece	288	텍스트 색인
+data/items/acorn.tres	a9f116892d182245e57fdf8985c8838f966eb4ac	394	텍스트 색인
+data/items/armor.tres	e525089f545d094b85fc35928940147f045a9342	393	텍스트 색인
+data/items/arrow.tres	54640eacc13f7c69cca802e85d145eb5e6be8cf0	391	텍스트 색인
+data/items/axe.tres	4ae1225d0701d58c0c71349c746be367957d6dcf	388	텍스트 색인
+data/items/bat_wing.tres	15d88246cb8c8c99eaec8d42d201e61922661a33	402	텍스트 색인
+data/items/black_armor.tres	6e0ef33792ba2d22b3782ab74752a886e6fe52ed	407	텍스트 색인
+data/items/blue_crystal.tres	0c9609d2f2f00b8bb2a6d989a8f33cfe099c52af	406	텍스트 색인
+data/items/boots.tres	d340fb04d724f7c9d18a5b840d57bbf6d8b8914a	393	텍스트 색인
+data/items/bow.tres	364d5b088b8d42203370f30d6b2fd7a051482ddd	385	텍스트 색인
+data/items/bread.tres	94a703fbfaa2718368e403efd275b8873be6e5f5	389	텍스트 색인
+data/items/cactus.tres	4733028bd1894bd228f10578ea0b7eafa8c02e40	396	텍스트 색인
+data/items/candle.tres	494ebe99613833d96ef525c87a72d5753abd0f7d	393	텍스트 색인
+data/items/carrot.tres	be1da85fe1cbdae7cb8c74fb56657d8837432cae	391	텍스트 색인
+data/items/chicken_leg.tres	07b99372b7624d30e71738a89fb7be4a7bfd6fdb	400	텍스트 색인
+data/items/coal.tres	fab3fe7faf82343936909ce328c2d3a998c7a6fe	390	텍스트 색인
+data/items/crown.tres	1573c60d7008a215a3af040f5d163647da526957	394	텍스트 색인
+data/items/crystal_ball.tres	4185545a96f57bc99220b8bb43cabfb7cc91c817	406	텍스트 색인
+data/items/cursed_book.tres	f83d32cfd690418ce344013438f05752c94aa9dd	408	텍스트 색인
+data/items/dagger.tres	92cb85f2858d073707fefd9cd74f9e674ba09d57	391	텍스트 색인
+data/items/dark_orb.tres	2eabae8910a10a6facc034b2a038c08f051afc3e	405	텍스트 색인
+data/items/demon_key.tres	577ff33b680189ca00a024c52c4613e7896d164e	406	텍스트 색인
+data/items/demon_ring.tres	078d46fb5b4b38bc79267f7cc4dbf014d6477a0d	410	텍스트 색인
+data/items/demon_sword.tres	1ae4c65c0a77e6b394472c4f77f21647551dd4d5	397	텍스트 색인
+data/items/dry_bone.tres	5df29e3c7555ead8a645457b38318bfdb01cc817	399	텍스트 색인
+data/items/egg.tres	b4ea838bb616ea29ec4f7cff5131001246ddecef	389	텍스트 색인
+data/items/eyeball.tres	03d5dbf5a032bbee88bd172d06bec20c2a52928a	394	텍스트 색인
+data/items/fire_feather.tres	03f86432e050c084730a1d44bcb43177f4f77f5b	406	텍스트 색인
+data/items/fire_orb.tres	23f74561bbc23515a804c1ea01d7ba7b8c53dc95	402	텍스트 색인
+data/items/frost_crystal.tres	40bd39f46b774a628fec22a4f9e6cbea3287a877	407	텍스트 색인
+data/items/frozen_fish.tres	6220011fb07c84105efd0bb1a4202d507e65e76c	401	텍스트 색인
+data/items/gold_ore.tres	cc0815a950eb7ab593fea7229dcb1d0821455064	397	텍스트 색인
+data/items/grave_piece.tres	495f1b9da8e7343a05a2b0600506ffcf228131db	405	텍스트 색인
+data/items/helmet.tres	92973c1f5b7abdc4dc12bdd9a4c9b44742bd7f8b	395	텍스트 색인
+data/items/hide.tres	4e624abfb41b6eaa70c0a17e62ec8cde15c924e4	398	텍스트 색인
+data/items/ice_cube.tres	bb8a3eb7b0217c20ebad9f1a57ea2afd0078d039	402	텍스트 색인
+data/items/icicle.tres	2bb04b7ca5e450dbf5c136e585f43abaa9960647	396	텍스트 색인
+data/items/iron_ore.tres	ba319cf2a332f25a1f7ab78840d229d8f28ecc53	397	텍스트 색인
+data/items/jam.tres	f8c9ba2e9fd31ae01b509544e17a18b1a78d8df3	386	텍스트 색인
+data/items/jerky.tres	082ceaefcf93f7c6c41e9471d10ca37b258b49f0	391	텍스트 색인
+data/items/lava_rock.tres	2a33e0178977f6989de8c451af46d46ab7766599	399	텍스트 색인
+data/items/leather_gloves.tres	5b7c8afda40920938ff223ba3e81ebc8486d495f	409	텍스트 색인
+data/items/long_sword.tres	e43baacbcd4c6e0a291e004102b757d085c5cbc8	395	텍스트 색인
+data/items/meat_chunk.tres	2115afbcae12399e506b653d18a1010036973694	406	텍스트 색인
+data/items/medal.tres	9a15ceb39a83f871a6229bc0bd7ddfbef4b3d527	394	텍스트 색인
+data/items/milk.tres	661c1602598568cf836306e35f3f399ee6e92f68	390	텍스트 색인
+data/items/mushroom.tres	9b829ce9ca389b1a076c7356fde05b83cd3bf714	393	텍스트 색인
+data/items/necklace.tres	0ea50fd9d826c1815e8bedc15a2c36ec362bf114	400	텍스트 색인
+data/items/obsidian.tres	c0987760e46ad2f618bbbad063d0b96a39736cd0	398	텍스트 색인
+data/items/old_coin.tres	c9157fd2e0d46ca8ca1f609ebd6ee42af990d2e7	404	텍스트 색인
+data/items/ore_box.tres	e25dbf885c4045ba04648c69376f717c54e0dc53	401	텍스트 색인
+data/items/pickaxe.tres	3b8dbfdb8559666d4f302c198ffc1624b5121078	396	텍스트 색인
+data/items/potato.tres	a9aefc721a21ed044efb375ab4aabc0a2656820f	391	텍스트 색인
+data/items/potion_hp.tres	01df7f1a4056eacc8aadc7152dd8d65071160aa3	405	텍스트 색인
+data/items/potion_hp_l.tres	cf7ca308df69d3248db01fff078b952ccd3a4328	407	텍스트 색인
+data/items/potion_hp_m.tres	69672151490b66fcd83f328d2de69cd930de17ef	407	텍스트 색인
+data/items/purple_crystal.tres	f6d9fd78d32a76571870f2a90afd066f4454d31e	408	텍스트 색인
+data/items/rattlesnake.tres	3dba29e15bd8006d9d0e34ce54b3017826ae8647	401	텍스트 색인
+data/items/raw_meat.tres	abdbd26fe0beb52d24c34e25c69e43156d8255f4	398	텍스트 색인
+data/items/rusty_chain.tres	cfe6546efafd0364d178e8a23ad28e008ac51a37	405	텍스트 색인
+data/items/sand_bag.tres	772b9f8ec4782fe40673b4886705aefac042f16a	405	텍스트 색인
+data/items/sausage.tres	1a2a92fe9e8776f9395783a3a29a8e5d1d97d5ea	396	텍스트 색인
+data/items/scorpion.tres	1a46739d1e6c769726e85f440285d10876c73485	395	텍스트 색인
+data/items/scroll.tres	2a165b27e5b89ecbe2ddc017837cd77930a6fedf	409	텍스트 색인
+data/items/shield.tres	a5807dc7957f336a1997afd4c4534dadb4b12c83	395	텍스트 색인
+data/items/short_blade.tres	ca1ed38d0c4fb8ad6c6a7cafde934a7cfc0c0153	397	텍스트 색인
+data/items/sickle.tres	feee9de7f465652c6a4f927009f178ef51a9d288	389	텍스트 색인
+data/items/skull.tres	6e86c7a991421dec96b82ab4c49e2f4d356a20cd	392	텍스트 색인
+data/items/snowball.tres	97123bf6b1de2273b45658d586a6e82d6d8aaf72	398	텍스트 색인
+data/items/spear.tres	4a245b5270b21aed1927dea850f581a5351d61b9	387	텍스트 색인
+data/items/spellbook.tres	013c340f04d890b7fdfbd68c53181b99f8af16f5	398	텍스트 색인
+data/items/spider.tres	6ced1ddbf143d2489ae28e18aedee481d3a65056	393	텍스트 색인
+data/items/staff.tres	cf2e8becc3e300c0d3c87cc6685f8c8eba9a4a4b	394	텍스트 색인
+data/items/sulfur.tres	1384234f00f3e2243ed88deb3682723a5ebce38b	392	텍스트 색인
+data/items/sword.tres	97939fb6826876ef0b159d5a6a7f1cecf21d946f	387	텍스트 색인
+data/items/toadstool.tres	28ee7f4f57674aa0cb3f733df022089ee74a36aa	397	텍스트 색인
+data/items/torn_banner.tres	f70f5b10cee2dfe75f482646cc013f8a77acf97e	405	텍스트 색인
+data/items/volcanic_stone.tres	d1b47c850cf9ab3111906056353cc4a23f4e9684	405	텍스트 색인
+data/skills/skills.json	c0f3c1e5296f1dbe81688ac6ac356b96d94004fa	13505	텍스트 색인
+data/village/village.json	8c71511581d98a17e2d51397d3716bcfe438ed38	1084	텍스트 색인
+docs/design/main_menu/CODEX.md	54ee1ced90bf94ecccfabf6d1facaa7986881ede	2018	텍스트 색인
+docs/design/main_menu/asset_feedback.md	fe538f2dd693bb2f4190a48859222cd2ad3bc373	1513	텍스트 색인
+docs/design/main_menu/layout.json	cf95b739381decfdf06230fc744d3ef49e6a4bd0	1298	텍스트 색인
+docs/design/main_menu/preview.png	6d75aef0aea76952675324bac55be72a619e5517	1528339	PNG 메타데이터	1280	720	255	255
+docs/design/main_menu/reference.png	56863772f3524261bf4b31a8095bbafba8ad3559	2916720	PNG 메타데이터	1651	928	255	255
+docs/design/skill_book/CODEX.md	f1a3c09a346d10b44aa3eafaf2a21d37b18fff87	2151	텍스트 색인
+docs/design/skill_book/base.png	932cb42ef9914c97d79e6de513cd0aa571c1fc21	2176631	PNG 메타데이터	1536	864	255	255
+docs/design/skill_book/implementation.md	ad297dd6eec08e3709a70fad7e50fef98d35acf6	2921	텍스트 색인
+docs/design/skill_book/layout.json	e05d681f0e9d5911ddbb49838e5d18696498e746	3371	텍스트 색인
+docs/design/skill_book/preview.png	d61effe12d2aa059a87cffa34a5e92024f308d8d	2183534	PNG 메타데이터	1536	864	255	255
+docs/design/skill_book/reference.png	9f0bb3961869e3ce8f644567dcf4fb6f1a628649	1897812	PNG 메타데이터	1536	864	255	255
+docs/design/skill_book/states.png	8c59dabc52b3f2f122b1e7f8bb878add91fe33da	64048	PNG 메타데이터	768	200	255	255
+docs/skill27/README.md	066f2771ca88bcddd7a8db9baa2a4a1070df0f78	1244	텍스트 색인
+docs/skill27/apply.py	9e0fff6a87c464c11b4600a15ec01db1b2ee78ed	2383	텍스트 색인
+docs/skill27/layout.json	19dfe09ad58ae0c03699bea6cc433e79a645eae2	1588	텍스트 색인
+docs/skill27/map.png	862bb824c160ef8385444d5c03113053df4beefc	193633	PNG 메타데이터	940	800	255	255
+docs/skill27/preview.png	b13cea9405f4167cc4677797515af281692d637b	2467115	PNG 메타데이터	1648	928	255	255
+docs/skill27/skill_panel.gd.bak	0bca9783608ff444ec9894636f43b5288b4ca54f	18798	텍스트 색인
+docs/skill27/states.png	1dd0ab58de6b55f5a497a13633e99154fdf269d2	2895470	PNG 메타데이터	1536	1024	255	255
+project.godot	34a63c9de73b232a99749d37c458371759e5bceb	1092	텍스트 색인
+scenes/ending/ending.tscn	be15df8476da5107c0cd8683d79dd586125d5df7	284	텍스트 색인
+scenes/game/game.tscn	3517652a93e45f4a0a80a4c447d3c09c1f774afb	172	텍스트 색인
+scenes/main_menu.tscn	9a374379ad9e203ba447540cf450d5b9e901f2a2	172	텍스트 색인
+scenes/storage/item.tscn	d1399806edfdda07ad35f187131e815e4c4edac4	172	텍스트 색인
+scenes/storage/player.tscn	fed8b98ce81283c830c5a8a6c5a564598b168f47	191	텍스트 색인
+scenes/storage/storage_facility.tscn	871a40f5e7dce06c2c7988e83078d06a51779582	196	텍스트 색인
+scenes/storage/storage_room.tscn	5a4ccf95a7ba4dbae8ba209f8af908f758bcf0eb	182	텍스트 색인
+scenes/storage/tutorial_storage.tscn	52894e3e60f81e48db98ed6002b32cb9e625f810	190	텍스트 색인
+scripts/dungeon/delivery_space.gd	81b117cdbfa80efc733862924e2ffcedaeec236a	1761	텍스트 색인
+scripts/dungeon/delivery_space.gd.uid	5f6f5a37a1a068374aa050ea48a8a673a7fef364	20	텍스트 색인
+scripts/dungeon/dungeon_flow.gd	ecbefedbd834234f37cd3b1e6672e4b65237a50c	10628	텍스트 색인
+scripts/dungeon/dungeon_flow.gd.uid	13aec4c564ef603d74fee312f8484632e99725bb	20	텍스트 색인
+scripts/dungeon/dungeon_rules.gd	7f2433ec9d4c05461df3761b8ce36cd5297f3a8c	3843	텍스트 색인
+scripts/dungeon/dungeon_rules.gd.uid	17f824537acfe9276bc623bb645fae2be1193af0	19	텍스트 색인
+scripts/dungeon/dungeon_table.gd	892c2248d13c4f88403446fd1010a0f1b9ca5371	1385	텍스트 색인
+scripts/dungeon/dungeon_table.gd.uid	1adf991ccc8a56dd268232d033ac85aeb94cf080	20	텍스트 색인
+scripts/dungeon/failure_counter.gd	05ad252a23b2220b47864c2c0dee24980ee18383	290	텍스트 색인
+scripts/dungeon/failure_counter.gd.uid	ab041b91332345ad5f281658d9508460da993ee7	19	텍스트 색인
+scripts/dungeon/quest.gd	bef03a771edf673fe73bffcbbe2e1d1c59942019	1696	텍스트 색인
+scripts/dungeon/quest.gd.uid	9adbebb44233f4d2f044e5328ca64cce721b1770	20	텍스트 색인
+scripts/dungeon/quest_controller.gd	4e566ad6d5c030caba0b957687815c8475ed80d3	3212	텍스트 색인
+scripts/dungeon/quest_controller.gd.uid	f389c265f64858c5fa82e2c4bb6a2d49c7a819dc	20	텍스트 색인
+scripts/dungeon/quest_rules.gd	80f8cb6611d8fa7f066b1825406e50742297aa79	5205	텍스트 색인
+scripts/dungeon/quest_rules.gd.uid	06fcb40d6b2d84a27f1040c00c779bc6dff315d6	20	텍스트 색인
+scripts/ending/ending.gd	8429e523d94d6cf5f250037e2a7b00e82475c90e	5581	텍스트 색인
+scripts/ending/ending.gd.uid	5c74a872df433c73400fe52bd0410963e06ec4ca	19	텍스트 색인
+scripts/game_session.gd	96e736380a88a3ee4d83e07eb6bf616464558f9d	326	텍스트 색인
+scripts/game_session.gd.uid	7448d0dea3be6ee56d57d4154ce877fae32f265e	19	텍스트 색인
+scripts/growth/augment_pool.gd	99e24007136fb307fbdd6647648a51c994c0c25c	1487	텍스트 색인
+scripts/growth/augment_pool.gd.uid	83afa939dba60c94fda80220cd75d38303eaeb32	20	텍스트 색인
+scripts/growth/augment_v22_draw.gd	fc36c1f90bfbd6185a032abafb08549a8842846a	5098	텍스트 색인
+scripts/growth/augment_v22_draw.gd.uid	f92b578e17294b25e2f6bc411cc34555dc2a5be5	20	텍스트 색인
+scripts/growth/augment_v22_effects.gd	ee301f2d8e8d9886f2f036b881c768d2e33e47e0	4604	텍스트 색인
+scripts/growth/augment_v22_effects.gd.uid	eec3e1c714cbb5498c49e3a1f59720404c8a87a2	20	텍스트 색인
+scripts/growth/augment_v22_round.gd	9fb1d52c31727f2a8f25728a60135e6bda027022	5569	텍스트 색인
+scripts/growth/augment_v22_round.gd.uid	d0369d0ce102f7134e020389530283093e6ddbfc	18	텍스트 색인
+scripts/magic/magic_icon.gd	35afe5ac4e13a75abac39c5e39559c714f4eaf44	2734	텍스트 색인
+scripts/magic/magic_icon.gd.uid	efd8c72e2865954d4d9612345a12bde0eb02b83a	20	텍스트 색인
+scripts/magic/scroll_effects.gd	79d49afb628fc5260e5ac1b04b9ea75c70155176	2360	텍스트 색인
+scripts/magic/scroll_effects.gd.uid	a64b4fa88de9e49c595b0ad1e52ac99c29d0ece2	19	텍스트 색인
+scripts/save/save_codec.gd	ab43f6d3f83d9eab9be9ee9210fb531b8d5ea7ae	1158	텍스트 색인
+scripts/save/save_codec.gd.uid	4adfaf605c3d3dfd7e4cdf32c20773c25401833e	19	텍스트 색인
+scripts/save/save_data.gd	7b030aa9688c7112602b19e13fbb477dddabc214	5306	텍스트 색인
+scripts/save/save_data.gd.uid	40ac0cb0a200ff1ba1b796e6c12828937226703c	20	텍스트 색인
+scripts/settings/key_bindings.gd	20fb151225d4ffaf4a9ff1fc40ba18a47c80d052	3653	텍스트 색인
+scripts/settings/key_bindings.gd.uid	cbbe34c4a48a2d9678e4c4c30f03d3db5e9deb57	20	텍스트 색인
+scripts/settings/ui_text.gd	5654235119fe47857b00f88333c4b11dc08b139e	10235	텍스트 색인
+scripts/settings/ui_text.gd.uid	c02a85fbd03c52cbca655e6dde5e5e9f9af9cc40	20	텍스트 색인
+scripts/storage/carry_rules.gd	f0f9d28f23fc454c8fe6daa31f0328739eb83908	272	텍스트 색인
+scripts/storage/carry_rules.gd.uid	dd1642170cac755a99f25a7487255491bce3f28e	20	텍스트 색인
+scripts/storage/facility_data.gd	52057db4c9bc84e113272f8ba6c808d3ec7dc672	375	텍스트 색인
+scripts/storage/facility_data.gd.uid	f5558d810e2abd966a8f05a6c0a7d6bc0e47fbb5	20	텍스트 색인
+scripts/storage/facility_state.gd	b1b225dc1a3a23edfa76da3f6b7b00740e056c35	1573	텍스트 색인
+scripts/storage/facility_state.gd.uid	ed854e78da136ec34fbc61b9c71cb4414ab98986	20	텍스트 색인
+scripts/storage/floor_rules.gd	85c5ae323847c1014ca2b7b29c8e339978efa166	1477	텍스트 색인
+scripts/storage/floor_rules.gd.uid	07cfa5a978ece81c9afe81ec114ce944f703de43	20	텍스트 색인
+scripts/storage/game_room.gd	020969e9732107c31bc83c027de112513ca8c5e3	1445	텍스트 색인
+scripts/storage/game_room.gd.uid	af5bb213b0ecf5da8a25722c6fec099edd3a497b	19	텍스트 색인
+scripts/storage/item_data.gd	c63bf13c832590d130e63f0682fa993fe64ad4d1	2586	텍스트 색인
+scripts/storage/item_data.gd.uid	ff6c80189fccfdaefed34092a4e56a782db6eb7c	20	텍스트 색인
+scripts/storage/item_instance.gd	6dde43bb69ef834558571bd8d89def8c29e1275f	777	텍스트 색인
+scripts/storage/item_instance.gd.uid	1fc747da3c33230bd03f268e69123844a71171d3	20	텍스트 색인
+scripts/storage/item_view.gd	a9b6a4477567c532c251dd5b8118d1649e682009	1759	텍스트 색인
+scripts/storage/item_view.gd.uid	1e155a00dcff73b78e7fd6fc5d8d6b8c7ccb7826	19	텍스트 색인
+scripts/storage/placement_rules.gd	e7062644c1f59ecf45ee8a1a2c5e7cd53851239d	176	텍스트 색인
+scripts/storage/placement_rules.gd.uid	9cb23f54c44f1b13d2833b242b93898a39141bac	20	텍스트 색인
+scripts/storage/player_controller.gd	ec6ee124ba9a9d0ce2578b6c5c5e4d4d631e79a0	7282	텍스트 색인
+scripts/storage/player_controller.gd.uid	ef31fefd0ce0e19abbdb211e651246ffa4a15d83	19	텍스트 색인
+scripts/storage/slot_rules.gd	56a7c515f3f52a8b37a7d1e12d65ed988bf12814	617	텍스트 색인
+scripts/storage/slot_rules.gd.uid	444472cb46020f717f24c2b3a632431940f05777	20	텍스트 색인
+scripts/storage/storage_facility.gd	7572d4a673db7b46417930138eaa94e6a8c0893c	5250	텍스트 색인
+scripts/storage/storage_facility.gd.uid	cc7ac37f895ceda10ac4bab31b67c6d07cbbb41d	19	텍스트 색인
+scripts/storage/storage_room.gd	f3b19c0438932ebbecbd7f90bcc0b52fe9503e72	62809	텍스트 색인
+scripts/storage/storage_room.gd.uid	1103b504d5382ad628279bf0eb71216456fcdb80	19	텍스트 색인
+scripts/storage/storage_service.gd	9b8e1ea4b47b3c72b85f57ebca1261e8f82f31eb	3473	텍스트 색인
+scripts/storage/storage_service.gd.uid	8e02644567bd1d85a1d7f3750c50f1b50864d970	20	텍스트 색인
+scripts/storage/tutorial_storage.gd	5357eab72a7e390200d2fce8e573ec6d570a56ad	20270	텍스트 색인
+scripts/storage/tutorial_storage.gd.uid	fa183be553c22250238bbc059607f5e89298ece6	20	텍스트 색인
+scripts/ui/active_skill_bar.gd	267609af972c21fa77ea1de9383e0e58c55a5dd6	2596	텍스트 색인
+scripts/ui/active_skill_bar.gd.uid	40bf9f371df3d1e2062ef1df608fb0791c9c0605	20	텍스트 색인
+scripts/ui/active_skill_slot.gd	7462697851aefe37bbc6f516f7f37cb48926d43d	4419	텍스트 색인
+scripts/ui/active_skill_slot.gd.uid	68a309ef444318b8d6549bfbd30dbaed31dce3eb	20	텍스트 색인
+scripts/ui/augment_offer_card.gd	b578d2b47a45744522248b1ac4127b013948ff39	7217	텍스트 색인
+scripts/ui/augment_offer_card.gd.uid	c53801fa0e57547e994f52baf413e6d3c2624740	20	텍스트 색인
+scripts/ui/cobweb.gd	202b82ded2b150159bf6a6da3468a57dbe0049fa	921	텍스트 색인
+scripts/ui/cobweb.gd.uid	26df65b4b55b65afc75a25bdc09a817db56dd096	20	텍스트 색인
+scripts/ui/codex_panel.gd	6850922c07c71234e4f80d5115e11c379c723d49	19813	텍스트 색인
+scripts/ui/codex_panel.gd.uid	4b725ec9612ebafeb824b609ea03d2cf47a96283	19	텍스트 색인
+scripts/ui/debug_menu.gd	f54cd07b030bcaf0ce9e3c697edcaa368acd8a13	8739	텍스트 색인
+scripts/ui/debug_menu.gd.uid	e255918c1a6b6a4d41c32181170da9114b92910c	20	텍스트 색인
+scripts/ui/debug_play.gd	45c8d4983476048c20eec4cc0dfebacf6aa28207	1577	텍스트 색인
+scripts/ui/debug_play.gd.uid	3f5bed95f62e62b6148ee9c273df709bbc547a6c	18	텍스트 색인
+scripts/ui/drop_area.gd	1d508916e7499dca407ec2f85da7de7a4918272d	788	텍스트 색인
+scripts/ui/drop_area.gd.uid	33346e8095d2bccb8a29a61a0a126ebbe6474dc0	20	텍스트 색인
+scripts/ui/growth_ui.gd	d8788a7a77b536310ad5943ebadd29c3ebff5c72	22375	텍스트 색인
+scripts/ui/growth_ui.gd.uid	da0eca0889cc48d67ad28a542e6ea896983606bd	20	텍스트 색인
+scripts/ui/inventory_mode.gd	560c3259a87c056f1f7e722932a24ae2a080c348	631	텍스트 색인
+scripts/ui/inventory_mode.gd.uid	0d4029fc7ec86e9c6b465491372f1e8a25ee7aae	19	텍스트 색인
+scripts/ui/inventory_window.gd	db1ff3f4a4312f159cc516c906ac1b77e1ec358a	25199	텍스트 색인
+scripts/ui/inventory_window.gd.uid	c8a259b4e1f267d6fbe0d84a0d59b442815cee2f	20	텍스트 색인
+scripts/ui/item_slot.gd	3f554f910d5aaffa0655aaaf3cdc5b6e66d592fe	3132	텍스트 색인
+scripts/ui/item_slot.gd.uid	c4bae6e7e92d89e94711b40b5a1a0aec36c27a10	20	텍스트 색인
+scripts/ui/key_scroll_bar.gd	35c757aba6d139cd7cffed4245bba80966bcdf06	4229	텍스트 색인
+scripts/ui/key_scroll_bar.gd.uid	2ed1d9d8c6e3ce545e0bc183a0f4bb344a6faae3	20	텍스트 색인
+scripts/ui/main_menu.gd	950d7b1b52993149f2ce7e7567d82331aa495ea8	6875	텍스트 색인
+scripts/ui/main_menu.gd.uid	d2329ffc1ff122045efdac1612f96c44221e7c74	20	텍스트 색인
+scripts/ui/main_menu_row.gd	c85642b982348d4c47f38c82e794293c98ac39cb	6239	텍스트 색인
+scripts/ui/main_menu_row.gd.uid	69fdac8340984b5af0e7b2c0998e8b872ac2ca73	20	텍스트 색인
+scripts/ui/pause_menu.gd	d45caff05570b650ea278974168214bc65b6f25a	6367	텍스트 색인
+scripts/ui/pause_menu.gd.uid	5dba5367abf87f904e15a50d4e650fe7bc24346c	20	텍스트 색인
+scripts/ui/settings_panel.gd	36a03e91a48dfb683448776837a9f1947bcb8f78	22022	텍스트 색인
+scripts/ui/settings_panel.gd.uid	9ad5d9318fec5490561031c2b8009974ba9c5b41	19	텍스트 색인
+scripts/ui/skill_book_node.gd	004b0f0ffaaaa9ae0e0244970cf0b8dbc571408d	8345	텍스트 색인
+scripts/ui/skill_book_node.gd.uid	fe40bae8ecef607b9297c82a62d291684c31b757	19	텍스트 색인
+scripts/ui/skill_icon.gd	312ba9857cdd2278d9f52796634c98287bfe0d1c	5935	텍스트 색인
+scripts/ui/skill_icon.gd.uid	6967ca02c3f6d994bc5e2d40ce3d6a9843426bc1	20	텍스트 색인
+scripts/ui/skill_panel.gd	8a919a4efb72c227901aa18ca4f87a72861d49dc	22009	텍스트 색인
+scripts/ui/skill_panel.gd.uid	ff4c2d1e17eb806583f0df038fe9134177e86232	20	텍스트 색인
+scripts/ui/ui_style.gd	c1f6c0592905687c1f41ad5ae02c8872c0f489c3	1552	텍스트 색인
+scripts/ui/ui_style.gd.uid	2ab658aa61dad12bf3805bcd3ef912e82b984daf	19	텍스트 색인
+scripts/ui_dungeon/dungeon_progress_bar.gd	153b7650bd98e5ee4d28d0b5ac901cd12acd11c0	6012	텍스트 색인
+scripts/ui_dungeon/dungeon_progress_bar.gd.uid	21b452fcb290fb95213d6daf80c3b94f7c19b7f9	20	텍스트 색인
+scripts/ui_dungeon/dungeon_ui.gd	51f5affa6123b0f508bf65f3d4a3058ac0d0a786	42578	텍스트 색인
+scripts/ui_dungeon/dungeon_ui.gd.uid	e838332a6a464cd25cbc40579c96b994a5e21e25	20	텍스트 색인
+scripts/village/village_flow.gd	32c45d2c77be3d46edee8807e52ffe4fbc66c860	4479	텍스트 색인
+scripts/village/village_flow.gd.uid	9e556c48f24d318739ac6d2b1d4b9befa50ef3aa	20	텍스트 색인
+scripts/village/village_rules.gd	54d9ef0fd31c11a01fe70d39d041fd51a7a12fd3	3052	텍스트 색인
+scripts/village/village_rules.gd.uid	0181b5f74c96a2278a5851bd9efbb1ed409d6d1d	20	텍스트 색인
+shaders/augment_card_outline.gdshader	9c3b1bca2585940c5a3bf505f953f0bea99d2f9e	531	텍스트 색인
+shaders/augment_card_outline.gdshader.uid	c77184823f8bd3935a5115a62ffb4b0602c229b8	20	텍스트 색인
+shaders/menu_blur.gdshader	5f07f804743113cd24d93e09a24ddbc92066de75	575	텍스트 색인
+shaders/menu_blur.gdshader.uid	ec84888e6e497d2eced449eeba29d1ca5c6bb182	19	텍스트 색인
+tests/integration/test_active_skills.gd	42ab2abbd57368e5125d482dd76d17aa2b18cba5	13865	텍스트 색인
+tests/integration/test_active_skills.gd.uid	d8b0d23480bd866ccd5bb8d5375d90d476f2c63f	20	텍스트 색인
+tests/integration/test_augment_v22_card_b.gd	cd85c2ab295e6c1655dbfd74877be7af5e785038	2494	텍스트 색인
+tests/integration/test_augment_v22_qa_fix.gd	bda7ebed49b1ddcc5021a84b44e0993de3b6a11b	12804	텍스트 색인
+tests/integration/test_augment_v22_remaining.gd	6efe781e1b11770a6f1a31b475f762e3803e1271	17894	텍스트 색인
+tests/integration/test_behavior_input.gd	e8efc8ddda8781c01254ed45f90f8c5be74ede27	5942	텍스트 색인
+tests/integration/test_behavior_input.gd.uid	14ee200b3e8916b4dc95c1668f6cd7be10c37d8c	20	텍스트 색인
+tests/integration/test_behavior_more.gd	20ec1cb3424e05defb6e6d16e2551d19a53c1a4c	5910	텍스트 색인
+tests/integration/test_behavior_more.gd.uid	38736431fabac3b47d2873367fc06c82b839305c	20	텍스트 색인
+tests/integration/test_click_move.gd.uid	8630a90973c1e05f2815ae3924fa1e91204d40b4	20	텍스트 색인
+tests/integration/test_codex_screen.gd	7b4b48ca2ca941b871f47aaa6b379596569a9a60	5008	텍스트 색인
+tests/integration/test_codex_screen.gd.uid	c4dba0c47bfff0f4b50fe3e672e0cba103a7dd2f	20	텍스트 색인
+tests/integration/test_continue_flow.gd	41be7c5d65b4984b8e8d5d88ba027e92e1036de1	2044	텍스트 색인
+tests/integration/test_continue_flow.gd.uid	1bf53debad91608ef2dfd61bfba9725eceb79c22	20	텍스트 색인
+tests/integration/test_dungeon_slice.gd	75907e52b13d9cbe9f941be3d3607448b3786e93	2039	텍스트 색인
+tests/integration/test_dungeon_slice.gd.uid	6c8943389460b469010ffc3fa2a2da0ced63fdcc	19	텍스트 색인
+tests/integration/test_dungeon_ui.gd	0e2fa880a0fa91796526cb01782e80e7d4b3654d	5998	텍스트 색인
+tests/integration/test_dungeon_ui.gd.uid	2ab839c8c09733ff08d927067722608c90539d37	19	텍스트 색인
+tests/integration/test_game_over_flow.gd	51132a29f0197405afb024f103eb71eef3049c0e	4209	텍스트 색인
+tests/integration/test_game_over_flow.gd.uid	045e34c58e0a4048d53b8d57620713f18efd1831	20	텍스트 색인
+tests/integration/test_inventory_window.gd	0f757ccd9526ade19fdc59934626e8ead76e1a0e	26106	텍스트 색인
+tests/integration/test_inventory_window.gd.uid	267d36a387945fbb697536608a2b2a951cc0b696	20	텍스트 색인
+tests/integration/test_keyboard_only.gd	44d7d3b50a4688d63dee3c11aa4b9cb9ee5b06ac	2121	텍스트 색인
+tests/integration/test_keyboard_only.gd.uid	9b314dbdb02a1114e823b100c7201e02ca0b31b8	20	텍스트 색인
+tests/integration/test_main_menu.gd	ed4fc68a74ca581a37bc56e3fa5dac2018980500	2527	텍스트 색인
+tests/integration/test_main_menu.gd.uid	bc0db95a51601f3fe8f81742c49471069abfc59f	20	텍스트 색인
+tests/integration/test_multi_take.gd	30f3b54b09ecb9cd234c16bb1514c4d4b150c49a	1526	텍스트 색인
+tests/integration/test_multi_take.gd.uid	59fe558658372152bd1f3399ee388c7079299dd7	20	텍스트 색인
+tests/integration/test_pause.gd	f4799c61867ce3a4e2ad33ac41f59ad496a0ac07	1107	텍스트 색인
+tests/integration/test_pause.gd.uid	d107fd847b8f51b76125dfc75da1910562554b69	20	텍스트 색인
+tests/integration/test_run_end_offer.gd	a0c9397e1154e2a164ab8c5346f1c5003921e54c	4144	텍스트 색인
+tests/integration/test_run_end_offer.gd.uid	7d63339daf4d4871d01b7ce173153c0205a66574	20	텍스트 색인
+tests/integration/test_save_flow.gd	00367a60fc332ffecc50431417dc49612883e6fc	1897	텍스트 색인
+tests/integration/test_save_flow.gd.uid	391da455d44dedaec87b234f71ad9e6982b801e5	20	텍스트 색인
+tests/integration/test_shop_anytime.gd.uid	3efdd3cb4a0b34332f6945ccc8c5c1a34125d0f9	20	텍스트 색인
+tests/integration/test_story_gaps.gd	9097017d09cf431bd645f67500e9b42720052b7f	13699	텍스트 색인
+tests/integration/test_story_gaps.gd.uid	5c8176be0447fd40c5ee87722caf5dbbaf91beca	20	텍스트 색인
+tests/integration/test_tutorial_slice.gd	7e9e245b7934dcc6103be53f7aabcb3bfb70a34e	10779	텍스트 색인
+tests/integration/test_tutorial_slice.gd.uid	c7633f48a509d3170ed958b5c3e4f8c301c5f7b0	19	텍스트 색인
+tests/integration/test_village_flow.gd	a025bdac15cb61ed12040c5554fddc5e717b3549	3801	텍스트 색인
+tests/integration/test_village_flow.gd.uid	eb4317b2d799535720662d2a08a2a80ae5349c7f	19	텍스트 색인
+tests/perf/perf_items.gd	f488dbac6637fd9360abc6f3db960c42118a33b7	1293	텍스트 색인
+tests/perf/perf_items.gd.uid	c39b30429494bcff89f0c0368df7ffccc0c11ef1	19	텍스트 색인
+tests/run_tests.gd	c75831bd7dd24c8d3e60c4db7678a090218f5dd0	5169	텍스트 색인
+tests/run_tests.gd.uid	a3b9b6c9170253b302349eb2c30f44c9f4f6ea4c	20	텍스트 색인
+tests/support/pbt.gd	31839d60daca8dae90bd679d2296e7b4a45ee768	1437	텍스트 색인
+tests/support/pbt.gd.uid	0560b887fabca7fade77213e913ed60ab6720a20	19	텍스트 색인
+tests/test_base.gd	87f0870fb308d6d8797e208d25a35f1f0e99c299	245	텍스트 색인
+tests/test_base.gd.uid	1b140223d8d4e70fe97a500751a3e47d6b765145	20	텍스트 색인
+tests/unit/test_augment_rarity.gd	a78d38070bdc95f1a679bb3c0244189c48f9922d	1930	텍스트 색인
+tests/unit/test_augment_rarity.gd.uid	72a735740cd3d79dd2d2f6f682bba1a0cf681154	20	텍스트 색인
+tests/unit/test_augment_rules.gd	a09ea069a62211a47aee58e9e975bb0d4f7be5d3	1792	텍스트 색인
+tests/unit/test_augment_rules.gd.uid	c277b9b77db261a8f0e7ad0f27112085195c65ab	19	텍스트 색인
+tests/unit/test_augment_v22_draw.gd	ee64922200efb65c5bdec453f7b7cb3cc9efce46	3820	텍스트 색인
+tests/unit/test_augment_v22_draw.gd.uid	fd6a04065bb23955c272b8d27a79e6cec53cc8ac	20	텍스트 색인
+tests/unit/test_augment_v22_effects.gd	0762c2f68750d0c0be08fc19b2dace2ab5361c29	10516	텍스트 색인
+tests/unit/test_augment_v22_effects.gd.uid	f1db20e7dd08ae7c854aeb0f406faf60cd33a1c8	20	텍스트 색인
+tests/unit/test_augment_v22_round.gd	d330b99c11d6c66e889a649d2a84b5d0b3520ced	5641	텍스트 색인
+tests/unit/test_augment_v22_round.gd.uid	bfb52ae71bd3f15b47b5ddca1931c5852b66fd7c	20	텍스트 색인
+tests/unit/test_auto_sell_shelf.gd	25ed9a3394286e39aca760fb8ff54ced43fa4a9c	1366	텍스트 색인
+tests/unit/test_auto_sell_shelf.gd.uid	f255758f294deb56545b37d96295b1d04cedcc52	20	텍스트 색인
+tests/unit/test_carry_capacity.gd	4c6632446e8cb8b8c5148a6e0454dd9f6178f269	1018	텍스트 색인
+tests/unit/test_carry_capacity.gd.uid	0e662ec3bef7dfa107175e91b889a00b4775e326	20	텍스트 색인
+tests/unit/test_codex.gd	fb59de70f0f28a784d029f43c23eca1b2ca81e11	1089	텍스트 색인
+tests/unit/test_codex.gd.uid	3ece0886f60d454728eb7463f7f3e6fd928b064d	20	텍스트 색인
+tests/unit/test_dungeon_properties.gd	1325b286f197bd2560590c46dbe1a39cef0274dc	1520	텍스트 색인
+tests/unit/test_dungeon_properties.gd.uid	fc03af85ff979d60f288cd04dd1e4438ce1b96b9	20	텍스트 색인
+tests/unit/test_dungeon_rules.gd	cc795ec4a17d7d7c04c230574672b6b3012fc045	1159	텍스트 색인
+tests/unit/test_dungeon_rules.gd.uid	ebe5b4962e349b4cd0bb11024e17c1c53cce13eb	20	텍스트 색인
+tests/unit/test_economy.gd	d3279fe0b2606dba028daeed83bbb41c02abe3d7	4424	텍스트 색인
+tests/unit/test_economy.gd.uid	23fb4a8b946abcf965dafe4949afb31bb6e65f5c	19	텍스트 색인
+tests/unit/test_edge_cases.gd	1b5cb5088e1f13e4cc37df4024e06fb5e82c5b57	4111	텍스트 색인
+tests/unit/test_edge_cases.gd.uid	84e455b453f1d5e7ccd47ce76a2e39d056d50159	20	텍스트 색인
+tests/unit/test_failure_counter.gd	d084de436ed63b0c491949770c9ea170f945e2c4	322	텍스트 색인
+tests/unit/test_failure_counter.gd.uid	031ae37d8ab8e030f080d964b68a2be51143788b	20	텍스트 색인
+tests/unit/test_floor_bounds.gd	7fd8c529cca8bd70985fb41662d81c08f54b8787	890	텍스트 색인
+tests/unit/test_floor_bounds.gd.uid	f2ea127c4c83b3b89bd931f4374817e7baecb331	20	텍스트 색인
+tests/unit/test_floor_stack.gd	60adb35ff2ee466d200c008767e631c559810b26	1978	텍스트 색인
+tests/unit/test_floor_stack.gd.uid	e39f6d1ca587bf369292001714a022d7dbddf85e	20	텍스트 색인
+tests/unit/test_item_icons.gd	06b7845acec892ed2dd605b880fe216769b3ad12	1080	텍스트 색인
+tests/unit/test_item_icons.gd.uid	48dfdacf764af7a2f2aa5500e2b456c5240d3d4c	20	텍스트 색인
+tests/unit/test_junk_policy.gd	bba33feb834fbcf6d0bbb115863c9f889403aab0	4377	텍스트 색인
+tests/unit/test_junk_policy.gd.uid	93045823b96b4a90c4de692fd118b60b90ec5a70	20	텍스트 색인
+tests/unit/test_key_bindings.gd	8129ed3ba55326baad6d92397575286ccbeba0ec	3528	텍스트 색인
+tests/unit/test_key_bindings.gd.uid	2e52dd1afbb387be8959ec9be63d325a8d4f5a55	19	텍스트 색인
+tests/unit/test_meta.gd	96aa899d866b515c7d8acb0baf4ec302432c63ad	7137	텍스트 색인
+tests/unit/test_meta.gd.uid	775912ef208b006c426cfeb5e4553a8ab919169f	20	텍스트 색인
+tests/unit/test_move_bonus.gd	417ab81829d246ff45fc09e819a54b7ed04bc5ea	1768	텍스트 색인
+tests/unit/test_move_bonus.gd.uid	2e804a410a4288d6319289803959e5a3667fdb47	20	텍스트 색인
+tests/unit/test_movement_speed.gd	11c42926fd8c891743b5c582acdc383aeef8d09f	625	텍스트 색인
+tests/unit/test_movement_speed.gd.uid	13c55406cecb592d507c55161e27d2808cdeacce	20	텍스트 색인
+tests/unit/test_new_skills.gd	64d5c517d1358ef839f9724fcdab4a3334d3ed35	996	텍스트 색인
+tests/unit/test_new_skills.gd.uid	063ce8da94303799d5e99085a538ed4377f73f47	20	텍스트 색인
+tests/unit/test_placement_rules.gd	24581bd4731e10f64e619815c5084d3c6478f823	318	텍스트 색인
+tests/unit/test_placement_rules.gd.uid	17b0a5948a40135d90f7e41d439c4f493d8d17bd	20	텍스트 색인
+tests/unit/test_potion_tiers.gd	dfffa78d1cdf2bf4fc0b6dec3c8c91378a9f1ba3	5815	텍스트 색인
+tests/unit/test_potion_tiers.gd.uid	35e3cd27c54dbb71196792dbfd84590492ff47b1	20	텍스트 색인
+tests/unit/test_quest_fit.gd	c8cc1ddeb25f751441f72718d7bf18f9895e21aa	2023	텍스트 색인
+tests/unit/test_quest_fit.gd.uid	1c5109befb72a212c3af75b8a3b327ddef3d9565	20	텍스트 색인
+tests/unit/test_quest_progress.gd	a015ba43f039e53f13a841284027393570ed3948	2214	텍스트 색인
+tests/unit/test_quest_progress.gd.uid	7117ab324fc9f4753b584ec083cbf43212d8e582	20	텍스트 색인
+tests/unit/test_quest_rules.gd	df257a63fabb3f6f67e5b2b273a3bb9daa442f18	1434	텍스트 색인
+tests/unit/test_quest_rules.gd.uid	68b20ffa0228663e96e143f31fbf4978635f6f9f	19	텍스트 색인
+tests/unit/test_quest_supply.gd	6c0fc0411c413999ae9e3f34ff07e4b8d81b9888	6391	텍스트 색인
+tests/unit/test_quest_supply.gd.uid	0e158ce4b408a0b42727ae7221906a06866606eb	19	텍스트 색인
+tests/unit/test_quest_timing.gd	6686c91b9ce539bd7703f169878fad90d802b64c	16650	텍스트 색인
+tests/unit/test_quest_timing.gd.uid	4183f5670eafbb3458b720a0f789653b7360d642	20	텍스트 색인
+tests/unit/test_run_stats.gd	7b73129af45d10c341cf333b38e8505973aeedcd	1646	텍스트 색인
+tests/unit/test_run_stats.gd.uid	a3b22b0c5df6ad8c061f5dbbf00be06548c7757f	20	텍스트 색인
+tests/unit/test_save_codec.gd	c8af7f07e8d86b3f46b19e02e71ae49e289b4379	952	텍스트 색인
+tests/unit/test_save_codec.gd.uid	44bc6d60035a9c6b4387ff003baf760db10c249a	20	텍스트 색인
+tests/unit/test_save_properties.gd	0d4999436b21017c98e23879c5090131138ee624	1366	텍스트 색인
+tests/unit/test_save_properties.gd.uid	771b4819031c0d490167a60ddad8966120926a82	19	텍스트 색인
+tests/unit/test_scroll_effects.gd	20d6d77edf33893ed03611e968677ded4b6a703c	6293	텍스트 색인
+tests/unit/test_scroll_effects.gd.uid	ed44a519dd6af0ce5894da972fa4a77b463e6c04	20	텍스트 색인
+tests/unit/test_settings.gd	603892b6c2ade6c8806d74744f579784cc479f8d	10267	텍스트 색인
+tests/unit/test_settings.gd.uid	659f283e95e918d29450a583a50c7c118c3e38cf	20	텍스트 색인
+tests/unit/test_skill_focus.gd	16e5aa16f13feec6503b66b13f56e8a76b91d593	1486	텍스트 색인
+tests/unit/test_skill_focus.gd.uid	98012bac0583186e445cb20c3030d6c3c65a3c0d	20	텍스트 색인
+tests/unit/test_skill_gem_layout.gd	5322ea9d210979f42bf6163592aca7d1fd5dc5cd	1308	텍스트 색인
+tests/unit/test_skill_gem_layout.gd.uid	93bdf0e4fe250ffdacf4c36047bde90e724b2f77	20	텍스트 색인
+tests/unit/test_skill_keys.gd	19fd25fe3c17279dca0e2d0ceecf0c613db97053	1398	텍스트 색인
+tests/unit/test_skill_keys.gd.uid	379dd73cd38ba41c60d4cb11f52b6d6a1db46c8b	19	텍스트 색인
+tests/unit/test_skill_tree.gd	6e9d257bf47d12b7e16877ad7db29856f35211d7	1384	텍스트 색인
+tests/unit/test_skill_tree.gd.uid	c885536cdfcd413a82bb7c51aaa9bc0af869763d	20	텍스트 색인
+tests/unit/test_slot_rules.gd	daa821fab4a26052da9c4c32e959c931841f96c4	1962	텍스트 색인
+tests/unit/test_slot_rules.gd.uid	2fa4190eeb3f4bf3f1dd1e1c8d93ece593f707ff	20	텍스트 색인
+tests/unit/test_storage_flow.gd	8b84dd42c22c4324902f56f422dd3f1df0ca5b6b	3843	텍스트 색인
+tests/unit/test_storage_flow.gd.uid	a3b4af3dad450a85126bf8ade6429d0ff8c0a3f7	20	텍스트 색인
+tests/unit/test_storage_properties.gd	aea903f77565e2975e25658242605ef7fa1248ca	3236	텍스트 색인
+tests/unit/test_storage_properties.gd.uid	7d786592e6cfd2e38760aee95be197573fcf6375	20	텍스트 색인
+tests/unit/test_survival_skills.gd	519a6915837f0cdfa9cbb3c093f682cefe2676b6	3631	텍스트 색인
+tests/unit/test_survival_skills.gd.uid	0bd3e3d71850bc85cee2eaa9497533072107670c	20	텍스트 색인
+tests/unit/test_village_rules.gd	ffe1e063e9466504e649cad09a8a8abab3db2b4d	1969	텍스트 색인
+tests/unit/test_village_rules.gd.uid	946a4dfd364b0c0813a71c4229a69f0527001c49	20	텍스트 색인
+tools/balance/README.md	19f5548d2851cc9a292837164b7bdc95c2b47714	4505	텍스트 색인
+tools/balance/balance_sim.gd	29e1bf33c48a9e3e0e16d55462d84c305532f9ba	33390	텍스트 색인
+tools/balance/balance_sim.gd.uid	65b7d843d50c9baf26c7c58f0278cfc071554b18	20	텍스트 색인
+tools/balance/personas.json	ad0d783d32060f6aab0a8d7c565d5107cdcdceba	3870	텍스트 색인
+tools/balance/run_balance.gd	9087e2aa299befddecd51c39a483191a2f9ff2bb	2518	텍스트 색인
+tools/balance/run_balance.gd.uid	1d78748b6ccb7aaa5aa56c738443ba76f42475c3	20	텍스트 색인
+tools/bump_version.py	3cae74ee2b47aecef1353e65dbb07dfdc082d288	2258	텍스트 색인
+tools/capture_dungeon_bar.gd.uid	551ee18a4c74d2c99d1e9063ec8dce5b84155d56	20	텍스트 색인
+tools/godot.cmd	774682fb09fb23b079f60839d6782e1ac356fc3a	274	텍스트 색인
+tools/render_bgm.py	17ecbee209d412b11f79e4140230daa3b5e0fad0	9443	텍스트 색인
+tools/run_game.cmd	6612a0ce162971f24b033be3c5ee8029250e5569	82	텍스트 색인
+tools/run_tests.cmd	7a8b67e29f7ccf59150c01ac4ca8a48a7b105598	118	텍스트 색인
+tools/ship.sh	561c8efef486fcf325be48a65277f93b01ff6fb3	2550	텍스트 색인
+tools/tutorial_playthrough.gd	83583f0e75ec909486ec6f104398b08ea61632ac	9872	텍스트 색인
+tools/tutorial_playthrough.gd.uid	79829c632a236be8212a6252353d959f82cd93c9	20	텍스트 색인
+아공간_관리인_최종_게임_기획서_Godot_개발명세서.md	ea04a4f9c63bf8b8d726a8b9dd3cd33e95a88a1f	138969	텍스트 색인
