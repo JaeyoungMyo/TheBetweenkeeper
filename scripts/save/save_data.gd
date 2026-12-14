@@ -147,10 +147,15 @@ static func restore(d: Dictionary) -> void:
 		if ItemManager.items.has(cid) and ItemManager.items[cid].state != ItemInstance.State.SOLD and ItemManager.items[cid].state != ItemInstance.State.STORED and cid not in ItemManager.carried_ids:
 			ItemManager.carried_ids.append(cid)
 			ItemManager.items[cid].state = ItemInstance.State.CARRIED  # QA-01: 가방 소속은 상태로도 남긴다
-	# QA-01: 전달 공간 목록을 되살린다 (아이템은 DELIVERED 상태로 보존)
+	# QA-01: 진엔딩 판은 전달 공간 소속 (DELIVERED · 포털 목록) 을 그대로 되살린다.
+	# 일반 판은 기존 정책대로 전달품을 바닥(INCOMING)으로 회수한다 (복원 시 DELIVERED → INCOMING).
+	var true_run: bool = d.get("true_eligible", false) is bool and bool(d.get("true_eligible", false))
 	for it: ItemInstance in ItemManager.items.values():
 		if it.state == ItemInstance.State.DELIVERED:
-			DungeonManager.delivery.items.append(it)
+			if true_run:
+				DungeonManager.delivery.items.append(it)
+			else:
+				it.state = ItemInstance.State.INCOMING
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]

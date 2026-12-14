@@ -18,6 +18,8 @@ func _owners(ids_bag: Array, ids_portal: Array, ids_floor: Array) -> Array:
 
 
 func test_carried_and_delivered_states_survive_restart_with_unique_owner() -> void:
+	var keep_eligible: bool = EconomyManager.true_eligible
+	EconomyManager.true_eligible = true  # 진엔딩 판: 전달 공간 소속 유지
 	var keep_items: Dictionary = ItemManager.items.duplicate()
 	var keep_carried: Array = ItemManager.carried_ids.duplicate()
 	var keep_portal: Array = DungeonManager.delivery.items.duplicate()
@@ -64,6 +66,36 @@ func test_carried_and_delivered_states_survive_restart_with_unique_owner() -> vo
 	DungeonManager.delivery.items.clear()
 	for it in keep_portal:
 		DungeonManager.delivery.items.append(it)
+	EconomyManager.true_eligible = keep_eligible
+
+
+func test_general_run_delivered_returns_to_floor_after_restart() -> void:
+	var keep_items: Dictionary = ItemManager.items.duplicate()
+	var keep_carried: Array = ItemManager.carried_ids.duplicate()
+	var keep_portal: Array = DungeonManager.delivery.items.duplicate()
+	var keep_eligible: bool = EconomyManager.true_eligible
+	EconomyManager.true_eligible = false  # 일반 판: 전달품은 바닥으로 회수 (기존 정책)
+	ItemManager.items.clear()
+	ItemManager.carried_ids.clear()
+	DungeonManager.delivery.items.clear()
+	var portal := _item(21, "armor", ItemInstance.State.DELIVERED)
+	ItemManager.items[21] = portal
+	DungeonManager.delivery.items.append(portal)
+	var d := SaveData.capture([], "dungeon_clear", true, 0)
+	d = SaveCodec.decode(SaveCodec.encode(d))
+	ItemManager.items.clear()
+	DungeonManager.delivery.items.clear()
+	SaveData.restore(d)
+	expect(ItemManager.items.has(21) and ItemManager.items[21].state == ItemInstance.State.INCOMING, "general run: delivered item returns to floor (INCOMING)")
+	expect(DungeonManager.delivery.items.is_empty(), "general run: portal list stays empty")
+	ItemManager.items = keep_items
+	ItemManager.carried_ids.clear()
+	for id in keep_carried:
+		ItemManager.carried_ids.append(id)
+	DungeonManager.delivery.items.clear()
+	for it in keep_portal:
+		DungeonManager.delivery.items.append(it)
+	EconomyManager.true_eligible = keep_eligible
 
 
 func _portal_ids() -> Array:
