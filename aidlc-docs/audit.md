@@ -5664,3 +5664,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: restart_probe 에 post_prepare · post_verify 추가 (지급 후 POST 저장 전 종료 → 새 프로세스에서 CONFIRMED 유지, 추가 지급 없이 POST 저장). verify_all probe 6개로 편입. verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 14/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내 검증, scene_chain 확장 (finish_battle · ESC · 재접속).
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-79
+
+---
+
+## 5-4-R3 scene_chain 확장 (ESC · REQUEST 재접속)
+**Timestamp**: 2026-12-14T21:47:50+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: chain probe 에 실제 ESC 입력으로 INTRO 종료, REQUEST 재접속 시 선반 · 가방 아이템 유지 확인 추가 (17/0). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: finish_battle 자연 종료 편입 (END-TEST-80), 실제 쓰기 실패 주입, 완료 저장 실패 안내.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-77, END-TEST-80

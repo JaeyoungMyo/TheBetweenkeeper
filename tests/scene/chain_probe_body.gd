@@ -78,6 +78,12 @@ func run(t: SceneTree) -> void:
 	var room = tree.current_scene
 	var dungeon = room.get_node("DungeonUi")
 	dungeon.run_clear_auto_return = false
+	# R3: 가방에 실제 아이템 1개를 넣어 REQUEST 재접속 때 비어 있지 않은 상태를 확인한다
+	var bag_item := ItemInstance.new(4711, load("res://data/items/sword.tres"), 0)
+	bag_item.state = ItemInstance.State.INCOMING
+	ItemManager.items[4711] = bag_item
+	ItemManager.carried_ids.clear()
+	ItemManager.carried_ids.append(4711)
 	dungeon._on_run_cleared()  # 실제 D10 클리어 경로 (씬 전환 켜짐)
 	await _frames(3)
 	_check(EconomyManager.true_phase == TrueEnding.INTRO, "D10 clear enters INTRO")
@@ -86,8 +92,16 @@ func run(t: SceneTree) -> void:
 	_check(SaveService.peek_point() == TrueEnding.POINT_INTRO, "INTRO saved before playback")
 
 	# 전반부 종료 (정상 종료 경로 = ending._leave)
-	tree.current_scene._leave()
+	# R3: 전반부는 실제 ESC 입력으로 끝낸다 (입장 보호 시간 이후)
+	await tree.create_timer(0.6).timeout
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
 	await _frames(3)
+	_check(TrueEnding.resume_kind(SaveService.peek_point()) == "request", "ESC ends INTRO and saves REQUEST (real input)")
+	await _frames(1)
 	_check(TrueEnding.resume_kind(SaveService.peek_point()) == "request", "intro finished -> REQUEST saved")
 	_check(_scene_is(GAME), "game scene shown after INTRO")
 
@@ -95,6 +109,8 @@ func run(t: SceneTree) -> void:
 	var game_room = tree.current_scene
 	var ui = game_room.find_child("DungeonUi", true, false)
 	_check(ui != null and EconomyManager.true_phase == TrueEnding.REQUEST, "returned to storage with REQUEST phase")
+	_check(ui != null and ui.room.shelves.size() >= 1, "REQUEST reconnect keeps shelves (non-empty)")
+	_check(ItemManager.carried_ids == [4711] and ItemManager.items.has(4711), "REQUEST reconnect keeps the bag item")
 	await _frames(2)
 	_check(await _walk_to_pod(ui.room), "real walk into the delivery pod")
 	await tree.create_timer(LastRequestMode.FADE_IN_SEC + LastRequestMode.FADE_HOLD_SEC + 0.8).timeout
