@@ -1088,3 +1088,18 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 미검증 (HUMAN_REQUIRED, END-TEST-49 와 함께 PC 확인): 전반부 · 후반부 연출 체감, 씬 전환 화면, 재시도 버튼 배치.
 - 판 중간 강제 종료 후 이어하기 (INTRO · REQUEST · CONFIRMED) 는 각 단계 복구 테스트 (END-TEST-58~60) 로 확인.
 
+
+## 멀티 엔딩 5-4-R1b 자동 검증 (2026-12-14)
+
+| ID | 내용 | 실행 근거 | 상태 |
+|---|---|---|---|
+| END-TEST-63 | END-QA-01 REQUEST 저장 시 선반 배치 보존 (무효 제공자) | `tests/integration/test_ending_recovery_5_4r1.gd` | AUTO_PASS |
+| END-TEST-64 | END-QA-05 다른 판 정산 기록이 현재 판 저장을 지우지 않음 | 같은 파일 | AUTO_PASS |
+| END-TEST-65 | run_id 없는 구형 저장은 정산 후에도 보존 (원본 보호 우선) | 같은 파일 | AUTO_PASS |
+| END-TEST-66 | END-QA-03 계획 검증 (환생 · 미지 조각 · 중복 · SP 음수 · run_id 0) | `tests/unit/test_ending_qa_5_4.gd` | AUTO_PASS |
+| END-TEST-67 | END-QA-04 성공 판정은 이 판의 지급 기록 기준 | 같은 파일 | AUTO_PASS |
+| END-TEST-68 | END-QA-06 POST 재개 · 차단 단계 구분 | 같은 파일 | AUTO_PASS |
+| END-TEST-69 | END-QA-07 런 시작 자격 고정 · 미고정 구형 저장 미진입 | 같은 파일 | AUTO_PASS |
+| END-TEST-70 | 실제 scene 기반 전체 진엔딩 흐름 (ESC · 창고 복귀 · 배달구 · POST 재생) | 미작성 | NOT_TESTED |
+| END-TEST-71 | 실제 화면에서 차단 버튼 노출 여부 · 재접속 후 POST 재생 | 미작성 | HUMAN_REQUIRED |
+| END-TEST-45 | 실제 전체 플레이 | — | 미완료 유지 (HUMAN_REQUIRED) |

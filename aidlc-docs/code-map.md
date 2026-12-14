@@ -72,3 +72,14 @@
 | 진엔딩 고정 정산 · CONFIRMED · 영구 정산 (5-3b) | `TrueEnding.build_plan`, `plan_valid`, `begin_confirm_save`, `settle_confirmed`, `finish_done_save`, `sanitize_plan` | 판 저장 키 `true_plan`, point `true_confirmed` / `true_done` | `dungeon_ui.gd` `_begin_true_intro` · `_arm_true_request` · `_on_pod_completed` · `_on_confirm_faded` · `resume_true_confirmed`, `game_room.gd` `_continue_game`, `save_data.gd` capture/restore |
 | 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
 | 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |
+
+
+## 5-4-R1b 추가 (진엔딩 복구 · 자격 고정)
+
+| 기능 | 파일 · 함수 |
+|---|---|
+| 선반 배치 보존 | `autoload/save_service.gd` `_current_shelves` |
+| 정산 정리 run_id 확인 | `autoload/save_service.gd` `_finish_settlement` · `_run_file_matches` |
+| 자격 고정 · 저장 키 | `autoload/economy_manager.gd` `reset_run`, `scripts/save/save_data.gd` `true_eligible` |
+| 자격 라우팅 | `scripts/ending/true_ending.gd` `route_pinned`, `pin_at_run_start` |
+| 후반부 대기 · 재개 | `scripts/ending/true_ending.gd` `begin_post_save`, `resume_kind`; `scripts/ui_dungeon/dungeon_ui.gd` `resume_true_post`; `scripts/storage/game_room.gd` `_continue_game`; `scripts/ending/ending.gd` `_leave` (true_clear) |

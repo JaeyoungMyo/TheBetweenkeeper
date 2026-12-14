@@ -33,7 +33,7 @@ func _initialize() -> void:
 
 
 func _run_dict(marker: String) -> Dictionary:
-	return {"version": 5, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return {"version": 5, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 
 
 func _marker(save: Node) -> String:
@@ -74,7 +74,7 @@ func _settle_prepare(save: Node, meta: Node) -> int:
 	meta.points = 100
 	meta.rebirths = 0
 	meta.save_meta()
-	if not _commit_probe_run(save, "run"):
+	if not _commit_probe_run(save, "run9801"):
 		print("PROBE_FAIL settle_prepare: run file")
 		return 3
 	var slot: String = load("res://scripts/save/safe_store.gd").writing_of(save.path) + ".1"
@@ -107,5 +107,5 @@ func _settle_verify(save: Node, meta: Node) -> int:
 func _commit_probe_run(save: Node, marker: String) -> bool:
 	var ss = load("res://scripts/save/safe_store.gd")
 	var codec = load("res://scripts/save/save_codec.gd")
-	var data := {"version": 5, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	var data := {"version": 5, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 	return ss.commit(save.path, func(q: String) -> bool: return save._write_text(q, codec.encode(data)), func(q: String) -> int: return save._run_check(q))

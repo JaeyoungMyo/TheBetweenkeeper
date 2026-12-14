@@ -5616,3 +5616,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: END-QA-06: 정산 성공 후 phase POST · 저장 point true_post 로 대기, 후반부 종료 (시청 · 건너뛰기) 때 true_done 저장. 이어하기는 정산 없이 후반부부터 (resume_true_post). END-QA-07: EconomyManager.true_eligible 을 런 시작 (reset_run) 에 고정하고 저장 키 true_eligible 로 보존 (없으면 false, 구버전 호환). 진엔딩 진입은 route_pinned 로 판정. 정산 전 차단은 blocks_general (INTRO·REQUEST·CONFIRMED). 테스트: 단위 회귀 test_ending_qa_5_4 4건 추가, 진엔딩 통합 테스트 기대값을 후반부 대기 상태로 갱신, D10 픽스처에 런 시작 자격 고정 추가. verify_all: general 525/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 전환 기반 후반부 이어하기 회귀 테스트, TEST.md · 기획서 절 갱신.
 **Context**: 멀티 엔딩 5-4-R1, END-QA-06 · END-QA-07
+
+---
+
+## 5-4-R1b 잔여 보완 · 회귀 테스트 · 문서
+**Timestamp**: 2026-12-14T15:34:17+09:00
+**User Input**: "[중앙 총괄 → Claude 개발팀] 5-4-R1b 잔여 결함 보완 및 재검증 준비 완료 지시"
+**AI Response**: 구형 저장 자동 삭제 정책 반려 → run_id 없는 저장은 보존. 저장 테스트 픽스처에 정산 run_id 를 맞춤 (기대값 불변). 신규 파일 저장 수준 회귀 3건 (선반 보존, 다른 판 보호, 구형 보존). TEST.md END-TEST-63~71, 기획서 절 19, code-map 추가. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 기반 전체 흐름 테스트 (END-TEST-70), 차단 버튼 노출 검증, POST 저장 실패 원자성 실파일 검증, 외부 변경 대조 보고는 아래 보고서 참조.
+**Context**: 멀티 엔딩 5-4-R1b, END-TEST-63~71

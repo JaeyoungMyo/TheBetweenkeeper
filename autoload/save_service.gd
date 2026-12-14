@@ -410,7 +410,7 @@ func _run_file_matches(run_id: int) -> bool:
 	if d.is_empty():
 		return false  # 읽을 수 없는 판 파일은 정체를 알 수 없으므로 지우지 않는다
 	if not d.has("run_id"):
-		return true  # run_id 가 없는 구형 판 파일은 기존 정리 규칙을 따른다
+		return false  # 동일 런을 확인할 수 없는 구형 판 파일은 지우지 않는다 (원본 보호 우선)
 	return int(d["run_id"]) == run_id
 
 
