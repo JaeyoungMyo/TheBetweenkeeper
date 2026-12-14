@@ -27,7 +27,10 @@ func _continue_game(ui: DungeonUi) -> void:
 	var d := SaveService.load_save()
 	if d.is_empty():
 		# 읽지 못한 저장은 지우거나 새 판으로 덮어쓰지 않는다 (SafeStore 가 원본을 보존). 메인 메뉴로 돌아가 안내한다
-		SaveService.notice = tr("저장 파일을 읽을 수 없어 보존했습니다. 이어하기로 복구를 시도하거나 새 게임을 선택하세요")
+		if SaveService.last_status == SafeStore.Status.UNSUPPORTED:
+			SaveService.notice = tr("이 버전에서 열 수 없는 저장 파일입니다. 파일은 지우지 않았습니다. 새 게임을 시작하면 원본을 별도로 보존한 뒤 진행합니다")
+		else:
+			SaveService.notice = tr("저장 파일을 읽을 수 없어 보존했습니다. 이어하기로 복구를 시도하거나 새 게임을 선택하세요")
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 		return
 	restore_layout(d["shelves"])

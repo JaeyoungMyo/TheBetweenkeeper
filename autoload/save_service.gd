@@ -185,12 +185,14 @@ func abandon_run() -> bool:
 		DebugPlay.save_text = ""
 		DebugPlay.save_present = false
 		return true
-	# 읽을 수 없는 원본은 어떤 후보도 지우지 않는다 (권한 복구 뒤 다시 진입). 손상 원본은 보존에 성공해야만 지운다
+	# 읽을 수 없는 원본은 어떤 후보도 지우지 않는다 (권한 복구 뒤 다시 진입)
 	for p in [path] + SafeStore.candidates(path):
 		if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
 			return false
-	if SafeStore.exists(path) and _run_check(path) == SafeStore.Status.CORRUPT:
-		if not SafeStore.preserve_corrupt(path):
+	# 손상은 .corrupt, 미지원 (스키마 2~4 · 미래 버전) 은 .unsupported 로 보존에 성공한 뒤에만 지운다 (2차 보완)
+	var check := func(q: String) -> int: return _run_check(q)
+	for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path)]:
+		if not SafeStore.retire(p, check):
 			return false
 	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
 		if not SafeStore.remove(p):

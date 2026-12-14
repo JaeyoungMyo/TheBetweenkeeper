@@ -850,3 +850,19 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 재현 순서: 정산 기록 쓰기가 실패하는 상태에서 판을 끝내고 게임오버 화면의 새 게임 → 안내 확인 → 저장 공간 회복 후 다시 누르기
 - 관련 자동 테스트: tests/save_safety/test_save_safety_v019_fix.gd::test_p0_02_failed_record_blocks_then_retry_pays_exactly_once
 - 조치: 사람 확인 필요 (실제 화면 흐름 1회)
+
+- 날짜: 2026-12-14
+- 위치 (메뉴 · 화면 · 키): 이어하기 실패 안내 (미지원 저장 파일, 메인 메뉴 · 이어하기)
+- 기대한 결과: "이 버전에서 열 수 없는 저장 파일" 안내가 뜨고 파일은 지워지지 않는다
+- 실제 결과: 자동 검증은 SaveService 수준 (UNSUPPORTED 판정, 원본 바이트 유지). 실제 화면 문구와 줄바꿈은 미확인
+- 재현 순서: 스키마 6 저장 파일을 두고 이어하기 → 안내 확인 → 새 게임 취소 → 파일 확인 → 새 게임 확정 → .unsupported.001 보존본 확인
+- 관련 자동 테스트: tests/save_safety/test_save_safety_v019_unsupported.gd::test_cancel_on_unsupported_main_changes_nothing
+- 조치: 사람 확인 필요 (실제 PC 에서 보존본 위치와 안내 문구 확인)
+
+- 날짜: 2026-12-14
+- 위치 (메뉴 · 화면 · 키): 일시정지 메뉴 (P · ESC), 환생 (포인트 받기)
+- 기대한 결과: 환생 정산 기록이 남아 있으면 계속하기가 막히고 안내가 뜬다. 재시도하면 SP 가 한 번만 오른다
+- 실제 결과: 자동 검증은 PauseMenu 의 실제 메서드로 확인 (차단, 재시도, 재지급 없음). 실제 입력 장치로 P · ESC 를 눌러 확인하지 않음
+- 재현 순서: 정산 기록 정리가 막힌 상태에서 환생 두 번 → P 또는 ESC → 안내 확인 → 막힘 해소 후 환생 → 포인트 확인
+- 관련 자동 테스트: tests/save_safety/test_save_safety_v019_unsupported.gd::test_rebirth_cleanup_failure_blocks_resume_and_retry_never_pays_again
+- 조치: 사람 확인 필요 (실제 입력으로 계속하기 차단 확인)

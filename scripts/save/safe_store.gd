@@ -9,6 +9,9 @@ const SUFFIX_TMP := ".tmp"
 const SUFFIX_BAK := ".bak"
 const SUFFIX_OLD := ".old"
 const SUFFIX_CORRUPT := ".corrupt"
+## 미지원 (스키마 2~4 · 미래 버전) 원본 보존본: save.dat.unsupported.001 … .100. 복구 후보가 아니다
+const SUFFIX_UNSUPPORTED := ".unsupported"
+const PRESERVE_LIMIT := 100
 
 
 static func tmp_of(path: String) -> String:
@@ -95,10 +98,41 @@ static func copy(src: String, dst: String) -> bool:
 
 ## 손상 원본을 .corrupt (필요하면 .corrupt.1 …) 로 보존한다. 기존 보존본은 덮어쓰지 않는다. 실패하면 false
 static func preserve_corrupt(path: String) -> bool:
-	for i in range(0, 100):
+	for i in range(0, PRESERVE_LIMIT):
 		var dst := path + SUFFIX_CORRUPT + ("" if i == 0 else ".%d" % i)
 		if not exists(dst):
 			return copy(path, dst)
+	return false
+
+
+## 미지원 원본을 .unsupported.NNN 로 보존한다 (바이트 그대로). 같은 내용의 보존본이 이미 있으면 새로 만들지 않는다 (재시도 중복 방지).
+## 이름이 있으면 다음 번호를 쓴다 (기존 보존본은 덮어쓰지 않는다). 100개를 넘으면 false: 오래된 보존본은 지우지 않는다.
+static func preserve_unsupported(path: String) -> bool:
+	var src := FileAccess.get_file_as_bytes(path)
+	if src.is_empty():
+		return false
+	for i in range(1, PRESERVE_LIMIT + 1):
+		var dst := "%s%s.%03d" % [path, SUFFIX_UNSUPPORTED, i]
+		if exists(dst):
+			if FileAccess.get_file_as_bytes(dst) == src:
+				return true
+			continue
+		return copy(path, dst)
+	return false
+
+
+## 슬롯 (본 파일 · 백업 · .old) 을 교체하거나 지우기 전에 정리한다.
+## 정상 → 그대로 (회전 정책대로 덮어써도 된다). 손상 → .corrupt 보존. 미지원 → .unsupported 보존. 읽기 불가 → 실패 (건드리지 않는다)
+static func retire(path: String, check: Callable) -> bool:
+	if not exists(path):
+		return true
+	var st := int(check.call(path))
+	if st == Status.OK:
+		return true
+	if st == Status.CORRUPT:
+		return preserve_corrupt(path)
+	if st == Status.UNSUPPORTED:
+		return preserve_unsupported(path)
 	return false
 
 
@@ -111,19 +145,25 @@ static func commit(path: String, write: Callable, check: Callable) -> bool:
 	if not bool(write.call(tmp)) or int(check.call(tmp)) != Status.OK:
 		remove(tmp)
 		return false
+	var bak := bak_of(path)
 	if exists(path):
 		var old := int(check.call(path))
 		if old == Status.OK:
-			if not copy(path, bak_of(path)):
+			# 정상 본 파일 → 백업으로 회전. 기존 백업 · 교체 찌꺼기는 정상일 때만 덮어쓰고, 손상 · 미지원이면 먼저 보존한다
+			if not retire(bak, check) or not retire(old_of(bak), check) or not copy(path, bak):
 				remove(tmp)
 				return false
-		elif old == Status.CORRUPT:
-			if not preserve_corrupt(path):
+		elif old == Status.CORRUPT or old == Status.UNSUPPORTED:
+			# 손상 · 미지원 본 파일은 보존에 성공한 뒤에만 교체한다 (원본은 replace 전까지 그대로)
+			if not retire(path, check):
 				remove(tmp)
 				return false
 		else:
-			remove(tmp)
+			remove(tmp)  # 읽기 불가: 교체하지 않는다
 			return false
+	if not retire(old_of(path), check):
+		remove(tmp)
+		return false
 	if not replace(tmp, path):
 		remove(tmp)
 		return false
@@ -136,12 +176,17 @@ static func resolve(path: String, check: Callable) -> int:
 	var main := int(check.call(path))
 	if main == Status.OK or main == Status.UNSUPPORTED or main == Status.IO_ERROR:
 		return main
-	var present := main == Status.CORRUPT
+	var leftover := main == Status.CORRUPT  # 깨진 흔적이 남아 있으면 부재가 아니다
+	var unsupported := false  # 정상 후보는 없고 미지원 후보만 있다 (복구하지 않고 미지원으로 알린다)
 	for c in candidates(path):
 		if not exists(c):
 			continue
-		present = true
-		if int(check.call(c)) != Status.OK:
+		var cs := int(check.call(c))
+		if cs == Status.UNSUPPORTED:
+			unsupported = true
+			continue
+		if cs != Status.OK:
+			leftover = true
 			continue
 		if main == Status.CORRUPT and not preserve_corrupt(path):
 			return Status.CORRUPT
@@ -152,6 +197,8 @@ static func resolve(path: String, check: Callable) -> int:
 			return Status.OK
 		return Status.CORRUPT  # 정상 후보는 있었지만 복구하지 못했다: 정상 부재로 보지 않는다
 	# 본 파일이 없어도 깨진 후보가 남아 있으면 부재가 아니다 (진입 차단 대상)
-	if main == Status.MISSING and present:
+	if main == Status.MISSING and leftover:
 		return Status.CORRUPT
+	if main == Status.MISSING and unsupported:
+		return Status.UNSUPPORTED
 	return main

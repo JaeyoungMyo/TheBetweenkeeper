@@ -156,7 +156,15 @@ func _open_codex() -> void:
 	_codex.show_panel()
 
 
+## 계속할 수 있는지. 정산 기록이 남아 있으면 (지급은 됐는데 정리가 끝나지 않았다) 판을 이어 가지 않는다 (P0-02 2차)
+func can_resume() -> bool:
+	return SaveService.settlement_pending().is_empty()
+
+
 func toggle() -> void:
+	if _user_paused and not can_resume():
+		_rebirth_button.text = tr("정산을 마치기 전에는 계속할 수 없어요. 환생으로 정산을 다시 시도해 주세요")
+		return
 	if not _user_paused:
 		# 증강 선택 등 다른 이유로 멈춰 있으면 끼어들지 않는다
 		if get_tree().paused:
