@@ -25,12 +25,21 @@ var notice := ""
 
 ## point: "dungeon_clear" 또는 "village_clear". 실패하면 false 와 save_failed (호출자에게 전달)
 func save_point(point: String) -> bool:
-	var shelves: Array = shelves_provider.call() if shelves_provider.is_valid() else []
-	var data := SaveData.capture(shelves, point, tutorial_done, village_visits)
+	var data := SaveData.capture(_current_shelves(), point, tutorial_done, village_visits)
 	var ok := _write_run(data)
 	if not ok:
 		save_failed.emit()
 	return ok
+
+
+## 선반 배치: 살아 있는 선반 화면이 있고 비어 있지 않으면 그것을 쓴다. 없으면 (REQUEST 등 보관실을 벗어난 저장) 기존 판 저장의 배치를 그대로 둔다 (END-QA-01: 빈 배치로 덮어쓰지 않는다)
+func _current_shelves() -> Array:
+	if shelves_provider.is_valid():
+		var live: Array = shelves_provider.call()
+		if not live.is_empty():
+			return live
+	var old: Variant = _peek_dict().get("shelves", [])
+	return old if old is Array else []
 
 
 ## 수면에서 정상적으로 나갈 때만 남은 시간을 체크포인트에 갱신한다.
@@ -363,7 +372,7 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, 
 	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag, {"endings": endings, "fragments": fragments})
 	if MetaService.save_error:
 		return false  # 지급되지 않았다: 정산 기록과 판을 그대로 둔다
-	_finish_settlement()
+	_finish_settlement(run_id)
 	return true
 
 
@@ -376,7 +385,7 @@ func recover_settlement() -> bool:
 		return false
 	var rec: Dictionary = s["rec"]
 	if MetaService.banked_runs.has(rec["run_id"]):
-		_finish_settlement()
+		_finish_settlement(int(rec["run_id"]))
 	else:
 		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"], rec["grants"]):
 			return false
@@ -384,13 +393,25 @@ func recover_settlement() -> bool:
 
 
 ## 지급 확정 후 정리: 판 파일을 먼저 지우고 (abandon 순서), 마지막에 정산 기록을 지운다
-func _finish_settlement() -> bool:
-	if not abandon_run():
+## run_id 가 판 파일의 run_id 와 같을 때만 판 파일을 지운다 (END-QA-05). 다른 판이거나 정체를 알 수 없으면 판 파일은 그대로 둔다
+func _finish_settlement(run_id: int) -> bool:
+	if _run_file_matches(run_id) and not abandon_run():
 		return false
 	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
 		if not SafeStore.remove(p):
 			return false
 	return SafeStore.remove(settle_path)
+
+
+func _run_file_matches(run_id: int) -> bool:
+	if not DebugPlay.active and not FileAccess.file_exists(path):
+		return true  # 지울 판 파일이 없다
+	var d := _peek_dict()
+	if d.is_empty():
+		return false  # 읽을 수 없는 판 파일은 정체를 알 수 없으므로 지우지 않는다
+	if not d.has("run_id"):
+		return true  # run_id 가 없는 구형 판 파일은 기존 정리 규칙을 따른다
+	return int(d["run_id"]) == run_id
 
 
 ## 테스트용 직접 읽기 · 쓰기 (기존 테스트 호환). 테스트 모드에서는 메모리

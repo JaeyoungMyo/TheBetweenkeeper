@@ -5600,3 +5600,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: ENTRY_ENABLED 를 테스트에서 바꿀 수 있는 static var 로 바꿈. INTRO 저장 실패 시 게임 오버 패널의 "다시 시도" 버튼 추가. 실제 D10 클리어 호출부터 전반부 · 배달구 · 정산 · 후반부 대기까지 자동 통합 테스트 3함수 추가 (END-TEST-62). 자동 통과 확인 후 ENTRY_ENABLED 를 true 로 전환. 기존 "진입 꺼짐" 기대 (test_true_ending) 는 5-3d 활성화 결정에 맞춰 "켜짐" 기대로 바꿈 (통합 검증 근거 있음). 검증: verify_all VERIFY OK (일반 521 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0.
 **Context**: 멀티 엔딩 v0.20.0 5-3d (aidlc-docs/ending/multi-ending-v020.md 18절, TEST.md END-TEST-61~62)
 
+
+---
+
+## 5-4-R1 독립 QA 결함 일부 수정 (END-QA-01·02·03·04·05)
+**Timestamp**: 2026-12-14T15:16:27+09:00
+**User Input**: "[중앙 총괄 → Claude 개발팀] 아공간 관리인 v0.20.0 멀티 엔딩 5-4-R1 독립 QA 결함 일괄 수정 지시"
+**AI Response**: 바꾼 파일: autoload/save_service.gd (선반 배치 보존 END-QA-01, run_id 일치 시에만 판 파일 정리 END-QA-05), scripts/ui_dungeon/dungeon_ui.gd (_bank_run 진엔딩 중 일반 정산 차단 END-QA-02), scripts/ui/pause_menu.gd (rebirth_allowed 진엔딩 중 차단 END-QA-02), scripts/ending/true_ending.gd (plan_valid 강화 END-QA-03, settle_confirmed 지급 기록 기준 END-QA-04), tests/unit/test_ending_qa_5_4.gd 신규, tests/run_tests.gd 등록. 검증: verify_all 통과 (general 523/0, SAVE_SAFETY 91/0, probe 4). 미완: END-QA-06 (정산 완료 후 후반부 재개), END-QA-07 (자격 판정 시점 고정 · 저장 키) 는 이번 배치에서 손대지 않음. 실제 전체 플레이 재현 테스트 (scene 전환 기반) 는 추가하지 않음.
+**Context**: 멀티 엔딩 5-4-R1, aidlc-docs/ending/multi-ending-v020.md 절 19 예정 (미작성)

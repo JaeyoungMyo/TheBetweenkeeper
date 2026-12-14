@@ -116,11 +116,20 @@ static func sanitize_plan(v: Variant) -> Dictionary:
 
 ## 지급 전 검증: 계획이 있고, 같은 판 (run_id · SP 일치), T00 이 아직 없고, 지급 대상이 T00 뿐이다
 static func plan_valid(plan: Dictionary, run_id: int, sp: int, owned: Array) -> bool:
-	if plan.is_empty() or TARGET in owned:
+	if plan.is_empty() or TARGET in owned or run_id == 0 or sp < 0:
 		return false
 	if int(plan.get("run_id", -1)) != run_id or int(plan.get("sp", -1)) != sp:
 		return false
-	return (plan.get("endings", []) as Array) == [TARGET]
+	if int(plan.get("rebirth", -1)) != 0:
+		return false  # END-QA-03: 진엔딩 계획에는 환생 포인트가 없다
+	if (plan.get("endings", []) as Array) != [TARGET]:
+		return false
+	var seen := {}
+	for f in plan.get("fragments", []):
+		if not (f is String) or not (f in EndingRules.FRAGMENT_IDS) or seen.has(f):
+			return false  # 알 수 없는 조각 · 중복 조각은 거부
+		seen[f] = true
+	return true
 
 
 static func begin_confirm_save() -> bool:
@@ -135,8 +144,9 @@ static func begin_confirm_save() -> bool:
 ## 영구 정산 (CONFIRMED 저장 뒤에만 호출). 이미 T00 이 있으면 지급하지 않고 성공으로 본다 (재접속 중복 방지).
 ## 저널은 SaveService.settle_complete 가 기존 계획을 재사용한다.
 static func settle_confirmed() -> bool:
-	if TARGET in MetaService.codex_endings:
-		return true
+	# END-QA-04: 성공 여부는 이 판의 지급 기록 (banked_runs) 으로만 판정한다. 도감의 T00 소유만으로는 성공이 아니다
+	if EconomyManager.run_id != 0 and MetaService.banked_runs.has(EconomyManager.run_id):
+		return TARGET in MetaService.codex_endings
 	var p: Dictionary = EconomyManager.true_plan
 	if not plan_valid(p, EconomyManager.run_id, EconomyManager.run_sp, MetaService.codex_endings):
 		return false

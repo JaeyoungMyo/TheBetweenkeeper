@@ -604,6 +604,9 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	var rebirth_earned := EconomyManager.run_rebirth
 	if _settled:
 		return [earned, rebirth_earned, true]
+	# END-QA-02: 진엔딩 절차 (INTRO · REQUEST · CONFIRMED) 중에는 일반 정산을 하지 않는다. 진엔딩 정산만 허용
+	if plan.is_empty() and TrueEnding.is_pending(EconomyManager.true_phase):
+		return [earned, rebirth_earned, false]
 	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
 	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
 	_last_payload = payload
