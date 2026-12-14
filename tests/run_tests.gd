@@ -79,6 +79,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 튜토리얼 전용 파일과 다른 파일의 튜토리얼 명시 테스트를 함께 실행한다.
+	var category := OS.get_environment("TEST_CATEGORY")
+	if category != "" and category != "tutorial":
+		push_error("Unknown TEST_CATEGORY: " + category)
+		quit(2)
+		return
 	# 실제 사용자 설정 파일 (user://settings.cfg) 을 건드리지 않도록 테스트용 경로를 쓴다 (QA S-4)
 	root.get_node("SaveService").settings_path = "user://test_run_settings.cfg"
 	root.get_node("SettingsService").path = "user://test_run_settings.cfg"
@@ -104,6 +110,8 @@ func _run() -> void:
 			var method_name: String = m["name"]
 			if not method_name.begins_with("test_"):
 				continue
+			if category == "tutorial" and not path.ends_with("/test_tutorial_slice.gd") and not "_tutorial_" in method_name:
+				continue
 			total += 1
 			obj.failures = []
 			root.get_node("SaveService").delete_save()  # 각 테스트는 저장 없이 시작 (튜토리얼이 이어하기로 가지 않도록)
@@ -117,4 +125,8 @@ func _run() -> void:
 				print("FAIL %s::%s -> %s" % [path, method_name, ", ".join(obj.failures)])
 	root.get_node("SaveService").delete_save()
 	print("PBT seed=%d tests=%d failed=%d" % [load("res://tests/support/pbt.gd").base_seed(), total, failed])
+	if category != "" and total == 0:
+		push_error("No tests matched TEST_CATEGORY and TEST_ONLY")
+		quit(2)
+		return
 	quit(1 if failed > 0 else 0)

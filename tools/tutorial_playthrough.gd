@@ -4,6 +4,8 @@
 # 단계마다 스크린샷을 남기고, 한 단계에서 오래 멈추면 STUCK 을 찍는다. 끝나면 메인 메뉴로 돌아왔는지 · 완료 표시를 확인한다.
 extends SceneTree
 # 튜토리얼 자동 플레이: 메인 메뉴에서 튜토리얼 버튼을 마우스로 누르고, 키 · 마우스 끌기만으로 끝까지 진행한다
+# TUTORIAL_ALT=1은 회복약을 별도로 꺼내고 마지막에 시작 버튼을 클릭한다.
+var alternate := OS.get_environment("TUTORIAL_ALT") == "1"
 var out := ""
 var room = null
 var shots := 0
@@ -220,12 +222,13 @@ func zone_center() -> Vector2:
 
 
 func deliver_all() -> void:
+	var delivery_step := step()
 	await close_window()
 	await walk_to(zone_center(), 10.0)
 	await open_window()
 	var inv = room.inventory
 	var guard := 0
-	while not IM().carried_ids.is_empty() and guard < 10:
+	while step() == delivery_step and not IM().carried_ids.is_empty() and guard < 10:
 		guard += 1
 		var slot = inv._slot_of(IM().carried_ids[0])
 		if slot == null:
@@ -255,7 +258,6 @@ func _run() -> void:
 		log_("FAIL: tutorial scene not loaded (scene=%s)" % current_scene)
 		quit(1)
 		return
-	room.auto_return = true
 	await frames(10)
 	var stuck_count := 0
 	if OS.get_environment("QUICK") != "":
@@ -285,9 +287,17 @@ func _run() -> void:
 	if is_instance_valid(room):
 		log_("guide_running=%s completed=%s" % [room._guide_running, room.completed])
 		shot("end")
-	await frames(200)
-	log_("final scene: %s  tutorial_done=%s" % [current_scene.scene_file_path if current_scene else "?", root.get_node("SaveService").tutorial_done_saved()])
-	quit()
+	for i in 300:
+		if current_scene != null and current_scene.scene_file_path == "res://scenes/main_menu.tscn":
+			break
+		await process_frame
+	await frames(5)
+	shot("returned")
+	var returned := current_scene != null and current_scene.scene_file_path == "res://scenes/main_menu.tscn"
+	var done: bool = root.get_node("SaveService").tutorial_done_saved()
+	var caption: String = current_scene._tutorial_button.text if returned else ""
+	log_("final scene: %s  tutorial_done=%s  button=%s" % [current_scene.scene_file_path if current_scene else "?", done, caption])
+	quit(0 if returned and done and "✔" in caption and stuck_count == 0 else 1)
 
 
 func act(s: int) -> void:
@@ -319,6 +329,8 @@ func act(s: int) -> void:
 			for k in st.slot_count:
 				var ids: Array = inv.shelf_row_ids(k)
 				for i in ids.size():
+					if alternate and IM().items[ids[i]].data.item_id == "potion_hp":
+						continue
 					if picked < 2:
 						await click(center(inv.shelf_cell(k, i)), true)
 						picked += 1
@@ -338,10 +350,13 @@ func act(s: int) -> void:
 			log_("sell list %s" % [sl])
 			for cat in sl.keys():
 				for n in int(sl[cat]):
-					await take_from_shelf(func(it) -> bool: return it.data.category == cat and not IM().carried_ids.has(it.instance_id))
+					await take_from_shelf(func(it) -> bool: return VillageRules.sell_key(room._ui.village.config, it) == cat and not IM().carried_ids.has(it.instance_id))
 			await deliver_all()
 		12:
 			await frames(10)
-			await key(KEY_ENTER)
+			if alternate:
+				await click(center(room._guide_button))
+			else:
+				await key(KEY_ENTER)
 		_:
 			await frames(30)
