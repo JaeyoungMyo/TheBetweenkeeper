@@ -52,6 +52,11 @@ static func blocks_general(phase: String) -> bool:
 	return phase in PHASES
 
 
+## 5-4-R5 QA-02: 일반 정산 · 새 게임 · 환생 · 바닥 초과 정산 차단 범위 (INTRO~CONFIRMED 와 POST). 후반부 대기 중 일반 흐름을 열지 않는다
+static func blocks_settlement(phase: String) -> bool:
+	return phase in PHASES or phase == POST
+
+
 ## 5-3a: 실제 연결 저장 지점 이름 (save point). 판 저장의 point 로 쓰고, 이어하기가 이 값으로 복구 경로를 고른다
 const POINT_INTRO := "true_intro"
 const POINT_REQUEST := "true_request"

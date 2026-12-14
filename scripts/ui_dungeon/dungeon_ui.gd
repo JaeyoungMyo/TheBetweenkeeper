@@ -605,7 +605,8 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	if _settled:
 		return [earned, rebirth_earned, true]
 	# END-QA-02: 진엔딩 절차 (INTRO · REQUEST · CONFIRMED) 중에는 일반 정산을 하지 않는다. 진엔딩 정산만 허용
-	if plan.is_empty() and (TrueEnding.blocks_general(EconomyManager.true_phase) or EconomyManager.true_locked):
+	# R5 QA-02: 계획 유무와 관계없이 차단 (_settle_clear 가 넘기는 지급 계획도 막는다)
+	if TrueEnding.blocks_settlement(EconomyManager.true_phase) or EconomyManager.true_locked:
 		return [earned, rebirth_earned, false]
 	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
 	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
@@ -1303,7 +1304,7 @@ func _play_game_over_ending() -> void:
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
 	# R3 QA-02: 진엔딩 절차 중 (INTRO 실패 · 재시도 포함) 에는 새 게임을 막는다. 버튼 · 직접 호출 모두 이 경로
-	if EconomyManager.true_locked or TrueEnding.blocks_general(EconomyManager.true_phase):
+	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
 		_game_over.visible = true
 		return
