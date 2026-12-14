@@ -5495,3 +5495,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 v0.19.0 저장 안전 5차 최소 보완 작업을 진행한다. (Codex 독립 QA: SAVE-R05-A 외부 작업 슬롯 디렉터리로 인한 정산 고착, SAVE-R05-B run_tests.cmd 기존 임시 폴더 재사용)"
 **AI Response**: 판 정리 (포기 · 새 게임 · 정산 완료) 가 작업 슬롯 (.writing · .copying 과 번호 슬롯) 을 읽고 지우던 것을 중지했다. 작업 슬롯은 복구 후보가 아니므로 판 정리에서 제외했다. 실제 판 파일 슬롯과 보존 정책은 그대로다. 수정 전 d93ccfa 임시 복사본에서 신규 테스트 11개 중 7개가 실패함을 확인했다 (정산 완료 · 포기 · 새 게임). 수정 후 11/0. 정산 재시작 검증 모드를 restart_probe.gd 에 추가했다. Windows run_tests.cmd 는 mkdir 이 새로 만든 경로만 소유하도록 바꿨다 (이미 있던 폴더는 재사용하지 않음, 재시도 상한 10). 결과: 저장 안전 91/0, 일반 394/0, verify_all.sh 실제 실행 종료 0 (재시작 4단계 포함), 게이트 6/0. 미검증: Windows 실행, 비정상 종료로 남은 작업 슬롯 자동 정리 (8칸 소진 시 저장 안전 실패, 기획 검토 대상), 경쟁 조건. PLAN-07 · PLAN-08 은 범위 밖. ship.sh 원본은 실행하지 않았다.
 **Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 5차 최소 보완 절, TEST.md WIN-SAVE-05 · WIN-SAVE-06 · SAVE-5R-01)
+
+---
+
+## P-02 독립 프롤로그 재생기 (claude/prologue-v1)
+**Timestamp**: 2026-12-15T07:29:13+09:00
+**User Input**: "[중앙 총괄 → Claude 개발팀] P-02 독립 프롤로그 재생기. P-01 조사 승인. Godot 4 에서 직접 실행 · 검증 가능한 독립 씬까지. 실제 새 게임 경로는 바꾸지 않는다. art/story-assets-01 에서 art/prologue/ PNG 7장만 가져온다. 신규 브랜치 claude/prologue-v1, 검증 후 전용 브랜치에만 커밋 · push. 보고 후 대기, P-03 자동 착수 금지."
+**AI Response**: 기준 master 11f9bed 에서 claude/prologue-v1 생성 (별도 worktree). art/prologue/ 7장은 art/story-assets-01 원격 64de867 에서 경로 단위로 가져왔고 SHA-256 이 승인 원본과 일치. 추가: scenes/prologue/prologue.tscn (독립 씬, 열면 자동 재생), scripts/prologue/prologue_player.gd (start · advance · finished(reason), 재생당 1회 신호, 입력 진입 방어 0.3초, 스킵 ESC · Enter · 키패드 Enter, 원화 누락 시 error 로 종료, 포커스 이탈 시 정지), data/prologue/timeline.json (0–28초, 7컷), tests/unit/test_prologue_player.gd (13건), tests/run_tests.gd 등록, code-map.md 절 추가, TEST.md 수동 확인 항목 추가. 메인 씬 · 메인 메뉴 · 새 게임 · 튜토리얼 · 저장 · 정산 경로는 수정하지 않음. 검증: 프롤로그 단위 테스트 13/0, 전체 테스트 407 / 실패 0, git diff --check 통과, 독립 씬 실행 시 약 28초 뒤 PROLOGUE_END reason=completed 출력. 미확인: PC 실기 (화면 비율, 전환 체감, 포커스). 남은 것: P-04 연결 (D1·D2·D3 미결).
+**Context**: P-02 독립 프롤로그 재생기. 기획 TEST.md 프롤로그 수동 확인 대상, code-map 프롤로그 절. 저장 스키마 무변경, 버전 변경 없음, PR · 병합 · ship.sh 실행 없음.

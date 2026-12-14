@@ -1,0 +1,9 @@
+[
+	{"file": "res://art/prologue/cut_01.png", "start": 0, "end": 4},
+	{"file": "res://art/prologue/cut_02.png", "start": 4, "end": 10},
+	{"file": "res://art/prologue/cut_03.png", "start": 10, "end": 14},
+	{"file": "res://art/prologue/cut_04.png", "start": 14, "end": 18},
+	{"file": "res://art/prologue/cut_05a.png", "start": 18, "end": 20},
+	{"file": "res://art/prologue/cut_05b.png", "start": 20, "end": 23},
+	{"file": "res://art/prologue/cut_06.png", "start": 23, "end": 28}
+]

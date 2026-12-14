@@ -39,6 +39,18 @@
 
 `intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`
 
+## 프롤로그 (P-02, 독립 재생기)
+
+| 파일 | 역할 |
+|---|---|
+| `scenes/prologue/prologue.tscn` | 독립 실행 씬. 열면 자동 재생, 끝나면 검은 화면에 `PROLOGUE_END reason=...` 출력 |
+| `scripts/prologue/prologue_player.gd` | 재생기: `start(entries)` · `advance(delta)` · `finished(reason)` (completed · skipped · error, 재생당 1회) |
+| `data/prologue/timeline.json` | 컷별 원화 경로와 시작 · 끝 초 (합계 28초) |
+| `art/prologue/cut_01~06.png` | 승인 원화 7장 (cut_05a · 05b 포함) |
+| `tests/unit/test_prologue_player.gd` | 타임라인 · 컷 경계 · 종료 신호 · 스킵 · 입력 방어 · 원화 누락 · 포커스 |
+
+게임 새 게임 경로와 메인 메뉴는 아직 연결하지 않았다 (P-04).
+
 ## 도구
 
 | 도구 | 쓰임 |

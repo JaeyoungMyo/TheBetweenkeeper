@@ -919,3 +919,14 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 재현 순서: 정산 기록 정리가 막힌 상태에서 환생 두 번 → P 또는 ESC → 안내 확인 → 막힘 해소 후 환생 → 포인트 확인
 - 관련 자동 테스트: tests/save_safety/test_save_safety_v019_unsupported.gd::test_rebirth_cleanup_failure_blocks_resume_and_retry_never_pays_again
 - 조치: 사람 확인 필요 (실제 입력으로 계속하기 차단 확인)
+
+## 프롤로그 재생기 (P-02) 수동 확인 대상
+
+- 구분: HUMAN_REQUIRED (자동 테스트로 확인 불가)
+- 독립 실행: `godot --path . res://scenes/prologue/prologue.tscn` → 28초 안팎에 종료 → 콘솔에 `PROLOGUE_END reason=completed`
+- 확인 항목
+  - 1280×720 창과 전체 화면에서 원화 비율 유지, 잘림이나 늘어남이 없는지
+  - 컷 전환 시점이 타임라인 표와 체감상 맞는지 (CUT05A 2초, CUT05B 3초는 임시값)
+  - ESC · Enter · 키패드 Enter 로 어느 컷에서든 건너뛰는지, 건너뛴 뒤 1회만 종료 신호가 나는지
+  - 창 포커스를 잃었다 돌아왔을 때 재생 시간이 멈췄다가 이어지는지
+- 조치: 사람 확인 필요 (PC 실기). 게임 연결 (P-04) 전 확인
