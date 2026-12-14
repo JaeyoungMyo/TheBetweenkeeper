@@ -73,6 +73,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_codex_screen.gd",
 	"res://tests/unit/test_ending_stats.gd",
 	"res://tests/unit/test_ending_rules.gd",
+	"res://tests/integration/test_ending_settlement.gd",
 ]
 
 

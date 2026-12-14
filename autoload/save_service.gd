@@ -8,6 +8,9 @@ const SETTLE_PATH := "user://settlement.cfg"
 var path := PATH
 var settle_path := SETTLE_PATH
 
+## 정산 저널 형식 버전 (2: 엔딩 · 조각 지급 목록 포함). 버전 키가 없는 저널은 1 (지급 목록 없음). 더 큰 버전은 미지원으로 보존한다
+const JOURNAL_VERSION := 2
+
 var tutorial_done := false
 var village_visits := 0
 ## 저장을 쓰지 못했을 때
@@ -227,7 +230,24 @@ func settlement_state() -> Dictionary:
 		"sp": int(cfg.get_value("settle", "sp")),
 		"rebirth": int(cfg.get_value("settle", "rebirth")),
 		"rebirth_flag": bool(cfg.get_value("settle", "rebirth_flag")),
+		"grants": _journal_grants(cfg),
 	}}
+
+
+## 저널의 엔딩 · 조각 지급 목록. 키가 없으면 (v1) 빈 목록
+static func _journal_grants(cfg: ConfigFile) -> Dictionary:
+	return {
+		"endings": _ids_of(str(cfg.get_value("settle", "endings", ""))),
+		"fragments": _ids_of(str(cfg.get_value("settle", "fragments", ""))),
+		"candidates": _ids_of(str(cfg.get_value("settle", "cands", ""))),
+	}
+
+
+static func _ids_of(text: String) -> Array:
+	var out: Array = []
+	for part in text.split(",", false):
+		out.append(part)
+	return out
 
 
 func settlement_pending() -> Dictionary:
@@ -246,6 +266,19 @@ func _settle_check(p: String, expect := {}) -> int:
 	for key in types:
 		if not cfg.has_section_key("settle", key) or typeof(cfg.get_value("settle", key)) != types[key]:
 			return SafeStore.Status.CORRUPT
+	# 버전 (옛 저널은 키가 없다 = 1). 더 새 버전은 해석하지 않고 미지원으로 보존한다
+	if cfg.has_section_key("settle", "jv"):
+		if typeof(cfg.get_value("settle", "jv")) != TYPE_INT or int(cfg.get_value("settle", "jv")) < 1:
+			return SafeStore.Status.CORRUPT
+		if int(cfg.get_value("settle", "jv")) > JOURNAL_VERSION:
+			return SafeStore.Status.UNSUPPORTED
+	for key in ["endings", "fragments", "cands"]:
+		if cfg.has_section_key("settle", key):
+			if typeof(cfg.get_value("settle", key)) != TYPE_STRING:
+				return SafeStore.Status.CORRUPT
+			for id in _ids_of(str(cfg.get_value("settle", key))):
+				if not (str(id).length() == 3 and str(id)[0] in ["G", "N", "H", "T", "F"]):
+					return SafeStore.Status.CORRUPT
 	if int(cfg.get_value("settle", "run_id")) == 0 or int(cfg.get_value("settle", "sp")) < 0 or int(cfg.get_value("settle", "rebirth")) < 0:
 		return SafeStore.Status.CORRUPT
 	for key in expect:
@@ -257,18 +290,27 @@ func _settle_check(p: String, expect := {}) -> int:
 ## 판 정산. 메타 저장이 확정되면 true (지급 완료). 이후 파일 정리가 실패해도 지급은 되돌리지 않는다 (정산 기록이 남아 다음 복구에서 정리만 한다)
 ## 정산이 끝까지 끝났는지 (지급 + 판 파일 · 정산 기록 정리). 화면은 이 값이 참일 때만 다음 판으로 넘어간다.
 ## 거짓이면 판과 정산 기록은 그대로 두고, 다시 부르면 지급 없이 정리만 이어서 한다 (P0-02)
-func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
-	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag) and settlement_state()["state"] == "none"
+## payload: {"endings": [...], "fragments": [...], "candidates": [...]} 엔딩 · 조각 지급 계획 (EndingRules.plan 결과). 없으면 SP 만 정산
+func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, payload: Dictionary = {}) -> bool:
+	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag, payload) and settlement_state()["state"] == "none"
 
 
-func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
+func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, payload: Dictionary = {}) -> bool:
 	if DebugPlay.active:
 		MetaService.save_error = false
-		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
+		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)  # 디버그: 엔딩 · 조각 지급 없음
 		return not MetaService.save_error
 	if settlement_state()["state"] == "broken":
 		return false  # 깨진 정산 기록이 있으면 새 정산을 시작하지 않는다 (기록은 그대로 둔다)
-	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag}
+	# 같은 판의 정산 기록이 이미 있으면 처음 확정한 지급 목록을 그대로 쓴다 (재시도 때 목록이 바뀌지 않게)
+	var pend := settlement_pending()
+	if not pend.is_empty() and int(pend["run_id"]) == run_id:
+		payload = {"endings": pend["grants"]["endings"], "fragments": pend["grants"]["fragments"], "candidates": pend["grants"]["candidates"]}
+	var endings: Array = payload.get("endings", [])
+	var fragments: Array = payload.get("fragments", [])
+	var cands: Array = payload.get("candidates", [])
+	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag,
+		"jv": JOURNAL_VERSION, "endings": ",".join(endings), "fragments": ",".join(fragments), "cands": ",".join(cands)}
 	var cfg := ConfigFile.new()
 	for key in expect:
 		cfg.set_value("settle", key, expect[key])
@@ -278,7 +320,7 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) 
 	if not recorded:
 		return false
 	MetaService.save_error = false
-	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
+	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag, {"endings": endings, "fragments": fragments})
 	if MetaService.save_error:
 		return false  # 지급되지 않았다: 정산 기록과 판을 그대로 둔다
 	_finish_settlement()
@@ -296,7 +338,7 @@ func recover_settlement() -> bool:
 	if MetaService.banked_runs.has(rec["run_id"]):
 		_finish_settlement()
 	else:
-		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"]):
+		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"], rec["grants"]):
 			return false
 	return settlement_state()["state"] == "none"
 

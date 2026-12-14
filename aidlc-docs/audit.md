@@ -5503,3 +5503,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 v0.20.0 멀티 엔딩 시스템 개발을 시작한다. 이번 작업은 1단계인 기획 문서 작성, 엔딩 판정 로직, 런 통계 및 데이터 구조 구현이다. ... 작업 브랜치에서 커밋 및 일반 push까지 진행한다. master 병합 · push, PR 생성은 별도 승인 전까지 하지 않는다."
 **AI Response**: 기준 master (6ed3276) 가 바뀌지 않았음을 확인하고 claude/multi-ending-v020 을 만들었다. 엔딩 8종 · 조각 5종 수치를 data/endings/endings.json 에 두고, 순수 판정 규칙 (EndingRules) 과 판 안 통계 (EndingStats) 를 추가했다. 적재 출처 · 증강 계열 · 수면 종료 체크포인트 · D10 입고 직전 상태를 기존 흐름에 수집만 하도록 연결하고, 세이브에 ending 키를 추가했다 (옛 저장은 incomplete 로 복원). 기획 문서는 aidlc-docs/ending/multi-ending-v020.md. 테스트: 신규 29개 통과, 전체 회귀 420개 실패 0. 기본 증강에 계열이 없어 F04 는 V2.2 모드 밖에서 달성되지 않는다 (PLAN-END-13). 버전은 0.19.0 유지 (0.20.0 bump 는 ship 단계에서). 남은 것: 2단계 저장 · 정산 연결, 엔딩 씬 · 선택 UI, 진엔딩 연출.
 **Context**: 멀티 엔딩 v0.20.0 1단계 (aidlc-docs/ending/multi-ending-v020.md 전 절, TEST.md END-TEST-01~07 · PLAN-END-01~13)
+
+---
+
+## 멀티 엔딩 v0.20.0 2단계 (영구 기록 · 정산 연결 · 포탈 판정 보완)
+**Timestamp**: 2026-12-14T19:13:57+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 2단계 구현 지시] 1단계 조건부 승인 및 2단계 구현 승인. 기존 브랜치 claude/multi-ending-v020 에서 진행, 커밋 및 일반 push 까지. master 병합 · PR · 버전 변경 · ship.sh 금지. PLAN-END-01~13 확정, PLAN-END-13 (실제 기본 증강 모드 확인), 포탈 대기 판정, MetaService 영구 기록 (codex_endings · ending_fragments), 정산 저널 버전 필드 (jv), 정산 중단 복구 1회 반영, 후보 자동 지급 금지, 자격 없는 엔딩 거절, 기존 테스트 기대값 완화 금지."
+**AI Response**: 실제 기본 증강 모드를 확인했다 (새 게임 · 튜토리얼 완료 후 새 판은 reset_run(true), 즉 V2.2 가 기본). 따라서 1단계 보고의 F04 한계는 테스트 기본값 오인이었고, 구형 매핑은 추가하지 않았다. 포탈 대기 (DELIVERED) 는 회수 가능한 미정리로 H03 · F05 에 포함했다. 기획서 4.1절은 재료 · 장신구를 "전부 판다"로 적고 있어 PLAN-END-11 의 정정 대상은 없었다 (1단계 보고의 불일치 지적은 오인으로 정정). 영구 기록은 MetaService.codex_endings · ending_fragments (없으면 빈 배열), 정산은 저널 jv=2 와 지급 목록을 남기고 MetaService.bank 한 번의 메타 저장으로 SP · 엔딩 · 조각을 반영한다 (run_id 중복 방지, 실패 시 되돌림). 직접 포기와 디버그는 지급 없음, 환생은 SP 만 정산한다. 히든 후보는 자동 지급하지 않고 저널 cands 로만 남긴다. 미래 버전 저널은 UNSUPPORTED 로 보존 · 차단. 테스트: 1·2단계 엔딩 관련 45개 통과 (전체 회귀 · 저장 안전 게이트 결과는 커밋 기록에 따른다).
+**Context**: 멀티 엔딩 v0.20.0 2단계 (aidlc-docs/ending/multi-ending-v020.md 9절 · 10절, TEST.md END-TEST-08~10 · PLAN-END 결정 현황, 정산 저널 jv=2, MetaService 영구 기록)

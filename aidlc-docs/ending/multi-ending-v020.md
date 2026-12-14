@@ -86,12 +86,49 @@
 
 ## 8. 구현 현황 (1단계)
 
-- 신규: `data/endings/endings.json`, `scripts/ending/ending_stats.gd` (EndingStats), `scripts/ending/ending_rules.gd` (EndingRules).
+- 2단계 추가: `MetaService.codex_endings` · `ending_fragments` (메타 파일 신규 키, 없으면 빈 배열), 정산 저널 `jv=2`, `EndingRules.plan` · `settle_payload`, `dungeon_ui._run_outcome`.
+- 신규 (1단계): `data/endings/endings.json`, `scripts/ending/ending_stats.gd` (EndingStats), `scripts/ending/ending_rules.gd` (EndingRules).
 - 수정 (수집만, 동작 변경 없음): `autoload/economy_manager.gd` (ending 필드, 증강 계열 기록, 적재 출처), `scripts/storage/storage_service.gd` (최초 적재 기록), `scripts/storage/storage_room.gd` (주문서 정리를 자동 출처로 표시), `autoload/dungeon_manager.gd` (D10 입고 직전 상태, 수면 종료 체크포인트), `scripts/save/save_data.gd` (`ending` 키 저장 · 옛 저장 복원).
 - 테스트: `tests/unit/test_ending_stats.gd`, `tests/unit/test_ending_rules.gd` (END-TEST 항목).
 
-## 9. 알려진 한계
+## 9. 알려진 한계 (2단계 기준 갱신)
 
-- **F04는 V2.2 증강 모드에서만 집계된다.** 기본 증강 데이터 (`augments.json`) 에는 계열이 없다. 기본 빌드에서는 F04가 달성되지 않는다 (허위 지급 없음). 계열 매핑은 PLAN-END-13.
-- 포탈(전달 영역)에 대기 중인 아이템은 바닥 · 가방 · 임시 보관 어느 쪽도 아니므로 완벽 정리 · F05 계산에서 세지 않는다 (PLAN-END-03 에 포함).
-- 증강 보조 (`augment`) 출처는 자동으로 집계한다. 현재 보조 배치 경로가 모두 자동 성격인지 확인이 필요하다.
+- **F04 기본 모드 확인 (PLAN-END-13 해소)**: 실제 새 게임 (`game_room.start_run` → `EconomyManager.reset_run(true)`) 과 튜토리얼 완료 후 새 판은 **V2.2 증강 모드가 기본**이다. 구형 증강 (`augments.json`) 은 V2.2 가 꺼진 테스트 경로 (`reset_run()` 기본값) 에서만 쓴다. 따라서 실제 플레이에서 F04 는 집계된다 (테스트 `test_real_default_mode_can_collect_four_families`). 구형 증강 저장 (이전 빌드) 은 `v22_mode` 가 꺼진 채 복원되므로 F04 는 달성되지 않는다 (허위 지급 없음).
+- 포탈 대기 아이템 (DELIVERED) 은 플레이어가 회수 가능한 미정리 아이템이므로 H03 · F05 에 포함한다 (PLAN-END-03 · 04). 정상 배달되어 소비된 아이템 (SOLD) 과 선반 (STORED) 은 제외한다.
+- 기본 증강의 `augment` 출처 (증강 보조 배치) 는 자동 적재로 집계한다.
+- 주문서 정리 (`floor_clear`) 는 실제 자동 적재 경로이므로 자동으로 집계한다.
+- 바닥 한도 초과 게임오버 (`_show_game_over`) 는 G00 으로 인정한다. 최후의 야근 (R06) 실패도 같은 바닥 한도 경로이므로 포함한다 (PLAN-END-09 확정 범위).
+
+## 10. 2단계 확정 정책 (PLAN-END 결정 반영)
+
+| 항목 | 결정 | 반영 위치 |
+|---|---|---|
+| PLAN-END-01 | H01 판매율 60% 유지, 실플레이 조정 대상 | endings.json `H01.sold_pct` |
+| PLAN-END-02 | H02 최소 20건 · 성공률 95%. H03 실패 조건 없음. F02 성공 2 이상 · 실패 2 이하 | `EndingRules` |
+| PLAN-END-03 | 완벽 정리 = 수면 종료 직전 바닥 · 가방 · 임시 보관 · 회수 가능한 포탈 모두 0 | `DungeonManager._on_sleep_finished` |
+| PLAN-END-04 | F05 = D10 최종 입고 직전 미정리 합계 (바닥 · 가방 · 임시 · 포탈) 10개 이하 | `record_final_tail` |
+| PLAN-END-05 | H04 최초 자동 적재 20%. auto · augment · 자동 정리 주문서 인정. 자동 줍기 후 직접 적재는 수동 | `ItemManager.action_source`, `ending_source_override` |
+| PLAN-END-06 | 기존 사용자 클리어 소급 없음. 옛 진행 저장은 incomplete (조각 · H03 · H04 제외) | `save_data` 복원 |
+| PLAN-END-07 | 진엔딩은 기존 배달구 재사용 (구현은 5단계) | 계획만 |
+| PLAN-END-08 | 마지막 요청 저장 · 이어하기는 5단계 | 계획만 |
+| PLAN-END-09 | G00 = 정상 바닥 한도 초과 게임오버만. 직접 포기 · 디버그 · 비정상 종료 제외 | `dungeon_ui._run_outcome` |
+| PLAN-END-10 | 뚱냥이 관리인 = 수인 가이드 (동일 인물). 진엔딩에서만 공개. 일반 엔딩은 뒷모습 | 문서만 |
+| PLAN-END-11 | 판매 정책 코드 유지. 기획서 확인 결과 "재료 · 장신구 판매 불가" 문구는 없음 (4.1절 표는 재료 · 장신구 "전부 판다"로 이미 코드와 일치). 기획서 변경 없음. 1단계 보고의 "6절 판매 불가 불일치" 는 오인이었음 | 확인 기록 |
+| PLAN-END-12 | 히든은 H01~H05 5종. N00 · G00 은 수집 개수에 미포함. T00 은 N00 + H01~H05 보유, G00 불필요, 같은 판의 마지막 히든과 동일 판 진입 금지 | `EndingRules` |
+| PLAN-END-13 | 실제 기본 모드는 V2.2. F04 실플레이 집계 가능 확인 | 테스트 |
+
+### 10.1 정산 연결 (2단계)
+
+- 엔딩 판정 → `EndingRules.settle_payload` → 지급 계획 `EndingRules.plan` (자동 지급 + 선택 1개 + 새 조각). 확정 전 후보 (`candidates`) 는 지급하지 않는다.
+- 정산 저널 (`settlement.cfg`) 에 버전 `jv = 2` 와 지급 목록 (`endings`, `fragments`, `cands`) 을 남긴다. 버전 키가 없는 저널은 1로 읽고 지급 목록을 비워 둔다. 더 큰 버전은 `UNSUPPORTED` 로 보존하고 차단한다.
+- `MetaService.bank(..., grants)` 가 SP 와 엔딩 · 조각을 한 번의 메타 저장으로 반영한다. `banked_runs` (run_id) 로 중복을 막는다. 저장 실패 시 전부 되돌린다.
+- 같은 판의 정산 재시도는 처음 저널에 남긴 지급 목록을 그대로 쓴다.
+- 직접 포기 (메인 메뉴 새 게임 확정) 는 정산을 호출하지 않으므로 SP · 엔딩 · 조각 모두 없다 (기존 정책 유지). 환생은 SP 를 정산하지만 엔딩 · 조각은 지급하지 않는다 (판을 끝내는 행위).
+- 디버그 플레이는 지급 계획을 빈 값으로 만들고, 메타 스냅샷 (`DebugPlay.META_VARS`) 에 새 필드를 포함해 되돌린다.
+- 선택 UI가 아직 없으므로 히든 후보는 자동 지급하지 않는다. 후보는 저널의 `cands` 로만 남으며, 선택 UI 단계에서 지급 경로를 붙인다.
+
+### 10.2 후보 지급 규칙 (구현 확인)
+
+- 후보에 없는 ID 선택은 거절 (`ok = false`, 지급 없음).
+- T00 은 H01~H05 가 시작 시점에 모두 있어야 한다. 같은 판의 마지막 히든 획득으로는 진입하지 않는다.
+- 이미 보유한 엔딩 · 조각은 다시 지급하지 않는다.

@@ -592,12 +592,17 @@ func _on_floor_overflow(count: int) -> void:
 ## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
 ## 정산: 기록을 먼저 남기고 메타 저장이 확정된 뒤에만 판 파일을 지운다. 반환: [SP, 환생 포인트, 성공 여부]
 ## 정산이 끝나야만 성공이다 (지급 · 판 파일 정리 · 정산 기록 삭제까지). 실패하면 판과 SP 는 그대로 두고, 다시 부르면 이어서 정산한다 (P0-02)
+## 이 판이 어떻게 끝났는지: "clear" (D10 정상 클리어) · "gameover" (바닥 한도 초과). 그 밖 (포기 · 환생) 은 빈 값 = 엔딩 · 조각 지급 없음
+var _run_outcome := ""
+
+
 func _bank_run() -> Array:
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
 	if _settled:
 		return [earned, rebirth_earned, true]
-	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false):
+	var payload := EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
+	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false, payload):
 		return [earned, rebirth_earned, false]
 	_settled = true
 	EconomyManager.stat_add("earned_sp", earned)
@@ -627,6 +632,7 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 ## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17). 증강 제안은 없다 (증강은 던전마다 적용)
 func _on_run_cleared() -> void:
 	_running = false
+	_run_outcome = "clear"
 	var got := _bank_run()
 	if not got[2]:
 		_game_over_label.text = "정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 메뉴에서 다시 정산해 주세요"
@@ -645,6 +651,7 @@ func _on_run_cleared() -> void:
 
 func _show_game_over(reason: String) -> void:
 	_running = false
+	_run_outcome = "gameover"
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
 	var got := _bank_run()
 	var earned: int = got[0]

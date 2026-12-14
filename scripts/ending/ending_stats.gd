@@ -20,8 +20,8 @@ var incomplete := false
 
 
 ## 완벽 정리 판정: 바닥 · 가방 · 임시 보관에 아이템이 하나도 없을 때만 참
-static func is_perfect(floor_count: int, bag_count: int, temp_count: int) -> bool:
-	return floor_count <= 0 and bag_count <= 0 and temp_count <= 0
+static func is_perfect(floor_count: int, bag_count: int, temp_count: int, portal_count: int = 0) -> bool:
+	return floor_count <= 0 and bag_count <= 0 and temp_count <= 0 and portal_count <= 0
 
 
 ## 아이템 한 개의 최초 적재를 기록한다. source: "manual" (직접) 또는 "auto" (자동 정리 · 자동 적재 · 주문서 정리)
@@ -39,10 +39,10 @@ func record_store(instance_id: int, source: String) -> bool:
 
 
 ## 던전 정비(수면 종료) 시점의 완벽 정리를 기록한다. 던전당 1회
-func record_perfect(dungeon_no: int, floor_count: int, bag_count: int, temp_count: int) -> bool:
+func record_perfect(dungeon_no: int, floor_count: int, bag_count: int, temp_count: int, portal_count: int = 0) -> bool:
 	if dungeon_no in perfect_dungeons:
 		return false
-	if not is_perfect(floor_count, bag_count, temp_count):
+	if not is_perfect(floor_count, bag_count, temp_count, portal_count):
 		return false
 	perfect_dungeons.append(dungeon_no)
 	return true
@@ -61,8 +61,8 @@ func record_family(family: String) -> void:
 
 
 ## D10 최종 입고 직전 상태를 덮어쓴다 (마지막 전투의 입고 직전 값이 남는다)
-func record_final_tail(floor_count: int, bag_count: int, temp_count: int) -> void:
-	final_tail = {"floor": floor_count, "bag": bag_count, "temp": temp_count}
+func record_final_tail(floor_count: int, bag_count: int, temp_count: int, portal_count: int = 0) -> void:
+	final_tail = {"floor": floor_count, "bag": bag_count, "temp": temp_count, "portal": portal_count}
 
 
 func mark_incomplete() -> void:

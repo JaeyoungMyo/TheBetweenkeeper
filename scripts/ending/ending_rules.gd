@@ -81,7 +81,7 @@ static func fragment_met(id: String, run_stats: Dictionary, ending: Dictionary, 
 			var tail: Dictionary = ending.get("final_tail", {})
 			if tail.is_empty():
 				return false
-			var total := int(tail.get("floor", 0)) + int(tail.get("bag", 0)) + int(tail.get("temp", 0))
+			var total := int(tail.get("floor", 0)) + int(tail.get("bag", 0)) + int(tail.get("temp", 0)) + int(tail.get("portal", 0))
 			return total <= int(t["F05"]["tail_max"])
 	return false
 
@@ -89,7 +89,7 @@ static func fragment_met(id: String, run_stats: Dictionary, ending: Dictionary, 
 ## 판정 진입점.
 ## input: outcome ("clear" | "gameover" | "abandon"), debug (bool), run_stats (Dictionary),
 ##        ending (EndingStats.to_dict()), owned (영구 보유 엔딩 ID 배열), fragments (영구 보유 조각 ID 배열)
-## 반환: auto_grant (자동 획득, 보통 G00 또는 최초 N00), candidates (선택 UI 후보, 우선순위 순),
+## 반환: auto_grant (자동 획득: G00 또는 최초 N00), candidates (선택 후보, 우선순위 순, 자동 지급하지 않음),
 ##        primary (화면에 먼저 보일 결말), fragments_new (이번 판에 새로 얻은 조각), reason (지급 없음 사유)
 static func evaluate(input: Dictionary) -> Dictionary:
 	var out := {"auto_grant": [], "candidates": [], "primary": "", "fragments_new": [], "reason": ""}
@@ -100,17 +100,28 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	if outcome == "abandon":
 		out["reason"] = "abandon"
 		return out
+	if outcome != "clear" and outcome != "gameover":
+		out["reason"] = "unknown_outcome"
+		return out
 	var owned: Array = input.get("owned", [])
 	var owned_frags: Array = input.get("fragments", [])
 	var run_stats: Dictionary = input.get("run_stats", {})
 	var ending: Dictionary = input.get("ending", {})
 	var incomplete := bool(ending.get("incomplete", false))
+
+	# 조각: N00 을 가진 상태에서 시작한 판만 수집한다 (게임오버 · 클리어 공통, 적격 조각은 유지)
+	var frags_new: Array = []
+	if "N00" in owned:
+		for f in FRAGMENT_IDS:
+			if f in owned_frags:
+				continue
+			if fragment_met(f, run_stats, ending, incomplete):
+				frags_new.append(f)
+	out["fragments_new"] = frags_new
+
 	if outcome == "gameover":
 		out["auto_grant"] = ["G00"]
 		out["primary"] = "G00"
-		return out
-	if outcome != "clear":
-		out["reason"] = "unknown_outcome"
 		return out
 
 	# 1) 최초 정상 클리어: N00 자동 획득
@@ -129,15 +140,7 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	if all_hidden and not ("T00" in owned):
 		cands.append("T00")
 
-	# 3) 조각: N00 을 가진 상태에서 시작한 판만 수집한다
-	var frags_new: Array = []
-	if "N00" in owned:
-		for f in FRAGMENT_IDS:
-			if f in owned_frags:
-				continue
-			if fragment_met(f, run_stats, ending, incomplete):
-				frags_new.append(f)
-	out["fragments_new"] = frags_new
+	# H05: 영구 조각 + 이번 판 조각 합산 (N00 보유 상태에서 시작한 판)
 	var all_frags: Array = owned_frags.duplicate()
 	for f in frags_new:
 		all_frags.append(f)
@@ -148,7 +151,7 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	if "N00" in owned and not ("H05" in owned) and frag_count >= int(thresholds()["H05"]["fragment_count"]):
 		cands.append("H05")
 
-	# 4) 나머지 히든 (H01~H04)
+	# 3) 나머지 히든 (H01~H04)
 	var met := {
 		"H01": h01_met(run_stats),
 		"H02": h02_met(run_stats),
@@ -158,7 +161,6 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	for h in ["H01", "H02", "H03", "H04"]:
 		if not (h in owned) and bool(met[h]):
 			cands.append(h)
-	# 우선순위: 히든 H01~H04 를 앞에, H05 · T00 을 뒤에 둔다 (T00 은 가장 위)
 	var ordered: Array = []
 	if "T00" in cands:
 		ordered.append("T00")
@@ -167,7 +169,7 @@ static func evaluate(input: Dictionary) -> Dictionary:
 			ordered.append(h)
 	out["candidates"] = ordered
 
-	# 5) 기본 결말: 자동 획득이 있으면 그것, 없으면 후보 1순위, 없으면 N00
+	# 4) 기본 결말 표시: 자동 획득 > 후보 1순위 > N00
 	if not auto.is_empty():
 		out["primary"] = auto[0]
 	elif not ordered.is_empty():
@@ -175,3 +177,32 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	else:
 		out["primary"] = "N00"
 	return out
+
+
+## 정산 지급 계획. 자동 지급 (auto_grant) + 플레이어가 고른 후보 1개 (selected, "" 이면 없음) + 새 조각만 지급한다.
+## 후보에 없는 ID 는 거절한다 (ok=false). 후보 전체는 candidates 로 돌려주되 지급하지 않는다 (선택 UI 가 생기기 전까지).
+static func plan(ev: Dictionary, selected: String, owned: Array, owned_frags: Array) -> Dictionary:
+	var out := {"endings": [], "fragments": [], "candidates": [], "ok": true, "reason": ""}
+	var cands: Array = ev.get("candidates", [])
+	out["candidates"] = cands.duplicate()
+	for e in ev.get("auto_grant", []):
+		if not (e in owned) and not (e in out["endings"]):
+			out["endings"].append(e)
+	if selected != "":
+		if not (selected in cands):
+			out["ok"] = false
+			out["reason"] = "not_eligible:%s" % selected
+		elif not (selected in owned) and not (selected in out["endings"]):
+			out["endings"].append(selected)
+	for f in ev.get("fragments_new", []):
+		if not (f in owned_frags) and not (f in out["fragments"]):
+			out["fragments"].append(f)
+	return out
+
+
+## 정산 페이로드 (SaveService 저널에 그대로 남는다). 디버그 · 직접 포기 · 환생은 빈 지급.
+static func settle_payload(outcome: String, debug: bool, run_stats: Dictionary, ending: Dictionary, owned: Array, owned_frags: Array) -> Dictionary:
+	if debug or (outcome != "clear" and outcome != "gameover"):
+		return {"endings": [], "fragments": [], "candidates": [], "ok": true, "reason": ""}
+	var ev := evaluate({"outcome": outcome, "debug": false, "run_stats": run_stats, "ending": ending, "owned": owned, "fragments": owned_frags})
+	return plan(ev, "", owned, owned_frags)

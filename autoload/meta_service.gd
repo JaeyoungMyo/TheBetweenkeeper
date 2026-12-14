@@ -15,6 +15,9 @@ var codex_items: Array = []
 var codex_skills: Array = []
 var codex_augments: Array = []
 var codex_scrolls: Array = []
+## 멀티 엔딩 (2단계): 영구 획득 엔딩 ID · 아공간 조각 ID. 정산 확정 때만 바뀐다 (스킬 초기화와 무관)
+var codex_endings: Array = []
+var ending_fragments: Array = []
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 ## values: 레벨별 최종 효과 값 (누적 합산 아님). 값은 data/skills/skills.json 에서 읽는다
@@ -124,10 +127,14 @@ func upgrade(id: String) -> bool:
 ## 판 SP 보너스는 원금에만 한 번 적용하고, 나머지는 sp_residual 에 남긴다 (sp_gain_bonus 와 같은 식)
 ## 환생 포인트 (rebirth_pts) 도 스킬 포인트로 함께 쌓는다 (재화 하나로 통합)
 ## add_rebirth: 환생 정산이면 같은 저장에서 환생 횟수도 올린다. 저장이 실패하면 메모리를 되돌리고 false
-func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0, add_rebirth := false) -> bool:
-	if (run_sp <= 0 and rebirth_pts <= 0) or run_id == 0 or banked_runs.has(run_id):
+## grants: {"endings": [...], "fragments": [...]} 정산 확정 지급 (SP 와 같은 저장에서 한 번에 쓴다). run_id 당 한 번만 반영된다
+func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0, add_rebirth := false, grants: Dictionary = {}) -> bool:
+	var g_end: Array = grants.get("endings", [])
+	var g_frag: Array = grants.get("fragments", [])
+	var has_grants := not g_end.is_empty() or not g_frag.is_empty()
+	if (run_sp <= 0 and rebirth_pts <= 0 and not has_grants) or run_id == 0 or banked_runs.has(run_id):
 		return false
-	var snap := [points, sp_residual, banked_runs.duplicate(), rebirths]
+	var snap := [points, sp_residual, banked_runs.duplicate(), rebirths, codex_endings.duplicate(), ending_fragments.duplicate()]
 	banked_runs.append(run_id)
 	if banked_runs.size() > 50:
 		banked_runs.pop_front()
@@ -138,11 +145,19 @@ func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0, add_rebirth := fal
 	points += run_sp + total + rebirth_pts
 	if add_rebirth:
 		rebirths += 1
+	for e in g_end:
+		if not (e in codex_endings):
+			codex_endings.append(e)
+	for f in g_frag:
+		if not (f in ending_fragments):
+			ending_fragments.append(f)
 	if not save_meta():
 		points = snap[0]
 		sp_residual = snap[1]
 		banked_runs = snap[2]
 		rebirths = snap[3]
+		codex_endings = snap[4]
+		ending_fragments = snap[5]
 		return false
 	return true
 
@@ -298,6 +313,8 @@ func reset_all() -> void:
 	codex_skills = []
 	codex_augments = []
 	codex_scrolls = []
+	codex_endings = []
+	ending_fragments = []
 	unreadable = false
 	if not DebugPlay.active:
 		SafeStore.remove(path)
@@ -338,6 +355,8 @@ func save_meta() -> bool:
 	cfg.set_value("meta", "codex_skills", codex_skills)
 	cfg.set_value("meta", "codex_augments", codex_augments)
 	cfg.set_value("meta", "codex_scrolls", codex_scrolls)
+	cfg.set_value("meta", "codex_endings", codex_endings)
+	cfg.set_value("meta", "ending_fragments", ending_fragments)
 	var ok := SafeStore.commit(path, func(p: String) -> bool: return cfg.save(p) == OK, func(p: String) -> int: return _meta_check(p))
 	save_error = not ok
 	return ok
@@ -361,6 +380,9 @@ func load_meta() -> void:
 	codex_skills = cfg.get_value("meta", "codex_skills", [])
 	codex_augments = cfg.get_value("meta", "codex_augments", [])
 	codex_scrolls = cfg.get_value("meta", "codex_scrolls", [])
+	# 멀티 엔딩 (2단계): 옛 메타 파일에는 키가 없다 → 빈 배열
+	codex_endings = cfg.get_value("meta", "codex_endings", [])
+	ending_fragments = cfg.get_value("meta", "ending_fragments", [])
 
 
 ## 도감 기록: 처음 얻을 때 한 번만 적고 저장한다
