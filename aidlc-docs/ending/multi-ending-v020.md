@@ -132,3 +132,34 @@
 - 후보에 없는 ID 선택은 거절 (`ok = false`, 지급 없음).
 - T00 은 H01~H05 가 시작 시점에 모두 있어야 한다. 같은 판의 마지막 히든 획득으로는 진입하지 않는다.
 - 이미 보유한 엔딩 · 조각은 다시 지급하지 않는다.
+
+## 11. 3단계 구현 기록 (히든 선택 · 도감 엔딩 탭)
+
+### 11.1 정책 변경 (2단계 대비)
+| 항목 | 2단계 | 3단계 (이번) | 이유 |
+|---|---|---|---|
+| 최초 클리어 (N00 미보유) | 히든 후보도 표시 | N00 자동만, 히든 후보 없음 | 우선순위 1: N00 과 히든 동시 지급 금지. 미선택 후보는 이월하지 않음 |
+| T00 | 후보 (자동 지급 금지) | 후보 아님. `t00_branch` 표시만 | 이번 단계는 T00 지급 · 진입 금지 (5단계 연결 분기점) |
+| 선택 후보 수 | — | 2개 이상 선택 UI, 1개 자동 확정, 0개 N00 일반 | 우선순위 3~5 |
+
+### 11.2 상태 보관
+- 선택 대기는 **판 저장** (`EconomyManager.ending_choice` = {ev, sel}, 저장 지점 `ending_choice`). 영구 메타 (`pending_endings`) 는 만들지 않는다.
+- 확정 (sel) 은 정산 전에 판 저장에 먼저 남긴다. 정산 실패 · 강제 종료 후에도 같은 ID 로 정산을 이어간다.
+- 판 저장 스키마에 키 `ending_choice` 를 추가했다 (없으면 빈 값). 구형 저장은 그대로 열린다. 정산 저널 (jv) 은 바꾸지 않았다.
+- 복구 (`game_room._continue_game` → `resume_ending_choice`) 는 D10 전투 · 입고 · 증강을 다시 돌리지 않는다.
+
+### 11.3 구현 파일
+- `scripts/ending/ending_rules.gd`: `evaluate` (우선순위 · t00_branch), `settle_payload(..., selected)`, `auto_pick`, `needs_choice`, `final_id`
+- `scripts/ending/ending_codex.gd` (새 파일): 엔딩 8종 · 조각 5종 문구, 도감 항목 · 요약 (읽기 전용)
+- `scripts/ui/ending_choice.gd` (새 파일): 선택 화면 (1280×720 중앙, 카드 · 확정 분리, 입력 잠금, ESC 차단)
+- `scripts/ui_dungeon/dungeon_ui.gd`: `_on_run_cleared` (판정 → 선택 또는 정산), `_on_choice_confirmed`, `_settle_clear`, `_finish_clear`, `resume_ending_choice`
+- `scripts/storage/game_room.gd`: 저장 지점 `ending_choice` 복구 분기
+- `scripts/ui/codex_panel.gd`: 5번째 탭 "엔딩" (지급 없음)
+- `scripts/ui/main_menu.gd`: 선택 전 판을 새 게임으로 포기할 때 SP · 기억 조각 손실 안내
+- `autoload/economy_manager.gd`: `ending_choice`, `final_ending` (reset_run 에서 비움)
+- `scripts/save/save_data.gd`: `ending_choice` 저장 · 복구
+
+### 11.4 미구현 · 남은 항목
+- 도감 "다시 보기" 버튼: 진입점 없음 (END-TEST-23)
+- 엔딩 재생 연결: `EconomyManager.final_ending` 까지만 전달. 엔딩 씬은 변경하지 않았다 (4단계)
+- 기억 조각 이름: 기획 문구를 이름과 힌트에 같이 사용 (기획에 이름·힌트가 따로 없어 임시 판단)

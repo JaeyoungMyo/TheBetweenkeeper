@@ -136,6 +136,24 @@ func load_save() -> Dictionary:
 	return _restore(d)
 
 
+## 판 저장의 지점 이름만 읽는다 (상태를 바꾸지 않는다: load_save 와 달리 복구하지 않음). 없거나 읽지 못하면 ""
+func peek_point() -> String:
+	if DebugPlay.active:
+		var text := _read_memory()
+		if text == "":
+			return ""
+		var dd := SaveData.migrate(SaveCodec.decode(text))
+		return str(dd.get("point", "")) if not dd.is_empty() else ""
+	if not FileAccess.file_exists(path):
+		return ""
+	var f := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SaveCodec.KEY)
+	if f == null:
+		return ""
+	var d := SaveData.migrate(SaveCodec.decode(f.get_as_text()))
+	f.close()
+	return str(d.get("point", "")) if not d.is_empty() else ""
+
+
 func _restore(d: Dictionary) -> Dictionary:
 	SaveData.restore(d)
 	tutorial_done = bool(d["tutorial_done"])

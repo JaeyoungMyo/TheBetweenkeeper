@@ -596,12 +596,13 @@ func _on_floor_overflow(count: int) -> void:
 var _run_outcome := ""
 
 
-func _bank_run() -> Array:
+## plan 이 비어 있으면 결과 종류 (게임오버 · 클리어) 로 지급을 계산한다. 선택 확정 뒤에는 확정된 plan 을 그대로 넘긴다
+func _bank_run(plan: Dictionary = {}) -> Array:
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
 	if _settled:
 		return [earned, rebirth_earned, true]
-	var payload := EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
+	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
 	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false, payload):
 		return [earned, rebirth_earned, false]
 	_settled = true
@@ -629,24 +630,122 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 		room.growth.open_run_end(Callable())
 
 
-## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17). 증강 제안은 없다 (증강은 던전마다 적용)
+## FR-31: 마지막 던전 클리어. 엔딩 판정 후 (후보 2개 이상이면) 선택 화면으로, 아니면 바로 정산한다. 증강 제안은 없다 (증강은 던전마다 적용)
 func _on_run_cleared() -> void:
 	_running = false
 	_run_outcome = "clear"
-	var got := _bank_run()
-	if not got[2]:
-		_game_over_label.text = "정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 메뉴에서 다시 정산해 주세요"
+	_clear_ev = EndingRules.evaluate(_clear_inputs())
+	if EndingRules.needs_choice(_clear_ev):
+		EconomyManager.ending_choice = {"ev": _clear_ev, "sel": ""}
+		_open_ending_choice(true)
+		return
+	_settle_clear(EndingRules.auto_pick(_clear_ev))
+
+
+## 엔딩 판정 입력 (정산 전 상태 그대로. 디버그 판은 지급 없음)
+func _clear_inputs() -> Dictionary:
+	return {"outcome": "clear", "debug": DebugPlay.active, "run_stats": EconomyManager.run_stats, "ending": EconomyManager.ending.to_dict(),
+		"owned": MetaService.codex_endings, "fragments": MetaService.ending_fragments}
+
+
+## 선택 화면 (정산 전). save_first 이면 대기 상태를 먼저 판 저장에 남긴다. 저장 실패 시 화면에 알리고 확정 때 다시 저장한다
+func _open_ending_choice(save_first: bool) -> void:
+	var saved := true
+	if save_first:
+		saved = SaveService.save_point("ending_choice")
+	if room != null:
+		room.close_inventory()
+	_choice = EndingChoice.new()
+	add_child(_choice)
+	_choice.confirmed.connect(_on_choice_confirmed)
+	_choice.open(EconomyManager.ending_choice.get("ev", {}).get("candidates", []))
+	if not saved:
+		_choice.show_error("선택 대기 상태를 저장하지 못했습니다. 저장 공간을 확인한 뒤 엔딩을 선택하면 다시 저장합니다")
+	get_tree().paused = true
+
+
+## 확정 (한 번만 받는다). 확정 결과를 판 저장에 먼저 남긴 뒤 정산한다. 정산 실패 시 같은 확정 결과로 다시 시도한다
+func _on_choice_confirmed(id: String) -> void:
+	var choice := EconomyManager.ending_choice
+	if choice.is_empty():
+		return
+	var sel := str(choice.get("sel", ""))
+	if sel == "":
+		var pl := EndingRules.plan(_clear_ev, id, MetaService.codex_endings, MetaService.ending_fragments)
+		if not bool(pl["ok"]):
+			_choice.show_error("이 엔딩은 이번 판에서 고를 수 없습니다")
+			return
+		choice["sel"] = id
+		EconomyManager.ending_choice = choice
+		if not SaveService.save_point("ending_choice"):
+			choice["sel"] = ""
+			EconomyManager.ending_choice = choice
+			_choice.show_error("선택을 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요")
+			return
+		sel = id
+	_settle_clear(sel)
+
+
+## 클리어 정산: sel 로 계획을 만들어 정산한다 (선택 없이 호출하면 자동 지급만)
+func _settle_clear(sel: String) -> void:
+	var pl := EndingRules.plan(_clear_ev, sel, MetaService.codex_endings, MetaService.ending_fragments)
+	if not bool(pl["ok"]):
+		_show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다")
+		return
+	var got := _bank_run(pl)
+	if got[2]:
+		EconomyManager.final_ending = EndingRules.final_id(_clear_ev, sel)
+		EconomyManager.ending_choice = {}
+	_finish_clear(got)
+
+
+func _show_clear_failure(text: String) -> void:
+	if _choice != null:
+		_choice.show_error(text)
+	else:
+		_game_over_label.text = text
 		_game_over.visible = true
 		get_tree().paused = true
+
+
+func _finish_clear(got: Array) -> void:
+	if not got[2]:
+		_show_clear_failure("정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요")
 		return
+	if _choice != null:
+		_choice.queue_free()
+		_choice = null
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
-	room.close_inventory()
+	if room != null:
+		room.close_inventory()
 	if run_clear_auto_return:
 		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
 			get_tree().paused = false
 			get_tree().change_scene_to_file(ENDING_SCENE))
+
+
+## 이어하기 (저장 지점 "ending_choice"): 던전 전투 · 입고 · 증강은 다시 돌리지 않고 대기 중인 선택부터 이어간다
+func resume_ending_choice() -> void:
+	var choice := EconomyManager.ending_choice
+	_running = false
+	_run_outcome = "clear"
+	_clear_ev = choice.get("ev", {}) if choice.get("ev") is Dictionary else {}
+	if _clear_ev.is_empty():
+		_clear_ev = EndingRules.evaluate(_clear_inputs())
+	var sel := str(choice.get("sel", ""))
+	if sel != "":
+		_settle_clear(sel)
+		return
+	if not EndingRules.needs_choice(_clear_ev):
+		_settle_clear(EndingRules.auto_pick(_clear_ev))
+		return
+	_open_ending_choice(false)
+
+
+var _clear_ev: Dictionary = {}
+var _choice: EndingChoice
 
 
 func _show_game_over(reason: String) -> void:

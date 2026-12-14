@@ -51,3 +51,13 @@
 | `tests/save_safety/restart_probe.gd` | 별도 프로세스 재시작 검증 (임시본 단독 복구) |
 | `tools/balance/run_balance.gd` | 밸런스 시뮬레이션 (`tools/balance/README.md`) |
 | `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd` | 관련 테스트만 빠르게 |
+
+## 멀티 엔딩 (v0.20.0)
+| 흐름 | 규칙 · 계산 | 상태 · 기록 | 화면 · 진입 |
+|---|---|---|---|
+| 판 안 통계 · 판정 | `EndingRules` (`evaluate`, `plan`, `settle_payload`, `auto_pick`, `needs_choice`, `final_id`), `EndingStats` | `EconomyManager.ending`, `EconomyManager.ending_choice` (선택 대기, 판 저장 `ending_choice`) | `dungeon_ui.gd`: `_on_run_cleared`, `_open_ending_choice`, `_on_choice_confirmed`, `_settle_clear`, `_finish_clear`, `resume_ending_choice`; `game_room.gd` `_continue_game` (저장 지점 `ending_choice`) |
+| 히든 선택 화면 | `EndingCodex.CHOICE_TEXT`, `choice_order` | 선택 · 확정은 화면에서만 (정산 전) | `scripts/ui/ending_choice.gd` (`EndingChoice`) |
+| 도감 엔딩 탭 · 기억 조각 | `EndingCodex` (`entries`, `summary`) | 읽기 전용 (`MetaService.codex_endings`, `ending_fragments`) | `codex_panel.gd` 5번째 탭 "엔딩" |
+| 정산 · 영구 기록 | `SaveService.settle_complete` (payload), `MetaService.bank` | 정산 저널 `settlement.cfg` (jv=2) | `dungeon_ui._bank_run` |
+| 새 게임 포기 안내 | — | — | `main_menu.gd` `_open_new_game_confirm` (선택 대기 판이면 손실 문구 추가) |
+| 엔딩 진입 ID | — | `EconomyManager.final_ending` (4단계에서 소비) | `scripts/ending/ending.gd` (아직 변경 없음) |

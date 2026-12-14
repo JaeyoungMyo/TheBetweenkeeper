@@ -4,7 +4,7 @@
 class_name CodexPanel
 extends Control
 
-const TABS := ["아이템", "주문서", "스킬", "증강"]
+const TABS := ["아이템", "주문서", "스킬", "증강", "엔딩"]
 ## 주문서 탭: 효과 표 (효과 id, 이름, 설명). 발동하면 기록된다
 const SCROLL_DESC := {
 	"speed_x2": "30초 동안 이동 속도 2배",
@@ -209,6 +209,8 @@ func refresh() -> void:
 		_entries[k]["index"] = k
 	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
+	if _tab == 4:
+		_summary.text = EndingCodex.summary(MetaService.codex_endings, MetaService.ending_fragments)
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -271,6 +273,13 @@ func _build_entries() -> Array:
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
 					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _png(str(AUGMENT_ICON.get(id, ""))), "drawn": str(AUGMENT_ICON.get(id, "")), "edge": r[1]})
+		4:
+			# 엔딩 8종 + 기억 조각 5종. 조회만 한다 (지급 · 수집 없음). 미획득은 이름 · 썸네일 없이 힌트만
+			for x: Dictionary in EndingCodex.entries(MetaService.codex_endings, MetaService.ending_fragments):
+				var is_frag := str(x["kind"]) == "fragment"
+				out.append({"key": str(x["id"]), "got": bool(x["got"]), "group": "", "name": str(x["name"]),
+					"tag": "기억 조각" if is_frag else "엔딩", "cell": "기억" if is_frag else str(x["name"]),
+					"tag_color": LAVENDER, "desc": str(x["hint"]), "hint": str(x["hint"]), "tex": null, "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
 
 
@@ -342,7 +351,8 @@ func _cell(e: Dictionary, index: int) -> Panel:
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			p.add_child(t)
 		elif bool(e.get("name_only", false)):
-			var nm := _label(str(e["name"]), 16, GOLD)
+			var nm := _label(str(e.get("cell", e["name"])), 16, GOLD)
+			nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			nm.size = Vector2(CELL, CELL)
@@ -403,8 +413,10 @@ func _show_detail(e: Dictionary) -> void:
 		_d_desc.text = ""
 	elif got:
 		_d_desc.text = str(e.get("desc", ""))
+	elif _tab == 4:
+		_d_desc.text = str(e.get("hint", ""))
 	else:
-		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다."][_tab]
+		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다.", ""][_tab]
 
 
 ## 방향키: ←→ 는 칸 순서대로 (줄 끝에서 다음 줄로), ↑↓ 는 위아래로 가장 가까운 칸 (묶음 사이도 넘어간다)

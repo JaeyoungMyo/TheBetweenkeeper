@@ -18,6 +18,10 @@ var run_sp := 0
 var run_stats: Dictionary = {}
 ## 멀티 엔딩 1단계: 이번 판의 엔딩 판정용 통계 (판 안에서만 쓴다, EndingStats)
 var ending: EndingStats = EndingStats.new()
+## 히든 선택 대기 (정산 전). {"ev": 판정 결과, "sel": 확정한 ID 또는 ""}. 비어 있으면 대기 없음
+var ending_choice: Dictionary = {}
+## 정산이 끝난 뒤 엔딩 진입부에 넘기는 최종 엔딩 ID (T00 등 미구현 엔딩은 임시 처리)
+var final_ending := ""
 ## 주문서 정리처럼 자동으로 적재되는 경로가 출처를 덮어쓸 때만 쓴다 ("auto"). 빈 문자열이면 ItemManager.action_source 를 본다
 var ending_source_override := ""
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
@@ -40,6 +44,8 @@ func _init() -> void:
 
 ## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
 func reset_run(enable_v22 := false) -> void:
+	ending_choice = {}
+	final_ending = ""
 	augments = {}
 	shelves_full = false
 	run_rebirth = 0

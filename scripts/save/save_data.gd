@@ -82,6 +82,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"sleep_left": _sleep_checkpoint(),
 		"shelves": shelves,
 		"ext": DungeonManager.ext_capture(),
+		"ending_choice": EconomyManager.ending_choice.duplicate(true),
 	}
 
 
@@ -125,6 +126,8 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
 	EconomyManager.run_stats = d.get("run_stats", {}) if d.get("run_stats", {}) is Dictionary else {}
 	# 멀티 엔딩 1단계: 옛 저장에는 판 안 엔딩 통계가 없다 → 조각 · H03 · H04 판정을 하지 않는다 (허위 달성 방지)
+	# 히든 선택 대기 (없으면 빈 값): 저장 지점 "ending_choice" 에서만 채워진다
+	EconomyManager.ending_choice = d.get("ending_choice", {}).duplicate(true) if d.get("ending_choice") is Dictionary else {}
 	if d.has("ending"):
 		EconomyManager.ending = EndingStats.from_dict(d["ending"])
 	else:

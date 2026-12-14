@@ -194,7 +194,11 @@ func _open_new_game_confirm() -> void:
 		add_child(_confirm)
 		_confirm.confirmed.connect(_start_new_game)
 		_confirm.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
-	_confirm.open(tr("진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다."))
+	var text := tr("진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다.")
+	# 엔딩 선택을 아직 하지 않은 판이면 정산되지 않은 SP 와 기억 조각이 사라진다는 점을 알린다
+	if SaveService.peek_point() == "ending_choice":
+		text += tr("\n엔딩 선택을 마치지 않은 판입니다. 포기하면 이번 판의 SP와 기억 조각은 정산되지 않습니다.")
+	_confirm.open(text)
 
 
 func _notice(text: String) -> void:

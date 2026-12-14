@@ -92,7 +92,7 @@ static func fragment_met(id: String, run_stats: Dictionary, ending: Dictionary, 
 ## 반환: auto_grant (자동 획득: G00 또는 최초 N00), candidates (선택 후보, 우선순위 순, 자동 지급하지 않음),
 ##        primary (화면에 먼저 보일 결말), fragments_new (이번 판에 새로 얻은 조각), reason (지급 없음 사유)
 static func evaluate(input: Dictionary) -> Dictionary:
-	var out := {"auto_grant": [], "candidates": [], "primary": "", "fragments_new": [], "reason": ""}
+	var out := {"auto_grant": [], "candidates": [], "primary": "", "fragments_new": [], "reason": "", "t00_branch": false}
 	var outcome := String(input.get("outcome", ""))
 	if bool(input.get("debug", false)):
 		out["reason"] = "debug"
@@ -124,22 +124,25 @@ static func evaluate(input: Dictionary) -> Dictionary:
 		out["primary"] = "G00"
 		return out
 
-	# 1) 최초 정상 클리어: N00 자동 획득
+	# 1) 최초 정상 클리어: N00 자동 획득. 이 판에는 히든 후보를 만들지 않는다 (N00 과 히든 동시 지급 금지, 미선택 이월 없음)
 	var auto: Array = []
 	if not ("N00" in owned):
 		auto.append("N00")
 	out["auto_grant"] = auto
+	out["primary"] = "N00"
 
-	# 2) 히든 후보 (아직 없는 것만)
-	var cands: Array = []
-	# T00: H01~H05 전부 영구 보유 상태에서 시작한 판만 자격 (같은 판의 마지막 히든 획득은 반영하지 않는다)
-	var all_hidden := true
+	# T00 분기점: N00 + H01~H05 를 시작 시점에 모두 가진 판. 이번 단계는 지급 · 진입하지 않고 표시만 남긴다
+	var all_hidden := "N00" in owned
 	for h in HIDDEN_IDS:
 		if not (h in owned):
 			all_hidden = false
-	if all_hidden and not ("T00" in owned):
-		cands.append("T00")
+	out["t00_branch"] = all_hidden and not ("T00" in owned)
+	if not auto.is_empty():
+		out["candidates"] = []
+		return out
 
+	# 2) 히든 후보 H01~H05 (아직 없는 것만, 시작 시점 보유 기준)
+	var cands: Array = []
 	# H05: 영구 조각 + 이번 판 조각 합산 (N00 보유 상태에서 시작한 판)
 	var all_frags: Array = owned_frags.duplicate()
 	for f in frags_new:
@@ -150,8 +153,6 @@ static func evaluate(input: Dictionary) -> Dictionary:
 			frag_count += 1
 	if "N00" in owned and not ("H05" in owned) and frag_count >= int(thresholds()["H05"]["fragment_count"]):
 		cands.append("H05")
-
-	# 3) 나머지 히든 (H01~H04)
 	var met := {
 		"H01": h01_met(run_stats),
 		"H02": h02_met(run_stats),
@@ -162,20 +163,12 @@ static func evaluate(input: Dictionary) -> Dictionary:
 		if not (h in owned) and bool(met[h]):
 			cands.append(h)
 	var ordered: Array = []
-	if "T00" in cands:
-		ordered.append("T00")
-	for h in ["H01", "H02", "H03", "H04", "H05"]:
+	for h in HIDDEN_IDS:
 		if h in cands:
 			ordered.append(h)
 	out["candidates"] = ordered
-
-	# 4) 기본 결말 표시: 자동 획득 > 후보 1순위 > N00
-	if not auto.is_empty():
-		out["primary"] = auto[0]
-	elif not ordered.is_empty():
+	if not ordered.is_empty():
 		out["primary"] = ordered[0]
-	else:
-		out["primary"] = "N00"
 	return out
 
 
@@ -201,8 +194,29 @@ static func plan(ev: Dictionary, selected: String, owned: Array, owned_frags: Ar
 
 
 ## 정산 페이로드 (SaveService 저널에 그대로 남는다). 디버그 · 직접 포기 · 환생은 빈 지급.
-static func settle_payload(outcome: String, debug: bool, run_stats: Dictionary, ending: Dictionary, owned: Array, owned_frags: Array) -> Dictionary:
+static func settle_payload(outcome: String, debug: bool, run_stats: Dictionary, ending: Dictionary, owned: Array, owned_frags: Array, selected := "") -> Dictionary:
 	if debug or (outcome != "clear" and outcome != "gameover"):
 		return {"endings": [], "fragments": [], "candidates": [], "ok": true, "reason": ""}
 	var ev := evaluate({"outcome": outcome, "debug": false, "run_stats": run_stats, "ending": ending, "owned": owned, "fragments": owned_frags})
-	return plan(ev, "", owned, owned_frags)
+	return plan(ev, selected if selected != "" else auto_pick(ev), owned, owned_frags)
+
+
+## 후보가 정확히 1개면 플레이어 선택 없이 그 엔딩으로 확정한다. 0개 · 2개 이상이면 "" (2개 이상은 선택 화면이 필요하다)
+static func auto_pick(ev: Dictionary) -> String:
+	var cands: Array = ev.get("candidates", [])
+	return str(cands[0]) if cands.size() == 1 else ""
+
+
+## 후보가 2개 이상이면 정산 전에 선택 화면을 연다
+static func needs_choice(ev: Dictionary) -> bool:
+	return (ev.get("candidates", []) as Array).size() >= 2
+
+
+## 엔딩 진입에 넘기는 최종 엔딩 ID: 자동 지급 (게임오버 G00 · 최초 N00) > 선택 확정 · 1개 자동 확정 > 기본 N00
+static func final_id(ev: Dictionary, selected: String) -> String:
+	if selected != "":
+		return selected
+	var auto: Array = ev.get("auto_grant", [])
+	if not auto.is_empty():
+		return str(auto[0])
+	return str(ev.get("primary", "N00"))

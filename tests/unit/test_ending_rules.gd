@@ -22,7 +22,7 @@ func test_first_clear_grants_n00_even_if_hidden_met() -> void:
 	var r := _eval("clear", {"intake": 10, "sold": 10}, _ending(), [])
 	expect(r["auto_grant"] == ["N00"], "first clear grants N00 automatically")
 	expect(r["primary"] == "N00", "N00 is primary on first clear")
-	expect("H01" in r["candidates"], "H01 still offered as candidate")
+	expect(r["candidates"].is_empty(), "first clear: no hidden candidate (N00 auto, no simultaneous grant)")
 
 
 func test_repeat_clear_without_conditions_defaults_to_n00() -> void:
@@ -131,20 +131,22 @@ func test_fragment_fail_thresholds() -> void:
 	expect(not EndingRules.fragment_met("F02", {}, ok.to_dict(), false), "3 fails fails")
 
 
-func test_t00_requires_all_five_hidden_at_run_start() -> void:
+func test_t00_branch_flag_only_never_a_candidate() -> void:
+	# 3단계: T00 은 분기점 표시만 남긴다. 후보 · 지급 모두 없다
 	var all_h := ["N00", "H01", "H02", "H03", "H04", "H05"]
 	var r := _eval("clear", {}, _ending(), all_h)
-	expect("T00" in r["candidates"], "T00 candidate when H01-H05 owned")
+	expect(bool(r["t00_branch"]), "branch when N00 + H01-H05 owned at start")
+	expect(not ("T00" in r["candidates"]) and not ("T00" in r["auto_grant"]), "T00 never candidate or granted")
 	var four := _eval("clear", {}, _ending(), ["N00", "H01", "H02", "H03", "H04"])
-	expect(not ("T00" in four["candidates"]), "four hidden not enough")
+	expect(not bool(four["t00_branch"]), "four hidden: no branch")
 	var owned_t := _eval("clear", {}, _ending(), all_h + ["T00"])
-	expect(not ("T00" in owned_t["candidates"]), "T00 not offered again")
+	expect(not bool(owned_t["t00_branch"]), "T00 already owned: no branch")
 
 
 func test_t00_not_same_run_as_last_hidden() -> void:
-	# 마지막 히든 (H05) 은 이번 판에서 얻는 것이므로 T00 자격은 시작 시점 기준으로 없다
+	# 마지막 히든 (H05) 은 이번 판에서 얻는 것이므로 T00 분기는 시작 시점 기준으로 없다
 	var r := _eval("clear", {}, _ending(), ["N00", "H01", "H02", "H03", "H04"])
-	expect(not ("T00" in r["candidates"]), "H05 only earned this run -> no T00 this run")
+	expect(not bool(r["t00_branch"]), "H05 only earned this run -> no T00 branch this run")
 
 
 func test_incomplete_stats_block_h03_h04_and_fragments() -> void:
@@ -169,4 +171,4 @@ func test_primary_order_when_new_hidden_and_first_clear() -> void:
 	s.perfect_dungeons = [1, 2, 3, 4, 5, 6]
 	var r := _eval("clear", {"intake": 10, "sold": 10}, s.to_dict(), [])
 	expect(r["primary"] == "N00", "first clear primary is N00 even with H03 met")
-	expect("H03" in r["candidates"], "H03 listed for selection")
+	expect(r["candidates"].is_empty(), "H03 met on first clear is not carried over or offered")

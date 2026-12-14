@@ -34,7 +34,10 @@ func _continue_game(ui: DungeonUi) -> void:
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 		return
 	restore_layout(d["shelves"])
-	if d["point"] == "dungeon_clear":
+	if d["point"] == "ending_choice":
+		# 히든 선택 대기 중 저장: 전투 · 입고 · 증강을 다시 돌리지 않고 선택 화면부터 잇는다
+		ui.resume_ending_choice()
+	elif d["point"] == "dungeon_clear":
 		ui.resume_at_village(d.get("sleep_left"))
 	else:
 		ui.resume_next_dungeon()
