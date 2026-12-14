@@ -195,6 +195,13 @@ static func settle_confirmed() -> bool:
 	# END-QA-04: 성공 여부는 이 판의 지급 기록 (banked_runs) 으로만 판정한다. 도감의 T00 소유만으로는 성공이 아니다
 	if EconomyManager.run_id != 0 and MetaService.banked_runs.has(EconomyManager.run_id):
 		return TARGET in MetaService.codex_endings
+	# R5 QA-03: 같은 판의 대기 저널이 있으면 그 값을 우선한다. 저널 값이 이 판 (SP · 환생 · 지급 대상) 과 어긋나면 지급 · 덮어쓰기 없이 보존한다
+	var pend := SaveService.settlement_pending()
+	if not pend.is_empty() and int(pend.get("run_id", -1)) == EconomyManager.run_id:
+		var pg: Dictionary = pend.get("grants", {})
+		if int(pend.get("sp", -1)) != EconomyManager.run_sp or int(pend.get("rebirth", -1)) != 0 or (pg.get("endings", []) as Array) != [TARGET]:
+			return false
+		return SaveService.settle_complete(int(pend["sp"]), int(pend["run_id"]), int(pend["rebirth"]), false, pg)
 	var p: Dictionary = EconomyManager.true_plan
 	if not plan_valid(p, EconomyManager.run_id, EconomyManager.run_sp, MetaService.codex_endings):
 		return false

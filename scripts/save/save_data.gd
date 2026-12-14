@@ -26,7 +26,17 @@ static func is_valid(d: Dictionary) -> bool:
 	for key in REQUIRED:
 		if not d.has(key):
 			return false
+	# 5-4-R5 QA-03: 값을 int() 로 바꾸기 전에 원시 자료형을 본다. 문자열 · bool · 소수 · 비유한 값은 거부 (JSON 정수 실수형은 허용)
+	for key in ["run_sp", "run_rebirth", "run_id"]:
+		if d.has(key) and not _raw_whole(d[key]):
+			return false
 	return d["items"] is Array and d["shelves"] is Array
+
+
+static func _raw_whole(v: Variant) -> bool:
+	if v is int:
+		return true
+	return v is float and is_finite(v) and v == floor(v)
 
 
 ## 아이템 상태 저장값. 전달 선반 · 들고 있는 아이템은 바닥 (incoming) 으로 되돌린다 (BR-U5-06)
