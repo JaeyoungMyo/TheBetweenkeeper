@@ -5656,3 +5656,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: 가방 목록이 저장되지 않던 원인을 찾아 선택 키 carried 로 저장 · 복원, 선반 위치 pos 저장 · 복원 추가. 저장 왕복 테스트 test_ending_state_5_4r3 (1건). 기존 D07 테스트는 복원된 가방 아이템 대신 방금 주운 아이템으로 두 번째 보관을 시험하도록 조정 (중복 보상 없음 검증은 유지). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: 바닥 · TEMP · DELIVERED 상세, 실제 재접속 UID 비교, QA-06 POST 실패 별도 프로세스, scene_chain 확장.
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-78
+
+---
+
+## 5-4-R3 QA-06 별도 프로세스 재개
+**Timestamp**: 2026-12-14T21:44:01+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: restart_probe 에 post_prepare · post_verify 추가 (지급 후 POST 저장 전 종료 → 새 프로세스에서 CONFIRMED 유지, 추가 지급 없이 POST 저장). verify_all probe 6개로 편입. verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 14/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내 검증, scene_chain 확장 (finish_battle · ESC · 재접속).
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-79
