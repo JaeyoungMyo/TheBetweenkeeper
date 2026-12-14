@@ -22,6 +22,10 @@ var SKILLS: Array = []
 var POINT_RULES: Dictionary = {}
 ## 정수 잔여분 (판 SP 보너스의 나머지, 0~99). 프로필에 저장한다
 var sp_residual := 0
+## 마지막 저장 실패 (v0.19.0 TECH-001). 정산은 이 값이 참이면 run 파일을 지우지 않는다
+var save_error := false
+## 메타 파일이 있으나 읽을 수 없다 (백업도 없음). 이때는 덮어쓰지 않는다 (0 포인트 프로필로 덮어쓰기 방지)
+var unreadable := false
 
 
 func _init() -> void:
@@ -104,9 +108,11 @@ func upgrade(id: String) -> bool:
 ## 반환: 새로 받았으면 true. 판 번호가 없으면 (옛 저장) 적립하지 않는다 (복사로 무제한 적립 방지)
 ## 판 SP 보너스는 원금에만 한 번 적용하고, 나머지는 sp_residual 에 남긴다 (sp_gain_bonus 와 같은 식)
 ## 환생 포인트 (rebirth_pts) 도 스킬 포인트로 함께 쌓는다 (재화 하나로 통합)
-func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0) -> bool:
+## add_rebirth: 환생 정산이면 같은 저장에서 환생 횟수도 올린다. 저장이 실패하면 메모리를 되돌리고 false
+func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0, add_rebirth := false) -> bool:
 	if (run_sp <= 0 and rebirth_pts <= 0) or run_id == 0 or banked_runs.has(run_id):
 		return false
+	var snap := [points, sp_residual, banked_runs.duplicate(), rebirths]
 	banked_runs.append(run_id)
 	if banked_runs.size() > 50:
 		banked_runs.pop_front()
@@ -115,7 +121,14 @@ func bank(run_sp: int, run_id: int = 0, rebirth_pts: int = 0) -> bool:
 	if pct > 0 and run_sp > 0:
 		sp_residual = (run_sp * pct + sp_residual) % 100
 	points += run_sp + total + rebirth_pts
-	save_meta()
+	if add_rebirth:
+		rebirths += 1
+	if not save_meta():
+		points = snap[0]
+		sp_residual = snap[1]
+		banked_runs = snap[2]
+		rebirths = snap[3]
+		return false
 	return true
 
 
@@ -270,13 +283,34 @@ func reset_all() -> void:
 	codex_skills = []
 	codex_augments = []
 	codex_scrolls = []
-	if FileAccess.file_exists(path) and not DebugPlay.active:
-		DirAccess.remove_absolute(path)
+	unreadable = false
+	if not DebugPlay.active:
+		SafeStore.remove(path)
+		SafeStore.remove(SafeStore.tmp_of(path))
+		SafeStore.remove(SafeStore.bak_of(path))
 
 
-func save_meta() -> void:
+## 메타 파일 형식 검사 (ConfigFile + meta 절)
+func _meta_check(p: String) -> int:
+	if not SafeStore.exists(p):
+		return SafeStore.Status.MISSING
+	var f := FileAccess.open(p, FileAccess.READ)
+	if f == null:
+		return SafeStore.Status.IO_ERROR
+	f.close()
+	var cfg := ConfigFile.new()
+	if cfg.load(p) != OK or not cfg.has_section("meta"):
+		return SafeStore.Status.CORRUPT
+	return SafeStore.Status.OK
+
+
+## 영구 데이터 쓰기: 임시본 검증 후 교체 (SafeStore). 실패하면 false 와 save_error
+func save_meta() -> bool:
 	if DebugPlay.active:
-		return  # 테스트 모드: 영구 데이터 파일을 쓰지 않는다
+		return true  # 테스트 모드: 영구 데이터 파일을 쓰지 않는다
+	if unreadable:
+		save_error = true
+		return false
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "points", points)
 	cfg.set_value("meta", "rebirths", rebirths)
@@ -287,12 +321,19 @@ func save_meta() -> void:
 	cfg.set_value("meta", "codex_skills", codex_skills)
 	cfg.set_value("meta", "codex_augments", codex_augments)
 	cfg.set_value("meta", "codex_scrolls", codex_scrolls)
-	cfg.save(path)
+	var ok := SafeStore.commit(path, func(p: String) -> bool: return cfg.save(p) == OK, func(p: String) -> int: return _meta_check(p))
+	save_error = not ok
+	return ok
 
 
 func load_meta() -> void:
+	var st := SafeStore.resolve(path, func(p: String) -> int: return _meta_check(p))
+	unreadable = st == SafeStore.Status.CORRUPT or st == SafeStore.Status.IO_ERROR
+	if st != SafeStore.Status.OK:
+		return
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
+		unreadable = true
 		return
 	points = int(cfg.get_value("meta", "points", 0))
 	rebirths = int(cfg.get_value("meta", "rebirths", 0))

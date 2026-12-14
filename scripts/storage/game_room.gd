@@ -8,7 +8,6 @@ func _ready() -> void:
 	if GameSession.continue_requested:
 		_continue_game(ui)
 	else:
-		SaveService.delete_save()
 		ui.start_run()
 		if GameSession.debug_dungeon:
 			_setup_debug_dungeon()
@@ -27,10 +26,9 @@ func _setup_debug_dungeon() -> void:
 func _continue_game(ui: DungeonUi) -> void:
 	var d := SaveService.load_save()
 	if d.is_empty():
-		# 손상된 저장은 지운다 (지우지 않으면 이어하기가 계속 살아 있다)
-		SaveService.delete_save()
-		show_message("저장 파일이 손상되어 새 게임으로 시작합니다")
-		ui.start_run()
+		# 읽지 못한 저장은 지우거나 새 판으로 덮어쓰지 않는다 (SafeStore 가 원본을 보존). 메인 메뉴로 돌아가 안내한다
+		SaveService.notice = tr("저장 파일을 읽을 수 없어 보존했습니다. 이어하기로 복구를 시도하거나 새 게임을 선택하세요")
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 		return
 	restore_layout(d["shelves"])
 	if d["point"] == "dungeon_clear":

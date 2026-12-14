@@ -590,15 +590,16 @@ func _on_floor_overflow(count: int) -> void:
 
 
 ## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
+## 정산: 기록을 먼저 남기고 메타 저장이 확정된 뒤에만 판 파일을 지운다. 반환: [SP, 환생 포인트, 성공 여부]
 func _bank_run() -> Array:
-	SaveService.delete_save()
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
+	if not SaveService.settle_run(earned, EconomyManager.run_id, rebirth_earned, false):
+		return [earned, rebirth_earned, false]
 	EconomyManager.stat_add("earned_sp", earned)
-	MetaService.bank(earned, EconomyManager.run_id, rebirth_earned)
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
-	return [earned, rebirth_earned]
+	return [earned, rebirth_earned, true]
 
 
 ## 판 완료 후 메인 메뉴로 돌아가기까지 기다리는 시간 (초)
@@ -619,6 +620,11 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 func _on_run_cleared() -> void:
 	_running = false
 	var got := _bank_run()
+	if not got[2]:
+		_game_over_label.text = "정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 메뉴에서 다시 정산해 주세요"
+		_game_over.visible = true
+		get_tree().paused = true
+		return
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
@@ -635,6 +641,11 @@ func _show_game_over(reason: String) -> void:
 	var got := _bank_run()
 	var earned: int = got[0]
 	var rebirth_earned: int = got[1]
+	if not got[2]:
+		_game_over_label.text = "%s\n게임오버\n\n정산을 저장하지 못했습니다. 판은 보존되었습니다. 저장 공간을 확인해 주세요" % reason
+		_game_over.visible = true
+		get_tree().paused = true
+		return
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)

@@ -30,6 +30,8 @@
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
 | 메인 메뉴 H2 | `docs/design/main_menu/layout.json` (1280×720 기준 좌표) | `main_menu.gd` (`_build_rows`, `_fit_layout`) | `main_menu_row.gd` (버튼 상태, 물품 Hover와 클릭) |
 | 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
+| 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`) | `SaveService` (`settle_run`, `recover_settlement`, `abandon_run`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd`, `main_menu.gd` |
+| 새 게임 확인 (UX-001) | `NewGameConfirm` | `main_menu.gd` (`_new_game`, `_start_new_game`) | — |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
 | 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
 
