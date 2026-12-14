@@ -38,6 +38,11 @@ func _ready() -> void:
 	_place_art(Rect2(Vector2.ZERO, DESIGN_SIZE)).texture = _texture("background/main_bg")
 	_build_rows()
 	_logo = _place_art(LOGO_RECT)
+	if not SaveService.recover_settlement():
+		_notice(tr("정산 기록을 저장하지 못했어요. 판은 보존되었습니다. 저장 공간을 확인해 주세요"))
+	elif SaveService.notice != "":
+		_notice(SaveService.notice)
+		SaveService.notice = ""
 	_refresh_texts()
 	# 최초 진입 페이드인 (검은 화면 → 전체 밝아짐). 화면 안 복귀 때는 다시 재생하지 않는다
 	modulate.a = 0.0
@@ -152,8 +157,19 @@ func _on_skills_closed() -> void:
 	_skill_button.call_deferred("grab_focus")
 
 
+## 새 게임: 중단된 정산을 먼저 끝낸다. 진행 중 판이 있으면 확인창 (취소가 기본). 판이 없을 때만 바로 시작
 func _new_game() -> void:
-	SaveService.delete_save()
+	if not SaveService.recover_settlement():
+		_notice(tr("정산 기록을 저장하지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요"))
+		return
+	if SaveService.has_save():
+		_open_new_game_confirm()
+		return
+	_start_new_game()
+
+
+func _start_new_game() -> void:
+	SaveService.abandon_run()
 	SaveService.village_visits = 0
 	SaveService.tutorial_done = false
 	EconomyManager.reset_run()
@@ -163,7 +179,34 @@ func _new_game() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
+var _confirm: NewGameConfirm
+var _notice_label: Label
+
+
+func _open_new_game_confirm() -> void:
+	if _confirm == null:
+		_confirm = NewGameConfirm.new()
+		add_child(_confirm)
+		_confirm.confirmed.connect(_start_new_game)
+		_confirm.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
+	_confirm.open(tr("진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다."))
+
+
+func _notice(text: String) -> void:
+	if _notice_label == null:
+		_notice_label = Label.new()
+		_notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_notice_label.custom_minimum_size = Vector2(640, 0)
+		add_child(_notice_label)
+	_notice_label.text = text
+	_notice_label.visible = text != ""
+
+
 func _continue() -> void:
+	if not SaveService.recover_settlement():
+		_notice(tr("정산 기록을 저장하지 못해 이어하기를 할 수 없어요. 저장 공간을 확인해 주세요"))
+		return
 	GameSession.continue_requested = true
 	get_tree().change_scene_to_file(GAME_SCENE)
 
