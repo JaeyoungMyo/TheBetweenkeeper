@@ -61,6 +61,83 @@ func _ready() -> void:
 	_refresh()
 
 
+## 용사의 마지막 요청 모드 (진엔딩 5-2). null 이면 일반 창고다.
+var last_request: LastRequestMode = null
+var _last_request_layer: CanvasLayer = null
+var _last_request_hidden: Array[CanvasLayer] = []
+var _last_request_hint_text := ""
+
+
+## 마지막 요청 모드로 들어간다. 창고 상태 (선반 · 아이템 · 가방 · 레벨 · 스킬) 는 건드리지 않는다.
+## 일반 HUD 는 숨기고, 요청 문구 창과 금빛 포탈만 보인다. 이미 켜져 있으면 아무 일도 하지 않는다.
+func enter_last_request() -> LastRequestMode:
+	if last_request != null and last_request.active:
+		return last_request
+	if last_request == null:
+		last_request = LastRequestMode.new()
+		add_child(last_request)
+	var pod_center := Vector2(ROOM.end.x - 90, ROOM.end.y - 90)
+	last_request.enter(pod_center, player.feet_position())
+	if player.has_method("set_dash_disabled"):
+		player.set_dash_disabled(true)
+	player.locked = false
+	_last_request_hidden.clear()
+	for child in get_children():
+		if child is CanvasLayer and child.visible:
+			_last_request_hidden.append(child)
+			child.visible = false
+	_build_last_request_layer()
+	return last_request
+
+
+## 마지막 요청 모드를 끈다 (5-3 의 정산 · 화면 전환 뒤 호출). 숨겼던 HUD 를 되돌린다.
+func exit_last_request() -> void:
+	if last_request != null:
+		last_request.exit()
+	if player != null and player.has_method("set_dash_disabled"):
+		player.set_dash_disabled(false)
+	for layer in _last_request_hidden:
+		if is_instance_valid(layer):
+			layer.visible = true
+	_last_request_hidden.clear()
+	if _last_request_layer != null:
+		_last_request_layer.queue_free()
+		_last_request_layer = null
+
+
+func _last_request_tick() -> void:
+	# 완료 신호는 LastRequestMode.completion_requested 로 한 번 나간다 (5-3 이 연결)
+	last_request.check_feet(player.feet_position())
+
+
+func _build_last_request_layer() -> void:
+	if _last_request_layer != null:
+		_last_request_layer.queue_free()
+	_last_request_layer = CanvasLayer.new()
+	add_child(_last_request_layer)
+	var tx: Dictionary = EndingCodex.texts().get("true_ending", {})
+	var panel := PanelContainer.new()
+	panel.position = Vector2(440, 24)
+	panel.custom_minimum_size = Vector2(400, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_last_request_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	for pair in [
+		[str(tx.get("request_title", "용사의 마지막 요청")), 22, Color(1.0, 0.86, 0.45)],
+		[str(tx.get("request_msg", "이번에는 네가 필요해.")), 18, Color(0.95, 0.92, 1.0)],
+		[str(tx.get("request_target", "아공간 관리인 × 1")), 16, Color(0.85, 0.8, 0.95)],
+		["제한 시간 없음", 14, Color(0.7, 0.7, 0.8)],
+	]:
+		var lab := Label.new()
+		lab.text = pair[0]
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lab.add_theme_font_size_override("font_size", pair[1])
+		lab.add_theme_color_override("font_color", pair[2])
+		box.add_child(lab)
+
+
 func _build_room() -> void:
 	var floor_rect := TextureRect.new()
 	floor_rect.texture = load("res://art/floor/room/floor.png")  # 나무 마루 (art/floor/room, 원본 시트에서 잘라 이음매 처리)
@@ -375,6 +452,10 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	if last_request != null and last_request.active:
+		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
+		_last_request_tick()
+		return
 	_update_shake(_d)
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
@@ -737,6 +818,8 @@ var zone_click_rect := Rect2()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if last_request != null and last_request.active:
+		return  # 마지막 요청 모드: 마우스 줍기 · 선반 · 전달 클릭 없음
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if inventory_open() and InventoryMode.locks_player(inventory.mode):

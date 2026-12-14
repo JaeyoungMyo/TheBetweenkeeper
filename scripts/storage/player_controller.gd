@@ -170,8 +170,18 @@ func dash_wait() -> float:
 
 
 ## 대시: 마지막으로 향한 방향으로 짧게 빠르게 달린다 (스킬을 찍은 경우에만)
+var _dash_disabled := false
+
+
+## 마지막 요청 모드 등에서 대시를 막는다 (켜면 진행 중인 대시도 끝난다)
+func set_dash_disabled(v: bool) -> void:
+	_dash_disabled = v
+	if v:
+		_dash_left = 0.0
+
+
 func try_dash() -> bool:
-	if locked or not MetaService.has_dash() or _dash_cd > 0.0 or _dash_left > 0.0:
+	if _dash_disabled or locked or not MetaService.has_dash() or _dash_cd > 0.0 or _dash_left > 0.0:
 		return false
 	_dash_dir = _last_dir.normalized()
 	_dash_left = DASH_SECONDS

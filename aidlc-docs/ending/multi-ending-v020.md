@@ -243,3 +243,26 @@
 - 컷 아트 · 대사 없음 (빈 화면 + 감상 카드). 정식 대사는 창작하지 않았다.
 - 진엔딩 BGM · 효과음: 6단계.
 - 기존 4단계 3곳의 "T00 불가" 가정 테스트는 정책 변경에 맞춰 갱신했다 (T00 은 보유 시 도감 다시 보기만 가능).
+
+## 14. 5-2단계 구현 기록 (용사의 마지막 요청 창고 모드, 인터페이스)
+
+범위: 창고 씬 안에서 마지막 요청 모드의 진입 · 제한 · 금빛 포탈 · 완료 신호. 저장 · 정산 · 엔딩 재생 연결은 5-3. `TrueEnding.ENTRY_ENABLED = false` 유지.
+
+| 항목 | 내용 |
+|---|---|
+| 진입 방법 | `StorageRoom.enter_last_request()` → `LastRequestMode` 노드 생성 · `enter(pod_center, start_feet)`. 이미 켜져 있으면 무시 |
+| 완료 이벤트 | `LastRequestMode.completion_requested` (실제 발이 포탈 영역에 새로 들어온 순간 1회). 5-3 은 이 신호에 연결 (`true_ending_exit_requested` 역할) |
+| 완료 판정 | `check_feet(feet)`: 시작 위치가 영역 안이면 한 번 나가야 완료. 클릭 · Space · 타이머 · 일시정지 · 눌린 키 상태는 완료가 아님 |
+| 완료 뒤 | `is_input_locked()` true. MetaService · T00 지급 호출 없음 |
+| 재시도 (5-3 저장 실패) | `retry()`: 잠금 해제, 영역 안에 있으면 나갔다 다시 들어와야 함 |
+| 나가기 · 정리 | `StorageRoom.exit_last_request()`: 모드 종료, 숨긴 CanvasLayer 복구, 요청 문구 창 제거, 대시 제한 해제 |
+| D10 연결 지점 | 5-3 에서 D10 종료 흐름이 `enter_last_request()` 를 호출 (현재 호출자 없음) |
+| REQUEST 재개 연결 지점 | 저장 `true_ending` 가 REQUEST 일 때 창고 씬 준비 완료 뒤 `enter_last_request()` (5-3) |
+| 화이트 페이드 훅 | `begin_fade()` → `fade_started`, `end_fade()` → `fade_finished` (신호만, 화면 페이드 없음) |
+| 정산 역할 | 5-3 담당. 이번 단계는 `TrueEnding.grant_for` 자격 점검 (N00 · H01~H05 · 미보유 · 디버그 아님) 만 강화 |
+
+차단: 창고 `_process` 는 모드 중 조기 반환 (줍기 · 선반 · 자동 줍기 · 스킬 타이머 · 자동 효과 · 전달 · 두루마리). `_unhandled_input` 마우스 차단. 플레이어 대시 `set_dash_disabled(true)`.
+허용: 이동 (기존 이동 키 · 리바인드 경로 그대로), 걷기 애니메이션, 설정 · 일시정지 (별도 변경 없음, 실제 화면 검증은 PC 수동).
+
+남은 것 (이번 단계 미구현): 던전 쪽 (dungeon_ui) 차단 경로 (모드는 창고 씬에서만 켜짐), 배달 구역 · 전달 · 보관 흐름의 명시적 차단 확인, 포탈 전용 아트 (현재 절차적 폴리곤), 이미지 없음 전반부 대체 화면, Codex 다시 보기 키보드 접근, PC 수동 확인 (END-TEST-49).
+

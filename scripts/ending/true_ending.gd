@@ -28,10 +28,14 @@ static func eligible(owned: Array, outcome: String, debug: bool) -> bool:
 
 ## 지급 계획: 확정 (CONFIRMED) 상태의 정산에서만 T00 을 넣는다. 이미 보유면 넣지 않는다 (중복 금지)
 static func grant_for(phase: String, owned: Array, debug: bool) -> Array:
+	# 확정 단계라도 자격 (N00 + H01~H05 보유, T00 미보유, 디버그 아님) 이 없으면 지급하지 않는다
 	if debug or phase != CONFIRMED:
 		return []
-	if TARGET in owned:
+	if TARGET in owned or not ("N00" in owned):
 		return []
+	for h in ["H01", "H02", "H03", "H04", "H05"]:
+		if not (h in owned):
+			return []
 	return [TARGET]
 
 

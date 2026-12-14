@@ -26,6 +26,10 @@ func test_grant_only_when_confirmed_and_never_twice() -> void:
 	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, ALL_H, true).is_empty(), "debug never grants")
 	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, ALL_H + ["T00"], false).is_empty(), "already owned no duplicate")
 	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, ALL_H, false) == ["T00"], "confirmed grants T00 once")
+	# 5-2 안전 점검: CONFIRMED 단계만으로는 자격 없이 지급하지 않는다 (N00 · H01~H05 모두 필요)
+	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, ["H01", "H02", "H03", "H04", "H05"], false).is_empty(), "confirmed without N00 does not grant")
+	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, ["N00", "H01", "H02", "H03", "H04"], false).is_empty(), "confirmed without H05 does not grant")
+	expect(TrueEnding.grant_for(TrueEnding.CONFIRMED, [], false).is_empty(), "confirmed with nothing does not grant")
 
 
 func test_t00_is_not_a_normal_hidden_candidate() -> void:

@@ -5535,3 +5535,12 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 5단계 구현 지시] 진엔딩 T00 전용 플레이, 안전한 저장·정산 연결, 진엔딩 다시 보기. 기준 9d42c8b. 커밋 및 일반 push. master 병합 · PR · 버전 변경 · ship.sh 금지."
 **AI Response**: 진엔딩 자격 판정 (TrueEnding.eligible), 확정 단계 정산에서만 T00 1회 지급 (grant_for), 진행 단계 판 저장 키 true_ending (선택 키, 구형 저장은 NONE), 정산 중 진행 저장 보호 (peek_true_pending, 읽기 전용, 손상 · 미래 버전 파일 불변), T00 재생 데이터 (전반부 4컷 · 후반부 6컷, 다시 보기 감상 카드), T00 도감 다시 보기 (보유 시, 메인 메뉴 한정). 실제 게임 안 진입 (마지막 요청 창고 모드, 배달구 진입, 행동 제한, HUD 정리, 단계 전환 저장 흐름) 은 구현하지 않았고 TrueEnding.ENTRY_ENABLED = false 로 꺼 두었다. 이유: 실제 창고 제한과 배달구 감지 없이 켜면 INTRO/REQUEST 에서 갇힌다. 검증: 엔딩·진엔딩 필터 통과, 전체 VERIFY OK (일반 477 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 메인 메뉴·엔딩·게임 씬 로드 오류 0. 4단계 테스트 3곳의 T00 불가 가정은 정책 변경에 맞춰 갱신. 남은 것: END-TEST-45 (실제 진엔딩 플레이 전체), 아트, BGM, PC 수동 확인 (END-TEST-46·47).
 **Context**: 멀티 엔딩 v0.20.0 5단계 (aidlc-docs/ending/multi-ending-v020.md 13절, TEST.md END-TEST-39~47, code-map 진엔딩 행)
+
+---
+
+## 진엔딩 5-2단계 구현 (용사의 마지막 요청 창고 모드)
+**Timestamp**: 2026-12-14T22:42:56+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 5-2단계 구현 지시] 실제 storage_room 에서 마지막 요청 창고 모드 구현, 일반 시스템 차단, 금빛 포탈 완료 신호 (1회), T00 지급 안전 점검, 테스트 · 문서. master · PR · 버전 · ship.sh · ART_TASK.md 금지. ENTRY_ENABLED=false 유지."
+**AI Response**: LastRequestMode 노드 (scripts/ending/last_request_mode.gd) 신규. StorageRoom 에 enter/exit_last_request, 모드 중 _process · 마우스 입력 차단, 요청 문구 창 · HUD 숨김 · 복구. PlayerController.set_dash_disabled. TrueEnding.grant_for 에 자격 (N00 · H01~H05) 점검 추가 (CONFIRMED 단독 지급 방지) + 테스트 3건. 신규 테스트 tests/integration/test_last_request_scene.gd 7건 (실제 씬). 검증: 일반 484 실패 0 (기존 477 + 신규 7), 저장 안전 91 실패 0, storage_room 씬 로드 오류 0. 미완: 던전 쪽 차단 경로 확인, 포탈 아트, 이미지 없음 대체 화면, Codex 키보드 접근, PC 수동 확인 (END-TEST-49). END-TEST-45 미완료 유지.
+**Context**: 멀티 엔딩 v0.20.0 5-2단계 (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-48~49, code-map 마지막 요청 행)
+

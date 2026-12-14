@@ -65,3 +65,4 @@
 | 기억 조각 · 엔딩 문구 (4단계) | `EndingCodex` (`texts`, `ending_name`, `choice_text`, `entries`) | `data/endings/texts.json` | `codex_panel.gd` 엔딩 탭, `ending_choice.gd` |
 | 새 게임 보호 (4단계) | `SaveService.peek_choice_ready` · `peek_point` (읽기 전용) | 판 저장 (변경 없음) | `main_menu.gd` `_open_pending_choice_dialog` (`NewGameConfirm.open(message, title, ok)`) |
 | 진엔딩 자격 · 지급 · 단계 (5단계) | `TrueEnding` (`eligible`, `grant_for`, `is_pending`, `ENTRY_ENABLED`) | `EconomyManager.true_phase`, 판 저장 키 `true_ending` | `dungeon_ui.gd` `_settle_clear` (확정 단계일 때만 T00 추가), `save_data.gd`, `save_service.gd` `peek_true_pending`, `main_menu.gd` `_open_pending_choice_dialog(true)` |
+| 용사의 마지막 요청 창고 모드 (5-2) | `LastRequestMode` (`check_feet`, `retry`, `completion_requested`) | 없음 (창고 씬 로컬 상태) | `storage_room.gd` `enter_last_request` / `exit_last_request` / `_last_request_tick`, `player_controller.gd` `set_dash_disabled` |
