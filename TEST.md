@@ -1119,3 +1119,14 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-79 | QA-06 지급 후 POST 저장 전 종료 → 새 프로세스 메뉴 복구: CONFIRMED 유지, 추가 지급 없이 POST 저장 | `tests/save_safety/restart_probe.gd` post_prepare → post_verify (verify_all probe 6개 중 2개) | AUTO_PASS (실제 쓰기 실패 주입이 아니라 저장 직전 종료로 모사) |
 | END-TEST-81 | QA-06 POST 쓰기 실패 주입 (저장 경로 폴더 없음): 실패 시 CONFIRMED 유지 · 추가 지급 없음, 재시도 시 POST 저장 | `tests/integration/test_post_write_failure_5_4r3.gd` | AUTO_PASS (실제 디스크 오류가 아니라 경로 실패로 모사) |
 | END-TEST-82 | QA-06 완료 저장 (true_done) 실패 시 단계 POST 유지, 재시도 성공 후 true_done 저장 | `tests/integration/test_done_write_failure_5_4r3.gd` | AUTO_PASS (안내 문구 · 화면 재시도는 END-TEST-71 사람 확인) |
+
+## 멀티 엔딩 5-4-R5 단계 1: QA-05 원본 보호 (2026-12-14)
+
+| ID | 내용 | 수정 전 | 수정 후 | 근거 |
+|---|---|---|---|---|
+| END-TEST-83 | 구조 손상 본 파일 (run 731, items 누락) 은 정리 중 보존 | FAIL | PASS | `tests/integration/test_save_protect_5_4r5.gd` |
+| END-TEST-84 | 미지원 버전 (6) 본 파일은 정리 중 보존 | FAIL | PASS | 같은 파일 |
+| END-TEST-85 | 정상 구조 + 같은 ID 본 파일은 정리 (기존 동작) | PASS | PASS | 같은 파일 |
+| END-TEST-86 | 정상 본 파일 정리 중 구조 손상 백업은 보존 | FAIL | PASS | 같은 파일 |
+
+수정 전 실패 로그: `TEST_ONLY=save_protect` 에서 FAIL 3건 (`tests=4 failed=3`). 수정 후: `tests=4 failed=0`.

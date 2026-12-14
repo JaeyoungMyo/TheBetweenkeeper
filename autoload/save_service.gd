@@ -412,8 +412,11 @@ func _finish_settlement(run_id: int) -> bool:
 		for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]:
 			if not SafeStore.exists(p):
 				continue
+			# R5 QA-05: 정상 구조 (서명 · 버전 · 필수 항목) 인 후보만 정리 대상이다. 손상 · 미지원은 보존한다
+			if _run_check(p) != SafeStore.Status.OK:
+				continue
 			var d := _peek_path(p)
-			if d.is_empty() or not d.has("run_id") or int(d["run_id"]) != run_id:
+			if d.is_empty() or not d.has("run_id") or not TrueEnding.integral(d["run_id"]) or int(d["run_id"]) != run_id or run_id <= 0:
 				continue
 			if str(d.get("true_ending", "NONE")) in TrueEnding.PHASES:
 				continue

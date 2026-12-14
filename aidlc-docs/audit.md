@@ -5696,3 +5696,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "고고"
 **AI Response**: finish_done_save 실패 시 단계를 이전 값 (POST) 으로 되돌리도록 수정 (기존에는 NONE 으로 남음). test_done_write_failure_5_4r3 추가 (END-TEST-82). verify_all: general 537/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: QA-02 버튼 노출, 안내 문구 화면 확인 (사람 확인), 수정 전 실패 기록.
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-82
+
+---
+
+## 5-4-R5 단계 1 (QA-05 원본 보호)
+**Timestamp**: 2026-12-14T22:29:20+09:00
+**User Input**: "5-4-R5 저장·정산 수정 지시 (단계 1 진행)"
+**AI Response**: 정리 대상 후보에 정상 구조 검사 (_run_check OK) 와 정수 양의 run_id 검사를 추가. 손상·미지원 후보는 같은 ID 여도 보존. 회귀 테스트 test_save_protect_5_4r5 (4건): 수정 전 FAIL 3 → 수정 후 PASS 4. verify_all: general 541/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: QA-01 (가방 상태·UID 유일성), QA-02 (차단 경로 전체), QA-03 (원본 타입 검사·저널 우선), QA-06 (완료 재시도 키 입력), 메뉴 전후 해시 검증.
+**Context**: 멀티 엔딩 5-4-R5 단계 1, END-TEST-83~86
