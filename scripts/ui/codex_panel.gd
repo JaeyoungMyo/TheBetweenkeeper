@@ -60,6 +60,7 @@ var _replay_btn: Button
 var _replay_special_btn: Button
 var _replay_note: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
+const ENDING_TAB := 4
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
 var closed_frame := -1
 signal closed
@@ -512,6 +513,10 @@ func _close() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	# 엔딩 탭 키보드 다시 보기 (I). 기존 방향키 · 확인 · 취소 키만 쓴다. 다른 탭 · 목록 조작은 그대로
+	if _tab == ENDING_TAB and _keyboard_replay(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		_close()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
@@ -527,6 +532,37 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## 엔딩 탭 키보드 흐름. 목록에서 확인 키 → 다시 보기 버튼 포커스 (사용 가능한 것 중 첫 번째)
+## 포커스가 버튼일 때: 위·아래 = 다른 버튼, 좌·우 = 무시, 취소 = 목록으로 복귀 (도감은 닫지 않는다)
+func _keyboard_replay(event: InputEvent) -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	var on_replay := focus != null and (focus == _replay_btn or focus == _replay_special_btn)
+	if on_replay:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().gui_release_focus()
+			return true
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			var other: Button = _replay_special_btn if focus == _replay_btn else _replay_btn
+			if _replay_ready(other):
+				other.grab_focus()
+			return true
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			return true
+		return false  # 확인 (ui_accept) 은 버튼이 처리한다
+	if event.is_action_pressed("ui_accept") and focus == null:
+		if _replay_ready(_replay_btn):
+			_replay_btn.grab_focus()
+			return true
+		if _replay_ready(_replay_special_btn):
+			_replay_special_btn.grab_focus()
+			return true
+	return false
+
+
+func _replay_ready(b: Button) -> bool:
+	return b != null and b.visible and not b.disabled
 
 
 ## 엔딩 탭 상세: 이름 · 힌트 (또는 조각 독백) 와 다시 보기 버튼
@@ -568,7 +604,8 @@ func _update_replay(e: Dictionary) -> void:
 func _replay_button(label: String, special: bool) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.focus_mode = Control.FOCUS_NONE
+	# 키보드 접근 (I): 엔딩 탭에서 확인 키로 포커스 진입, 방향키로 두 버튼 사이 이동, 취소로 목록 복귀
+	b.focus_mode = Control.FOCUS_ALL
 	b.custom_minimum_size = Vector2(220, 40)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(_on_replay.bind(special))
@@ -589,5 +626,7 @@ func _on_replay(special: bool) -> void:
 ## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
 func open_at(tab: int, sel: int) -> void:
 	show_panel()
-	_sel = maxi(sel, 0)
-	_set_tab(clampi(tab, 0, TABS.size() - 1))
+	_set_tab(clampi(tab, 0, TABS.size() - 1))  # 탭 전환은 선택을 0 으로 되돌리므로 먼저 한다
+	# 복귀 위치 (I): 같은 칸을 다시 고른다 (상세 · 다시 보기 버튼 갱신 포함)
+	if not _entries.is_empty():
+		_select(clampi(sel, 0, _entries.size() - 1))

@@ -5560,3 +5560,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: LastRequestMode 에 실제 화이트 페이드 (CanvasLayer 50 + ColorRect, Tween 1.2초 · 유지 0.6초, end_fade 0.6초). 중복 Tween · 중복 신호 방지, retry · exit 시 즉시 정리. 격리 테스트 2건 추가 (TEST.md END-TEST-51). 검증: 일반 전체 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: D, E, G, H, I, PC 확인.
 **Context**: 멀티 엔딩 v0.20.0 5-2 잔여 F (aidlc-docs/ending/multi-ending-v020.md 14.1절, TEST.md END-TEST-51)
 
+---
+
+## 5-2 잔여 D~I 구현 (창고 상태 불변 · 도달 · T00 자격 · 이미지 누락 · 도감 키보드)
+**Timestamp**: 2026-12-15T00:30:00+09:00
+**User Input**: "d부터 i까지 구현"
+**AI Response**: D: SaveData.capture 스냅샷으로 비어 있지 않은 창고 상태가 모드 전후 · 중간 동일함을 확인 (END-TEST-54). E: 이동 입력으로 실제 걸어서 배달구 도달 (최소 · 최대 선반 · 가방 가득 · 바닥 아이템 · 내부 시작, END-TEST-55). G: 정산 직전 보유 기준과 저널 재시도 고정 확인 (END-TEST-56, 코드 근거). H: 이미지 없는 컷에 임시 배경과 진행 표시, 전반부 제목 미노출 (END-TEST-52). I: 엔딩 탭 키보드 다시 보기 포커스 흐름과 복귀 선택 버그 수정 (END-TEST-53). 검증: verify_all VERIFY OK (일반 497 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, ending, main_menu). 남은 것: 5-3 에서 G 재확인, 밀집 선반 도달, PC 체감 (END-TEST-49, 52, 53).
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 D~I (aidlc-docs/ending/multi-ending-v020.md 14.2절, TEST.md END-TEST-52~56)
+

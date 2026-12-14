@@ -1028,3 +1028,28 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 근거: tests/integration/test_last_request_isolation.gd 2건 추가. 페이드 1.2초 · 백색 0.6초 유지, fade_started 1회 · fade_finished 1회, 중복 호출 · 백색 뒤 재호출 무시, end_fade 후 레이어 제거, retry() 시 즉시 제거와 입력 복구.
 - 실제 정산 · 저장 호출 없음. 5-3 이 순서를 정한다.
 
+### END-TEST-52 진엔딩 T00 이미지 누락 임시 연출 (5-2 잔여 H, 자동 테스트)
+- 상태: AUTO_PASS (실제 ending.tscn, 파일 없는 경로 포함). 화면 체감은 END-TEST-49 에서 확인.
+- 근거: tests/integration/test_ending_image_fallback.gd. 이미지 없음 → 어두운 임시 배경 + 진행 표시, 전반부 제목 · 정체 미노출, 존재하지 않는 파일 경로도 로드 오류 없이 같은 연출.
+- 신규 스토리 대사는 추가하지 않았다. 원화가 생기면 실제 이미지가 우선한다.
+
+### END-TEST-53 엔딩 도감 키보드 다시 보기 (5-2 잔여 I, 자동 테스트)
+- 상태: AUTO_PASS (실제 CodexPanel 노드). 실제 씬 전환 · 재생 화면은 END-TEST-23 · 46 의 PC 확인에 포함.
+- 근거: tests/integration/test_codex_replay_keyboard.gd 2건. 엔딩 탭에서 확인 키 → 다시 보기 버튼 포커스, 위·아래 = 특별판 등 다른 버튼, 취소 = 목록 복귀 (도감은 닫지 않음), 미획득 엔딩은 포커스 없음, 복귀 시 같은 칸 선택.
+- 수정: open_at 이 탭 전환 뒤 선택을 0 으로 되돌리던 문제를 고쳤다 (복귀 위치 유지 요구 사항).
+
+### END-TEST-54 비어 있지 않은 창고 상태 불변 (5-2 잔여 D, 자동 테스트)
+- 상태: AUTO_PASS (실제 창고 씬, SaveData.capture 순수 스냅샷, 파일 저장 없음).
+- 근거: tests/integration/test_last_request_state.gd. 가방 1 · 바닥 2 · 선반 1 · SP 7 · run_id 555 · 런 통계를 채운 뒤 진입 전, 진입 중 (3초 경과), 종료 후 스냅샷 전체 동일, 아이템 상태 수 동일.
+- 제외한 정상 변동값: 플레이어 위치 (비교 대상 아님).
+
+### END-TEST-55 마지막 요청 포탈 도달 가능성 (5-2 잔여 E, 자동 테스트)
+- 상태: AUTO_PASS (이동 입력으로 실제 걸어서 확인. 좌표 강제 이동은 완료 감지 검증에만 씀).
+- 근거: tests/integration/test_last_request_reach.gd 3건. 최소 창고 (선반 3) 가장 먼 구석 출발 → 걸어서 도달. 선반 최대 근처 (6개) + 가방 가득 + 바닥 아이템 16개 → 걸어서 도달. 배달구 내부 시작 → 나갔다 들어와야 완료.
+- 미확인: 선반을 가득 채운 밀집 배치 (실제 칸 배치 조작 생략), 배달구 바로 주변 아이템으로 막히는지 (이번 배치는 배달구 바깥 y 420 이상).
+
+### END-TEST-56 T00 지급 자격 경로 (5-2 잔여 G, 코드 근거 + 기존 자동 테스트)
+- 상태: AUTO_PASS (grant_for 조건 테스트 3건 추가, 기존 END-TEST-44 로 재시도 중복 방지 확인).
+- 근거: dungeon_ui `_settle_clear` 는 MetaService.codex_endings (정산 직전 = 판 시작 시점 보유) 과 DebugPlay 를 보고 grant_for 를 호출. 정산 저널은 처음 확정한 지급 목록을 재시도에 그대로 쓰므로 재시도가 메타 변화로 무효화되지 않음 (save_service.settle_run). 판 중 새로 얻은 H 엔딩은 이번 정산 계획에 들어가도 지급 판정에는 쓰이지 않는다 (판 시작 시점 기준).
+- 현재 phase 는 NONE 이고 ENTRY_ENABLED=false 이므로 실제 지급은 아직 일어나지 않는다. 5-3 에서 이 경로를 실제 진입과 함께 다시 확인.
+

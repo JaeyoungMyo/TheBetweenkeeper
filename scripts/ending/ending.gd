@@ -19,6 +19,9 @@ var _tween: Tween
 var _scroll: Tween
 var _stage: Control
 var _cut_view: TextureRect
+var _fallback: ColorRect
+var _dots: Label
+var _dots_tween: Tween
 var _title: Label
 var _panel: ColorRect
 var _clip: Control
@@ -45,6 +48,23 @@ func _ready() -> void:
 	_cut_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cut_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_stage.add_child(_cut_view)
+	# 이미지가 없는 컷의 임시 배경 (H, 5-2): 어두운 바탕 + 천천히 깜박이는 진행 표시. 스포일러 · 신규 대사 없음
+	_fallback = ColorRect.new()
+	_fallback.color = Color(0.05, 0.04, 0.08)
+	_fallback.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fallback.visible = false
+	_stage.add_child(_fallback)
+	_dots = Label.new()
+	_dots.text = "·  ·  ·"
+	_dots.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_dots.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_dots.offset_top = -120
+	_dots.offset_bottom = -90
+	_dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dots.add_theme_font_size_override("font_size", 28)
+	_dots.add_theme_color_override("font_color", Color(0.6, 0.55, 0.75))
+	_dots.visible = false
+	_stage.add_child(_dots)
 	# 이미지가 없는 컷: 확정된 엔딩 이름 카드 (정체를 드러내는 대체 연출은 쓰지 않는다)
 	_title = Label.new()
 	_title.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -106,14 +126,29 @@ func _total_sec() -> float:
 	return t
 
 
+func _pulse_dots() -> void:
+	if _dots_tween != null:
+		_dots_tween.kill()
+	_dots.modulate.a = 0.3
+	_dots_tween = create_tween().set_loops()
+	_dots_tween.tween_property(_dots, "modulate:a", 1.0, 0.9)
+	_dots_tween.tween_property(_dots, "modulate:a", 0.3, 0.9)
+
+
 ## 컷 하나를 보여 준다 (페이드 인 → 유지 → 페이드 아웃 → 다음). 수동 진행 때는 이전 연출을 끊고 바로 넘어간다
 func _show_cut(i: int) -> void:
 	_index = i
 	var c: Dictionary = _cuts[i]
 	var tex: Texture2D = null
-	if str(c["img"]) != "":
-		tex = load(str(c["img"])) as Texture2D
+	var img := str(c["img"])
+	# 파일이 없으면 (아직 제작 전) 빈 화면 대신 임시 배경을 쓴다. 로드 오류 로그도 내지 않는다
+	if img != "" and ResourceLoader.exists(img):
+		tex = load(img) as Texture2D
 	_cut_view.texture = tex
+	_fallback.visible = tex == null
+	_dots.visible = tex == null
+	if tex == null:
+		_pulse_dots()
 	# 이미지가 없으면 제목 카드 (title 이 false 인 컷은 빈 화면), 감상 카드는 문구만 보인다
 	var text := str(c.get("text", ""))
 	_title.text = text if text != "" else str(c["name"])

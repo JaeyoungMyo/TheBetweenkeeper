@@ -66,3 +66,6 @@
 | 새 게임 보호 (4단계) | `SaveService.peek_choice_ready` · `peek_point` (읽기 전용) | 판 저장 (변경 없음) | `main_menu.gd` `_open_pending_choice_dialog` (`NewGameConfirm.open(message, title, ok)`) |
 | 진엔딩 자격 · 지급 · 단계 (5단계) | `TrueEnding` (`eligible`, `grant_for`, `is_pending`, `ENTRY_ENABLED`) | `EconomyManager.true_phase`, 판 저장 키 `true_ending` | `dungeon_ui.gd` `_settle_clear` (확정 단계일 때만 T00 추가), `save_data.gd`, `save_service.gd` `peek_true_pending`, `main_menu.gd` `_open_pending_choice_dialog(true)` |
 | 용사의 마지막 요청 창고 모드 (5-2) | `LastRequestMode` (`check_feet`, `retry`, `completion_requested`) | 없음 (창고 씬 로컬 상태) | `storage_room.gd` `enter_last_request` / `exit_last_request` / `_last_request_tick`, `player_controller.gd` `set_dash_disabled` |
+| 마지막 요청 전역 정지 · 백색 페이드 (5-2 잔여) | `LastRequestMode.running`, `begin_fade` / `end_fade` / `_reset_fade` | 없음 | `autoload/dungeon_manager.gd` · `autoload/magic_service.gd` · `scripts/ui_dungeon/dungeon_ui.gd` `_process` 시작 가드 |
+| 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
+| 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |
