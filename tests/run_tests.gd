@@ -71,6 +71,8 @@ const TEST_FILES := [
 	"res://tests/integration/test_pause.gd",
 	"res://tests/integration/test_main_menu.gd",
 	"res://tests/integration/test_codex_screen.gd",
+	"res://tests/unit/test_ending_stats.gd",
+	"res://tests/unit/test_ending_rules.gd",
 ]
 
 

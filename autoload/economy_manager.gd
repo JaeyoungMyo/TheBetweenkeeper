@@ -16,6 +16,10 @@ var run_rebirth := 0
 var run_sp := 0
 ## 이번 판의 통계 (엔딩 크레딧에 보여 준다): intake 입고, stored 정리(선반에 넣기), sold 판매, quest_success · quest_failed 긴급 요청
 var run_stats: Dictionary = {}
+## 멀티 엔딩 1단계: 이번 판의 엔딩 판정용 통계 (판 안에서만 쓴다, EndingStats)
+var ending: EndingStats = EndingStats.new()
+## 주문서 정리처럼 자동으로 적재되는 경로가 출처를 덮어쓸 때만 쓴다 ("auto"). 빈 문자열이면 ItemManager.action_source 를 본다
+var ending_source_override := ""
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
 var run_id := 0
 ## 증강 상점의 현재 후보 3개
@@ -42,6 +46,7 @@ func reset_run(enable_v22 := false) -> void:
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
 	run_stats = {}
+	ending = EndingStats.new()
 	offers = []
 	v22 = AugmentV22Round.new()
 	v22_mode = enable_v22
@@ -481,12 +486,19 @@ func reroll(items: Node = null, room: Node = null) -> bool:
 
 
 ## 증강 적용. room 이 있으면 선반 · 칸 증강을 실제 선반에 적용한다 (SP 는 buy_offer 가 낸다)
+## 멀티 엔딩 1단계: 아이템 최초 적재 출처를 판 통계에 남긴다 (auto · augment = 자동, direct = 직접)
+func ending_on_store(instance_id: int) -> void:
+	var src := ending_source_override if ending_source_override != "" else ItemManager.action_source
+	ending.record_store(instance_id, "auto" if src in ["auto", "augment"] else "manual")
+
+
 func choose_augment(id: String, items: Node, room: Node = null, record := true) -> bool:
 	if v22_mode:
 		# V2.2 카드: 한 판에 한 번만. 효과 처리기는 계열별로 붙인다 (아직 없는 카드는 보유 기록만)
 		if AugmentV22Round.card_by_id(id).is_empty() or augments.get(id, 0) >= 1:
 			return false
 		augments[id] = 1
+		ending.record_family(String(AugmentV22Round.card_by_id(id).get("family", "")))
 		if record:
 			MetaService.record_augment(id)
 		return true
@@ -503,6 +515,7 @@ func choose_augment(id: String, items: Node, room: Node = null, record := true) 
 				if not room.add_slot_next():
 					return false
 			augments[id] = augments.get(id, 0) + 1
+			ending.record_family(String(a.get("family", "")))
 			if record:
 				MetaService.record_augment(id)
 			return true

@@ -67,6 +67,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"run_sp": EconomyManager.run_sp,
 		"run_rebirth": EconomyManager.run_rebirth,
 		"run_stats": EconomyManager.run_stats,
+		"ending": EconomyManager.ending.to_dict(),
 		"free_rerolls": EconomyManager.free_rerolls,
 		"v22_mode": EconomyManager.v22_mode,
 		"v22": EconomyManager.v22.to_dict(),
@@ -123,6 +124,12 @@ static func restore(d: Dictionary) -> void:
 	# 옛 저장은 "level" 키를 썼다 (이름만 바뀜)
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
 	EconomyManager.run_stats = d.get("run_stats", {}) if d.get("run_stats", {}) is Dictionary else {}
+	# 멀티 엔딩 1단계: 옛 저장에는 판 안 엔딩 통계가 없다 → 조각 · H03 · H04 판정을 하지 않는다 (허위 달성 방지)
+	if d.has("ending"):
+		EconomyManager.ending = EndingStats.from_dict(d["ending"])
+	else:
+		EconomyManager.ending = EndingStats.from_dict({})
+		EconomyManager.ending.mark_incomplete()
 	EconomyManager.free_rerolls = int(d.get("free_rerolls", 0))
 	# V2.2 회차 상태 (옛 저장에는 없다 → 꺼진 채로 복원: 기존 증강 규칙 그대로)
 	EconomyManager.v22_mode = bool(d.get("v22_mode", false))

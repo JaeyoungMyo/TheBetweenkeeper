@@ -5495,3 +5495,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 v0.19.0 저장 안전 5차 최소 보완 작업을 진행한다. (Codex 독립 QA: SAVE-R05-A 외부 작업 슬롯 디렉터리로 인한 정산 고착, SAVE-R05-B run_tests.cmd 기존 임시 폴더 재사용)"
 **AI Response**: 판 정리 (포기 · 새 게임 · 정산 완료) 가 작업 슬롯 (.writing · .copying 과 번호 슬롯) 을 읽고 지우던 것을 중지했다. 작업 슬롯은 복구 후보가 아니므로 판 정리에서 제외했다. 실제 판 파일 슬롯과 보존 정책은 그대로다. 수정 전 d93ccfa 임시 복사본에서 신규 테스트 11개 중 7개가 실패함을 확인했다 (정산 완료 · 포기 · 새 게임). 수정 후 11/0. 정산 재시작 검증 모드를 restart_probe.gd 에 추가했다. Windows run_tests.cmd 는 mkdir 이 새로 만든 경로만 소유하도록 바꿨다 (이미 있던 폴더는 재사용하지 않음, 재시도 상한 10). 결과: 저장 안전 91/0, 일반 394/0, verify_all.sh 실제 실행 종료 0 (재시작 4단계 포함), 게이트 6/0. 미검증: Windows 실행, 비정상 종료로 남은 작업 슬롯 자동 정리 (8칸 소진 시 저장 안전 실패, 기획 검토 대상), 경쟁 조건. PLAN-07 · PLAN-08 은 범위 밖. ship.sh 원본은 실행하지 않았다.
 **Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 5차 최소 보완 절, TEST.md WIN-SAVE-05 · WIN-SAVE-06 · SAVE-5R-01)
+
+---
+
+## 멀티 엔딩 v0.20.0 1단계 (기획 문서 · 엔딩 판정 · 판 통계)
+**Timestamp**: 2026-12-14T19:04:39+09:00
+**User Input**: "아공간 관리인 v0.20.0 멀티 엔딩 시스템 개발을 시작한다. 이번 작업은 1단계인 기획 문서 작성, 엔딩 판정 로직, 런 통계 및 데이터 구조 구현이다. ... 작업 브랜치에서 커밋 및 일반 push까지 진행한다. master 병합 · push, PR 생성은 별도 승인 전까지 하지 않는다."
+**AI Response**: 기준 master (6ed3276) 가 바뀌지 않았음을 확인하고 claude/multi-ending-v020 을 만들었다. 엔딩 8종 · 조각 5종 수치를 data/endings/endings.json 에 두고, 순수 판정 규칙 (EndingRules) 과 판 안 통계 (EndingStats) 를 추가했다. 적재 출처 · 증강 계열 · 수면 종료 체크포인트 · D10 입고 직전 상태를 기존 흐름에 수집만 하도록 연결하고, 세이브에 ending 키를 추가했다 (옛 저장은 incomplete 로 복원). 기획 문서는 aidlc-docs/ending/multi-ending-v020.md. 테스트: 신규 29개 통과, 전체 회귀 420개 실패 0. 기본 증강에 계열이 없어 F04 는 V2.2 모드 밖에서 달성되지 않는다 (PLAN-END-13). 버전은 0.19.0 유지 (0.20.0 bump 는 ship 단계에서). 남은 것: 2단계 저장 · 정산 연결, 엔딩 씬 · 선택 UI, 진엔딩 연출.
+**Context**: 멀티 엔딩 v0.20.0 1단계 (aidlc-docs/ending/multi-ending-v020.md 전 절, TEST.md END-TEST-01~07 · PLAN-END-01~13)

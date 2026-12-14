@@ -1548,7 +1548,10 @@ func _use_scroll(item: ItemInstance) -> void:
 			var states: Array = []
 			for s in shelves:
 				states.append(s.state)
+			# 주문서 정리는 자동 적재로 집계한다 (멀티 엔딩 H04). 동작은 그대로
+			EconomyManager.ending_source_override = "auto"
 			var moved := ItemManager.floor_to_shelves(states)
+			EconomyManager.ending_source_override = ""
 			_refresh()
 			show_message("정리: 바닥 아이템 %d개를 선반에 넣었어요" % moved if moved > 0 else "정리: 선반에 넣을 바닥 아이템이 없어요")
 		"sp_gain":

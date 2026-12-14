@@ -172,6 +172,10 @@ func finish_battle() -> void:
 	boss_queue = []
 	if flow.is_any_boss_battle():
 		quests.clear_pending()  # 보스 · 중간 보스 요청이 다음 전투로 넘어가지 않게
+	# 멀티 엔딩 F05: 마지막 던전은 전투가 끝날 때마다 입고 직전 상태를 덮어쓴다 (마지막 전투의 값이 남는다)
+	if flow.dungeon_no >= LAST_DUNGEON:
+		var before := _count_states()
+		EconomyManager.ending.record_final_tail(before.floor, before.bag, before.temp)
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
 	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
@@ -255,7 +259,28 @@ func _process(delta: float) -> void:
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
 	if flow.tick_sleep(delta):
+		_on_sleep_finished()
 		village_visit_ready.emit()
+
+
+## 멀티 엔딩 1단계: 수면 종료 (다음 입고 · 마을 방문 이전). 완벽 정리 (H03 · F01) 와 체크포인트 (F02 · F03 · F04) 를 남긴다
+func _on_sleep_finished() -> void:
+	var c := _count_states()
+	EconomyManager.ending.record_perfect(flow.dungeon_no, c.floor, c.bag, c.temp)
+	var s: Dictionary = EconomyManager.run_stats
+	EconomyManager.ending.checkpoint(flow.dungeon_no, int(s.get("quest_success", 0)), int(s.get("quest_failed", 0)), int(s.get("scroll", 0)))
+
+
+## 바닥 (INCOMING) · 가방 (들고 있는 개수) · 임시 보관 (TEMP) 아이템 수
+func _count_states() -> Dictionary:
+	var floor_n := 0
+	var temp_n := 0
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.INCOMING:
+			floor_n += 1
+		elif it.state == ItemInstance.State.TEMP:
+			temp_n += 1
+	return {"floor": floor_n, "bag": ItemManager.carried_ids.size(), "temp": temp_n}
 
 
 ## V2.2 R06: 남은 시간을 줄이고, 바닥이 기준 이하이면서 직접 적재가 1번 있었으면 생존, 시간이 다 되면 패배
