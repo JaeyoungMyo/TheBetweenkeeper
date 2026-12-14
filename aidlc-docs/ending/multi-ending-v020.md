@@ -307,3 +307,19 @@
 - 후반부: part b (CUT05~10, 6컷) source `true_clear`, 끝나면 메인 메뉴. 도감 다시 보기는 source `replay` 라 정산 · 단계 변경 없음.
 - 미구현 / 5-3d 보류: D10 실제 클리어 경로의 자동 검증 훅, INTRO 실패 재시도 UI, ENTRY_ENABLED 활성화.
 
+## 17. 5-3 단계 결과 요약 (5-3a · 5-3b · 5-3c 범위, 5-3d 보류)
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| D10 진엔딩 분기 (route_clear) | 구현, ENTRY_ENABLED=false 로 실제 경로는 꺼짐 | END-TEST-58 |
+| 정산 계획 고정 (INTRO, true_plan) | 구현 | END-TEST-59 |
+| INTRO 저장 · 전반부 CUT01~04 · 스킵 | 구현 (스킵 = 기존 경로), 씬 체감은 PC | END-TEST-58 |
+| REQUEST 저장 · 실제 창고 복귀 · 이어하기 | 구현 | END-TEST-60 |
+| 배달구 직접 진입 → CONFIRMED 저장 → 영구 정산 | 구현, 실제 이동 통합 테스트 통과 | END-TEST-59 |
+| CONFIRMED 저장 실패 / 정산 실패 복구 | 구현 | END-TEST-59 |
+| 후반부 CUT05~10 (정산 성공 뒤) | 구현 | END-TEST-60 |
+| 도감 다시 보기 무정산 분리 | 구현 (read-only) | END-TEST-60 |
+| 저장 스키마 | 선택 키 true_plan 추가 (근거: 조각 판정 입력은 판 저장에서 재생성 불가) | 16절 |
+| INTRO 저장 실패 재시도 버튼 | 미구현 (오류 안내만) | 5-3d 과제 |
+| D10 실제 클리어 경로 자동 검증 · ENTRY 활성화 | 보류 (테스트 훅 필요) | END-TEST-61 |
+| 자동 검증 | verify_all VERIFY OK, 일반 518/0, 저장 안전 91/0, 프로세스 4 | 커밋 2d18d98 |
+
