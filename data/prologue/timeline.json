@@ -1,9 +1,81 @@
 [
-	{"file": "res://art/prologue/cut_01.png", "start": 0, "end": 4},
-	{"file": "res://art/prologue/cut_02.png", "start": 4, "end": 10},
-	{"file": "res://art/prologue/cut_03.png", "start": 10, "end": 14},
-	{"file": "res://art/prologue/cut_04.png", "start": 14, "end": 18},
-	{"file": "res://art/prologue/cut_05a.png", "start": 18, "end": 20},
-	{"file": "res://art/prologue/cut_05b.png", "start": 20, "end": 23},
-	{"file": "res://art/prologue/cut_06.png", "start": 23, "end": 28}
+	{
+		"start": 0,
+		"end": 4,
+		"file": "res://art/prologue/cut_01.png",
+		"fade_in": true,
+		"bgm": "play",
+		"text": "언젠가 나도 모험가가 되고 싶었다."
+	},
+	{
+		"start": 4,
+		"end": 10,
+		"file": "res://art/prologue/cut_02.png",
+		"board": {
+			"rect": [
+				0.29,
+				0.06,
+				0.42,
+				0.9
+			],
+			"main": "용사 파티원 모집\n\n마왕 토벌을 함께할 동료를 찾습니다.\n\n경력 무관!\n종족 무관!\n전투 능력 불필요!\n숙식 제공\n안전한 근무 환경\n\n당신도 용사의 동료가 될 수 있습니다!",
+			"small": "※ 담당 업무 및 근무지는 계약 후 안내."
+		}
+	},
+	{
+		"start": 10,
+		"end": 14,
+		"file": "res://art/prologue/cut_03.png",
+		"sfx": "stamp",
+		"text": "드디어 나도 용사의 동료가 되었다!"
+	},
+	{
+		"start": 14,
+		"end": 18,
+		"file": "res://art/prologue/cut_04.png",
+		"flash": true,
+		"bgm": "stop"
+	},
+	{
+		"start": 18,
+		"end": 20,
+		"file": "res://art/prologue/cut_05a.png",
+		"sfx": "drop",
+		"shake": true
+	},
+	{
+		"start": 20,
+		"end": 23,
+		"file": "res://art/prologue/cut_05b.png"
+	},
+	{
+		"start": 23,
+		"end": 26.2,
+		"file": "res://art/prologue/cut_06.png",
+		"contract": {
+			"rect": [
+				0.33,
+				0.33,
+				0.34,
+				0.24
+			],
+			"lines": [
+				"제3조. 담당 업무",
+				"아공간 관리인"
+			]
+		}
+	},
+	{
+		"start": 26.2,
+		"end": 27.1,
+		"kind": "black",
+		"big": "…냥?"
+	},
+	{
+		"start": 27.1,
+		"end": 28,
+		"kind": "logo",
+		"file": "res://art/main_menu/logo/logo_ko.png",
+		"fallback": "아공간 관리인"
+	}
 ]

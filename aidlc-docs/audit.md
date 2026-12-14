@@ -5503,3 +5503,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "[중앙 총괄 → Claude 개발팀] P-02 독립 프롤로그 재생기. P-01 조사 승인. Godot 4 에서 직접 실행 · 검증 가능한 독립 씬까지. 실제 새 게임 경로는 바꾸지 않는다. art/story-assets-01 에서 art/prologue/ PNG 7장만 가져온다. 신규 브랜치 claude/prologue-v1, 검증 후 전용 브랜치에만 커밋 · push. 보고 후 대기, P-03 자동 착수 금지."
 **AI Response**: 기준 master 11f9bed 에서 claude/prologue-v1 생성 (별도 worktree). art/prologue/ 7장은 art/story-assets-01 원격 64de867 에서 경로 단위로 가져왔고 SHA-256 이 승인 원본과 일치. 추가: scenes/prologue/prologue.tscn (독립 씬, 열면 자동 재생), scripts/prologue/prologue_player.gd (start · advance · finished(reason), 재생당 1회 신호, 입력 진입 방어 0.3초, 스킵 ESC · Enter · 키패드 Enter, 원화 누락 시 error 로 종료, 포커스 이탈 시 정지), data/prologue/timeline.json (0–28초, 7컷), tests/unit/test_prologue_player.gd (13건), tests/run_tests.gd 등록, code-map.md 절 추가, TEST.md 수동 확인 항목 추가. 메인 씬 · 메인 메뉴 · 새 게임 · 튜토리얼 · 저장 · 정산 경로는 수정하지 않음. 검증: 프롤로그 단위 테스트 13/0, 전체 테스트 407 / 실패 0, git diff --check 통과, 독립 씬 실행 시 약 28초 뒤 PROLOGUE_END reason=completed 출력. 미확인: PC 실기 (화면 비율, 전환 체감, 포커스). 남은 것: P-04 연결 (D1·D2·D3 미결).
 **Context**: P-02 독립 프롤로그 재생기. 기획 TEST.md 프롤로그 수동 확인 대상, code-map 프롤로그 절. 저장 스키마 무변경, 버전 변경 없음, PR · 병합 · ship.sh 실행 없음.
+
+---
+
+## P-03 프롤로그 연출 구현 (claude/prologue-v1)
+**Timestamp**: 2026-12-15T07:40:00+09:00
+**User Input**: "[중앙 총괄 → Claude] P-03 프롤로그 연출 구현. 기준 60f0e4fd8b5477e357adda4fc2a1a0f13a43db46. D1 보류 (자동 진입 금지), D2 P-04 (지금 연결 금지), D3 판별 P-04, D4 제외, D5 현 브랜치 유지, D6 기획서 미확보 (ART_TASK STEP 01 과 대체 명세 사용), D7 문구 · 시간표 채택, D8 keep-aspect 중앙 정렬 허용. 보고 후 대기, P-04 자동 착수 금지."
+**AI Response**: 연출표대로 구간 9개 (원화 7장 + 암전 "…냥?" + 로고) 를 timeline.json 에 정의. 재생기가 자막 (CUT01·03), 게시문 (CUT02, 마지막 줄 작은 글씨), 계약서 2줄 (CUT06, 두 번째 줄 붉은 강조), CUT04 흰 전환과 BGM 정지, CUT05A 흔들림, CUT01 페이드 인을 경과 시간 함수로 그린다. 음원은 theme_main.ogg (BGM 버스) 와 quest_fail_spill.ogg (SFX 버스, 낙하음 대체) 만 사용. 도장 충격음은 맞는 음원이 없어 이벤트만 기록. 전용 플레이어만 제어하고 전역 중지 없음. 포커스 이탈 시 음향 정지, 복귀 시 재개. 스킵·오류·종료 시 음향 정리. 기존 0.3초 보호와 키 · 종료 계약 유지. 다음 씬 호출 없음. 검증: 프롤로그 테스트 19건 통과, 전체 테스트 413건 실패 0, 독립 씬 실행 시 PROLOGUE_END reason=completed 출력, 1280 기준 캡처로 게시문 · 계약서 · 자막 · 암전 · 로고 배치 확인 (Xvfb). 미확인: PC 실기 음향 체감, 포커스 실제 전환, 도장 충격음 음원. 게시문 판과 계약서 영역은 정규화 좌표 (timeline.json) 로 조정 가능.
+**Context**: P-03 프롤로그 연출. TEST.md PRO-P3-01~08, code-map 프롤로그 절. 저장 스키마 무변경, 버전 변경 없음, 다른 브랜치 · ART_TASK · PROJECT_CONTROL 변경 없음, PR · 병합 · ship.sh 없음.

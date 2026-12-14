@@ -1,4 +1,5 @@
-# 프롤로그 재생기 (P-02): 타임라인 · 컷 경계 · 종료 신호 1회 · 스킵 · 진입 입력 방어 · 원화 누락 · 포커스
+# 프롤로그 재생기 (P-03): 타임라인 · 구간 경계 · 자막 · 게시문 · 계약서 · 흰 전환 · 음향 이벤트 ·
+# 종료 신호 1회 · 스킵 · 진입 입력 방어 · 원화 누락 · 포커스 정지
 extends TestBase
 
 const SCRIPT := "res://scripts/prologue/prologue_player.gd"
@@ -40,32 +41,39 @@ func _pass_grace(p) -> void:
 	p.advance(0.5)
 
 
+## 목표 시각까지 작은 걸음으로 진행
+func _run_to(p, t: float) -> void:
+	var guard := 0
+	while p.elapsed() < t - 0.0001 and p.is_running() and guard < 100000:
+		p.advance(0.02)
+		guard += 1
+
+
 func test_timeline_file_matches_approved_plan() -> void:
 	var entries: Array = _lib().load_timeline()
-	expect(entries.size() == 7, "seven cuts in the timeline")
-	var expected := [
-		["cut_01.png", 0, 4], ["cut_02.png", 4, 10], ["cut_03.png", 10, 14], ["cut_04.png", 14, 18],
-		["cut_05a.png", 18, 20], ["cut_05b.png", 20, 23], ["cut_06.png", 23, 28],
-	]
-	for i in min(entries.size(), expected.size()):
-		var e: Dictionary = entries[i]
-		expect(String(e["file"]).ends_with(expected[i][0]), "cut %d file" % i)
-		expect(float(e["start"]) == expected[i][1] and float(e["end"]) == expected[i][2], "cut %d time" % i)
+	expect(entries.size() == 9, "nine segments: seven cuts, black, logo")
+	var starts := [0, 4, 10, 14, 18, 20, 23, 26.2, 27.1]
+	var ends := [4, 10, 14, 18, 20, 23, 26.2, 27.1, 28]
+	for i in min(entries.size(), 9):
+		expect(is_equal_approx(float(entries[i]["start"]), starts[i]), "segment %d start" % i)
+		expect(is_equal_approx(float(entries[i]["end"]), ends[i]), "segment %d end" % i)
 	expect(_lib().validate(entries) == "", "timeline is contiguous")
-	expect(_lib().total_sec(entries) == 28.0, "total is 28 seconds")
+	expect(is_equal_approx(_lib().total_sec(entries), 28.0), "total is 28 seconds")
 
 
 func test_timeline_resources_exist() -> void:
 	for e in _lib().load_timeline():
-		expect(ResourceLoader.exists(e["file"]), "resource exists: %s" % e["file"])
+		if e.has("file"):
+			expect(ResourceLoader.exists(e["file"]), "resource exists: %s" % e["file"])
 
 
-func test_cut_index_boundaries() -> void:
+func test_segment_boundaries() -> void:
 	var entries: Array = _lib().load_timeline()
 	var cases := {0.0: 0, 3.999: 0, 4.0: 1, 9.999: 1, 10.0: 2, 13.999: 2, 14.0: 3, 17.999: 3,
-		18.0: 4, 19.999: 4, 20.0: 5, 22.999: 5, 23.0: 6, 27.999: 6, 28.0: -1}
+		18.0: 4, 19.999: 4, 20.0: 5, 22.999: 5, 23.0: 6, 26.199: 6, 26.2: 7, 27.099: 7,
+		27.1: 8, 27.999: 8, 28.0: -1}
 	for t in cases:
-		expect(_lib().cut_index_at(entries, t) == cases[t], "cut index at %s" % str(t))
+		expect(_lib().cut_index_at(entries, t) == cases[t], "segment index at %s" % str(t))
 
 
 func test_validate_rejects_gap_and_bad_shape() -> void:
@@ -73,6 +81,8 @@ func test_validate_rejects_gap_and_bad_shape() -> void:
 	expect(_lib().validate([{"file": "a", "start": 0, "end": 2}, {"file": "b", "start": 3, "end": 5}]) != "", "gap is an error")
 	expect(_lib().validate([{"file": "a", "start": 1, "end": 2}]) != "", "must start at 0")
 	expect(_lib().validate([{"file": "a", "start": 0}]) != "", "missing end is an error")
+	expect(_lib().validate([{"start": 0, "end": 2}]) != "", "cut without file is an error")
+	expect(_lib().validate([{"kind": "black", "start": 0, "end": 2}]) == "", "black segment needs no file")
 
 
 func test_scene_instantiates_without_autoplay() -> void:
@@ -85,36 +95,93 @@ func test_scene_instantiates_without_autoplay() -> void:
 	_unmount(p)
 
 
-func test_full_run_completes_exactly_once() -> void:
+func test_full_run_completes_exactly_once_in_order() -> void:
 	var p = _mount()
-	p.autoplay = false
 	var got := _collect(p)
 	p.start(_lib().load_timeline())
 	expect(p.is_running(), "running after start")
 	var seen: Array = []
 	var guard := 0
-	while p.is_running() and guard < 2000:
+	while p.is_running() and guard < 5000:
 		p.advance(0.05)
 		var c: int = p.current_cut()
 		if seen.is_empty() or seen[-1] != c:
 			seen.append(c)
 		guard += 1
-	expect(seen == [0, 1, 2, 3, 4, 5, 6], "cuts shown in order: %s" % str(seen))
+	expect(seen == [0, 1, 2, 3, 4, 5, 6, 7, 8], "segments shown in order: %s" % str(seen))
 	expect(got == ["completed"], "completed signal once: %s" % str(got))
 	expect(p.last_reason == "completed", "last reason completed")
 	p.advance(5.0)
 	expect(got.size() == 1, "no second signal after the end")
+	expect(not p.audio_playing(), "audio cleaned up at the end")
 	_unmount(p)
 
 
-func test_skip_with_escape_emits_once() -> void:
+func test_subtitles_follow_the_plan() -> void:
+	var p = _mount()
+	p.start(_lib().load_timeline())
+	_run_to(p, 2.0)
+	expect(p.subtitle_text() == "언젠가 나도 모험가가 되고 싶었다.", "CUT01 subtitle")
+	_run_to(p, 5.0)
+	expect(p.subtitle_text() == "", "CUT02 has no subtitle")
+	expect(p.board_visible(), "CUT02 shows the notice board")
+	_run_to(p, 12.0)
+	expect(p.subtitle_text() == "드디어 나도 용사의 동료가 되었다!", "CUT03 subtitle")
+	expect(not p.board_visible(), "board hidden after CUT02")
+	_run_to(p, 15.0)
+	expect(p.subtitle_text() == "", "CUT04 is subtitle-free")
+	_unmount(p)
+
+
+func test_contract_and_tail_texts() -> void:
+	var p = _mount()
+	p.start(_lib().load_timeline())
+	_run_to(p, 24.0)
+	expect(p.contract_lines() == ["제3조. 담당 업무", "아공간 관리인"], "contract two lines")
+	_run_to(p, 26.5)
+	expect(p.contract_lines().is_empty(), "contract hidden on the black beat")
+	expect(p.big_text() == "…냥?", "black beat text")
+	_run_to(p, 27.5)
+	expect(p.big_text() == "" and p.current_cut() == 8, "logo segment")
+	_unmount(p)
+
+
+func test_white_flash_and_bgm_stop_at_cut04() -> void:
+	var p = _mount()
+	p.start(_lib().load_timeline())
+	_run_to(p, 13.9)
+	expect(p.events().has("bgm:play"), "prologue music starts on CUT01")
+	_run_to(p, 14.02)
+	expect(p.flash_alpha() > 0.5, "white flash at the start of CUT04")
+	expect(p.events().has("bgm:stop"), "music stops at CUT04")
+	_run_to(p, 15.0)
+	expect(p.flash_alpha() == 0.0, "flash fades out")
+	_unmount(p)
+
+
+func test_sound_events_fire_once_each() -> void:
+	var p = _mount()
+	p.start(_lib().load_timeline())
+	_run_to(p, 28.5)
+	var ev: Array = p.events()
+	expect(ev.count("bgm:play") == 1, "bgm play once")
+	expect(ev.count("bgm:stop") == 1, "bgm stop once")
+	expect(ev.has("sfx:drop"), "drop sound used (quest_fail_spill)")
+	expect(ev.has("sfx:stamp:no_audio"), "stamp has no matching audio, event only")
+	expect(ev.count("sfx:drop") == 1, "drop sound once")
+	_unmount(p)
+
+
+func test_skip_with_escape_emits_once_and_stops_audio() -> void:
 	var p = _mount()
 	var got := _collect(p)
 	p.start(_lib().load_timeline())
 	_pass_grace(p)
+	expect(p.audio_playing(), "audio playing before skip")
 	p._unhandled_input(_key(KEY_ESCAPE))
 	p._unhandled_input(_key(KEY_ESCAPE))
 	expect(got == ["skipped"], "skip signal once: %s" % str(got))
+	expect(not p.audio_playing(), "audio stopped on skip")
 	_unmount(p)
 
 
@@ -164,6 +231,17 @@ func test_missing_resource_reports_error_not_completion() -> void:
 	_unmount(p)
 
 
+func test_missing_logo_falls_back_to_text() -> void:
+	var p = _mount()
+	var got := _collect(p)
+	p.start([{"kind": "logo", "file": "res://art/none/logo.png", "fallback": "아공간 관리인", "start": 0, "end": 2}])
+	expect(p.big_text() == "아공간 관리인", "logo missing -> text fallback")
+	expect(p.events().has("logo:fallback"), "fallback recorded")
+	p.advance(3.0)
+	expect(got == ["completed"], "fallback segment still completes")
+	_unmount(p)
+
+
 func test_invalid_timeline_reports_error() -> void:
 	var p = _mount()
 	var got := _collect(p)
@@ -172,7 +250,7 @@ func test_invalid_timeline_reports_error() -> void:
 	_unmount(p)
 
 
-func test_focus_loss_pauses_timeline() -> void:
+func test_focus_loss_pauses_timeline_and_audio() -> void:
 	var p = _mount()
 	p.start(_lib().load_timeline())
 	p.advance(1.0)
@@ -184,3 +262,10 @@ func test_focus_loss_pauses_timeline() -> void:
 	p.advance(1.0)
 	expect(p.elapsed() > before, "timeline resumes on focus")
 	_unmount(p)
+
+
+func test_fit_rect_keeps_aspect_and_centers() -> void:
+	var r: Rect2 = _lib().fit_rect(Vector2(1672, 941), Vector2(1280, 720))
+	expect(abs(r.size.x / r.size.y - 1672.0 / 941.0) < 0.001, "aspect kept")
+	expect(r.size.x <= 1280.0 and r.size.y <= 720.0, "fits inside the box")
+	expect(abs(r.position.x - (1280.0 - r.size.x) * 0.5) < 0.01, "centered horizontally")

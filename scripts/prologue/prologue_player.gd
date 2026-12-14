@@ -1,4 +1,5 @@
-# 프롤로그 재생기 (P-02): 승인 원화 7장을 타임라인대로 하드컷으로 보여준다.
+# 프롤로그 재생기 (P-03): 승인 원화 7장 + 로고 · 암전을 타임라인대로 보여 준다.
+# 자막 · 게시문 · 계약서 · 흰 전환 · 흔들림 · 음향(전용 채널)은 모두 경과 시간의 함수로 그린다.
 # 독립 씬으로만 쓴다. 게임 시작 · 씬 이동 · 앱 종료는 하지 않고, 끝나면 finished 신호를 재생당 한 번 보낸다.
 extends Control
 
@@ -10,20 +11,46 @@ const ENTRY_GRACE_SEC := 0.3
 const REASON_COMPLETED := "completed"
 const REASON_SKIPPED := "skipped"
 const REASON_ERROR := "error"
+const BGM_PATH := "res://audio/bgm/theme_main.ogg"
+const SFX_DROP_PATH := "res://audio/sfx/quest_fail_spill.ogg"
+const FADE_IN_SEC := 0.6
+const FLASH_SEC := 0.3
+const SHAKE_SEC := 0.6
+const SHAKE_AMP := 8.0
+const SUBTITLE_SIZE := 30
+const SUBTITLE_BOTTOM_MARGIN := 36.0
+const BOARD_MAIN_SIZE := 26
+const BOARD_SMALL_SIZE := 18
+const CONTRACT_SIZE := 40
+const BIG_SIZE := 56
 
 ## 자동 재생 (독립 실행용). 상위 호출자는 false 로 두고 start() 를 직접 부른다
 @export var autoplay := true
 
 var _entries: Array = []
-var _textures: Array = []
+var _textures: Dictionary = {}
 var _elapsed := 0.0
 var _current := -1
 var _grace := 0.0
 var _running := false
 var _done := false
 var _focus_lost := false
-var _background: ColorRect
+var _events: Array = []
+var _image_rect := Rect2()
+var _stage: Control
 var _image: TextureRect
+var _fade: ColorRect
+var _flash: ColorRect
+var _subtitle: Label
+var _big: Label
+var _board_panel: ColorRect
+var _board_main: Label
+var _board_small: Label
+var _contract_panel: ColorRect
+var _contract_a: Label
+var _contract_b: Label
+var _bgm: AudioStreamPlayer
+var _sfx: AudioStreamPlayer
 ## 마지막 종료 사유 (completed · skipped · error). 아직 끝나지 않았으면 빈 문자열
 var last_reason := ""
 
@@ -35,7 +62,7 @@ static func load_timeline(path: String = TIMELINE_PATH) -> Array:
 	return parsed if typeof(parsed) == TYPE_ARRAY else []
 
 
-## 순수 함수: 경과 시간이 속한 컷 번호 (범위 밖이면 -1)
+## 순수 함수: 경과 시간이 속한 구간 번호 (범위 밖이면 -1)
 static func cut_index_at(entries: Array, t: float) -> int:
 	for i in entries.size():
 		var e: Dictionary = entries[i]
@@ -48,36 +75,144 @@ static func total_sec(entries: Array) -> float:
 	return float(entries[-1]["end"]) if not entries.is_empty() else 0.0
 
 
-## 타임라인 검증: 0초부터 빈틈 없이 이어져야 한다. 문제가 없으면 빈 문자열
+## 타임라인 검증: 0초부터 빈틈 없이 이어져야 한다. 원화 구간 (cut) 은 file 이 필요하다. 문제가 없으면 빈 문자열
 static func validate(entries: Array) -> String:
 	if entries.is_empty():
 		return "타임라인이 비어 있다"
 	var expect_start := 0.0
 	for i in entries.size():
 		var e = entries[i]
-		if typeof(e) != TYPE_DICTIONARY or not e.has("file") or not e.has("start") or not e.has("end"):
-			return "컷 %d 형식 오류" % i
+		if typeof(e) != TYPE_DICTIONARY or not e.has("start") or not e.has("end"):
+			return "구간 %d 형식 오류" % i
 		if not is_equal_approx(float(e["start"]), expect_start) or float(e["end"]) <= float(e["start"]):
-			return "컷 %d 시간 불연속" % i
+			return "구간 %d 시간 불연속" % i
+		if str(e.get("kind", "cut")) == "cut" and not e.has("file"):
+			return "구간 %d 원화 경로 없음" % i
 		expect_start = float(e["end"])
 	return ""
 
 
+## 원본 비율을 지키며 박스 안에 중앙 정렬했을 때의 표시 영역
+static func fit_rect(img: Vector2, box: Vector2) -> Rect2:
+	if img.x <= 0.0 or img.y <= 0.0 or box.x <= 0.0 or box.y <= 0.0:
+		return Rect2(Vector2.ZERO, box)
+	var s := minf(box.x / img.x, box.y / img.y)
+	var size := img * s
+	return Rect2((box - size) * 0.5, size)
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_background = ColorRect.new()
-	_background.color = Color.BLACK
-	_background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_background)
-	_image = TextureRect.new()
-	_image.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	# 비율 유지 · 중앙 정렬: 원본을 늘리거나 잘라 채우지 않는다
-	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	add_child(_image)
+	load("res://autoload/settings_service.gd").ensure_buses()
+	_build_nodes()
+	resized.connect(_layout)
 	if autoplay:
 		finished.connect(func(reason: String) -> void: print("PROLOGUE_END reason=%s" % reason))
 		start(load_timeline())
+
+
+func _build_nodes() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	_stage = Control.new()
+	_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_stage)
+	_image = TextureRect.new()
+	_image.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	# 비율 유지 · 중앙 정렬: 원본을 늘리거나 잘라 채우지 않는다 (미세 검은 여백 허용)
+	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_stage.add_child(_image)
+	_flash = ColorRect.new()
+	_flash.color = Color.WHITE
+	_flash.modulate.a = 0.0
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stage.add_child(_flash)
+	_fade = ColorRect.new()
+	_fade.color = Color.BLACK
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stage.add_child(_fade)
+	_board_panel = _panel(Color(0.08, 0.06, 0.04, 0.55))
+	_board_main = _label(BOARD_MAIN_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
+	_board_small = _label(BOARD_SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	_contract_panel = _panel(Color(0, 0, 0, 0.0))
+	_contract_a = _label(CONTRACT_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_contract_b = _label(CONTRACT_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_contract_b.add_theme_color_override("font_color", Color(0.9, 0.12, 0.1))
+	_subtitle = _label(SUBTITLE_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_BOTTOM)
+	_big = _label(BIG_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_bgm = AudioStreamPlayer.new()
+	_bgm.bus = "BGM"
+	add_child(_bgm)
+	_sfx = AudioStreamPlayer.new()
+	_sfx.bus = "SFX"
+	add_child(_sfx)
+
+
+func _panel(c: Color) -> ColorRect:
+	var p := ColorRect.new()
+	p.color = c
+	p.visible = false
+	_stage.add_child(p)
+	return p
+
+
+func _label(font_size: int, h: int, v: int) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 6)
+	l.horizontal_alignment = h
+	l.vertical_alignment = v
+	l.visible = false
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(l)
+	return l
+
+
+## 원화 표시 영역 기준으로 게시문 · 계약서를 맞춘다 (창 크기가 바뀌어도 같은 자리)
+func _layout() -> void:
+	if _image == null:
+		return
+	var img := Vector2(1672, 941)
+	if _image.texture != null:
+		img = _image.texture.get_size()
+	_image_rect = fit_rect(img, size)
+	_place(_board_panel, _entry_rect("board"))
+	if _board_panel.visible:
+		var r := _entry_rect("board")
+		_board_main.position = r.position + Vector2(12, 64)
+		_board_main.size = Vector2(r.size.x - 24, r.size.y * 0.8 - 46.0)
+		_board_small.position = Vector2(r.position.x + 12, r.position.y + r.size.y * 0.9)
+		_board_small.size = Vector2(r.size.x - 24, r.size.y * 0.08)
+	# 자막 · 암전 글은 앵커 없이 화면 전체 크기로 직접 맞춘다 (창 크기 변화에도 같은 자리)
+	_subtitle.position = Vector2.ZERO
+	_subtitle.size = Vector2(size.x, size.y - SUBTITLE_BOTTOM_MARGIN)
+	_big.position = Vector2.ZERO
+	_big.size = size
+	var c := _entry_rect("contract")
+	_place(_contract_panel, c)
+	_contract_a.position = c.position
+	_contract_a.size = Vector2(c.size.x, c.size.y * 0.5)
+	_contract_b.position = c.position + Vector2(0, c.size.y * 0.5)
+	_contract_b.size = Vector2(c.size.x, c.size.y * 0.5)
+
+
+func _entry_rect(key: String) -> Rect2:
+	var seg: Dictionary = _entries[_current] if _current >= 0 and _current < _entries.size() else {}
+	var spec = seg.get(key, {})
+	var n: Array = spec.get("rect", [0.0, 0.0, 1.0, 1.0]) if typeof(spec) == TYPE_DICTIONARY else [0.0, 0.0, 1.0, 1.0]
+	return Rect2(_image_rect.position.x + _image_rect.size.x * float(n[0]),
+		_image_rect.position.y + _image_rect.size.y * float(n[1]),
+		_image_rect.size.x * float(n[2]), _image_rect.size.y * float(n[3]))
+
+
+func _place(node: Control, r: Rect2) -> void:
+	node.position = r.position
+	node.size = r.size
 
 
 ## 재생 시작. 타임라인과 원화를 모두 먼저 확인하고, 하나라도 틀리면 화면을 띄우지 않고 error 로 끝낸다
@@ -85,19 +220,19 @@ func start(entries: Array) -> void:
 	if _running or _done:
 		return
 	var err := validate(entries)
+	var textures := {}
 	if err == "":
 		for e in entries:
-			if not ResourceLoader.exists(e["file"]):
-				err = "원화 없음: %s" % e["file"]
-				break
-	var textures: Array = []
-	if err == "":
-		for e in entries:
-			var tex := load(e["file"]) as Texture2D
+			if str(e.get("kind", "cut")) != "cut":
+				continue
+			var path: String = e["file"]
+			var tex: Texture2D = null
+			if ResourceLoader.exists(path):
+				tex = load(path) as Texture2D
 			if tex == null:
-				err = "원화 로드 실패: %s" % e["file"]
+				err = "원화 로드 실패: %s" % path
 				break
-			textures.append(tex)
+			textures[path] = tex
 	if err != "":
 		_finish(REASON_ERROR, err)
 		return
@@ -107,12 +242,13 @@ func start(entries: Array) -> void:
 	_current = -1
 	_grace = ENTRY_GRACE_SEC
 	_running = true
-	_show_cut(0)
+	_update_segment(0)
+	_update_effects(0.0)
 	set_process(true)
 	set_process_unhandled_input(true)
 
 
-## 경과 시간을 delta 만큼 진행한다. 컷은 누적 시간으로 정하므로 프레임 지연이 전체 길이를 밀지 않는다
+## 경과 시간을 delta 만큼 진행한다. 구간은 누적 시간으로 정하므로 프레임 지연이 전체 길이를 밀지 않는다
 func advance(delta: float) -> void:
 	if not _running or _focus_lost:
 		return
@@ -121,7 +257,9 @@ func advance(delta: float) -> void:
 	if _elapsed >= total_sec(_entries):
 		_finish(REASON_COMPLETED)
 		return
-	_show_cut(cut_index_at(_entries, _elapsed))
+	var idx := cut_index_at(_entries, _elapsed)
+	_update_segment(idx)
+	_update_effects(_elapsed - float(_entries[idx]["start"]))
 
 
 func _process(delta: float) -> void:
@@ -146,8 +284,100 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_focus_lost = true
+		_set_audio_paused(true)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focus_lost = false
+		_set_audio_paused(false)
+
+
+func _set_audio_paused(p: bool) -> void:
+	if _bgm != null:
+		_bgm.stream_paused = p
+	if _sfx != null:
+		_sfx.stream_paused = p
+
+
+## 구간이 바뀔 때 한 번만: 화면 내용과 음향 이벤트
+func _update_segment(i: int) -> void:
+	if i < 0 or i == _current or _stage == null:
+		return
+	_current = i
+	var seg: Dictionary = _entries[i]
+	var kind := str(seg.get("kind", "cut"))
+	var tex: Texture2D = null
+	if kind == "cut":
+		tex = _textures.get(seg["file"])
+	elif kind == "logo" and seg.has("file") and ResourceLoader.exists(seg["file"]):
+		tex = load(seg["file"]) as Texture2D
+	_image.texture = tex
+	_image.visible = tex != null
+	_subtitle.text = str(seg.get("text", ""))
+	_subtitle.visible = _subtitle.text != ""
+	var big := str(seg.get("big", ""))
+	if big == "" and kind == "logo" and tex == null:
+		big = str(seg.get("fallback", ""))
+		_events.append("logo:fallback")
+	_big.text = big
+	_big.visible = big != ""
+	var board: Dictionary = seg.get("board", {})
+	_board_panel.visible = not board.is_empty()
+	_board_main.visible = _board_panel.visible
+	_board_small.visible = _board_panel.visible
+	_board_main.text = str(board.get("main", ""))
+	_board_small.text = str(board.get("small", ""))
+	var contract: Dictionary = seg.get("contract", {})
+	var lines: Array = contract.get("lines", [])
+	_contract_panel.visible = lines.size() == 2
+	_contract_a.visible = _contract_panel.visible
+	_contract_b.visible = _contract_panel.visible
+	if _contract_panel.visible:
+		_contract_a.text = str(lines[0])
+		_contract_b.text = str(lines[1])
+	if seg.has("bgm"):
+		_play_bgm(str(seg["bgm"]))
+	if seg.has("sfx"):
+		_play_sfx(str(seg["sfx"]))
+	_layout()
+
+
+func _play_bgm(action: String) -> void:
+	if action == "stop":
+		_bgm.stop()
+		_events.append("bgm:stop")
+		return
+	var stream: AudioStream = null
+	if ResourceLoader.exists(BGM_PATH):
+		stream = load(BGM_PATH) as AudioStream
+	if stream == null:
+		_events.append("bgm:missing")
+		return
+	_bgm.stream = stream
+	_bgm.play()
+	_events.append("bgm:play")
+
+
+func _play_sfx(name: String) -> void:
+	if name == "drop" and ResourceLoader.exists(SFX_DROP_PATH):
+		_sfx.stream = load(SFX_DROP_PATH) as AudioStream
+		_sfx.play()
+		_events.append("sfx:drop")
+		return
+	# 맞는 음원이 저장소에 없는 효과음 (도장 충격음): 이벤트만 남기고 소리는 내지 않는다
+	_events.append("sfx:%s:no_audio" % name)
+
+
+## 구간 안의 시간 (local) 으로 그리는 효과: 페이드 인, 흰 전환, 흔들림
+func _update_effects(local: float) -> void:
+	if _current < 0 or _stage == null:
+		return
+	var seg: Dictionary = _entries[_current]
+	_fade.modulate.a = clampf(1.0 - local / FADE_IN_SEC, 0.0, 1.0) if seg.get("fade_in", false) else 0.0
+	_fade.visible = _fade.modulate.a > 0.0
+	_flash.modulate.a = clampf(1.0 - local / FLASH_SEC, 0.0, 1.0) if seg.get("flash", false) else 0.0
+	var shake := 0.0
+	if seg.get("shake", false) and local < SHAKE_SEC:
+		shake = sin(local * 45.0) * SHAKE_AMP * (1.0 - local / SHAKE_SEC)
+	_image.position = Vector2(shake, 0.0)
 
 
 func is_running() -> bool:
@@ -162,11 +392,39 @@ func elapsed() -> float:
 	return _elapsed
 
 
-func _show_cut(i: int) -> void:
-	if i < 0 or i == _current or _image == null:
-		return
-	_current = i
-	_image.texture = _textures[i]
+func subtitle_text() -> String:
+	return _subtitle.text if _subtitle.visible else ""
+
+
+func big_text() -> String:
+	return _big.text if _big.visible else ""
+
+
+func board_visible() -> bool:
+	return _board_panel.visible
+
+
+func contract_lines() -> Array:
+	return [_contract_a.text, _contract_b.text] if _contract_panel.visible else []
+
+
+func flash_alpha() -> float:
+	return _flash.modulate.a
+
+
+func events() -> Array:
+	return _events.duplicate()
+
+
+func audio_playing() -> bool:
+	return _bgm.playing or _sfx.playing
+
+
+func _stop_audio() -> void:
+	_bgm.stop()
+	_sfx.stop()
+	_bgm.stream_paused = false
+	_sfx.stream_paused = false
 
 
 func _finish(reason: String, message := "") -> void:
@@ -177,6 +435,7 @@ func _finish(reason: String, message := "") -> void:
 	last_reason = reason
 	set_process(false)
 	set_process_unhandled_input(false)
+	_stop_audio()
 	if _image != null:
 		_image.texture = null
 	_textures.clear()
