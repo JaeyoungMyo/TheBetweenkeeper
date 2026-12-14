@@ -16,6 +16,8 @@ var _source := "clear"
 var _id := ""
 var _started_ms := 0
 var _finished := false
+## QA-06 완료 재시도 상태: 저장 실패 뒤에는 아무 키 (A 포함) 나 클릭 한 번이 완료 저장만 다시 시도한다. 컷은 움직이지 않는다
+var _retry_pending := false
 var _tween: Tween
 var _scroll: Tween
 var _stage: Control
@@ -204,6 +206,7 @@ func _leave() -> void:
 		if not TrueEnding.finish_done_save():
 			# R3 QA-06: 완료 저장 실패 시 POST 를 유지하고 재시도한다
 			_finished = false
+			_retry_pending = true
 			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 			return
 	get_tree().change_scene_to_file(MENU_SCENE)
@@ -217,6 +220,7 @@ func _finish_true_intro() -> void:
 		get_tree().change_scene_to_file(GAME_SCENE)
 		return
 	_finished = false
+	_retry_pending = true
 	_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 
 
@@ -236,6 +240,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if Time.get_ticks_msec() - _started_ms < ENTRY_GUARD_MSEC:
+		return
+	if _retry_pending:
+		# QA-06: 재시도 상태에서는 어떤 키든 저장만 다시 한다 (컷 이동 · 반복 입력 없음)
+		_retry_pending = false
+		_leave()
 		return
 	if key and (event.keycode == KEY_ESCAPE):
 		_finish()
