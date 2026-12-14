@@ -84,9 +84,13 @@ func run(t: SceneTree) -> void:
 	ItemManager.items[4711] = bag_item
 	ItemManager.carried_ids.clear()
 	ItemManager.carried_ids.append(4711)
-	dungeon._on_run_cleared()  # 실제 D10 클리어 경로 (씬 전환 켜짐)
+	# R3: 실제 최종 전투 자연 종료 (start_dungeon → start_battle → 마지막 전투 finish_battle → run_cleared)
+	DungeonManager.start_dungeon(DungeonManager.LAST_DUNGEON)
+	DungeonManager.start_battle()
+	DungeonManager.flow.battle_index = DungeonManager.flow.battle_total
+	DungeonManager.finish_battle()
 	await _frames(3)
-	_check(EconomyManager.true_phase == TrueEnding.INTRO, "D10 clear enters INTRO")
+	_check(EconomyManager.true_phase == TrueEnding.INTRO, "final battle natural end enters INTRO")
 	_check(_scene_is(ENDING), "INTRO scene is shown")
 	_check(str(tree.current_scene._source) == "true_intro" and tree.current_scene._cuts.size() == 4, "INTRO scene plays part a (4 cuts)")
 	_check(SaveService.peek_point() == TrueEnding.POINT_INTRO, "INTRO saved before playback")

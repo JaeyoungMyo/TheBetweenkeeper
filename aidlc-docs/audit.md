@@ -5672,3 +5672,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: chain probe 에 실제 ESC 입력으로 INTRO 종료, REQUEST 재접속 시 선반 · 가방 아이템 유지 확인 추가 (17/0). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: finish_battle 자연 종료 편입 (END-TEST-80), 실제 쓰기 실패 주입, 완료 저장 실패 안내.
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-77, END-TEST-80
+
+---
+
+## 5-4-R3 최종 전투 자연 종료 편입
+**Timestamp**: 2026-12-14T21:52:54+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: chain probe 의 D10 직접 호출을 실제 start_dungeon → start_battle → finish_battle 자연 종료로 바꿈 (END-TEST-80). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내, QA-02 버튼 노출 (사람 확인), 수정 전 실패 기록.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-80
