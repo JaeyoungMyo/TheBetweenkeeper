@@ -5624,3 +5624,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "[중앙 총괄 → Claude 개발팀] 5-4-R1b 잔여 결함 보완 및 재검증 준비 완료 지시"
 **AI Response**: 구형 저장 자동 삭제 정책 반려 → run_id 없는 저장은 보존. 저장 테스트 픽스처에 정산 run_id 를 맞춤 (기대값 불변). 신규 파일 저장 수준 회귀 3건 (선반 보존, 다른 판 보호, 구형 보존). TEST.md END-TEST-63~71, 기획서 절 19, code-map 추가. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 기반 전체 흐름 테스트 (END-TEST-70), 차단 버튼 노출 검증, POST 저장 실패 원자성 실파일 검증, 외부 변경 대조 보고는 아래 보고서 참조.
 **Context**: 멀티 엔딩 5-4-R1b, END-TEST-63~71
+
+---
+
+## 5-4-R1b 실제 scene 체인 probe 완성
+**Timestamp**: 2026-12-14T15:58:11+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 행 원인은 본문 RefCounted 객체가 지역 변수라 _initialize 종료 때 코루틴이 소멸한 것. 멤버 변수로 보관해 해결. 체인 probe 14/0 통과 (씬 전환 켬). verify_all 에 scene_chain 단계 편입. TEST.md END-TEST-70 AUTO_PASS, 보고서 12절 갱신. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. git diff --check 통과. 남음: END-TEST-71 (ESC · 실제 키 · 버튼 노출) HUMAN_REQUIRED.
+**Context**: 멀티 엔딩 5-4-R1b, END-TEST-70

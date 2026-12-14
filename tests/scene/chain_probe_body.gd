@@ -10,10 +10,12 @@ const GAME := "res://scenes/game/game.tscn"
 const MENU := "res://scenes/main_menu.tscn"
 
 var _fails := 0
+var _checks := 0
 var tree: SceneTree
 
 
 func _check(cond: bool, msg: String) -> void:
+	_checks += 1
 	if cond:
 		print("PROBE_OK %s" % msg)
 	else:
@@ -50,6 +52,7 @@ func _walk_to_pod(room) -> bool:
 
 func run(t: SceneTree) -> void:
 	tree = t
+	await tree.process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for f in ["save.dat", "settlement.cfg", "meta.cfg"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + f))
@@ -70,10 +73,8 @@ func run(t: SceneTree) -> void:
 	TrueEnding.ENTRY_ENABLED = true
 	DebugPlay.active = false
 
-	print("PROBE_STEP change")
 	tree.change_scene_to_file(ROOM)
 	await _frames(3)
-	print("PROBE_STEP scene=%s" % str(tree.current_scene))
 	var room = tree.current_scene
 	var dungeon = room.get_node("DungeonUi")
 	dungeon.run_clear_auto_return = false
@@ -81,7 +82,7 @@ func run(t: SceneTree) -> void:
 	await _frames(3)
 	_check(EconomyManager.true_phase == TrueEnding.INTRO, "D10 clear enters INTRO")
 	_check(_scene_is(ENDING), "INTRO scene is shown")
-	_check(str(EndingPlayback.request.get("part", "")) == "a" and str(EndingPlayback.request.get("source", "")) == "true_intro", "part a queued")
+	_check(str(tree.current_scene._source) == "true_intro" and tree.current_scene._cuts.size() == 4, "INTRO scene plays part a (4 cuts)")
 	_check(SaveService.peek_point() == TrueEnding.POINT_INTRO, "INTRO saved before playback")
 
 	# 전반부 종료 (정상 종료 경로 = ending._leave)
@@ -101,12 +102,12 @@ func run(t: SceneTree) -> void:
 	_check(MetaService.codex_endings.count("T00") == 1, "T00 granted exactly once")
 	_check(MetaService.banked_runs.size() == 1, "exactly one settlement")
 	_check(EconomyManager.true_phase == TrueEnding.POST and SaveService.peek_point() == TrueEnding.POINT_POST, "POST saved after settlement")
-	_check(_scene_is(ENDING) and str(EndingPlayback.request.get("part", "")) == "b", "postgame part b shown")
+	_check(_scene_is(ENDING) and str(tree.current_scene._source) == "true_clear" and tree.current_scene._cuts.size() == 6, "postgame plays part b (6 cuts)")
 
 	# 후반부 종료 → 완료 저장 → 메인 메뉴
 	tree.current_scene._leave()
 	await _frames(3)
 	_check(EconomyManager.true_phase == TrueEnding.NONE and SaveService.peek_point() == TrueEnding.POINT_DONE, "postgame finished -> done saved")
 	_check(_scene_is(MENU), "main menu after postgame")
-	print("PROBE_DONE fails=%d" % _fails)
+	print("PROBE_DONE tests=%d failed=%d" % [_checks, _fails])
 	tree.quit(1 if _fails > 0 else 0)

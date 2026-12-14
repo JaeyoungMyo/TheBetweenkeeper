@@ -60,5 +60,8 @@ fi
 if ! restart_probe; then
   echo "VERIFY FAILED: 프로세스 재실행 단계에서 멈춤"; exit 1
 fi
-echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=4 processes (tmp·정산 재시작)"
+if ! run_stage scene_chain "PROBE_DONE tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/scene/chain_probe.gd; then
+  echo "VERIFY FAILED: 실제 scene 체인 단계에서 멈춤"; exit 1
+fi
+echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=4 processes (tmp·정산 재시작) | scene_chain=$(cat "$work/scene_chain.summary" 2>/dev/null || echo none)"
 exit 0

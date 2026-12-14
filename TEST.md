@@ -1100,6 +1100,6 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-67 | END-QA-04 성공 판정은 이 판의 지급 기록 기준 | 같은 파일 | AUTO_PASS |
 | END-TEST-68 | END-QA-06 POST 재개 · 차단 단계 구분 | 같은 파일 | AUTO_PASS |
 | END-TEST-69 | END-QA-07 런 시작 자격 고정 · 미고정 구형 저장 미진입 | 같은 파일 | AUTO_PASS |
-| END-TEST-70 | 실제 scene 기반 전체 진엔딩 흐름 (ESC · 창고 복귀 · 배달구 · POST 재생) | 미작성 | NOT_TESTED |
+| END-TEST-70 | 실제 scene 기반 전체 진엔딩 흐름 (D10 클리어 → INTRO 씬 → 게임 씬 REQUEST → 배달구 → 정산 → POST 씬 → 메인 메뉴, 씬 전환 켬) | `tests/scene/chain_probe.gd` (verify_all `scene_chain` 단계, 14/0) | AUTO_PASS (ESC 입력 · 실제 키 이동 화면은 END-TEST-71) |
 | END-TEST-71 | 실제 화면에서 차단 버튼 노출 여부 · 재접속 후 POST 재생 | 미작성 | HUMAN_REQUIRED |
 | END-TEST-45 | 실제 전체 플레이 | — | 미완료 유지 (HUMAN_REQUIRED) |
