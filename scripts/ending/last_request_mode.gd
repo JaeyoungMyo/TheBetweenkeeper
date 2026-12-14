@@ -69,24 +69,93 @@ func pod_rect() -> Rect2:
 func retry() -> void:
 	if not active:
 		return
+	_reset_fade()
 	_completed = false
 	_locked = false
 	_outside = false
 
 
-## 5-3 페이드 훅: 화이트 페이드 시작 · 끝. 이번 단계는 신호만 낸다 (실제 화면 페이드는 5-3).
+## 화이트 페이드 (진엔딩 5-2 F). 투명 → 백색 1.2초, 백색 유지 0.6초 뒤 fade_finished.
+## 정산 · 저장은 하지 않는다 (5-3 이 end_fade 호출 시점과 순서를 정한다). 중복 호출은 무시한다.
+const FADE_IN_SEC := 1.2
+const FADE_HOLD_SEC := 0.6
+const FADE_OUT_SEC := 0.6
+signal fade_ended
+
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+var _fade_tween: Tween
+
+
 func begin_fade() -> void:
+	if _fade_rect != null or not active:
+		return  # 이미 진행 중이거나 끝난 페이드 (중복 Tween · 중복 신호 금지). end_fade 로만 걷는다
 	_locked = true
 	fade_started.emit()
+	_ensure_fade_layer()
+	_fade_rect.color.a = 0.0
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade_rect, "color:a", 1.0, FADE_IN_SEC)
+	_fade_tween.tween_interval(FADE_HOLD_SEC)
+	_fade_tween.tween_callback(_on_white_reached)
 
 
+## 백색 상태에서 밝게 되돌린다 (5-3 의 후속 처리가 끝난 뒤). 페이드 중이 아니면 바로 정리한다.
 func end_fade() -> void:
+	if _fade_rect == null:
+		return
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade_rect, "color:a", 0.0, FADE_OUT_SEC)
+	_fade_tween.tween_callback(_on_fade_cleared)
+
+
+func _on_white_reached() -> void:
+	_fade_tween = null
 	fade_finished.emit()
+
+
+func _on_fade_cleared() -> void:
+	_fade_tween = null
+	_drop_fade_layer()
+	_locked = false
+	fade_ended.emit()
+
+
+func _ensure_fade_layer() -> void:
+	if _fade_layer != null:
+		return
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.layer = 50  # 일반 HUD 위, 실패 안내는 5-3 에서 이 위에 두지 않는다
+	add_child(_fade_layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(1, 1, 1, 0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_layer.add_child(_fade_rect)
+
+
+func _drop_fade_layer() -> void:
+	if _fade_layer != null:
+		remove_child(_fade_layer)  # 즉시 트리에서 뺀다 (queue_free 는 프레임 끝에 실행)
+		_fade_layer.queue_free()
+	_fade_layer = null
+	_fade_rect = null
+
+
+## 저장 실패 등으로 되돌릴 때 페이드를 즉시 걷고 입력을 연다 (백색 화면에 갇히지 않음)
+func _reset_fade() -> void:
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = null
+	_drop_fade_layer()
 
 
 func exit() -> void:
 	active = false
 	running = false
+	_reset_fade()
 	_completed = false
 	_locked = false
 	if _tween:

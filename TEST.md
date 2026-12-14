@@ -1023,3 +1023,8 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 근거: tests/integration/test_last_request_isolation.gd 3개 (전역 running 플래그 수명 · 스킬 타이머 · 쿨타임 · 플레이 시간 정지 · 마법 효과 정지, 모드 종료 후 재개).
 - 게임 씬 구조: DungeonUi 는 game_room 에서 창고와 함께 떠 있는 CanvasLayer 이므로 _process 도 같은 플래그로 멈춘다 (코드 확인, 전용 테스트는 없음).
 
+### END-TEST-51 용사의 마지막 요청 백색 페이드 (5-2 잔여 F)
+- 상태: AUTO_PASS (로직 · 노드 상태). 화면 체감은 PC 확인 필요 (END-TEST-49 에 포함).
+- 근거: tests/integration/test_last_request_isolation.gd 2건 추가. 페이드 1.2초 · 백색 0.6초 유지, fade_started 1회 · fade_finished 1회, 중복 호출 · 백색 뒤 재호출 무시, end_fade 후 레이어 제거, retry() 시 즉시 제거와 입력 복구.
+- 실제 정산 · 저장 호출 없음. 5-3 이 순서를 정한다.
+

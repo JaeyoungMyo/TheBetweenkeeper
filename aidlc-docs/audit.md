@@ -5552,3 +5552,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: 던전 UI · 던전 매니저 · 마법 서비스 매 프레임 처리가 창고 모드와 무관하게 돌고 있던 것을 확인. LastRequestMode.running 전역 플래그를 추가해 세 곳의 _process 를 멈춤 (autoload 는 씬과 무관). 격리 테스트 3건 추가 (TEST.md END-TEST-50). 검증: 일반 488건 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: 입고·요청 등 외부 신호 경로 직접 테스트, 백색 페이드 (F), 상태 불변 (D), 도달 가능성 (E), T00 정산 재시도 (G), 이미지 누락 (H), 도감 키보드 (I).
 **Context**: 멀티 엔딩 v0.20.0 5-2 잔여 B (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-50)
 
+---
+
+## 5-2 잔여 F: 실제 백색 페이드
+**Timestamp**: 2026-12-14T23:50:00+09:00
+**User Input**: "f구현. 결과보고는 초기 보고서 참고해서 업데이트형태로 진행"
+**AI Response**: LastRequestMode 에 실제 화이트 페이드 (CanvasLayer 50 + ColorRect, Tween 1.2초 · 유지 0.6초, end_fade 0.6초). 중복 Tween · 중복 신호 방지, retry · exit 시 즉시 정리. 격리 테스트 2건 추가 (TEST.md END-TEST-51). 검증: 일반 전체 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: D, E, G, H, I, PC 확인.
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 F (aidlc-docs/ending/multi-ending-v020.md 14.1절, TEST.md END-TEST-51)
+
