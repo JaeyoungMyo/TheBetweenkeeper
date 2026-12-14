@@ -302,6 +302,7 @@ func reset_all() -> void:
 	if not DebugPlay.active:
 		SafeStore.remove(path)
 		SafeStore.remove(SafeStore.tmp_of(path))
+		SafeStore.remove(SafeStore.writing_of(path))
 		SafeStore.remove(SafeStore.bak_of(path))
 
 

@@ -30,7 +30,7 @@
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
 | 메인 메뉴 H2 | `docs/design/main_menu/layout.json` (1280×720 기준 좌표) | `main_menu.gd` (`_build_rows`, `_fit_layout`) | `main_menu_row.gd` (버튼 상태, 물품 Hover와 클릭) |
 | 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
-| 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`, `retire`, `preserve_unsupported`) | `SaveService` (`settle_run`, `settle_complete`, `recover_settlement`, `abandon_run`, `main_blocked`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd` (`can_resume`), `main_menu.gd` |
+| 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`, `retire`, `preserve_unsupported`, `writing_of`, `copying_of`: 새 쓰기 작업 파일 · 복사 작업 파일은 복구 후보가 아님) | `SaveService` (`settle_run`, `settle_complete`, `recover_settlement`, `abandon_run`, `main_blocked`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd` (`can_resume`: 정산 기록 상태가 none 일 때만 계속하기 허용), `main_menu.gd` |
 | 새 게임 확인 (UX-001) | `NewGameConfirm` | `main_menu.gd` (`_new_game`, `_start_new_game`) | — |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
 | 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
@@ -44,6 +44,10 @@
 | 도구 | 쓰임 |
 |---|---|
 | `tools/bump_version.py <새 버전> "<요약>" ["<변경 줄>" ...]` | 버전 올리기: `project.godot`, 기획서 머리말 · 변경 기록 새 절, `TEST.md` 머리말, `aidlc-state.md` 를 한 번에 |
-| `tools/ship.sh "<커밋 메시지>"` | 마무리: master 받기 → 전체 테스트 → `TEST.md` · `aidlc-state.md` 테스트 수 갱신 → 커밋 → 브랜치 push → master fast-forward |
+| `tools/ship.sh "<커밋 메시지>"` | 마무리: master 받기 → `tools/verify_all.sh` 게이트 → `TEST.md` · `aidlc-state.md` 테스트 수 갱신 → 커밋 → 브랜치 push → master fast-forward (게이트 실패면 커밋 · push 안 함) |
+| `tools/verify_all.sh` | 검증 게이트: 일반 회귀 → 저장 안전 러너 → 별도 프로세스 재시작 (실제 종료 코드 · 요약 · 오류 줄 검사, 앞 단계 실패 시 뒤 단계 중단) |
+| `tools/run_tests.cmd` | Windows 테스트: 임시 APPDATA · LOCALAPPDATA 격리, 일반 · 저장 안전 별도 프로세스, 종료 코드 확인 |
+| `tests/tools/test_verify_gate.sh` | 게이트 종료 판정 검증 (가짜 godot, 실제 push 없음) |
+| `tests/save_safety/restart_probe.gd` | 별도 프로세스 재시작 검증 (임시본 단독 복구) |
 | `tools/balance/run_balance.gd` | 밸런스 시뮬레이션 (`tools/balance/README.md`) |
 | `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd` | 관련 테스트만 빠르게 |

@@ -123,3 +123,53 @@
 - Codex 가 보고한 Linux 권한 · 16:10 · 게임오버 정산 결과의 원문 증거는 이 세션에 제공되지 않았다. 여기서 재현한 것은 자체 검증 결과다. Codex 증거는 Codex 쪽 기록을 따로 확인해야 한다.
 - 미지원 파일 안내 문구는 이어하기 실패 화면에서만 구분된다 (인게임 UI 실기 확인 필요, TEST.md 누적).
 - 정책 확인: 스키마 2~4 · 미래 버전 본 파일은 이제 새 게임 확정 때 `.unsupported` 로 보존된다. 자동 삭제는 없다.
+
+## 3차 보완 (2026-12-14)
+
+### 결함 (Codex 재현)
+- P0: 정상 구버전 임시본 (`save.dat.tmp`) 이 유일한 복구본일 때, 신규 쓰기 실패 · 설치 실패 경로에서 임시본이 삭제되던 결함. 원인: 쓰기 작업 파일과 임시본 경로가 같았다.
+- P1: 본 파일이 없고 미래 버전 `.tmp` 와 정상 `.bak` 이 있을 때, 복구 복사가 미지원 `.tmp` 를 보존 없이 지우던 결함.
+
+### 수정 방식
+- 신규 쓰기 작업 파일은 `.writing`, 복사 작업 파일은 `.copying` 으로 분리. 두 파일은 복구 후보가 아니다.
+- 설치가 확정되기 전에는 본 파일 · 백업 · `.tmp` 를 건드리지 않는다. 구버전 `.tmp` 는 설치 뒤에만 정리한다 (미지원이면 `.unsupported.NNN` 로 보존 후 정리).
+- 복구 복사는 후보 원본을 지우지 않는다. 미지원 `.tmp` 는 보존 정책 (바이트 동일, 덮어쓰기 금지, 100칸 상한) 을 따른다.
+- 정산 기록: 상태가 `none` 일 때만 계속하기 · 새 정산을 허용한다. `broken` (깨짐 · 읽기 불가) 은 계속하기 · 새 정산을 막고 기록을 지우지 않는다. 기록을 고친 뒤 재시도할 수 있다.
+
+### 신규 테스트 (`tests/save_safety/test_save_safety_v019_p3.gd`, 12개)
+| 테스트 | 확인 |
+|---|---|
+| sole tmp + write failure | 실패 보고, `.tmp` 바이트 동일, 본 파일 생기지 않음 |
+| sole tmp + write success | 새 저장 설치, 정상 `.tmp` 는 설치 뒤 정리, 보존본 없음 |
+| sole tmp + install-stage failure | 실패 보고, `.tmp` 유지 |
+| valid tmp + leftover work file | 잔여 작업 파일이 있어도 `.tmp` 유지 |
+| future tmp + valid bak | 백업에서 이어하기, 미래 `.tmp` 바이트 보존 |
+| schema 2–4 tmp + valid bak | 각 버전 보존 후 교체 |
+| unsupported tmp + confirmed new game | 보존 후 새 게임, 원본 바이트 동일 |
+| unsupported tmp preservation failure | 새 게임 실패, `.tmp` 유지 |
+| valid main + unsupported tmp + autosave | 자동 저장 성공, 미지원 `.tmp` 보존 |
+| settlement record corrupt | 계속하기 · 새 정산 차단, 기록 유지 |
+| settlement record unreadable | 계속하기 · 새 정산 차단, 기록 유지 |
+| settlement fault cleared then retry | 기록 정리 후 재시도 1회 지급 |
+
+### 프로세스 재시작 검증
+- `tests/save_safety/restart_probe.gd`: 첫 프로세스가 정상 `.tmp` 만 남기고 쓰기 실패로 종료 → 두 번째 프로세스가 복구해 읽음 (`tools/verify_all.sh` 가 실행).
+- 정산 기록의 프로세스 재시작 검증은 아직 없다 (잔여 위험).
+
+### 검증 게이트
+- `tools/verify_all.sh`: 종료 코드 · 요약 · 오류 줄 검사, 앞 단계 실패 시 뒤 단계 중단. `tools/ship.sh` 가 이 게이트를 호출한다.
+- `tests/tools/test_verify_gate.sh`: 가짜 godot 로 다섯 경우 확인 (성공 요약 + 종료 7 실패, 실패 요약 + 종료 0 실패, 정상 통과, 앞 단계 실패 시 뒤 단계 차단, 요약 없음 실패).
+- `tools/run_tests.cmd`: 임시 APPDATA · LOCALAPPDATA 격리, 별도 프로세스, 종료 코드 확인. 실제 Windows 실행은 하지 않았다 (정적 검토). TEST.md 에 실기기 확인 항목을 추가했다.
+
+### 수정 전 재현
+- 신규 테스트는 수정 전 코드에서 실행하지 못했다 (새 함수 이름이 없어 파싱 단계에서 실패). 동작 단위의 수정 전 빨간불은 기록하지 못했다.
+
+### 결과
+- 일반 회귀 394 / 0, 저장 안전 70 / 0 (기존 58 + 신규 12), 프로세스 재시작 검증 통과, 게이트 테스트 6 / 0.
+
+### 자체 결정 및 기획 확인 필요 (TEST.md PLAN-07, PLAN-08)
+- 정산 기록에 버전 필드가 없어 "지원하지 않는 기록" 범주가 없다.
+- 복구 불가 원본의 최종 보존 정책 (100칸 소진 시) 은 기획 확인이 필요하다.
+
+### 미검증 범위
+- Windows 실제 실행, 실제 디스크 고갈, 권한 오류, 보존 뒤 교체 단계 실패 (주입 수단 없음), 정산 기록의 프로세스 재시작.

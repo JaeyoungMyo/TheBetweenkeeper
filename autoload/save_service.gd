@@ -43,10 +43,10 @@ func _write_run(data: Dictionary) -> bool:
 		DebugPlay.save_present = true
 		return true
 	var expect := JSON.stringify(data)
-	var tmp := SafeStore.tmp_of(path)
+	var work := SafeStore.writing_of(path)
 	return SafeStore.commit(path,
 		func(p: String) -> bool: return _write_text(p, text),
-		func(p: String) -> int: return _run_check(p, expect if p == tmp else ""))
+		func(p: String) -> int: return _run_check(p, expect if p == work else ""))
 
 
 func _write_text(p: String, text: String) -> bool:
@@ -185,16 +185,18 @@ func abandon_run() -> bool:
 		DebugPlay.save_text = ""
 		DebugPlay.save_present = false
 		return true
-	# 읽을 수 없는 원본은 어떤 후보도 지우지 않는다 (권한 복구 뒤 다시 진입)
-	for p in [path] + SafeStore.candidates(path):
+	# 판 파일 모든 슬롯 (본 파일 · 백업 · .old · 구버전 임시본 · 작업 파일). 읽을 수 없는 원본은 어떤 슬롯도 지우지 않는다
+	var slots := [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)] + SafeStore.scratch_files(path)
+	var check := func(q: String) -> int: return _run_check(q)
+	for p in slots:
 		if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
 			return false
-	# 손상은 .corrupt, 미지원 (스키마 2~4 · 미래 버전) 은 .unsupported 로 보존에 성공한 뒤에만 지운다 (2차 보완)
-	var check := func(q: String) -> int: return _run_check(q)
-	for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path)]:
+	# 정상이 아닌 것은 보존에 성공한 뒤에만 지운다 (손상 .corrupt, 미지원 .unsupported). 정상 찌꺼기는 그대로 지운다
+	for p in slots:
 		if not SafeStore.retire(p, check):
 			return false
-	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
+	# 지우기: 백업 계열 · 찌꺼기 → 본 파일 마지막 (중간 실패 시 본 파일이 남아 이전 판이 되살아나지 않게)
+	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path))] + SafeStore.scratch_files(path) + [SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
 		if not SafeStore.remove(p):
 			return false
 	return true
@@ -256,7 +258,7 @@ func _settle_check(p: String, expect := {}) -> int:
 ## 정산이 끝까지 끝났는지 (지급 + 판 파일 · 정산 기록 정리). 화면은 이 값이 참일 때만 다음 판으로 넘어간다.
 ## 거짓이면 판과 정산 기록은 그대로 두고, 다시 부르면 지급 없이 정리만 이어서 한다 (P0-02)
 func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
-	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag) and settlement_pending().is_empty()
+	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag) and settlement_state()["state"] == "none"
 
 
 func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
@@ -264,14 +266,16 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) 
 		MetaService.save_error = false
 		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
 		return not MetaService.save_error
+	if settlement_state()["state"] == "broken":
+		return false  # 깨진 정산 기록이 있으면 새 정산을 시작하지 않는다 (기록은 그대로 둔다)
 	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag}
 	var cfg := ConfigFile.new()
 	for key in expect:
 		cfg.set_value("settle", key, expect[key])
-	var tmp := SafeStore.tmp_of(settle_path)
+	var work := SafeStore.writing_of(settle_path)
 	var recorded := SafeStore.commit(settle_path,
 		func(q: String) -> bool: return cfg.save(q) == OK,
-		func(q: String) -> int: return _settle_check(q, expect if q == tmp else {}))
+		func(q: String) -> int: return _settle_check(q, expect if q == work else {}))
 	if not recorded:
 		return false
 	MetaService.save_error = false
@@ -302,7 +306,7 @@ func recover_settlement() -> bool:
 func _finish_settlement() -> bool:
 	if not abandon_run():
 		return false
-	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
+	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)] + SafeStore.scratch_files(settle_path):
 		if not SafeStore.remove(p):
 			return false
 	return SafeStore.remove(settle_path)

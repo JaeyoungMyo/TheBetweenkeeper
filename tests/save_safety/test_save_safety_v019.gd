@@ -29,7 +29,7 @@ func _commit_run(p: String, marker: String) -> bool:
 	var data := _run_dict(marker)
 	var text := SaveCodec.encode(data)
 	var expect := JSON.stringify(data)
-	var tmp := SafeStore.tmp_of(p)
+	var tmp := SafeStore.writing_of(p)
 	return SafeStore.commit(p,
 		func(q: String) -> bool: return SaveService._write_text(q, text),
 		func(q: String) -> int: return SaveService._run_check(q, expect if q == tmp else ""))
@@ -65,7 +65,7 @@ func test_s1_three_saves_keep_latest_and_one_previous_generation() -> void:
 	expect(_commit_run(p, "m1") and _commit_run(p, "m2") and _commit_run(p, "m3"), "three commits succeed")
 	expect(_marker_of(p) == "m3", "main is the latest (%s)" % _marker_of(p))
 	expect(_marker_of(SafeStore.bak_of(p)) == "m2", "backup is the previous verified generation (%s)" % _marker_of(SafeStore.bak_of(p)))
-	expect(not FileAccess.file_exists(SafeStore.tmp_of(p)), "no temporary leftover")
+	expect(not FileAccess.file_exists(SafeStore.writing_of(p)), "no temporary leftover")
 
 
 # S2: 쓰기 실패 · 검증 실패 주입 시 본 파일과 백업은 그대로 남는다

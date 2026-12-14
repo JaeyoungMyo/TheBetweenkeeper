@@ -57,7 +57,7 @@ func _commit_run(p: String, marker: String) -> bool:
 	var data := _run_dict(marker, SaveData.VERSION)
 	var text := SaveCodec.encode(data)
 	var expect_text := JSON.stringify(data)
-	var tmp := SafeStore.tmp_of(p)
+	var tmp := SafeStore.writing_of(p)
 	return SafeStore.commit(p,
 		func(q: String) -> bool: return SaveService._write_text(q, text),
 		func(q: String) -> int: return SaveService._run_check(q, expect_text if q == tmp else ""))
@@ -175,7 +175,7 @@ func test_preservation_write_failure_keeps_original_and_fails_save() -> void:
 	_write_enc(p, _encoded("main6", 6))
 	var before := _bytes(p)
 	# 보존 쓰기 실패 주입: 보존 대상 임시 경로를 비어 있지 않은 디렉터리로 막는다
-	var blocked := SafeStore.tmp_of(p + UNSUP + ".001")
+	var blocked := SafeStore.copying_of(p + UNSUP + ".001")
 	DirAccess.make_dir_recursive_absolute(_abs(blocked))
 	_write_bytes(blocked + "/blocker", "x")
 	expect(not _commit_run(p, "m2"), "save fails when preservation cannot write")

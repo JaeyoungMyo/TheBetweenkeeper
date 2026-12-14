@@ -31,7 +31,7 @@ func _commit_run(p: String, marker: String) -> bool:
 	var data := _run_dict(marker)
 	var text := SaveCodec.encode(data)
 	var expect_text := JSON.stringify(data)
-	var tmp := SafeStore.tmp_of(p)
+	var tmp := SafeStore.writing_of(p)
 	return SafeStore.commit(p,
 		func(q: String) -> bool: return SaveService._write_text(q, text),
 		func(q: String) -> int: return SaveService._run_check(q, expect_text if q == tmp else ""))

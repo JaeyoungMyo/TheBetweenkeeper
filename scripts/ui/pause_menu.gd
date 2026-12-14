@@ -158,7 +158,7 @@ func _open_codex() -> void:
 
 ## 계속할 수 있는지. 정산 기록이 남아 있으면 (지급은 됐는데 정리가 끝나지 않았다) 판을 이어 가지 않는다 (P0-02 2차)
 func can_resume() -> bool:
-	return SaveService.settlement_pending().is_empty()
+	return SaveService.settlement_state()["state"] == "none"  # 정산 기록이 있거나 깨졌으면 계속하기 차단
 
 
 func toggle() -> void:
