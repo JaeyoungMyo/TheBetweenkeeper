@@ -86,6 +86,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_ending_recovery_5_4r3.gd",
 	"res://tests/integration/test_true_lock_5_4r3.gd",
 	"res://tests/integration/test_ending_state_5_4r3.gd",
+	"res://tests/integration/test_ownership_5_4r5.gd",
 	"res://tests/integration/test_post_write_failure_5_4r3.gd",
 	"res://tests/integration/test_done_write_failure_5_4r3.gd",
 	"res://tests/integration/test_save_protect_5_4r5.gd",

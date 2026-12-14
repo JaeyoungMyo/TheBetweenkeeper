@@ -38,6 +38,10 @@ static func _saved_state(state: ItemInstance.State) -> String:
 			return "sold"
 		ItemInstance.State.TEMP:
 			return "temp"
+		ItemInstance.State.CARRIED:
+			return "carried"
+		ItemInstance.State.DELIVERED:
+			return "delivered"
 		_:
 			return "incoming"
 
@@ -100,6 +104,21 @@ static func _sleep_checkpoint() -> Variant:
 
 
 ## 저장값을 자동 로드 (아이템 · SP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
+static func _restored_state(saved: String) -> ItemInstance.State:
+	match saved:
+		"stored":
+			return ItemInstance.State.STORED
+		"sold":
+			return ItemInstance.State.SOLD
+		"temp":
+			return ItemInstance.State.TEMP
+		"carried":
+			return ItemInstance.State.CARRIED
+		"delivered":
+			return ItemInstance.State.DELIVERED
+	return ItemInstance.State.INCOMING
+
+
 static func restore(d: Dictionary) -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
@@ -108,7 +127,7 @@ static func restore(d: Dictionary) -> void:
 	for row: Dictionary in d["items"]:
 		var data: ItemData = load("res://data/items/%s.tres" % row["kind"])
 		var item := ItemInstance.new(int(row["id"]), data, int(row["stage"]))
-		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else (ItemInstance.State.TEMP if row["state"] == "temp" else ItemInstance.State.INCOMING))
+		item.state = _restored_state(str(row["state"]))
 		item.facility_id = row["facility"]
 		item.slot_index = int(row["slot"])
 		item.incident_id = int(row.get("inc", 0))
@@ -127,6 +146,11 @@ static func restore(d: Dictionary) -> void:
 		var cid := int(raw)
 		if ItemManager.items.has(cid) and ItemManager.items[cid].state != ItemInstance.State.SOLD and ItemManager.items[cid].state != ItemInstance.State.STORED and cid not in ItemManager.carried_ids:
 			ItemManager.carried_ids.append(cid)
+			ItemManager.items[cid].state = ItemInstance.State.CARRIED  # QA-01: 가방 소속은 상태로도 남긴다
+	# QA-01: 전달 공간 목록을 되살린다 (아이템은 DELIVERED 상태로 보존)
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.DELIVERED:
+			DungeonManager.delivery.items.append(it)
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
