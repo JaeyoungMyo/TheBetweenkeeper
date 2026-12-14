@@ -5712,3 +5712,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "갱신해줘"
 **AI Response**: 단계 2 문서 갱신. TEST.md END-TEST-87 추가 (수정 전 FAIL → 수정 후 PASS), code-map 행 추가, 기획서 multi-ending-v020 20절 추가. 코드 변경은 이전 커밋 c173d02 (CARRIED·DELIVERED 저장 · 복원). verify_all: general 542/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 선반 뷰 중복 화면 검증, 일반 판 DELIVERED 정책 사람 확인, R5 단계 3~5.
 **Context**: 멀티 엔딩 5-4-R5 단계 2, END-TEST-87
+
+---
+
+## 5-4-R5 단계 3·4·5 및 문서 반영
+**Timestamp**: 2026-12-14T22:51:52+09:00
+**User Input**: "중앙 총괄 → Claude | R5 잔여 범위 진행 승인 (3단계 구현 · 4단계 QA-03 · 5단계 QA-06, 문서 반영, MD 보고 1개)"
+**AI Response**: 단계 3 (QA-02): `TrueEnding.blocks_settlement` 신설, 계획 유무와 무관하게 일반 정산 차단 (수정 전 FAIL 3 → PASS 3). 단계 4 (QA-03): 저장 숫자의 원시 자료형 검사, 같은 판 저널 우선과 불일치 보존 (FAIL 2 → PASS 2). 단계 5 (QA-06): 완료 저장 실패 후 아무 키 재시도 상태 (FAIL 1 → PASS 1). 전체 게이트 549/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미확인: 선반 중복 표시, POST 실제 동작 (END-TEST-92). 독립 원장 미구현. END-TEST-45·71 유지.
+**Context**: 멀티 엔딩 5-4-R5 단계 3·4·5, END-TEST-88~92

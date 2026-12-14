@@ -1129,5 +1129,10 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-85 | 정상 구조 + 같은 ID 본 파일은 정리 (기존 동작) | PASS | PASS | 같은 파일 |
 | END-TEST-86 | 정상 본 파일 정리 중 구조 손상 백업은 보존 | FAIL | PASS | 같은 파일 |
 | END-TEST-87 | QA-01 재시작 후 소속 보존: CARRIED · DELIVERED 상태 저장·복원, 가방 소속 유지, 전달 공간 목록 복원, UID 중복 소속 없음 | FAIL (CARRIED→0, DELIVERED 손실, UID 11 중복 `[11,11,12,13]`) | PASS | `tests/integration/test_ownership_5_4r5.gd` |
+| END-TEST-88 | QA-02 진엔딩 절차 (INTRO 잠금 · REQUEST · CONFIRMED · POST) 중 계획 있는 일반 정산 · 새 게임 · 환생 · 바닥 초과 차단 | FAIL (tests=3 failed=3) | PASS (tests=3 failed=0) | `tests/integration/test_true_block_5_4r5.gd` (실제 DungeonUi) |
+| END-TEST-89 | QA-06 완료 저장 실패 후 아무 키 (A) 한 번으로 완료 저장만 재시도, 컷 이동 없음, 성공 시 완료 지점 저장 | FAIL (tests=1 failed=1, A 키 무반응) | PASS (tests=1 failed=0) | `tests/integration/test_completion_retry_5_4r5.gd` (실제 ending.tscn 입력) |
+| END-TEST-90 | QA-03 저장 숫자 원시 자료형 검사 (문자열 · bool · 소수 · 비유한 거부, 정수형 실수 허용) | FAIL (tests=2 failed=2) | PASS (tests=2 failed=0) | `tests/integration/test_raw_types_journal_5_4r5.gd` |
+| END-TEST-91 | QA-03 같은 판 대기 저널 (SP 9) 과 실제 SP 37 불일치 시 직접 정산 지급 없음, 저널 보존 | FAIL (같은 테스트) | PASS (같은 테스트) | 같은 파일 |
+| END-TEST-92 | 실기 미확인: 선반 뷰에 가방 아이템 중복 표시 여부, POST 차단의 실제 화면 동작 | NOT_TESTED | NOT_TESTED | 사람 확인 필요 (END-TEST-45·71 와 함께) |
 
 수정 전 실패 로그: `TEST_ONLY=save_protect` 에서 FAIL 3건 (`tests=4 failed=3`). 수정 후: `tests=4 failed=0`.
