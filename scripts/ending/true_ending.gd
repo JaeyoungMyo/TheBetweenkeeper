@@ -198,7 +198,14 @@ static func settle_confirmed() -> bool:
 
 
 ## 정산 끝: 단계 · 계획을 없앤 판 저장 (done). 실패해도 정산은 끝났으므로 T00 은 다시 지급되지 않는다 (위 가드)
+## R3 QA-06: 저장 실패 시 단계를 POST 로 되돌려 메모리와 저장이 어긋나지 않게 한다 (재시도 가능)
 static func finish_done_save() -> bool:
+	var before := EconomyManager.true_phase
+	var before_plan: Dictionary = EconomyManager.true_plan.duplicate(true)
 	EconomyManager.true_phase = NONE
 	EconomyManager.true_plan = {}
-	return SaveService.save_point(POINT_DONE)
+	if SaveService.save_point(POINT_DONE):
+		return true
+	EconomyManager.true_phase = before
+	EconomyManager.true_plan = before_plan
+	return false
