@@ -23,6 +23,12 @@ static func old_of(path: String) -> String:
 	return path + SUFFIX_OLD
 
 
+## 복구 후보 (본 파일 제외) 의 순서: 임시본 > 백업 > 교체 중 .old > 백업의 .old. has_save 와 resolve 가 같은 목록을 쓴다
+static func candidates(path: String) -> Array:
+	var bak := bak_of(path)
+	return [tmp_of(path), bak, old_of(path), old_of(bak)]
+
+
 static func _abs(path: String) -> String:
 	return ProjectSettings.globalize_path(path)
 
@@ -130,10 +136,8 @@ static func resolve(path: String, check: Callable) -> int:
 	var main := int(check.call(path))
 	if main == Status.OK or main == Status.UNSUPPORTED or main == Status.IO_ERROR:
 		return main
-	var bak := bak_of(path)
-	var candidates := [tmp_of(path), bak, old_of(path), old_of(bak)]
 	var present := main == Status.CORRUPT
-	for c in candidates:
+	for c in candidates(path):
 		if not exists(c):
 			continue
 		present = true

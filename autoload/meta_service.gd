@@ -75,6 +75,7 @@ func requirement_met(id: String) -> bool:
 
 
 ## 스킬 초기화: 찍은 포인트를 모두 돌려받고, 초기화 비용 (fee) 을 낸다. 비용이 모자라면 실패
+## 저장이 실패하면 포인트와 레벨을 되돌리고 false (save_error 로 저장 실패와 포인트 부족을 구분한다, P1-02)
 func reset_skills(fee: int = 20) -> bool:
 	if points < fee:
 		return false
@@ -83,9 +84,14 @@ func reset_skills(fee: int = 20) -> bool:
 		var lv := level(s["id"])
 		for i in lv:
 			spent += int((s["costs"] as Array)[i])
+	var prev_points := points
+	var prev_levels := levels.duplicate(true)
 	levels.clear()
 	points += spent - fee
-	save_meta()
+	if not save_meta():
+		points = prev_points
+		levels = prev_levels
+		return false
 	return true
 
 
@@ -93,13 +99,22 @@ func can_upgrade(id: String) -> bool:
 	return next_cost(id) >= 0 and points >= next_cost(id) and requirement_met(id)
 
 
+## 구매. 저장이 실패하면 포인트 · 레벨 · 도감을 구매 전으로 되돌리고 false 를 돌려준다 (구매 성공으로 보이지 않는다, P1-02)
 func upgrade(id: String) -> bool:
 	if not can_upgrade(id):
 		return false
+	var prev_points := points
+	var prev_levels := levels.duplicate(true)
+	var prev_skills := codex_skills.duplicate()
 	points -= next_cost(id)
 	levels[id] = level(id) + 1
-	record_skill(id)
-	save_meta()
+	if id != "" and not (id in codex_skills):
+		codex_skills.append(id)
+	if not save_meta():
+		points = prev_points
+		levels = prev_levels
+		codex_skills = prev_skills
+		return false
 	return true
 
 
@@ -364,8 +379,10 @@ func record_scroll(id: String) -> void:
 	_record(codex_scrolls, id)
 
 
+## 도감 기록: 저장이 실패하면 방금 적은 항목을 되돌린다 (디스크와 메모리가 어긋나지 않게)
 func _record(list: Array, id: String) -> void:
 	if id == "" or id in list:
 		return
 	list.append(id)
-	save_meta()
+	if not save_meta():
+		list.erase(id)

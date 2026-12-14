@@ -89,10 +89,21 @@ func _run_check(p: String, expect_payload := "") -> int:
 	return SafeStore.Status.OK if SaveData.is_valid(SaveData.migrate(d)) else SafeStore.Status.CORRUPT
 
 
+## 이어할 판이 있는지. 복구 판정 (SafeStore.resolve) 과 같은 후보 목록을 쓴다 (본 파일이 없어도 .bak.old 등이 있으면 있다)
 func has_save() -> bool:
 	if DebugPlay.active:
 		return DebugPlay.save_present
-	return SafeStore.exists(path) or SafeStore.exists(SafeStore.tmp_of(path)) or SafeStore.exists(SafeStore.bak_of(path))
+	for p in [path] + SafeStore.candidates(path):
+		if SafeStore.exists(p):
+			return true
+	return false
+
+
+## 판 파일이 있으나 읽을 수 없다 (권한 · 입출력 오류). 이때 새 게임 · 판 삭제를 막는다 (원본 보호, P1-01)
+func main_blocked() -> bool:
+	if DebugPlay.active or not SafeStore.exists(path):
+		return false
+	return _run_check(path) == SafeStore.Status.IO_ERROR
 
 
 ## 이어하기. 성공하면 저장된 데이터를 돌려주고, 실패하면 빈 딕셔너리 (파일은 지우지 않는다: last_status 로 안내)
@@ -174,6 +185,10 @@ func abandon_run() -> bool:
 		DebugPlay.save_text = ""
 		DebugPlay.save_present = false
 		return true
+	# 읽을 수 없는 원본은 어떤 후보도 지우지 않는다 (권한 복구 뒤 다시 진입). 손상 원본은 보존에 성공해야만 지운다
+	for p in [path] + SafeStore.candidates(path):
+		if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
+			return false
 	if SafeStore.exists(path) and _run_check(path) == SafeStore.Status.CORRUPT:
 		if not SafeStore.preserve_corrupt(path):
 			return false
@@ -236,6 +251,12 @@ func _settle_check(p: String, expect := {}) -> int:
 
 
 ## 판 정산. 메타 저장이 확정되면 true (지급 완료). 이후 파일 정리가 실패해도 지급은 되돌리지 않는다 (정산 기록이 남아 다음 복구에서 정리만 한다)
+## 정산이 끝까지 끝났는지 (지급 + 판 파일 · 정산 기록 정리). 화면은 이 값이 참일 때만 다음 판으로 넘어간다.
+## 거짓이면 판과 정산 기록은 그대로 두고, 다시 부르면 지급 없이 정리만 이어서 한다 (P0-02)
+func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
+	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag) and settlement_pending().is_empty()
+
+
 func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
 	if DebugPlay.active:
 		MetaService.save_error = false

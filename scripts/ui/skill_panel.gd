@@ -468,9 +468,12 @@ func _on_reset_pressed() -> void:
 		refresh()
 		return
 	_reset_armed = false
+	MetaService.save_error = false
 	if MetaService.reset_skills(RESET_FEE):
 		_sel_id = str(MetaService.SKILLS[0]["id"])
 		_reset_label.text = tr("스킬을 초기화했어요 (%d SP 사용, 찍은 포인트 환급)") % RESET_FEE
+	elif MetaService.save_error:
+		_reset_label.text = tr("저장하지 못해 초기화를 취소했어요 (저장 공간을 확인해 주세요)")
 	else:
 		_reset_label.text = tr("포인트가 모자라요 (초기화 비용 %d SP)") % RESET_FEE
 	refresh()
@@ -569,5 +572,7 @@ func _on_buy_pressed() -> void:
 
 
 func _upgrade(id: String) -> void:
-	MetaService.upgrade(id)
+	MetaService.save_error = false
+	if not MetaService.upgrade(id) and MetaService.save_error:
+		_reset_label.text = tr("저장하지 못해 구매를 취소했어요 (저장 공간을 확인해 주세요)")
 	refresh()

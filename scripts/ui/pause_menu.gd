@@ -93,7 +93,7 @@ func _on_rebirth_pressed() -> void:
 		_rebirth_button.text = "정말 환생? 이번 판과 저장이 지워짐 · 한 번 더"
 		return
 	_rebirth_armed = false
-	if not SaveService.settle_run(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth, true):
+	if not SaveService.settle_complete(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth, true):
 		_rebirth_button.text = tr("정산을 저장하지 못했어요. 판은 보존되었습니다")
 		return
 	EconomyManager.set_run_sp(0)

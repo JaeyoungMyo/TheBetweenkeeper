@@ -591,15 +591,23 @@ func _on_floor_overflow(count: int) -> void:
 
 ## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
 ## 정산: 기록을 먼저 남기고 메타 저장이 확정된 뒤에만 판 파일을 지운다. 반환: [SP, 환생 포인트, 성공 여부]
+## 정산이 끝나야만 성공이다 (지급 · 판 파일 정리 · 정산 기록 삭제까지). 실패하면 판과 SP 는 그대로 두고, 다시 부르면 이어서 정산한다 (P0-02)
 func _bank_run() -> Array:
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
-	if not SaveService.settle_run(earned, EconomyManager.run_id, rebirth_earned, false):
+	if _settled:
+		return [earned, rebirth_earned, true]
+	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false):
 		return [earned, rebirth_earned, false]
+	_settled = true
 	EconomyManager.stat_add("earned_sp", earned)
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
 	return [earned, rebirth_earned, true]
+
+
+## 이 판의 정산이 끝났는지 (게임오버 · 클리어 뒤 새 게임은 끝난 뒤에만 허용)
+var _settled := false
 
 
 ## 판 완료 후 메인 메뉴로 돌아가기까지 기다리는 시간 (초)
@@ -1017,6 +1025,11 @@ func _build_game_over() -> void:
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
+	if not _settled and not _bank_run()[2]:
+		# 정산을 끝내지 못했다: 판을 다시 열지 않는다 (미정산 SP 보호). 같은 버튼으로 정산을 다시 시도한다
+		_game_over_label.text = "정산을 저장하지 못해 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요"
+		_game_over.visible = true
+		return
 	get_tree().paused = false
 	GameSession.continue_requested = false  # N6: 이어하기 플래그가 남아 새 게임이 저장을 읽지 않도록
 	DungeonManager.reset_run()

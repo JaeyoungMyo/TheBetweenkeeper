@@ -162,6 +162,9 @@ func _new_game() -> void:
 	if not SaveService.recover_settlement():
 		_notice(tr("정산 기록을 저장하지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요"))
 		return
+	if SaveService.main_blocked():
+		_notice(tr("판 파일을 읽지 못해 새 게임을 시작할 수 없어요. 파일은 지우지 않았습니다. 저장 공간과 권한을 확인해 주세요"))
+		return
 	if SaveService.has_save():
 		_open_new_game_confirm()
 		return
