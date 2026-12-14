@@ -21,6 +21,7 @@ var _ui: DungeonUi
 var _guide: CanvasLayer
 var _guide_label: RichTextLabel
 var _guide_button: Button
+var _skip_button: Button  # 최초 새 게임 자동 튜토리얼 전용: 건너뛰기 (마우스 · 키보드, 기본 포커스 없음)
 var _guide_panel: PanelContainer
 var _guide_tails: Array = []
 var _guide_centered := false  # 마지막 완료 페이지: 말풍선을 화면 가운데에 둔다
@@ -184,6 +185,12 @@ func _build_guide() -> void:
 	_guide_button.visible = false
 	_guide_button.pressed.connect(_on_guide_next)
 	box.add_child(_guide_button)
+	_skip_button = Button.new()
+	_skip_button.name = "skip-tutorial"
+	_skip_button.text = "튜토리얼 건너뛰기"
+	_skip_button.visible = false
+	_skip_button.pressed.connect(_on_skip_pressed)
+	box.add_child(_skip_button)
 	_guide.visible = false
 
 
@@ -192,6 +199,7 @@ func _start_guide() -> void:
 	_step = 0
 	_guide_running = true
 	_guide.visible = true
+	_skip_button.visible = next_scene == GAME_SCENE  # 최초 새 게임의 자동 튜토리얼에만 건너뛰기를 보인다
 	_tlog("START steps=%d" % _steps.size())
 	_show_step()
 
@@ -399,16 +407,23 @@ func _on_quest_result(r: Dictionary) -> void:
 		_spawn_potion_quest.call_deferred()
 
 
-func _finish_tutorial() -> void:
+## 건너뛰기 버튼: 튜토리얼 완료와 같은 종료 경로를 쓴다 (보상 없음, 던전 1 로 한 번만 진입)
+func _on_skip_pressed() -> void:
+	_tlog("SKIP pressed at step=%d" % _step)
+	_finish_tutorial(true)
+
+
+func _finish_tutorial(skipped := false) -> void:
 	if completed:
 		return
 	_guide_button.visible = false
+	_skip_button.visible = false
 	_guide_running = false
 	completed = true
-	SaveService.mark_tutorial_done()
+	SaveService.mark_tutorial_done()  # 완료 · 건너뛰기 모두 다음 새 게임의 자동 튜토리얼을 막는다
 	if auto_return:
 		if next_scene == GAME_SCENE:
-			show_message_centered("튜토리얼 완료! 던전 1 로 갑니다")
+			show_message_centered("튜토리얼을 건너뛰었다냥! 던전 1 로 갑니다" if skipped else "튜토리얼 완료! 던전 1 로 갑니다")
 		else:
 			show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
 		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 다음 씬으로 가기 전에 멈춤을 푼다
@@ -423,10 +438,18 @@ func _leave_tutorial() -> void:
 	if target == GAME_SCENE:
 		if SaveService.abandon_run():
 			GameSession.continue_requested = false
+			_reset_practice_state()
 		else:
 			SaveService.notice = "판 파일을 지우지 못해 던전 1 을 시작할 수 없어요. 메인 메뉴에서 다시 시도해 주세요"
 			target = MENU_SCENE
 	get_tree().change_scene_to_file(target)
+
+
+## 연습용 아이템 · 돈 · 던전 상태를 버리고 정식 판의 초기 상태로 돌린다 (메인 메뉴 새 게임과 같은 순서)
+func _reset_practice_state() -> void:
+	EconomyManager.reset_run()
+	ItemManager.reset_run()
+	DungeonManager.reset_run()
 
 
 func _near_any_item() -> bool:

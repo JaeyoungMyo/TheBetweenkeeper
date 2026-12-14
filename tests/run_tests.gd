@@ -60,6 +60,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_quest_stock_phase2.gd",
 	"res://tests/unit/test_prologue_player.gd",
 	"res://tests/unit/test_prologue_route.gd",
+	"res://tests/unit/test_tutorial_skip.gd",
 	"res://tests/integration/test_augment_v22_qa_fix.gd",
 	"res://tests/integration/test_augment_v22_remaining.gd",
 	"res://tests/integration/test_augment_v22_manual_qa.gd",

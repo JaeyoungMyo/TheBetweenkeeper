@@ -6018,3 +6018,8 @@ git diff --check 실행.
 **User Input**: "중앙 총괄 → Claude | R5 잔여 범위 진행 승인 (3단계 구현 · 4단계 QA-03 · 5단계 QA-06, 문서 반영, MD 보고 1개)"
 **AI Response**: 단계 3 (QA-02): `TrueEnding.blocks_settlement` 신설, 계획 유무와 무관하게 일반 정산 차단 (수정 전 FAIL 3 → PASS 3). 단계 4 (QA-03): 저장 숫자의 원시 자료형 검사, 같은 판 저널 우선과 불일치 보존 (FAIL 2 → PASS 2). 단계 5 (QA-06): 완료 저장 실패 후 아무 키 재시도 상태 (FAIL 1 → PASS 1). 전체 게이트 549/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미확인: 선반 중복 표시, POST 실제 동작 (END-TEST-92). 독립 원장 미구현. END-TEST-45·71 유지.
 **Context**: 멀티 엔딩 5-4-R5 단계 3·4·5, END-TEST-88~92
+## P-04A 튜토리얼 독립 건너뛰기 (claude/prologue-v1)
+**Timestamp**: 2026-12-15T07:58:00+09:00
+**User Input**: "[중앙 총괄 → Claude] P-04A 튜토리얼 독립 스킵 보완. 최초 자동 튜토리얼에만 기존 UI 스타일의 '튜토리얼 건너뛰기' 버튼 제공. 새 아트 · 전역 단축키 없음. 기본 포커스는 건너뛰기에 두지 않음. 건너뛰기와 완료는 같은 종료 경로로 던전 1 에 한 번 진입, 연습 아이템 · 상태 미이월, 다음 새 게임에서 자동 튜토리얼 반복 없음, 미수행 보상 미지급. 수동 메뉴 튜토리얼 복귀 유지. 확인 후 해당 브랜치에만 push, master 병합 · PR · 강제 push · 버전 변경 금지."
+**AI Response**: tutorial_storage.gd 에 건너뛰기 버튼 (next_scene 이 던전 1 인 경우에만 표시), _on_skip_pressed → _finish_tutorial(true) 로 완료와 같은 경로 사용 (mark_tutorial_done, 2.5초 후 _leave_tutorial). 던전 진입 시 _reset_practice_state (경제 · 아이템 · 던전 초기화, 메인 메뉴 새 게임과 같은 순서). 추가 테스트 tests/unit/test_tutorial_skip.gd (3건), run_tests.gd 등록. 임시 씬 체인 (Xvfb): 최초 → 프롤로그 스킵 → 튜토리얼 (기본 포커스 없음, step 0) → 건너뛰기 → 던전 1, 다음 새 게임은 던전 1 직행 (임시 도구 삭제). TEST.md PRO-P4-07 갱신, PRO-P4-09·10 추가. 미확인: PC 실기 버튼 조작, 프롤로그 정상 종료 × 건너뛰기 실제 씬 체인.
+**Context**: P-04A. TEST.md PRO-P4-07, 09, 10. 저장 스키마 무변경 (기존 tutorial_done 사용), 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정, master 병합 · PR · ship.sh 없음.

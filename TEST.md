@@ -954,7 +954,9 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | PRO-P4-04 | HUMAN_REQUIRED | 실제 PC: 프롤로그 종료 후 메뉴 BGM 과 프롤로그 BGM 겹침 없는지, 검은 화면 방치 없는지 | 사람 확인 필요 |
 | PRO-P4-05 | HUMAN_REQUIRED | 실제 PC: 키 한 번으로 프롤로그 스킵 후 튜토리얼 첫 입력이 이어지지 않는지 (실제 키 입력 전달) | 사람 확인 필요 |
 | PRO-P4-06 | NOT_TESTED | 오류 경로 실제 씬 실행 (원화 누락 시 튜토리얼 복귀와 로그 기록). 단위 테스트 (next_action) 만 확인 | prologue_host.gd next_action |
-| PRO-P4-07 | NOT_TESTED | 튜토리얼 명시적 스킵 UI: tutorial_storage.gd 에 스킵 수단이 없어 완료 경로만 던전 1 연결 | 후속 확인 |
+| PRO-P4-07 | AGENT_PASS | 튜토리얼 건너뛰기 버튼 (최초 자동 튜토리얼에만, 기본 포커스 없음). 건너뛰기 → 던전 1 한 번 진입, 완료 표시 저장, 다음 새 게임은 바로 던전 1. 단위 테스트 3건 + Xvfb 씬 체인 (임시 도구 삭제). 수동 메뉴 튜토리얼에는 버튼 없음 | tests/unit/test_tutorial_skip.gd, 임시 체인 |
+| PRO-P4-09 | HUMAN_REQUIRED | 실제 PC: 건너뛰기 버튼의 마우스 클릭 · Tab 포커스 · Enter 동작과 말풍선 안 배치 | 사람 확인 필요 |
+| PRO-P4-10 | NOT_TESTED | 프롤로그 정상 종료 × 튜토리얼 건너뛰기 실제 씬 체인 (프롤로그는 스킵 경로만 씬에서 확인, 정상 종료는 단위 테스트) | 후속 확인 |
 | PRO-P4-08 | HUMAN_REQUIRED | 수동 메뉴 튜토리얼 진입은 종전대로 메뉴로 복귀하는지 | 사람 확인 필요 |
 
 ## v0.20.0 멀티 엔딩 1단계 (END-TEST · PLAN-END)
