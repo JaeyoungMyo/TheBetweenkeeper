@@ -5680,3 +5680,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: chain probe 의 D10 직접 호출을 실제 start_dungeon → start_battle → finish_battle 자연 종료로 바꿈 (END-TEST-80). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내, QA-02 버튼 노출 (사람 확인), 수정 전 실패 기록.
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-80
+
+---
+
+## 5-4-R3 POST 쓰기 실패 주입
+**Timestamp**: 2026-12-14T22:00:50+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 저장 경로를 존재하지 않는 폴더로 바꿔 POST 쓰기 실패를 주입하는 test_post_write_failure_5_4r3 추가. 실패 시 CONFIRMED 유지, 지급 1회, 재시도로 POST 저장. verify_all: general 536/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 완료 저장 실패 안내 검증, QA-02 버튼 노출 (사람 확인), 수정 전 실패 기록.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-81

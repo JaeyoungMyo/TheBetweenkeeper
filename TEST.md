@@ -1117,3 +1117,4 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-77 | scene_chain 에 실제 ESC 입력 (INTRO 종료) · 비어 있지 않은 REQUEST 재접속 (선반 · 가방 아이템) 추가 | `tests/scene/chain_probe_body.gd` (scene_chain 17/0) | AUTO_PASS (finish_battle 자연 종료는 END-TEST-80 에서 편입) |
 | END-TEST-80 | 실제 최종 전투 자연 종료 (start_dungeon → start_battle → finish_battle) → INTRO | `tests/scene/chain_probe_body.gd` (scene_chain 17/0) | AUTO_PASS (실제 전투 중 적 · 입고 연출은 미포함) |
 | END-TEST-79 | QA-06 지급 후 POST 저장 전 종료 → 새 프로세스 메뉴 복구: CONFIRMED 유지, 추가 지급 없이 POST 저장 | `tests/save_safety/restart_probe.gd` post_prepare → post_verify (verify_all probe 6개 중 2개) | AUTO_PASS (실제 쓰기 실패 주입이 아니라 저장 직전 종료로 모사) |
+| END-TEST-81 | QA-06 POST 쓰기 실패 주입 (저장 경로 폴더 없음): 실패 시 CONFIRMED 유지 · 추가 지급 없음, 재시도 시 POST 저장 | `tests/integration/test_post_write_failure_5_4r3.gd` | AUTO_PASS (실제 디스크 오류가 아니라 경로 실패로 모사) |
