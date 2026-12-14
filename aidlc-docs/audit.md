@@ -5648,3 +5648,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "진행해줘"
 **AI Response**: 실제 창고 · DungeonUi 인스턴스로 잠금 중 일반 정산 · 새 게임 차단을 검증하는 test_true_lock_5_4r3 (1건) 추가. verify_all: general 534/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: QA-01 가방 · 선반 좌표, QA-06 POST 실패 별도 프로세스, scene_chain 확장.
 **Context**: 멀티 엔딩 5-4-R3, END-TEST-76
+
+---
+
+## 5-4-R3 QA-01 가방 · 선반 위치 보존
+**Timestamp**: 2026-12-14T16:42:13+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 가방 목록이 저장되지 않던 원인을 찾아 선택 키 carried 로 저장 · 복원, 선반 위치 pos 저장 · 복원 추가. 저장 왕복 테스트 test_ending_state_5_4r3 (1건). 기존 D07 테스트는 복원된 가방 아이템 대신 방금 주운 아이템으로 두 번째 보관을 시험하도록 조정 (중복 보상 없음 검증은 유지). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: 바닥 · TEMP · DELIVERED 상세, 실제 재접속 UID 비교, QA-06 POST 실패 별도 프로세스, scene_chain 확장.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-78

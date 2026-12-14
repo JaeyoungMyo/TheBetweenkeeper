@@ -1108,7 +1108,8 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 
 | ID | 내용 | 실행 근거 | 상태 |
 |---|---|---|---|
-| END-TEST-72 | QA-01 유효한 빈 선반 배열은 그대로 기록, 무효 제공자는 같은 판 배치만 재사용 | `tests/integration/test_ending_recovery_5_4r3.gd` | AUTO_PASS (가방 · UID · 선반 좌표 상세 비교는 미구현) |
+| END-TEST-72 | QA-01 유효한 빈 선반 배열은 그대로 기록, 무효 제공자는 같은 판 배치만 재사용 | `tests/integration/test_ending_recovery_5_4r3.gd` | AUTO_PASS |
+| END-TEST-78 | QA-01 가방 소속 · 순서 (`carried`) 와 선반 위치 (`pos`) 저장 왕복, 옛 저장 (키 없음) 은 빈 가방 | `tests/integration/test_ending_state_5_4r3.gd` | AUTO_PASS (바닥 · TEMP · DELIVERED 상세 비교와 실제 창고 재접속 UID 비교는 미구현) |
 | END-TEST-73 | QA-03 정수 · 양수 run_id · 음이 아닌 SP 검사, JSON 왕복 정수 허용 | 같은 파일 | AUTO_PASS |
 | END-TEST-74 | QA-05 백업만 남은 다른 판 보존, 다른 판 대기 저널이 있으면 새 지급 차단 | 같은 파일 | AUTO_PASS |
 | END-TEST-75 | QA-06 지급 후 CONFIRMED 저장은 정리 · 복구에서 삭제되지 않음 | 같은 파일 | AUTO_PASS |

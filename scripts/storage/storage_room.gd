@@ -216,6 +216,7 @@ func _capture_shelves() -> Array:
 	var out := []
 	for s in shelves:
 		out.append({
+			"pos": [s.position.x, s.position.y],  # R3 QA-01: 선반 위치 (옛 저장에는 없음)
 			"facility_id": s.state.facility_id,
 			"slot_count": s.state.slot_count,
 			"slot_items": s.state.slot_items.duplicate(true),
@@ -236,6 +237,8 @@ func restore_layout(rows: Array) -> void:
 		add_shelf()
 		var st: FacilityState = shelves[-1].state
 		shelves[-1].facility_id = row["facility_id"]
+		if row.has("pos"):
+			shelves[-1].position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
 		st.facility_id = row["facility_id"]
 		while st.slot_count < int(row["slot_count"]):
 			st.add_slot()

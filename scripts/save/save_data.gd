@@ -78,6 +78,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"tutorial_done": tutorial_done,
 		"village_visits": village_visits,
 		"items": items,
+		"carried": ItemManager.carried_ids.duplicate(),  # R3 QA-01: 가방 소속 · 순서 (선택 키, 없으면 빈 가방)
 		"next_item_id": ItemManager._next_id,
 		"sleep_left": _sleep_checkpoint(),
 		"shelves": shelves,
@@ -121,6 +122,11 @@ static func restore(d: Dictionary) -> void:
 		for id in actions.get(key, []):
 			max_id = maxi(max_id, int(id))
 	ItemManager._next_id = maxi(max_id + 1, int(d.get("next_item_id", 1)))
+	# R3 QA-01: 가방 순서를 그대로 되살린다. 없는 · 팔린 아이템 id 는 버린다 (옛 저장은 키가 없어 빈 가방)
+	for raw in d.get("carried", []):
+		var cid := int(raw)
+		if ItemManager.items.has(cid) and ItemManager.items[cid].state != ItemInstance.State.SOLD and ItemManager.items[cid].state != ItemInstance.State.STORED and cid not in ItemManager.carried_ids:
+			ItemManager.carried_ids.append(cid)
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
