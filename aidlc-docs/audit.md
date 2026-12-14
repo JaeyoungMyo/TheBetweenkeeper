@@ -5704,3 +5704,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "5-4-R5 저장·정산 수정 지시 (단계 1 진행)"
 **AI Response**: 정리 대상 후보에 정상 구조 검사 (_run_check OK) 와 정수 양의 run_id 검사를 추가. 손상·미지원 후보는 같은 ID 여도 보존. 회귀 테스트 test_save_protect_5_4r5 (4건): 수정 전 FAIL 3 → 수정 후 PASS 4. verify_all: general 541/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: QA-01 (가방 상태·UID 유일성), QA-02 (차단 경로 전체), QA-03 (원본 타입 검사·저널 우선), QA-06 (완료 재시도 키 입력), 메뉴 전후 해시 검증.
 **Context**: 멀티 엔딩 5-4-R5 단계 1, END-TEST-83~86
+
+---
+
+## 5-4-R5 단계 2 (QA-01 재시작 후 소속 보존) 및 문서 갱신
+**Timestamp**: 2026-12-14T22:35:29+09:00
+**User Input**: "갱신해줘"
+**AI Response**: 단계 2 문서 갱신. TEST.md END-TEST-87 추가 (수정 전 FAIL → 수정 후 PASS), code-map 행 추가, 기획서 multi-ending-v020 20절 추가. 코드 변경은 이전 커밋 c173d02 (CARRIED·DELIVERED 저장 · 복원). verify_all: general 542/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 선반 뷰 중복 화면 검증, 일반 판 DELIVERED 정책 사람 확인, R5 단계 3~5.
+**Context**: 멀티 엔딩 5-4-R5 단계 2, END-TEST-87

@@ -81,6 +81,7 @@
 | 선반 배치 보존 | `autoload/save_service.gd` `_current_shelves` |
 | 정산 정리 run_id 확인 | `autoload/save_service.gd` `_finish_settlement` · `_run_file_matches` |
 | 자격 고정 · 저장 키 | `autoload/economy_manager.gd` `reset_run`, `scripts/save/save_data.gd` `true_eligible` |
+| 재시작 후 가방 · 전달 소속 (5-4-R5 QA-01) | `scripts/save/save_data.gd` `_saved_state` (carried · delivered), `_restored_state`, `restore` (가방 CARRIED 지정, DELIVERED → `DungeonManager.delivery.items`) |
 | 자격 라우팅 | `scripts/ending/true_ending.gd` `route_pinned`, `pin_at_run_start` |
 | 후반부 대기 · 재개 | `scripts/ending/true_ending.gd` `begin_post_save`, `resume_kind`; `scripts/ui_dungeon/dungeon_ui.gd` `resume_true_post`; `scripts/storage/game_room.gd` `_continue_game`; `scripts/ending/ending.gd` `_leave` (true_clear) |
 | 실제 scene 체인 검증 | `tests/scene/chain_probe.gd` (실행기) · `tests/scene/chain_probe_body.gd` (본문), verify_all `scene_chain` |

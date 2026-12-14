@@ -1128,5 +1128,6 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-84 | 미지원 버전 (6) 본 파일은 정리 중 보존 | FAIL | PASS | 같은 파일 |
 | END-TEST-85 | 정상 구조 + 같은 ID 본 파일은 정리 (기존 동작) | PASS | PASS | 같은 파일 |
 | END-TEST-86 | 정상 본 파일 정리 중 구조 손상 백업은 보존 | FAIL | PASS | 같은 파일 |
+| END-TEST-87 | QA-01 재시작 후 소속 보존: CARRIED · DELIVERED 상태 저장·복원, 가방 소속 유지, 전달 공간 목록 복원, UID 중복 소속 없음 | FAIL (CARRIED→0, DELIVERED 손실, UID 11 중복 `[11,11,12,13]`) | PASS | `tests/integration/test_ownership_5_4r5.gd` |
 
 수정 전 실패 로그: `TEST_ONLY=save_protect` 에서 FAIL 3건 (`tests=4 failed=3`). 수정 후: `tests=4 failed=0`.
