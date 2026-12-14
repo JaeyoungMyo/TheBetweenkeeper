@@ -37,3 +37,24 @@ func test_success_needs_run_grant_record_not_codex_alone() -> void:
 	MetaService.codex_endings = keep_codex
 	EconomyManager.run_id = keep_id
 	EconomyManager.true_plan = keep_plan
+
+
+func test_postgame_resume_and_blocking_phases() -> void:
+	# END-QA-06: 정산 후 후반부 대기는 이어하기 대상 (정산 없음), 정산 전 단계만 일반 정산을 막는다
+	expect(TrueEnding.resume_kind(TrueEnding.POINT_POST) == "post", "post save resumes into part b")
+	expect(TrueEnding.resume_kind(TrueEnding.POINT_DONE) == "done", "done save stays complete")
+	expect(TrueEnding.is_pending(TrueEnding.POST), "postgame wait is still a pending true run")
+	expect(not TrueEnding.blocks_general(TrueEnding.POST), "postgame wait does not block new run")
+	expect(TrueEnding.blocks_general(TrueEnding.CONFIRMED), "confirmed blocks general settlement")
+
+
+func test_eligibility_is_pinned_at_run_start() -> void:
+	# END-QA-07: 런 시작 때 고정한 자격만 쓴다. 고정 없음 (구버전 저장) 이나 이미 T00 보유는 진엔딩으로 가지 않는다
+	var all_h := ["N00", "H01", "H02", "H03", "H04", "H05"]
+	expect(TrueEnding.route_pinned(true, all_h, "clear", false, true) == "INTRO", "pinned eligible -> intro")
+	expect(TrueEnding.route_pinned(false, all_h, "clear", false, true) == "NORMAL", "not pinned (old save) -> normal")
+	expect(TrueEnding.route_pinned(true, all_h + ["T00"], "clear", false, true) == "NORMAL", "already T00 -> normal")
+	expect(TrueEnding.route_pinned(true, all_h, "gameover", false, true) == "NORMAL", "game over -> normal")
+	expect(TrueEnding.pin_at_run_start(all_h, false), "pin eligible at run start")
+	expect(not TrueEnding.pin_at_run_start(all_h, true), "debug never pinned")
+	expect(not TrueEnding.pin_at_run_start(all_h.slice(0, 5), false), "missing H at start -> not pinned")

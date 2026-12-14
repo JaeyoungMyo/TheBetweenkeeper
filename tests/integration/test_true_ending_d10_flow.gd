@@ -82,6 +82,7 @@ func _blocker(name: String) -> String:
 func test_real_d10_clear_runs_full_true_chain_once() -> void:
 	_snap()
 	MetaService.codex_endings = ["N00", "H01", "H02", "H03", "H04", "H05"]
+	EconomyManager.true_eligible = TrueEnding.pin_at_run_start(MetaService.codex_endings, false)  # 런 시작 자격 고정 (END-QA-07)
 	var room = _room()
 	await _frames(3)
 	var dungeon = room.get_node("DungeonUi")
@@ -105,7 +106,7 @@ func test_real_d10_clear_runs_full_true_chain_once() -> void:
 	await (Engine.get_main_loop() as SceneTree).create_timer(LastRequestMode.FADE_IN_SEC + LastRequestMode.FADE_HOLD_SEC + 0.8).timeout
 	expect(MetaService.codex_endings.count("T00") == 1, "T00 granted exactly once in the real chain")
 	expect(MetaService.banked_runs.size() == 1, "exactly one settlement")
-	expect(EconomyManager.true_phase == TrueEnding.NONE and SaveService.peek_point() == TrueEnding.POINT_DONE, "chain ends at done")
+	expect(EconomyManager.true_phase == TrueEnding.POST and SaveService.peek_point() == TrueEnding.POINT_POST, "chain waits at postgame save (done after part b)")
 	expect(str(EndingPlayback.request.get("part", "")) == "b", "post cutscene part b queued")
 	room.exit_last_request()
 	room.queue_free()
@@ -131,6 +132,7 @@ func test_not_eligible_clear_takes_normal_path() -> void:
 func test_intro_save_failure_offers_retry_and_then_succeeds() -> void:
 	_snap()
 	MetaService.codex_endings = ["N00", "H01", "H02", "H03", "H04", "H05"]
+	EconomyManager.true_eligible = TrueEnding.pin_at_run_start(MetaService.codex_endings, false)  # 런 시작 자격 고정 (END-QA-07)
 	var room = _room()
 	await _frames(3)
 	var dungeon = room.get_node("DungeonUi")

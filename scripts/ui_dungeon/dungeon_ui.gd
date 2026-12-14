@@ -605,7 +605,7 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	if _settled:
 		return [earned, rebirth_earned, true]
 	# END-QA-02: 진엔딩 절차 (INTRO · REQUEST · CONFIRMED) 중에는 일반 정산을 하지 않는다. 진엔딩 정산만 허용
-	if plan.is_empty() and TrueEnding.is_pending(EconomyManager.true_phase):
+	if plan.is_empty() and TrueEnding.blocks_general(EconomyManager.true_phase):
 		return [earned, rebirth_earned, false]
 	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
 	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
@@ -643,7 +643,7 @@ func _on_run_cleared() -> void:
 	_run_outcome = "clear"
 	_clear_ev = EndingRules.evaluate(_clear_inputs())
 	# 진엔딩 (5-3a): 자격이 있으면 T00 전반부로 간다. 일반 선택 · 정산 · 지연 전환은 하지 않는다 (중복 정산 방지)
-	if TrueEnding.route_clear(MetaService.codex_endings, "clear", DebugPlay.active, TrueEnding.ENTRY_ENABLED) == "INTRO":
+	if TrueEnding.route_pinned(EconomyManager.true_eligible, MetaService.codex_endings, "clear", DebugPlay.active, TrueEnding.ENTRY_ENABLED) == "INTRO":
 		_begin_true_intro()
 		return
 	if EndingRules.needs_choice(_clear_ev):
@@ -718,7 +718,15 @@ func _on_confirm_faded() -> void:
 		return
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
-	TrueEnding.finish_done_save()
+	if not TrueEnding.begin_post_save():
+		lr.end_fade()
+		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
+	_play_true_post()
+
+
+## END-QA-06: 정산 후 후반부 대기 저장에서 이어하기: 정산은 다시 하지 않고 후반부부터 본다
+func resume_true_post() -> void:
 	_play_true_post()
 
 
@@ -742,7 +750,9 @@ func resume_true_confirmed() -> void:
 		return
 	EconomyManager.set_run_sp(0)
 	EconomyManager.run_rebirth = 0
-	TrueEnding.finish_done_save()
+	if not TrueEnding.begin_post_save():
+		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
 	_play_true_post()
 
 

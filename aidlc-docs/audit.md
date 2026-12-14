@@ -5608,3 +5608,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "[중앙 총괄 → Claude 개발팀] 아공간 관리인 v0.20.0 멀티 엔딩 5-4-R1 독립 QA 결함 일괄 수정 지시"
 **AI Response**: 바꾼 파일: autoload/save_service.gd (선반 배치 보존 END-QA-01, run_id 일치 시에만 판 파일 정리 END-QA-05), scripts/ui_dungeon/dungeon_ui.gd (_bank_run 진엔딩 중 일반 정산 차단 END-QA-02), scripts/ui/pause_menu.gd (rebirth_allowed 진엔딩 중 차단 END-QA-02), scripts/ending/true_ending.gd (plan_valid 강화 END-QA-03, settle_confirmed 지급 기록 기준 END-QA-04), tests/unit/test_ending_qa_5_4.gd 신규, tests/run_tests.gd 등록. 검증: verify_all 통과 (general 523/0, SAVE_SAFETY 91/0, probe 4). 미완: END-QA-06 (정산 완료 후 후반부 재개), END-QA-07 (자격 판정 시점 고정 · 저장 키) 는 이번 배치에서 손대지 않음. 실제 전체 플레이 재현 테스트 (scene 전환 기반) 는 추가하지 않음.
 **Context**: 멀티 엔딩 5-4-R1, aidlc-docs/ending/multi-ending-v020.md 절 19 예정 (미작성)
+
+---
+
+## 5-4-R1 잔여 결함 수정 (END-QA-06·07)
+**Timestamp**: 2026-12-14T15:21:46+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: END-QA-06: 정산 성공 후 phase POST · 저장 point true_post 로 대기, 후반부 종료 (시청 · 건너뛰기) 때 true_done 저장. 이어하기는 정산 없이 후반부부터 (resume_true_post). END-QA-07: EconomyManager.true_eligible 을 런 시작 (reset_run) 에 고정하고 저장 키 true_eligible 로 보존 (없으면 false, 구버전 호환). 진엔딩 진입은 route_pinned 로 판정. 정산 전 차단은 blocks_general (INTRO·REQUEST·CONFIRMED). 테스트: 단위 회귀 test_ending_qa_5_4 4건 추가, 진엔딩 통합 테스트 기대값을 후반부 대기 상태로 갱신, D10 픽스처에 런 시작 자격 고정 추가. verify_all: general 525/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 전환 기반 후반부 이어하기 회귀 테스트, TEST.md · 기획서 절 갱신.
+**Context**: 멀티 엔딩 5-4-R1, END-QA-06 · END-QA-07

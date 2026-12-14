@@ -8,6 +8,9 @@ const INTRO := "TRUE_ENDING_INTRO"
 const REQUEST := "TRUE_ENDING_REQUEST"
 const CONFIRMED := "TRUE_ENDING_CONFIRMED"
 const PHASES := [INTRO, REQUEST, CONFIRMED]
+## END-QA-06: 정산은 끝났고 후반부 (part b) 를 아직 다 보지 않은 상태. 재개하면 후반부부터 이어 보며 정산은 다시 하지 않는다
+const POST := "TRUE_ENDING_POST"
+const POINT_POST := "true_post"
 const TARGET := "T00"
 ## 실제 게임 안 진입 스위치. 마지막 요청 플레이와 배달구 연결 전까지 false
 ## 진엔딩 진입 스위치 (5-3d 에서 true). 실제 D10 클리어 → INTRO → REQUEST → 배달구 → 정산 → 후반부 흐름이 자동 통합 테스트로 검증됨
@@ -41,6 +44,11 @@ static func grant_for(phase: String, owned: Array, debug: bool) -> Array:
 
 
 static func is_pending(phase: String) -> bool:
+	return phase in PHASES or phase == POST
+
+
+## 일반 정산 · 환생 · 새 게임을 막는 단계 (정산 전 진엔딩 절차). 후반부 대기 (POST) 는 정산이 끝났으므로 막지 않는다
+static func blocks_general(phase: String) -> bool:
 	return phase in PHASES
 
 
@@ -55,6 +63,19 @@ static func route_clear(owned: Array, outcome: String, debug: bool, entry_on: bo
 	if not entry_on:
 		return "NORMAL"
 	return "INTRO" if eligible(owned, outcome, debug) else "NORMAL"
+
+
+## END-QA-07: 런 시작 때 고정한 자격 (EconomyManager.true_eligible) 으로 판정한다. 중간에 도감이나 H 가 바뀌어도 바뀌지 않는다.
+## 고정 자격이 없으면 (구버전 저장 포함) 진엔딩에 들어가지 않는다. 이미 T00 을 가졌으면 다시 들어가지 않는다
+static func route_pinned(pinned: bool, owned: Array, outcome: String, debug: bool, entry_on: bool) -> String:
+	if not entry_on or not pinned or debug or outcome != "clear" or TARGET in owned:
+		return "NORMAL"
+	return "INTRO"
+
+
+## END-QA-07: 런 시작 시 자격을 고정한다 (디버그 · 이미 T00 보유 · 조건 미달은 false)
+static func pin_at_run_start(owned: Array, debug: bool) -> bool:
+	return eligible(owned, "clear", debug)
 
 
 ## INTRO 저장: 확정 기록 (phase) 을 판 저장에 함께 쓴다. 실패하면 phase 를 NONE 으로 되돌리고 false.
@@ -87,6 +108,8 @@ static func resume_kind(point: String) -> String:
 		return "confirmed"
 	if point == POINT_DONE:
 		return "done"
+	if point == POINT_POST:
+		return "post"
 	return ""
 
 
@@ -136,6 +159,17 @@ static func begin_confirm_save() -> bool:
 	var before := EconomyManager.true_phase
 	EconomyManager.true_phase = CONFIRMED
 	if SaveService.save_point(POINT_CONFIRMED):
+		return true
+	EconomyManager.true_phase = before
+	return false
+
+
+## END-QA-06: 정산 성공 직후 후반부 대기 저장 (phase POST). 정산 계획은 비운다
+static func begin_post_save() -> bool:
+	var before := EconomyManager.true_phase
+	EconomyManager.true_phase = POST
+	EconomyManager.true_plan = {}
+	if SaveService.save_point(POINT_POST):
 		return true
 	EconomyManager.true_phase = before
 	return false

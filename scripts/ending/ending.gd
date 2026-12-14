@@ -199,6 +199,9 @@ func _leave() -> void:
 	if _source == "true_intro":
 		_finish_true_intro()
 		return
+	if _source == "true_clear":
+		# END-QA-06: 후반부를 끝까지 보거나 건너뛰면 진엔딩 판 완료 (정산은 이미 끝남)
+		TrueEnding.finish_done_save()
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 

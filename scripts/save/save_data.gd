@@ -85,6 +85,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"ending_choice": EconomyManager.ending_choice.duplicate(true),
 		"true_ending": EconomyManager.true_phase,
 		"true_plan": EconomyManager.true_plan.duplicate(true),
+		"true_eligible": EconomyManager.true_eligible,
 	}
 
 
@@ -135,6 +136,7 @@ static func restore(d: Dictionary) -> void:
 	EconomyManager.true_phase = phase if (phase == "NONE" or TrueEnding.is_pending(phase)) else "NONE"
 	# 고정 정산 계획: 형식이 맞지 않으면 버린다 (지급 판정은 TrueEnding.plan_valid 가 다시 확인)
 	EconomyManager.true_plan = TrueEnding.sanitize_plan(d.get("true_plan", {}))
+	EconomyManager.true_eligible = d.get("true_eligible", false) is bool and bool(d.get("true_eligible", false))
 	if d.has("ending"):
 		EconomyManager.ending = EndingStats.from_dict(d["ending"])
 	else:

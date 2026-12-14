@@ -45,6 +45,9 @@ func _continue_game(ui: DungeonUi) -> void:
 	elif TrueEnding.resume_kind(str(d["point"])) == "confirmed":
 		# 확정 저장 뒤 정산 중에 끊김: 같은 고정 계획으로 정산을 이어서 한다 (재계산 · 배달구 재진입 없음)
 		ui.resume_true_confirmed()
+	elif TrueEnding.resume_kind(str(d["point"])) == "post":
+		# END-QA-06: 정산은 끝났고 후반부를 아직 안 봤다: 정산 없이 후반부부터
+		ui.resume_true_post()
 	elif TrueEnding.resume_kind(str(d["point"])) == "done":
 		# 진엔딩 정산이 끝난 판: 이어할 판이 없다. 메인 메뉴로
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

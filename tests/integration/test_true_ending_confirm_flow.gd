@@ -93,10 +93,10 @@ func test_real_entry_confirms_then_settles_once() -> void:
 	await (Engine.get_main_loop() as SceneTree).create_timer(LastRequestMode.FADE_IN_SEC + LastRequestMode.FADE_HOLD_SEC + 0.8).timeout
 	expect(MetaService.codex_endings.count("T00") == 1, "T00 granted exactly once")
 	expect(MetaService.banked_runs.size() == 1, "one settlement recorded")
-	expect(EconomyManager.true_phase == TrueEnding.NONE, "phase done after settlement")
+	expect(EconomyManager.true_phase == TrueEnding.POST, "postgame wait after settlement (END-QA-06)")
 	expect(EconomyManager.true_plan.is_empty(), "frozen plan cleared after settlement")
 	expect(EconomyManager.run_sp == 0, "run SP consumed by settlement")
-	expect(SaveService.peek_point() == TrueEnding.POINT_DONE, "done save written")
+	expect(SaveService.peek_point() == TrueEnding.POINT_POST, "postgame save written")
 	expect(SaveService.settlement_state()["state"] == "none", "settlement journal cleared")
 	# 같은 완료 신호 · 재정산 호출은 중복 지급하지 않는다
 	dungeon._on_pod_completed()
@@ -151,7 +151,7 @@ func test_resume_confirmed_settles_from_frozen_plan_once() -> void:
 	EconomyManager.true_plan = TrueEnding.build_plan(9401, 12, 0, [])
 	dungeon.resume_true_confirmed()
 	expect(MetaService.codex_endings.count("T00") == 1, "confirmed save resumes into settlement")
-	expect(EconomyManager.true_phase == TrueEnding.NONE, "phase done after resumed settlement")
+	expect(EconomyManager.true_phase == TrueEnding.POST, "postgame wait after resumed settlement")
 	dungeon.resume_true_confirmed()
 	expect(MetaService.codex_endings.count("T00") == 1, "second resume does not grant again")
 	expect(MetaService.banked_runs.size() == 1, "one settlement across resumes")
