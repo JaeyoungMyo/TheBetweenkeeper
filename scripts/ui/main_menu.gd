@@ -3,6 +3,7 @@ extends Control
 
 const GAME_SCENE := "res://scenes/game/game.tscn"
 const TUTORIAL_SCENE := "res://scenes/storage/tutorial_storage.tscn"
+const PrologueRoute := preload("res://scripts/prologue/prologue_route.gd")
 
 
 const Row := preload("res://scripts/ui/main_menu_row.gd")
@@ -172,6 +173,8 @@ func _new_game() -> void:
 
 
 func _start_new_game() -> void:
+	# 최초 판정은 초기화 (판 저장 삭제) 전에 한다: 초기화 뒤에는 기존 진행 흔적이 사라진다
+	var route: Dictionary = PrologueRoute.judge(PrologueRoute.read_trace())
 	if not SaveService.abandon_run():
 		_notice(tr("판 파일을 지우지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요"))
 		return
@@ -181,6 +184,13 @@ func _start_new_game() -> void:
 	ItemManager.reset_run()
 	DungeonManager.reset_run()
 	GameSession.continue_requested = false
+	if route["first"]:
+		# 최초 새 게임: (프롤로그) → 튜토리얼 자동 진입 → 튜토리얼 완료 뒤 던전 1
+		GameSession.after_tutorial_scene = GAME_SCENE
+		var target: String = PrologueRoute.HOST_SCENE if route["prologue"] else PrologueRoute.TUTORIAL_SCENE
+		get_tree().change_scene_to_file(target)
+		return
+	GameSession.after_tutorial_scene = ""
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

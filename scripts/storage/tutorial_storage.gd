@@ -5,11 +5,14 @@ const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
 const ITEM_SPOT_Y := 280.0
 const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
+const GAME_SCENE := "res://scenes/game/game.tscn"
 ## 튜토리얼의 긴급 요청 · 마을 판매 시간: 99초에 고정 (줄어들지 않아 시간 초과 이벤트가 없다)
 const TUTORIAL_TIME := 99.0
 
 ## 실행 중에는 true. 테스트에서는 false 로 두어 씬 전환을 막는다
 var auto_return := true
+## 끝난 뒤 갈 씬 (최초 새 게임 자동 진입이면 던전 1, 수동 메뉴 튜토리얼이면 메인 메뉴)
+var next_scene := MENU_SCENE
 var tutorial_items: Array[ItemInstance] = []
 var completed := false
 var take_out_count := 0
@@ -46,6 +49,9 @@ func skill_slots() -> int:
 
 func _ready() -> void:
 	super()
+	if GameSession.after_tutorial_scene != "":
+		next_scene = GameSession.after_tutorial_scene
+		GameSession.after_tutorial_scene = ""
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	ItemManager.bag_size = TUTORIAL_BAG  # 튜토리얼은 아이템 목록을 10개까지 들 수 있게 (정식 기본은 1)
@@ -401,11 +407,26 @@ func _finish_tutorial() -> void:
 	completed = true
 	SaveService.mark_tutorial_done()
 	if auto_return:
-		show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
-		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 메인 메뉴로 가기 전에 멈춤을 푼다
+		if next_scene == GAME_SCENE:
+			show_message_centered("튜토리얼 완료! 던전 1 로 갑니다")
+		else:
+			show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
+		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 다음 씬으로 가기 전에 멈춤을 푼다
 		get_tree().create_timer(2.5, true).timeout.connect(func() -> void:
 			get_tree().paused = false
-			get_tree().change_scene_to_file(MENU_SCENE))
+			_leave_tutorial())
+
+
+## 던전 1 로 가는 경우: 튜토리얼이 남긴 판 저장이 있으면 지운 뒤 새 판을 연다 (정식 판에 튜토리얼 상태가 섞이지 않게)
+func _leave_tutorial() -> void:
+	var target := next_scene
+	if target == GAME_SCENE:
+		if SaveService.abandon_run():
+			GameSession.continue_requested = false
+		else:
+			SaveService.notice = "판 파일을 지우지 못해 던전 1 을 시작할 수 없어요. 메인 메뉴에서 다시 시도해 주세요"
+			target = MENU_SCENE
+	get_tree().change_scene_to_file(target)
 
 
 func _near_any_item() -> bool:

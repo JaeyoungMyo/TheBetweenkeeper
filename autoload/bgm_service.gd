@@ -115,6 +115,14 @@ func set_scene(key: String) -> void:
 		_scene = key
 
 
+## 프롤로그처럼 전용 화면에서 메뉴 곡을 잠시 멈춘다 (정지 · 재개만, 곡 선택은 그대로)
+func set_suspended(on: bool) -> void:
+	for key in _players:
+		_players[key].stream_paused = on
+	if _siren != null:
+		_siren.stream_paused = on
+
+
 func current_scene() -> String:
 	return _scene
 

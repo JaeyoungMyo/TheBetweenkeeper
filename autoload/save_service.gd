@@ -176,6 +176,24 @@ func mark_tutorial_done() -> void:
 	cfg.save(settings_path)
 
 
+## 프롤로그 최초 진입 표시 (반복 방지 전용, settings.cfg [progress]). 튜토리얼 완료 표시와 독립이다
+func prologue_seen_saved() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(settings_path) != OK:
+		return false
+	return bool(cfg.get_value("progress", "prologue_seen", false))
+
+
+## 프롤로그 시청 완료 (completed · skipped) 때만 호출. 쓰기 성공 여부를 돌려준다
+func mark_prologue_seen() -> bool:
+	if DebugPlay.active:
+		return true
+	var cfg := ConfigFile.new()
+	cfg.load(settings_path)
+	cfg.set_value("progress", "prologue_seen", true)
+	return cfg.save(settings_path) == OK
+
+
 ## 판 저장 파일을 지운다 (새 게임 확정 · 완전 초기화). 백업 계열을 먼저 지우고 본 파일을 마지막에 지운다.
 ## 도중 실패하면 본 파일이 남아 있으므로 이전 판이 되살아나지 않고, false 를 호출자에게 돌려준다.
 ## 본 파일이 손상되어 있으면 지우기 전에 .corrupt 로 보존한다 (보존 실패 시 지우지 않는다).
