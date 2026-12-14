@@ -63,8 +63,12 @@ static func copy(src: String, dst: String) -> bool:
 	var f := FileAccess.open(src, FileAccess.READ)
 	if f == null:
 		return false
-	var bytes := f.get_buffer(f.get_length())
+	var length := f.get_length()
+	var bytes := f.get_buffer(length)
+	var read_ok := f.get_error() == OK and bytes.size() == length  # 원본을 전부 읽었는지 확인한다
 	f.close()
+	if not read_ok:
+		return false
 	var tmp := tmp_of(dst)
 	if not remove(tmp):
 		return false
@@ -128,15 +132,22 @@ static func resolve(path: String, check: Callable) -> int:
 		return main
 	var bak := bak_of(path)
 	var candidates := [tmp_of(path), bak, old_of(path), old_of(bak)]
+	var present := main == Status.CORRUPT
 	for c in candidates:
-		if not exists(c) or int(check.call(c)) != Status.OK:
+		if not exists(c):
+			continue
+		present = true
+		if int(check.call(c)) != Status.OK:
 			continue
 		if main == Status.CORRUPT and not preserve_corrupt(path):
-			return main
+			return Status.CORRUPT
 		if exists(path) and not remove(path):
-			return main
+			return Status.CORRUPT
 		var restored := replace(c, path) if c == tmp_of(path) else copy(c, path)
 		if restored and int(check.call(path)) == Status.OK:
 			return Status.OK
-		return main
+		return Status.CORRUPT  # 정상 후보는 있었지만 복구하지 못했다: 정상 부재로 보지 않는다
+	# 본 파일이 없어도 깨진 후보가 남아 있으면 부재가 아니다 (진입 차단 대상)
+	if main == Status.MISSING and present:
+		return Status.CORRUPT
 	return main

@@ -198,8 +198,11 @@ func settlement_state() -> Dictionary:
 		return {"state": "none"}
 	if st != SafeStore.Status.OK:
 		return {"state": "broken"}
+	if _settle_check(settle_path) != SafeStore.Status.OK:  # 복구 뒤 재읽기 검증: 실제 사용할 값이 정상이어야 한다
+		return {"state": "broken"}
 	var cfg := ConfigFile.new()
-	cfg.load(settle_path)
+	if cfg.load(settle_path) != OK:
+		return {"state": "broken"}
 	return {"state": "pending", "rec": {
 		"run_id": int(cfg.get_value("settle", "run_id")),
 		"sp": int(cfg.get_value("settle", "sp")),

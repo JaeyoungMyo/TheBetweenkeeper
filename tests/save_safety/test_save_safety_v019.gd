@@ -351,3 +351,30 @@ func test_r04_existing_corrupt_copy_is_never_overwritten() -> void:
 	expect(FileAccess.get_file_as_string(p + ".corrupt") == "first-evidence", "earlier corrupt copy untouched")
 	expect(FileAccess.get_file_as_string(p + ".corrupt.1") == "second-garbage", "new corrupt copy kept under a new name")
 	expect(_marker_of(p) == "fresh", "main is the new verified save")
+
+
+# 3차 R01-A: 본 파일은 없고 깨진 백업만 있으면 부재가 아니라 보호 상태 (진입 차단)
+func test_r01a_missing_main_with_broken_backup_is_not_missing() -> void:
+	_setup_paths("r01c")
+	var p: String = SaveService.path
+	_raw_write(SafeStore.bak_of(p), "garbage-backup")
+	expect(_resolve_run(p) == SafeStore.Status.CORRUPT, "broken leftover blocks, not reported as missing")
+	expect(FileAccess.get_file_as_string(SafeStore.bak_of(p)) == "garbage-backup", "broken backup kept")
+	expect(_resolve_run("user://save_safety_none_%d.dat" % randi()) == SafeStore.Status.MISSING, "truly absent profile is still missing")
+
+
+# 3차 R01-A: 정산 기록도 같은 규칙. 본 기록이 없고 깨진 백업만 있으면 정산 없음이 아니라 차단
+func test_r01a_settlement_with_only_broken_backup_blocks() -> void:
+	_setup_paths("r01d")
+	_raw_write(SafeStore.bak_of(SaveService.settle_path), "garbage")
+	expect(SaveService.settlement_state()["state"] == "broken", "broken leftover is broken, not none")
+	expect(not SaveService.recover_settlement(), "entry blocked")
+
+
+# 3차 R03-A: 정상 원본은 전체를 읽어 바이트 일치로 복사된다 (길이 검사 경로)
+func test_r03a_copy_reads_full_source() -> void:
+	_setup_paths("r03d")
+	var src: String = _dir + "full.dat"
+	var big := "x".repeat(70000)
+	_raw_write(src, big)
+	expect(SafeStore.copy(src, _dir + "full_copy.dat") and FileAccess.get_file_as_string(_dir + "full_copy.dat") == big, "70k bytes copied completely")
