@@ -1011,7 +1011,7 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 
 ### END-TEST-48 진엔딩 마지막 요청 창고 모드 (5-2, 자동 테스트)
 - 상태: AUTO_PASS (실제 storage_room.tscn, 격리 실행. 저장 · 메타 변경 없음). END-TEST-45 는 미완료 그대로 둔다.
-- 근거: tests/integration/test_last_request_scene.gd 7개 (창고 상태 보존 · 일반 조작 차단 · 대시 차단 · HUD 숨김/복구 · 밖에서 진입 1회 완료 · 시작 안 포탈 재진입 · 실패 재시도 · 구석 도달 · T00 미지급), tests/unit/test_true_ending.gd 자격 점검 3건 추가.
+- 근거: tests/integration/test_last_request_scene.gd 8개 (일반 조작 차단 · 대시 차단 · HUD 숨김/복구 · 밖에서 진입 1회 완료 · 시작 안 포탈 재진입 · 실패 재시도 · 포탈 = 기존 전달 영역 · 구석 도달 · T00 미지급). 창고 상태 불변 · 일시정지 · 백색 페이드 · 도달 가능성은 미검증, tests/unit/test_true_ending.gd 자격 점검 3건 추가.
 - 미검증 (PC 수동): 금빛 포탈 연출 체감, 일시정지 · 설정 창 동작, 화면 가림 상태 (END-TEST-49 로 분리).
 
 ### END-TEST-49 진엔딩 마지막 요청 PC 수동 확인 (5-2 이후, 사람 확인 필요)

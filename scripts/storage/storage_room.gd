@@ -62,6 +62,9 @@ func _ready() -> void:
 
 
 ## 용사의 마지막 요청 모드 (진엔딩 5-2). null 이면 일반 창고다.
+## 기존 전달 영역 (dungeon_ui.gd DELIVERY_SHELF 와 같은 값). 마지막 요청 포탈 위치로 재사용한다
+const DELIVERY_ZONE := Rect2(580, 470, 120, 120)
+
 var last_request: LastRequestMode = null
 var _last_request_layer: CanvasLayer = null
 var _last_request_hidden: Array[CanvasLayer] = []
@@ -76,8 +79,9 @@ func enter_last_request() -> LastRequestMode:
 	if last_request == null:
 		last_request = LastRequestMode.new()
 		add_child(last_request)
-	var pod_center := Vector2(ROOM.end.x - 90, ROOM.end.y - 90)
-	last_request.enter(pod_center, player.feet_position())
+	# 황금빛 포탈 = 기존 전달 영역 (새 출구 아님). 던전 UI 가 채운 zone_click_rect 를 우선 쓰고, 없으면 같은 값을 쓴다
+	var pod := zone_click_rect if zone_click_rect.size != Vector2.ZERO else DELIVERY_ZONE
+	last_request.enter(pod, player.feet_position())
 	if player.has_method("set_dash_disabled"):
 		player.set_dash_disabled(true)
 	player.locked = false

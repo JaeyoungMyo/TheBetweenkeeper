@@ -96,7 +96,7 @@ func test_outside_start_completes_once_on_real_entry() -> void:
 func test_start_inside_pod_needs_leave_and_reenter() -> void:
 	var room = _room()
 	await _frames(2)
-	var center: Vector2 = Vector2(room.ROOM.end.x - 90, room.ROOM.end.y - 90)
+	var center: Vector2 = room.DELIVERY_ZONE.get_center()
 	_put_feet(room, center)
 	var lr = room.enter_last_request()
 	_completions = 0
@@ -130,6 +130,16 @@ func test_retry_unlocks_after_failed_save() -> void:
 	_put_feet(room, lr.pod_rect().get_center())
 	await _frames(2)
 	expect(_completions == 2, "retry allows a new completion")
+	room.exit_last_request()
+	room.queue_free()
+
+
+func test_pod_is_the_existing_delivery_zone() -> void:
+	var room = _room()
+	await _frames(2)
+	var lr = room.enter_last_request()
+	expect(lr.pod_rect() == Rect2(580, 470, 120, 120), "golden pod uses the existing delivery zone rect")
+	expect(lr.pod_rect().get_center() == Vector2(640, 530), "pod center matches existing delivery center")
 	room.exit_last_request()
 	room.queue_free()
 

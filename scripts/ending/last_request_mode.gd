@@ -11,7 +11,6 @@ signal completion_requested
 signal fade_started
 signal fade_finished
 
-const POD_SIZE := Vector2(96, 96)
 const POD_COLOR_PURPLE := Color(0.55, 0.36, 0.85)
 const POD_COLOR_GOLD := Color(1.0, 0.84, 0.35)
 const PULSE_SEC := 1.6
@@ -26,12 +25,12 @@ var _glow: Polygon2D
 var _tween: Tween
 
 
-## 포탈 영역 (방 좌표). 시작 위치가 영역 안이면 한 번 나간 뒤 다시 들어와야 완료된다.
-func enter(pod_center: Vector2, start_feet: Vector2) -> void:
+## 포탈 영역 = 기존 전달 영역 (방 좌표, DungeonUi.DELIVERY_SHELF 와 같은 값). 시작 위치가 영역 안이면 한 번 나간 뒤 다시 들어와야 완료된다.
+func enter(pod_rect: Rect2, start_feet: Vector2) -> void:
 	active = true
 	_completed = false
 	_locked = false
-	_pod_rect = Rect2(pod_center - POD_SIZE * 0.5, POD_SIZE)
+	_pod_rect = pod_rect
 	_outside = not _pod_rect.has_point(start_feet)
 	position = Vector2.ZERO
 	_build_visual()
