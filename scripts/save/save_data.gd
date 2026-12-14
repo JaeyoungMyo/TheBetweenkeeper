@@ -84,6 +84,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"ext": DungeonManager.ext_capture(),
 		"ending_choice": EconomyManager.ending_choice.duplicate(true),
 		"true_ending": EconomyManager.true_phase,
+		"true_plan": EconomyManager.true_plan.duplicate(true),
 	}
 
 
@@ -132,6 +133,8 @@ static func restore(d: Dictionary) -> void:
 	# 진엔딩 단계 (없으면 NONE: 구형 저장 호환). 허용 목록 밖의 값은 NONE 으로 둔다
 	var phase := str(d.get("true_ending", "NONE"))
 	EconomyManager.true_phase = phase if (phase == "NONE" or TrueEnding.is_pending(phase)) else "NONE"
+	# 고정 정산 계획: 형식이 맞지 않으면 버린다 (지급 판정은 TrueEnding.plan_valid 가 다시 확인)
+	EconomyManager.true_plan = TrueEnding.sanitize_plan(d.get("true_plan", {}))
 	if d.has("ending"):
 		EconomyManager.ending = EndingStats.from_dict(d["ending"])
 	else:

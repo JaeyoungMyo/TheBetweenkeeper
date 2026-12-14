@@ -296,3 +296,14 @@
 - 미구현 (5-3b 이관): INTRO 저장 실패 후 재시도 버튼 (현재는 오류 안내만), REQUEST 중 위치 보존 정책 확인, CONFIRMED 저장 · 영구 정산, 후반부 CUT05~10.
 - ENTRY_ENABLED 는 false 유지. 5-3 최종 활성화는 5-3b · 5-3c 완료 뒤.
 
+## 16. 5-3b 구현 기록 (정산 계획 고정 · CONFIRMED · 영구 정산)
+- 정책 (중앙 총괄 결정 반영): INTRO 에서 정산 계획 고정 → REQUEST 에서 유지 → 배달구 직접 진입 후 CONFIRMED 저장 → 고정 계획으로 영구 정산 (신규 계획 · 재산정 없음).
+- 계획 (`EconomyManager.true_plan`): run_id, sp, rebirth, endings (= [T00] 만), fragments (이번 판 신규 조각), candidates ([]).
+- 스키마 변경 (근거 보고): 판 저장에 선택 키 `true_plan` 추가. 이유: 정산 계획의 조각 목록은 판 종료 시점의 판정 입력 (`_clear_ev`) 으로 만들어지며 이 입력은 판 저장에서 다시 만들 수 없다. 키가 없거나 형식이 틀리면 빈 계획으로 읽고 지급 판정 (`plan_valid`) 에서 거부한다. 기존 저장 호환: 키 없음 = 빈 계획.
+- point: `true_intro`, `true_request` (5-3a), `true_confirmed`, `true_done` (5-3b). 이어하기 라우팅 `TrueEnding.resume_kind`.
+- 지급 전 검증 (`plan_valid`): 계획 존재, run_id · SP 일치, T00 미보유, 지급 대상이 T00 뿐.
+- 중복 방지: `settle_confirmed` 는 T00 이 이미 있으면 지급 없이 성공. 저널은 기존 `settle_complete` 가 처음 계획을 재사용.
+- 실패: CONFIRMED 저장 실패 → REQUEST 복원, 입력 재시도 가능. 정산 실패 → CONFIRMED 유지 (재배달구 요구 없음), 입력 잠금, 다음 시작 때 이어하기로 정산. 후반부는 정산 성공 뒤에만 재생.
+- 후반부: part b (CUT05~10, 6컷) source `true_clear`, 끝나면 메인 메뉴. 도감 다시 보기는 source `replay` 라 정산 · 단계 변경 없음.
+- 미구현 / 5-3d 보류: D10 실제 클리어 경로의 자동 검증 훅, INTRO 실패 재시도 UI, ENTRY_ENABLED 활성화.
+

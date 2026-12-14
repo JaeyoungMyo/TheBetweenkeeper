@@ -1064,3 +1064,18 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 미검증 (5-3a 범위 밖 또는 자동화 불가): D10 클리어 경로 실제 호출 (dungeon_ui `_begin_true_intro`), ending 씬의 `_finish_true_intro` 씬 전환, INTRO 저장 실패 후 재시도 UI (현재 재시도 버튼 없음, 5-3b 과제).
 - 정정 대상 아님: test_true_ending 등 기존 테스트가 출력하는 "Parse JSON failed ... broken" 로그는 기존 손상 저장 테스트의 의도된 출력이다 (변경 전과 동일).
 
+### END-TEST-59 진엔딩 배달구 진입 → CONFIRMED → 영구 정산 (5-3b, 자동 테스트)
+- 상태: AUTO_PASS (실제 창고 씬 + DungeonUi, 실제 이동으로 배달구 진입, 격리 저장 · 메타 경로). 씬 전환은 끔.
+- 근거: tests/integration/test_true_ending_confirm_flow.gd. 진입 1회 → T00 정확히 1회 지급, 정산 1회, phase NONE, 고정 계획 삭제, done 저장. 같은 완료 신호 · 재정산 호출 무지급. CONFIRMED 저장 실패 → REQUEST 유지, 지급 없음. 다른 run_id 계획 거부. CONFIRMED 저장 이어하기 → 같은 계획으로 1회 정산, 재이어하기 무지급. 메타 쓰기 실패 → CONFIRMED 유지.
+- 미검증: INTRO 저장 실패 재시도 UI (현재 오류 안내만). D10 실제 클리어 호출 경로 (ENTRY_ENABLED 가 false 라 도달하지 않음).
+
+### END-TEST-60 진엔딩 REQUEST 이어하기 · 후반부 · 도감 분리 (5-3b · 5-3c, 자동 테스트)
+- 상태: AUTO_PASS.
+- 근거: REQUEST 이어하기 → 마지막 요청 모드 복귀, 완료 신호 1회 연결 (중복 연결 없음), 전반부 재생 없음. 후반부 = part b 6컷 (CUT05~10). 도감 다시 보기 요청은 read-only (source replay, 정산 · INTRO 아님).
+- 미검증 (HUMAN_REQUIRED): 후반부 화면 연출 체감, 전반부→REQUEST 전환 화면, 완료 페이드와 메뉴 복귀 체감.
+
+### END-TEST-61 진엔딩 활성화 (5-3d, 보류)
+- 상태: NOT_TESTED (ENTRY_ENABLED = false 유지).
+- 사유: D10 실제 클리어 호출 경로와 전반부 · 후반부 씬 전환을 자동 테스트로 검증하는 훅 (정적 테스트 재정의) 이 아직 없다. 이 검증 없이 켜지 않는다.
+- 활성화 조건: 실제 D10 클리어 → INTRO 저장 → 전반부 → REQUEST → 배달구 → 정산 → 후반부 흐름을 자동 통합 테스트로 한 번 통과시킨 뒤 켠다.
+

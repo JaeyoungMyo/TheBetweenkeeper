@@ -82,4 +82,69 @@ static func resume_kind(point: String) -> String:
 		return "intro"
 	if point == POINT_REQUEST:
 		return "request"
+	if point == POINT_CONFIRMED:
+		return "confirmed"
+	if point == POINT_DONE:
+		return "done"
 	return ""
+
+
+## 5-3b: 고정 정산 계획 (INTRO 에서 만든다). 지급 대상은 T00 하나다 (N00 · 다른 H 는 진엔딩 판에서 추가 지급하지 않는다)
+const POINT_CONFIRMED := "true_confirmed"
+const POINT_DONE := "true_done"
+
+
+static func build_plan(run_id: int, sp: int, rebirth: int, fragments: Array) -> Dictionary:
+	return {"run_id": run_id, "sp": sp, "rebirth": rebirth, "endings": [TARGET], "fragments": fragments.duplicate(), "candidates": []}
+
+
+## 저장에서 읽은 계획의 형식 검사. 맞지 않으면 빈 계획 (없음으로 취급)
+static func sanitize_plan(v: Variant) -> Dictionary:
+	if not (v is Dictionary):
+		return {}
+	var d: Dictionary = v
+	for k in ["run_id", "sp", "rebirth"]:
+		if not (d.get(k) is int or d.get(k) is float):
+			return {}
+	for k in ["endings", "fragments", "candidates"]:
+		if not (d.get(k) is Array):
+			return {}
+	return {"run_id": int(d["run_id"]), "sp": int(d["sp"]), "rebirth": int(d["rebirth"]),
+		"endings": Array(d["endings"]).duplicate(), "fragments": Array(d["fragments"]).duplicate(), "candidates": Array(d["candidates"]).duplicate()}
+
+
+## 지급 전 검증: 계획이 있고, 같은 판 (run_id · SP 일치), T00 이 아직 없고, 지급 대상이 T00 뿐이다
+static func plan_valid(plan: Dictionary, run_id: int, sp: int, owned: Array) -> bool:
+	if plan.is_empty() or TARGET in owned:
+		return false
+	if int(plan.get("run_id", -1)) != run_id or int(plan.get("sp", -1)) != sp:
+		return false
+	return (plan.get("endings", []) as Array) == [TARGET]
+
+
+static func begin_confirm_save() -> bool:
+	var before := EconomyManager.true_phase
+	EconomyManager.true_phase = CONFIRMED
+	if SaveService.save_point(POINT_CONFIRMED):
+		return true
+	EconomyManager.true_phase = before
+	return false
+
+
+## 영구 정산 (CONFIRMED 저장 뒤에만 호출). 이미 T00 이 있으면 지급하지 않고 성공으로 본다 (재접속 중복 방지).
+## 저널은 SaveService.settle_complete 가 기존 계획을 재사용한다.
+static func settle_confirmed() -> bool:
+	if TARGET in MetaService.codex_endings:
+		return true
+	var p: Dictionary = EconomyManager.true_plan
+	if not plan_valid(p, EconomyManager.run_id, EconomyManager.run_sp, MetaService.codex_endings):
+		return false
+	var payload := {"endings": p["endings"], "fragments": p["fragments"], "candidates": p["candidates"]}
+	return SaveService.settle_complete(int(p["sp"]), int(p["run_id"]), int(p["rebirth"]), false, payload)
+
+
+## 정산 끝: 단계 · 계획을 없앤 판 저장 (done). 실패해도 정산은 끝났으므로 T00 은 다시 지급되지 않는다 (위 가드)
+static func finish_done_save() -> bool:
+	EconomyManager.true_phase = NONE
+	EconomyManager.true_plan = {}
+	return SaveService.save_point(POINT_DONE)

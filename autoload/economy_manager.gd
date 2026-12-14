@@ -24,6 +24,8 @@ var ending_choice: Dictionary = {}
 var final_ending := ""
 ## 진엔딩 진행 단계 (TrueEnding.NONE · INTRO · REQUEST · CONFIRMED). 판 저장 키 true_ending 에 남는다
 var true_phase := "NONE"
+## 진엔딩 고정 정산 계획 (INTRO 에서 고정, CONFIRMED 에서 지급). 판 저장 키 true_plan. 비어 있으면 없음
+var true_plan: Dictionary = {}
 ## 주문서 정리처럼 자동으로 적재되는 경로가 출처를 덮어쓸 때만 쓴다 ("auto"). 빈 문자열이면 ItemManager.action_source 를 본다
 var ending_source_override := ""
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
@@ -47,6 +49,7 @@ func _init() -> void:
 ## 새 게임: 증강 · 포인트 · 상점을 처음으로 되돌린다
 func reset_run(enable_v22 := false) -> void:
 	true_phase = "NONE"
+	true_plan = {}
 	ending_choice = {}
 	final_ending = ""
 	augments = {}

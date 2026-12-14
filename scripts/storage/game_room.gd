@@ -42,6 +42,12 @@ func _continue_game(ui: DungeonUi) -> void:
 	elif TrueEnding.resume_kind(str(d["point"])) == "intro":
 		# 진엔딩 전반부 중 저장: CUT01 부터 다시 재생 (반복 허용, 정산 없음)
 		ui.resume_true_intro()
+	elif TrueEnding.resume_kind(str(d["point"])) == "confirmed":
+		# 확정 저장 뒤 정산 중에 끊김: 같은 고정 계획으로 정산을 이어서 한다 (재계산 · 배달구 재진입 없음)
+		ui.resume_true_confirmed()
+	elif TrueEnding.resume_kind(str(d["point"])) == "done":
+		# 진엔딩 정산이 끝난 판: 이어할 판이 없다. 메인 메뉴로
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 	elif TrueEnding.resume_kind(str(d["point"])) == "request":
 		# 마지막 요청 중 저장: 판 상태를 그대로 두고 요청 모드로 직접 복귀 (일반 진행 재개 금지)
 		ui.resume_true_request()

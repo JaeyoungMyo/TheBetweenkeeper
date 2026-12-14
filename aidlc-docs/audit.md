@@ -5584,3 +5584,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: TrueEnding.route_clear 분기 (ENTRY_ENABLED 로 게이트, 기본 false 유지), D10 클리어에서 자격 시 선택 · 정산 전에 INTRO 저장 후 전반부 재생. 전반부 종료 시 REQUEST 저장 후 판으로 복귀 (정산 없음). 이어하기 intro / request 복구 경로. 저장 스키마 변경 없음 (기존 true_ending 키 + point 문자열). 실패 시 phase 복원. 테스트 신규 2 파일 (분기 · 저장 실패 보호, 격리 경로). 검증: verify_all VERIFY OK (일반 511 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, main_menu, ending, game). 미구현: INTRO 실패 재시도 버튼, 실제 D10 경로 호출 테스트, ending 씬 전환 테스트, CONFIRMED · 영구 정산 (5-3b), 후반부 (5-3c).
 **Context**: 멀티 엔딩 v0.20.0 5-3a (aidlc-docs/ending/multi-ending-v020.md 15절, TEST.md END-TEST-58)
 
+---
+
+## 5-3b: 정산 계획 고정 · CONFIRMED · 영구 정산
+**Timestamp**: 2026-12-15T04:30:00+09:00
+**User Input**: "[중앙 총괄 → Claude 개발 담당자] 정산 계획 고정 시점 최종 결정 (INTRO 고정, CONFIRMED 지급, 5-3b~5-3d 연속 진행)"
+**AI Response**: 정산 계획 (run_id · SP · rebirth · T00 · 조각) 을 INTRO 에서 고정해 판 저장 키 true_plan 에 보존 (스키마 근거: 조각 판정 입력은 판 저장에서 재생성 불가). 배달구 직접 진입 → 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 고정 계획으로 영구 정산 (중복 가드, 저널 재사용). 실패 경로 (CONFIRMED 저장 실패 → REQUEST, 정산 실패 → CONFIRMED 유지) 구현. 후반부 part b 는 정산 성공 뒤에만. 테스트 신규 1 파일 7함수 (실제 창고 씬 · 실제 이동 포함). ENTRY_ENABLED 는 false 유지: D10 실제 클리어 경로 자동 검증 훅이 없어 5-3d 활성화 조건 미충족. 검증 결과는 아래 verify 기록 참조.
+**Context**: 멀티 엔딩 v0.20.0 5-3b (aidlc-docs/ending/multi-ending-v020.md 16절, TEST.md END-TEST-59~61)
+

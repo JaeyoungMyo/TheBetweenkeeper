@@ -659,24 +659,99 @@ func _clear_inputs() -> Dictionary:
 ## 선택 화면 (정산 전). save_first 이면 대기 상태를 먼저 판 저장에 남긴다. 저장 실패 시 화면에 알리고 확정 때 다시 저장한다
 ## 진엔딩 전반부 시작: INTRO 저장이 성공한 뒤에만 재생한다. 실패하면 재생하지 않고 오류를 보여 준다 (판 보존)
 func _begin_true_intro() -> void:
+	# 정산 계획을 지금 고정한다 (이후 메타 · 런타임 변화로 다시 계산하지 않는다). 지급 대상은 T00 뿐
+	var frags: Array = EndingRules.plan(_clear_ev, "", MetaService.codex_endings, MetaService.ending_fragments)["fragments"]
+	EconomyManager.true_plan = TrueEnding.build_plan(EconomyManager.run_id, EconomyManager.run_sp, EconomyManager.run_rebirth, frags)
 	if not TrueEnding.begin_intro_save():
+		EconomyManager.true_plan = {}
 		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인해 주세요")
 		return
 	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
 	get_tree().paused = false
-	get_tree().change_scene_to_file(ENDING_SCENE)
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 테스트에서는 false 로 두어 씬 전환을 막는다 (진엔딩 흐름의 상태만 확인)
+var scene_transitions_enabled := true
+
+
+## 마지막 요청 모드를 켜고 배달구 완료 신호를 한 번만 잇는다 (5-3b)
+func _arm_true_request() -> void:
+	if room == null:
+		return
+	var lr: LastRequestMode = room.enter_last_request()
+	if not lr.completion_requested.is_connected(_on_pod_completed):
+		lr.completion_requested.connect(_on_pod_completed)
+
+
+## 배달구 직접 진입 (completion_requested, 한 번): 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 영구 정산
+func _on_pod_completed() -> void:
+	if EconomyManager.true_phase != TrueEnding.REQUEST:
+		return
+	if not TrueEnding.plan_valid(EconomyManager.true_plan, EconomyManager.run_id, EconomyManager.run_sp, MetaService.codex_endings):
+		_true_notice("진엔딩 정산 정보를 확인하지 못했습니다. 판은 보존되었습니다")
+		room.last_request.retry()
+		return
+	if not TrueEnding.begin_confirm_save():
+		_true_notice("진엔딩 확정 기록을 저장하지 못했습니다. 다시 배달구에 들어가 주세요")
+		room.last_request.retry()
+		return
+	var lr: LastRequestMode = room.last_request
+	if not lr.fade_finished.is_connected(_on_confirm_faded):
+		lr.fade_finished.connect(_on_confirm_faded)
+	lr.begin_fade()
+
+
+func _on_confirm_faded() -> void:
+	var lr: LastRequestMode = room.last_request
+	if lr.fade_finished.is_connected(_on_confirm_faded):
+		lr.fade_finished.disconnect(_on_confirm_faded)
+	if not TrueEnding.settle_confirmed():
+		# 확정 기록은 남아 있다. 재접속 때 정산을 다시 시도한다 (배달구 재진입 요구 없음)
+		_true_notice("진엔딩 정산을 마치지 못했습니다. 판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		lr.end_fade()
+		return
+	EconomyManager.set_run_sp(0)
+	EconomyManager.run_rebirth = 0
+	TrueEnding.finish_done_save()
+	_play_true_post()
+
+
+## 후반부 (CUT05~10, part b) 재생 후 메인 메뉴. 정산이 끝난 뒤에만 호출한다
+func _play_true_post() -> void:
+	EndingPlayback.request = {"id": "T00", "source": "true_clear", "special": false, "full": false, "part": "b"}
+	get_tree().paused = false
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+func _true_notice(text: String) -> void:
+	if room != null:
+		room.show_message(text)
+
+
+## 이어하기: 확정 저장 상태 → 같은 계획으로 정산을 이어서 하고 후반부로
+func resume_true_confirmed() -> void:
+	if not TrueEnding.settle_confirmed():
+		_true_notice("진엔딩 정산을 마치지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
+	EconomyManager.set_run_sp(0)
+	EconomyManager.run_rebirth = 0
+	TrueEnding.finish_done_save()
+	_play_true_post()
 
 
 ## 이어하기: 진엔딩 전반부 저장 → CUT01~04 다시 재생
 func resume_true_intro() -> void:
 	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
-	get_tree().change_scene_to_file(ENDING_SCENE)
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
 
 
 ## 이어하기: 마지막 요청 중 저장 → 창고의 마지막 요청 모드로 직접 복귀 (전반부 재생 생략)
 func resume_true_request() -> void:
-	if room != null:
-		room.enter_last_request()
+	_arm_true_request()
 
 
 func _open_ending_choice(save_first: bool) -> void:
