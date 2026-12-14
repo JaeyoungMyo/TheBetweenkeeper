@@ -112,7 +112,7 @@ func _fit_panel(panel: Control) -> void:
 
 
 func _card(id: String) -> Button:
-	var txt: Dictionary = EndingCodex.CHOICE_TEXT.get(id, {"title": id, "desc": ""})
+	var txt: Dictionary = EndingCodex.choice_text(id)
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	b.focus_mode = Control.FOCUS_ALL

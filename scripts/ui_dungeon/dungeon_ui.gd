@@ -603,6 +603,8 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	if _settled:
 		return [earned, rebirth_earned, true]
 	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
+	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
+	_last_payload = payload
 	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false, payload):
 		return [earned, rebirth_earned, false]
 	_settled = true
@@ -699,6 +701,12 @@ func _settle_clear(sel: String) -> void:
 	_finish_clear(got)
 
 
+## 정산 전 지급 계획 (엔딩 재생 컷 수 판단용)
+var _last_payload: Dictionary = {}
+var _game_over_full := false
+var _ending_btn: Button
+
+
 func _show_clear_failure(text: String) -> void:
 	if _choice != null:
 		_choice.show_error(text)
@@ -715,6 +723,8 @@ func _finish_clear(got: Array) -> void:
 	if _choice != null:
 		_choice.queue_free()
 		_choice = null
+	# 클리어 뒤 엔딩 재생 요청 (정산이 끝난 뒤에만 연다)
+	EndingPlayback.request = {"id": EconomyManager.final_ending, "source": "clear", "full": true}
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
@@ -761,6 +771,9 @@ func _show_game_over(reason: String) -> void:
 		get_tree().paused = true
 		return
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
+	# 정상 게임오버 (바닥 한도 · R06 포함) 는 G00. 디버그 판은 재생하지 않는다. 반복 게임오버도 엔딩 보기는 열린다 (재생 컷 수만 다르다)
+	EconomyManager.final_ending = "G00"
+	_ending_btn.visible = not DebugPlay.active
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true
@@ -1127,6 +1140,21 @@ func _build_game_over() -> void:
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(_new_game)
 	column.add_child(again)
+	_ending_btn = Button.new()
+	_ending_btn.text = "엔딩 보기"
+	_ending_btn.custom_minimum_size = Vector2(160, 48)
+	_ending_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ending_btn.visible = false
+	_ending_btn.pressed.connect(_play_game_over_ending)
+	column.add_child(_ending_btn)
+
+
+## 게임오버 G00 재생: 최초 획득은 4컷, 이후 반복은 마지막 1컷 (EndingPlayback 이 판단한다). 재생은 판정 · 지급을 다시 하지 않는다
+func _play_game_over_ending() -> void:
+	var first: bool = "G00" in _last_payload.get("endings", [])
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_SCENE)
 
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다

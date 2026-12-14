@@ -22,7 +22,7 @@ func test_fragments_hidden_before_n00_and_read_only() -> void:
 	var f1: Dictionary = after.filter(func(x: Dictionary) -> bool: return x["id"] == "F01")[0]
 	expect(bool(f1["got"]) and f1["name"] != "???", "owned fragment shows name after N00")
 	var f2: Dictionary = after.filter(func(x: Dictionary) -> bool: return x["id"] == "F02")[0]
-	expect(not bool(f2["got"]) and f2["name"] == "???" and f2["hint"] != "", "unowned after N00: ??? with hint")
+	expect(not bool(f2["got"]) and f2["name"] == "신뢰의 조각" and f2["hint"] != "", "unowned after N00: name visible with hint")
 
 
 func test_t00_hint_hidden_until_all_hidden_owned() -> void:
@@ -46,4 +46,4 @@ func test_hidden_endings_show_name_only_when_owned() -> void:
 func test_choice_order_is_h01_to_h05() -> void:
 	expect(EndingCodex.choice_order(["H04", "H01", "T00", "H02"]) == ["H01", "H02", "H04"], "sorted H01..H05, T00 excluded")
 	for h in ["H01", "H02", "H03", "H04", "H05"]:
-		expect(EndingCodex.CHOICE_TEXT.has(h), "choice text for %s" % h)
+		expect(EndingCodex.texts()["choice"].has(h), "choice text for %s" % h)

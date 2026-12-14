@@ -10,6 +10,7 @@ signal cancelled
 const ARM_SECONDS := 0.25
 
 var _body: Label
+var _title: Label
 var _cancel: Button
 var _ok: Button
 var _armed := false
@@ -35,6 +36,10 @@ func _init() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 24)
+	_title.visible = false
+	box.add_child(_title)
 	_body = Label.new()
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_body)
@@ -52,9 +57,12 @@ func _init() -> void:
 	row.add_child(_ok)
 
 
-func open(message: String) -> void:
+func open(message: String, title := "", ok_text := "") -> void:
 	_generation += 1
 	var gen := _generation
+	_title.text = title
+	_title.visible = title != ""
+	_ok.text = ok_text if ok_text != "" else tr("새 게임 시작")
 	_body.text = message
 	_armed = false
 	_busy = false

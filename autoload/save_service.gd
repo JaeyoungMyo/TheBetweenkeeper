@@ -136,22 +136,38 @@ func load_save() -> Dictionary:
 	return _restore(d)
 
 
-## 판 저장의 지점 이름만 읽는다 (상태를 바꾸지 않는다: load_save 와 달리 복구하지 않음). 없거나 읽지 못하면 ""
-func peek_point() -> String:
+## 판 저장을 읽기만 한다 (복구 · 상태 변경 없음). 없거나, 읽지 못하거나, 올바르지 않으면 {}
+func _peek_dict() -> Dictionary:
+	var d := {}
 	if DebugPlay.active:
 		var text := _read_memory()
-		if text == "":
-			return ""
-		var dd := SaveData.migrate(SaveCodec.decode(text))
-		return str(dd.get("point", "")) if not dd.is_empty() else ""
-	if not FileAccess.file_exists(path):
-		return ""
-	var f := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SaveCodec.KEY)
-	if f == null:
-		return ""
-	var d := SaveData.migrate(SaveCodec.decode(f.get_as_text()))
-	f.close()
-	return str(d.get("point", "")) if not d.is_empty() else ""
+		if text != "":
+			d = SaveData.migrate(SaveCodec.decode(text))
+	elif FileAccess.file_exists(path):
+		var f := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SaveCodec.KEY)
+		if f != null:
+			d = SaveData.migrate(SaveCodec.decode(f.get_as_text()))
+			f.close()
+	if d.is_empty() or not SaveData.is_valid(d):
+		return {}
+	return d
+
+
+## 판 저장의 지점 이름 (읽기 전용). 없거나 읽지 못하면 ""
+func peek_point() -> String:
+	return str(_peek_dict().get("point", ""))
+
+
+## 선택 대기 저장이 정상적으로 복구 가능한지 (읽기 전용). 손상 · 미지원 · 읽기 실패는 false 라서 기존 정책을 탄다
+func peek_choice_ready() -> bool:
+	var d := _peek_dict()
+	if str(d.get("point", "")) != "ending_choice":
+		return false
+	var c: Variant = d.get("ending_choice")
+	if not (c is Dictionary):
+		return false
+	var ev: Variant = (c as Dictionary).get("ev")
+	return ev is Dictionary and ((ev as Dictionary).get("candidates", []) as Array).size() >= 1
 
 
 func _restore(d: Dictionary) -> Dictionary:

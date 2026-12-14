@@ -1,0 +1,69 @@
+# 멀티 엔딩 4단계: 엔딩 재생 데이터 · 재생 요청 (정적). 재생은 판정 · 지급을 다시 하지 않는다.
+# 컷 설정은 data/endings/playback.json. 이미지가 없으면 이름 카드로 대체하고, 파일을 미리 읽지 않는다 (누락 리소스로 실행이 실패하지 않게).
+class_name EndingPlayback
+extends RefCounted
+
+const PLAYBACK_PATH := "res://data/endings/playback.json"
+const CUT_HOLD_SEC := 2.8
+const CUT_FADE_SEC := 0.5
+
+static var _data: Dictionary = {}
+## 다음 엔딩 씬이 한 번 읽고 비우는 재생 요청 {id, source, special, full}. source: "clear" · "gameover" · "replay"
+static var request: Dictionary = {}
+## 다시 보기에서 나온 뒤 메인 메뉴가 도감 엔딩 탭을 여는 위치 {tab, sel}
+static var return_to: Dictionary = {}
+
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PLAYBACK_PATH))
+		_data = parsed if parsed is Dictionary else {}
+	return _data
+
+
+## 재생 가능 여부 (T00 은 데이터만 있고 진입 · 재생 비활성)
+static func playable(id: String) -> bool:
+	var e: Variant = data().get(id)
+	if not (e is Dictionary):
+		return false
+	return bool(e.get("playable", true)) and not (e.get("cuts", []) as Array).is_empty()
+
+
+## 다시 보기 허용 여부. 보유한 엔딩만, N00 특별판은 T00 보유 후에만
+static func can_view(id: String, owned_endings: Array, special: bool) -> bool:
+	if not playable(id) or not (id in owned_endings):
+		return false
+	if special:
+		return id == "N00" and "T00" in owned_endings
+	return true
+
+
+## 컷 목록. full=false 는 반복 게임오버 (G00 은 마지막 1컷만). 이미지 파일이 없으면 img 는 "" (이름 카드)
+static func cuts_for(id: String, special := false, full := true) -> Array:
+	if not playable(id):
+		return []
+	var e: Dictionary = data()[id]
+	var src: Array = e.get("cuts", [])
+	if special and e.get("special") is Dictionary:
+		src = (e["special"] as Dictionary).get("cuts", [])
+	var out: Array = []
+	for c: Dictionary in src:
+		var img := str(c.get("img", ""))
+		if img != "" and not ResourceLoader.exists(img):
+			img = ""
+		out.append({"img": img, "hold": float(c.get("hold", CUT_HOLD_SEC)), "fade": float(c.get("fade", CUT_FADE_SEC)),
+			"name": EndingCodex.ending_name(id)})
+	if not full and id == "G00" and not out.is_empty():
+		return [out[out.size() - 1]]
+	return out
+
+
+static func request_replay(id: String, special: bool, sel: int) -> void:
+	request = {"id": id, "source": "replay", "special": special, "full": true}
+	return_to = {"tab": 4, "sel": sel}
+
+
+static func take_request() -> Dictionary:
+	var r := request
+	request = {}
+	return r

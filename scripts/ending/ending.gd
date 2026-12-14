@@ -1,43 +1,79 @@
-# 엔딩: 자막 없이 4컷이 연달아 나오는 동안 판 기록 크레딧이 오른쪽에서 위로 올라간다. 컷이 끝나면 크레딧도 끝난다.
-# Enter · Esc: 처음에는 바로 끝까지 넘어가고, 끝난 뒤에는 메인 메뉴로 간다
+# 엔딩 재생 (멀티 엔딩 4단계). 요청은 EndingPlayback.request 에서 한 번 읽는다 (없으면 최종 엔딩 ID, 판 클리어 취급).
+# 컷은 자동으로 넘어간다. Enter · Space · 클릭은 다음 컷, Esc 는 건너뛰기. 끝은 한 번만 처리된다.
+# 판 클리어 출처에서만 판 기록 크레딧을 올린다. 다시 보기는 기록을 바꾸지 않는다.
 extends Control
 
 const MENU_SCENE := "res://scenes/main_menu.tscn"
-const CUT_HOLD_SEC := 2.8
-const CUT_FADE_SEC := 0.5
-const CUTS := [
-	{"img": "res://art/ending/cut_1.png"},
-	{"img": "res://art/ending/cut_2.png"},
-	{"img": "res://art/ending/cut_3.png"},
-	{"img": "res://art/ending/cut_4.png"},
-]
-## 크레딧 패널 (오른쪽 세로 띠)
+## 씬이 열린 직후 이 시간 동안 입력을 받지 않는다 (직전 버튼 입력이 첫 컷을 넘기지 않게)
+const ENTRY_GUARD_MSEC := 400
 const PANEL_X := 880.0
 const PANEL_W := 360.0
 
+var _cuts: Array = []
+var _index := -1
+var _source := "clear"
+var _id := ""
+var _started_ms := 0
+var _finished := false
+var _tween: Tween
+var _scroll: Tween
+var _stage: Control
 var _cut_view: TextureRect
+var _title: Label
 var _panel: ColorRect
 var _clip: Control
 var _credits: Label
 var _hint: Label
-var _tween: Tween
-var _scroll: Tween
-var _done := false
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var req := EndingPlayback.take_request()
+	_source = str(req.get("source", "clear"))
+	_id = str(req.get("id", EconomyManager.final_ending if EconomyManager.final_ending != "" else "N00"))
+	_cuts = EndingPlayback.cuts_for(_id, bool(req.get("special", false)), bool(req.get("full", true)))
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	_stage = Control.new()
+	_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stage.modulate.a = 0.0
+	add_child(_stage)
 	_cut_view = TextureRect.new()
 	_cut_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cut_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cut_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cut_view.modulate.a = 0.0
-	add_child(_cut_view)
-	# 크레딧 패널: 오른쪽 세로 띠. 안쪽 글은 패널 밖으로 나가지 않게 잘라낸다
+	_stage.add_child(_cut_view)
+	# 이미지가 없는 컷: 확정된 엔딩 이름 카드 (정체를 드러내는 대체 연출은 쓰지 않는다)
+	_title = Label.new()
+	_title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 40)
+	_title.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
+	_stage.add_child(_title)
+	if _source == "clear":
+		_build_credits()
+	_hint = Label.new()
+	_hint.text = "Enter · 클릭: 다음   Esc: 건너뛰기"
+	_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.offset_left = -360
+	_hint.offset_top = -48
+	add_child(_hint)
+	_started_ms = Time.get_ticks_msec()
+	if _cuts.is_empty():
+		# 재생할 컷이 없는 엔딩 (T00 등): 안전하게 메뉴로 돌아간다
+		call_deferred("_leave")
+		return
+	if _source == "clear":
+		_start_credits()
+	_show_cut(0)
+
+
+func _build_credits() -> void:
 	_panel = ColorRect.new()
 	_panel.color = Color(0, 0, 0, 0.6)
 	_panel.position = Vector2(PANEL_X, 0)
@@ -51,23 +87,104 @@ func _ready() -> void:
 	_credits = Label.new()
 	_credits.position = Vector2(16, 720)
 	_credits.size = Vector2(PANEL_W - 32, 0)
-	_credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_credits.add_theme_font_size_override("font_size", 24)
 	_credits.text = _credits_text()
 	_clip.add_child(_credits)
-	_hint = Label.new()
-	_hint.text = "Enter · Esc: 건너뛰기"
-	_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hint.offset_left = -360
-	_hint.offset_top = -48
-	add_child(_hint)
-	_play()
 
 
-## 크레딧 줄: 판 기록 (걸린 시간, 전투, 아이템, 판매, 증강, 긴급 요청, 쓰러짐, 적립 SP)
+func _start_credits() -> void:
+	_credits.position.y = 720.0
+	_scroll = create_tween()
+	_scroll.tween_property(_credits, "position:y", -_credits.size.y - 40.0, _total_sec()).from(720.0)
+
+
+func _total_sec() -> float:
+	var t := 0.0
+	for c: Dictionary in _cuts:
+		t += float(c["fade"]) * 2.0 + float(c["hold"])
+	return t
+
+
+## 컷 하나를 보여 준다 (페이드 인 → 유지 → 페이드 아웃 → 다음). 수동 진행 때는 이전 연출을 끊고 바로 넘어간다
+func _show_cut(i: int) -> void:
+	_index = i
+	var c: Dictionary = _cuts[i]
+	var tex: Texture2D = null
+	if str(c["img"]) != "":
+		tex = load(str(c["img"])) as Texture2D
+	_cut_view.texture = tex
+	_title.visible = tex == null
+	_title.text = str(c["name"])
+	_stage.modulate.a = 0.0
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_stage, "modulate:a", 1.0, float(c["fade"]))
+	_tween.tween_interval(float(c["hold"]))
+	_tween.tween_property(_stage, "modulate:a", 0.0, float(c["fade"]))
+	_tween.tween_callback(_on_cut_done.bind(i))
+
+
+func _on_cut_done(i: int) -> void:
+	# 수동 진행으로 이미 넘어간 컷의 뒤늦은 신호는 무시한다
+	if _finished or i != _index:
+		return
+	if i + 1 < _cuts.size():
+		_show_cut(i + 1)
+	else:
+		_finish()
+
+
+func _advance() -> void:
+	if _finished or _index < 0:
+		return
+	if _index + 1 < _cuts.size():
+		_show_cut(_index + 1)
+	else:
+		_finish()
+
+
+## 완료 · 건너뛰기 공통 경로. 한 번만 실행된다
+func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	if _tween != null:
+		_tween.kill()
+	if _scroll != null:
+		_scroll.kill()
+	_leave()
+
+
+func _leave() -> void:
+	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _exit_tree() -> void:
+	if _tween != null:
+		_tween.kill()
+	if _scroll != null:
+		_scroll.kill()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _finished:
+		return
+	var key: bool = event is InputEventKey and event.pressed and not event.echo
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if not (key or click):
+		return
+	get_viewport().set_input_as_handled()
+	if Time.get_ticks_msec() - _started_ms < ENTRY_GUARD_MSEC:
+		return
+	if key and (event.keycode == KEY_ESCAPE):
+		_finish()
+	elif key and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE) or click:
+		_advance()
+
+
+## 판 기록 크레딧 줄 (판 클리어 출처에서만 쓴다)
 func _credits_text() -> String:
 	var lines := PackedStringArray()
 	lines.append("판 기록")
@@ -105,48 +222,3 @@ func _time_text(ms: int) -> String:
 	if h > 0:
 		return "%d:%02d:%02d" % [h, m, sec]
 	return "%02d:%02d" % [m, sec]
-
-
-func _cut_total_sec() -> float:
-	return CUTS.size() * (CUT_FADE_SEC * 2.0 + CUT_HOLD_SEC)
-
-
-## 컷과 크레딧을 같은 시간에 돌린다. 크레딧은 컷이 모두 끝날 때 함께 끝난다
-func _play() -> void:
-	_tween = create_tween()
-	_tween.set_parallel(false)
-	_credits.position.y = 720.0
-	_scroll = create_tween()
-	_scroll.tween_property(_credits, "position:y", -_credits.size.y - 40.0, _cut_total_sec()).from(720.0)
-	for cut: Dictionary in CUTS:
-		var tex := load(str(cut["img"])) as Texture2D
-		_tween.tween_callback(func() -> void: _cut_view.texture = tex)
-		_tween.tween_property(_cut_view, "modulate:a", 1.0, CUT_FADE_SEC)
-		_tween.tween_interval(CUT_HOLD_SEC)
-		_tween.tween_property(_cut_view, "modulate:a", 0.0, CUT_FADE_SEC)
-	_tween.tween_callback(_finish)
-
-
-## 컷과 크레딧이 끝났다: 힌트를 보여 주고, 이제 키를 누르면 메인 메뉴로 간다
-func _finish() -> void:
-	_done = true
-	_cut_view.texture = null
-	_credits.position.y = -_credits.size.y - 40.0
-	_hint.text = "Enter · Esc: 메인 메뉴로"
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	if event.keycode != KEY_ENTER and event.keycode != KEY_KP_ENTER and event.keycode != KEY_ESCAPE:
-		return
-	get_viewport().set_input_as_handled()
-	if _done:
-		get_tree().change_scene_to_file(MENU_SCENE)
-	else:
-		# 건너뛰기: 컷과 크레딧을 바로 끝낸다
-		if _tween != null:
-			_tween.kill()
-		if _scroll != null:
-			_scroll.kill()
-		_finish()

@@ -28,6 +28,7 @@ var _tutorial_button: Row
 
 func _ready() -> void:
 	DebugPlay.end()  # 메인 메뉴로 돌아오면 디버그 테스트 상태를 버리고 일반 데이터를 쓴다
+	call_deferred("_restore_codex_return")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_layout)
 	_layout.name = "ShelfMenu"
@@ -134,9 +135,20 @@ var _codex_button: Button
 func _open_codex() -> void:
 	if _codex == null:
 		_codex = CodexPanel.new()
+		_codex.allow_replay = true  # 메인 메뉴에서만 다시 보기 (진행 중인 판이 없다)
 		add_child(_codex)
 		_codex.closed.connect(func() -> void: _codex_button.call_deferred("grab_focus"))
 	_codex.show_panel()
+
+
+## 엔딩 다시 보기에서 돌아왔다: 도감 엔딩 탭의 같은 칸을 다시 연다
+func _restore_codex_return() -> void:
+	if EndingPlayback.return_to.is_empty():
+		return
+	var r := EndingPlayback.return_to
+	EndingPlayback.return_to = {}
+	_open_codex()
+	_codex.open_at(int(r.get("tab", 4)), int(r.get("sel", 0)))
 
 
 ## 설정창: 메인 메뉴 위에 덮어서 연다
@@ -188,17 +200,29 @@ var _confirm: NewGameConfirm
 var _notice_label: Label
 
 
+## 선택 대기 저장이 복구 가능하면 새 게임 대신 "결말 선택하기" (이어하기 복구 경로) 를 안내한다. 판을 실수로 버리지 못하게 한다
+var _pending_dialog: NewGameConfirm
+
+
+func _open_pending_choice_dialog() -> void:
+	if _pending_dialog == null:
+		_pending_dialog = NewGameConfirm.new()
+		add_child(_pending_dialog)
+		_pending_dialog.confirmed.connect(_continue)
+		_pending_dialog.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
+	_pending_dialog.open(tr("선택을 기다리고 있는 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 선택하기"))
+
+
 func _open_new_game_confirm() -> void:
+	if SaveService.peek_choice_ready():
+		_open_pending_choice_dialog()
+		return
 	if _confirm == null:
 		_confirm = NewGameConfirm.new()
 		add_child(_confirm)
 		_confirm.confirmed.connect(_start_new_game)
 		_confirm.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
-	var text := tr("진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다.")
-	# 엔딩 선택을 아직 하지 않은 판이면 정산되지 않은 SP 와 기억 조각이 사라진다는 점을 알린다
-	if SaveService.peek_point() == "ending_choice":
-		text += tr("\n엔딩 선택을 마치지 않은 판입니다. 포기하면 이번 판의 SP와 기억 조각은 정산되지 않습니다.")
-	_confirm.open(text)
+	_confirm.open(tr("진행 중인 탐험과 아직 정산되지 않은 SP를 포기하고 새 게임을 시작할까요? 이미 정산된 SP와 영구 스킬은 유지됩니다."))
 
 
 func _notice(text: String) -> void:
