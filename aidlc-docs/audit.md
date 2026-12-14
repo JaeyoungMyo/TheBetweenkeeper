@@ -5793,3 +5793,228 @@ git diff --check 실행.
 완료 후 추가 작업 없이 대기한다."
 **AI Response**: ART_TASK.md의 STEP 01~05 상세·이력과 PROJECT_CONTROL.md의 인수인계 현황을 대조했다. 승인 20장 중 등록 18장의 경로별 수량을 확인하고 H02 CUT03 지시 단계, R3 진행·R4 대기, 6단계·병합 보류, 정기 갱신 기준을 반영했다. 이전 인수인계 원문과 캐릭터·특별판 규칙 보존 및 문서 차이 검사를 통과했다. 게임 연결과 PC 검증은 수행하지 않았다.
 **Context**: art/story-assets-01 · N00 + H01 정기 현행화
+
+---
+
+## 멀티 엔딩 v0.20.0 1단계 (기획 문서 · 엔딩 판정 · 판 통계)
+**Timestamp**: 2026-12-14T19:04:39+09:00
+**User Input**: "아공간 관리인 v0.20.0 멀티 엔딩 시스템 개발을 시작한다. 이번 작업은 1단계인 기획 문서 작성, 엔딩 판정 로직, 런 통계 및 데이터 구조 구현이다. ... 작업 브랜치에서 커밋 및 일반 push까지 진행한다. master 병합 · push, PR 생성은 별도 승인 전까지 하지 않는다."
+**AI Response**: 기준 master (6ed3276) 가 바뀌지 않았음을 확인하고 claude/multi-ending-v020 을 만들었다. 엔딩 8종 · 조각 5종 수치를 data/endings/endings.json 에 두고, 순수 판정 규칙 (EndingRules) 과 판 안 통계 (EndingStats) 를 추가했다. 적재 출처 · 증강 계열 · 수면 종료 체크포인트 · D10 입고 직전 상태를 기존 흐름에 수집만 하도록 연결하고, 세이브에 ending 키를 추가했다 (옛 저장은 incomplete 로 복원). 기획 문서는 aidlc-docs/ending/multi-ending-v020.md. 테스트: 신규 29개 통과, 전체 회귀 420개 실패 0. 기본 증강에 계열이 없어 F04 는 V2.2 모드 밖에서 달성되지 않는다 (PLAN-END-13). 버전은 0.19.0 유지 (0.20.0 bump 는 ship 단계에서). 남은 것: 2단계 저장 · 정산 연결, 엔딩 씬 · 선택 UI, 진엔딩 연출.
+**Context**: 멀티 엔딩 v0.20.0 1단계 (aidlc-docs/ending/multi-ending-v020.md 전 절, TEST.md END-TEST-01~07 · PLAN-END-01~13)
+
+---
+
+## 멀티 엔딩 v0.20.0 2단계 (영구 기록 · 정산 연결 · 포탈 판정 보완)
+**Timestamp**: 2026-12-14T19:13:57+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 2단계 구현 지시] 1단계 조건부 승인 및 2단계 구현 승인. 기존 브랜치 claude/multi-ending-v020 에서 진행, 커밋 및 일반 push 까지. master 병합 · PR · 버전 변경 · ship.sh 금지. PLAN-END-01~13 확정, PLAN-END-13 (실제 기본 증강 모드 확인), 포탈 대기 판정, MetaService 영구 기록 (codex_endings · ending_fragments), 정산 저널 버전 필드 (jv), 정산 중단 복구 1회 반영, 후보 자동 지급 금지, 자격 없는 엔딩 거절, 기존 테스트 기대값 완화 금지."
+**AI Response**: 실제 기본 증강 모드를 확인했다 (새 게임 · 튜토리얼 완료 후 새 판은 reset_run(true), 즉 V2.2 가 기본). 따라서 1단계 보고의 F04 한계는 테스트 기본값 오인이었고, 구형 매핑은 추가하지 않았다. 포탈 대기 (DELIVERED) 는 회수 가능한 미정리로 H03 · F05 에 포함했다. 기획서 4.1절은 재료 · 장신구를 "전부 판다"로 적고 있어 PLAN-END-11 의 정정 대상은 없었다 (1단계 보고의 불일치 지적은 오인으로 정정). 영구 기록은 MetaService.codex_endings · ending_fragments (없으면 빈 배열), 정산은 저널 jv=2 와 지급 목록을 남기고 MetaService.bank 한 번의 메타 저장으로 SP · 엔딩 · 조각을 반영한다 (run_id 중복 방지, 실패 시 되돌림). 직접 포기와 디버그는 지급 없음, 환생은 SP 만 정산한다. 히든 후보는 자동 지급하지 않고 저널 cands 로만 남긴다. 미래 버전 저널은 UNSUPPORTED 로 보존 · 차단. 테스트: 1·2단계 엔딩 관련 45개 통과 (전체 회귀 · 저장 안전 게이트 결과는 커밋 기록에 따른다).
+**Context**: 멀티 엔딩 v0.20.0 2단계 (aidlc-docs/ending/multi-ending-v020.md 9절 · 10절, TEST.md END-TEST-08~10 · PLAN-END 결정 현황, 정산 저널 jv=2, MetaService 영구 기록)
+
+---
+
+## 멀티 엔딩 v0.20.0 3단계 (히든 선택 · 도감 엔딩 탭 · 기억 조각)
+**Timestamp**: 2026-12-14T19:45:55+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 3단계 구현 지시] 히든 엔딩 선택 시스템 및 도감 엔딩 탭 구현. 작업 브랜치 claude/multi-ending-v020, 커밋 및 일반 push 까지. master 병합 · PR · 버전 변경 · ship.sh 금지."
+**AI Response**: 엔딩 판정 우선순위를 바꿨다. 최초 클리어는 N00 자동만 주고 히든 후보를 만들지 않으며, T00 은 후보에서 빼고 분기점 표시(t00_branch)만 남긴다. 후보 2개 이상이면 정산 전에 선택 화면(scripts/ui/ending_choice.gd)을 열고, 선택 대기는 판 저장(ending_choice 지점)에 남긴다. 확정은 판 저장에 먼저 기록한 뒤 정산하며 실패하면 같은 확정으로 재시도한다. 복구 때 전투·입고·증강은 다시 돌리지 않는다. 후보 1개는 자동 확정, 0개는 N00 일반 경로다. 도감에 5번째 "엔딩" 탭(엔딩 8종 · 기억 조각 5종, 읽기 전용)을 추가했다. 새 게임 포기 시 선택 전 판이면 SP·조각 손실 안내를 붙인다. 변경 파일: ending_rules.gd, ending_codex.gd(신규), ending_choice.gd(신규), dungeon_ui.gd, game_room.gd, codex_panel.gd, main_menu.gd, save_data.gd, save_service.gd(peek_point), economy_manager.gd. 테스트: 신규 3 파일(ending_choice 12·ending_codex 6·choice_flow 5 등, 엔딩 관련 61개 통과), 기존 T00·최초 클리어 기대값 2곳을 정책 변경에 맞게 수정(완화 아님, 정책 반영). 전체 검증 VERIFY OK: 일반 455 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4. 중간에 save_safety 에서 load_save 를 부른 탓에 상태가 복구되는 문제를 찾아 peek_point(읽기 전용)로 고쳤다. 남은 것: 도감 "다시 보기" 버튼 미구현(END-TEST-23), 엔딩 씬 변경 없음(4단계에서 EconomyManager.final_ending 소비), 선택 화면 · 이어하기 · 도감 화면은 사람 확인 필요(END-TEST-19~22).
+**Context**: 멀티 엔딩 v0.20.0 3단계 (aidlc-docs/ending/multi-ending-v020.md 11절, TEST.md END-TEST-11~23, aidlc-docs/code-map.md 멀티 엔딩 절)
+
+---
+
+## 멀티 엔딩 v0.20.0 4단계 (엔딩 재생 · 도감 다시 보기 · 3단계 보완)
+**Timestamp**: 2026-12-14T21:47:58+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 4단계 구현 지시] 3단계 조건부 승인 및 4단계 구현 승인. 3단계 최소 보완, 엔딩 재생 시스템, 도감 다시 보기 구현. 브랜치 claude/multi-ending-v020, 기준 d2598b6, 커밋 및 일반 push. master 병합 · PR · 버전 변경 · ship.sh 금지."
+**AI Response**: 선택 대기 저장이 정상 복구 가능할 때만 메인 메뉴 새 게임을 "아직 끝나지 않은 모험" 창으로 막고 "결말 선택하기"(이어하기 복구 경로)를 연다. 손상 · 미지원 · 읽기 실패는 기존 정책 그대로이며 파일 바이트 불변을 테스트했다. 메뉴 판정은 읽기 전용(peek)이다. 기억 조각 이름과 독백 · 힌트 문구를 data/endings/texts.json 으로 옮기고 미획득 조각 이름도 보이게 바꿨다. 엔딩 재생 데이터 (data/endings/playback.json) 와 상태 기계 기반 ending.gd 로 자동 · 수동 · 건너뛰기를 구현했다. G00 은 최초 4컷, 반복 1컷. N00 일반판은 정체 컷 (cut_2 · cut_4) 을 쓰지 않고 특별판은 T00 보유 후 도감에서만 연다. 도감 엔딩 탭에 다시 보기 버튼을 추가했다 (메인 메뉴에서만 활성, 기록 불변). 3단계 집계 보고 (12+6+5=23) 는 오류였고 실제 신규 테스트 함수는 16개다 (일반 회귀 439→455 과 일치). 검증: 엔딩 관련 필터 통과, 전체 VERIFY OK (일반 470 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 메인 메뉴 · 엔딩 · 게임 씬 로드 오류 0. 남은 것: 실제 아트 (컷 이미지는 임시 이름 카드), 도감 버튼 실제 클릭 · 복귀 칸, 엔딩 재생 체감 · 건너뛰기 · 입력 보호 실기 확인 (TEST.md END-TEST-23·32~38).
+**Context**: 멀티 엔딩 v0.20.0 4단계 (aidlc-docs/ending/multi-ending-v020.md 12절, TEST.md END-TEST-23·24~38, aidlc-docs/code-map.md 멀티 엔딩 절)
+
+---
+
+## 멀티 엔딩 v0.20.0 5단계 (진엔딩 T00 코어 · 실제 진입 보류)
+**Timestamp**: 2026-12-14T22:26:26+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 5단계 구현 지시] 진엔딩 T00 전용 플레이, 안전한 저장·정산 연결, 진엔딩 다시 보기. 기준 9d42c8b. 커밋 및 일반 push. master 병합 · PR · 버전 변경 · ship.sh 금지."
+**AI Response**: 진엔딩 자격 판정 (TrueEnding.eligible), 확정 단계 정산에서만 T00 1회 지급 (grant_for), 진행 단계 판 저장 키 true_ending (선택 키, 구형 저장은 NONE), 정산 중 진행 저장 보호 (peek_true_pending, 읽기 전용, 손상 · 미래 버전 파일 불변), T00 재생 데이터 (전반부 4컷 · 후반부 6컷, 다시 보기 감상 카드), T00 도감 다시 보기 (보유 시, 메인 메뉴 한정). 실제 게임 안 진입 (마지막 요청 창고 모드, 배달구 진입, 행동 제한, HUD 정리, 단계 전환 저장 흐름) 은 구현하지 않았고 TrueEnding.ENTRY_ENABLED = false 로 꺼 두었다. 이유: 실제 창고 제한과 배달구 감지 없이 켜면 INTRO/REQUEST 에서 갇힌다. 검증: 엔딩·진엔딩 필터 통과, 전체 VERIFY OK (일반 477 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 메인 메뉴·엔딩·게임 씬 로드 오류 0. 4단계 테스트 3곳의 T00 불가 가정은 정책 변경에 맞춰 갱신. 남은 것: END-TEST-45 (실제 진엔딩 플레이 전체), 아트, BGM, PC 수동 확인 (END-TEST-46·47).
+**Context**: 멀티 엔딩 v0.20.0 5단계 (aidlc-docs/ending/multi-ending-v020.md 13절, TEST.md END-TEST-39~47, code-map 진엔딩 행)
+
+---
+
+## 진엔딩 5-2단계 구현 (용사의 마지막 요청 창고 모드)
+**Timestamp**: 2026-12-14T22:42:56+09:00
+**User Input**: "[아공간 관리인 v0.20.0 멀티 엔딩 5-2단계 구현 지시] 실제 storage_room 에서 마지막 요청 창고 모드 구현, 일반 시스템 차단, 금빛 포탈 완료 신호 (1회), T00 지급 안전 점검, 테스트 · 문서. master · PR · 버전 · ship.sh · ART_TASK.md 금지. ENTRY_ENABLED=false 유지."
+**AI Response**: LastRequestMode 노드 (scripts/ending/last_request_mode.gd) 신규. StorageRoom 에 enter/exit_last_request, 모드 중 _process · 마우스 입력 차단, 요청 문구 창 · HUD 숨김 · 복구. PlayerController.set_dash_disabled. TrueEnding.grant_for 에 자격 (N00 · H01~H05) 점검 추가 (CONFIRMED 단독 지급 방지) + 테스트 3건. 신규 테스트 tests/integration/test_last_request_scene.gd 7건 (실제 씬). 검증: 일반 484 실패 0 (기존 477 + 신규 7), 저장 안전 91 실패 0, storage_room 씬 로드 오류 0. 미완: 던전 쪽 차단 경로 확인, 포탈 아트, 이미지 없음 대체 화면, Codex 키보드 접근, PC 수동 확인 (END-TEST-49). END-TEST-45 미완료 유지.
+**Context**: 멀티 엔딩 v0.20.0 5-2단계 (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-48~49, code-map 마지막 요청 행)
+
+---
+
+## 5-2 잔여 B: 던전 쪽 차단 격리 테스트
+**Timestamp**: 2026-12-14T23:30:00+09:00
+**User Input**: "던전 쪽 차단 격리 테스트부터 진행해"
+**AI Response**: 던전 UI · 던전 매니저 · 마법 서비스 매 프레임 처리가 창고 모드와 무관하게 돌고 있던 것을 확인. LastRequestMode.running 전역 플래그를 추가해 세 곳의 _process 를 멈춤 (autoload 는 씬과 무관). 격리 테스트 3건 추가 (TEST.md END-TEST-50). 검증: 일반 488건 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: 입고·요청 등 외부 신호 경로 직접 테스트, 백색 페이드 (F), 상태 불변 (D), 도달 가능성 (E), T00 정산 재시도 (G), 이미지 누락 (H), 도감 키보드 (I).
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 B (aidlc-docs/ending/multi-ending-v020.md 14절, TEST.md END-TEST-50)
+
+---
+
+## 5-2 잔여 F: 실제 백색 페이드
+**Timestamp**: 2026-12-14T23:50:00+09:00
+**User Input**: "f구현. 결과보고는 초기 보고서 참고해서 업데이트형태로 진행"
+**AI Response**: LastRequestMode 에 실제 화이트 페이드 (CanvasLayer 50 + ColorRect, Tween 1.2초 · 유지 0.6초, end_fade 0.6초). 중복 Tween · 중복 신호 방지, retry · exit 시 즉시 정리. 격리 테스트 2건 추가 (TEST.md END-TEST-51). 검증: 일반 전체 실패 0, 저장 안전 91건 실패 0, 창고 씬 로드 오류 0. 남은 것: D, E, G, H, I, PC 확인.
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 F (aidlc-docs/ending/multi-ending-v020.md 14.1절, TEST.md END-TEST-51)
+
+---
+
+## 5-2 잔여 D~I 구현 (창고 상태 불변 · 도달 · T00 자격 · 이미지 누락 · 도감 키보드)
+**Timestamp**: 2026-12-15T00:30:00+09:00
+**User Input**: "d부터 i까지 구현"
+**AI Response**: D: SaveData.capture 스냅샷으로 비어 있지 않은 창고 상태가 모드 전후 · 중간 동일함을 확인 (END-TEST-54). E: 이동 입력으로 실제 걸어서 배달구 도달 (최소 · 최대 선반 · 가방 가득 · 바닥 아이템 · 내부 시작, END-TEST-55). G: 정산 직전 보유 기준과 저널 재시도 고정 확인 (END-TEST-56, 코드 근거). H: 이미지 없는 컷에 임시 배경과 진행 표시, 전반부 제목 미노출 (END-TEST-52). I: 엔딩 탭 키보드 다시 보기 포커스 흐름과 복귀 선택 버그 수정 (END-TEST-53). 검증: verify_all VERIFY OK (일반 497 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, ending, main_menu). 남은 것: 5-3 에서 G 재확인, 밀집 선반 도달, PC 체감 (END-TEST-49, 52, 53).
+**Context**: 멀티 엔딩 v0.20.0 5-2 잔여 D~I (aidlc-docs/ending/multi-ending-v020.md 14.2절, TEST.md END-TEST-52~56)
+
+---
+
+## 5-2 전체 완료 (C 입력 · 일시정지 · 설정 · 메뉴 보존, E 밀집 선반 보강)
+**Timestamp**: 2026-12-15T01:30:00+09:00
+**User Input**: "5-2전체 완료까지 진행해줘"
+**AI Response**: C: HUD 숨김이 CanvasLayer 전체를 가리던 문제 (일시정지 · 저장 오류 안내 포함) 를 찾아 HUD 자식만 숨기도록 정정. 일시정지 · 설정 · 증강 · 디버그 · 저장 오류 안내는 유지. 입력 테스트 5건 추가 (END-TEST-57): ESC 일시정지 중 이동 · 완료 없음, 계속하기 뒤 이동, 설정 열림, Space · 클릭 완료 없음, 재시도 후 자동 재완료 없음. E: 선반 9칸 이상 밀집 도달 테스트 추가. 기존 HUD 가시성 테스트의 기대를 새 규칙에 맞게 갱신 (기대값 완화 아님, 메뉴 제외 규칙 명시). 검증: verify_all VERIFY OK (일반 503 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4). 씬 로드 오류 0 (storage_room, main_menu, ending).
+**Context**: 멀티 엔딩 v0.20.0 5-2 전체 완료 (aidlc-docs/ending/multi-ending-v020.md 14.3절, TEST.md END-TEST-48~57)
+
+---
+
+## 5-3a: D10 진엔딩 분기 · INTRO / REQUEST 저장 연결
+**Timestamp**: 2026-12-15T03:00:00+09:00
+**User Input**: "go with 5-3a"
+**AI Response**: TrueEnding.route_clear 분기 (ENTRY_ENABLED 로 게이트, 기본 false 유지), D10 클리어에서 자격 시 선택 · 정산 전에 INTRO 저장 후 전반부 재생. 전반부 종료 시 REQUEST 저장 후 판으로 복귀 (정산 없음). 이어하기 intro / request 복구 경로. 저장 스키마 변경 없음 (기존 true_ending 키 + point 문자열). 실패 시 phase 복원. 테스트 신규 2 파일 (분기 · 저장 실패 보호, 격리 경로). 검증: verify_all VERIFY OK (일반 511 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, main_menu, ending, game). 미구현: INTRO 실패 재시도 버튼, 실제 D10 경로 호출 테스트, ending 씬 전환 테스트, CONFIRMED · 영구 정산 (5-3b), 후반부 (5-3c).
+**Context**: 멀티 엔딩 v0.20.0 5-3a (aidlc-docs/ending/multi-ending-v020.md 15절, TEST.md END-TEST-58)
+
+---
+
+## 5-3b: 정산 계획 고정 · CONFIRMED · 영구 정산
+**Timestamp**: 2026-12-15T04:30:00+09:00
+**User Input**: "[중앙 총괄 → Claude 개발 담당자] 정산 계획 고정 시점 최종 결정 (INTRO 고정, CONFIRMED 지급, 5-3b~5-3d 연속 진행)"
+**AI Response**: 정산 계획 (run_id · SP · rebirth · T00 · 조각) 을 INTRO 에서 고정해 판 저장 키 true_plan 에 보존 (스키마 근거: 조각 판정 입력은 판 저장에서 재생성 불가). 배달구 직접 진입 → 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 고정 계획으로 영구 정산 (중복 가드, 저널 재사용). 실패 경로 (CONFIRMED 저장 실패 → REQUEST, 정산 실패 → CONFIRMED 유지) 구현. 후반부 part b 는 정산 성공 뒤에만. 테스트 신규 1 파일 7함수 (실제 창고 씬 · 실제 이동 포함). ENTRY_ENABLED 는 false 유지: D10 실제 클리어 경로 자동 검증 훅이 없어 5-3d 활성화 조건 미충족. 검증 결과는 아래 verify 기록 참조.
+**Context**: 멀티 엔딩 v0.20.0 5-3b (aidlc-docs/ending/multi-ending-v020.md 16절, TEST.md END-TEST-59~61)
+
+---
+
+## 5-3d: 실제 D10 클리어 자동 검증 · INTRO 재시도 · ENTRY_ENABLED 활성화
+**Timestamp**: 2026-12-15T05:30:00+09:00
+**User Input**: "진행해줘"
+**AI Response**: ENTRY_ENABLED 를 테스트에서 바꿀 수 있는 static var 로 바꿈. INTRO 저장 실패 시 게임 오버 패널의 "다시 시도" 버튼 추가. 실제 D10 클리어 호출부터 전반부 · 배달구 · 정산 · 후반부 대기까지 자동 통합 테스트 3함수 추가 (END-TEST-62). 자동 통과 확인 후 ENTRY_ENABLED 를 true 로 전환. 기존 "진입 꺼짐" 기대 (test_true_ending) 는 5-3d 활성화 결정에 맞춰 "켜짐" 기대로 바꿈 (통합 검증 근거 있음). 검증: verify_all VERIFY OK (일반 521 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0.
+**Context**: 멀티 엔딩 v0.20.0 5-3d (aidlc-docs/ending/multi-ending-v020.md 18절, TEST.md END-TEST-61~62)
+
+
+---
+
+## 5-4-R1 독립 QA 결함 일부 수정 (END-QA-01·02·03·04·05)
+**Timestamp**: 2026-12-14T15:16:27+09:00
+**User Input**: "[중앙 총괄 → Claude 개발팀] 아공간 관리인 v0.20.0 멀티 엔딩 5-4-R1 독립 QA 결함 일괄 수정 지시"
+**AI Response**: 바꾼 파일: autoload/save_service.gd (선반 배치 보존 END-QA-01, run_id 일치 시에만 판 파일 정리 END-QA-05), scripts/ui_dungeon/dungeon_ui.gd (_bank_run 진엔딩 중 일반 정산 차단 END-QA-02), scripts/ui/pause_menu.gd (rebirth_allowed 진엔딩 중 차단 END-QA-02), scripts/ending/true_ending.gd (plan_valid 강화 END-QA-03, settle_confirmed 지급 기록 기준 END-QA-04), tests/unit/test_ending_qa_5_4.gd 신규, tests/run_tests.gd 등록. 검증: verify_all 통과 (general 523/0, SAVE_SAFETY 91/0, probe 4). 미완: END-QA-06 (정산 완료 후 후반부 재개), END-QA-07 (자격 판정 시점 고정 · 저장 키) 는 이번 배치에서 손대지 않음. 실제 전체 플레이 재현 테스트 (scene 전환 기반) 는 추가하지 않음.
+**Context**: 멀티 엔딩 5-4-R1, aidlc-docs/ending/multi-ending-v020.md 절 19 예정 (미작성)
+
+---
+
+## 5-4-R1 잔여 결함 수정 (END-QA-06·07)
+**Timestamp**: 2026-12-14T15:21:46+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: END-QA-06: 정산 성공 후 phase POST · 저장 point true_post 로 대기, 후반부 종료 (시청 · 건너뛰기) 때 true_done 저장. 이어하기는 정산 없이 후반부부터 (resume_true_post). END-QA-07: EconomyManager.true_eligible 을 런 시작 (reset_run) 에 고정하고 저장 키 true_eligible 로 보존 (없으면 false, 구버전 호환). 진엔딩 진입은 route_pinned 로 판정. 정산 전 차단은 blocks_general (INTRO·REQUEST·CONFIRMED). 테스트: 단위 회귀 test_ending_qa_5_4 4건 추가, 진엔딩 통합 테스트 기대값을 후반부 대기 상태로 갱신, D10 픽스처에 런 시작 자격 고정 추가. verify_all: general 525/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 전환 기반 후반부 이어하기 회귀 테스트, TEST.md · 기획서 절 갱신.
+**Context**: 멀티 엔딩 5-4-R1, END-QA-06 · END-QA-07
+
+---
+
+## 5-4-R1b 잔여 보완 · 회귀 테스트 · 문서
+**Timestamp**: 2026-12-14T15:34:17+09:00
+**User Input**: "[중앙 총괄 → Claude 개발팀] 5-4-R1b 잔여 결함 보완 및 재검증 준비 완료 지시"
+**AI Response**: 구형 저장 자동 삭제 정책 반려 → run_id 없는 저장은 보존. 저장 테스트 픽스처에 정산 run_id 를 맞춤 (기대값 불변). 신규 파일 저장 수준 회귀 3건 (선반 보존, 다른 판 보호, 구형 보존). TEST.md END-TEST-63~71, 기획서 절 19, code-map 추가. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4. git diff --check 통과. 미완: 실제 scene 기반 전체 흐름 테스트 (END-TEST-70), 차단 버튼 노출 검증, POST 저장 실패 원자성 실파일 검증, 외부 변경 대조 보고는 아래 보고서 참조.
+**Context**: 멀티 엔딩 5-4-R1b, END-TEST-63~71
+
+---
+
+## 5-4-R1b 실제 scene 체인 probe 완성
+**Timestamp**: 2026-12-14T15:58:11+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 행 원인은 본문 RefCounted 객체가 지역 변수라 _initialize 종료 때 코루틴이 소멸한 것. 멤버 변수로 보관해 해결. 체인 probe 14/0 통과 (씬 전환 켬). verify_all 에 scene_chain 단계 편입. TEST.md END-TEST-70 AUTO_PASS, 보고서 12절 갱신. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. git diff --check 통과. 남음: END-TEST-71 (ESC · 실제 키 · 버튼 노출) HUMAN_REQUIRED.
+**Context**: 멀티 엔딩 5-4-R1b, END-TEST-70
+
+---
+
+## 5-4-R3 저장 · 정산 결함 수정 (부분)
+**Timestamp**: 2026-12-14T16:19:13+09:00
+**User Input**: "5-4-R3 저장·정산 결함 수정 지시 (기준 6bcd3ce)"
+**AI Response**: QA-01 (빈 배열 기록, 무효 제공자는 같은 판만), QA-02 (true_locked 잠금 · 새 게임 · 환생 차단), QA-03 (정수 · 양수 ID · 음이 아닌 SP 검사), QA-05 (후보별 판별, 다른 판 대기 저널 차단, I/O 오류 시 실패), QA-06 (CONFIRMED 저장 보존, 완료 저장 실패 시 재시도, true_done 이어하기 제외) 수정. 회귀 테스트 test_ending_recovery_5_4r3 (4건). 수정 전 실패 기록은 남기지 않음. verify_all: general 533/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: QA-01 가방·UID·선반 좌표 상세, QA-02 UI 노출 검증, QA-06 POST 쓰기 실패 별도 프로세스 검증, scene_chain 확장 (finish_battle · ESC · 재접속).
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-72~77
+
+---
+
+## 5-4-R3 이어서: QA-02 잠금 회귀 추가
+**Timestamp**: 2026-12-14T16:28:18+09:00
+**User Input**: "진행해줘"
+**AI Response**: 실제 창고 · DungeonUi 인스턴스로 잠금 중 일반 정산 · 새 게임 차단을 검증하는 test_true_lock_5_4r3 (1건) 추가. verify_all: general 534/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: QA-01 가방 · 선반 좌표, QA-06 POST 실패 별도 프로세스, scene_chain 확장.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-76
+
+---
+
+## 5-4-R3 QA-01 가방 · 선반 위치 보존
+**Timestamp**: 2026-12-14T16:42:13+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 가방 목록이 저장되지 않던 원인을 찾아 선택 키 carried 로 저장 · 복원, 선반 위치 pos 저장 · 복원 추가. 저장 왕복 테스트 test_ending_state_5_4r3 (1건). 기존 D07 테스트는 복원된 가방 아이템 대신 방금 주운 아이템으로 두 번째 보관을 시험하도록 조정 (중복 보상 없음 검증은 유지). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: 바닥 · TEMP · DELIVERED 상세, 실제 재접속 UID 비교, QA-06 POST 실패 별도 프로세스, scene_chain 확장.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-78
+
+---
+
+## 5-4-R3 QA-06 별도 프로세스 재개
+**Timestamp**: 2026-12-14T21:44:01+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: restart_probe 에 post_prepare · post_verify 추가 (지급 후 POST 저장 전 종료 → 새 프로세스에서 CONFIRMED 유지, 추가 지급 없이 POST 저장). verify_all probe 6개로 편입. verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 14/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내 검증, scene_chain 확장 (finish_battle · ESC · 재접속).
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-79
+
+---
+
+## 5-4-R3 scene_chain 확장 (ESC · REQUEST 재접속)
+**Timestamp**: 2026-12-14T21:47:50+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: chain probe 에 실제 ESC 입력으로 INTRO 종료, REQUEST 재접속 시 선반 · 가방 아이템 유지 확인 추가 (17/0). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: finish_battle 자연 종료 편입 (END-TEST-80), 실제 쓰기 실패 주입, 완료 저장 실패 안내.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-77, END-TEST-80
+
+---
+
+## 5-4-R3 최종 전투 자연 종료 편입
+**Timestamp**: 2026-12-14T21:52:54+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: chain probe 의 D10 직접 호출을 실제 start_dungeon → start_battle → finish_battle 자연 종료로 바꿈 (END-TEST-80). verify_all: general 535/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 실제 쓰기 실패 주입, 완료 저장 실패 안내, QA-02 버튼 노출 (사람 확인), 수정 전 실패 기록.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-80
+
+---
+
+## 5-4-R3 POST 쓰기 실패 주입
+**Timestamp**: 2026-12-14T22:00:50+09:00
+**User Input**: "응 진행해줘"
+**AI Response**: 저장 경로를 존재하지 않는 폴더로 바꿔 POST 쓰기 실패를 주입하는 test_post_write_failure_5_4r3 추가. 실패 시 CONFIRMED 유지, 지급 1회, 재시도로 POST 저장. verify_all: general 536/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 완료 저장 실패 안내 검증, QA-02 버튼 노출 (사람 확인), 수정 전 실패 기록.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-81
+
+---
+
+## 5-4-R3 완료 저장 실패 · 재시도
+**Timestamp**: 2026-12-14T22:05:29+09:00
+**User Input**: "고고"
+**AI Response**: finish_done_save 실패 시 단계를 이전 값 (POST) 으로 되돌리도록 수정 (기존에는 NONE 으로 남음). test_done_write_failure_5_4r3 추가 (END-TEST-82). verify_all: general 537/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: QA-02 버튼 노출, 안내 문구 화면 확인 (사람 확인), 수정 전 실패 기록.
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-82
+
+---
+
+## 5-4-R5 단계 1 (QA-05 원본 보호)
+**Timestamp**: 2026-12-14T22:29:20+09:00
+**User Input**: "5-4-R5 저장·정산 수정 지시 (단계 1 진행)"
+**AI Response**: 정리 대상 후보에 정상 구조 검사 (_run_check OK) 와 정수 양의 run_id 검사를 추가. 손상·미지원 후보는 같은 ID 여도 보존. 회귀 테스트 test_save_protect_5_4r5 (4건): 수정 전 FAIL 3 → 수정 후 PASS 4. verify_all: general 541/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: QA-01 (가방 상태·UID 유일성), QA-02 (차단 경로 전체), QA-03 (원본 타입 검사·저널 우선), QA-06 (완료 재시도 키 입력), 메뉴 전후 해시 검증.
+**Context**: 멀티 엔딩 5-4-R5 단계 1, END-TEST-83~86
+
+---
+
+## 5-4-R5 단계 2 (QA-01 재시작 후 소속 보존) 및 문서 갱신
+**Timestamp**: 2026-12-14T22:35:29+09:00
+**User Input**: "갱신해줘"
+**AI Response**: 단계 2 문서 갱신. TEST.md END-TEST-87 추가 (수정 전 FAIL → 수정 후 PASS), code-map 행 추가, 기획서 multi-ending-v020 20절 추가. 코드 변경은 이전 커밋 c173d02 (CARRIED·DELIVERED 저장 · 복원). verify_all: general 542/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미완: 선반 뷰 중복 화면 검증, 일반 판 DELIVERED 정책 사람 확인, R5 단계 3~5.
+**Context**: 멀티 엔딩 5-4-R5 단계 2, END-TEST-87
+
+---
+
+## 5-4-R5 단계 3·4·5 및 문서 반영
+**Timestamp**: 2026-12-14T22:51:52+09:00
+**User Input**: "중앙 총괄 → Claude | R5 잔여 범위 진행 승인 (3단계 구현 · 4단계 QA-03 · 5단계 QA-06, 문서 반영, MD 보고 1개)"
+**AI Response**: 단계 3 (QA-02): `TrueEnding.blocks_settlement` 신설, 계획 유무와 무관하게 일반 정산 차단 (수정 전 FAIL 3 → PASS 3). 단계 4 (QA-03): 저장 숫자의 원시 자료형 검사, 같은 판 저널 우선과 불일치 보존 (FAIL 2 → PASS 2). 단계 5 (QA-06): 완료 저장 실패 후 아무 키 재시도 상태 (FAIL 1 → PASS 1). 전체 게이트 549/0, SAVE_SAFETY 91/0, probe 6, scene_chain 17/0. 미확인: 선반 중복 표시, POST 실제 동작 (END-TEST-92). 독립 원장 미구현. END-TEST-45·71 유지.
+**Context**: 멀티 엔딩 5-4-R5 단계 3·4·5, END-TEST-88~92

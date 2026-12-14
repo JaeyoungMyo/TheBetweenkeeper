@@ -28,7 +28,7 @@ func _abs(p: String) -> String:
 
 
 func _run_dict(marker: String, version: int) -> Dictionary:
-	return {"version": version, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return {"version": version, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 
 
 ## 지정한 스키마 버전의 암호화 저장 파일 본문 (봉투 · 서명 포함)
@@ -282,7 +282,7 @@ func _set_run(run_id: int, run_sp: int, rebirth: int) -> void:
 func test_rebirth_settlement_failure_then_retry_pays_once() -> void:
 	_setup_paths("rb_fail")
 	var run_file: String = SaveService.path
-	_commit_run(run_file, "run")
+	_commit_run(run_file, "run9101")
 	_set_run(9101, 31, 2)
 	var good_settle := SaveService.settle_path
 	SaveService.settle_path = _dir + "missing_dir/settlement.cfg"  # 정산 기록 쓰기 불가
@@ -305,7 +305,7 @@ func test_rebirth_settlement_failure_then_retry_pays_once() -> void:
 func test_rebirth_cleanup_failure_blocks_resume_and_retry_never_pays_again() -> void:
 	_setup_paths("rb_clean")
 	var run_file: String = SaveService.path
-	_commit_run(run_file, "run")
+	_commit_run(run_file, "run9102")
 	var bak := SafeStore.bak_of(run_file)
 	DirAccess.make_dir_recursive_absolute(_abs(bak))
 	_write_bytes(bak + "/blocker", "x")  # 판 파일 정리 실패 주입

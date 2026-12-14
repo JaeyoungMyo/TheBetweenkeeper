@@ -63,3 +63,39 @@
 | `tests/save_safety/restart_probe.gd` | 별도 프로세스 재시작 검증 (임시본 단독 복구) |
 | `tools/balance/run_balance.gd` | 밸런스 시뮬레이션 (`tools/balance/README.md`) |
 | `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd` | 관련 테스트만 빠르게 |
+
+## 멀티 엔딩 (v0.20.0)
+| 흐름 | 규칙 · 계산 | 상태 · 기록 | 화면 · 진입 |
+|---|---|---|---|
+| 판 안 통계 · 판정 | `EndingRules` (`evaluate`, `plan`, `settle_payload`, `auto_pick`, `needs_choice`, `final_id`), `EndingStats` | `EconomyManager.ending`, `EconomyManager.ending_choice` (선택 대기, 판 저장 `ending_choice`) | `dungeon_ui.gd`: `_on_run_cleared`, `_open_ending_choice`, `_on_choice_confirmed`, `_settle_clear`, `_finish_clear`, `resume_ending_choice`; `game_room.gd` `_continue_game` (저장 지점 `ending_choice`) |
+| 히든 선택 화면 | `EndingCodex.CHOICE_TEXT`, `choice_order` | 선택 · 확정은 화면에서만 (정산 전) | `scripts/ui/ending_choice.gd` (`EndingChoice`) |
+| 도감 엔딩 탭 · 기억 조각 | `EndingCodex` (`entries`, `summary`) | 읽기 전용 (`MetaService.codex_endings`, `ending_fragments`) | `codex_panel.gd` 5번째 탭 "엔딩" |
+| 정산 · 영구 기록 | `SaveService.settle_complete` (payload), `MetaService.bank` | 정산 저널 `settlement.cfg` (jv=2) | `dungeon_ui._bank_run` |
+| 새 게임 포기 안내 | — | — | `main_menu.gd` `_open_new_game_confirm` (선택 대기 판이면 손실 문구 추가) |
+| 엔딩 진입 ID | — | `EconomyManager.final_ending` (4단계에서 소비) | `scripts/ending/ending.gd` (아직 변경 없음) |
+| 엔딩 재생 (4단계) | `EndingPlayback` (`cuts_for`, `can_view`, `playable`, `request_replay`, `take_request`), `data/endings/playback.json` | 정적 요청 `EndingPlayback.request` (한 번 읽고 비움), 복귀 칸 `return_to` | `scripts/ending/ending.gd` (상태 기계: 자동 · 수동 다음 · 건너뛰기, 완료 1회) ← `dungeon_ui` (`_finish_clear`, `_play_game_over_ending`), `codex_panel.gd` (`_on_replay`, `_update_replay`), `main_menu.gd` (`_restore_codex_return`) |
+| 기억 조각 · 엔딩 문구 (4단계) | `EndingCodex` (`texts`, `ending_name`, `choice_text`, `entries`) | `data/endings/texts.json` | `codex_panel.gd` 엔딩 탭, `ending_choice.gd` |
+| 새 게임 보호 (4단계) | `SaveService.peek_choice_ready` · `peek_point` (읽기 전용) | 판 저장 (변경 없음) | `main_menu.gd` `_open_pending_choice_dialog` (`NewGameConfirm.open(message, title, ok)`) |
+| 진엔딩 자격 · 지급 · 단계 (5단계) | `TrueEnding` (`eligible`, `grant_for`, `is_pending`, `ENTRY_ENABLED`) | `EconomyManager.true_phase`, 판 저장 키 `true_ending` | `dungeon_ui.gd` `_settle_clear` (확정 단계일 때만 T00 추가), `save_data.gd`, `save_service.gd` `peek_true_pending`, `main_menu.gd` `_open_pending_choice_dialog(true)` |
+| 용사의 마지막 요청 창고 모드 (5-2) | `LastRequestMode` (`check_feet`, `retry`, `completion_requested`) | 없음 (창고 씬 로컬 상태) | `storage_room.gd` `enter_last_request` / `exit_last_request` / `_last_request_tick`, `player_controller.gd` `set_dash_disabled` |
+| 마지막 요청 전역 정지 · 백색 페이드 (5-2 잔여) | `LastRequestMode.running`, `begin_fade` / `end_fade` / `_reset_fade` | 없음 | `autoload/dungeon_manager.gd` · `autoload/magic_service.gd` · `scripts/ui_dungeon/dungeon_ui.gd` `_process` 시작 가드 |
+| 마지막 요청 HUD 숨김 · 메뉴 보존 (5-2 C) | `storage_room.gd` `_hide_hud_for_last_request` (`_last_request_hidden`) | 없음 | 일시정지 · 증강 · 디버그 · 저장 오류 안내는 유지, 스킬 바 · 던전 UI · 가방 창은 숨김 |
+| 진엔딩 D10 분기 · INTRO / REQUEST 저장 (5-3a) | `TrueEnding.route_clear`, `begin_intro_save`, `advance_to_request_save`, `resume_kind` | 판 저장 point `true_intro` / `true_request`, 키 `true_ending` | `dungeon_ui.gd` `_on_run_cleared` · `_begin_true_intro` · `resume_true_intro` · `resume_true_request`, `ending.gd` `_finish_true_intro`, `game_room.gd` `_continue_game` |
+| 진엔딩 고정 정산 · CONFIRMED · 영구 정산 (5-3b) | `TrueEnding.build_plan`, `plan_valid`, `begin_confirm_save`, `settle_confirmed`, `finish_done_save`, `sanitize_plan` | 판 저장 키 `true_plan`, point `true_confirmed` / `true_done` | `dungeon_ui.gd` `_begin_true_intro` · `_arm_true_request` · `_on_pod_completed` · `_on_confirm_faded` · `resume_true_confirmed`, `game_room.gd` `_continue_game`, `save_data.gd` capture/restore |
+| 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
+| 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |
+
+
+## 5-4-R1b 추가 (진엔딩 복구 · 자격 고정)
+
+| 기능 | 파일 · 함수 |
+|---|---|
+| 선반 배치 보존 | `autoload/save_service.gd` `_current_shelves` |
+| 정산 정리 run_id 확인 | `autoload/save_service.gd` `_finish_settlement` · `_run_file_matches` |
+| 자격 고정 · 저장 키 | `autoload/economy_manager.gd` `reset_run`, `scripts/save/save_data.gd` `true_eligible` |
+| 재시작 후 가방 · 전달 소속 (5-4-R5 QA-01) | `scripts/save/save_data.gd` `_saved_state` (carried · delivered), `_restored_state`, `restore` (가방 CARRIED 지정, DELIVERED → `DungeonManager.delivery.items`) |
+| 자격 라우팅 | `scripts/ending/true_ending.gd` `route_pinned`, `pin_at_run_start` |
+| 후반부 대기 · 재개 | `scripts/ending/true_ending.gd` `begin_post_save`, `resume_kind`; `scripts/ui_dungeon/dungeon_ui.gd` `resume_true_post`; `scripts/storage/game_room.gd` `_continue_game`; `scripts/ending/ending.gd` `_leave` (true_clear) |
+| 실제 scene 체인 검증 | `tests/scene/chain_probe.gd` (실행기) · `tests/scene/chain_probe_body.gd` (본문), verify_all `scene_chain` |
+| 5-4-R3 후보별 판별 · 대기 저널 보호 | `autoload/save_service.gd` `_finish_settlement`, `_peek_path`, `settle_run` |
+| 5-4-R3 잠금 · 정수 검사 | `autoload/economy_manager.gd` `true_locked`; `scripts/ending/true_ending.gd` `integral`, `plan_valid` |

@@ -956,3 +956,259 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | PRO-P4-06 | NOT_TESTED | 오류 경로 실제 씬 실행 (원화 누락 시 튜토리얼 복귀와 로그 기록). 단위 테스트 (next_action) 만 확인 | prologue_host.gd next_action |
 | PRO-P4-07 | NOT_TESTED | 튜토리얼 명시적 스킵 UI: tutorial_storage.gd 에 스킵 수단이 없어 완료 경로만 던전 1 연결 | 후속 확인 |
 | PRO-P4-08 | HUMAN_REQUIRED | 수동 메뉴 튜토리얼 진입은 종전대로 메뉴로 복귀하는지 | 사람 확인 필요 |
+
+## v0.20.0 멀티 엔딩 1단계 (END-TEST · PLAN-END)
+
+- 날짜: 2026-12-14
+- 상태: 자동 검증 통과 (`test_ending_stats.gd` · `test_ending_rules.gd` 29개, 전체 회귀 420개 실패 0). 실플레이 확인 필요 항목은 아래 목록.
+
+### END-TEST-01 판매 60% 달성 가능성과 변별력
+- 위치: 마을 판매, 던전 1~9 뒤. 기대: 60% 이상 판매 시 H01 후보. 실제: 자동 검증은 판정 규칙만 확인. 조치: 사람 확인 필요 (실제 플레이 판매율 측정, 임계 조정 여부)
+
+### END-TEST-02 긴급 요청 성공률 95% 의 공정성
+- 위치: 긴급 요청 전 던전. 기대: 20건 이상 · 95% 이상이면 H02. 실제: 규칙 자동 검증만 완료. 조치: 사람 확인 필요 (무실패 판 빈도, 실패 원인이 공정한지)
+
+### END-TEST-03 완벽 정리 6회 달성 난이도 (정비 시점 정의 포함)
+- 위치: 수면 종료 (던전 1~9). 기대: 던전마다 바닥 · 가방 · 임시 보관 0이면 1회 인정. 실제: 자동 검증은 집계만 확인. 조치: 사람 확인 필요 (수면 종료 시점 정의 확정 후 실플레이 측정, PLAN-END-03)
+
+### END-TEST-04 자동 정리 20% 달성 가능성
+- 위치: 자동 정리 · 자동 줍기 · 주문서 정리. 기대: 최초 적재의 20% 이상이 자동. 실제: 출처 분기 자동 검증 완료. 조치: 사람 확인 필요 (자동 정리 쿨타임 고려한 실제 비율, PLAN-END-05)
+
+### END-TEST-05 조각별 획득 난이도와 RNG 의존성
+- 위치: 던전 2 · 4 · 6 · 8 · 10 수면 종료. 기대: 조각 F01~F05 각각 달성 가능. 실제: 조건 판정만 자동 확인. 조치: 사람 확인 필요 (F04 는 V2.2 증강 모드에서만 집계됨, PLAN-END-13)
+
+### END-TEST-06 옛 저장 이어하기
+- 위치: 메인 메뉴 이어하기. 기대: ending 키가 없는 옛 저장은 H03 · H04 · 조각을 주지 않는다. 실제: 저장 복원 자동 검증 완료. 조치: 사람 확인 필요 (실제 옛 저장 파일로 이어하기 후 기존 진행 확인)
+
+### END-TEST-07 기존 플레이 회귀 (수집 훅 부작용 없음)
+- 위치: 창고 적재 · 주문서 정리 · 증강 선택 · 수면 종료. 기대: 화면 · 문구 · 조작이 변하지 않는다. 실제: 자동 회귀 420개 통과. 조치: 사람 확인 필요 (주문서 정리 문구, 자동 정리 화면)
+
+### END-TEST-08 정산 중 강제 종료 후 복구 (실제 프로세스)
+- 위치: 게임 오버 · 클리어 직후 정산 (정산 저널 기록 후, 판 파일 정리 전에 프로세스 강제 종료)
+- 기대: 재실행 시 SP · 엔딩 · 조각이 정확히 1회 반영되고 중복되지 않는다. 판 파일은 복구 후 정리된다.
+- 실제 결과: 자동 검증은 정산 중단 · 복구 흐름 (SaveService 수준, 임시 경로) 확인. 실제 강제 종료 · 재실행은 미확인
+- 조치: 사람 확인 필요 (실제 PC 에서 정산 직후 프로세스 종료 → 재실행 → 메타 확인)
+
+### END-TEST-09 실제 새 게임의 F04 (증강 4계열) 집계
+- 위치: 새 게임 → 던전 1~8 증강 선택 (V2.2 기본 모드)
+- 기대: 8번의 증강 선택 중 서로 다른 계열 4개 이상이면 F04 판정이 가능하다
+- 실제 결과: 자동 검증은 V2.2 모드에서 계열 4종 수집 가능 확인. 실제 플레이 확률은 미측정
+- 조치: 사람 확인 필요 (실플레이로 F04 달성 빈도 확인)
+
+### END-TEST-10 포탈 대기 아이템 회수와 F05 · 완벽 정리
+- 위치: 던전 말 수면 종료 (포탈에 아이템을 둔 상태 vs 회수 후)
+- 기대: 포탈에 둔 아이템은 완벽 정리 · F05 집계에 들어가고, 회수하면 집계에서 빠진다
+- 실제 결과: 자동 검증은 집계 규칙만 확인. 실제 포탈 조작 흐름은 미확인
+- 조치: 사람 확인 필요 (포탈 대기 · 회수 장면과 판정 결과 일치)
+
+### PLAN-END 결정 현황 (2단계)
+- 결정 완료: PLAN-END-02, 04, 05, 06, 09, 10, 11, 12, 13 (정책 반영, 실플레이 조정은 END-TEST 로 관리)
+- 결정 완료 + 실플레이 조정 대상: PLAN-END-01 (판매 60%), PLAN-END-03 (수면 종료 정비 시점의 실플레이 난이도)
+- 구현 예정 (5단계): PLAN-END-07 (진엔딩 배달구 연출), PLAN-END-08 (마지막 요청 저장 · 이어하기)
+- 미결정: 선택 UI 와 히든 후보 지급 경로 (3단계 설계 필요), 저널 `cands` 의 보관 기간 (선택 UI 전까지 삭제 시점)
+
+### END-TEST-11~16 히든 선택 규칙 (3단계, 자동)
+- 위치: `tests/unit/test_ending_choice.gd`
+- 기대: 최초 클리어는 N00 자동 · 히든 동시 지급 없음 · 후보 2개 이상만 선택 · 1개면 자동 확정 · 고른 1개만 지급 · 후보 외 · 보유 ID 거절 · 확정 ID 를 엔딩 진입에 전달 · T00 은 선택지가 아님 (분기 표시만)
+- 실제 결과: 자동 검증 통과 (`test_ending_choice.gd`, 12개 기대)
+- 조치: 없음 (자동)
+
+### END-TEST-17~18 도감 엔딩 탭 · 기억 조각 표시 (3단계, 자동)
+- 위치: `tests/unit/test_ending_codex.gd`
+- 기대: 엔딩 0/8 · 부분 · 8/8, N00 전 조각 잠김, N00 후 기억 n/5, T00 힌트는 H01~H05 전부 획득 전 `???`, 미획득 이름 비공개, 조회만으로 지급 없음
+- 실제 결과: 자동 검증 통과 (문구 · 집계 · 잠금 규칙). 실제 화면 배치는 미확인
+- 조치: 사람 확인 필요 (도감 엔딩 탭 화면 배치, 8칸 · 기억 5칸 가독성, 썸네일 없이 `?` 표시)
+
+### END-TEST-19~21 선택 대기 저장 · 확정 정산 (3단계, 자동 + 사람)
+- 위치: `tests/integration/test_ending_choice_flow.gd`
+- 기대: 선택 대기 상태가 판 저장에 남고 복구 때 같은 후보로 돌아온다. 확정 1개만 1회 지급되고 재시도해도 중복 없음. 후보 외 확정은 메타를 바꾸지 않는다.
+- 실제 결과: 자동 검증 통과 (저장 왕복 · 정산 재시도 · 거절). 실제 프로세스 종료 후 이어하기는 미확인
+- 조치: 사람 확인 필요 (D10 클리어 → 선택 화면 → 선택 전 창 닫기 → 재실행 → 같은 후보가 뜨는지, 확정 후 종료 → 재실행 시 중복 지급 없는지)
+
+### END-TEST-22 선택 화면 조작 (3단계, 사람 확인)
+- 위치: D10 클리어 후 선택 화면 (후보 2개 · 5개 각각)
+- 기대: 1280×720 에서 잘리지 않는다. 제목 "모험이 끝난 후", 부제 "이제 어떤 삶을 살아갈까?", 하단 "이번 모험에서는 하나의 결말만 선택할 수 있습니다.", 확정 버튼 "결말 선택". 처음에는 선택 없음 · 확정 꺼짐. 카드 클릭은 선택만 하고 정산하지 않는다. 키보드 포커스와 선택 상태가 구분된다. ESC 로 닫히지 않고 일시정지 메뉴도 열리지 않는다. 확정 뒤 입력이 잠긴다.
+- 실제 결과: 코드 구조만 확인. 화면 · 입력은 자동 검증 대상 아님
+- 조치: 사람 확인 필요 (마우스 · 키보드 · 확정 뒤 잠금, 후보별 문구 일치)
+
+### END-TEST-23 엔딩 다시 보기 버튼 (4단계 구현, PC 실검증 필요)
+- 위치: 메인 메뉴 → 도감 → 엔딩 탭 → 보유 엔딩 선택 (게임 중 일시정지 도감에서는 비활성, 안내 문구 표시)
+- 기대: 보유 엔딩만 다시 보기. N00 특별판은 T00 보유 후에만 버튼 표시. T00 은 버튼 비활성. 다시 보기 후 같은 칸으로 복귀. 기록 · 저장 불변.
+- 실제 결과: 구현 완료. 자동 검증은 허용 규칙 · 요청 · 기록 불변 확인 (END-TEST-30·35·36). 실제 버튼 클릭 · 복귀 칸 위치는 미확인
+- 조치: 사람 확인 필요 (메인 메뉴 도감 → 보유 엔딩 다시 보기 → 재생 종료 후 같은 칸으로 돌아오는지, 일시정지 도감에서 버튼 비활성인지)
+
+### END-TEST-24~31 엔딩 재생 데이터 · 노출 규칙 (4단계, 자동)
+- 위치: `tests/unit/test_ending_playback.gd`
+- 기대: 7종 4컷, T00 재생 비활성, G00 최초 4컷 · 반복 1컷, N00 일반판은 정체 컷 미사용, 특별판은 T00 보유 후만, 미보유 다시 보기 차단, 히든에서 N00 연출 미사용, 누락 이미지는 이름 카드, 요청 1회 소비와 도감 복귀 칸
+- 실제 결과: 자동 검증 통과
+- 조치: 없음 (자동). 아트가 들어온 뒤에는 `data/endings/playback.json` 의 img 와 함께 END-TEST-26 을 다시 확인한다
+
+### END-TEST-32~36 선택 대기 보호 · 읽기 전용 저장 확인 (4단계, 자동 + 사람)
+- 위치: `tests/integration/test_ending_playback_flow.gd`
+- 기대: 정상 선택 대기 저장은 "결말 선택하기" 대상, 손상 · 미래 버전 저장은 보호 대상 아님 (파일 바이트 불변), 메뉴 판정이 런타임 선택 상태를 바꾸지 않음, 다시 보기가 저장 파일 · 영구 기록을 바꾸지 않음
+- 실제 결과: 자동 검증 통과
+- 조치: 사람 확인 필요 (메인 메뉴에서 새 게임 → "아직 끝나지 않은 모험" 창 → 취소 · 결말 선택하기 동작, 손상 저장일 때 기존 안내 유지)
+
+### END-TEST-37 엔딩 재생 씬 수동 진행 (4단계, 자동 + 사람)
+- 위치: `tests/integration/test_ending_scene_flow.gd`, 실제 엔딩 씬
+- 기대: Enter · 클릭은 한 컷씩, Esc 는 건너뛰기, 입력 직후 400ms 동안 무시, 완료 신호는 한 번만 처리, 끝나면 메인 메뉴
+- 실제 결과: 자동 검증은 수동 진행 1컷씩과 뒤늦은 신호 무시만 확인. 건너뛰기 · 완료 복귀와 입력 보호 체감은 미확인
+- 조치: 사람 확인 필요 (실제 클리어 · 게임오버 후 엔딩 재생 전 과정, 키 연타 시 컷이 여러 장 넘어가지 않는지)
+
+### END-TEST-38 아트 교체 확인 (4단계, 아트 제작 후)
+- 위치: 엔딩별 컷 이미지 (`art/ending/`), `data/endings/playback.json`
+- 기대: 파일을 넣고 img 경로만 바꾸면 해당 컷이 표시되고, 파일이 없으면 이름 카드로 안전하게 대체
+- 실제 결과: 기존 cut_1 · cut_2 · cut_4 만 연결. 나머지는 이름 카드 (임시). 신규 아트 없음
+- 조치: 사람 확인 필요 (아트 확정 후 엔딩별 4컷 표시 순서 · 크기 1280×720)
+
+### END-TEST-39~44 진엔딩 자격 · 상태 · 지급 게이트 (5단계, 자동)
+- 위치: `tests/unit/test_true_ending.gd`, `tests/integration/test_true_ending_flow.gd`
+- 기대: 자격은 정상 클리어 + 판 시작 시 N00·H01~H05 보유 + T00 미보유 + 디버그 아님. T00 은 확정 상태 정산에서만 1회 지급. 진행 단계는 판 저장 키 true_ending 에 남고 구형 저장은 NONE. 손상 저장은 보호 대상이 아니며 파일 불변. 같은 run_id 재정산 중복 없음. 일반 후보 · 자동 지급에 T00 없음.
+- 실제 결과: 자동 검증 통과. 실제 게임 안 진입은 ENTRY_ENABLED = false 로 꺼져 있어 실플레이로는 도달하지 않는다.
+- 조치: 없음 (자동). 진입 스위치를 켜기 전 END-TEST-45 를 먼저 확인한다.
+
+### END-TEST-45 진엔딩 실제 플레이 (5단계 미구현, PC 검증 대상 아님 — 구현 후 확인)
+- 위치: D10 클리어 → 전반부 CUT01~04 → 실제 창고 마지막 요청 → 배달구 직접 진입 → 정산 → 후반부 CUT05~10 → 메인 메뉴
+- 기대: 위 흐름 전체가 실제 PC 에서 끊김 없이 진행. 이동 외 동작 차단, 이어하기 복구, 강제 종료 복구, 최소·최대 창고에서 배달구 접근 가능.
+- 실제 결과: 미구현. 마지막 요청 전용 창고 모드, 배달구 진입 감지, 행동 제한, HUD 정리가 아직 없다. 단계 값만 저장 · 복구 가능.
+- 조치: 6단계 전 구현 후 사람 확인 필요 (T00 자격 상태에서 실제 D10 클리어, 배달구 진입, 후반부 재생, 이어하기, 강제 종료 복구, 황금빛 출구 가시성, 백색 페이드, 건너뛰기 정책).
+
+### END-TEST-46 T00 도감 다시 보기 (5단계, 자동 + 사람)
+- 위치: 메인 메뉴 → 도감 → 엔딩 탭 → T00 (보유 시)
+- 기대: 보유 시 다시 보기 활성 (메인 메뉴 한정), 전반부 4컷 → 감상 카드 "이번에는 네가 필요해. / 아공간 관리인 × 1" → 후반부 6컷. 미보유 차단. 판 저장 · 메타 불변. 특별판은 T00 에 없음.
+- 실제 결과: 자동 검증 통과 (컷 구성 · 차단 · 불변). 실제 화면 연출 · 키보드 조작은 미확인.
+- 조치: 사람 확인 필요 (T00 보유 상태에서 전체 재생, 건너뛰기 후 도감 복귀, 키보드로 버튼 실행).
+
+### END-TEST-47 진엔딩 아트 연결 (5단계, 아트 제작 후)
+- 위치: `art/ending/t00_cut_01.png` ~ `t00_cut_10.png`, `data/endings/playback.json` 의 T00 img
+- 기대: 파일을 넣고 img 만 바꾸면 해당 컷 표시. 파일이 없으면 이름 카드 없이 빈 화면 (전반부는 제목 미노출).
+- 실제 결과: 아트 없음. 전 컷 빈 화면 + 감상 카드 (전반부 제목·정체 노출 없음).
+- 조치: 아트 확정 후 사람 확인 (1280×720, 컷 순서).
+
+### END-TEST-48 진엔딩 마지막 요청 창고 모드 (5-2, 자동 테스트)
+- 상태: AUTO_PASS (실제 storage_room.tscn, 격리 실행. 저장 · 메타 변경 없음). END-TEST-45 는 미완료 그대로 둔다.
+- 근거: tests/integration/test_last_request_scene.gd 8개 (일반 조작 차단 · 대시 차단 · HUD 숨김/복구 · 밖에서 진입 1회 완료 · 시작 안 포탈 재진입 · 실패 재시도 · 포탈 = 기존 전달 영역 · 구석 도달 · T00 미지급). 창고 상태 불변 · 일시정지 · 백색 페이드 · 도달 가능성은 미검증, tests/unit/test_true_ending.gd 자격 점검 3건 추가.
+- 미검증 (PC 수동): 금빛 포탈 연출 체감, 일시정지 · 설정 창 동작, 화면 가림 상태 (END-TEST-49 로 분리).
+
+### END-TEST-49 진엔딩 마지막 요청 PC 수동 확인 (5-2 이후, 사람 확인 필요)
+- 상태: HUMAN_REQUIRED. 마지막 요청 문구 창 · 금빛 포탈 · 이동 · ESC 일시정지 · 설정 열기 · 포탈 진입 시 완료 신호 (1회).
+- 5-3 에서 진입 버튼 (ENTRY_ENABLED) 을 켜기 전까지 실제 사용자 경로에서는 진입하지 않는다.
+
+### END-TEST-50 용사의 마지막 요청 중 던전 · 마법 처리 정지 (5-2 잔여 B, 자동 테스트)
+- 상태: AUTO_PASS (실제 DungeonManager · MagicService 노드의 _process 직접 호출, 격리. 저장 · 메타 미변경).
+- 근거: tests/integration/test_last_request_isolation.gd 3개 (전역 running 플래그 수명 · 스킬 타이머 · 쿨타임 · 플레이 시간 정지 · 마법 효과 정지, 모드 종료 후 재개).
+- 게임 씬 구조: DungeonUi 는 game_room 에서 창고와 함께 떠 있는 CanvasLayer 이므로 _process 도 같은 플래그로 멈춘다 (코드 확인, 전용 테스트는 없음).
+
+### END-TEST-51 용사의 마지막 요청 백색 페이드 (5-2 잔여 F)
+- 상태: AUTO_PASS (로직 · 노드 상태). 화면 체감은 PC 확인 필요 (END-TEST-49 에 포함).
+- 근거: tests/integration/test_last_request_isolation.gd 2건 추가. 페이드 1.2초 · 백색 0.6초 유지, fade_started 1회 · fade_finished 1회, 중복 호출 · 백색 뒤 재호출 무시, end_fade 후 레이어 제거, retry() 시 즉시 제거와 입력 복구.
+- 실제 정산 · 저장 호출 없음. 5-3 이 순서를 정한다.
+
+### END-TEST-52 진엔딩 T00 이미지 누락 임시 연출 (5-2 잔여 H, 자동 테스트)
+- 상태: AUTO_PASS (실제 ending.tscn, 파일 없는 경로 포함). 화면 체감은 END-TEST-49 에서 확인.
+- 근거: tests/integration/test_ending_image_fallback.gd. 이미지 없음 → 어두운 임시 배경 + 진행 표시, 전반부 제목 · 정체 미노출, 존재하지 않는 파일 경로도 로드 오류 없이 같은 연출.
+- 신규 스토리 대사는 추가하지 않았다. 원화가 생기면 실제 이미지가 우선한다.
+
+### END-TEST-53 엔딩 도감 키보드 다시 보기 (5-2 잔여 I, 자동 테스트)
+- 상태: AUTO_PASS (실제 CodexPanel 노드). 실제 씬 전환 · 재생 화면은 END-TEST-23 · 46 의 PC 확인에 포함.
+- 근거: tests/integration/test_codex_replay_keyboard.gd 2건. 엔딩 탭에서 확인 키 → 다시 보기 버튼 포커스, 위·아래 = 특별판 등 다른 버튼, 취소 = 목록 복귀 (도감은 닫지 않음), 미획득 엔딩은 포커스 없음, 복귀 시 같은 칸 선택.
+- 수정: open_at 이 탭 전환 뒤 선택을 0 으로 되돌리던 문제를 고쳤다 (복귀 위치 유지 요구 사항).
+
+### END-TEST-54 비어 있지 않은 창고 상태 불변 (5-2 잔여 D, 자동 테스트)
+- 상태: AUTO_PASS (실제 창고 씬, SaveData.capture 순수 스냅샷, 파일 저장 없음).
+- 근거: tests/integration/test_last_request_state.gd. 가방 1 · 바닥 2 · 선반 1 · SP 7 · run_id 555 · 런 통계를 채운 뒤 진입 전, 진입 중 (3초 경과), 종료 후 스냅샷 전체 동일, 아이템 상태 수 동일.
+- 제외한 정상 변동값: 플레이어 위치 (비교 대상 아님).
+
+### END-TEST-55 마지막 요청 포탈 도달 가능성 (5-2 잔여 E, 자동 테스트)
+- 상태: AUTO_PASS (이동 입력으로 실제 걸어서 확인. 좌표 강제 이동은 완료 감지 검증에만 씀).
+- 근거: tests/integration/test_last_request_reach.gd 3건. 최소 창고 (선반 3) 가장 먼 구석 출발 → 걸어서 도달. 선반 최대 근처 (6개) + 가방 가득 + 바닥 아이템 16개 → 걸어서 도달. 배달구 내부 시작 → 나갔다 들어와야 완료.
+- 추가 (C 단계): 선반 9칸 이상을 실제 적재로 채운 밀집 배치에서도 가장 먼 구석 출발 → 걸어서 도달 (`test_dense_shelves_do_not_block_the_walk`). 배달구 바로 주변 아이템으로 막히는지는 y 420 이상 배치만 확인.
+
+### END-TEST-56 T00 지급 자격 경로 (5-2 잔여 G, 코드 근거 + 기존 자동 테스트)
+- 상태: AUTO_PASS (grant_for 조건 테스트 3건 추가, 기존 END-TEST-44 로 재시도 중복 방지 확인).
+- 근거: dungeon_ui `_settle_clear` 는 MetaService.codex_endings (정산 직전 = 판 시작 시점 보유) 과 DebugPlay 를 보고 grant_for 를 호출. 정산 저널은 처음 확정한 지급 목록을 재시도에 그대로 쓰므로 재시도가 메타 변화로 무효화되지 않음 (save_service.settle_run). 판 중 새로 얻은 H 엔딩은 이번 정산 계획에 들어가도 지급 판정에는 쓰이지 않는다 (판 시작 시점 기준).
+- 현재 phase 는 NONE 이고 ENTRY_ENABLED=false 이므로 실제 지급은 아직 일어나지 않는다. 5-3 에서 이 경로를 실제 진입과 함께 다시 확인.
+
+### END-TEST-57 마지막 요청 중 입력 · 일시정지 · 설정 · 메뉴 보존 (5-2 잔여 C, 자동 테스트)
+- 상태: AUTO_PASS (실제 창고 씬, 일시정지 토글은 ESC 와 같은 동작을 직접 호출). 실제 ESC 키 입력의 체감은 END-TEST-49 PC 확인.
+- 근거: tests/integration/test_last_request_input.gd 5건. 일시정지 메뉴 · 저장 오류 안내 · 도감 · 설정은 숨기지 않고 HUD (스킬 바 · 던전 UI) 만 숨김, 종료 시 복구. 일시정지 중 이동 · 완료 없음, 계속하기 뒤 이동 가능. 설정 패널 열림. Space · 클릭으로 완료 안 됨. 재시도 직후 내부에서 자동 재완료 없음.
+- 정정: 이전 구현은 창고의 CanvasLayer 전체를 숨겨 일시정지 · 저장 오류 안내까지 숨길 수 있었다. 이번에 메뉴와 안내 라벨을 숨기지 않도록 고쳤다.
+
+### END-TEST-58 진엔딩 D10 분기 · INTRO / REQUEST 저장 연결 (5-3a, 자동 테스트)
+- 상태: AUTO_PASS (분기 판정 순수 함수 + 격리 저장 경로). ENTRY_ENABLED=false 유지로 실제 D10 진입은 아직 일어나지 않음.
+- 근거: tests/unit/test_true_ending_route.gd (분기 · 이어하기 복구 경로 매핑), tests/integration/test_true_ending_intro_flow.gd (INTRO 저장 · 판 저장 지점 · REQUEST 저장 · 저장 실패 시 INTRO/NONE 복원, 정산 없음).
+- 미검증 (5-3a 범위 밖 또는 자동화 불가): D10 클리어 경로 실제 호출 (dungeon_ui `_begin_true_intro`), ending 씬의 `_finish_true_intro` 씬 전환, INTRO 저장 실패 후 재시도 UI (현재 재시도 버튼 없음, 5-3b 과제).
+- 정정 대상 아님: test_true_ending 등 기존 테스트가 출력하는 "Parse JSON failed ... broken" 로그는 기존 손상 저장 테스트의 의도된 출력이다 (변경 전과 동일).
+
+### END-TEST-59 진엔딩 배달구 진입 → CONFIRMED → 영구 정산 (5-3b, 자동 테스트)
+- 상태: AUTO_PASS (실제 창고 씬 + DungeonUi, 실제 이동으로 배달구 진입, 격리 저장 · 메타 경로). 씬 전환은 끔.
+- 근거: tests/integration/test_true_ending_confirm_flow.gd. 진입 1회 → T00 정확히 1회 지급, 정산 1회, phase NONE, 고정 계획 삭제, done 저장. 같은 완료 신호 · 재정산 호출 무지급. CONFIRMED 저장 실패 → REQUEST 유지, 지급 없음. 다른 run_id 계획 거부. CONFIRMED 저장 이어하기 → 같은 계획으로 1회 정산, 재이어하기 무지급. 메타 쓰기 실패 → CONFIRMED 유지.
+- 미검증: INTRO 저장 실패 재시도 UI (현재 오류 안내만). D10 실제 클리어 호출 경로 (ENTRY_ENABLED 가 false 라 도달하지 않음).
+
+### END-TEST-60 진엔딩 REQUEST 이어하기 · 후반부 · 도감 분리 (5-3b · 5-3c, 자동 테스트)
+- 상태: AUTO_PASS.
+- 근거: REQUEST 이어하기 → 마지막 요청 모드 복귀, 완료 신호 1회 연결 (중복 연결 없음), 전반부 재생 없음. 후반부 = part b 6컷 (CUT05~10). 도감 다시 보기 요청은 read-only (source replay, 정산 · INTRO 아님).
+- 미검증 (HUMAN_REQUIRED): 후반부 화면 연출 체감, 전반부→REQUEST 전환 화면, 완료 페이드와 메뉴 복귀 체감.
+
+### END-TEST-61 진엔딩 활성화 (5-3d)
+- 상태: AUTO_PASS (ENTRY_ENABLED = true 로 전환. 근거는 END-TEST-62).
+- 사유: D10 실제 클리어 호출 경로와 전반부 · 후반부 씬 전환을 자동 테스트로 검증하는 훅 (정적 테스트 재정의) 이 아직 없다. 이 검증 없이 켜지 않는다.
+- 활성화 조건: 실제 D10 클리어 → INTRO 저장 → 전반부 → REQUEST → 배달구 → 정산 → 후반부 흐름을 자동 통합 테스트로 한 번 통과시킨 뒤 켠다.
+
+### END-TEST-62 실제 D10 클리어 → 진엔딩 전체 연결 (5-3d, 자동 통합 테스트)
+- 상태: AUTO_PASS (실제 창고 씬 + DungeonUi._on_run_cleared, 실제 이동, 격리 저장 · 메타, 씬 전환 끔).
+- 근거: tests/integration/test_true_ending_d10_flow.gd 3함수.
+  - 전체 흐름: D10 클리어 → INTRO 저장 · 계획 고정 · 정산 없음 → 전반부 종료 REQUEST 저장 → 이어하기 → 실제 배달구 진입 → T00 1회 · 정산 1회 · done 저장 → 후반부 part b 대기.
+  - 자격 없음 (H05 없음): 진엔딩 단계 없음, INTRO 저장 없음, T00 없음 (일반 경로).
+  - INTRO 저장 실패: 재시도 버튼 노출, 정산 없음, 재시도 성공 시 INTRO.
+- 미검증 (HUMAN_REQUIRED, END-TEST-49 와 함께 PC 확인): 전반부 · 후반부 연출 체감, 씬 전환 화면, 재시도 버튼 배치.
+- 판 중간 강제 종료 후 이어하기 (INTRO · REQUEST · CONFIRMED) 는 각 단계 복구 테스트 (END-TEST-58~60) 로 확인.
+
+
+## 멀티 엔딩 5-4-R1b 자동 검증 (2026-12-14)
+
+| ID | 내용 | 실행 근거 | 상태 |
+|---|---|---|---|
+| END-TEST-63 | END-QA-01 REQUEST 저장 시 선반 배치 보존 (무효 제공자) | `tests/integration/test_ending_recovery_5_4r1.gd` | AUTO_PASS |
+| END-TEST-64 | END-QA-05 다른 판 정산 기록이 현재 판 저장을 지우지 않음 | 같은 파일 | AUTO_PASS |
+| END-TEST-65 | run_id 없는 구형 저장은 정산 후에도 보존 (원본 보호 우선) | 같은 파일 | AUTO_PASS |
+| END-TEST-66 | END-QA-03 계획 검증 (환생 · 미지 조각 · 중복 · SP 음수 · run_id 0) | `tests/unit/test_ending_qa_5_4.gd` | AUTO_PASS |
+| END-TEST-67 | END-QA-04 성공 판정은 이 판의 지급 기록 기준 | 같은 파일 | AUTO_PASS |
+| END-TEST-68 | END-QA-06 POST 재개 · 차단 단계 구분 | 같은 파일 | AUTO_PASS |
+| END-TEST-69 | END-QA-07 런 시작 자격 고정 · 미고정 구형 저장 미진입 | 같은 파일 | AUTO_PASS |
+| END-TEST-70 | 실제 scene 기반 전체 진엔딩 흐름 (D10 클리어 → INTRO 씬 → 게임 씬 REQUEST → 배달구 → 정산 → POST 씬 → 메인 메뉴, 씬 전환 켬) | `tests/scene/chain_probe.gd` (verify_all `scene_chain` 단계, 14/0) | AUTO_PASS (ESC 입력 · 실제 키 이동 화면은 END-TEST-71) |
+| END-TEST-71 | 실제 화면에서 차단 버튼 노출 여부 · 재접속 후 POST 재생 | 미작성 | HUMAN_REQUIRED |
+| END-TEST-45 | 실제 전체 플레이 | — | 미완료 유지 (HUMAN_REQUIRED) |
+
+## 멀티 엔딩 5-4-R3 저장 · 정산 복구 (2026-12-14)
+
+| ID | 내용 | 실행 근거 | 상태 |
+|---|---|---|---|
+| END-TEST-72 | QA-01 유효한 빈 선반 배열은 그대로 기록, 무효 제공자는 같은 판 배치만 재사용 | `tests/integration/test_ending_recovery_5_4r3.gd` | AUTO_PASS |
+| END-TEST-78 | QA-01 가방 소속 · 순서 (`carried`) 와 선반 위치 (`pos`) 저장 왕복, 옛 저장 (키 없음) 은 빈 가방 | `tests/integration/test_ending_state_5_4r3.gd` | AUTO_PASS (바닥 · TEMP · DELIVERED 상세 비교와 실제 창고 재접속 UID 비교는 미구현) |
+| END-TEST-73 | QA-03 정수 · 양수 run_id · 음이 아닌 SP 검사, JSON 왕복 정수 허용 | 같은 파일 | AUTO_PASS |
+| END-TEST-74 | QA-05 백업만 남은 다른 판 보존, 다른 판 대기 저널이 있으면 새 지급 차단 | 같은 파일 | AUTO_PASS |
+| END-TEST-75 | QA-06 지급 후 CONFIRMED 저장은 정리 · 복구에서 삭제되지 않음 | 같은 파일 | AUTO_PASS |
+| END-TEST-76 | QA-02 INTRO 저장 실패 잠금 (`true_locked`): 실제 창고 · DungeonUi 에서 일반 정산 · 새 게임 차단 | `tests/integration/test_true_lock_5_4r3.gd` | AUTO_PASS (버튼 노출 · 연결 신호는 END-TEST-71 사람 확인) |
+| END-TEST-77 | scene_chain 에 실제 ESC 입력 (INTRO 종료) · 비어 있지 않은 REQUEST 재접속 (선반 · 가방 아이템) 추가 | `tests/scene/chain_probe_body.gd` (scene_chain 17/0) | AUTO_PASS (finish_battle 자연 종료는 END-TEST-80 에서 편입) |
+| END-TEST-80 | 실제 최종 전투 자연 종료 (start_dungeon → start_battle → finish_battle) → INTRO | `tests/scene/chain_probe_body.gd` (scene_chain 17/0) | AUTO_PASS (실제 전투 중 적 · 입고 연출은 미포함) |
+| END-TEST-79 | QA-06 지급 후 POST 저장 전 종료 → 새 프로세스 메뉴 복구: CONFIRMED 유지, 추가 지급 없이 POST 저장 | `tests/save_safety/restart_probe.gd` post_prepare → post_verify (verify_all probe 6개 중 2개) | AUTO_PASS (실제 쓰기 실패 주입이 아니라 저장 직전 종료로 모사) |
+| END-TEST-81 | QA-06 POST 쓰기 실패 주입 (저장 경로 폴더 없음): 실패 시 CONFIRMED 유지 · 추가 지급 없음, 재시도 시 POST 저장 | `tests/integration/test_post_write_failure_5_4r3.gd` | AUTO_PASS (실제 디스크 오류가 아니라 경로 실패로 모사) |
+| END-TEST-82 | QA-06 완료 저장 (true_done) 실패 시 단계 POST 유지, 재시도 성공 후 true_done 저장 | `tests/integration/test_done_write_failure_5_4r3.gd` | AUTO_PASS (안내 문구 · 화면 재시도는 END-TEST-71 사람 확인) |
+
+## 멀티 엔딩 5-4-R5 단계 1: QA-05 원본 보호 (2026-12-14)
+
+| ID | 내용 | 수정 전 | 수정 후 | 근거 |
+|---|---|---|---|---|
+| END-TEST-83 | 구조 손상 본 파일 (run 731, items 누락) 은 정리 중 보존 | FAIL | PASS | `tests/integration/test_save_protect_5_4r5.gd` |
+| END-TEST-84 | 미지원 버전 (6) 본 파일은 정리 중 보존 | FAIL | PASS | 같은 파일 |
+| END-TEST-85 | 정상 구조 + 같은 ID 본 파일은 정리 (기존 동작) | PASS | PASS | 같은 파일 |
+| END-TEST-86 | 정상 본 파일 정리 중 구조 손상 백업은 보존 | FAIL | PASS | 같은 파일 |
+| END-TEST-87 | QA-01 재시작 후 소속 보존: CARRIED · DELIVERED 상태 저장·복원, 가방 소속 유지, 전달 공간 목록 복원, UID 중복 소속 없음 | FAIL (CARRIED→0, DELIVERED 손실, UID 11 중복 `[11,11,12,13]`) | PASS | `tests/integration/test_ownership_5_4r5.gd` |
+| END-TEST-88 | QA-02 진엔딩 절차 (INTRO 잠금 · REQUEST · CONFIRMED · POST) 중 계획 있는 일반 정산 · 새 게임 · 환생 · 바닥 초과 차단 | FAIL (tests=3 failed=3) | PASS (tests=3 failed=0) | `tests/integration/test_true_block_5_4r5.gd` (실제 DungeonUi) |
+| END-TEST-89 | QA-06 완료 저장 실패 후 아무 키 (A) 한 번으로 완료 저장만 재시도, 컷 이동 없음, 성공 시 완료 지점 저장 | FAIL (tests=1 failed=1, A 키 무반응) | PASS (tests=1 failed=0) | `tests/integration/test_completion_retry_5_4r5.gd` (실제 ending.tscn 입력) |
+| END-TEST-90 | QA-03 저장 숫자 원시 자료형 검사 (문자열 · bool · 소수 · 비유한 거부, 정수형 실수 허용) | FAIL (tests=2 failed=2) | PASS (tests=2 failed=0) | `tests/integration/test_raw_types_journal_5_4r5.gd` |
+| END-TEST-91 | QA-03 같은 판 대기 저널 (SP 9) 과 실제 SP 37 불일치 시 직접 정산 지급 없음, 저널 보존 | FAIL (같은 테스트) | PASS (같은 테스트) | 같은 파일 |
+| END-TEST-92 | 실기 미확인: 선반 뷰에 가방 아이템 중복 표시 여부, POST 차단의 실제 화면 동작 | NOT_TESTED | NOT_TESTED | 사람 확인 필요 (END-TEST-45·71 와 함께) |
+
+수정 전 실패 로그: `TEST_ONLY=save_protect` 에서 FAIL 3건 (`tests=4 failed=3`). 수정 후: `tests=4 failed=0`.

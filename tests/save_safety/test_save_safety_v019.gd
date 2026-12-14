@@ -22,7 +22,7 @@ func _setup_paths(tag: String) -> void:
 
 
 func _run_dict(marker: String, version := SaveData.VERSION) -> Dictionary:
-	return {"version": version, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return {"version": version, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 
 
 func _commit_run(p: String, marker: String) -> bool:
@@ -175,7 +175,7 @@ func test_u2_abandon_removes_all_run_files_but_keeps_corrupt_copy() -> void:
 func test_s6_failed_meta_save_keeps_record_and_rolls_back_then_pays_once() -> void:
 	_setup_paths("s6")
 	var run_file: String = SaveService.path
-	SaveService._write_text(run_file, SaveCodec.encode(_run_dict("run")))
+	SaveService._write_text(run_file, SaveCodec.encode(_run_dict("run1001")))
 	MetaService.path = "user://save_safety_missing_dir_%d/meta.cfg" % randi()  # 쓰기 불가 경로 (실제 디스크 고갈 아님)
 	expect(not SaveService.settle_run(17, 1001, 0, false), "settle reports failure")
 	expect(MetaService.points == 100, "points rolled back to 100 (got %d)" % MetaService.points)
@@ -194,7 +194,7 @@ func test_s6_failed_meta_save_keeps_record_and_rolls_back_then_pays_once() -> vo
 func test_s6_already_banked_run_is_only_cleaned_up() -> void:
 	_setup_paths("s6b")
 	var run_file: String = SaveService.path
-	SaveService._write_text(run_file, SaveCodec.encode(_run_dict("run")))
+	SaveService._write_text(run_file, SaveCodec.encode(_run_dict("run2001")))
 	var cfg := ConfigFile.new()
 	cfg.set_value("settle", "run_id", 2001)
 	cfg.set_value("settle", "sp", 9)
@@ -302,7 +302,7 @@ func test_r02_failed_cleanup_is_reported_and_main_kept_until_last() -> void:
 func test_r02_paid_settlement_with_blocked_cleanup_never_pays_twice() -> void:
 	_setup_paths("r02b")
 	var p: String = SaveService.path
-	SaveService._write_text(p, SaveCodec.encode(_run_dict("run")))
+	SaveService._write_text(p, SaveCodec.encode(_run_dict("run5001")))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SafeStore.bak_of(p)))
 	_raw_write(SafeStore.bak_of(p) + "/blocker", "x")
 	expect(SaveService.settle_run(17, 5001, 0, false), "payment is confirmed")

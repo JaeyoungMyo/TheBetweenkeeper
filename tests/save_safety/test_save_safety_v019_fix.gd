@@ -24,7 +24,7 @@ func _setup_paths(tag: String) -> void:
 
 
 func _run_dict(marker: String) -> Dictionary:
-	return {"version": SaveData.VERSION, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return {"version": SaveData.VERSION, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 
 
 func _commit_run(p: String, marker: String) -> bool:
@@ -133,7 +133,7 @@ func test_p0_02_failed_record_blocks_then_retry_pays_exactly_once() -> void:
 func test_p0_02_blocked_cleanup_is_incomplete_and_retry_finishes_without_paying() -> void:
 	_setup_paths("p002b")
 	var run_file: String = SaveService.path
-	_commit_run(run_file, "run")
+	_commit_run(run_file, "run7101")
 	var bak := SafeStore.bak_of(run_file)
 	DirAccess.make_dir_recursive_absolute(_abs(bak))
 	_raw_write(bak + "/blocker", "x")  # 판 파일 정리 실패 주입

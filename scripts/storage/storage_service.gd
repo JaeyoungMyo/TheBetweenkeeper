@@ -62,6 +62,7 @@ static func place_into_facility(item: ItemInstance, facility: FacilityState, slo
 		return result
 	item.state = ItemInstance.State.STORED
 	EconomyManager.stat_add("stored")
+	EconomyManager.ending_on_store(item.instance_id)
 	item.facility_id = facility.facility_id
 	item.slot_index = slot
 	return {"ok": true, "reason": ""}

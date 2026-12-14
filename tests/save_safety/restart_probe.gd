@@ -27,13 +27,17 @@ func _initialize() -> void:
 			code = _settle_prepare(save, meta)
 		"settle_verify":
 			code = _settle_verify(save, meta)
+		"post_prepare":
+			code = _post_prepare(save, meta)
+		"post_verify":
+			code = _post_verify(save, meta)
 		_:
 			print("PROBE_FAIL unknown mode")
 	quit(code)
 
 
 func _run_dict(marker: String) -> Dictionary:
-	return {"version": 5, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return {"version": 5, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 
 
 func _marker(save: Node) -> String:
@@ -74,7 +78,12 @@ func _settle_prepare(save: Node, meta: Node) -> int:
 	meta.points = 100
 	meta.rebirths = 0
 	meta.save_meta()
-	if not _commit_probe_run(save, "run"):
+	# 앞 단계 (tmp) 가 남긴 판 후보를 치운다: 이 판 (run 9801) 의 정산 시험만 남기도록 fixture 를 정리한다
+	var ss0 = load("res://scripts/save/safe_store.gd")
+	for stale in [ss0.bak_of(save.path), ss0.old_of(ss0.bak_of(save.path)), ss0.tmp_of(save.path), ss0.old_of(save.path), save.path]:
+		if FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
+	if not _commit_probe_run(save, "run9801"):
 		print("PROBE_FAIL settle_prepare: run file")
 		return 3
 	var slot: String = load("res://scripts/save/safe_store.gd").writing_of(save.path) + ".1"
@@ -107,5 +116,62 @@ func _settle_verify(save: Node, meta: Node) -> int:
 func _commit_probe_run(save: Node, marker: String) -> bool:
 	var ss = load("res://scripts/save/safe_store.gd")
 	var codec = load("res://scripts/save/save_codec.gd")
-	var data := {"version": 5, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	var data := {"version": 5, "run_id": int(marker.substr(3)) if marker.begins_with("run") and marker.length() > 3 else 0, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
 	return ss.commit(save.path, func(q: String) -> bool: return save._write_text(q, codec.encode(data)), func(q: String) -> int: return save._run_check(q))
+
+
+## R3 QA-06: 지급 후 POST 저장 전에 프로세스가 끝난 상황 (CONFIRMED 저장 · 기록 · 지급 1회)
+func _post_prepare(save: Node, meta: Node) -> int:
+	var tr = load("res://scripts/ending/true_ending.gd")
+	var econ := root.get_node("EconomyManager")
+	meta.points = 100
+	meta.rebirths = 0
+	meta.codex_endings = ["N00", "H01", "H02", "H03", "H04", "H05"]
+	meta.banked_runs = []
+	meta.save_meta()
+	econ.run_id = 456
+	econ.run_sp = 31
+	econ.true_plan = tr.build_plan(456, 31, 0, [])
+	econ.true_phase = tr.CONFIRMED
+	if not save.save_point(tr.POINT_CONFIRMED):
+		print("PROBE_FAIL post_prepare: confirmed save")
+		return 3
+	if not tr.settle_confirmed():
+		print("PROBE_FAIL post_prepare: settlement")
+		return 3
+	# POST 저장 전에 종료 (지급은 끝났고 CONFIRMED 저장만 남은 상태)
+	if meta.points != 131 or meta.banked_runs.size() != 1:
+		print("PROBE_FAIL post_prepare points=%d banked=%d" % [meta.points, meta.banked_runs.size()])
+		return 3
+	print("PROBE_OK post_prepare")
+	return 0
+
+
+## 새 프로세스: 메인 메뉴 복구 뒤에도 CONFIRMED 가 남아 있고, 다시 지급하지 않고 POST 로 넘어가야 한다
+func _post_verify(save: Node, meta: Node) -> int:
+	var tr = load("res://scripts/ending/true_ending.gd")
+	var econ := root.get_node("EconomyManager")
+	meta.load_meta()
+	if not save.recover_settlement():
+		print("PROBE_FAIL post_verify recovery")
+		return 3
+	var d: Dictionary = save._peek_dict()
+	if str(d.get("true_ending", "")) != tr.CONFIRMED:
+		print("PROBE_FAIL post_verify CONFIRMED lost")
+		return 3
+	var sd = load("res://scripts/save/save_data.gd")
+	sd.restore(d)
+	if not tr.settle_confirmed():
+		print("PROBE_FAIL post_verify settle_confirmed")
+		return 3
+	if meta.points != 131 or meta.banked_runs.size() != 1:
+		print("PROBE_FAIL post_verify paid again points=%d banked=%d" % [meta.points, meta.banked_runs.size()])
+		return 3
+	if not tr.begin_post_save():
+		print("PROBE_FAIL post_verify POST save")
+		return 3
+	if save.peek_point() != tr.POINT_POST or econ.true_phase != tr.POST:
+		print("PROBE_FAIL post_verify point=%s" % save.peek_point())
+		return 3
+	print("PROBE_OK post_verify")
+	return 0

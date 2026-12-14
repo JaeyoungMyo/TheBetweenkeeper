@@ -4,7 +4,7 @@
 class_name CodexPanel
 extends Control
 
-const TABS := ["아이템", "주문서", "스킬", "증강"]
+const TABS := ["아이템", "주문서", "스킬", "증강", "엔딩"]
 ## 주문서 탭: 효과 표 (효과 id, 이름, 설명). 발동하면 기록된다
 const SCROLL_DESC := {
 	"speed_x2": "30초 동안 이동 속도 2배",
@@ -54,6 +54,13 @@ var _d_name: Label
 var _d_tag: Label
 var _d_tag_box: PanelContainer
 var _d_desc: Label
+## 다시 보기 (메인 메뉴에서만 켠다: 게임 중 도감은 판 상태를 두고 나갈 수 없다)
+var allow_replay := false
+var _replay_btn: Button
+var _replay_special_btn: Button
+var _replay_note: Label
+const ENDING_SCENE := "res://scenes/ending/ending.tscn"
+const ENDING_TAB := 4
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
 var closed_frame := -1
 signal closed
@@ -149,6 +156,13 @@ func _ready() -> void:
 	_d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_d_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	d.add_child(_d_desc)
+	_replay_btn = _replay_button("다시 보기", false)
+	d.add_child(_replay_btn)
+	_replay_special_btn = _replay_button("특별판 다시 보기", true)
+	d.add_child(_replay_special_btn)
+	_replay_note = _label("", 14, DIM)
+	_replay_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.add_child(_replay_note)
 	var hint := _label("방향키 칸 고르기 · Tab 탭 바꾸기\n칸 · 탭은 마우스로도 누를 수 있다", 13, DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.add_child(hint)
@@ -209,6 +223,8 @@ func refresh() -> void:
 		_entries[k]["index"] = k
 	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
+	if _tab == 4:
+		_summary.text = EndingCodex.summary(MetaService.codex_endings, MetaService.ending_fragments)
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -271,6 +287,18 @@ func _build_entries() -> Array:
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
 					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _png(str(AUGMENT_ICON.get(id, ""))), "drawn": str(AUGMENT_ICON.get(id, "")), "edge": r[1]})
+		4:
+			# 엔딩 8종 + 기억 조각 5종. 조회만 한다 (지급 · 수집 없음). 미획득 엔딩 이름과 잠긴 조각 이름은 가린다
+			for x: Dictionary in EndingCodex.entries(MetaService.codex_endings, MetaService.ending_fragments):
+				var is_frag := str(x["kind"]) == "fragment"
+				var got := bool(x["got"])
+				var shown := str(x["name"]) if (got or (is_frag and not bool(x["locked"]))) else "???"
+				var desc := str(x["hint"])
+				if got and is_frag:
+					desc = str(x["monologue"])
+				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "", "name": shown,
+					"tag": "기억 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
+					"cell": "기억" if is_frag else shown, "tex": null, "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
 
 
@@ -342,7 +370,8 @@ func _cell(e: Dictionary, index: int) -> Panel:
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			p.add_child(t)
 		elif bool(e.get("name_only", false)):
-			var nm := _label(str(e["name"]), 16, GOLD)
+			var nm := _label(str(e.get("cell", e["name"])), 16, GOLD)
+			nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			nm.size = Vector2(CELL, CELL)
@@ -388,6 +417,10 @@ func _scroll_to(cell: Control) -> void:
 
 
 func _show_detail(e: Dictionary) -> void:
+	if _tab == 4:
+		_show_ending_detail(e)
+		return
+	_update_replay({})
 	var got: bool = e.get("got", false)
 	var tex: Texture2D = e.get("tex") if got else null
 	_d_icon.texture = tex
@@ -403,8 +436,10 @@ func _show_detail(e: Dictionary) -> void:
 		_d_desc.text = ""
 	elif got:
 		_d_desc.text = str(e.get("desc", ""))
+	elif _tab == 4:
+		_d_desc.text = str(e.get("hint", ""))
 	else:
-		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다."][_tab]
+		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다.", ""][_tab]
 
 
 ## 방향키: ←→ 는 칸 순서대로 (줄 끝에서 다음 줄로), ↑↓ 는 위아래로 가장 가까운 칸 (묶음 사이도 넘어간다)
@@ -478,6 +513,10 @@ func _close() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	# 엔딩 탭 키보드 다시 보기 (I). 기존 방향키 · 확인 · 취소 키만 쓴다. 다른 탭 · 목록 조작은 그대로
+	if _tab == ENDING_TAB and _keyboard_replay(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		_close()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
@@ -493,3 +532,101 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## 엔딩 탭 키보드 흐름. 목록에서 확인 키 → 다시 보기 버튼 포커스 (사용 가능한 것 중 첫 번째)
+## 포커스가 버튼일 때: 위·아래 = 다른 버튼, 좌·우 = 무시, 취소 = 목록으로 복귀 (도감은 닫지 않는다)
+func _keyboard_replay(event: InputEvent) -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	var on_replay := focus != null and (focus == _replay_btn or focus == _replay_special_btn)
+	if on_replay:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().gui_release_focus()
+			return true
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			var other: Button = _replay_special_btn if focus == _replay_btn else _replay_btn
+			if _replay_ready(other):
+				other.grab_focus()
+			return true
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			return true
+		return false  # 확인 (ui_accept) 은 버튼이 처리한다
+	if event.is_action_pressed("ui_accept") and focus == null:
+		if _replay_ready(_replay_btn):
+			_replay_btn.grab_focus()
+			return true
+		if _replay_ready(_replay_special_btn):
+			_replay_special_btn.grab_focus()
+			return true
+	return false
+
+
+func _replay_ready(b: Button) -> bool:
+	return b != null and b.visible and not b.disabled
+
+
+## 엔딩 탭 상세: 이름 · 힌트 (또는 조각 독백) 와 다시 보기 버튼
+func _show_ending_detail(e: Dictionary) -> void:
+	var got: bool = e.get("got", false)
+	_d_icon.texture = null
+	_d_drawn.visible = false
+	_d_q.visible = not got
+	_d_name.text = str(e.get("name", ""))
+	_d_tag.text = str(e.get("tag", ""))
+	_d_tag.add_theme_color_override("font_color", LAVENDER if got else DIM)
+	_d_tag_box.add_theme_stylebox_override("panel", _flat(Color(0.18, 0.15, 0.26), Color(0, 0, 0, 0), 0, 10, 5))
+	_d_desc.text = str(e.get("desc", ""))
+	_update_replay(e)
+
+
+## 다시 보기 버튼 상태. 보유한 엔딩만 켜지며 조각 · 미구현 T00 은 버튼이 없다
+func _update_replay(e: Dictionary) -> void:
+	var is_ending := not e.is_empty() and str(e.get("kind", "")) == "ending"
+	var id := str(e.get("id", ""))
+	var owned := MetaService.codex_endings
+	_replay_btn.visible = is_ending
+	_replay_special_btn.visible = is_ending and id == "N00" and "T00" in owned
+	_replay_btn.disabled = not allow_replay or not EndingPlayback.can_view(id, owned, false)
+	_replay_special_btn.disabled = not allow_replay or not EndingPlayback.can_view(id, owned, true)
+	_replay_note.visible = is_ending
+	if not is_ending:
+		_replay_note.text = ""
+	elif not allow_replay:
+		_replay_note.text = "게임 중에는 다시 볼 수 없어요"
+	elif not bool(e.get("got", false)):
+		_replay_note.text = "아직 보지 못한 엔딩입니다"
+	elif not EndingPlayback.playable(id):
+		_replay_note.text = "아직 재생할 수 없는 엔딩입니다"
+	else:
+		_replay_note.text = ""
+
+
+func _replay_button(label: String, special: bool) -> Button:
+	var b := Button.new()
+	b.text = label
+	# 키보드 접근 (I): 엔딩 탭에서 확인 키로 포커스 진입, 방향키로 두 버튼 사이 이동, 취소로 목록 복귀
+	b.focus_mode = Control.FOCUS_ALL
+	b.custom_minimum_size = Vector2(220, 40)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(_on_replay.bind(special))
+	return b
+
+
+func _on_replay(special: bool) -> void:
+	if not allow_replay or _sel < 0 or _sel >= _entries.size():
+		return
+	var e: Dictionary = _entries[_sel]
+	var id := str(e.get("id", ""))
+	if not EndingPlayback.can_view(id, MetaService.codex_endings, special):
+		return
+	EndingPlayback.request_replay(id, special, _sel)
+	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
+func open_at(tab: int, sel: int) -> void:
+	show_panel()
+	_set_tab(clampi(tab, 0, TABS.size() - 1))  # 탭 전환은 선택을 0 으로 되돌리므로 먼저 한다
+	# 복귀 위치 (I): 같은 칸을 다시 고른다 (상세 · 다시 보기 버튼 갱신 포함)
+	if not _entries.is_empty():
+		_select(clampi(sel, 0, _entries.size() - 1))

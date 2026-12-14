@@ -42,7 +42,7 @@ func _apply_timed(e: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if _active.is_empty():  # 창이 열려 있어도 효과 시간은 흐른다 (INV-15, SCR-12 시간 정지 폐지)
+	if _active.is_empty() or LastRequestMode.running:  # 창이 열려 있어도 효과 시간은 흐른다 (INV-15, SCR-12 시간 정지 폐지)
 		return
 	for group in _active.keys():
 		var cur: Dictionary = _active[group]

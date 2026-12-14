@@ -61,6 +61,111 @@ func _ready() -> void:
 	_refresh()
 
 
+## 용사의 마지막 요청 모드 (진엔딩 5-2). null 이면 일반 창고다.
+## 기존 전달 영역 (dungeon_ui.gd DELIVERY_SHELF 와 같은 값). 마지막 요청 포탈 위치로 재사용한다
+const DELIVERY_ZONE := Rect2(580, 470, 120, 120)
+
+var last_request: LastRequestMode = null
+var _last_request_layer: CanvasLayer = null
+## 숨긴 HUD 노드와 원래 visible 값 (복구용). 일시정지 · 설정 · 증강 · 디버그 메뉴와 저장 오류 안내는 숨기지 않는다
+var _last_request_hidden: Array = []
+var _last_request_hint_text := ""
+
+
+## 마지막 요청 모드로 들어간다. 창고 상태 (선반 · 아이템 · 가방 · 레벨 · 스킬) 는 건드리지 않는다.
+## 일반 HUD 는 숨기고, 요청 문구 창과 금빛 포탈만 보인다. 이미 켜져 있으면 아무 일도 하지 않는다.
+func enter_last_request() -> LastRequestMode:
+	if last_request != null and last_request.active:
+		return last_request
+	if last_request == null:
+		last_request = LastRequestMode.new()
+		add_child(last_request)
+	# 황금빛 포탈 = 기존 전달 영역 (새 출구 아님). 던전 UI 가 채운 zone_click_rect 를 우선 쓰고, 없으면 같은 값을 쓴다
+	var pod := zone_click_rect if zone_click_rect.size != Vector2.ZERO else DELIVERY_ZONE
+	last_request.enter(pod, player.feet_position())
+	if player.has_method("set_dash_disabled"):
+		player.set_dash_disabled(true)
+	player.locked = false
+	_hide_hud_for_last_request()
+	_build_last_request_layer()
+	return last_request
+
+
+## 마지막 요청 모드를 끈다 (5-3 의 정산 · 화면 전환 뒤 호출). 숨겼던 HUD 를 되돌린다.
+func exit_last_request() -> void:
+	if last_request != null:
+		last_request.exit()
+	if player != null and player.has_method("set_dash_disabled"):
+		player.set_dash_disabled(false)
+	for rec in _last_request_hidden:
+		var node: Node = rec["node"]
+		if is_instance_valid(node):
+			node.set("visible", bool(rec["visible"]))
+	_last_request_hidden.clear()
+	if _last_request_layer != null:
+		_last_request_layer.queue_free()
+		_last_request_layer = null
+
+
+## HUD 숨김 (HUD 차단과 시스템 메뉴 차단을 구분한다).
+## - 숨김: 창고 HUD (스킬 바 · 가방 · 보자기 창 · 알림 줄 등), 던전 UI (진행 · 요청 · 타이머 · 수면 · 가드).
+## - 유지: 일시정지 메뉴 (ESC), 설정 · 도감 (일시정지 안에서 열림), 증강 창, 디버그 메뉴, 저장 오류 안내 (message 라벨).
+func _hide_hud_for_last_request() -> void:
+	_last_request_hidden.clear()
+	var keep_message_layer: Node = message.get_parent() if message != null else null
+	for child in get_children():
+		if child is PauseMenu or child is GrowthUi or child is DebugMenu:
+			continue
+		if child == _last_request_layer or child == last_request:
+			continue
+		if not (child is CanvasLayer):
+			continue
+		if child == keep_message_layer:
+			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다
+			for part in child.get_children():
+				if part == message or not (part is CanvasItem) or not part.visible:
+					continue
+				_last_request_hidden.append({"node": part, "visible": true})
+				part.set("visible", false)
+			continue
+		if child.visible:
+			_last_request_hidden.append({"node": child, "visible": true})
+			child.set("visible", false)
+
+
+func _last_request_tick() -> void:
+	# 완료 신호는 LastRequestMode.completion_requested 로 한 번 나간다 (5-3 이 연결)
+	last_request.check_feet(player.feet_position())
+
+
+func _build_last_request_layer() -> void:
+	if _last_request_layer != null:
+		_last_request_layer.queue_free()
+	_last_request_layer = CanvasLayer.new()
+	add_child(_last_request_layer)
+	var tx: Dictionary = EndingCodex.texts().get("true_ending", {})
+	var panel := PanelContainer.new()
+	panel.position = Vector2(440, 24)
+	panel.custom_minimum_size = Vector2(400, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_last_request_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	for pair in [
+		[str(tx.get("request_title", "용사의 마지막 요청")), 22, Color(1.0, 0.86, 0.45)],
+		[str(tx.get("request_msg", "이번에는 네가 필요해.")), 18, Color(0.95, 0.92, 1.0)],
+		[str(tx.get("request_target", "아공간 관리인 × 1")), 16, Color(0.85, 0.8, 0.95)],
+		["제한 시간 없음", 14, Color(0.7, 0.7, 0.8)],
+	]:
+		var lab := Label.new()
+		lab.text = pair[0]
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lab.add_theme_font_size_override("font_size", pair[1])
+		lab.add_theme_color_override("font_color", pair[2])
+		box.add_child(lab)
+
+
 func _build_room() -> void:
 	var floor_rect := TextureRect.new()
 	floor_rect.texture = load("res://art/floor/room/floor.png")  # 나무 마루 (art/floor/room, 원본 시트에서 잘라 이음매 처리)
@@ -111,6 +216,7 @@ func _capture_shelves() -> Array:
 	var out := []
 	for s in shelves:
 		out.append({
+			"pos": [s.position.x, s.position.y],  # R3 QA-01: 선반 위치 (옛 저장에는 없음)
 			"facility_id": s.state.facility_id,
 			"slot_count": s.state.slot_count,
 			"slot_items": s.state.slot_items.duplicate(true),
@@ -131,6 +237,8 @@ func restore_layout(rows: Array) -> void:
 		add_shelf()
 		var st: FacilityState = shelves[-1].state
 		shelves[-1].facility_id = row["facility_id"]
+		if row.has("pos"):
+			shelves[-1].position = Vector2(float(row["pos"][0]), float(row["pos"][1]))
 		st.facility_id = row["facility_id"]
 		while st.slot_count < int(row["slot_count"]):
 			st.add_slot()
@@ -375,6 +483,10 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	if last_request != null and last_request.active:
+		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
+		_last_request_tick()
+		return
 	_update_shake(_d)
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.CARRIED:
@@ -737,6 +849,8 @@ var zone_click_rect := Rect2()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if last_request != null and last_request.active:
+		return  # 마지막 요청 모드: 마우스 줍기 · 선반 · 전달 클릭 없음
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if inventory_open() and InventoryMode.locks_player(inventory.mode):
@@ -1548,7 +1662,10 @@ func _use_scroll(item: ItemInstance) -> void:
 			var states: Array = []
 			for s in shelves:
 				states.append(s.state)
+			# 주문서 정리는 자동 적재로 집계한다 (멀티 엔딩 H04). 동작은 그대로
+			EconomyManager.ending_source_override = "auto"
 			var moved := ItemManager.floor_to_shelves(states)
+			EconomyManager.ending_source_override = ""
 			_refresh()
 			show_message("정리: 바닥 아이템 %d개를 선반에 넣었어요" % moved if moved > 0 else "정리: 선반에 넣을 바닥 아이템이 없어요")
 		"sp_gain":

@@ -145,6 +145,8 @@ func _update_flash(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if LastRequestMode.running:
+		return  # 용사의 마지막 요청: 던전 HUD · 요청 · 수면 · 가드 갱신 정지
 	_update_flash(delta)
 	if _intake_open > 0.0:
 		_intake_open = maxf(0.0, _intake_open - delta)
@@ -592,12 +594,24 @@ func _on_floor_overflow(count: int) -> void:
 ## 판을 끝낸다: 저장을 지우고 판의 SP 와 환생 포인트를 영구 포인트로 옮긴다. 옮긴 값 [SP, 환생] 을 돌려준다
 ## 정산: 기록을 먼저 남기고 메타 저장이 확정된 뒤에만 판 파일을 지운다. 반환: [SP, 환생 포인트, 성공 여부]
 ## 정산이 끝나야만 성공이다 (지급 · 판 파일 정리 · 정산 기록 삭제까지). 실패하면 판과 SP 는 그대로 두고, 다시 부르면 이어서 정산한다 (P0-02)
-func _bank_run() -> Array:
+## 이 판이 어떻게 끝났는지: "clear" (D10 정상 클리어) · "gameover" (바닥 한도 초과). 그 밖 (포기 · 환생) 은 빈 값 = 엔딩 · 조각 지급 없음
+var _run_outcome := ""
+
+
+## plan 이 비어 있으면 결과 종류 (게임오버 · 클리어) 로 지급을 계산한다. 선택 확정 뒤에는 확정된 plan 을 그대로 넘긴다
+func _bank_run(plan: Dictionary = {}) -> Array:
 	var earned := EconomyManager.run_sp
 	var rebirth_earned := EconomyManager.run_rebirth
 	if _settled:
 		return [earned, rebirth_earned, true]
-	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false):
+	# END-QA-02: 진엔딩 절차 (INTRO · REQUEST · CONFIRMED) 중에는 일반 정산을 하지 않는다. 진엔딩 정산만 허용
+	# R5 QA-02: 계획 유무와 관계없이 차단 (_settle_clear 가 넘기는 지급 계획도 막는다)
+	if TrueEnding.blocks_settlement(EconomyManager.true_phase) or EconomyManager.true_locked:
+		return [earned, rebirth_earned, false]
+	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
+	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
+	_last_payload = payload
+	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false, payload):
 		return [earned, rebirth_earned, false]
 	_settled = true
 	EconomyManager.stat_add("earned_sp", earned)
@@ -624,27 +638,266 @@ func _on_dungeon_completed(_dungeon_no: int) -> void:
 		room.growth.open_run_end(Callable())
 
 
-## FR-31: 마지막 던전 클리어. SP 를 적립하고 메인 메뉴로 돌아간다 (엔딩 연출은 미정, D-17). 증강 제안은 없다 (증강은 던전마다 적용)
+## FR-31: 마지막 던전 클리어. 엔딩 판정 후 (후보 2개 이상이면) 선택 화면으로, 아니면 바로 정산한다. 증강 제안은 없다 (증강은 던전마다 적용)
 func _on_run_cleared() -> void:
 	_running = false
-	var got := _bank_run()
-	if not got[2]:
-		_game_over_label.text = "정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 메뉴에서 다시 정산해 주세요"
+	_run_outcome = "clear"
+	_clear_ev = EndingRules.evaluate(_clear_inputs())
+	# 진엔딩 (5-3a): 자격이 있으면 T00 전반부로 간다. 일반 선택 · 정산 · 지연 전환은 하지 않는다 (중복 정산 방지)
+	if TrueEnding.route_pinned(EconomyManager.true_eligible, MetaService.codex_endings, "clear", DebugPlay.active, TrueEnding.ENTRY_ENABLED) == "INTRO":
+		_begin_true_intro()
+		return
+	if EndingRules.needs_choice(_clear_ev):
+		EconomyManager.ending_choice = {"ev": _clear_ev, "sel": ""}
+		_open_ending_choice(true)
+		return
+	_settle_clear(EndingRules.auto_pick(_clear_ev))
+
+
+## 엔딩 판정 입력 (정산 전 상태 그대로. 디버그 판은 지급 없음)
+func _clear_inputs() -> Dictionary:
+	return {"outcome": "clear", "debug": DebugPlay.active, "run_stats": EconomyManager.run_stats, "ending": EconomyManager.ending.to_dict(),
+		"owned": MetaService.codex_endings, "fragments": MetaService.ending_fragments}
+
+
+## 선택 화면 (정산 전). save_first 이면 대기 상태를 먼저 판 저장에 남긴다. 저장 실패 시 화면에 알리고 확정 때 다시 저장한다
+## 진엔딩 전반부 시작: INTRO 저장이 성공한 뒤에만 재생한다. 실패하면 재생하지 않고 오류를 보여 준다 (판 보존)
+func _begin_true_intro() -> void:
+	# 정산 계획을 지금 고정한다 (이후 메타 · 런타임 변화로 다시 계산하지 않는다). 지급 대상은 T00 뿐
+	var frags: Array = EndingRules.plan(_clear_ev, "", MetaService.codex_endings, MetaService.ending_fragments)["fragments"]
+	EconomyManager.true_plan = TrueEnding.build_plan(EconomyManager.run_id, EconomyManager.run_sp, EconomyManager.run_rebirth, frags)
+	EconomyManager.true_locked = true  # R3 QA-02: 저장 시도 전부터 잠금 (실패 · 재시도 동안 유지)
+	if not TrueEnding.begin_intro_save():
+		EconomyManager.true_plan = {}
+		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요")
+		_true_retry_btn.visible = true  # 재시도: 같은 판 정보로 INTRO 저장을 다시 한다 (정산 · 지급 없음)
+		return
+	EconomyManager.true_locked = false
+	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
+	get_tree().paused = false
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 테스트에서는 false 로 두어 씬 전환을 막는다 (진엔딩 흐름의 상태만 확인)
+var scene_transitions_enabled := true
+
+
+## 마지막 요청 모드를 켜고 배달구 완료 신호를 한 번만 잇는다 (5-3b)
+func _arm_true_request() -> void:
+	if room == null:
+		return
+	var lr: LastRequestMode = room.enter_last_request()
+	if not lr.completion_requested.is_connected(_on_pod_completed):
+		lr.completion_requested.connect(_on_pod_completed)
+
+
+## 배달구 직접 진입 (completion_requested, 한 번): 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 영구 정산
+func _on_pod_completed() -> void:
+	if EconomyManager.true_phase != TrueEnding.REQUEST:
+		return
+	if not TrueEnding.plan_valid(EconomyManager.true_plan, EconomyManager.run_id, EconomyManager.run_sp, MetaService.codex_endings):
+		_true_notice("진엔딩 정산 정보를 확인하지 못했습니다. 판은 보존되었습니다")
+		room.last_request.retry()
+		return
+	if not TrueEnding.begin_confirm_save():
+		_true_notice("진엔딩 확정 기록을 저장하지 못했습니다. 다시 배달구에 들어가 주세요")
+		room.last_request.retry()
+		return
+	var lr: LastRequestMode = room.last_request
+	if not lr.fade_finished.is_connected(_on_confirm_faded):
+		lr.fade_finished.connect(_on_confirm_faded)
+	lr.begin_fade()
+
+
+func _on_confirm_faded() -> void:
+	var lr: LastRequestMode = room.last_request
+	if lr.fade_finished.is_connected(_on_confirm_faded):
+		lr.fade_finished.disconnect(_on_confirm_faded)
+	if not TrueEnding.settle_confirmed():
+		# 확정 기록은 남아 있다. 재접속 때 정산을 다시 시도한다 (배달구 재진입 요구 없음)
+		_true_notice("진엔딩 정산을 마치지 못했습니다. 판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		lr.end_fade()
+		return
+	EconomyManager.set_run_sp(0)
+	EconomyManager.run_rebirth = 0
+	if not TrueEnding.begin_post_save():
+		lr.end_fade()
+		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
+	_play_true_post()
+
+
+## END-QA-06: 정산 후 후반부 대기 저장에서 이어하기: 정산은 다시 하지 않고 후반부부터 본다
+func resume_true_post() -> void:
+	_play_true_post()
+
+
+## 후반부 (CUT05~10, part b) 재생 후 메인 메뉴. 정산이 끝난 뒤에만 호출한다
+func _play_true_post() -> void:
+	EndingPlayback.request = {"id": "T00", "source": "true_clear", "special": false, "full": false, "part": "b"}
+	get_tree().paused = false
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+func _true_notice(text: String) -> void:
+	if room != null:
+		room.show_message(text)
+
+
+## 이어하기: 확정 저장 상태 → 같은 계획으로 정산을 이어서 하고 후반부로
+func resume_true_confirmed() -> void:
+	if not TrueEnding.settle_confirmed():
+		_true_notice("진엔딩 정산을 마치지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
+	EconomyManager.set_run_sp(0)
+	EconomyManager.run_rebirth = 0
+	if not TrueEnding.begin_post_save():
+		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
+		return
+	_play_true_post()
+
+
+var _true_retry_btn: Button
+
+
+## 진엔딩 INTRO 저장 재시도 (실패 안내의 버튼). 성공하면 전반부로, 다시 실패하면 같은 안내
+func _on_true_retry() -> void:
+	_true_retry_btn.visible = false
+	_game_over.visible = false
+	get_tree().paused = false
+	_begin_true_intro()
+
+
+## 이어하기: 진엔딩 전반부 저장 → CUT01~04 다시 재생
+func resume_true_intro() -> void:
+	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 이어하기: 마지막 요청 중 저장 → 창고의 마지막 요청 모드로 직접 복귀 (전반부 재생 생략)
+func resume_true_request() -> void:
+	_arm_true_request()
+
+
+func _open_ending_choice(save_first: bool) -> void:
+	var saved := true
+	if save_first:
+		saved = SaveService.save_point("ending_choice")
+	if room != null:
+		room.close_inventory()
+	_choice = EndingChoice.new()
+	add_child(_choice)
+	_choice.confirmed.connect(_on_choice_confirmed)
+	_choice.open(EconomyManager.ending_choice.get("ev", {}).get("candidates", []))
+	if not saved:
+		_choice.show_error("선택 대기 상태를 저장하지 못했습니다. 저장 공간을 확인한 뒤 엔딩을 선택하면 다시 저장합니다")
+	get_tree().paused = true
+
+
+## 확정 (한 번만 받는다). 확정 결과를 판 저장에 먼저 남긴 뒤 정산한다. 정산 실패 시 같은 확정 결과로 다시 시도한다
+func _on_choice_confirmed(id: String) -> void:
+	var choice := EconomyManager.ending_choice
+	if choice.is_empty():
+		return
+	var sel := str(choice.get("sel", ""))
+	if sel == "":
+		var pl := EndingRules.plan(_clear_ev, id, MetaService.codex_endings, MetaService.ending_fragments)
+		if not bool(pl["ok"]):
+			_choice.show_error("이 엔딩은 이번 판에서 고를 수 없습니다")
+			return
+		choice["sel"] = id
+		EconomyManager.ending_choice = choice
+		if not SaveService.save_point("ending_choice"):
+			choice["sel"] = ""
+			EconomyManager.ending_choice = choice
+			_choice.show_error("선택을 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요")
+			return
+		sel = id
+	_settle_clear(sel)
+
+
+## 클리어 정산: sel 로 계획을 만들어 정산한다 (선택 없이 호출하면 자동 지급만)
+func _settle_clear(sel: String) -> void:
+	var pl := EndingRules.plan(_clear_ev, sel, MetaService.codex_endings, MetaService.ending_fragments)
+	if not bool(pl["ok"]):
+		_show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다")
+		return
+	# 진엔딩 T00: 확정 (CONFIRMED) 상태에서만 지급 (5단계). 일반 경로에서는 phase 가 NONE 이라 비어 있다
+	var true_grant := TrueEnding.grant_for(EconomyManager.true_phase, MetaService.codex_endings, DebugPlay.active)
+	for t in true_grant:
+		if not (t in pl["endings"]):
+			pl["endings"].append(t)
+	var got := _bank_run(pl)
+	if got[2]:
+		EconomyManager.final_ending = EndingRules.final_id(_clear_ev, sel)
+		EconomyManager.ending_choice = {}
+	_finish_clear(got)
+
+
+## 정산 전 지급 계획 (엔딩 재생 컷 수 판단용)
+var _last_payload: Dictionary = {}
+var _game_over_full := false
+var _ending_btn: Button
+
+
+func _show_clear_failure(text: String) -> void:
+	if _choice != null:
+		_choice.show_error(text)
+	else:
+		_game_over_label.text = text
+		_true_retry_btn.visible = false
 		_game_over.visible = true
 		get_tree().paused = true
+
+
+func _finish_clear(got: Array) -> void:
+	if not got[2]:
+		_show_clear_failure("정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요")
 		return
+	if _choice != null:
+		_choice.queue_free()
+		_choice = null
+	# 클리어 뒤 엔딩 재생 요청 (정산이 끝난 뒤에만 연다)
+	EndingPlayback.request = {"id": EconomyManager.final_ending, "source": "clear", "full": true}
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_game_over.visible = true
 	get_tree().paused = true
-	room.close_inventory()
+	if room != null:
+		room.close_inventory()
 	if run_clear_auto_return:
 		get_tree().create_timer(RUN_CLEAR_RETURN_SEC, true).timeout.connect(func() -> void:
 			get_tree().paused = false
 			get_tree().change_scene_to_file(ENDING_SCENE))
 
 
+## 이어하기 (저장 지점 "ending_choice"): 던전 전투 · 입고 · 증강은 다시 돌리지 않고 대기 중인 선택부터 이어간다
+func resume_ending_choice() -> void:
+	var choice := EconomyManager.ending_choice
+	_running = false
+	_run_outcome = "clear"
+	_clear_ev = choice.get("ev", {}) if choice.get("ev") is Dictionary else {}
+	if _clear_ev.is_empty():
+		_clear_ev = EndingRules.evaluate(_clear_inputs())
+	var sel := str(choice.get("sel", ""))
+	if sel != "":
+		_settle_clear(sel)
+		return
+	if not EndingRules.needs_choice(_clear_ev):
+		_settle_clear(EndingRules.auto_pick(_clear_ev))
+		return
+	_open_ending_choice(false)
+
+
+var _clear_ev: Dictionary = {}
+var _choice: EndingChoice
+
+
 func _show_game_over(reason: String) -> void:
 	_running = false
+	_run_outcome = "gameover"
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
 	var got := _bank_run()
 	var earned: int = got[0]
@@ -655,6 +908,9 @@ func _show_game_over(reason: String) -> void:
 		get_tree().paused = true
 		return
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
+	# 정상 게임오버 (바닥 한도 · R06 포함) 는 G00. 디버그 판은 재생하지 않는다. 반복 게임오버도 엔딩 보기는 열린다 (재생 컷 수만 다르다)
+	EconomyManager.final_ending = "G00"
+	_ending_btn.visible = not DebugPlay.active
 	_game_over.visible = true
 	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
 	get_tree().paused = true
@@ -1021,10 +1277,37 @@ func _build_game_over() -> void:
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(_new_game)
 	column.add_child(again)
+	_true_retry_btn = Button.new()
+	_true_retry_btn.text = "다시 시도"
+	_true_retry_btn.custom_minimum_size = Vector2(160, 48)
+	_true_retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_true_retry_btn.visible = false
+	_true_retry_btn.pressed.connect(_on_true_retry)
+	column.add_child(_true_retry_btn)
+	_ending_btn = Button.new()
+	_ending_btn.text = "엔딩 보기"
+	_ending_btn.custom_minimum_size = Vector2(160, 48)
+	_ending_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ending_btn.visible = false
+	_ending_btn.pressed.connect(_play_game_over_ending)
+	column.add_child(_ending_btn)
+
+
+## 게임오버 G00 재생: 최초 획득은 4컷, 이후 반복은 마지막 1컷 (EndingPlayback 이 판단한다). 재생은 판정 · 지급을 다시 하지 않는다
+func _play_game_over_ending() -> void:
+	var first: bool = "G00" in _last_payload.get("endings", [])
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_SCENE)
 
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
+	# R3 QA-02: 진엔딩 절차 중 (INTRO 실패 · 재시도 포함) 에는 새 게임을 막는다. 버튼 · 직접 호출 모두 이 경로
+	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
+		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
+		_game_over.visible = true
+		return
 	if not _settled and not _bank_run()[2]:
 		# 정산을 끝내지 못했다: 판을 다시 열지 않는다 (미정산 SP 보호). 같은 버튼으로 정산을 다시 시도한다
 		_game_over_label.text = "정산을 저장하지 못해 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요"

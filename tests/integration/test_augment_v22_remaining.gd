@@ -244,6 +244,7 @@ func test_d07_streak_break_save_restore_and_independent_rewards() -> void:
 	_resume()
 	room.player.position = Vector2(255, 380)
 	expect(_pick_batch(7, false) == 7, "saved D07 pickup charge is restored and gives exactly six extra")
+	var fresh_id: int = ItemManager.carried_ids.back()
 	expect(_pick_batch(7) == 1, "D07 pickup only fires once")
 	var before := 0
 	for target in room.shelves:
@@ -254,7 +255,8 @@ func test_d07_streak_break_save_restore_and_independent_rewards() -> void:
 	for target in room.shelves:
 		after += target.state.total_items()
 	expect(after == before + 7, "D07 store charge independently adds six")
-	direct = ItemManager.items[ItemManager.carried_ids[0]]
+	# 저장에서 되살린 가방 아이템 (R3 QA-01) 대신, 방금 주운 아이템으로 두 번째 보관을 시험한다
+	direct = ItemManager.items[fresh_id]
 	_store(direct, 1)
 	var final_count := 0
 	for target in room.shelves:

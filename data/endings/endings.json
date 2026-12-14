@@ -1,0 +1,33 @@
+{
+  "version": "0.20.0-stage1",
+  "note": "멀티 엔딩 v0.20.0 1단계 수치 (기획 확정 전 임시값은 PLAN-END 표기). 조건 수치는 여기서만 바꾼다.",
+  "endings": [
+    {"id": "G00", "name": "살려줘냥!", "kind": "gameover", "unlock": "정상 게임오버 (바닥 한도 초과). 자동 획득"},
+    {"id": "N00", "name": "퇴사합니다!", "kind": "normal", "unlock": "최초 정상 D10 클리어. 자동 획득"},
+    {"id": "H01", "name": "아공간 상회", "kind": "hidden", "unlock": "전체 입고 대비 판매 비율 60% 이상"},
+    {"id": "H02", "name": "최고의 파트너", "kind": "hidden", "unlock": "긴급 요청 성공+실패 20회 이상, 성공률 95% 이상"},
+    {"id": "H03", "name": "완벽한 관리인", "kind": "hidden", "unlock": "수면 종료 완벽 정리 6회 이상 (던전당 최대 1회)"},
+    {"id": "H04", "name": "이제 저 필요 없죠?", "kind": "hidden", "unlock": "전체 입고 대비 최초 자동 적재 20% 이상"},
+    {"id": "H05", "name": "아공간의 비밀", "kind": "hidden", "unlock": "아공간 조각 5종 (영구 누적)"},
+    {"id": "T00", "name": "우리들의 다음 모험", "kind": "true", "unlock": "H01~H05 획득 후 새 판 D10 정상 클리어 (동일 판 불가)"}
+  ],
+  "fragments": [
+    {"id": "F01", "name": "기억의 조각", "rule": "D2 완벽 정리 달성"},
+    {"id": "F02", "name": "신뢰의 조각", "rule": "D4 종료까지 긴급 요청 성공 2회 이상, 실패 2회 이하"},
+    {"id": "F03", "name": "열정의 조각", "rule": "D6 종료까지 주문서 3회 이상 사용"},
+    {"id": "F04", "name": "비밀의 조각", "rule": "D8 증강 선택 완료까지 서로 다른 증강 계열 4종 이상"},
+    {"id": "F05", "name": "자유의 조각", "rule": "D10 최종 입고 직전 바닥+가방+임시 보관 합계 10개 이하"}
+  ],
+  "thresholds": {
+    "H01": {"sold_pct": 60},
+    "H02": {"min_total": 20, "success_pct": 95},
+    "H03": {"perfect_min": 6},
+    "H04": {"auto_pct": 20},
+    "F01": {"checkpoint": 2},
+    "F02": {"checkpoint": 4, "success_min": 2, "fail_max": 2},
+    "F03": {"checkpoint": 6, "scroll_min": 3},
+    "F04": {"checkpoint": 8, "family_min": 4},
+    "F05": {"tail_max": 10},
+    "H05": {"fragment_count": 5}
+  }
+}

@@ -8,7 +8,7 @@ static var save_text := ""
 static var save_present := false
 static var _meta_snapshot := {}
 
-const META_VARS := ["points", "levels", "rebirths", "sp_residual", "banked_runs", "codex_items", "codex_skills", "codex_augments", "codex_scrolls"]
+const META_VARS := ["points", "levels", "rebirths", "sp_residual", "banked_runs", "codex_items", "codex_skills", "codex_augments", "codex_scrolls", "codex_endings", "ending_fragments"]
 
 
 static func can_use() -> bool:

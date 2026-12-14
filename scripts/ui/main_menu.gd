@@ -29,6 +29,7 @@ var _tutorial_button: Row
 
 func _ready() -> void:
 	DebugPlay.end()  # 메인 메뉴로 돌아오면 디버그 테스트 상태를 버리고 일반 데이터를 쓴다
+	call_deferred("_restore_codex_return")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_layout)
 	_layout.name = "ShelfMenu"
@@ -82,7 +83,8 @@ func _build_rows() -> void:
 		row.name = ITEMS[index].to_pascal_case() + "Button"
 		row.position = Vector2(690, BUTTON_CENTER_Y[index]) - ROW_SIZE * 0.5
 		row.size = ROW_SIZE
-		row.disabled = index == 0 and not SaveService.has_save()
+		# R3 QA-06: 완료된 진엔딩 판 (true_done) 은 이어하기 후보에서 제외한다
+		row.disabled = index == 0 and (not SaveService.has_save() or SaveService.peek_point() == TrueEnding.POINT_DONE)
 		_layout.add_child(row)
 		row.configure(plates)
 		row.pressed.connect(actions[index])
@@ -135,9 +137,20 @@ var _codex_button: Button
 func _open_codex() -> void:
 	if _codex == null:
 		_codex = CodexPanel.new()
+		_codex.allow_replay = true  # 메인 메뉴에서만 다시 보기 (진행 중인 판이 없다)
 		add_child(_codex)
 		_codex.closed.connect(func() -> void: _codex_button.call_deferred("grab_focus"))
 	_codex.show_panel()
+
+
+## 엔딩 다시 보기에서 돌아왔다: 도감 엔딩 탭의 같은 칸을 다시 연다
+func _restore_codex_return() -> void:
+	if EndingPlayback.return_to.is_empty():
+		return
+	var r := EndingPlayback.return_to
+	EndingPlayback.return_to = {}
+	_open_codex()
+	_codex.open_at(int(r.get("tab", 4)), int(r.get("sel", 0)))
 
 
 ## 설정창: 메인 메뉴 위에 덮어서 연다
@@ -198,7 +211,30 @@ var _confirm: NewGameConfirm
 var _notice_label: Label
 
 
+## 선택 대기 저장이 복구 가능하면 새 게임 대신 "결말 선택하기" (이어하기 복구 경로) 를 안내한다. 판을 실수로 버리지 못하게 한다
+var _pending_dialog: NewGameConfirm
+
+
+func _open_pending_choice_dialog(true_ending: bool) -> void:
+	if _pending_dialog == null:
+		_pending_dialog = NewGameConfirm.new()
+		add_child(_pending_dialog)
+		_pending_dialog.confirmed.connect(_continue)
+		_pending_dialog.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
+	var t: Dictionary = EndingCodex.texts()["true_ending"]
+	if true_ending:
+		_pending_dialog.open(tr(str(t["pending_body"])), tr(str(t["pending_title"])), tr(str(t["continue"])))
+	else:
+		_pending_dialog.open(tr("선택을 기다리고 있는 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 선택하기"))
+
+
 func _open_new_game_confirm() -> void:
+	if SaveService.peek_true_pending():
+		_open_pending_choice_dialog(true)
+		return
+	if SaveService.peek_choice_ready():
+		_open_pending_choice_dialog(false)
+		return
 	if _confirm == null:
 		_confirm = NewGameConfirm.new()
 		add_child(_confirm)

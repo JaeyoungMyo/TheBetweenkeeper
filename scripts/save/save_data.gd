@@ -26,7 +26,17 @@ static func is_valid(d: Dictionary) -> bool:
 	for key in REQUIRED:
 		if not d.has(key):
 			return false
+	# 5-4-R5 QA-03: 값을 int() 로 바꾸기 전에 원시 자료형을 본다. 문자열 · bool · 소수 · 비유한 값은 거부 (JSON 정수 실수형은 허용)
+	for key in ["run_sp", "run_rebirth", "run_id"]:
+		if d.has(key) and not _raw_whole(d[key]):
+			return false
 	return d["items"] is Array and d["shelves"] is Array
+
+
+static func _raw_whole(v: Variant) -> bool:
+	if v is int:
+		return true
+	return v is float and is_finite(v) and v == floor(v)
 
 
 ## 아이템 상태 저장값. 전달 선반 · 들고 있는 아이템은 바닥 (incoming) 으로 되돌린다 (BR-U5-06)
@@ -38,6 +48,10 @@ static func _saved_state(state: ItemInstance.State) -> String:
 			return "sold"
 		ItemInstance.State.TEMP:
 			return "temp"
+		ItemInstance.State.CARRIED:
+			return "carried"
+		ItemInstance.State.DELIVERED:
+			return "delivered"
 		_:
 			return "incoming"
 
@@ -67,6 +81,7 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"run_sp": EconomyManager.run_sp,
 		"run_rebirth": EconomyManager.run_rebirth,
 		"run_stats": EconomyManager.run_stats,
+		"ending": EconomyManager.ending.to_dict(),
 		"free_rerolls": EconomyManager.free_rerolls,
 		"v22_mode": EconomyManager.v22_mode,
 		"v22": EconomyManager.v22.to_dict(),
@@ -77,10 +92,15 @@ static func capture(shelves: Array, point: String, tutorial_done: bool, village_
 		"tutorial_done": tutorial_done,
 		"village_visits": village_visits,
 		"items": items,
+		"carried": ItemManager.carried_ids.duplicate(),  # R3 QA-01: 가방 소속 · 순서 (선택 키, 없으면 빈 가방)
 		"next_item_id": ItemManager._next_id,
 		"sleep_left": _sleep_checkpoint(),
 		"shelves": shelves,
 		"ext": DungeonManager.ext_capture(),
+		"ending_choice": EconomyManager.ending_choice.duplicate(true),
+		"true_ending": EconomyManager.true_phase,
+		"true_plan": EconomyManager.true_plan.duplicate(true),
+		"true_eligible": EconomyManager.true_eligible,
 	}
 
 
@@ -94,6 +114,21 @@ static func _sleep_checkpoint() -> Variant:
 
 
 ## 저장값을 자동 로드 (아이템 · SP · 실패 · 던전 번호 · 가방). 선반 배치는 StorageRoom 이 맡는다
+static func _restored_state(saved: String) -> ItemInstance.State:
+	match saved:
+		"stored":
+			return ItemInstance.State.STORED
+		"sold":
+			return ItemInstance.State.SOLD
+		"temp":
+			return ItemInstance.State.TEMP
+		"carried":
+			return ItemInstance.State.CARRIED
+		"delivered":
+			return ItemInstance.State.DELIVERED
+	return ItemInstance.State.INCOMING
+
+
 static func restore(d: Dictionary) -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
@@ -102,7 +137,7 @@ static func restore(d: Dictionary) -> void:
 	for row: Dictionary in d["items"]:
 		var data: ItemData = load("res://data/items/%s.tres" % row["kind"])
 		var item := ItemInstance.new(int(row["id"]), data, int(row["stage"]))
-		item.state = ItemInstance.State.STORED if row["state"] == "stored" else (ItemInstance.State.SOLD if row["state"] == "sold" else (ItemInstance.State.TEMP if row["state"] == "temp" else ItemInstance.State.INCOMING))
+		item.state = _restored_state(str(row["state"]))
 		item.facility_id = row["facility"]
 		item.slot_index = int(row["slot"])
 		item.incident_id = int(row.get("inc", 0))
@@ -116,6 +151,21 @@ static func restore(d: Dictionary) -> void:
 		for id in actions.get(key, []):
 			max_id = maxi(max_id, int(id))
 	ItemManager._next_id = maxi(max_id + 1, int(d.get("next_item_id", 1)))
+	# R3 QA-01: 가방 순서를 그대로 되살린다. 없는 · 팔린 아이템 id 는 버린다 (옛 저장은 키가 없어 빈 가방)
+	for raw in d.get("carried", []):
+		var cid := int(raw)
+		if ItemManager.items.has(cid) and ItemManager.items[cid].state != ItemInstance.State.SOLD and ItemManager.items[cid].state != ItemInstance.State.STORED and cid not in ItemManager.carried_ids:
+			ItemManager.carried_ids.append(cid)
+			ItemManager.items[cid].state = ItemInstance.State.CARRIED  # QA-01: 가방 소속은 상태로도 남긴다
+	# QA-01: 진엔딩 판은 전달 공간 소속 (DELIVERED · 포털 목록) 을 그대로 되살린다.
+	# 일반 판은 기존 정책대로 전달품을 바닥(INCOMING)으로 회수한다 (복원 시 DELIVERED → INCOMING).
+	var true_run: bool = d.get("true_eligible", false) is bool and bool(d.get("true_eligible", false))
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.DELIVERED:
+			if true_run:
+				DungeonManager.delivery.items.append(it)
+			else:
+				it.state = ItemInstance.State.INCOMING
 	# 증강 · SP (EconomyManager 한 곳으로만 바꾼다, NFR-04)
 	EconomyManager.reset_run()
 	EconomyManager.augments = d["augments"]
@@ -123,6 +173,20 @@ static func restore(d: Dictionary) -> void:
 	# 옛 저장은 "level" 키를 썼다 (이름만 바뀜)
 	EconomyManager.run_rebirth = int(d.get("run_rebirth", 0))
 	EconomyManager.run_stats = d.get("run_stats", {}) if d.get("run_stats", {}) is Dictionary else {}
+	# 멀티 엔딩 1단계: 옛 저장에는 판 안 엔딩 통계가 없다 → 조각 · H03 · H04 판정을 하지 않는다 (허위 달성 방지)
+	# 히든 선택 대기 (없으면 빈 값): 저장 지점 "ending_choice" 에서만 채워진다
+	EconomyManager.ending_choice = d.get("ending_choice", {}).duplicate(true) if d.get("ending_choice") is Dictionary else {}
+	# 진엔딩 단계 (없으면 NONE: 구형 저장 호환). 허용 목록 밖의 값은 NONE 으로 둔다
+	var phase := str(d.get("true_ending", "NONE"))
+	EconomyManager.true_phase = phase if (phase == "NONE" or TrueEnding.is_pending(phase)) else "NONE"
+	# 고정 정산 계획: 형식이 맞지 않으면 버린다 (지급 판정은 TrueEnding.plan_valid 가 다시 확인)
+	EconomyManager.true_plan = TrueEnding.sanitize_plan(d.get("true_plan", {}))
+	EconomyManager.true_eligible = d.get("true_eligible", false) is bool and bool(d.get("true_eligible", false))
+	if d.has("ending"):
+		EconomyManager.ending = EndingStats.from_dict(d["ending"])
+	else:
+		EconomyManager.ending = EndingStats.from_dict({})
+		EconomyManager.ending.mark_incomplete()
 	EconomyManager.free_rerolls = int(d.get("free_rerolls", 0))
 	# V2.2 회차 상태 (옛 저장에는 없다 → 꺼진 채로 복원: 기존 증강 규칙 그대로)
 	EconomyManager.v22_mode = bool(d.get("v22_mode", false))

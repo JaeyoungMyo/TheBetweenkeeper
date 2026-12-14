@@ -8,6 +8,9 @@ const SETTLE_PATH := "user://settlement.cfg"
 var path := PATH
 var settle_path := SETTLE_PATH
 
+## 정산 저널 형식 버전 (2: 엔딩 · 조각 지급 목록 포함). 버전 키가 없는 저널은 1 (지급 목록 없음). 더 큰 버전은 미지원으로 보존한다
+const JOURNAL_VERSION := 2
+
 var tutorial_done := false
 var village_visits := 0
 ## 저장을 쓰지 못했을 때
@@ -22,12 +25,26 @@ var notice := ""
 
 ## point: "dungeon_clear" 또는 "village_clear". 실패하면 false 와 save_failed (호출자에게 전달)
 func save_point(point: String) -> bool:
-	var shelves: Array = shelves_provider.call() if shelves_provider.is_valid() else []
-	var data := SaveData.capture(shelves, point, tutorial_done, village_visits)
+	var data := SaveData.capture(_current_shelves(), point, tutorial_done, village_visits)
 	var ok := _write_run(data)
 	if not ok:
 		save_failed.emit()
 	return ok
+
+
+## 선반 배치: 살아 있는 선반 화면이 있고 비어 있지 않으면 그것을 쓴다. 없으면 (REQUEST 등 보관실을 벗어난 저장) 기존 판 저장의 배치를 그대로 둔다 (END-QA-01: 빈 배치로 덮어쓰지 않는다)
+func _current_shelves() -> Array:
+	# 살아 있는 제공자의 결과 (빈 배열 포함) 는 그대로 기록한다 (R3 QA-01: 유효한 빈 배치 보존)
+	if shelves_provider.is_valid():
+		var live: Variant = shelves_provider.call()
+		if live is Array:
+			return live
+	# 제공자가 무효 (보관실 해제 뒤): 같은 판의 기존 저장 배치만 재사용한다. 다른 판의 배치는 가져오지 않는다
+	var prev := _peek_dict()
+	if prev.is_empty() or int(prev.get("run_id", -1)) != EconomyManager.run_id:
+		return []
+	var old: Variant = prev.get("shelves", [])
+	return old if old is Array else []
 
 
 ## 수면에서 정상적으로 나갈 때만 남은 시간을 체크포인트에 갱신한다.
@@ -131,6 +148,46 @@ func load_save() -> Dictionary:
 		last_status = SafeStore.Status.CORRUPT
 		return {}
 	return _restore(d)
+
+
+## 판 저장을 읽기만 한다 (복구 · 상태 변경 없음). 없거나, 읽지 못하거나, 올바르지 않으면 {}
+func _peek_dict() -> Dictionary:
+	var d := {}
+	if DebugPlay.active:
+		var text := _read_memory()
+		if text != "":
+			d = SaveData.migrate(SaveCodec.decode(text))
+	elif FileAccess.file_exists(path):
+		var f := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SaveCodec.KEY)
+		if f != null:
+			d = SaveData.migrate(SaveCodec.decode(f.get_as_text()))
+			f.close()
+	if d.is_empty() or not SaveData.is_valid(d):
+		return {}
+	return d
+
+
+## 판 저장의 지점 이름 (읽기 전용). 없거나 읽지 못하면 ""
+func peek_point() -> String:
+	return str(_peek_dict().get("point", ""))
+
+
+## 선택 대기 저장이 정상적으로 복구 가능한지 (읽기 전용). 손상 · 미지원 · 읽기 실패는 false 라서 기존 정책을 탄다
+## 진엔딩 미완료 저장이 정상 복구 가능한지 (읽기 전용). 정산 저널이 남아 있으면 기존 정산 복구가 먼저다
+func peek_true_pending() -> bool:
+	var d := _peek_dict()
+	return TrueEnding.is_pending(str(d.get("true_ending", "NONE")))
+
+
+func peek_choice_ready() -> bool:
+	var d := _peek_dict()
+	if str(d.get("point", "")) != "ending_choice":
+		return false
+	var c: Variant = d.get("ending_choice")
+	if not (c is Dictionary):
+		return false
+	var ev: Variant = (c as Dictionary).get("ev")
+	return ev is Dictionary and ((ev as Dictionary).get("candidates", []) as Array).size() >= 1
 
 
 func _restore(d: Dictionary) -> Dictionary:
@@ -245,7 +302,24 @@ func settlement_state() -> Dictionary:
 		"sp": int(cfg.get_value("settle", "sp")),
 		"rebirth": int(cfg.get_value("settle", "rebirth")),
 		"rebirth_flag": bool(cfg.get_value("settle", "rebirth_flag")),
+		"grants": _journal_grants(cfg),
 	}}
+
+
+## 저널의 엔딩 · 조각 지급 목록. 키가 없으면 (v1) 빈 목록
+static func _journal_grants(cfg: ConfigFile) -> Dictionary:
+	return {
+		"endings": _ids_of(str(cfg.get_value("settle", "endings", ""))),
+		"fragments": _ids_of(str(cfg.get_value("settle", "fragments", ""))),
+		"candidates": _ids_of(str(cfg.get_value("settle", "cands", ""))),
+	}
+
+
+static func _ids_of(text: String) -> Array:
+	var out: Array = []
+	for part in text.split(",", false):
+		out.append(part)
+	return out
 
 
 func settlement_pending() -> Dictionary:
@@ -264,6 +338,19 @@ func _settle_check(p: String, expect := {}) -> int:
 	for key in types:
 		if not cfg.has_section_key("settle", key) or typeof(cfg.get_value("settle", key)) != types[key]:
 			return SafeStore.Status.CORRUPT
+	# 버전 (옛 저널은 키가 없다 = 1). 더 새 버전은 해석하지 않고 미지원으로 보존한다
+	if cfg.has_section_key("settle", "jv"):
+		if typeof(cfg.get_value("settle", "jv")) != TYPE_INT or int(cfg.get_value("settle", "jv")) < 1:
+			return SafeStore.Status.CORRUPT
+		if int(cfg.get_value("settle", "jv")) > JOURNAL_VERSION:
+			return SafeStore.Status.UNSUPPORTED
+	for key in ["endings", "fragments", "cands"]:
+		if cfg.has_section_key("settle", key):
+			if typeof(cfg.get_value("settle", key)) != TYPE_STRING:
+				return SafeStore.Status.CORRUPT
+			for id in _ids_of(str(cfg.get_value("settle", key))):
+				if not (str(id).length() == 3 and str(id)[0] in ["G", "N", "H", "T", "F"]):
+					return SafeStore.Status.CORRUPT
 	if int(cfg.get_value("settle", "run_id")) == 0 or int(cfg.get_value("settle", "sp")) < 0 or int(cfg.get_value("settle", "rebirth")) < 0:
 		return SafeStore.Status.CORRUPT
 	for key in expect:
@@ -275,18 +362,29 @@ func _settle_check(p: String, expect := {}) -> int:
 ## 판 정산. 메타 저장이 확정되면 true (지급 완료). 이후 파일 정리가 실패해도 지급은 되돌리지 않는다 (정산 기록이 남아 다음 복구에서 정리만 한다)
 ## 정산이 끝까지 끝났는지 (지급 + 판 파일 · 정산 기록 정리). 화면은 이 값이 참일 때만 다음 판으로 넘어간다.
 ## 거짓이면 판과 정산 기록은 그대로 두고, 다시 부르면 지급 없이 정리만 이어서 한다 (P0-02)
-func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
-	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag) and settlement_state()["state"] == "none"
+## payload: {"endings": [...], "fragments": [...], "candidates": [...]} 엔딩 · 조각 지급 계획 (EndingRules.plan 결과). 없으면 SP 만 정산
+func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, payload: Dictionary = {}) -> bool:
+	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag, payload) and settlement_state()["state"] == "none"
 
 
-func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) -> bool:
+func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, payload: Dictionary = {}) -> bool:
 	if DebugPlay.active:
 		MetaService.save_error = false
-		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
+		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)  # 디버그: 엔딩 · 조각 지급 없음
 		return not MetaService.save_error
 	if settlement_state()["state"] == "broken":
 		return false  # 깨진 정산 기록이 있으면 새 정산을 시작하지 않는다 (기록은 그대로 둔다)
-	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag}
+	# 같은 판의 정산 기록이 이미 있으면 처음 확정한 지급 목록을 그대로 쓴다 (재시도 때 목록이 바뀌지 않게)
+	var pend := settlement_pending()
+	if not pend.is_empty() and int(pend["run_id"]) != run_id:
+		return false  # R3 QA-05: 다른 판의 대기 저널은 새 지급 전에 차단하고 보존한다
+	if not pend.is_empty() and int(pend["run_id"]) == run_id:
+		payload = {"endings": pend["grants"]["endings"], "fragments": pend["grants"]["fragments"], "candidates": pend["grants"]["candidates"]}
+	var endings: Array = payload.get("endings", [])
+	var fragments: Array = payload.get("fragments", [])
+	var cands: Array = payload.get("candidates", [])
+	var expect := {"run_id": run_id, "sp": run_sp, "rebirth": rebirth_pts, "rebirth_flag": rebirth_flag,
+		"jv": JOURNAL_VERSION, "endings": ",".join(endings), "fragments": ",".join(fragments), "cands": ",".join(cands)}
 	var cfg := ConfigFile.new()
 	for key in expect:
 		cfg.set_value("settle", key, expect[key])
@@ -296,10 +394,10 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) 
 	if not recorded:
 		return false
 	MetaService.save_error = false
-	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)
+	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag, {"endings": endings, "fragments": fragments})
 	if MetaService.save_error:
 		return false  # 지급되지 않았다: 정산 기록과 판을 그대로 둔다
-	_finish_settlement()
+	_finish_settlement(run_id)
 	return true
 
 
@@ -312,21 +410,63 @@ func recover_settlement() -> bool:
 		return false
 	var rec: Dictionary = s["rec"]
 	if MetaService.banked_runs.has(rec["run_id"]):
-		_finish_settlement()
+		_finish_settlement(int(rec["run_id"]))
 	else:
-		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"]):
+		if not settle_run(rec["sp"], rec["run_id"], rec["rebirth"], rec["rebirth_flag"], rec["grants"]):
 			return false
 	return settlement_state()["state"] == "none"
 
 
 ## 지급 확정 후 정리: 판 파일을 먼저 지우고 (abandon 순서), 마지막에 정산 기록을 지운다
-func _finish_settlement() -> bool:
-	if not abandon_run():
-		return false
+## run_id 가 판 파일의 run_id 와 같을 때만 판 파일을 지운다 (END-QA-05). 다른 판이거나 정체를 알 수 없으면 판 파일은 그대로 둔다
+func _finish_settlement(run_id: int) -> bool:
+	if not DebugPlay.active:
+		# 판독 I/O 오류가 있는 후보가 있으면 정리를 끝낼 수 없으므로 실패로 둔다 (기존 원본 보호)
+		for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]:
+			if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
+				return false
+		# R3 QA-05: 복구 후보를 개별 판별한다. 같은 판이 확인된 것만 지우고, 혼재 · 판독 불가 · ID 부재는 보존한다.
+		# CONFIRMED 저장은 후반부 재개 근거이므로 POST 가 영속화될 때까지 지우지 않는다 (R3 QA-06)
+		for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]:
+			if not SafeStore.exists(p):
+				continue
+			# R5 QA-05: 정상 구조 (서명 · 버전 · 필수 항목) 인 후보만 정리 대상이다. 손상 · 미지원은 보존한다
+			if _run_check(p) != SafeStore.Status.OK:
+				continue
+			var d := _peek_path(p)
+			if d.is_empty() or not d.has("run_id") or not TrueEnding.integral(d["run_id"]) or int(d["run_id"]) != run_id or run_id <= 0:
+				continue
+			if str(d.get("true_ending", "NONE")) in TrueEnding.PHASES:
+				continue
+			if not SafeStore.remove(p):
+				return false
 	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
 		if not SafeStore.remove(p):
 			return false
 	return SafeStore.remove(settle_path)
+
+
+func _run_file_matches(run_id: int) -> bool:
+	if not DebugPlay.active and not FileAccess.file_exists(path):
+		return true  # 지울 판 파일이 없다
+	var d := _peek_dict()
+	if d.is_empty():
+		return false  # 읽을 수 없는 판 파일은 정체를 알 수 없으므로 지우지 않는다
+	if not d.has("run_id"):
+		return false  # 동일 런을 확인할 수 없는 구형 판 파일은 지우지 않는다 (원본 보호 우선)
+	return int(d["run_id"]) == run_id
+
+
+## 지정한 한 파일만 읽기 (읽기 전용). 읽을 수 없으면 빈 딕셔너리
+func _peek_path(p: String) -> Dictionary:
+	if not FileAccess.file_exists(p):
+		return {}
+	var f := FileAccess.open_encrypted_with_pass(p, FileAccess.READ, SaveCodec.KEY)
+	if f == null:
+		return {}
+	var d := SaveData.migrate(SaveCodec.decode(f.get_as_text()))
+	f.close()
+	return d
 
 
 ## 테스트용 직접 읽기 · 쓰기 (기존 테스트 호환). 테스트 모드에서는 메모리

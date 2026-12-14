@@ -39,9 +39,11 @@ run_stage() {
 restart_probe() {
   local dir="$work/restart"; mkdir -p "$dir"
   local mode log code
-  for mode in tmp_prepare tmp_verify settle_prepare settle_verify; do
+  for mode in tmp_prepare tmp_verify settle_prepare settle_verify post_prepare post_verify; do
     log="$work/probe-$mode.log"
-    isolated "$work/probe-home" timeout "$TIMEOUT_SEC" "$GODOT" --headless --path . -s res://tests/save_safety/restart_probe.gd -- "$mode" "$dir" >"$log" 2>&1
+    local target="$dir"
+    case "$mode" in post_*) target="$work/restart-post"; mkdir -p "$target" ;; esac
+    isolated "$work/probe-home" timeout "$TIMEOUT_SEC" "$GODOT" --headless --path . -s res://tests/save_safety/restart_probe.gd -- "$mode" "$target" >"$log" 2>&1
     code=$?
     echo "[probe:$mode] 종료 코드=$code"
     if [ "$code" -ne 0 ] || grep -q "PROBE_FAIL\|SCRIPT ERROR" "$log" || ! grep -q "PROBE_OK ${mode%_*}" "$log"; then
@@ -60,5 +62,8 @@ fi
 if ! restart_probe; then
   echo "VERIFY FAILED: 프로세스 재실행 단계에서 멈춤"; exit 1
 fi
-echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=4 processes (tmp·정산 재시작)"
+if ! run_stage scene_chain "PROBE_DONE tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/scene/chain_probe.gd; then
+  echo "VERIFY FAILED: 실제 scene 체인 단계에서 멈춤"; exit 1
+fi
+echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=6 processes (tmp·정산 재시작·POST 재개) | scene_chain=$(cat "$work/scene_chain.summary" 2>/dev/null || echo none)"
 exit 0

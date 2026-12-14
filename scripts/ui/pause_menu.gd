@@ -82,6 +82,8 @@ func _add_button(text: String, action: Callable) -> Button:
 
 ## 환생은 두 번 눌러 확정한다 (실수로 판을 잃지 않게)
 func rebirth_allowed() -> bool:
+	if TrueEnding.blocks_settlement(EconomyManager.true_phase) or EconomyManager.true_locked:
+		return false  # END-QA-02: 진엔딩 절차 중 환생 정산 금지 (핸들러 단계에서 막는다)
 	return DungeonManager.flow.dungeon_no >= 2
 
 
