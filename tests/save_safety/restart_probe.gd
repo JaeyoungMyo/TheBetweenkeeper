@@ -74,6 +74,11 @@ func _settle_prepare(save: Node, meta: Node) -> int:
 	meta.points = 100
 	meta.rebirths = 0
 	meta.save_meta()
+	# 앞 단계 (tmp) 가 남긴 판 후보를 치운다: 이 판 (run 9801) 의 정산 시험만 남기도록 fixture 를 정리한다
+	var ss0 = load("res://scripts/save/safe_store.gd")
+	for stale in [ss0.bak_of(save.path), ss0.old_of(ss0.bak_of(save.path)), ss0.tmp_of(save.path), ss0.old_of(save.path), save.path]:
+		if FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
 	if not _commit_probe_run(save, "run9801"):
 		print("PROBE_FAIL settle_prepare: run file")
 		return 3

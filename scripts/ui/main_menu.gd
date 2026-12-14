@@ -82,7 +82,8 @@ func _build_rows() -> void:
 		row.name = ITEMS[index].to_pascal_case() + "Button"
 		row.position = Vector2(690, BUTTON_CENTER_Y[index]) - ROW_SIZE * 0.5
 		row.size = ROW_SIZE
-		row.disabled = index == 0 and not SaveService.has_save()
+		# R3 QA-06: 완료된 진엔딩 판 (true_done) 은 이어하기 후보에서 제외한다
+		row.disabled = index == 0 and (not SaveService.has_save() or SaveService.peek_point() == TrueEnding.POINT_DONE)
 		_layout.add_child(row)
 		row.configure(plates)
 		row.pressed.connect(actions[index])

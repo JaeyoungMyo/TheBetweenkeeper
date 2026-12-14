@@ -201,7 +201,11 @@ func _leave() -> void:
 		return
 	if _source == "true_clear":
 		# END-QA-06: 후반부를 끝까지 보거나 건너뛰면 진엔딩 판 완료 (정산은 이미 끝남)
-		TrueEnding.finish_done_save()
+		if not TrueEnding.finish_done_save():
+			# R3 QA-06: 완료 저장 실패 시 POST 를 유지하고 재시도한다
+			_finished = false
+			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
+			return
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 

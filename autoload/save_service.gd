@@ -34,11 +34,16 @@ func save_point(point: String) -> bool:
 
 ## 선반 배치: 살아 있는 선반 화면이 있고 비어 있지 않으면 그것을 쓴다. 없으면 (REQUEST 등 보관실을 벗어난 저장) 기존 판 저장의 배치를 그대로 둔다 (END-QA-01: 빈 배치로 덮어쓰지 않는다)
 func _current_shelves() -> Array:
+	# 살아 있는 제공자의 결과 (빈 배열 포함) 는 그대로 기록한다 (R3 QA-01: 유효한 빈 배치 보존)
 	if shelves_provider.is_valid():
-		var live: Array = shelves_provider.call()
-		if not live.is_empty():
+		var live: Variant = shelves_provider.call()
+		if live is Array:
 			return live
-	var old: Variant = _peek_dict().get("shelves", [])
+	# 제공자가 무효 (보관실 해제 뒤): 같은 판의 기존 저장 배치만 재사용한다. 다른 판의 배치는 가져오지 않는다
+	var prev := _peek_dict()
+	if prev.is_empty() or int(prev.get("run_id", -1)) != EconomyManager.run_id:
+		return []
+	var old: Variant = prev.get("shelves", [])
 	return old if old is Array else []
 
 
@@ -353,6 +358,8 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, 
 		return false  # 깨진 정산 기록이 있으면 새 정산을 시작하지 않는다 (기록은 그대로 둔다)
 	# 같은 판의 정산 기록이 이미 있으면 처음 확정한 지급 목록을 그대로 쓴다 (재시도 때 목록이 바뀌지 않게)
 	var pend := settlement_pending()
+	if not pend.is_empty() and int(pend["run_id"]) != run_id:
+		return false  # R3 QA-05: 다른 판의 대기 저널은 새 지급 전에 차단하고 보존한다
 	if not pend.is_empty() and int(pend["run_id"]) == run_id:
 		payload = {"endings": pend["grants"]["endings"], "fragments": pend["grants"]["fragments"], "candidates": pend["grants"]["candidates"]}
 	var endings: Array = payload.get("endings", [])
@@ -395,8 +402,23 @@ func recover_settlement() -> bool:
 ## 지급 확정 후 정리: 판 파일을 먼저 지우고 (abandon 순서), 마지막에 정산 기록을 지운다
 ## run_id 가 판 파일의 run_id 와 같을 때만 판 파일을 지운다 (END-QA-05). 다른 판이거나 정체를 알 수 없으면 판 파일은 그대로 둔다
 func _finish_settlement(run_id: int) -> bool:
-	if _run_file_matches(run_id) and not abandon_run():
-		return false
+	if not DebugPlay.active:
+		# 판독 I/O 오류가 있는 후보가 있으면 정리를 끝낼 수 없으므로 실패로 둔다 (기존 원본 보호)
+		for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]:
+			if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
+				return false
+		# R3 QA-05: 복구 후보를 개별 판별한다. 같은 판이 확인된 것만 지우고, 혼재 · 판독 불가 · ID 부재는 보존한다.
+		# CONFIRMED 저장은 후반부 재개 근거이므로 POST 가 영속화될 때까지 지우지 않는다 (R3 QA-06)
+		for p in [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]:
+			if not SafeStore.exists(p):
+				continue
+			var d := _peek_path(p)
+			if d.is_empty() or not d.has("run_id") or int(d["run_id"]) != run_id:
+				continue
+			if str(d.get("true_ending", "NONE")) in TrueEnding.PHASES:
+				continue
+			if not SafeStore.remove(p):
+				return false
 	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
 		if not SafeStore.remove(p):
 			return false
@@ -412,6 +434,18 @@ func _run_file_matches(run_id: int) -> bool:
 	if not d.has("run_id"):
 		return false  # 동일 런을 확인할 수 없는 구형 판 파일은 지우지 않는다 (원본 보호 우선)
 	return int(d["run_id"]) == run_id
+
+
+## 지정한 한 파일만 읽기 (읽기 전용). 읽을 수 없으면 빈 딕셔너리
+func _peek_path(p: String) -> Dictionary:
+	if not FileAccess.file_exists(p):
+		return {}
+	var f := FileAccess.open_encrypted_with_pass(p, FileAccess.READ, SaveCodec.KEY)
+	if f == null:
+		return {}
+	var d := SaveData.migrate(SaveCodec.decode(f.get_as_text()))
+	f.close()
+	return d
 
 
 ## 테스트용 직접 읽기 · 쓰기 (기존 테스트 호환). 테스트 모드에서는 메모리

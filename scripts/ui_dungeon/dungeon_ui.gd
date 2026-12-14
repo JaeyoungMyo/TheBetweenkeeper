@@ -605,7 +605,7 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	if _settled:
 		return [earned, rebirth_earned, true]
 	# END-QA-02: 진엔딩 절차 (INTRO · REQUEST · CONFIRMED) 중에는 일반 정산을 하지 않는다. 진엔딩 정산만 허용
-	if plan.is_empty() and TrueEnding.blocks_general(EconomyManager.true_phase):
+	if plan.is_empty() and (TrueEnding.blocks_general(EconomyManager.true_phase) or EconomyManager.true_locked):
 		return [earned, rebirth_earned, false]
 	var payload := plan if not plan.is_empty() else EndingRules.settle_payload(_run_outcome, DebugPlay.active, EconomyManager.run_stats, EconomyManager.ending.to_dict(), MetaService.codex_endings, MetaService.ending_fragments)
 	# 정산 전 판정 결과 (이번 판에서 새로 얻은 엔딩인지 재생 컷 수를 고를 때 쓴다)
@@ -665,11 +665,13 @@ func _begin_true_intro() -> void:
 	# 정산 계획을 지금 고정한다 (이후 메타 · 런타임 변화로 다시 계산하지 않는다). 지급 대상은 T00 뿐
 	var frags: Array = EndingRules.plan(_clear_ev, "", MetaService.codex_endings, MetaService.ending_fragments)["fragments"]
 	EconomyManager.true_plan = TrueEnding.build_plan(EconomyManager.run_id, EconomyManager.run_sp, EconomyManager.run_rebirth, frags)
+	EconomyManager.true_locked = true  # R3 QA-02: 저장 시도 전부터 잠금 (실패 · 재시도 동안 유지)
 	if not TrueEnding.begin_intro_save():
 		EconomyManager.true_plan = {}
 		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요")
 		_true_retry_btn.visible = true  # 재시도: 같은 판 정보로 INTRO 저장을 다시 한다 (정산 · 지급 없음)
 		return
+	EconomyManager.true_locked = false
 	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
 	get_tree().paused = false
 	if scene_transitions_enabled:
@@ -1300,6 +1302,11 @@ func _play_game_over_ending() -> void:
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
+	# R3 QA-02: 진엔딩 절차 중 (INTRO 실패 · 재시도 포함) 에는 새 게임을 막는다. 버튼 · 직접 호출 모두 이 경로
+	if EconomyManager.true_locked or TrueEnding.blocks_general(EconomyManager.true_phase):
+		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
+		_game_over.visible = true
+		return
 	if not _settled and not _bank_run()[2]:
 		# 정산을 끝내지 못했다: 판을 다시 열지 않는다 (미정산 SP 보호). 같은 버튼으로 정산을 다시 시도한다
 		_game_over_label.text = "정산을 저장하지 못해 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요"

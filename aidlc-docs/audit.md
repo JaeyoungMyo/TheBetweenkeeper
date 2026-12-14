@@ -5632,3 +5632,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "응 진행해줘"
 **AI Response**: 행 원인은 본문 RefCounted 객체가 지역 변수라 _initialize 종료 때 코루틴이 소멸한 것. 멤버 변수로 보관해 해결. 체인 probe 14/0 통과 (씬 전환 켬). verify_all 에 scene_chain 단계 편입. TEST.md END-TEST-70 AUTO_PASS, 보고서 12절 갱신. verify_all: general 528/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. git diff --check 통과. 남음: END-TEST-71 (ESC · 실제 키 · 버튼 노출) HUMAN_REQUIRED.
 **Context**: 멀티 엔딩 5-4-R1b, END-TEST-70
+
+---
+
+## 5-4-R3 저장 · 정산 결함 수정 (부분)
+**Timestamp**: 2026-12-14T16:19:13+09:00
+**User Input**: "5-4-R3 저장·정산 결함 수정 지시 (기준 6bcd3ce)"
+**AI Response**: QA-01 (빈 배열 기록, 무효 제공자는 같은 판만), QA-02 (true_locked 잠금 · 새 게임 · 환생 차단), QA-03 (정수 · 양수 ID · 음이 아닌 SP 검사), QA-05 (후보별 판별, 다른 판 대기 저널 차단, I/O 오류 시 실패), QA-06 (CONFIRMED 저장 보존, 완료 저장 실패 시 재시도, true_done 이어하기 제외) 수정. 회귀 테스트 test_ending_recovery_5_4r3 (4건). 수정 전 실패 기록은 남기지 않음. verify_all: general 533/0, SAVE_SAFETY 91/0, probe 4, scene_chain 14/0. 미완: QA-01 가방·UID·선반 좌표 상세, QA-02 UI 노출 검증, QA-06 POST 쓰기 실패 별도 프로세스 검증, scene_chain 확장 (finish_battle · ESC · 재접속).
+**Context**: 멀티 엔딩 5-4-R3, END-TEST-72~77

@@ -1103,3 +1103,14 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-70 | 실제 scene 기반 전체 진엔딩 흐름 (D10 클리어 → INTRO 씬 → 게임 씬 REQUEST → 배달구 → 정산 → POST 씬 → 메인 메뉴, 씬 전환 켬) | `tests/scene/chain_probe.gd` (verify_all `scene_chain` 단계, 14/0) | AUTO_PASS (ESC 입력 · 실제 키 이동 화면은 END-TEST-71) |
 | END-TEST-71 | 실제 화면에서 차단 버튼 노출 여부 · 재접속 후 POST 재생 | 미작성 | HUMAN_REQUIRED |
 | END-TEST-45 | 실제 전체 플레이 | — | 미완료 유지 (HUMAN_REQUIRED) |
+
+## 멀티 엔딩 5-4-R3 저장 · 정산 복구 (2026-12-14)
+
+| ID | 내용 | 실행 근거 | 상태 |
+|---|---|---|---|
+| END-TEST-72 | QA-01 유효한 빈 선반 배열은 그대로 기록, 무효 제공자는 같은 판 배치만 재사용 | `tests/integration/test_ending_recovery_5_4r3.gd` | AUTO_PASS (가방 · UID · 선반 좌표 상세 비교는 미구현) |
+| END-TEST-73 | QA-03 정수 · 양수 run_id · 음이 아닌 SP 검사, JSON 왕복 정수 허용 | 같은 파일 | AUTO_PASS |
+| END-TEST-74 | QA-05 백업만 남은 다른 판 보존, 다른 판 대기 저널이 있으면 새 지급 차단 | 같은 파일 | AUTO_PASS |
+| END-TEST-75 | QA-06 지급 후 CONFIRMED 저장은 정리 · 복구에서 삭제되지 않음 | 같은 파일 | AUTO_PASS |
+| END-TEST-76 | QA-02 INTRO 저장 실패 잠금 (`true_locked`) 의 버튼 · 핸들러 · 실제 연결 신호 검증 | 미작성 (코드만 반영) | NOT_TESTED |
+| END-TEST-77 | scene_chain 에 finish_battle 자연 종료 · ESC · 비어 있지 않은 REQUEST 재접속 추가 | 미작성 | NOT_TESTED |

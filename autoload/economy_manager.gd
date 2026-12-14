@@ -28,6 +28,8 @@ var true_phase := "NONE"
 var true_plan: Dictionary = {}
 ## END-QA-07: 런 시작 때 고정한 진엔딩 자격 (저장 키 true_eligible, 없으면 false)
 var true_eligible := false
+## R3 QA-02: INTRO 저장 실패 · 재시도 동안 일반 정산 잠금 (실행 중에만 유지, 저장하지 않음)
+var true_locked := false
 ## 주문서 정리처럼 자동으로 적재되는 경로가 출처를 덮어쓸 때만 쓴다 ("auto"). 빈 문자열이면 ItemManager.action_source 를 본다
 var ending_source_override := ""
 ## 판 번호 (저장 복사로 같은 판의 포인트를 두 번 받지 않도록 MetaService 가 기억한다). 0 이면 아직 없음
@@ -52,6 +54,7 @@ func _init() -> void:
 func reset_run(enable_v22 := false) -> void:
 	true_phase = "NONE"
 	true_plan = {}
+	true_locked = false
 	true_eligible = TrueEnding.pin_at_run_start(MetaService.codex_endings, DebugPlay.active)  # END-QA-07: 런 시작 때 자격 고정
 	ending_choice = {}
 	final_ending = ""

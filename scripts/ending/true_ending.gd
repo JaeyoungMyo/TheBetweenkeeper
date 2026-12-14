@@ -128,7 +128,7 @@ static func sanitize_plan(v: Variant) -> Dictionary:
 		return {}
 	var d: Dictionary = v
 	for k in ["run_id", "sp", "rebirth"]:
-		if not (d.get(k) is int or d.get(k) is float):
+		if not (d.get(k) is int or d.get(k) is float) or not integral(d.get(k)):
 			return {}
 	for k in ["endings", "fragments", "candidates"]:
 		if not (d.get(k) is Array):
@@ -138,8 +138,17 @@ static func sanitize_plan(v: Variant) -> Dictionary:
 
 
 ## 지급 전 검증: 계획이 있고, 같은 판 (run_id · SP 일치), T00 이 아직 없고, 지급 대상이 T00 뿐이다
+## R3 QA-03: 정수 값인지 (JSON 왕복의 정수값은 허용, 소수부 · 문자 · 불리언 · 무한대는 거부)
+static func integral(v: Variant) -> bool:
+	if v is int:
+		return true
+	return v is float and is_finite(v) and v == floor(v)
+
+
 static func plan_valid(plan: Dictionary, run_id: int, sp: int, owned: Array) -> bool:
-	if plan.is_empty() or TARGET in owned or run_id == 0 or sp < 0:
+	if plan.is_empty() or TARGET in owned or run_id <= 0 or sp < 0:
+		return false
+	if not integral(plan.get("run_id")) or not integral(plan.get("sp")) or not integral(plan.get("rebirth")):
 		return false
 	if int(plan.get("run_id", -1)) != run_id or int(plan.get("sp", -1)) != sp:
 		return false
