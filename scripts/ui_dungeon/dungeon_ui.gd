@@ -639,6 +639,10 @@ func _on_run_cleared() -> void:
 	_running = false
 	_run_outcome = "clear"
 	_clear_ev = EndingRules.evaluate(_clear_inputs())
+	# 진엔딩 (5-3a): 자격이 있으면 T00 전반부로 간다. 일반 선택 · 정산 · 지연 전환은 하지 않는다 (중복 정산 방지)
+	if TrueEnding.route_clear(MetaService.codex_endings, "clear", DebugPlay.active, TrueEnding.ENTRY_ENABLED) == "INTRO":
+		_begin_true_intro()
+		return
 	if EndingRules.needs_choice(_clear_ev):
 		EconomyManager.ending_choice = {"ev": _clear_ev, "sel": ""}
 		_open_ending_choice(true)
@@ -653,6 +657,28 @@ func _clear_inputs() -> Dictionary:
 
 
 ## 선택 화면 (정산 전). save_first 이면 대기 상태를 먼저 판 저장에 남긴다. 저장 실패 시 화면에 알리고 확정 때 다시 저장한다
+## 진엔딩 전반부 시작: INTRO 저장이 성공한 뒤에만 재생한다. 실패하면 재생하지 않고 오류를 보여 준다 (판 보존)
+func _begin_true_intro() -> void:
+	if not TrueEnding.begin_intro_save():
+		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인해 주세요")
+		return
+	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 이어하기: 진엔딩 전반부 저장 → CUT01~04 다시 재생
+func resume_true_intro() -> void:
+	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
+	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 이어하기: 마지막 요청 중 저장 → 창고의 마지막 요청 모드로 직접 복귀 (전반부 재생 생략)
+func resume_true_request() -> void:
+	if room != null:
+		room.enter_last_request()
+
+
 func _open_ending_choice(save_first: bool) -> void:
 	var saved := true
 	if save_first:

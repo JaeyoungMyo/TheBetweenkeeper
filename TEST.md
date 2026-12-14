@@ -1058,3 +1058,9 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 근거: tests/integration/test_last_request_input.gd 5건. 일시정지 메뉴 · 저장 오류 안내 · 도감 · 설정은 숨기지 않고 HUD (스킬 바 · 던전 UI) 만 숨김, 종료 시 복구. 일시정지 중 이동 · 완료 없음, 계속하기 뒤 이동 가능. 설정 패널 열림. Space · 클릭으로 완료 안 됨. 재시도 직후 내부에서 자동 재완료 없음.
 - 정정: 이전 구현은 창고의 CanvasLayer 전체를 숨겨 일시정지 · 저장 오류 안내까지 숨길 수 있었다. 이번에 메뉴와 안내 라벨을 숨기지 않도록 고쳤다.
 
+### END-TEST-58 진엔딩 D10 분기 · INTRO / REQUEST 저장 연결 (5-3a, 자동 테스트)
+- 상태: AUTO_PASS (분기 판정 순수 함수 + 격리 저장 경로). ENTRY_ENABLED=false 유지로 실제 D10 진입은 아직 일어나지 않음.
+- 근거: tests/unit/test_true_ending_route.gd (분기 · 이어하기 복구 경로 매핑), tests/integration/test_true_ending_intro_flow.gd (INTRO 저장 · 판 저장 지점 · REQUEST 저장 · 저장 실패 시 INTRO/NONE 복원, 정산 없음).
+- 미검증 (5-3a 범위 밖 또는 자동화 불가): D10 클리어 경로 실제 호출 (dungeon_ui `_begin_true_intro`), ending 씬의 `_finish_true_intro` 씬 전환, INTRO 저장 실패 후 재시도 UI (현재 재시도 버튼 없음, 5-3b 과제).
+- 정정 대상 아님: test_true_ending 등 기존 테스트가 출력하는 "Parse JSON failed ... broken" 로그는 기존 손상 저장 테스트의 의도된 출력이다 (변경 전과 동일).
+

@@ -5576,3 +5576,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **AI Response**: C: HUD 숨김이 CanvasLayer 전체를 가리던 문제 (일시정지 · 저장 오류 안내 포함) 를 찾아 HUD 자식만 숨기도록 정정. 일시정지 · 설정 · 증강 · 디버그 · 저장 오류 안내는 유지. 입력 테스트 5건 추가 (END-TEST-57): ESC 일시정지 중 이동 · 완료 없음, 계속하기 뒤 이동, 설정 열림, Space · 클릭 완료 없음, 재시도 후 자동 재완료 없음. E: 선반 9칸 이상 밀집 도달 테스트 추가. 기존 HUD 가시성 테스트의 기대를 새 규칙에 맞게 갱신 (기대값 완화 아님, 메뉴 제외 규칙 명시). 검증: verify_all VERIFY OK (일반 503 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4). 씬 로드 오류 0 (storage_room, main_menu, ending).
 **Context**: 멀티 엔딩 v0.20.0 5-2 전체 완료 (aidlc-docs/ending/multi-ending-v020.md 14.3절, TEST.md END-TEST-48~57)
 
+---
+
+## 5-3a: D10 진엔딩 분기 · INTRO / REQUEST 저장 연결
+**Timestamp**: 2026-12-15T03:00:00+09:00
+**User Input**: "go with 5-3a"
+**AI Response**: TrueEnding.route_clear 분기 (ENTRY_ENABLED 로 게이트, 기본 false 유지), D10 클리어에서 자격 시 선택 · 정산 전에 INTRO 저장 후 전반부 재생. 전반부 종료 시 REQUEST 저장 후 판으로 복귀 (정산 없음). 이어하기 intro / request 복구 경로. 저장 스키마 변경 없음 (기존 true_ending 키 + point 문자열). 실패 시 phase 복원. 테스트 신규 2 파일 (분기 · 저장 실패 보호, 격리 경로). 검증: verify_all VERIFY OK (일반 511 실패 0, 저장 안전 91 실패 0, 프로세스 재실행 4), 씬 로드 오류 0 (storage_room, main_menu, ending, game). 미구현: INTRO 실패 재시도 버튼, 실제 D10 경로 호출 테스트, ending 씬 전환 테스트, CONFIRMED · 영구 정산 (5-3b), 후반부 (5-3c).
+**Context**: 멀티 엔딩 v0.20.0 5-3a (aidlc-docs/ending/multi-ending-v020.md 15절, TEST.md END-TEST-58)
+

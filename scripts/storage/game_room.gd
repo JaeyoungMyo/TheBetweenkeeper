@@ -39,6 +39,12 @@ func _continue_game(ui: DungeonUi) -> void:
 		ui.resume_ending_choice()
 	elif d["point"] == "dungeon_clear":
 		ui.resume_at_village(d.get("sleep_left"))
+	elif TrueEnding.resume_kind(str(d["point"])) == "intro":
+		# 진엔딩 전반부 중 저장: CUT01 부터 다시 재생 (반복 허용, 정산 없음)
+		ui.resume_true_intro()
+	elif TrueEnding.resume_kind(str(d["point"])) == "request":
+		# 마지막 요청 중 저장: 판 상태를 그대로 두고 요청 모드로 직접 복귀 (일반 진행 재개 금지)
+		ui.resume_true_request()
 	else:
 		ui.resume_next_dungeon()
 

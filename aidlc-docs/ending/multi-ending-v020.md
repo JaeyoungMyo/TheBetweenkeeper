@@ -287,3 +287,12 @@
 - 5-2 완료 판정: 자동 검증 범위 (END-TEST-48~57) 전부 AUTO_PASS. 남은 PC 확인은 END-TEST-49 (문구 창 · 포탈 · 페이드 체감 · ESC 실제 입력), END-TEST-52 (임시 배경), END-TEST-53 (도감 포커스 표시).
 - 5-3 착수 전 확인 항목: 실패 안내가 페이드 레이어 (50) 위에 보이는지, 완료 후 저장 실패 시 retry 가 페이드와 입력을 복구하는지, G (T00 지급 자격) 를 실제 진입과 함께 재확인.
 
+## 15. 5-3a 구현 기록 (D10 진엔딩 분기 · INTRO / REQUEST 저장 연결)
+- 분기: `TrueEnding.route_clear(owned, outcome, debug, entry_on)`. 자격이 있고 entry_on 이면 "INTRO". `DungeonUi._on_run_cleared` 가 선택 창 · 정산보다 먼저 판정하므로 일반 정산 · 4초 지연 전환과 겹치지 않는다. owned 는 정산 전 메타 (판 시작 시점) 라서 이번 판에 얻은 마지막 H 는 포함되지 않는다.
+- INTRO 저장: `TrueEnding.begin_intro_save()` → phase INTRO + 판 저장 point `true_intro`. 성공한 뒤에만 `ending.tscn` (source `true_intro`, part a) 으로 간다. 실패 시 phase NONE 복원, 재생 없음, 정산 없음.
+- 전반부 종료: 메인 메뉴로 가지 않는다. `TrueEnding.advance_to_request_save()` → phase REQUEST + point `true_request`. 성공 시 게임 씬 (continue). 실패 시 phase INTRO 복원, 재생 화면에서 다시 누르면 재시도.
+- 이어하기: `game_room._continue_game` 이 `TrueEnding.resume_kind(point)` 로 분기. intro → 전반부 CUT01 부터 재생. request → `enter_last_request()` (일반 진행 재개 없음).
+- 저장 스키마: 변경 없음. 기존 `true_ending` 키와 point 문자열만 추가. 정산 계획은 이번 단계에서 저장하지 않는다 (5-3b 에서 CONFIRMED 시점에 결정).
+- 미구현 (5-3b 이관): INTRO 저장 실패 후 재시도 버튼 (현재는 오류 안내만), REQUEST 중 위치 보존 정책 확인, CONFIRMED 저장 · 영구 정산, 후반부 CUT05~10.
+- ENTRY_ENABLED 는 false 유지. 5-3 최종 활성화는 5-3b · 5-3c 완료 뒤.
+

@@ -3,6 +3,7 @@
 # 판 클리어 출처에서만 판 기록 크레딧을 올린다. 다시 보기는 기록을 바꾸지 않는다.
 extends Control
 
+const GAME_SCENE := "res://scenes/game/game.tscn"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 ## 씬이 열린 직후 이 시간 동안 입력을 받지 않는다 (직전 버튼 입력이 첫 컷을 넘기지 않게)
 const ENTRY_GUARD_MSEC := 400
@@ -34,7 +35,7 @@ func _ready() -> void:
 	var req := EndingPlayback.take_request()
 	_source = str(req.get("source", "clear"))
 	_id = str(req.get("id", EconomyManager.final_ending if EconomyManager.final_ending != "" else "N00"))
-	_cuts = EndingPlayback.cuts_for(_id, bool(req.get("special", false)), bool(req.get("full", true)))
+	_cuts = EndingPlayback.cuts_for(_id, bool(req.get("special", false)), bool(req.get("full", true)), str(req.get("part", "")))
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -195,7 +196,21 @@ func _finish() -> void:
 
 
 func _leave() -> void:
+	if _source == "true_intro":
+		_finish_true_intro()
+		return
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## 진엔딩 전반부 끝 (5-3a): 메인 메뉴로 가지 않고 REQUEST 를 저장한 뒤 판으로 돌아간다. 정산은 하지 않는다.
+## 저장 실패 시 재생을 끝내지 않고 같은 자리에서 다시 누르면 재시도한다.
+func _finish_true_intro() -> void:
+	if TrueEnding.advance_to_request_save():
+		GameSession.continue_requested = true
+		get_tree().change_scene_to_file(GAME_SCENE)
+		return
+	_finished = false
+	_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 
 
 func _exit_tree() -> void:
