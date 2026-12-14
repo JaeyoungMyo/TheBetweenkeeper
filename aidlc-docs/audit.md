@@ -6023,3 +6023,11 @@ git diff --check 실행.
 **User Input**: "[중앙 총괄 → Claude] P-04A 튜토리얼 독립 스킵 보완. 최초 자동 튜토리얼에만 기존 UI 스타일의 '튜토리얼 건너뛰기' 버튼 제공. 새 아트 · 전역 단축키 없음. 기본 포커스는 건너뛰기에 두지 않음. 건너뛰기와 완료는 같은 종료 경로로 던전 1 에 한 번 진입, 연습 아이템 · 상태 미이월, 다음 새 게임에서 자동 튜토리얼 반복 없음, 미수행 보상 미지급. 수동 메뉴 튜토리얼 복귀 유지. 확인 후 해당 브랜치에만 push, master 병합 · PR · 강제 push · 버전 변경 금지."
 **AI Response**: tutorial_storage.gd 에 건너뛰기 버튼 (next_scene 이 던전 1 인 경우에만 표시), _on_skip_pressed → _finish_tutorial(true) 로 완료와 같은 경로 사용 (mark_tutorial_done, 2.5초 후 _leave_tutorial). 던전 진입 시 _reset_practice_state (경제 · 아이템 · 던전 초기화, 메인 메뉴 새 게임과 같은 순서). 추가 테스트 tests/unit/test_tutorial_skip.gd (3건), run_tests.gd 등록. 임시 씬 체인 (Xvfb): 최초 → 프롤로그 스킵 → 튜토리얼 (기본 포커스 없음, step 0) → 건너뛰기 → 던전 1, 다음 새 게임은 던전 1 직행 (임시 도구 삭제). TEST.md PRO-P4-07 갱신, PRO-P4-09·10 추가. 미확인: PC 실기 버튼 조작, 프롤로그 정상 종료 × 건너뛰기 실제 씬 체인.
 **Context**: P-04A. TEST.md PRO-P4-07, 09, 10. 저장 스키마 무변경 (기존 tutorial_done 사용), 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정, master 병합 · PR · ship.sh 없음.
+
+---
+
+## P-05 도감 프롤로그 다시 보기 (claude/prologue-gallery-v1)
+**Timestamp**: 2026-12-15T08:45:00+09:00
+**User Input**: "[중앙 총괄 → Claude] P-05 재개 승인. 기준 origin/master e840ae9, 새 브랜치 claude/prologue-gallery-v1. 도감에 독립 '프롤로그 다시보기' 진입점, 시청 표시 없이 접근, 읽기 전용, 완주·스킵·오류 모두 도감으로 한 번만 복귀, 선택 위치 · 포커스 · BGM 복원, 진행 · 튜토리얼 · 판 불변. prologue_seen 중복 신설 · 변경 금지. 해당 브랜치만 push, master · PR · 버전 · ship.sh · 원화 · ART_TASK.md · PROJECT_CONTROL.md 금지, P-06 금지."
+**AI Response**: codex_panel.gd 에 여섯째 탭 '프롤로그' (PROLOGUE_TAB=5, 칸 없이 버튼 하나) 추가. 버튼은 기존 prologue.tscn 재생기를 도감 위에 겹쳐 띄우고 (autoplay 끔, 최초 자동 호스트 미호출), 종료 신호에서 재생기를 제거하고 같은 탭 · 포커스로 복귀. 재생 중에는 도감 입력을 받지 않음 (ESC 는 재생기 스킵). BgmService.set_suspended 로 BGM 일시정지 · 복원. prologue_seen · tutorial_done 은 읽거나 쓰지 않음. 테스트 tests/unit/test_prologue_gallery.gd 3건. 임시 씬 체인 (Xvfb): 도감 → 프롤로그 → ESC 스킵 → 도감 복귀 확인 후 도구 삭제. 전체 테스트 결과는 커밋 전 기록. 미확인: 실제 PC BGM·포커스·입력 (PRO-P5-05~07).
+**Context**: P-05 도감 프롤로그 다시 보기. TEST.md PRO-P5-01~07. 저장 스키마 무변경, 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정, master 병합 · PR · ship.sh 없음, P-06 미착수.

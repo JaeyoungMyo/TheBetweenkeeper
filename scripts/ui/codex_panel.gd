@@ -4,7 +4,7 @@
 class_name CodexPanel
 extends Control
 
-const TABS := ["아이템", "주문서", "스킬", "증강", "엔딩"]
+const TABS := ["아이템", "주문서", "스킬", "증강", "엔딩", "프롤로그"]
 ## 주문서 탭: 효과 표 (효과 id, 이름, 설명). 발동하면 기록된다
 const SCROLL_DESC := {
 	"speed_x2": "30초 동안 이동 속도 2배",
@@ -61,6 +61,12 @@ var _replay_special_btn: Button
 var _replay_note: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 const ENDING_TAB := 4
+## 프롤로그 다시보기 (P-05): 읽기 전용. 시청 표시 · 진행과 무관하게 항상 연다. 재생기는 도감 위에 겹쳐 띄우고 끝나면 제거한다
+const PROLOGUE_TAB := 5
+const PROLOGUE_SCENE := "res://scenes/prologue/prologue.tscn"
+const PROLOGUE_TIMELINE := "res://scripts/prologue/prologue_player.gd"
+var _playing := false
+var _prologue_btn: Button
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
 var closed_frame := -1
 signal closed
@@ -225,6 +231,19 @@ func refresh() -> void:
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
 	if _tab == 4:
 		_summary.text = EndingCodex.summary(MetaService.codex_endings, MetaService.ending_fragments)
+	if _tab == PROLOGUE_TAB:
+		_summary.text = "프롤로그  다시 보기"
+		_entries = []
+		_prologue_btn = Button.new()
+		_prologue_btn.text = "프롤로그 다시 보기"
+		_prologue_btn.focus_mode = Control.FOCUS_ALL
+		_prologue_btn.custom_minimum_size = Vector2(360, 48)
+		_prologue_btn.pressed.connect(_play_prologue)
+		_list.add_child(_prologue_btn)
+		_scroll.scroll_vertical = 0
+		_select(0)
+		_prologue_btn.call_deferred("grab_focus")
+		return
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -420,6 +439,9 @@ func _show_detail(e: Dictionary) -> void:
 	if _tab == 4:
 		_show_ending_detail(e)
 		return
+	if _tab == PROLOGUE_TAB:
+		_show_prologue_detail()
+		return
 	_update_replay({})
 	var got: bool = e.get("got", false)
 	var tex: Texture2D = e.get("tex") if got else null
@@ -511,7 +533,8 @@ func _close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	# 프롤로그 재생 중에는 도감 입력을 받지 않는다 (ESC 는 재생기가 스킵으로 처리)
+	if not visible or _playing:
 		return
 	# 엔딩 탭 키보드 다시 보기 (I). 기존 방향키 · 확인 · 취소 키만 쓴다. 다른 탭 · 목록 조작은 그대로
 	if _tab == ENDING_TAB and _keyboard_replay(event):
@@ -579,6 +602,19 @@ func _show_ending_detail(e: Dictionary) -> void:
 	_update_replay(e)
 
 
+## 프롤로그 탭 카드: 기록과 무관한 읽기 전용 안내
+func _show_prologue_detail() -> void:
+	_update_replay({})
+	_d_icon.texture = null
+	_d_drawn.visible = false
+	_d_q.visible = false
+	_d_name.text = "프롤로그"
+	_d_tag.text = "언제든 다시 볼 수 있어요"
+	_d_tag.add_theme_color_override("font_color", LAVENDER)
+	_d_tag_box.add_theme_stylebox_override("panel", _flat(Color(0.18, 0.15, 0.26), Color(0, 0, 0, 0), 0, 10, 5))
+	_d_desc.text = "처음 새 게임을 시작할 때 나오는 도입 장면입니다. 다시 봐도 진행, 튜토리얼, 저장 상태는 바뀌지 않아요."
+
+
 ## 다시 보기 버튼 상태. 보유한 엔딩만 켜지며 조각 · 미구현 T00 은 버튼이 없다
 func _update_replay(e: Dictionary) -> void:
 	var is_ending := not e.is_empty() and str(e.get("kind", "")) == "ending"
@@ -621,6 +657,36 @@ func _on_replay(special: bool) -> void:
 		return
 	EndingPlayback.request_replay(id, special, _sel)
 	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
+## 프롤로그 다시 보기: 재생기를 도감 위에 올리고, 끝나면 (완주 · 스킵 · 오류 모두) 한 번만 도감으로 돌아온다
+func _play_prologue() -> void:
+	if _playing:
+		return
+	_playing = true
+	var player: Control = load(PROLOGUE_SCENE).instantiate()
+	player.autoplay = false
+	add_child(player)
+	player.finished.connect(_on_prologue_finished.bind(player), CONNECT_ONE_SHOT)
+	BgmService.set_suspended(true)
+	player.start(load(PROLOGUE_TIMELINE).load_timeline())
+
+
+func _on_prologue_finished(reason: String, player: Control) -> void:
+	if not _playing:
+		return
+	_playing = false
+	if is_instance_valid(player):
+		remove_child(player)
+		player.queue_free()
+	BgmService.set_suspended(false)
+	if reason != "completed" and reason != "skipped":
+		push_warning("프롤로그 다시 보기 오류: %s" % reason)
+	# 탭 · 칸 (프롤로그 탭은 한 칸) 을 그대로 두고 버튼에 포커스를 돌린다
+	_set_tab(PROLOGUE_TAB)
+	if is_instance_valid(_prologue_btn):
+		_prologue_btn.call_deferred("grab_focus")
 
 
 ## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
