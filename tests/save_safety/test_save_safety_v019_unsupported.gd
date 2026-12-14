@@ -41,6 +41,21 @@ func _write_enc(p: String, text: String) -> void:
 	SaveService._write_text(p, text)
 
 
+## 작업 슬롯 전부를 디렉터리로 막는다 (재할당으로 빠져나갈 수 없게). 해제는 _unblock_slots
+func _block_slots(base: String) -> void:
+	for si in range(0, SafeStore.WORK_SLOTS):
+		var slot: String = base if si == 0 else "%s.%d" % [base, si]
+		DirAccess.make_dir_recursive_absolute(_abs(slot))
+		_write_bytes(slot + "/blocker", "x")
+
+
+func _unblock_slots(base: String) -> void:
+	for si in range(0, SafeStore.WORK_SLOTS):
+		var slot: String = base if si == 0 else "%s.%d" % [base, si]
+		DirAccess.remove_absolute(_abs(slot + "/blocker"))
+		DirAccess.remove_absolute(_abs(slot))
+
+
 func _write_raw(p: String, buf: PackedByteArray) -> void:
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	f.store_buffer(buf)
@@ -176,13 +191,11 @@ func test_preservation_write_failure_keeps_original_and_fails_save() -> void:
 	var before := _bytes(p)
 	# 보존 쓰기 실패 주입: 보존 대상 임시 경로를 비어 있지 않은 디렉터리로 막는다
 	var blocked := SafeStore.copying_of(p + UNSUP + ".001")
-	DirAccess.make_dir_recursive_absolute(_abs(blocked))
-	_write_bytes(blocked + "/blocker", "x")
+	_block_slots(blocked)
 	expect(not _commit_run(p, "m2"), "save fails when preservation cannot write")
 	expect(_bytes(p) == before, "original unsupported main kept byte-identical")
 	expect(_unsupported_files(p).is_empty(), "no partial preserved copy")
-	DirAccess.remove_absolute(_abs(blocked + "/blocker"))
-	DirAccess.remove_absolute(_abs(blocked))
+	_unblock_slots(blocked)
 	expect(_commit_run(p, "m2") and _marker_of(p) == "m2", "retry after storage works")
 	expect(_unsupported_files(p).size() == 1, "exactly one preserved copy after retry")
 

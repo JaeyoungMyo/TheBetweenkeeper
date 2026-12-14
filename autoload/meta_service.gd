@@ -302,7 +302,8 @@ func reset_all() -> void:
 	if not DebugPlay.active:
 		SafeStore.remove(path)
 		SafeStore.remove(SafeStore.tmp_of(path))
-		SafeStore.remove(SafeStore.writing_of(path))
+		for w in SafeStore.scratch_files(path):
+			SafeStore.remove(w)
 		SafeStore.remove(SafeStore.bak_of(path))
 
 

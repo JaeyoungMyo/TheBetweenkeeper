@@ -75,6 +75,21 @@ func _commit_failing(p: String) -> bool:
 	return SafeStore.commit(p, func(q: String) -> bool: return false, func(q: String) -> int: return _check(q))
 
 
+## 작업 슬롯 전부를 디렉터리로 막는다 (재할당으로 빠져나갈 수 없게). 해제는 _unblock_slots
+func _block_slots(base: String) -> void:
+	for si in range(0, SafeStore.WORK_SLOTS):
+		var slot: String = base if si == 0 else "%s.%d" % [base, si]
+		DirAccess.make_dir_recursive_absolute(_abs(slot))
+		_write_raw_text(slot + "/blocker", "x")
+
+
+func _unblock_slots(base: String) -> void:
+	for si in range(0, SafeStore.WORK_SLOTS):
+		var slot: String = base if si == 0 else "%s.%d" % [base, si]
+		DirAccess.remove_absolute(_abs(slot + "/blocker"))
+		DirAccess.remove_absolute(_abs(slot))
+
+
 func _write_raw_text(p: String, text: String) -> void:
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	f.store_string(text)
@@ -182,15 +197,11 @@ func test_p3_unsupported_tmp_preservation_failure_keeps_tmp() -> void:
 	SaveService._write_text(SafeStore.tmp_of(p), _encoded("future", 6))
 	var future_bytes := _bytes(SafeStore.tmp_of(p))
 	var blocked := SafeStore.copying_of(SafeStore.tmp_of(p) + UNSUP + ".001")
-	DirAccess.make_dir_recursive_absolute(_abs(blocked))
-	var f := FileAccess.open(blocked + "/blocker", FileAccess.WRITE)
-	f.store_string("x")
-	f.close()
+	_block_slots(blocked)
 	expect(not SaveService.abandon_run(), "new game fails when the unsupported tmp cannot be preserved")
 	expect(_bytes(SafeStore.tmp_of(p)) == future_bytes, "unsupported tmp kept byte-identical")
 	expect(_unsupported_files(p).is_empty(), "no partial preserved copy")
-	DirAccess.remove_absolute(_abs(blocked + "/blocker"))
-	DirAccess.remove_absolute(_abs(blocked))
+	_unblock_slots(blocked)
 
 
 func test_p3_valid_main_and_unsupported_tmp_autosave_preserves_tmp() -> void:

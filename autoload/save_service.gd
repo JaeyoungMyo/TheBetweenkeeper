@@ -43,10 +43,9 @@ func _write_run(data: Dictionary) -> bool:
 		DebugPlay.save_present = true
 		return true
 	var expect := JSON.stringify(data)
-	var work := SafeStore.writing_of(path)
 	return SafeStore.commit(path,
 		func(p: String) -> bool: return _write_text(p, text),
-		func(p: String) -> int: return _run_check(p, expect if p == work else ""))
+		func(p: String) -> int: return _run_check(p, expect if SafeStore.is_work_slot(p, SafeStore.writing_of(path)) else ""))
 
 
 func _write_text(p: String, text: String) -> bool:
@@ -272,10 +271,9 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool) 
 	var cfg := ConfigFile.new()
 	for key in expect:
 		cfg.set_value("settle", key, expect[key])
-	var work := SafeStore.writing_of(settle_path)
 	var recorded := SafeStore.commit(settle_path,
 		func(q: String) -> bool: return cfg.save(q) == OK,
-		func(q: String) -> int: return _settle_check(q, expect if q == work else {}))
+		func(q: String) -> int: return _settle_check(q, expect if SafeStore.is_work_slot(q, SafeStore.writing_of(settle_path)) else {}))
 	if not recorded:
 		return false
 	MetaService.save_error = false

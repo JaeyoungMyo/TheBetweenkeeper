@@ -5479,3 +5479,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 v0.19.0 저장 안전 3차 보완 작업을 진행한다. (Codex 재현 P0: 정상 .tmp 단독 복구본 삭제, P1: 미지원 .tmp 보존 없이 삭제)"
 **AI Response**: 신규 쓰기 작업 파일 (.writing) 과 복사 작업 파일 (.copying) 을 복구 후보와 분리했다. 설치 확정 전에는 본 파일 · 백업 · .tmp 를 건드리지 않고, 구버전 .tmp 는 설치 뒤에만 정리한다. 미지원 .tmp 는 보존 정책을 따른다. 정산 기록은 none 일 때만 계속하기 · 새 정산을 허용하고 broken 은 차단하며 기록을 지우지 않는다. 신규 테스트 12개 (test_save_safety_v019_p3.gd), 별도 프로세스 재시작 검증 (restart_probe.gd), 검증 게이트 (tools/verify_all.sh, ship.sh 연결), 게이트 테스트 (tests/tools/test_verify_gate.sh, 6/0), Windows 러너 격리 (run_tests.cmd, 정적 검토). 결과: 일반 회귀 394/0, 저장 안전 70/0, 재시작 검증 통과. 수정 전 빨간불은 새 함수 이름 때문에 파싱 실패로만 확인했다. 미검증: Windows 실행, 디스크 고갈, 권한 오류, 정산 기록 재시작. 기획 확인 필요: PLAN-07 (정산 기록 버전), PLAN-08 (복구 불가 원본 최종 보존 정책). ship.sh 는 실행하지 않았다 (master push 포함).
 **Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 3차 보완 절, TEST.md 저장 안전 3차 보완 항목)
+
+---
+
+## 저장 안전 4차 최소 보완 (작업 파일 경로 충돌 · CMD 분기)
+**Timestamp**: 2026-12-14T08:30:00+09:00
+**User Input**: "아공간 관리인 v0.19.0 저장 안전 4차 최소 보완 작업을 진행한다. (Codex 독립 QA: SAVE-R04-A 미래 .copying 삭제, SAVE-R04-B run_tests.cmd 괄호 없는 & 분기)"
+**AI Response**: 작업 파일 (.writing, .copying) 은 기본 이름이 비어 있으면 그 이름을, 아니면 .1 ~ .7 빈 슬롯을 고른다 (상한 8). 기존 파일과 디렉터리는 상태와 관계없이 지우지 않는다. 슬롯이 없으면 원본을 건드리지 않고 안전 실패한다. 이번 작업이 만든 파일만 정리한다. 검사 콜백은 is_work_slot 으로 기대 본문 대상을 고른다. 보존 쓰기 실패 주입 테스트 2개는 작업 경로 하나 대신 슬롯 8개를 모두 막도록 바꿨다 (기대값 동일). 신규 회귀 테스트 10개 (test_save_safety_v019_r4.gd). tools/run_tests.cmd 를 괄호 블록과 ERRORLEVEL 저장 구조로 다시 썼다. Windows 실행 환경이 없어 정적 검토만 했고, 실기기 항목 WIN-SAVE-03 · WIN-SAVE-04 를 TEST.md 에 추가했다. 결과: 저장 안전 80/0, 일반 회귀 394/0, verify_all.sh 실제 실행 0, 게이트 테스트 6/0. 수정 전 재현은 399b14c 임시 복사본에서 실행했으나 무응답으로 중단되어 실패 지점을 확정하지 못했다. 미검증: Windows 실행, 작업 슬롯 확보와 생성 사이의 경쟁 조건 (Godot 에 배타 생성 API 없음). PLAN-07 · PLAN-08 은 기획 확인 대기. ship.sh 원본은 실행하지 않았다.
+**Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 4차 최소 보완 절, TEST.md WIN-SAVE-03 · WIN-SAVE-04)

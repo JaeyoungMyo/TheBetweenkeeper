@@ -41,6 +41,26 @@ static func copying_of(dst: String) -> String:
 	return dst + SUFFIX_COPY
 
 
+## 작업 파일 슬롯 수. 기본 이름이 비어 있지 않으면 .1 · .2 … 순서로 빈 슬롯을 고른다 (상한까지만, 무제한 탐색 없음)
+const WORK_SLOTS := 8
+
+
+## 이번 작업이 쓸 빈 작업 경로를 고른다. 기존 파일 · 디렉터리는 상태와 관계없이 건드리지 않는다. 빈 슬롯이 없으면 "" (안전 실패)
+static func _claim(base: String) -> String:
+	for i in range(0, WORK_SLOTS):
+		var p := base if i == 0 else "%s.%d" % [base, i]
+		if not exists(p):
+			return p
+	return ""
+
+
+## 작업 파일인지 (기본 이름 또는 그 번호 슬롯). 검사 콜백이 기대 본문 비교 대상을 고를 때 쓴다
+static func is_work_slot(q: String, base: String) -> bool:
+	if q == base:
+		return true
+	return q.begins_with(base + ".") and q.substr(base.length() + 1).is_valid_int()
+
+
 static func bak_of(path: String) -> String:
 	return path + SUFFIX_BAK
 
@@ -57,7 +77,11 @@ static func candidates(path: String) -> Array:
 
 ## 작업 파일 목록 (정리 대상). 복구 후보가 아니므로 판 정리 때만 쓴다
 static func scratch_files(path: String) -> Array:
-	return [writing_of(path), copying_of(path), copying_of(bak_of(path))]
+	var out := []
+	for base in [writing_of(path), copying_of(path), copying_of(bak_of(path))]:
+		for i in range(0, WORK_SLOTS):
+			out.append(base if i == 0 else "%s.%d" % [base, i])
+	return out
 
 
 static func _abs(path: String) -> String:
@@ -106,8 +130,8 @@ static func copy(src: String, dst: String) -> bool:
 	f.close()
 	if not read_ok:
 		return false
-	var work := copying_of(dst)
-	if not remove(work):  # 복사 작업 파일은 원본의 사본이라 지워도 원본은 남는다
+	var work := _claim(copying_of(dst))  # 기존 .copying 은 지우지 않고 다른 슬롯을 쓴다
+	if work == "":
 		return false
 	var w := FileAccess.open(work, FileAccess.WRITE)
 	if w == null:
@@ -116,7 +140,7 @@ static func copy(src: String, dst: String) -> bool:
 	var ok := w.get_error() == OK
 	w.close()
 	if not ok or FileAccess.get_file_as_bytes(work) != bytes:
-		remove(work)
+		remove(work)  # 이번 작업이 만든 파일만 정리한다
 		return false
 	if not replace(work, dst):
 		remove(work)
@@ -164,21 +188,12 @@ static func retire(path: String, check: Callable) -> bool:
 	return false
 
 
-## 신규 작업 파일의 잔여물 정리 (이전 쓰기가 중간에 끊긴 흔적). 복구 후보가 아니지만 같은 보존 정책을 따른다
-static func _clear_work(work: String, check: Callable) -> bool:
-	if not exists(work):
-		return true
-	if not retire(work, check):
-		return false
-	return remove(work)
-
-
 ## 쓰기 절차. write(path) -> bool 은 작업 파일 (writing_of) 에 기록하고, check(path) -> Status 는 다시 열어 검증한다.
 ## 기존 본 파일이 정상이면 백업으로 순환한다. 손상 · 미지원이면 보존에 성공한 뒤에만 교체한다. 읽기 불가 원본은 건드리지 않는다.
 ## 구버전 임시본 (.tmp) 은 설치가 확정된 뒤에만 정리한다. 이 함수는 설치 전 실패 시 기존 본 파일 · 백업 · 임시본을 바꾸지 않는다.
 static func commit(path: String, write: Callable, check: Callable) -> bool:
-	var work := writing_of(path)
-	if not _clear_work(work, check):
+	var work := _claim(writing_of(path))  # 기존 .writing 은 상태와 관계없이 지우지 않는다. 빈 슬롯이 없으면 안전 실패
+	if work == "":
 		return false
 	if not bool(write.call(work)) or int(check.call(work)) != Status.OK:
 		remove(work)
