@@ -7,6 +7,7 @@ const TEST_FILES := [
 	"res://tests/save_safety/test_save_safety_v019_unsupported.gd",
 	"res://tests/save_safety/test_save_safety_v019_p3.gd",
 	"res://tests/save_safety/test_save_safety_v019_r4.gd",
+	"res://tests/save_safety/test_save_safety_v019_r5.gd",
 ]
 
 

@@ -184,8 +184,9 @@ func abandon_run() -> bool:
 		DebugPlay.save_text = ""
 		DebugPlay.save_present = false
 		return true
-	# 판 파일 모든 슬롯 (본 파일 · 백업 · .old · 구버전 임시본 · 작업 파일). 읽을 수 없는 원본은 어떤 슬롯도 지우지 않는다
-	var slots := [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)] + SafeStore.scratch_files(path)
+	# 판 파일 슬롯 (본 파일 · 백업 · .old · 구버전 임시본). 읽을 수 없는 원본은 어떤 슬롯도 지우지 않는다
+	# 작업 슬롯 (.writing · .copying 과 번호 슬롯) 은 복구 후보가 아니므로 여기서 읽지도 지우지도 않는다 (SAVE-R05-A)
+	var slots := [path, SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.old_of(path), SafeStore.tmp_of(path)]
 	var check := func(q: String) -> int: return _run_check(q)
 	for p in slots:
 		if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
@@ -195,7 +196,7 @@ func abandon_run() -> bool:
 		if not SafeStore.retire(p, check):
 			return false
 	# 지우기: 백업 계열 · 찌꺼기 → 본 파일 마지막 (중간 실패 시 본 파일이 남아 이전 판이 되살아나지 않게)
-	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path))] + SafeStore.scratch_files(path) + [SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
+	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.tmp_of(path), SafeStore.old_of(path), path]:
 		if not SafeStore.remove(p):
 			return false
 	return true
@@ -304,7 +305,7 @@ func recover_settlement() -> bool:
 func _finish_settlement() -> bool:
 	if not abandon_run():
 		return false
-	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)] + SafeStore.scratch_files(settle_path):
+	for p in [SafeStore.bak_of(settle_path), SafeStore.old_of(SafeStore.bak_of(settle_path)), SafeStore.tmp_of(settle_path), SafeStore.old_of(settle_path)]:
 		if not SafeStore.remove(p):
 			return false
 	return SafeStore.remove(settle_path)

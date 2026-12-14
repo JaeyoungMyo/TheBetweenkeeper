@@ -14,12 +14,19 @@ func _initialize() -> void:
 	var dir := args[1].rstrip("/") + "/"
 	var save := root.get_node("SaveService")
 	save.path = dir + "save.dat"
+	save.settle_path = dir + "settlement.cfg"
+	var meta := root.get_node("MetaService")
+	meta.path = dir + "meta.cfg"
 	var code := 2
 	match args[0]:
 		"tmp_prepare":
 			code = _tmp_prepare(save)
 		"tmp_verify":
 			code = _tmp_verify(save)
+		"settle_prepare":
+			code = _settle_prepare(save, meta)
+		"settle_verify":
+			code = _settle_verify(save, meta)
 		_:
 			print("PROBE_FAIL unknown mode")
 	quit(code)
@@ -60,3 +67,45 @@ func _tmp_verify(save: Node) -> int:
 		return 3
 	print("PROBE_OK tmp_verify")
 	return 0
+
+
+## 정산 완료 (작업 슬롯 외부 충돌 있음) 후 종료. 이 프로세스가 지급과 정리를 끝낸다
+func _settle_prepare(save: Node, meta: Node) -> int:
+	meta.points = 100
+	meta.rebirths = 0
+	meta.save_meta()
+	if not _commit_probe_run(save, "run"):
+		print("PROBE_FAIL settle_prepare: run file")
+		return 3
+	var slot: String = load("res://scripts/save/safe_store.gd").writing_of(save.path) + ".1"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(slot))
+	var f := FileAccess.open(slot + "/keep.txt", FileAccess.WRITE)
+	f.store_string("external")
+	f.close()
+	var done: bool = save.settle_complete(31, 9801, 0, true)
+	if not done or meta.points != 131 or meta.rebirths != 1:
+		print("PROBE_FAIL settle_prepare complete=%s points=%d rebirths=%d" % [done, meta.points, meta.rebirths])
+		return 3
+	print("PROBE_OK settle_prepare")
+	return 0
+
+
+## 새 프로세스: 지급은 한 번만 반영돼 있고, 정산 기록은 없고, 판은 되살아나지 않아야 한다
+func _settle_verify(save: Node, meta: Node) -> int:
+	meta.load_meta()
+	var st: String = save.settlement_state()["state"]
+	var restored: bool = save.has_save()
+	var again: bool = save.recover_settlement()
+	meta.load_meta()
+	if meta.points != 131 or meta.rebirths != 1 or st != "none" or restored or not again:
+		print("PROBE_FAIL settle_verify points=%d rebirths=%d state=%s restored=%s" % [meta.points, meta.rebirths, st, restored])
+		return 3
+	print("PROBE_OK settle_verify")
+	return 0
+
+
+func _commit_probe_run(save: Node, marker: String) -> bool:
+	var ss = load("res://scripts/save/safe_store.gd")
+	var codec = load("res://scripts/save/save_codec.gd")
+	var data := {"version": 5, "point": "dungeon_clear", "dungeon_no": 1, "failures": 0, "augments": [], "bag_size": 2, "tutorial_done": true, "village_visits": 0, "items": [], "shelves": [], "run_sp": 0, "run_rebirth": 0, "marker": marker}
+	return ss.commit(save.path, func(q: String) -> bool: return save._write_text(q, codec.encode(data)), func(q: String) -> int: return save._run_check(q))

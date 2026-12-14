@@ -39,7 +39,7 @@ run_stage() {
 restart_probe() {
   local dir="$work/restart"; mkdir -p "$dir"
   local mode log code
-  for mode in tmp_prepare tmp_verify; do
+  for mode in tmp_prepare tmp_verify settle_prepare settle_verify; do
     log="$work/probe-$mode.log"
     isolated "$work/probe-home" timeout "$TIMEOUT_SEC" "$GODOT" --headless --path . -s res://tests/save_safety/restart_probe.gd -- "$mode" "$dir" >"$log" 2>&1
     code=$?
@@ -60,5 +60,5 @@ fi
 if ! restart_probe; then
   echo "VERIFY FAILED: 프로세스 재실행 단계에서 멈춤"; exit 1
 fi
-echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=2 processes (tmp 재시작)"
+echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=4 processes (tmp·정산 재시작)"
 exit 0

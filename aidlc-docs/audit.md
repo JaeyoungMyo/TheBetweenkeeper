@@ -5487,3 +5487,11 @@ master에는 병합하지 말고 검토 가능한 브랜치 상태로 유지해�
 **User Input**: "아공간 관리인 v0.19.0 저장 안전 4차 최소 보완 작업을 진행한다. (Codex 독립 QA: SAVE-R04-A 미래 .copying 삭제, SAVE-R04-B run_tests.cmd 괄호 없는 & 분기)"
 **AI Response**: 작업 파일 (.writing, .copying) 은 기본 이름이 비어 있으면 그 이름을, 아니면 .1 ~ .7 빈 슬롯을 고른다 (상한 8). 기존 파일과 디렉터리는 상태와 관계없이 지우지 않는다. 슬롯이 없으면 원본을 건드리지 않고 안전 실패한다. 이번 작업이 만든 파일만 정리한다. 검사 콜백은 is_work_slot 으로 기대 본문 대상을 고른다. 보존 쓰기 실패 주입 테스트 2개는 작업 경로 하나 대신 슬롯 8개를 모두 막도록 바꿨다 (기대값 동일). 신규 회귀 테스트 10개 (test_save_safety_v019_r4.gd). tools/run_tests.cmd 를 괄호 블록과 ERRORLEVEL 저장 구조로 다시 썼다. Windows 실행 환경이 없어 정적 검토만 했고, 실기기 항목 WIN-SAVE-03 · WIN-SAVE-04 를 TEST.md 에 추가했다. 결과: 저장 안전 80/0, 일반 회귀 394/0, verify_all.sh 실제 실행 0, 게이트 테스트 6/0. 수정 전 재현은 399b14c 임시 복사본에서 실행했으나 무응답으로 중단되어 실패 지점을 확정하지 못했다. 미검증: Windows 실행, 작업 슬롯 확보와 생성 사이의 경쟁 조건 (Godot 에 배타 생성 API 없음). PLAN-07 · PLAN-08 은 기획 확인 대기. ship.sh 원본은 실행하지 않았다.
 **Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 4차 최소 보완 절, TEST.md WIN-SAVE-03 · WIN-SAVE-04)
+
+---
+
+## 저장 안전 5차 최소 보완 (작업 슬롯 충돌로 인한 정산 고착 · Windows 임시 폴더 소유권)
+**Timestamp**: 2026-12-14T10:30:00+09:00
+**User Input**: "아공간 관리인 v0.19.0 저장 안전 5차 최소 보완 작업을 진행한다. (Codex 독립 QA: SAVE-R05-A 외부 작업 슬롯 디렉터리로 인한 정산 고착, SAVE-R05-B run_tests.cmd 기존 임시 폴더 재사용)"
+**AI Response**: 판 정리 (포기 · 새 게임 · 정산 완료) 가 작업 슬롯 (.writing · .copying 과 번호 슬롯) 을 읽고 지우던 것을 중지했다. 작업 슬롯은 복구 후보가 아니므로 판 정리에서 제외했다. 실제 판 파일 슬롯과 보존 정책은 그대로다. 수정 전 d93ccfa 임시 복사본에서 신규 테스트 11개 중 7개가 실패함을 확인했다 (정산 완료 · 포기 · 새 게임). 수정 후 11/0. 정산 재시작 검증 모드를 restart_probe.gd 에 추가했다. Windows run_tests.cmd 는 mkdir 이 새로 만든 경로만 소유하도록 바꿨다 (이미 있던 폴더는 재사용하지 않음, 재시도 상한 10). 결과: 저장 안전 91/0, 일반 394/0, verify_all.sh 실제 실행 종료 0 (재시작 4단계 포함), 게이트 6/0. 미검증: Windows 실행, 비정상 종료로 남은 작업 슬롯 자동 정리 (8칸 소진 시 저장 안전 실패, 기획 검토 대상), 경쟁 조건. PLAN-07 · PLAN-08 은 범위 밖. ship.sh 원본은 실행하지 않았다.
+**Context**: TECH-001 · UX-001 저장 안전 (docs/qa/save-safety-v019-fix.md 5차 최소 보완 절, TEST.md WIN-SAVE-05 · WIN-SAVE-06 · SAVE-5R-01)

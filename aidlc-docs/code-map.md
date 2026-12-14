@@ -30,7 +30,7 @@
 | 주문서 | `ScrollEffects` (효과 표 · 추첨) | `MagicService` (지속 효과, `clear`) | `storage_room._use_scroll` |
 | 메인 메뉴 H2 | `docs/design/main_menu/layout.json` (1280×720 기준 좌표) | `main_menu.gd` (`_build_rows`, `_fit_layout`) | `main_menu_row.gd` (버튼 상태, 물품 Hover와 클릭) |
 | 저장 · 이어하기 | `SaveCodec`, `SaveData` | `SaveService` (`save_point`, `load_save`, `delete_save`) | `game_room.gd`, `main_menu.gd` |
-| 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`, `retire`, `preserve_unsupported`, `writing_of`, `copying_of`, `_claim` (빈 작업 슬롯 선택, 기존 파일 보존), `is_work_slot`: 새 쓰기 작업 파일 · 복사 작업 파일은 복구 후보가 아님) | `SaveService` (`settle_run`, `settle_complete`, `recover_settlement`, `abandon_run`, `main_blocked`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd` (`can_resume`: 정산 기록 상태가 none 일 때만 계속하기 허용), `main_menu.gd` |
+| 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`, `retire`, `preserve_unsupported`, `writing_of`, `copying_of`, `_claim` (빈 작업 슬롯 선택, 기존 파일 보존), `is_work_slot`, 판 정리 (`abandon_run`, `_finish_settlement`) 는 작업 슬롯을 읽지도 지우지도 않음: 새 쓰기 작업 파일 · 복사 작업 파일은 복구 후보가 아님) | `SaveService` (`settle_run`, `settle_complete`, `recover_settlement`, `abandon_run`, `main_blocked`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd` (`can_resume`: 정산 기록 상태가 none 일 때만 계속하기 허용), `main_menu.gd` |
 | 새 게임 확인 (UX-001) | `NewGameConfirm` | `main_menu.gd` (`_new_game`, `_start_new_game`) | — |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
 | 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
