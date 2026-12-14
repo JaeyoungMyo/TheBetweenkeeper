@@ -51,6 +51,8 @@
 
 게임 새 게임 경로와 메인 메뉴는 아직 연결하지 않았다 (P-04). 음원은 기존 `audio/bgm/theme_main.ogg`, `audio/sfx/quest_fail_spill.ogg`만 쓴다.
 
+- 도감 다시 보기 (P-05): `scripts/ui/codex_panel.gd` 의 프롤로그 탭 (`PROLOGUE_TAB`, `_play_prologue`, `_on_prologue_finished`) 이 `scenes/prologue/prologue.tscn` 을 도감 위에 겹쳐 띄운다. 시청 표시 · 튜토리얼 상태는 건드리지 않는다.
+
 ## 도구
 
 | 도구 | 쓰임 |

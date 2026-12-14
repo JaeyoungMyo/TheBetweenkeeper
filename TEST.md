@@ -1214,3 +1214,15 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | END-TEST-92 | 실기 미확인: 선반 뷰에 가방 아이템 중복 표시 여부, POST 차단의 실제 화면 동작 | NOT_TESTED | NOT_TESTED | 사람 확인 필요 (END-TEST-45·71 와 함께) |
 
 수정 전 실패 로그: `TEST_ONLY=save_protect` 에서 FAIL 3건 (`tests=4 failed=3`). 수정 후: `tests=4 failed=0`.
+
+## 도감 프롤로그 다시 보기 (P-05) 확인 기록
+
+| ID | 구분 | 내용 | 근거 |
+|---|---|---|---|
+| PRO-P5-01 | AUTO_PASS | 도감 여섯째 탭 '프롤로그' 존재, 칸 없이 버튼 하나, 시청 표시 없이 열림, 튜토리얼 상태 불변 | tests/unit/test_prologue_gallery.gd |
+| PRO-P5-02 | AUTO_PASS | 완주·스킵·오류 세 종료 경로 모두 도감으로 한 번만 복귀, 중복 종료 신호 무시, 시청 표시 불변 | 위 테스트 |
+| PRO-P5-03 | AUTO_PASS | 재생 중 ESC 가 도감을 닫지 않음, 중복 시작 시 재생기 한 개 | 위 테스트 |
+| PRO-P5-04 | AGENT_PASS | 메인 메뉴 도감 → 프롤로그 탭 → 버튼 → ESC 스킵 → 도감 복귀 (탭 유지, 재생기 제거, 시청 표시 · 튜토리얼 불변, 다음 ESC 로 도감 닫힘). Xvfb 임시 체인, 도구 삭제 | 임시 체인 (커밋하지 않음) |
+| PRO-P5-05 | HUMAN_REQUIRED | 실제 PC: 도감 안에서 재생 중 BGM 정지와 복귀 후 메뉴 BGM 재개, 중복 재생 없음 | 사람 확인 필요 |
+| PRO-P5-06 | HUMAN_REQUIRED | 실제 PC: 일시정지 메뉴 도감에서 열었을 때 게임 BGM 복귀, 판 상태 불변 | 사람 확인 필요 |
+| PRO-P5-07 | HUMAN_REQUIRED | 실제 PC: 키보드만으로 탭 이동 (Tab) → 버튼 포커스 → Enter 재생, 마우스 클릭 동작 | 사람 확인 필요 |
