@@ -6122,3 +6122,11 @@ git diff --check 실행.
 **User Input**: "단계 C 진행해줘"
 **AI Response**: 기준 origin/claude/tutorial-v2 `0661f20`. 바꾼 파일: `scripts/storage/tutorial_storage.gd` (`prepare_village` 의 전체 삭제 · 고정 세트 교체를 제거하고, 분류별 목표 재고 물약 3 · 무기 2 · 방어구 2 까지 부족분만 추가. 1던전 보관 최소치 물약 2 · 무기 1 · 방어구 1 을 넘는 만큼 판매 가능. 판매 완료 조건은 1개 이상 판매 (`sold > 0`), 남은 목록 강제 판매 없음. 판매 시간 99초 고정 (`sell_override`, `_freeze_timers`) 해제: 정식 계산식 사용, 시간 초과는 기존 재개 경로로 판매를 다시 연다), `tests/integration/test_tutorial_practice_c.gd` (신규 3건), `tests/run_tests.gd` (등록), `TEST.md` (TUT04-C1, C2 HUMAN 미체크). 검증: TEST_ONLY=tutorial 24/0, village 10/0, storage 10/0, sell 2/0. 미구현: 수면 정리의 "이미 정리된 경우 짧은 연출" (별도 확인 필요), 판매 목록 항목 시각 표시 점검, 종료 경로 재확인 (기존 경로 유지), 실제 창 플레이. 미검증: 실제 판매 흐름, 목록 표시.
 **Context**: TUT-04 단계 C. 관련: tutorial_storage.gd 판매 준비 · 완료 판정, village_flow.gd 보관 최소치 계산.
+
+---
+
+## TUT-04 단계 B 잔여 재확인 (코드 변경 없음)
+**Timestamp**: 2026-12-15T15:24:30+09:00
+**User Input**: "B 잔여 항목 진행해줘"
+**AI Response**: 기준 origin/claude/tutorial-v2 `7313613`. 잔여 4개 재확인: (1) 두 번째 도전 대상 강조: 선반 아이템을 가리키는 표시 API 가 없고 전달 영역 깜빡임 (`set_zone_guide`) 만 있어 대상 강조로 대체하면 잘못된 대상 (포탈) 을 가리킴 → 미구현, 대상 강조 API 신설 필요 (범위 확인 요청). (2) 10초 화살표: 같은 이유로 가리킬 좌표 API 없음 → 미구현. (3) CH00 (0.8초 회복약 입고), CH06 (판매 후 추가 입고 · 일반 요청) 재구성: 13단계 → 챕터 구조 변경 필요, 별도 단계 승인 필요. (4) HUD 공개 순서 (보자기 → 선반 → 요청 → 긴급 → 판매/SP): 공개 순서 제어 코드 없음 → 미구현. 코드 · 테스트 변경 없음.
+**Context**: TUT-04 단계 B 잔여 재확인. 관련: dungeon_ui.gd set_zone_guide, tutorial_storage.gd 단계 목록.
