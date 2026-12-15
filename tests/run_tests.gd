@@ -82,6 +82,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_augment_v22_a_series.gd",
 	"res://tests/unit/test_skill_behavior_10.gd",
 	"res://tests/unit/test_skill_screen_apply.gd",
+	"res://tests/unit/test_slot_skill_cap.gd",
 	"res://tests/integration/test_ending_settlement.gd",
 	"res://tests/unit/test_ending_choice.gd",
 	"res://tests/unit/test_ending_codex.gd",

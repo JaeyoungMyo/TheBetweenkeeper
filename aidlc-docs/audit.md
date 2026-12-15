@@ -6194,3 +6194,11 @@ git diff --check 실행.
 **User Input**: "화면 쪽 적용까지 진행해줘"
 **AI Response**: shelf_skill, floor_skill, reroll_free 의 게임 적용 경로를 테스트로 확인 (4건 통과). slot_skill 은 레벨 값만 확인하고 상한 적용 루프는 부분 확인으로 기록. dungeon_manager.gd 218행 주석 (+10 레벨당) 과 실제 표 값 (5/10/15) 불일치 기록. 게임 코드 변경 없음.
 **Context**: BAL-01-03-R01 (스킬 화면 쪽 적용)
+
+---
+
+## BAL-01-03-R01 칸 스킬 상한 테스트 헬퍼
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "테스트 헬퍼까지 만들어줘"
+**AI Response**: 저장소 선반 테스트 헬퍼 (tests/support/storage_test_helpers.gd) 작성, 실제 add_shelf 경로로 칸 스킬 적용 테스트 2건 통과. slot_skill 화면 적용 부분 확인을 확인 완료로 갱신. 게임 코드 변경 없음. 헬퍼 로딩은 class_name 대신 preload 사용 (클래스 캐시 의존 회피).
+**Context**: BAL-01-03-R01 (칸 스킬 화면 적용 확인)
