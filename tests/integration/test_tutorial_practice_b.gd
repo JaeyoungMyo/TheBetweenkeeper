@@ -71,3 +71,25 @@ func test_tutorial_shows_dungeon_zero_name_but_keeps_number_one() -> void:
 	expect(DungeonManager.flow.dungeon_no == 1, "internal dungeon number stays 1")
 	expect(ui.TUTORIAL_TITLE.begins_with("0. "), "tutorial title shows dungeon 0")
 	room.free()
+
+
+func test_bread_normal_request_uses_existing_quest_path() -> void:
+	# 일반 요청 (빵 1개): 기존 quest_spec 경로, 고정 줄은 빵 1개, 물품은 새로 만들지 않는다 (있으면)
+	SaveService.delete_save()
+	var room = _room()
+	await tree.process_frame
+	var im = room.get_node("/root/ItemManager")
+	room._ensure_exists("bread")
+	var bread_before := 0
+	for id in im.items:
+		if im.items[id].data.item_id == "bread":
+			bread_before += 1
+	room._spawn_bread_quest()
+	expect(room._quest_kind == "bread", "bread request is the tutorial's current request kind")
+	expect(DungeonManager.quests.quest != null, "bread request started through the existing quest path")
+	var bread_after := 0
+	for id in im.items:
+		if im.items[id].data.item_id == "bread":
+			bread_after += 1
+	expect(bread_after == bread_before, "no extra bread created for the request (before %d after %d)" % [bread_before, bread_after])
+	room.free()

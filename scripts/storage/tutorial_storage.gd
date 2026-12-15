@@ -242,6 +242,9 @@ func _build_steps() -> Array:
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
+	# 2-2. 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 를 쓰고 UI 라벨은 기존 요청 표시를 그대로 따른다
+	s.append({"text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread")})
+	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done()})
 	# 3. 수면
 	s.append({"text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
@@ -329,6 +332,26 @@ func _spawn_potion_quest() -> void:
 	_quest_kind = "potion_hp"
 	_attempt += 1
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": practice_limit(_attempt), "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+
+
+## 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 에 고정 줄만 빵으로 바꾼다. 물품은 새로 만들지 않는다
+func _spawn_bread_quest() -> void:
+	_quest_kind = "bread"
+	var spec: Dictionary = DungeonManager.flow.quest_spec()
+	spec["quantity"] = 1
+	spec["line_max"] = 1
+	spec["fixed_lines"] = [{"item_kind": "bread", "required": 1}]
+	DungeonManager.spawn_quest_now(spec)
+
+
+## 재도전: 직전에 실패한 요청 종류를 다시 낸다
+func _retry_spawn() -> void:
+	if _quest_kind == "bread":
+		_ensure_exists("bread")
+		_spawn_bread_quest()
+	else:
+		_ensure_exists("potion_hp")
+		_spawn_potion_quest()
 
 
 ## 실습 긴급 요청 제한 시간 (n 번째 도전): 1 · 2 번째 20초, 3 번째 이후 30초
@@ -428,20 +451,20 @@ func _exit_tree() -> void:
 
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
 func _on_quest_result(r: Dictionary) -> void:
-	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
+	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_insert_retry_steps()
 
 
 ## 재정비: 타이머 없이 멈춘 뒤 [다음] 으로 준비가 끝났음을 알리면 같은 회복약 요청을 다시 낸다 (새 물품 세트는 만들지 않는다)
 func _insert_retry_steps() -> void:
 	var next_attempt := _attempt + 1
-	var ready_text := "회복약이 떨어졌다냥! 용사님이 쓰러졌다옹. 바닥에 떨어진 물건을 정리하고, 준비가 되면 [b]다음[/b] 을 눌러 다시 요청을 받자옹."
+	var ready_text := "요청이 실패했다냥! 용사님이 쓰러졌다옹. 바닥에 떨어진 물건을 정리하고, 준비가 되면 [b]다음[/b] 을 눌러 다시 요청을 받자옹."
 	if next_attempt >= 3:
-		ready_text += "\n[b]힌트:[/b] 회복약을 선반 창에서 보자기로 끌어 꺼낸 뒤, 포탈로 끌어 넣으면 된다냥."
+		ready_text += "\n[b]힌트:[/b] 요청받은 물건을 선반 창에서 보자기로 끌어 꺼낸 뒤, 포탈로 끌어 넣으면 된다냥."
 	elif next_attempt == 2:
-		ready_text += "\n[b]힌트:[/b] 회복약을 찾아보자옹."
+		ready_text += "\n[b]힌트:[/b] 요청받은 물건을 찾아보자옹."
 	var ready := {"info": true, "text": ready_text}
-	var retry := {"text": "다시 요청이 들어왔다냥! 회복약을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _ensure_exists("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")}
+	var retry := {"text": "다시 요청이 들어왔다냥! 요청받은 물건을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _retry_spawn(), "check": func() -> bool: return _carrying(_quest_kind)}
 	_steps.insert(_step, retry)
 	_steps.insert(_step, ready)
 	_show_step()

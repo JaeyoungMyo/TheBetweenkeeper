@@ -210,7 +210,7 @@ func test_tutorial_has_only_core_lessons() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 13, "13 steps (got %d)" % steps.size())
+	expect(steps.size() == 15, "15 steps: 13 + bread normal request 2 (got %d)" % steps.size())
 	var all := ""
 	for st in steps:
 		all += String(st["text"]) + "\n"

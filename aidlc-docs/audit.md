@@ -6106,3 +6106,11 @@ git diff --check 실행.
 **User Input**: "단계 B 잔여 항목을 이어서 진행"
 **AI Response**: 기준 origin/claude/tutorial-v2 `148a68c`. 잔여 항목 확인 결과: (1) 일반 요청 빵: 코드베이스에 긴급과 구분되는 일반 (비시간제) 요청 경로가 없다. 모든 요청은 `DungeonFlow.quest_spec()` 기반 단일 퀘스트 시스템이며 UI 도 "긴급 요청" 으로 표시한다. 별도 일반 요청 시스템은 신규 범위라 보고 후 보류. (2) CH00~CH06 재구성: 13단계 테스트 (`test_tutorial_has_only_core_lessons`) 와 단계 구조 변경이 필요해 별도 단계로 분리. (3) 두 번째 도전 대상 강조 · 10초 화살표: 강조 대상 좌표 API 를 확인하지 못해 미구현. (4) HUD 공개 순서: 미구현, 확인 미완. 코드 · 테스트 변경 없음. 미검증: 전부.
 **Context**: TUT-04 단계 B 잔여 확인. 관련: dungeon_flow.gd quest_spec, quest_controller.gd spawn, tests/integration/test_tutorial_slice.gd 13단계 테스트.
+
+---
+
+## TUT-04 단계 B 잔여 Q1(a): 일반 요청 빵 1개 (기존 요청 경로)
+**Timestamp**: 2026-12-15T15:20:26+09:00
+**User Input**: "Q1 (a)로 진행"
+**AI Response**: 기존 요청 경로 (`DungeonFlow.quest_spec()`) 를 쓰고 고정 줄만 빵 1개로 바꾼 일반 요청 단계 2개 (요청 받기, 포탈 전달) 를 긴급 요청 뒤에 추가. UI 라벨은 기존 요청 표시를 그대로 따름 (신규 시스템 없음). 실패 재도전은 직전 요청 종류 (`_quest_kind`) 기준으로 일반화. 바꾼 파일: `scripts/storage/tutorial_storage.gd`, `tests/integration/test_tutorial_slice.gd` (단계 수 13→15, 의도된 변경), `tests/integration/test_tutorial_practice_b.gd` (빵 요청 테스트 1건 추가), `TEST.md` (TUT04-Q1 HUMAN 미체크). 검증: TEST_ONLY=tutorial 21/0, TEST_ONLY=quest 73/0. 미구현: CH00/CH06 재구성, 두 번째 도전 강조, 10초 화살표, HUD 공개 순서 (별도 보고).
+**Context**: TUT-04 단계 B 잔여 Q1(a). 관련: tutorial_storage.gd 단계 목록, test_tutorial_slice.gd 단계 수 검증.
