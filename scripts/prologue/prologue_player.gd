@@ -190,7 +190,9 @@ func _layout() -> void:
 		_board_small.size = Vector2(r.size.x - 24, r.size.y * 0.08)
 	# 자막 · 암전 글은 앵커 없이 화면 전체 크기로 직접 맞춘다 (창 크기 변화에도 같은 자리)
 	_subtitle.position = Vector2.ZERO
-	_subtitle.size = Vector2(size.x, size.y - SUBTITLE_BOTTOM_MARGIN)
+	# 폭을 먼저 맞춘다: 줄바꿈 최소 높이는 현재 폭 기준이라, 폭이 1 인 처음 상태에서 높이를 잡으면 한 글자씩 줄바꿈되어 717 로 굳는다
+	_subtitle.size.x = size.x
+	_subtitle.size.y = size.y - SUBTITLE_BOTTOM_MARGIN
 	_big.position = Vector2.ZERO
 	_big.size = size
 	var c := _entry_rect("contract")
@@ -311,6 +313,7 @@ func _update_segment(i: int) -> void:
 		tex = load(seg["file"]) as Texture2D
 	_image.texture = tex
 	_image.visible = tex != null
+	_subtitle.size.x = size.x  # 글을 넣기 전에 폭을 맞춘다 (폭 1 에서 잰 줄바꿈 높이가 남지 않게)
 	_subtitle.text = str(seg.get("text", ""))
 	_subtitle.visible = _subtitle.text != ""
 	var big := str(seg.get("big", ""))
