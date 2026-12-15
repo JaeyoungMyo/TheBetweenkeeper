@@ -125,8 +125,16 @@ func _release_if_disabled_focus() -> void:
 			return
 
 
+# 비활성 행은 포커스 모드를 끈다 (클릭 · 엔진 기본 포커스가 붙지 않도록). 활성화되면 기본 모드로 되돌린다.
+# 포커스 해제 (_release_if_disabled_focus) 가 모드 변경보다 먼저 실행되어야 활성 행으로의 이동이 유지된다.
+func _sync_disabled_focus() -> void:
+	focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
+	_item_button.disabled = disabled
+
+
 func _refresh_state() -> void:
 	_release_if_disabled_focus()
+	_sync_disabled_focus()
 	var down := not disabled and (is_pressed() or _item_button.is_pressed())
 	var selected := not disabled and (has_focus() or is_hovered() or _item_button.is_hovered())
 	var state := "normal"
