@@ -129,6 +129,7 @@ const TUT_GOAL_TEXTS := [
 ]  # TUT-GOAL-BANNER 확정 문구 (S00~S19)
 const TUT_DIALOGUE_X := 28.0
 const TUT_DIALOGUE_Y := 86.0
+const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
 const TUT_DIALOGUE_W := 318.0
 var _hud_level := 0
 
@@ -193,7 +194,7 @@ func _build_guide() -> void:
 	add_child(_guide)
 	var panel := PanelContainer.new()
 	# TUT-UI-03: 승인 R02 좌측 가이드 배치. 대화창 x28 y86, 318 폭 (1280×720 기준)
-	panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_Y)
+	panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - 100.0)
 	panel.custom_minimum_size = Vector2(TUT_DIALOGUE_W, 0)
 	# 대화창: 승인 원화 9-slice (16px 여백). 좌우 내용 여백 18px
 	var bubble := StyleBoxTexture.new()
@@ -220,7 +221,7 @@ func _build_guide() -> void:
 	_guide_tails = [tail]
 	_guide.add_child(panel)
 	_guide.add_child(tail)
-	panel.resized.connect(_place_tail)  # R02: 꼬리는 패널 실제 하단에 3px 겹쳐 붙는다 (고정 Y 없음)
+	panel.resized.connect(_place_panel)  # 말풍선은 캐릭터 위쪽에 고정된 하단에서 위로 자란다 (꼬리가 하단에 3px 겹침)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
@@ -402,10 +403,17 @@ func _set_guide_centered(on: bool) -> void:
 	if on:
 		_center_guide_panel.call_deferred()
 	else:
-		_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_Y)  # TUT-UI-03: 좌측 대화창 위치
+		_place_panel()
 
 
-## R02: 꼬리를 대화창 실제 하단에 3px 겹쳐 붙인다 (가이드 방향 유지: x 132 고정)
+## 좌측 말풍선: 하단을 캐릭터 머리 위에 고정하고 글이 길어지면 위로 자란다. 꼬리는 하단에 3px 겹쳐 캐릭터를 가리킨다
+func _place_panel() -> void:
+	if _guide_panel == null or _guide_centered:
+		return
+	_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - _guide_panel.size.y)
+	_place_tail()
+
+
 func _place_tail() -> void:
 	if _guide_panel == null or _guide_tails.is_empty():
 		return

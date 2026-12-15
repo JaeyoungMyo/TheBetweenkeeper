@@ -6250,3 +6250,11 @@ git diff --check 실행.
 **User Input**: "@TUT-UI-03-R02_Dialogue_Panel.md"
 **AI Response**: tutorial_storage.gd: 꼬리를 패널 실제 하단에 3px 겹쳐 연결 (고정 Y 제거), 본문 좌측 정렬, 줄 간격 7px, 패널 텍스트에 맞춰 높이 재산정. TEST_ONLY=tutorial 47/0. S10 캡처 1장 확인 (강제 전환 · 긴급 요청 활성). 가이드 이름 16px 은 기존 명칭을 찾지 못해 미적용. 보고서는 저장소에 넣지 않고 직접 전달.
 **Context**: TUT-UI-03-R02, 일반 수정 요청
+
+---
+
+## 말풍선을 캐릭터 머리 위에 고정하고 위로 자라게 변경
+**Timestamp**: 2026-12-16T07:29:28+09:00
+**User Input**: "말풍선이 케릭터에서 너무멀어졌어. 위에서부터 길어지는게아니라 케릭터위치 조금위에서부터 위로길어지는 형태로 제작해줘"
+**AI Response**: tutorial_storage.gd: 말풍선 하단을 1280 기준 y 340 (캐릭터 머리 위) 에 고정, 패널 높이 변화 시 위쪽으로 늘어남. 꼬리는 하단 3px 겹침 유지. TEST_ONLY=tutorial 47/0. S10 캡처 1장 확인 (강제 전환, 긴급 요청 활성).
+**Context**: TUT-UI-03-R02 후속 수정 요청, 일반 수정 요청
