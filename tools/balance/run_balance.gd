@@ -129,6 +129,7 @@ func _run() -> void:
 	sim.setup(personas[persona_id])
 	var results: Array = []
 	for c in range(1, campaigns + 1):
+		sim.mode = _env("MODE", "first")
 		var r: Dictionary = sim.run_campaign(seed_base + c)
 		results.append(r)
 		print("캠페인 %d: %s, 판 %d, 환생 %d, %.2f h" % [c, "클리어" if r["cleared"] else "실패", r["runs"], r["rebirths"], r["hours"]])

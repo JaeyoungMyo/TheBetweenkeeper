@@ -75,11 +75,29 @@ func _stat(key: String, n: int = 1) -> void:
 # ---------------- 캠페인 ----------------
 
 ## 캠페인 하나: 환생 0 · 포인트 0 · 스킬 없음에서 던전 10 클리어 또는 MAX_RUNS 판까지
+## MODE=first (기본): 최초 D10 클리어에서 끝. MODE=continue: 클리어 후에도 계속 (환생 · 정산 · 재도전), 전체 콘텐츠 완료 (엔딩 8종 + 영구 스킬 27종) 또는 상한 MAX_RUNS 까지
+var mode := "first"
+var completed_sec := -1.0
+const ALL_ENDINGS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
+
+
+func _all_done() -> bool:
+	for e in ALL_ENDINGS:
+		if not (e in MetaService.codex_endings):
+			return false
+	for sk in MetaService.SKILLS:
+		if MetaService.level(sk["id"]) <= 0:
+			return false
+	return true
+
+
 func run_campaign(seed_value: int) -> Dictionary:
+	completed_sec = -1.0
 	rng.seed = seed_value
 	seed(seed_value)
 	MetaService.reset_all()
 	k = 0
+	endings_first = {}
 	S = {}
 	run_log = []
 	var order: Array = (P["skills"] as Array).duplicate()
@@ -95,7 +113,11 @@ func run_campaign(seed_value: int) -> Dictionary:
 		var res := _run_one(seed_value * 100 + r)
 		total_sec += float(res["sec"])
 		run_log.append(res)
-		MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth)
+		var grants := _ending_grants(res["result"])
+		for e in grants.get("endings", []):
+			if not endings_first.has(e):
+				endings_first[e] = total_sec
+		MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth, false, grants)
 		EconomyManager.set_run_sp(0)
 		EconomyManager.run_rebirth = 0
 		if res["result"] == "cleared":
@@ -103,12 +125,43 @@ func run_campaign(seed_value: int) -> Dictionary:
 		else:
 			k += 1
 		_buy_skills(order)
-		if cleared:
+		if mode == "continue" and completed_sec < 0.0 and _all_done():
+			completed_sec = total_sec
+		if mode == "continue":
+			if completed_sec >= 0.0:
+				break
+		elif cleared:
 			break
 	var lv := 0
 	for s in MetaService.SKILLS:
 		lv += MetaService.level(s["id"])
-	return {"cleared": cleared, "runs": run_log.size(), "rebirths": k, "hours": total_sec / 3600.0, "skill_levels": lv, "log": run_log.duplicate(), "stats": S.duplicate()}
+	return {"cleared": cleared, "runs": run_log.size(), "rebirths": k, "hours": total_sec / 3600.0, "skill_levels": lv, "log": run_log.duplicate(), "stats": S.duplicate(), "endings_first": endings_first.duplicate(), "completed_hours": completed_sec / 3600.0 if completed_sec >= 0.0 else -1.0, "mode": mode, "cap_reached": mode == "continue" and completed_sec < 0.0}
+
+
+## 엔딩 판정 (BAL-01-03-R01): 게임 정산과 같은 EndingRules.evaluate · plan 을 쓴다. 조건 · 수치는 건드리지 않는다.
+## 가정 (승인 대상): 후보가 2개 이상이면 우선순위 순서 첫 번째를 고른다 (게임은 플레이어가 고른다)
+## 엔딩 최초 획득 시점은 endings_first 에 누적 모델 시간 (초) 으로 남긴다
+var endings_first := {}
+
+
+func _ending_grants(result: String) -> Dictionary:
+	var outcome := "clear" if result == "cleared" else ("gameover" if result == "over" else "abandon")
+	var ev := EndingRules.evaluate({
+		"outcome": outcome,
+		"debug": false,
+		"run_stats": EconomyManager.run_stats,
+		"ending": EconomyManager.ending.to_dict(),
+		"owned": MetaService.codex_endings.duplicate(),
+		"fragments": MetaService.ending_fragments.duplicate(),
+	})
+	var cands: Array = ev.get("candidates", [])
+	var sel := "" if cands.is_empty() else str(cands[0])
+	var plan := EndingRules.plan(ev, sel, MetaService.codex_endings, MetaService.ending_fragments)
+	var g_end: Array = plan["endings"]
+	# 진엔딩 (T00): 자격 충족 후 확정 흐름은 자동 확정으로 가정한다 (INTRO → REQUEST → CONFIRMED 를 건너뜀, 승인 대상)
+	if outcome == "clear" and TrueEnding.eligible(MetaService.codex_endings, outcome, false) and not ("T00" in g_end):
+		g_end.append_array(TrueEnding.grant_for(TrueEnding.CONFIRMED, MetaService.codex_endings, false))
+	return {"endings": g_end, "fragments": plan["fragments"]}
 
 
 func _shuffle(a: Array) -> void:
@@ -148,6 +201,8 @@ func _run_one(seed_value: int) -> Dictionary:
 	DungeonManager.rng.seed = seed_value + 2
 	DungeonManager.reset_run()
 	MagicService.clear()
+	_placed_clock = []
+	_sort_until = -1.0
 	shelves = []
 	for i in RoomLike.START_SHELVES + MetaService.level("shelf_skill"):
 		add_shelf()
@@ -485,8 +540,21 @@ func _p_auto() -> float:
 	return minf(float(P["auto_pick_max"]), float(P["auto_pick"]) + float(P["auto_pick_per_k"]) * k)
 
 
+## 정리의 달인 (BAL-01-03-R01): 직접 적재 3회 (SORT_COUNT) 가 5초 (SORT_WINDOW) 안에 쌓이면 활성. 게임 player_controller.note_direct_placement 와 같은 규칙
+var _placed_clock: Array = []
+var _sort_until := -1.0
+
+
+func _note_placement() -> void:
+	_placed_clock.append(run_clock)
+	while not _placed_clock.is_empty() and run_clock - float(_placed_clock[0]) > MetaService.SORT_WINDOW:
+		_placed_clock.pop_front()
+	if _placed_clock.size() >= MetaService.SORT_COUNT:
+		_sort_until = run_clock + MetaService.SORT_WINDOW
+
+
 func _speed_div() -> float:
-	var ctx := {"quest": DungeonManager.quests.is_active()}
+	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until}
 	var bonus: float = MetaService.move_bonus(ctx) if MetaService.has_method("move_bonus") else MetaService.speed_bonus()
 	return (1.0 + EconomyManager.augment_bonus("speed") + bonus) * MagicService.speed_mul()
 
@@ -703,6 +771,7 @@ func _store_one() -> void:
 	for fs: FacilityState in shelves:
 		for slot in fs.slot_count:
 			if ItemManager.place_carried(id, fs, slot)["ok"]:
+				_note_placement()
 				return
 	_drop_carried(id)
 
@@ -1020,4 +1089,27 @@ func report(results: Array, seed_base: int) -> String:
 		pr.append("%d개 %d" % [n, int(agg.get("potion_req_%d" % n, 0))])
 	out.append("- 요청의 회복약 줄 수량: %s" % " · ".join(pr))
 	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 자동 정리 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("auto_sort", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
+	var ef_hours := {}
+	for res in results:
+		for e in (res.get("endings_first", {}) as Dictionary).keys():
+			if not ef_hours.has(e):
+				ef_hours[e] = []
+			(ef_hours[e] as Array).append(float(res["endings_first"][e]) / 3600.0)
+	var ef_txt := []
+	for e in ef_hours.keys():
+		var hs: Array = ef_hours[e]
+		hs.sort()
+		ef_txt.append("%s %d/%d회 중앙 %.2f h" % [e, hs.size(), results.size(), float(hs[hs.size() / 2])])
+	out.append("- 엔딩 최초 획득 (누적 모델 시간, 중앙값): %s" % (", ".join(PackedStringArray(ef_txt)) if not ef_txt.is_empty() else "없음"))
+	var done_h: Array = []
+	var cap_n := 0
+	for res in results:
+		if float(res.get("completed_hours", -1.0)) >= 0.0:
+			done_h.append(float(res["completed_hours"]))
+		elif bool(res.get("cap_reached", false)):
+			cap_n += 1
+	done_h.sort()
+	var med_txt := "-" if done_h.is_empty() else "%.2f h" % float(done_h[done_h.size() / 2])
+	var done_txt := "해당 없음 (MODE=first)" if results.is_empty() or str(results[0].get("mode", "first")) != "continue" else ("완료 %d/%d, 중앙 %s, 상한 미완료 %d (0시간으로 집계하지 않음)" % [done_h.size(), results.size(), med_txt, cap_n])
+	out.append("- 전체 콘텐츠 완료 (엔딩 8종 + 스킬 27종): %s" % done_txt)
 	return "\n".join(out)
