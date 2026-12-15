@@ -97,6 +97,14 @@ func _build_rows() -> void:
 	_codex_button = _rows[3]
 	_tutorial_button = _rows[4]
 	_settings_button = _rows[5]
+	_wire_focus()
+
+
+# 포커스 이웃 연결. 활성 행만 순환하고, 상태가 바뀌었으면 비활성 행의 포커스를 옮긴다
+func _wire_focus() -> void:
+	# 상태가 바뀌었을 수 있으므로 행마다 포커스 상태를 다시 맞춘다 (비활성 행에 남은 포커스는 활성 행으로 옮김)
+	for row in _rows:
+		row.sync_state()
 	var enabled := _rows.filter(func(row: Row) -> bool: return not row.disabled)
 	for index in enabled.size():
 		var row: Row = enabled[index]

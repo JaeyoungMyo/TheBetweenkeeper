@@ -6065,3 +6065,12 @@ git diff --check 실행.
 **User Input**: "EXP04_Claude.md [대표 승인] EXP04_Claude.md에 명시된 결함 수정, 관련 임포트 설정 변경, 집중 검증 및 기존 작업 브랜치 일반 push를 승인합니다. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
 **AI Response**: F01: `art/ui/skill_screen/book/` 의 background · category · title · action · disabled · back 6장 `.import` 가 `importer="keep"` 이라 `load` 가 null 을 돌려주던 결함. 이 6개 `.import` 만 Godot 표준 `texture` (CompressedTexture2D) 로 재생성 (기본 params, 새 uid). PNG 바이트 변경 없음. 나머지 28장은 런타임 참조가 없어 그대로 둠. F02/F03: `scripts/ui/active_skill_slot.gd`, `scripts/ui/skill_panel.gd` 에서 `get_image()` 결과를 `duplicate()` 로 독립 복제하고, 빈 이미지 · `decompress()` 실패 시 null 반환 (기존 대체 동작). F03 은 기존 master 에도 있던 결함으로 기록. 검증: 격리 HOME 신규 import 1차 오류 23건 (기존과 같은 종류), 2차 0건. 메뉴→스킬 패널 하네스 10/10 (수정 전 F01 6 경로 null 재현). 원본 해시 불변, 슬롯 96px 일반/흑백 · node07 일반/muted 알파 일치, headless 와 OpenGL 결과 동일. EXP-02 하네스 19/19, 기존 테스트 main_menu 2/0, skill 30/0, active_skill 13/0, settings 16/0. 미실행: 전체 회귀 (병합 단계), 실제 export, PC 실기. 범위 밖 기록: 메뉴 필수 아이템 누락 위험, 로고 후보 전부 실패 위험, 종료 잔류 리소스 경고 (양쪽 동일, 별도 조사 금지), 최초 import 기존 오류 23건.
 **Context**: EXP-04 (EXP-03 독립 QA 결함). 관련: EXP-02 기록, TEST.md EXP02 항목.
+
+
+---
+
+## PC-006 비활성 이어하기 포커스 수정
+**Timestamp**: 2026-12-15T14:15:15+09:00
+**User Input**: "PC006_Claude.md [대표 승인] PC006_Claude.md에 명시된 비활성 이어하기 버튼 포커스 결함 수정, 집중 검증 및 작업 브랜치 일반 push를 승인합니다. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
+**AI Response**: 최신 master (4e98948) 에서 재현: 비활성 이어하기에 hover (모의 mouse_entered) 시 포커스가 이어하기로 옮겨가고, 위 방향키가 막히며 아래 방향키로만 복구됨. 원인: `main_menu_row.gd` 의 `mouse_entered → grab_focus` 가 비활성 여부를 보지 않음. 수정: 비활성 행은 hover · 누름으로 포커스를 얻지 않음 (`_take_focus_if_enabled`), 상태가 바뀌면 비활성 행의 포커스를 활성 행으로 옮김 (`sync_state`, `main_menu.gd` `_wire_focus`). 바꾼 파일: `scripts/ui/main_menu_row.gd`, `scripts/ui/main_menu.gd`, `tests/integration/test_main_menu_focus.gd` (신규), `tests/run_tests.gd` (등록), `TEST.md`, `aidlc-docs/audit.md`. 검증: 모의 hover + 실제 키 이벤트 시나리오 재현 전후 비교, 활성 이어하기 탐색 정상, 집중 테스트 main_menu 4/0. 실제 마우스 모션은 이 환경에서 hover 신호를 만들지 못해 모의 신호로 대체 (미검증). 미검증: Windows 실기, PC006-01/02 HUMAN_REQUIRED. 관찰 (수정 안 함): 활성 이어하기 상태에서 위 방향키가 이어하기에서 머무는 현상은 master 에도 동일.
+**Context**: PC-006 (EXP-03 보고 후속 실기 재현). 관련: 메인 메뉴 행 포커스, TEST.md PC006 항목.
