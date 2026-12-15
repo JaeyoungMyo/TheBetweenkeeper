@@ -1,5 +1,7 @@
 # 방 바닥 · 벽 · 장애물 프롬프트
 
+> 위치 안내 (ART-R04): 이 파일은 `art_source/` 로 옮겼다. 아래 `art/…` 경로는 게임 출력 기준 (원래 위치) 이다. 원본 `source/` 는 `art_source/` 아래 같은 상대 경로에 있다.
+
 창고 방 (`storage_room.gd` `ROOM = Rect2(232, 80, 816, 480)`) 의 바닥, 테두리 벽, 쌓인 상자 · 물건 더미 그림이다.
 지금은 절차로 만든 나무 마루 (`art/floor/room/floor.png`, 128x128) 를 `STRETCH_TILE` 로 깔고, 벽은 `wall_h` · `wall_v` 타일 (`_wall`) 과 모서리 `wall_corner` (`_corner`) 로 그린다. 장애물은 아직 없다.
 

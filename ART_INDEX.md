@@ -28,6 +28,18 @@
 | `art/ui/menu_button/prompt.md` | `art_source/ui/menu_button/prompt.md` | REFERENCE (프롬프트) | 1,874 | `bfe5e83ff99a9ff2621f727b0f5268ca56fbb71cdd99ac2505f00b89fa2799ce` | 메뉴 버튼 프롬프트 |
 | `art/ui/menu_button/source/buttons_provided.png` | `art_source/ui/menu_button/source/buttons_provided.png` | SOURCE (제공 원본) | 1,482,380 | `991dec7909db0c2e70758905433c1eba45d0347fdb4d602344ad4b309fb3b267` | 메뉴 버튼 제공 원본 |
 
+### 2-1. 이동 후 내용 변경 (M07)
+
+아래 4개 프롬프트는 이동 후 상단에 위치 안내 1줄을 추가했다. **이동 당시 값 (표 2)** 과 **현재 값** 을 구분한다.
+이동 당시 합계 10,583,671 B 는 변경 전 값이며, 현재 합계는 다르다.
+
+| 현재 경로 | 현재 바이트 | 현재 SHA-256 | 비고 |
+|---|---|---|---|
+| `art_source/floor/delivery_zone/prompt.md` | 5,585 | `2efc97a910a6ac24aea59d8de63ab1b81a8c9f369db1f2d32178838d0b99b694` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
+| `art_source/floor/room/prompt.md` | 6,457 | `c7b190fe16b3a53c3c544e56a0bdd16f06cf9fbaef10d77d277d979298219c8d` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
+| `art_source/ui/active_skill/prompt.md` | 3,020 | `24ed971d1d7916f9f1973fcbe67227ff5f3a09d5b35eddfdea68beb759775d92` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
+| `art_source/ui/dungeon_bar/prompt.md` | 3,453 | `97edabf75de5bfdcebe22852b00642ffdb4a46c00b36b6169165962abf7e23a3` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
+
 ## 3. 보호 · 예외 (art/ 에 그대로 둔다)
 
 | 경로 | 이유 |

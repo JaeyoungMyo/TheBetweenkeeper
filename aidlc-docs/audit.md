@@ -6039,3 +6039,11 @@ git diff --check 실행.
 **User Input**: "[중앙 총괄 → Claude] P-06 한정 수정 2건. 기준 origin/master c034600. PRO-P3-03 자막 첫 문장 잘림 수정 (폭 1 에서 잰 줄바꿈 높이가 717 로 굳던 결함). PRO-P4-09 Tab 으로 건너뛰기 도달 (기본 포커스 없음, Enter 단독 스킵 방지 유지). 새 브랜치 claude/p06-ui-fix 에만 push. master · PR · 버전 · ship.sh 금지, 엔딩 6-1 금지."
 **AI Response**: prologue_player.gd: 자막 폭을 글 넣기 전에 맞추고, 높이는 화면 높이 - 36 으로 맞춤. 1280×720 · 1536×864 실제 캡처에서 첫 문장 전체 표시 (자막 높이 684). tutorial_storage.gd: 포커스가 없을 때 Tab 첫 입력이 건너뛰기 버튼으로 가게 함, 포커스 테두리 추가 (말풍선 테두리색). 기본 포커스 · 전역 키맵 · 마우스 · 수동 메뉴 버튼 숨김은 그대로. 테스트 추가 2건 (자막 높이, Tab 도달) 은 수정 전 FAIL · 수정 후 PASS 확인. 관련 테스트 (prologue 29 · tutorial 13, 그중 tutorial_skip 4) 통과, 전체 회귀는 이번 범위 밖이라 실행 안 함. 미확인: PC 실기 (TEST.md PRO-P3-04~07, PRO-P4-11).
 **Context**: P-06 한정 수정. TEST.md PRO-P3-03 · PRO-P4-09 · PRO-P4-11 및 재현 절차. 저장 스키마 무변경, 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정.
+
+---
+
+## ART-R04~07 아트 원본 art_source/ 분리 및 현행 참조 보완 (M07)
+**Timestamp**: 2026-12-15T13:07:11+09:00
+**User Input**: "M07_Claude.md [대표 승인] M07_Claude.md에 명시된 문서 보완, 작업 브랜치 push, 전체 회귀 검증 및 검증 통과 후 master 병합과 일반 push를 명시적으로 승인합니다. 지정 범위 외 수정 및 다음 업무 착수는 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
+**AI Response**: ART-R04 로 `art/` 아래 원본 · 프롬프트 12개 (10,583,671 B) 를 `art_source/` 로 `git mv` (blob 동일, R100). ART-R05 로 `art_source/.gdignore` 와 루트 `ART_INDEX.md` 추가. M07 보완으로 현행 참조 6개 파일의 `art/` 경로를 `art_source/` 로 수정 (`art/ui/settings/prompt.md:4`, `aidlc-docs/verification/inventory-mouse-qa.md:26,51`, `aidlc-docs/construction/inventory-mouse/plan.md:19`, `requirements.md:20`, `requirements-questions.md:179,187`, `아공간_관리인_최종_게임_기획서_Godot_개발명세서.md:128,533,1132`). 이동된 프롬프트 4개 (`floor/delivery_zone`, `floor/room`, `ui/active_skill`, `ui/dungeon_bar`) 상단에 위치 안내 1줄 추가 (출력 경로는 게임 기준 `art/`). `ART_INDEX.md` 에 변경 후 현재 크기 · SHA-256 을 이동 당시 값과 구분해 추가. 과거 기록 (audit.md 이전 항목) 과 인용은 고치지 않음. 코드 · PNG · 설정 · ART_TASK.md · PROJECT_CONTROL.md 변경 없음. 검증 결과와 회귀 수치는 M07_Report.md 에 기록.
+**Context**: ART-R04~06 (art_source 분리), M07 (현행 문서 참조 보완 · 병합). 기획서 관련 절: 액티브 스킬 칸 · 인벤토리 그림 프롬프트 참조.
