@@ -6082,3 +6082,11 @@ git diff --check 실행.
 **User Input**: "@PC006_R2_Claude.md [대표 승인] PC006_R2_Claude.md에 명시된 잔여 클릭 포커스 결함 수정, 집중 검증 및 기존 작업 브랜치 일반 push를 승인합니다. DOC-01 문서 작업과 혼합하지 마세요. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
 **AI Response**: 기준 master 는 DOC-01 병합으로 d9c6fd5 가 되었고, 대표 승인 (기준 SHA 갱신) 에 따라 작업 브랜치 924b9d6 위에서 진행 (docs-only 차이라 코드 기준 동일). 원인 근거: 비활성 행이 focus_mode 를 유지해 클릭 · 엔진 기본 포커스를 받을 수 있고, 그 뒤 `_release_if_disabled_focus` 가 첫 활성 형제 (새 게임) 로 옮김. 수정: `main_menu_row.gd` 에 `_sync_disabled_focus` 추가 (비활성 행 focus_mode NONE, 활성화 시 FOCUS_ALL 복원, 대표 아이템 TextureButton disabled 동기화), `_refresh_state` 에서 포커스 해제 후 모드 변경. 바꾼 파일: `scripts/ui/main_menu_row.gd`, `tests/integration/test_main_menu_focus.gd` (실제 마우스 입력 클릭 회귀 2건 추가), `TEST.md` (PC006-03 HUMAN 추가, 미체크), `aidlc-docs/audit.md`. 검증: 집중 테스트 TEST_ONLY=main_menu 6/0 (수정 전 코드에서는 신규 클릭 회귀 2건 실패: 설정 포커스가 새 게임으로 이동, 재현 확인). 독립 probe (실제 입력 주입) 는 수정 전후 모두 포커스 유지로 나와 이 환경 단독 재현은 못 함 (미검증 사항). 미검증: Windows 실기 (PC006-01/02/03), 실제 GUI hover, 전체 회귀 (병합 단계로 유보). master 병합 금지.
 **Context**: PC-006 R2 (Windows QA FAIL 후속). 관련: 메인 메뉴 행 포커스, TEST.md PC006-01~03.
+
+---
+
+## BAL-01-02 밸런스 시뮬레이터 저장 격리
+**Timestamp**: 2026-12-16T01:01:32+09:00
+**User Input**: "BAL-01-02 정합성 개선을 저장 격리부터 시작해"
+**AI Response**: tools/balance/run_balance.gd 가 메타·판 저장(save.dat 와 .bak/.tmp/.old/.corrupt/.writing 등)·정산 저널·설정을 모두 user://sim_balance_ 접두사로 옮기고, 시작과 끝에 접두사 파일을 지우게 바꿈. 실행 전후 사용자 디렉터리 해시를 비교해 바뀌면 exit 3. 실제 저장은 읽지도 복구하지도 않음. README 저장 설명 갱신. 격리 HOME 검증: 가짜 저장 있음/없음 두 경우 모두 사용자 파일 변화 0, 잔여물 0, 일반 1캠페인 결과 이전과 동일 (수치 불변). 승인값·게임 코드는 바꾸지 않음. 남은 것: BAL-01-03 값·모델 승인, 측정 정합(V2.2 · 엔딩 판정).
+**Context**: BAL-01-01 감사 F-01 · F-02 · F-03 · F-04 후속, 보고서 §8 수정 후보 1

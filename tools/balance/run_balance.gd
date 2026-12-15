@@ -1,8 +1,12 @@
 # 밸런스 시뮬레이션 실행기. 사용법은 tools/balance/README.md
 #   PERSONA=regular CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd
-# 실제 저장 (user://save.dat · meta.cfg · settings.cfg) 은 건드리지 않는다: 메타는 시뮬레이션 전용 파일을 쓰고,
-# 던전 완료 때 쓰이는 save.dat 은 실행 전 내용으로 되돌린다
+# 격리 (BAL-01-02): 시뮬레이션이 쓰는 모든 파일은 user://sim_balance_ 접두사를 쓴다 (메타 · 판 저장 · 정산 · 설정).
+#   판 저장 (본 파일 · .bak · .tmp · .old · .corrupt · .unsupported · 작업 슬롯) 과 정산 저널도 전부 이 접두사로 옮긴다.
+#   실행 전후 사용자 디렉터리 (접두사가 없는 파일 전부) 의 해시를 비교해, 하나라도 바뀌면 실패한다 (exit 3).
+#   시작과 끝에 접두사 파일을 모두 지운다. 실제 저장은 읽지도 복구하지도 않는다.
 extends SceneTree
+
+const PREFIX := "sim_balance_"
 
 
 func _initialize() -> void:
@@ -12,6 +16,42 @@ func _initialize() -> void:
 func _env(key: String, fallback: String) -> String:
 	var v := OS.get_environment(key)
 	return v if v != "" else fallback
+
+
+## 사용자 디렉터리의 일반 파일 (접두사 제외) 의 이름 → 해시. 하위 폴더 (logs 등) 는 엔진이 쓰므로 뺀다
+func _snapshot() -> Dictionary:
+	var out := {}
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var name := dir.get_next()
+	while name != "":
+		if not dir.current_is_dir() and not name.begins_with(PREFIX):
+			out[name] = FileAccess.get_md5("user://" + name)
+		name = dir.get_next()
+	dir.list_dir_end()
+	return out
+
+
+## 접두사 파일 (본 파일과 모든 보조 파일) 을 지운다
+func _clean_sim_files() -> int:
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return 0
+	var n := 0
+	dir.list_dir_begin()
+	var name := dir.get_next()
+	var names: Array = []
+	while name != "":
+		if not dir.current_is_dir() and name.begins_with(PREFIX):
+			names.append(name)
+		name = dir.get_next()
+	dir.list_dir_end()
+	for f in names:
+		if dir.remove(f) == OK:
+			n += 1
+	return n
 
 
 func _run() -> void:
@@ -24,12 +64,24 @@ func _run() -> void:
 		printerr("PERSONA 는 beginner · regular · master 중 하나")
 		quit(1)
 		return
-	var save_path := ProjectSettings.globalize_path("user://save.dat")
-	var save_backup: PackedByteArray = FileAccess.get_file_as_bytes(save_path) if FileAccess.file_exists(save_path) else PackedByteArray()
-	var had_save := FileAccess.file_exists(save_path)
-	root.get_node("MetaService").path = "user://sim_balance_meta_%s.cfg" % persona_id
-	root.get_node("SaveService").settings_path = "user://sim_balance_settings.cfg"
-	root.get_node("SettingsService").path = "user://sim_balance_settings.cfg"
+	var before := _snapshot()
+	_clean_sim_files()
+	var meta_path := "user://%smeta_%s.cfg" % [PREFIX, persona_id]
+	var save_path := "user://%ssave.dat" % PREFIX
+	var settle_path := "user://%ssettlement.cfg" % PREFIX
+	var settings_path := "user://%ssettings.cfg" % PREFIX
+	root.get_node("MetaService").path = meta_path
+	root.get_node("SaveService").path = save_path
+	root.get_node("SaveService").settle_path = settle_path
+	root.get_node("SaveService").settings_path = settings_path
+	root.get_node("SettingsService").path = settings_path
+	# 리디렉션 확인: 하나라도 접두사를 벗어나면 실행하지 않는다
+	var targets := [root.get_node("MetaService").path, root.get_node("SaveService").path, root.get_node("SaveService").settle_path, root.get_node("SaveService").settings_path, root.get_node("SettingsService").path]
+	for t in targets:
+		if not String(t).begins_with("user://" + PREFIX):
+			printerr("격리 실패: 저장 경로가 시뮬레이션 전용이 아니다: %s" % t)
+			quit(4)
+			return
 	var sim: Node = load("res://tools/balance/balance_sim.gd").new()
 	sim.setup(personas[persona_id])
 	var results: Array = []
@@ -43,14 +95,20 @@ func _run() -> void:
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(text + "\n")
 		f.close()
-	# 정리: 시뮬레이션 전용 파일을 지우고 save.dat 을 되돌린다
-	for p in ["user://sim_balance_meta_%s.cfg" % persona_id, "user://sim_balance_settings.cfg"]:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
-	if had_save:
-		var f2 := FileAccess.open(save_path, FileAccess.WRITE)
-		f2.store_buffer(save_backup)
-		f2.close()
-	elif FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
+	var removed := _clean_sim_files()
 	sim.free()
+	# 실제 사용자 파일이 하나라도 바뀌었으면 실패 (격리 위반)
+	var after := _snapshot()
+	var changed := []
+	for k in before.keys():
+		if not after.has(k) or after[k] != before[k]:
+			changed.append(k)
+	for k in after.keys():
+		if not before.has(k):
+			changed.append(k)
+	if not changed.is_empty():
+		printerr("격리 위반: 실제 사용자 파일 변화 %s" % str(changed))
+		quit(3)
+		return
+	print("격리 확인: 실제 사용자 파일 %d개 변화 없음, 시뮬레이션 전용 파일 %d개 정리" % [before.size(), removed])
 	quit(0)
