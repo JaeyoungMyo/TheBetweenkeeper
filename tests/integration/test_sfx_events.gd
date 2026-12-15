@@ -15,6 +15,7 @@ func _reset(dm) -> void:
 	dm.quests.quest = null
 	dm.reset_run()
 	ItemManager.reset_run()
+	_quiet_sfx()  # F04: 이전 테스트가 남긴 음성 점유를 풀어 순서와 무관하게 만든다
 
 
 func _dm():
@@ -29,12 +30,53 @@ func test_every_approved_sfx_loads_as_ogg() -> void:
 		expect(load(path) is AudioStreamOggVorbis, "%s loads" % key)
 
 
-func test_same_event_inside_gap_is_dropped() -> void:
+## F04: 음성 풀의 재생 상태 · 간격 기록을 비워 테스트 순서와 무관하게 시작한다 (실제 제품 상태는 바꾸지 않는다)
+func _quiet_sfx() -> void:
 	var bgm = _bgm()
+	for event in bgm._sfx_pool:
+		for p in bgm._sfx_pool[event]:
+			p.stop()
 	bgm._sfx_last.clear()
+
+
+func test_same_event_inside_gap_is_dropped() -> void:
+	_quiet_sfx()
+	var bgm = _bgm()
 	expect(bgm.play_sfx("success"), "first success plays")
 	expect(not bgm.play_sfx("success"), "second success inside the gap is dropped")
-	bgm._sfx_last.clear()
+	_quiet_sfx()
+	expect(bgm.play_sfx("success"), "after clearing state the same event plays again (repeatable run)")
+	_quiet_sfx()
+
+
+## F02: 토큰으로 시작한 재생만 정지한다. 이미 끝났거나 다른 재생으로 재사용된 인스턴스는 건드리지 않는다
+func test_stop_token_stops_only_its_own_playback() -> void:
+	_quiet_sfx()
+	var bgm = _bgm()
+	var t1: int = bgm.play_sfx_token("stamp")
+	expect(t1 != 0, "stamp token issued")
+	expect(bgm._sfx_pool["stamp"][0].playing, "stamp is playing after the token play")
+	bgm.stop_sfx_token(t1)
+	expect(not bgm._sfx_pool["stamp"][0].playing, "own token stops its playback")
+	var t2: int = bgm.play_sfx_token("stamp")
+	bgm.stop_sfx_token(t1)  # 이미 끝난 토큰: 새 재생을 건드리면 안 된다
+	expect(bgm._sfx_pool["stamp"][0].playing, "a stale token does not stop a reused instance")
+	bgm.stop_sfx_token(t2)
+	expect(not bgm._sfx_pool["stamp"][0].playing, "new token stops its own playback")
+	_quiet_sfx()
+
+
+## F03 정책: 근접 입고는 제한으로 거절된 재생을 큐에 쌓지 않고, 충분한 간격 뒤에만 다시 재생된다
+func test_arrival_policy_drops_without_queueing_and_recovers() -> void:
+	_quiet_sfx()
+	var bgm = _bgm()
+	expect(bgm.play_sfx("arrival"), "first arrival group plays")
+	expect(not bgm.play_sfx("arrival"), "arrival inside the gap is refused, not queued")
+	var pool_size: int = bgm._sfx_pool["arrival"].size()
+	expect(pool_size <= int(bgm.SFX_EVENTS["arrival"]["voices"]), "arrival never exceeds its voice cap")
+	_quiet_sfx()
+	expect(bgm.play_sfx("arrival"), "arrival recovers after the state is clear (no delayed replay)")
+	_quiet_sfx()
 
 
 func test_voices_are_capped_per_event() -> void:

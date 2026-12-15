@@ -38,6 +38,8 @@ var _fail: AudioStreamPlayer
 ## 승인 효과음: 이벤트 → 음성 풀 · 마지막 재생 시각 (ms)
 var _sfx_pool := {}
 var _sfx_last := {}
+## 재생 소유 토큰 발급 카운터 (stop_sfx_token 용)
+var _sfx_serial := 0
 
 
 func _ready() -> void:
@@ -79,12 +81,18 @@ func on_quest_result(r: Dictionary) -> void:
 
 ## 승인 효과음 한 번 재생. 간격 안의 중복 호출 · 동시 음성 초과는 버린다. 성공 여부를 돌려준다
 func play_sfx(event: String) -> bool:
+	return play_sfx_token(event) != 0
+
+
+## 승인 효과음 재생 후 소유 토큰 (0 = 재생 안 함). 같은 음성 인스턴스가 재사용되어도 토큰은 매번 새로 나오므로
+## stop_sfx_token 은 자기가 시작한 재생만 정지한다
+func play_sfx_token(event: String) -> int:
 	if not SFX_EVENTS.has(event):
-		return false
+		return 0
 	var spec: Dictionary = SFX_EVENTS[event]
 	var now := Time.get_ticks_msec()
 	if now - int(_sfx_last.get(event, -1000000)) < int(float(spec["gap"]) * 1000.0):
-		return false
+		return 0
 	var pool: Array = _sfx_pool.get(event, [])
 	var target: AudioStreamPlayer = null
 	for p: AudioStreamPlayer in pool:
@@ -93,7 +101,7 @@ func play_sfx(event: String) -> bool:
 			break
 	if target == null:
 		if pool.size() >= int(spec["voices"]):
-			return false
+			return 0
 		target = AudioStreamPlayer.new()
 		target.bus = "SFX"
 		target.volume_db = float(spec["db"])
@@ -102,8 +110,21 @@ func play_sfx(event: String) -> bool:
 		pool.append(target)
 		_sfx_pool[event] = pool
 	_sfx_last[event] = now
+	_sfx_serial += 1
+	target.set_meta("sfx_token", _sfx_serial)
 	target.play()
-	return true
+	return _sfx_serial
+
+
+## 토큰으로 시작한 재생만 정지한다 (전역 풀 전체 정지 아님). 이미 끝났거나 다른 재생으로 재사용된 인스턴스는 건드리지 않는다
+func stop_sfx_token(token: int) -> void:
+	if token == 0:
+		return
+	for event in _sfx_pool:
+		for p: AudioStreamPlayer in _sfx_pool[event]:
+			if p.has_meta("sfx_token") and int(p.get_meta("sfx_token")) == token and p.playing:
+				p.stop()
+				return
 
 
 func fail_sound_playing() -> bool:

@@ -502,7 +502,15 @@ func _spawn_extra_bread() -> void:
 
 ## 튜토리얼 지원: 선반에 kind 아이템이 없으면 (이미 꺼냈거나 빠진 경우) 새로 만들어 선반에 넣는다
 ## 손에 들고 있거나 선반에 있으면 아무것도 하지 않는다. 칸이 없으면 바닥에 둔다
+## F01: 자동 보충은 자동 행동 출처로 처리한다 (줍기·적재 효과음 · 직접 행동 집계 제외). 조기 반환에도 출처를 복원한다
 func _ensure_on_shelf(kind: String) -> void:
+	var prev := ItemManager.action_source
+	ItemManager.action_source = "auto"
+	_ensure_on_shelf_impl(kind)
+	ItemManager.action_source = prev
+
+
+func _ensure_on_shelf_impl(kind: String) -> void:
 	if _carrying(kind) or _stored_kind(kind):
 		return
 	# 바닥에 있는 같은 종류 아이템이 있으면 그것을 쓰고, 없으면 새로 만든다
@@ -524,7 +532,15 @@ func _ensure_on_shelf(kind: String) -> void:
 
 
 ## 튜토리얼 마을 판매용: 같은 종류를 하나 더 선반에 넣는다 (보관 최소치 1개를 남기고 나머지를 팔 수 있게)
+## F01: 판매 준비 보충도 자동 출처로 처리한다 (직접 행동 효과음 · 집계 제외)
 func _store_new(kind: String) -> void:
+	var prev := ItemManager.action_source
+	ItemManager.action_source = "auto"
+	_store_new_impl(kind)
+	ItemManager.action_source = prev
+
+
+func _store_new_impl(kind: String) -> void:
 	var item := add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
 	if not ItemManager.try_pick_up(item, item.world_position):
 		return

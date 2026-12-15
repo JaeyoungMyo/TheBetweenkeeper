@@ -6194,3 +6194,11 @@ git diff --check 실행.
 **User Input**: "재개 승인" (TUT-06-S01-R01 사운드 통합 재개 지시서 승인)
 **AI Response**: 승인 OGG 6종을 실제 이벤트에 연결 (입고 묶음당 1회, 직접 줍기, 직접 적재, 요청 성공 · 판매 확정, 프롤로그 stamp, G08 임명). 음성 상한 · 간격 중복 방지를 BgmService 에 구현. 튜토리얼 일반 빵 요청만 alarm = false 로 무경보 (사이렌 · 긴급 BGM 없음), 정식 요청은 기본 경보 유지. S03: 저장 포기가 실패해 메뉴로 돌아갈 때 연습 요청이 남아 사이렌이 이어지던 경로를 요청 정리로 수정. 변경 파일: autoload/bgm_service.gd, autoload/item_manager.gd, scripts/dungeon/quest.gd, scripts/dungeon/quest_controller.gd, scripts/prologue/prologue_player.gd, scripts/storage/tutorial_storage.gd, scripts/ui_dungeon/dungeon_ui.gd, tests/run_tests.gd, tests/unit/test_prologue_player.gd, tests/integration/test_sfx_events.gd (신규). 검증: 전체 회귀 628 tests, failed 0 (SCRIPT ERROR 0). 튜토리얼 씬을 띄우는 테스트는 뒤 테스트 (game_over 바닥 overflow) 의 상태를 깨서 소스 문자열 검사로 바꿨다. 실제 청취, 반복 피로, 클리핑, 루프 동기화, Windows 실기는 NOT_TESTED.
 **Context**: TUT-06-S01 · TUT-06-S01-R01 (사운드 통합). 대표 재개 승인 후 구현.
+
+---
+
+## TUT-06-S03 사운드 통합 결함 수정 (F01 · F02 · F04, F03 정책 확인)
+**Timestamp**: 2026-12-16T01:03:02+09:00
+**User Input**: "TUT-06-S03 — 사운드 통합 결함 수정 지시서 (기준 claude/tutorial-v2 @ 80d4498, 근거 TUT-06-S02_Independent_QA_Report.md)"
+**AI Response**: F01: tutorial_storage.gd 의 _ensure_on_shelf · _store_new 를 action_source "auto" 로 감싸고 조기 반환에도 이전 출처를 복원 (줍기·적재 효과음 및 직접 행동 집계 제외). F02: BgmService.play_sfx_token / stop_sfx_token 추가 (재생별 소유 토큰, 전역 풀 정지 없음), prologue_player.gd 가 시작한 도장음만 _finish 와 _exit_tree 에서 정지. F04: test_sfx_events.gd 에 _quiet_sfx 준비·정리 추가, 토큰 · 입고 정책 테스트 2건 추가. F03: 음량·간격·상한 코드 변경 없음, 정책 테스트로 고정. 검증: 기준 격리 HOME 628/0 (exit 0), 수정 격리 HOME 630/0 (exit 0), SFX 테스트 연속 2회 10/0, 프롤로그 29/0, import SCRIPT ERROR 기준 21 → 수정 0. 전체 회귀 ERROR 줄은 기준·수정 모두 22 (의도된 음성 테스트 및 기존 grab_focus 오류). 남은 것: F01 의 실제 튜토리얼 씬 동적 검증 (NOT_TESTED), F02 10초 경계 실제 창 검증 (NOT_TESTED), F05 및 Windows 실청취는 범위 밖.
+**Context**: TUT-06-S03 (수정 지시서 F01–F04), S01 사운드 통합 관련, 일반 수정 요청
