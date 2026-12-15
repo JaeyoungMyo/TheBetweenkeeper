@@ -175,13 +175,9 @@ func _texture(path: String, muted := false) -> Texture2D:
 	var texture: Texture2D = null
 	if muted:
 		var original := _texture(path)
-		var image: Image = original.get_image() if original != null else null
+		var image := _safe_copy(original)
 		if image == null:
 			return null
-		if image.is_compressed():
-			image.decompress()
-		if image.get_format() != Image.FORMAT_RGBA8:
-			image.convert(Image.FORMAT_RGBA8)
 		image.adjust_bcs(0.83, 1.0, 0.22)
 		texture = ImageTexture.create_from_image(image)
 	else:
@@ -190,6 +186,23 @@ func _texture(path: String, muted := false) -> Texture2D:
 		return null
 	_textures[key] = texture
 	return texture
+
+
+## 텍스처의 독립 RGBA8 복사본을 만든다 (공유 원본은 건드리지 않음). 실패하면 null
+static func _safe_copy(src: Texture2D) -> Image:
+	if src == null:
+		return null
+	var raw := src.get_image()
+	if raw == null or raw.is_empty():
+		return null
+	var img := raw.duplicate() as Image
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed() and img.decompress() != OK:
+		return null
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 func _icon(id: String, muted := false) -> Texture2D:

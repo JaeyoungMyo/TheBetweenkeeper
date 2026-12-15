@@ -1256,3 +1256,5 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - [ ] EXP02-02 (HUMAN) 액티브 스킬 칸 아이콘 (일반 · 쿨타임 흑백) 표시
 - [ ] EXP02-03 (HUMAN) 설정 화면 키보드 목록 스크롤바 손잡이 · 틀 표시와 드래그
 - [ ] EXP02-04 (HUMAN) 스킬 화면 노드 아이콘 (일반 · 잠김 누끼) 표시
+
+- EXP-04 보완 (자동): F01 book 6장 (background · category · title · action · disabled · back) import 설정을 keep → texture 로 보완, 하네스 메뉴→스킬 패널 10/10. F02/F03 원본 해시 불변 (headless · OpenGL 동일). 실기 확인 항목 EXP02-01~04 는 그대로 미체크 (HUMAN_REQUIRED).

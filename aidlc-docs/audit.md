@@ -6056,3 +6056,12 @@ git diff --check 실행.
 **User Input**: "EXP02_Claude.md [대표 승인] EXP02_Claude.md에 명시된 이미지 로딩 호환성 수정 4개 파일, 관련 검증 및 지정 문서 기록, 작업 브랜치 생성과 일반 push를 승인합니다. 기존 EXP01 메인 메뉴 단독 수정 지시는 본 지시서로 대체합니다. master 병합 및 범위 외 수정은 승인하지 않습니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
 **AI Response**: `Loaded resource as image file, this will not work on export` 경고의 원인인 `Image.load_from_file` 직접 읽기를 4개 파일에서 `ResourceLoader.exists` + `load` 로 바꿈. 바꾼 파일: `scripts/ui/main_menu.gd` (`_load_png` → `_load_tex`, 로고 locale→언어→ko 폴백 유지, 실패 시 다음 후보), `scripts/ui/active_skill_slot.gd` (`get_image()` 복사본 가공, 압축 해제 · RGBA8 확인), `scripts/ui/key_scroll_bar.gd` (로드 실패 null 처리, 그림 6장 누락 시 그리기 · 크기 계산 생략), `scripts/ui/skill_panel.gd` (존재 검사 후 로드, muted 가공 전 압축 확인, `FileAccess` 검사 제거). 검증: 격리 HOME import 1차 오류 23건 (기준과 동일 종류) → 2차 0건. 임시 하네스 (저장소 밖) 19/19 통과, 기준 커밋에서는 같은 하네스가 `Invalid image: null` 로 중단 (key_scroll_bar 누락 경로). 기존 테스트 main_menu 2/0, skill 30/0, active_skill 13/0, settings 16/0. 잔여: 실기 PC 화면 확인 필요 (TEST.md EXP02-01~04, HUMAN_REQUIRED). 미실행: 전체 회귀 (병합 단계로 유보), PCK export.
 **Context**: EXP-02 (대체: EXP-01 단독 메인 메뉴 수정). 관련 기록: EXP-01A 보고서 R1~R4.
+
+
+---
+
+## EXP-04 EXP-03 독립 QA 결함 최소 보완 (F01 · F02 · F03)
+**Timestamp**: 2026-12-15T13:47:24+09:00
+**User Input**: "EXP04_Claude.md [대표 승인] EXP04_Claude.md에 명시된 결함 수정, 관련 임포트 설정 변경, 집중 검증 및 기존 작업 브랜치 일반 push를 승인합니다. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
+**AI Response**: F01: `art/ui/skill_screen/book/` 의 background · category · title · action · disabled · back 6장 `.import` 가 `importer="keep"` 이라 `load` 가 null 을 돌려주던 결함. 이 6개 `.import` 만 Godot 표준 `texture` (CompressedTexture2D) 로 재생성 (기본 params, 새 uid). PNG 바이트 변경 없음. 나머지 28장은 런타임 참조가 없어 그대로 둠. F02/F03: `scripts/ui/active_skill_slot.gd`, `scripts/ui/skill_panel.gd` 에서 `get_image()` 결과를 `duplicate()` 로 독립 복제하고, 빈 이미지 · `decompress()` 실패 시 null 반환 (기존 대체 동작). F03 은 기존 master 에도 있던 결함으로 기록. 검증: 격리 HOME 신규 import 1차 오류 23건 (기존과 같은 종류), 2차 0건. 메뉴→스킬 패널 하네스 10/10 (수정 전 F01 6 경로 null 재현). 원본 해시 불변, 슬롯 96px 일반/흑백 · node07 일반/muted 알파 일치, headless 와 OpenGL 결과 동일. EXP-02 하네스 19/19, 기존 테스트 main_menu 2/0, skill 30/0, active_skill 13/0, settings 16/0. 미실행: 전체 회귀 (병합 단계), 실제 export, PC 실기. 범위 밖 기록: 메뉴 필수 아이템 누락 위험, 로고 후보 전부 실패 위험, 종료 잔류 리소스 경고 (양쪽 동일, 별도 조사 금지), 최초 import 기존 오류 23건.
+**Context**: EXP-04 (EXP-03 독립 QA 결함). 관련: EXP-02 기록, TEST.md EXP02 항목.
