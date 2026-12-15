@@ -6178,3 +6178,11 @@ git diff --check 실행.
 **User Input**: "TUT-06-R01 독립 QA 후 최소 보완 지시서"
 **AI Response**: 기준 원격 claude/tutorial-v2 `72ccf0f`, master `566ab27` (일치 확인). 수정: (1) 감정 대사를 표정과 한 덩어리 단위로 (`_say(text, pose, prio)`). 단위는 차례가 되어 표시될 때 표정과 줄이 함께 바뀌고, 2.4초 노출은 표시 시작부터 잰다 (대기 시간 제외). 실패는 울음 단위 (G06) 와 격려 단위 (G01) 두 개로 바꿨고, 떨림 콜백 방식은 제거. (2) 긴급 (우선순위 3) 대사는 대기 중인 낮은 대사를 버린다. 낮은 우선순위 칭찬 (G04) 은 긴급 표정이 아직 움직이는 중이면 버린다 (표정 없는 대사 금지). 현재 보이는 대사는 끊지 않는다. (3) 완료 뒤 씬 전환 대기 2.5초 → 1.0초 (모든 종료 경로가 같은 `_finish_tutorial` 을 씀). 가이드는 기존대로 즉시 숨김, 지연 대사 차단 유지. (4) `tests/integration/test_tutorial_guide_pose.gd.uid` 생성 (Godot import) 및 추적. 테스트: 실시간 대기 대신 `_process(delta)` 로 결정적 경계 검증 (울음 2.4초 경계, 대기열 노출 시작 시점, 긴급이 낮은 대사를 버림, G05/G04 동시 요청, 반복 실패, 지연 대사 차단). 시간 경계 검증 중 프레임 없이 tween 이 아직 도는 상황은 실제 시간 경과 (`create_timer`) 로 맞춤. 기대값 변경: 실패 테스트는 "tween 콜백으로 G01" → "2.4초 경계 뒤 G01 과 격려 대사 동시" 로 바꿨다 (QA P1 후보 요건). 검증: tutorial 47/0 (가이드 17 포함), game_over 6/0, prologue 29/0. 전체 회귀는 이번 지시에서 반복하지 않음 (후속 최종 QA 1회). 원화 PNG · ART_TASK.md · PROJECT_CONTROL.md 변경 없음. 미검증: 실제 창 가독성 · 표정 동기 체감 · 종료 1초 체감 (TEST.md TUT06-R01-1~3, HUMAN).
 **Context**: TUT-06 독립 QA 결과 P1 후보 (울음 표정-대사 불일치) 와 P2 (완료 대기, 실시간 테스트, uid 누락) 보완. 관련: `tutorial_storage.gd` `_say`/`_next_say`/`_react_stale`/`_on_quest_result`/`_finish_tutorial`, `test_tutorial_guide_pose.gd`.
+
+---
+
+## TUT-06-S01 사운드 자산 등록 (부분, 이벤트 연결 보류)
+**Timestamp**: 2026-12-15T23:56:49+09:00
+**User Input**: "@SND-02 패키지 ZIP 3종 첨부 (e17bb8d6, de50d0cb, 323c35ac R01 패키지) — TUT-06-S01 사운드 통합 지시서"
+**AI Response**: 패키지 3종의 SHA256SUMS 전부 OK. R01 패키지 original/ 과 대조해 입고 B (item_arrival_b, 9225acb5), 적재 C (item_shelve_c, e68de889), 기존 줍기 (7128b1c6) 확인. 기존 4종 중 action_success, contract_stamp, keeper_appointment 은 두 패키지 간 일치만 확인하고 최초 원본과 독립 대조는 불가. audio/sfx 에 OGG 6종 등록 (코드 변경 없음). Godot import 종료 코드 0, ERROR 0. 이벤트 연결 (S01 빵 무경보 분류, S03 검증), 전체 회귀는 미실행.
+**Context**: TUT-06-S01 (사운드 통합). 보고서 TUT-06-S01_Report.md 는 이 기록 이전 상태 기준이며 후속 보고 필요.
