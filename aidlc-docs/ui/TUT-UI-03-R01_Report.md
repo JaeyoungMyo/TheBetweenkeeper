@@ -4,7 +4,7 @@
 | 구분 | SHA |
 |---|---|
 | 작업 전 HEAD | a2d272c (claude/tutorial-v2) |
-| 작업 후 HEAD | 커밋 후 기록 (아래 표) |
+| 작업 후 HEAD | 4655e08 (claude/tutorial-v2) |
 
 ## 2. 변경 파일
 | 파일 | 내용 |
