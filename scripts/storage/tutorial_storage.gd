@@ -37,6 +37,14 @@ var _guide_running := false
 var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
+const IDLE_PULSE_SEC := 5.0
+const IDLE_HINT_SEC := 10.0
+var _goal_layer: CanvasLayer
+var _goal_label: Label
+var _idle_sig := ""
+var _idle := 0.0
+var _idle_pulsed := false
+var _hint_shown := false
 
 
 func _initial_shelf_count() -> int:
@@ -70,6 +78,7 @@ func _ready() -> void:
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.no_failures = true
 	_build_guide()
+	_build_goal_banner()
 	_create_tutorial_items()
 	_start_guide()
 
@@ -253,6 +262,7 @@ func room_shelves() -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()
+	_update_goal_and_idle(delta)
 	if not _guide_running or _step >= _steps.size():
 		return
 	var step: Dictionary = _steps[_step]
@@ -553,3 +563,62 @@ func _state() -> String:
 		str(get_tree().paused), str(room_panel_visible()),
 		DungeonManager.flow.state, ItemManager.carried_ids.size(), shelves.size(),
 		str(offer_open), str(_ui._village_active if _ui != null else false)]
+
+
+# ----- V2 단계 B: 상단 목표 · 무진행 힌트 (입력을 막지 않는 표시 전용) -----
+
+## 상단 현재 목표 (화면 가운데 위). 입력을 막지 않는다
+func _build_goal_banner() -> void:
+	_goal_layer = CanvasLayer.new()
+	_goal_layer.layer = 40
+	add_child(_goal_layer)
+	_goal_label = Label.new()
+	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_label.position = Vector2(240, 6)
+	_goal_label.size = Vector2(800, 28)
+	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal_label.add_theme_font_size_override("font_size", 18)
+	_goal_layer.add_child(_goal_label)
+
+
+## 목표 문구: 단계 첫 줄 (굵은 글씨 표시 제거, 60자 이내)
+func _goal_text(step: Dictionary) -> String:
+	var t := str(step.get("text", ""))
+	t = t.replace("[b]", "").replace("[/b]", "")
+	return t.split("\n")[0].substr(0, 60)
+
+
+## 진행 signature (단계 번호 + 게임 상태) 가 바뀌면 무진행 시간을 0 으로 되돌린다.
+## 일시정지 · 선반 창 · 판매 창이 열린 동안에는 무진행 시간을 세지 않는다
+func _update_goal_and_idle(delta: float) -> void:
+	if _goal_label == null:
+		return
+	if not _guide_running or _step >= _steps.size():
+		_goal_label.text = ""
+		return
+	var step: Dictionary = _steps[_step]
+	var sig := "%d|%s" % [_step, _state()]
+	if sig != _idle_sig:
+		_idle_sig = sig
+		_idle = 0.0
+		_idle_pulsed = false
+		_hint_shown = false
+	elif not get_tree().paused and not room_panel_visible():
+		_idle += delta
+	_goal_label.text = "목표: " + _goal_text(step)
+	if _idle >= IDLE_HINT_SEC and not _hint_shown:
+		_hint_shown = true
+		_goal_label.text += "   (힌트: %s)" % str(step.get("hint", _goal_text(step)))
+	elif _idle >= IDLE_PULSE_SEC and not _idle_pulsed:
+		_idle_pulsed = true
+		_pulse_guide()
+
+
+## 5초 무진행: 말풍선을 짧게 한 번 튕긴다 (입력 지연 없음)
+func _pulse_guide() -> void:
+	if _guide_panel == null:
+		return
+	_guide_panel.pivot_offset = _guide_panel.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(_guide_panel, "scale", Vector2(1.05, 1.05), 0.12)
+	tw.tween_property(_guide_panel, "scale", Vector2.ONE, 0.12)

@@ -59,6 +59,7 @@ var _shown_quest_text := ""
 var village: VillageFlow = null
 ## 튜토리얼 모드: 상점은 열리지만 다음 던전을 시작하지 않고 튜토리얼에 알린다
 var tutorial_mode := false
+const TUTORIAL_TITLE := "0. 첫 출근 (연습 던전)"
 signal tutorial_sell_result(r: Dictionary)
 signal tutorial_village_done()
 var _village_active := false
@@ -204,6 +205,8 @@ func set_progress_visible(shown: bool) -> void:
 func _refresh_progress(flow: DungeonFlow) -> void:
 	var no := maxi(1, flow.dungeon_no)  # 판 시작 전 (0) 에는 곧 들어갈 던전 1 을 보인다 (틀도 1번)
 	var title := "%d. %s" % [no, DungeonTable.name_for(no)]
+	if tutorial_mode:
+		title = TUTORIAL_TITLE  # 튜토리얼은 던전 0 (연출 명칭). 내부 던전 번호 (flow.dungeon_no) 는 1 그대로
 	var total := flow.battle_total
 	var done := 0
 	var active := -1
