@@ -6114,3 +6114,11 @@ git diff --check 실행.
 **User Input**: "Q1 (a)로 진행"
 **AI Response**: 기존 요청 경로 (`DungeonFlow.quest_spec()`) 를 쓰고 고정 줄만 빵 1개로 바꾼 일반 요청 단계 2개 (요청 받기, 포탈 전달) 를 긴급 요청 뒤에 추가. UI 라벨은 기존 요청 표시를 그대로 따름 (신규 시스템 없음). 실패 재도전은 직전 요청 종류 (`_quest_kind`) 기준으로 일반화. 바꾼 파일: `scripts/storage/tutorial_storage.gd`, `tests/integration/test_tutorial_slice.gd` (단계 수 13→15, 의도된 변경), `tests/integration/test_tutorial_practice_b.gd` (빵 요청 테스트 1건 추가), `TEST.md` (TUT04-Q1 HUMAN 미체크). 검증: TEST_ONLY=tutorial 21/0, TEST_ONLY=quest 73/0. 미구현: CH00/CH06 재구성, 두 번째 도전 강조, 10초 화살표, HUD 공개 순서 (별도 보고).
 **Context**: TUT-04 단계 B 잔여 Q1(a). 관련: tutorial_storage.gd 단계 목록, test_tutorial_slice.gd 단계 수 검증.
+
+---
+
+## TUT-04 단계 C: 판매 1개 완료 · 목표 재고 · 판매 시간 (P3 · P4)
+**Timestamp**: 2026-12-15T15:23:48+09:00
+**User Input**: "단계 C 진행해줘"
+**AI Response**: 기준 origin/claude/tutorial-v2 `0661f20`. 바꾼 파일: `scripts/storage/tutorial_storage.gd` (`prepare_village` 의 전체 삭제 · 고정 세트 교체를 제거하고, 분류별 목표 재고 물약 3 · 무기 2 · 방어구 2 까지 부족분만 추가. 1던전 보관 최소치 물약 2 · 무기 1 · 방어구 1 을 넘는 만큼 판매 가능. 판매 완료 조건은 1개 이상 판매 (`sold > 0`), 남은 목록 강제 판매 없음. 판매 시간 99초 고정 (`sell_override`, `_freeze_timers`) 해제: 정식 계산식 사용, 시간 초과는 기존 재개 경로로 판매를 다시 연다), `tests/integration/test_tutorial_practice_c.gd` (신규 3건), `tests/run_tests.gd` (등록), `TEST.md` (TUT04-C1, C2 HUMAN 미체크). 검증: TEST_ONLY=tutorial 24/0, village 10/0, storage 10/0, sell 2/0. 미구현: 수면 정리의 "이미 정리된 경우 짧은 연출" (별도 확인 필요), 판매 목록 항목 시각 표시 점검, 종료 경로 재확인 (기존 경로 유지), 실제 창 플레이. 미검증: 실제 판매 흐름, 목록 표시.
+**Context**: TUT-04 단계 C. 관련: tutorial_storage.gd 판매 준비 · 완료 판정, village_flow.gd 보관 최소치 계산.

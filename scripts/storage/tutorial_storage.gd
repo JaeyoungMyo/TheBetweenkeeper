@@ -100,31 +100,26 @@ func _spawn_rest_items() -> void:
 		_spawn_tutorial_item(i)
 
 
-## 튜토리얼 마을 판매 고정 세트: 물약 3 · 무기 2 · 방어구 2 (보관 최소치 물약 2 · 무기 1 · 방어구 1 → 판매 목록 각 1개)
-const VILLAGE_SET := ["potion_hp", "potion_hp", "potion_hp", "sword", "dagger", "helmet", "helmet"]
+## 마을 판매 목표 재고 (V2 P4, 배송 소비분 제외, 판매 직전 기준). 보관 최소치 (1던전: 물약 2 · 무기 1 · 방어구 1) 를 넘는 만큼 팔 수 있다
+const SALE_STOCK := {"물약": 3, "무기": 2, "방어구": 2}
+const SALE_KIND := {"물약": "potion_hp", "무기": "sword", "방어구": "helmet"}
 
 
-## 마을 판매가 열리기 직전 (DungeonUi 가 부른다): 아이템을 모두 지우고 고정 세트를 선반에 넣는다
+## 마을 판매가 열리기 직전 (DungeonUi 가 부른다): 기존 물품은 지우지 않고, 분류별 목표 재고에 부족한 만큼만 추가한다
 func prepare_village() -> void:
-	for id in ItemManager.items.keys():
-		var it: ItemInstance = ItemManager.items[id]
-		var shelf := shelf_of(it)
-		if shelf != null:
-			shelf.remove(it)
-		if views.has(id):
-			views[id].queue_free()
-			views.erase(id)
-	ItemManager.items.clear()
-	ItemManager.carried_ids.clear()
-	DungeonManager.delivery.items.clear()
-	for kind in VILLAGE_SET:
-		_store_new(kind)
+	var counts := {}
+	for id in ItemManager.items:
+		var cat: String = ItemManager.items[id].data.category
+		counts[cat] = counts.get(cat, 0) + 1
+	for cat in SALE_STOCK:
+		for i in range(int(SALE_STOCK[cat]) - int(counts.get(cat, 0))):
+			_store_new(SALE_KIND[cat])
 	_refresh()
 
 
 ## 튜토리얼 마을 판매 시간 (DungeonUi 가 마을 방문을 시작할 때 사용)
 func sell_override() -> Dictionary:
-	return {"time_limit": TUTORIAL_TIME}
+	return {}  # V2 P3: 정식 판매 시간 계산식 사용 (시간 초과로 교육을 완료하지 않는다)
 
 
 func on_take_out_done() -> void:
@@ -417,8 +412,7 @@ func _quest_done() -> bool:
 
 ## 튜토리얼: 마을 판매 시간을 99초에 묶어 둔다 (긴급 요청 시간은 실습 제한 시간을 그대로 쓴다)
 func _freeze_timers() -> void:
-	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
-		_ui.village.time_left = TUTORIAL_TIME
+	pass  # V2 P3: 판매 시간은 정식 계산식을 따른다
 
 
 ## 판매 연습이 끝나면 마을 판매를 닫는다 (시간이 줄지 않으므로 직접 끝낸다)
@@ -433,7 +427,8 @@ func _start_sleep() -> void:
 
 
 func _on_tutorial_sell(r: Dictionary) -> void:
-	if r.get("result") == "done" and _ui.village != null and _ui.village.sell_list.is_empty():
+	# V2 P3: 1개 이상 실제 판매하면 교육 완료 조건 충족 (남은 목록은 강제 판매하지 않는다)
+	if int(r.get("sold", 0)) > 0:
 		_sell_ok = true
 
 
