@@ -37,6 +37,10 @@ var _guide_running := false
 var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
+var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
+var _guide_base := Vector2(16, 464)  # 안내 캐릭터 기준 위치 (연출 후 복원)
+var _pose := ""  # 지금 표정 (G01~G08)
+var _pose_tween: Tween
 const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
 const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
 const IDLE_PULSE_SEC := 5.0
@@ -107,6 +111,8 @@ func _intake_first_item() -> void:
 
 func _spawn_tutorial_item(i: int) -> void:
 	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
+	if i == 0:
+		_set_pose("G03")  # 첫 입고: 짧은 움찔
 	tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
@@ -185,14 +191,16 @@ func _build_guide() -> void:
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
-	guide_img.texture = load("res://art/cat_guide/guide.png")
+	guide_img.texture = TutorialGuidePose.texture_for("G01")
 	guide_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	guide_img.position = Vector2(16, 464)
+	guide_img.position = _guide_base
 	guide_img.flip_h = true  # 오른쪽 (말풍선) 을 본다
 	guide_img.size = Vector2(200, 256)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
+	_guide_img = guide_img
+	_pose = "G01"
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	_guide_label = RichTextLabel.new()
@@ -239,9 +247,9 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"hud": "bag", "pose": "G02", "text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
-	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
+	s.append({"pose": "G04", "react": "오오! 재능이 있다냥!", "text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
 	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
@@ -251,20 +259,20 @@ func _build_steps() -> Array:
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"hud": "request", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
+	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
 	# 2-2. 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 를 쓰고 UI 라벨은 기존 요청 표시를 그대로 따른다
 	s.append({"hud": "urgent", "text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	# 3. 수면
-	s.append({"text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	# CH06: 판매 후 추가 입고 (독립 사건) → 일반 요청 1회 (실제 요청 경로) → 정식 관리인 완료
 	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
 	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
-	s.append({"info": true, "text": "[b]축하한다냥![/b] 이제 정식 아공간 관리인이다냥! 참고로 월급은 없다냥!\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
+	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 아공간 관리인이다냥! 참고로 월급은 없다냥!\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
 	return s
 
 
@@ -282,6 +290,8 @@ func _process(delta: float) -> void:
 	_freeze_timers()
 	_apply_hud()
 	_tick_sleep_progress()
+	if _pose == "G07" and DungeonManager.flow.state != DungeonFlow.State.SLEEP:
+		_set_pose("G01")  # 수면이 끝나면 졸림 연출을 멈춘다
 	_update_goal_and_idle(delta)
 	if not _guide_running or _step >= _steps.size():
 		return
@@ -311,7 +321,12 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = "[center]%s[/center]" % step["text"]  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
+	var body := str(step["text"])
+	if step.has("react"):
+		body = "[i]%s[/i]\n%s" % [str(step["react"]), body]  # 짧은 감정 대사 (표정과 함께)
+	_guide_label.text = "[center]%s[/center]" % body  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
+	if step.has("pose"):
+		_set_pose(str(step["pose"]))
 	_set_guide_centered(step.get("center", false))
 	# 전달 영역에 넣는 단계는 영역을 열고 깜빡여 알려 준다
 	if _ui != null:
@@ -336,6 +351,28 @@ func _set_guide_centered(on: bool) -> void:
 func _center_guide_panel() -> void:
 	if _guide_centered:
 		_guide_panel.position = Vector2((1280.0 - _guide_panel.size.x) / 2.0, (720.0 - _guide_panel.size.y) / 2.0)
+
+
+## 표정 바꾸기: 같은 우선순위 이상만 새로 튼다. 이전 연출은 취소하고 기준 위치로 되돌린 뒤 새로 만든다
+func _set_pose(pose: String) -> void:
+	if _guide_img == null or not is_instance_valid(_guide_img):
+		return
+	if _pose_tween != null and _pose_tween.is_valid() and _pose_tween.is_running() and TutorialGuidePose.priority_of(pose) < TutorialGuidePose.priority_of(_pose):
+		return  # 긴급 연출이 도는 동안 일반 칭찬은 무시한다
+	var anim: String = TutorialGuidePose.anim_of(pose)
+	_play_pose(pose, anim)
+	if pose == "G06":
+		# 떨림이 끝나면 격려 표정 (G01) 으로 이어 간다. 우선순위 검사 없이 직접 바꾼다
+		_pose_tween.tween_callback(func() -> void: _play_pose("G01", "entrance"))
+
+
+func _play_pose(pose: String, anim: String) -> void:
+	if _pose_tween != null and _pose_tween.is_valid():
+		_pose_tween.kill()
+	_pose = pose
+	_guide_img.texture = TutorialGuidePose.texture_for(pose)
+	_pose_tween = TutorialGuidePose.animate(_guide_img, _guide_base, anim)
+	_tlog("POSE %s %s" % [pose, anim])
 
 
 func _on_guide_next() -> void:
@@ -469,6 +506,10 @@ func _on_tutorial_village_done() -> void:
 
 ## 실습 종료 (자동 · 수동 · 건너뛰기 모두): 실습 모드 해제, 실습 중 쓰러짐 횟수는 정식 게임으로 넘기지 않는다
 func _exit_tree() -> void:
+	if _pose_tween != null and _pose_tween.is_valid():
+		_pose_tween.kill()
+	if _guide_img != null and is_instance_valid(_guide_img):
+		_guide_img.position = _guide_base
 	DungeonManager.no_failures = false
 	DungeonManager.failures.reset()
 	if _ui != null and is_instance_valid(_ui):
@@ -508,6 +549,7 @@ func _tick_sleep_progress() -> void:
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
+		_set_pose("G06")  # 실패: 코믹한 떨림 후 G01 격려
 		_insert_retry_steps()
 
 

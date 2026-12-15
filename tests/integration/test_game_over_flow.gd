@@ -81,8 +81,12 @@ func test_tutorial_quest_failure_spawns_the_quest_again() -> void:
 	DungeonManager.quests.quest = null
 	room._on_quest_result({"result": "failed"})
 	await tree.process_frame
+	# V2: 재정비 단계 (다음 을 눌러 준비가 끝났음을 알린 뒤) 에 같은 요청을 다시 낸다
+	expect(not DungeonManager.quests.is_active(), "no new request before the player confirms the retry step")
+	room._on_guide_next()
 	await tree.process_frame
-	expect(DungeonManager.quests.is_active(), "the potion quest is issued again after a failure")
+	await tree.process_frame
+	expect(DungeonManager.quests.is_active(), "the potion quest is issued again after the retry step is confirmed")
 	room.free()
 
 
