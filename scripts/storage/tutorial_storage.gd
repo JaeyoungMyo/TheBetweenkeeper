@@ -41,6 +41,13 @@ var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
 var _guide_base := Vector2(16, 464)  # 안내 캐릭터 기준 위치 (연출 후 복원)
 var _pose := ""  # 지금 표정 (G01~G08)
 var _pose_tween: Tween
+var _react_label: Label  # 감정 대사 줄 (행동 안내 말풍선과 분리: 서로 덮어쓰지 않는다)
+var _react_queue: Array = []  # 대기 중인 감정 대사 (한 줄씩 차례로 보인다)
+var _react_showing := false
+var _react_left := 0.0
+var _first_store_done := false  # 첫 선반 적재 성공 (1회)
+var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복 표시 차단)
+const REACT_HOLD_SEC := 2.4
 const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
 const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
 const IDLE_PULSE_SEC := 5.0
@@ -113,6 +120,7 @@ func _spawn_tutorial_item(i: int) -> void:
 	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
 	if i == 0:
 		_set_pose("G03")  # 첫 입고: 짧은 움찔
+		_say("앗! 벌써 왔다냥?!")
 	tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
@@ -201,6 +209,17 @@ func _build_guide() -> void:
 	_guide.add_child(guide_img)
 	_guide_img = guide_img
 	_pose = "G01"
+	_react_label = Label.new()
+	_react_label.name = "guide-reaction"
+	_react_label.position = Vector2(236, 548)  # 대화창 바로 위 (행동 안내 말풍선과 겹치지 않게)
+	_react_label.size = Vector2(900, 40)
+	_react_label.add_theme_font_size_override("font_size", 22)
+	_react_label.add_theme_color_override("font_color", Color(1, 0.95, 0.6))
+	_react_label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
+	_react_label.add_theme_constant_override("outline_size", 6)
+	_react_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_react_label.visible = false
+	_guide.add_child(_react_label)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	_guide_label = RichTextLabel.new()
@@ -249,7 +268,7 @@ func _build_steps() -> Array:
 	# 1. 아이템 적재
 	s.append({"hud": "bag", "pose": "G02", "text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
-	s.append({"pose": "G04", "react": "오오! 재능이 있다냥!", "text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
+	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
 	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
@@ -272,7 +291,9 @@ func _build_steps() -> Array:
 	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
 	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
-	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 아공간 관리인이다냥! 참고로 월급은 없다냥!\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
+	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: _end_tutorial_village()})
+	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
+	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]"})
 	return s
 
 
@@ -292,6 +313,14 @@ func _process(delta: float) -> void:
 	_tick_sleep_progress()
 	if _pose == "G07" and DungeonManager.flow.state != DungeonFlow.State.SLEEP:
 		_set_pose("G01")  # 수면이 끝나면 졸림 연출을 멈춘다
+	if not _first_store_done and _stored_count() >= 1:
+		_first_store_done = true  # 실제 첫 선반 적재 성공 (1회)
+		_set_pose("G04")
+		_say("오오! 재능이 있다냥!")
+	if _react_showing and not completed:
+		_react_left -= delta
+		if _react_left <= 0.0:
+			_next_say()
 	_update_goal_and_idle(delta)
 	if not _guide_running or _step >= _steps.size():
 		return
@@ -321,12 +350,11 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	var body := str(step["text"])
-	if step.has("react"):
-		body = "[i]%s[/i]\n%s" % [str(step["react"]), body]  # 짧은 감정 대사 (표정과 함께)
-	_guide_label.text = "[center]%s[/center]" % body  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
+	_guide_label.text = "[center]%s[/center]" % str(step["text"])  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
+	if step.has("react"):
+		_say(str(step["react"]))  # 감정 대사는 행동 안내와 분리된 줄에 (덮어쓰지 않는다)
 	_set_guide_centered(step.get("center", false))
 	# 전달 영역에 넣는 단계는 영역을 열고 깜빡여 알려 준다
 	if _ui != null:
@@ -355,15 +383,55 @@ func _center_guide_panel() -> void:
 
 ## 표정 바꾸기: 같은 우선순위 이상만 새로 튼다. 이전 연출은 취소하고 기준 위치로 되돌린 뒤 새로 만든다
 func _set_pose(pose: String) -> void:
-	if _guide_img == null or not is_instance_valid(_guide_img):
+	if _guide_img == null or not is_instance_valid(_guide_img) or completed or _guide_gone:
 		return
 	if _pose_tween != null and _pose_tween.is_valid() and _pose_tween.is_running() and TutorialGuidePose.priority_of(pose) < TutorialGuidePose.priority_of(_pose):
 		return  # 긴급 연출이 도는 동안 일반 칭찬은 무시한다
 	var anim: String = TutorialGuidePose.anim_of(pose)
 	_play_pose(pose, anim)
 	if pose == "G06":
-		# 떨림이 끝나면 격려 표정 (G01) 으로 이어 간다. 우선순위 검사 없이 직접 바꾼다
-		_pose_tween.tween_callback(func() -> void: _play_pose("G01", "entrance"))
+		# 떨림이 끝나면 격려 표정 (G01) 과 격려 대사로 이어 간다. 우선순위 검사 없이 직접 바꾼다 (끝난 뒤에는 무시)
+		_say("으아아악! 내 창고가아아!!")
+		_pose_tween.tween_callback(func() -> void:
+			if completed or _guide_gone:
+				return
+			_play_pose("G01", "entrance")
+			_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!"))
+
+
+## 감정 대사 한 줄: 이미 보이는 대사가 있으면 기다렸다가 차례로 보인다 (같은 프레임에 덮여 사라지지 않는다)
+func _say(text: String) -> void:
+	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label):
+		return
+	_react_queue.append(text)
+	if not _react_showing:
+		_next_say()
+
+
+func _next_say() -> void:
+	if _react_queue.is_empty():
+		_react_showing = false
+		_react_label.visible = false
+		return
+	_react_showing = true
+	_react_label.text = str(_react_queue.pop_front())
+	_react_label.visible = true
+	_react_left = REACT_HOLD_SEC
+
+
+## 종료 시 가이드를 완전히 내린다: 연출 · 대사 · 지연 콜백 정리
+func _stop_guide_visuals() -> void:
+	_guide_gone = true
+	if _pose_tween != null and _pose_tween.is_valid():
+		_pose_tween.kill()
+	_react_queue.clear()
+	_react_showing = false
+	if _react_label != null and is_instance_valid(_react_label):
+		_react_label.visible = false
+	if _guide_img != null and is_instance_valid(_guide_img):
+		_guide_img.position = _guide_base
+	if _guide != null and is_instance_valid(_guide):
+		_guide.visible = false
 
 
 func _play_pose(pose: String, anim: String) -> void:
@@ -602,6 +670,7 @@ func _finish_tutorial(skipped := false) -> void:
 	_skip_button.visible = false
 	_guide_running = false
 	completed = true
+	_stop_guide_visuals()
 	DungeonManager.failures.reset()  # 실습 중 쓰러짐은 정식 저장에 남기지 않는다
 	SaveService.mark_tutorial_done()  # 완료 · 건너뛰기 모두 다음 새 게임의 자동 튜토리얼을 막는다
 	if auto_return:

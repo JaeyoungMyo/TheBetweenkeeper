@@ -2,6 +2,7 @@
 extends TestBase
 
 var tree: SceneTree
+const REACT_WAIT := 2.6  # 감정 대사 한 줄이 끝나는 시간 (REACT_HOLD_SEC 와 같은 크기)
 
 
 func _room():
@@ -102,4 +103,80 @@ func test_formal_storage_has_no_guide() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	expect(room.find_child("guide-character", true, false) == null, "formal storage room shows no tutorial guide")
+	room.free()
+
+
+## 첫 입고 (G03) 은 실제 첫 입고 때 1회 대사를 띄운다. 행동 안내 말풍선과 분리된 줄이다
+func test_first_intake_shows_reaction_once() -> void:
+	var room = _room()
+	await tree.process_frame
+	room.tutorial_items.clear()
+	room._intake_first_item()
+	expect(room._pose == "G03", "first intake shows G03")
+	expect(room._react_label.visible and room._react_label.text == "앗! 벌써 왔다냥?!", "intake reaction line shown")
+	room._intake_first_item()
+	expect(room.tutorial_items.size() == 1, "intake does not repeat")
+	room._exit_tree()
+	room.free()
+
+
+## 첫 선반 적재 성공 (G04): 줍기가 아니라 실제 적재 상태 변화에서 1회
+func test_first_store_success_shows_g04_once() -> void:
+	var room = _room()
+	await tree.process_frame
+	room._intake_first_item()
+	await tree.create_timer(0.6).timeout
+	room._process(0.0)
+	expect(room._pose != "G04", "picking up alone does not trigger G04")
+	room.tutorial_items[0].state = ItemInstance.State.STORED
+	room._process(0.0)
+	expect(room._pose == "G04", "real first store triggers G04")
+	expect(room._react_queue.has("오오! 재능이 있다냥!") or room._react_label.text == "오오! 재능이 있다냥!", "store reaction queued or shown")
+	await tree.create_timer(REACT_WAIT).timeout
+	expect(room._react_label.text == "오오! 재능이 있다냥!", "store reaction line shown after the intake line")
+	room._exit_tree()
+	room.free()
+
+
+## 긴급 실패마다 G06 (떨림) 후 G01 격려 대사. 반복 실패도 매번 같은 순서
+func test_repeated_failures_each_cry_then_encourage() -> void:
+	var room = _room()
+	await tree.create_timer(1.0).timeout
+	for i in 2:
+		room._spawn_potion_quest()
+		room._on_quest_result({"result": "failed"})
+		expect(room._pose == "G06", "failure %d shows G06 first" % (i + 1))
+		await tree.create_timer(0.7).timeout
+		expect(room._pose == "G01", "failure %d then encourages with G01" % (i + 1))
+		await tree.create_timer(REACT_WAIT).timeout
+	room._exit_tree()
+	room.free()
+
+
+## 임명 → 퇴장 인사 → 월급 농담 순서. 마지막 다음 뒤 가이드가 완전히 내려간다
+func test_farewell_order_then_guide_leaves() -> void:
+	var room = _room()
+	await tree.process_frame
+	var texts: Array = []
+	for st in room._steps:
+		texts.append(str(st.get("text", "")))
+	var a := -1
+	var b := -1
+	var c := -1
+	for i in texts.size():
+		if texts[i].find("정식 관리인") >= 0:
+			a = i
+		if texts[i].find("이만 가보겠다냥") >= 0:
+			b = i
+		if texts[i].find("월급은 없다냥") >= 0:
+			c = i
+	expect(a >= 0 and b > a and c > b and c == texts.size() - 1, "appointment, farewell, salary joke in order at the end")
+	room._finish_tutorial()
+	expect(room.completed, "tutorial completed")
+	expect(not room._guide.visible, "guide leaves completely at the end")
+	expect(not room._react_label.visible, "reaction line cleared at the end")
+	room._finish_tutorial()  # 중복 호출 (자동 · 건너뛰기 겹침) 은 무시
+	room._say("늦은 대사")
+	expect(not room._react_label.visible, "no late reaction after the end")
+	room._exit_tree()
 	room.free()
