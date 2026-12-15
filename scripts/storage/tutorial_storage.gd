@@ -120,11 +120,14 @@ func _spawn_tutorial_item(i: int) -> void:
 	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
 	if i == 0:
 		_say("앗! 벌써 왔다냥?!", "G03")  # 첫 입고: 짧은 움찔과 대사를 한 단위로
+		BgmService.play_sfx("arrival")
 	tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
 ## 나머지 4개 아이템을 떨어뜨린다 ("나머지도 같은 방법으로" 단계에서 호출)
 func _spawn_rest_items() -> void:
+	if tutorial_items.size() < TUTORIAL_IDS.size():
+		BgmService.play_sfx("arrival")  # 나머지 입고는 한 묶음
 	for i in range(tutorial_items.size(), TUTORIAL_IDS.size()):
 		_spawn_tutorial_item(i)
 
@@ -290,7 +293,7 @@ func _build_steps() -> Array:
 	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
 	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
-	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: _end_tutorial_village()})
+	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
 	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]"})
 	return s
@@ -471,6 +474,7 @@ func _spawn_bread_quest() -> void:
 	var spec: Dictionary = DungeonManager.flow.quest_spec()
 	spec["quantity"] = 1
 	spec["line_max"] = 1
+	spec["alarm"] = false  # 튜토리얼 일반 요청: 무경보 (사이렌 · 긴급 BGM 없음)
 	spec["fixed_lines"] = [{"item_kind": "bread", "required": 1}]
 	DungeonManager.spawn_quest_now(spec)
 
@@ -492,6 +496,7 @@ static func practice_limit(attempt: int) -> float:
 
 ## CH06 추가 입고: 바닥에 빵 1개를 떨어뜨린다 (기존 물품은 건드리지 않는다)
 func _spawn_extra_bread() -> void:
+	BgmService.play_sfx("arrival")
 	add_item(load("res://data/items/bread.tres"), shelves[0].position + Vector2(0, 60), true)
 
 
@@ -703,6 +708,9 @@ func _leave_tutorial() -> void:
 		else:
 			SaveService.notice = "판 파일을 지우지 못해 던전 1 을 시작할 수 없어요. 메인 메뉴에서 다시 시도해 주세요"
 			target = MENU_SCENE
+			# 저장 포기가 실패해 메뉴로 돌아가면 연습 요청이 남아 사이렌 · 긴급 BGM 이 메뉴까지 이어진다 (TUT-06-S01 S03). 요청만 버린다
+			DungeonManager.quests.clear_pending()
+			DungeonManager.quests.quest = null
 	get_tree().change_scene_to_file(target)
 
 

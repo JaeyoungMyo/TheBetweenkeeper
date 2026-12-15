@@ -6186,3 +6186,11 @@ git diff --check 실행.
 **User Input**: "@SND-02 패키지 ZIP 3종 첨부 (e17bb8d6, de50d0cb, 323c35ac R01 패키지) — TUT-06-S01 사운드 통합 지시서"
 **AI Response**: 패키지 3종의 SHA256SUMS 전부 OK. R01 패키지 original/ 과 대조해 입고 B (item_arrival_b, 9225acb5), 적재 C (item_shelve_c, e68de889), 기존 줍기 (7128b1c6) 확인. 기존 4종 중 action_success, contract_stamp, keeper_appointment 은 두 패키지 간 일치만 확인하고 최초 원본과 독립 대조는 불가. audio/sfx 에 OGG 6종 등록 (코드 변경 없음). Godot import 종료 코드 0, ERROR 0. 이벤트 연결 (S01 빵 무경보 분류, S03 검증), 전체 회귀는 미실행.
 **Context**: TUT-06-S01 (사운드 통합). 보고서 TUT-06-S01_Report.md 는 이 기록 이전 상태 기준이며 후속 보고 필요.
+
+---
+
+## TUT-06-S01-R01 사운드 통합 재개 (승인 OGG 연결, S01 무경보 분류, S03 연습 요청 정리)
+**Timestamp**: 2026-12-16T00:19:16+09:00
+**User Input**: "재개 승인" (TUT-06-S01-R01 사운드 통합 재개 지시서 승인)
+**AI Response**: 승인 OGG 6종을 실제 이벤트에 연결 (입고 묶음당 1회, 직접 줍기, 직접 적재, 요청 성공 · 판매 확정, 프롤로그 stamp, G08 임명). 음성 상한 · 간격 중복 방지를 BgmService 에 구현. 튜토리얼 일반 빵 요청만 alarm = false 로 무경보 (사이렌 · 긴급 BGM 없음), 정식 요청은 기본 경보 유지. S03: 저장 포기가 실패해 메뉴로 돌아갈 때 연습 요청이 남아 사이렌이 이어지던 경로를 요청 정리로 수정. 변경 파일: autoload/bgm_service.gd, autoload/item_manager.gd, scripts/dungeon/quest.gd, scripts/dungeon/quest_controller.gd, scripts/prologue/prologue_player.gd, scripts/storage/tutorial_storage.gd, scripts/ui_dungeon/dungeon_ui.gd, tests/run_tests.gd, tests/unit/test_prologue_player.gd, tests/integration/test_sfx_events.gd (신규). 검증: 전체 회귀 628 tests, failed 0 (SCRIPT ERROR 0). 튜토리얼 씬을 띄우는 테스트는 뒤 테스트 (game_over 바닥 overflow) 의 상태를 깨서 소스 문자열 검사로 바꿨다. 실제 청취, 반복 피로, 클리핑, 루프 동기화, Windows 실기는 NOT_TESTED.
+**Context**: TUT-06-S01 · TUT-06-S01-R01 (사운드 통합). 대표 재개 승인 후 구현.

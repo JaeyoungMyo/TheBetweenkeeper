@@ -17,6 +17,11 @@ func is_active() -> bool:
 	return quest != null and quest.status == Quest.Status.ACTIVE
 
 
+## 진행 중이고 경보 대상인 요청 (사이렌 · 긴급 BGM 기준). 명시적 spec["alarm"] 값만 본다
+func alarm_active() -> bool:
+	return is_active() and quest.alarm
+
+
 ## spec: {quantity, time_limit, sp, potion}. 진행 중이면 대기열에 넣는다 (BR-U3-07)
 func spawn(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dictionary:
 	if is_active():
@@ -30,7 +35,7 @@ func _start(spec: Dictionary, items: Array, rng: RandomNumberGenerator) -> Dicti
 	if lines.is_empty():
 		# 고정 요청은 버린다. 일반 · 보스 요청은 물건이 모자라면 요청을 내지 않고 바로 실패 (용사가 쓰러진다, 0.11.0)
 		return {"status": "skipped"} if spec.has("fixed_lines") else {"status": "short"}
-	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]))
+	quest = Quest.new(lines, float(spec["time_limit"]), int(spec["sp"]), bool(spec.get("alarm", true)))
 	quest.start()
 	if before_start.is_valid():
 		before_start.call()  # 앞 요청에 넣고 남은 아이템으로 새 요청이 바로 성공하지 않게, 판정 전에 흩는다

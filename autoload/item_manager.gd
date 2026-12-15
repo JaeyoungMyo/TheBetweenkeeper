@@ -153,8 +153,18 @@ func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
 	MetaService.record_item(item.data.item_id)
 	item_state_changed.emit(item.instance_id, item.state)
 	if action_source == "direct":
+		_play_sfx("pickup")
 		EconomyManager.v22_on_direct_pick(item.instance_id, not has_room())
 	return true
+
+
+## 승인 효과음 (BgmService). 자동 처리 경로는 호출하지 않는다
+func _play_sfx(event: String) -> void:
+	if not is_inside_tree():
+		return  # 씬 트리 밖 (단위 테스트의 독립 인스턴스) 에서는 소리를 내지 않는다
+	var bgm := get_node_or_null("/root/BgmService")
+	if bgm != null:
+		bgm.play_sfx(event)
 
 
 func drop_carried_at(item_id: int, feet_pos: Vector2) -> bool:
@@ -182,6 +192,7 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	item_state_changed.emit(item_id, item.state)
 	item_stored.emit(item)
 	if action_source == "direct":
+		_play_sfx("shelve")
 		EconomyManager.v22_on_direct_store(item_id, facility.facility_id)
 	return result
 

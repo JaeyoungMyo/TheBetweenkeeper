@@ -360,6 +360,11 @@ func _play_bgm(action: String) -> void:
 
 
 func _play_sfx(name: String) -> void:
+	if name == "stamp":
+		var bgm := get_node_or_null("/root/BgmService")
+		if bgm != null and bgm.play_sfx("stamp"):
+			_events.append("sfx:stamp")
+			return
 	if name == "drop" and ResourceLoader.exists(SFX_DROP_PATH):
 		_sfx.stream = load(SFX_DROP_PATH) as AudioStream
 		_sfx.play()

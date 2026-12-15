@@ -18,6 +18,15 @@ const FADE_SEC := 1.0
 const SILENT := 0.0001
 ## 긴급 요청 실패 (용사 쓰러짐, 아이템이 쏟아지는 소리). 한 번만 재생
 const FAIL_PATH := "res://audio/sfx/quest_fail_spill.ogg"
+## 승인 효과음 (TUT-06-S01). 이벤트 이름 → 파일 · 음량 (dB) · 최소 간격 (초) · 동시 음성 수. 잠정값, 실기 후 조정
+const SFX_EVENTS := {
+	"arrival": {"path": "res://audio/sfx/item_arrival.ogg", "db": -3.0, "gap": 0.15, "voices": 1},
+	"pickup": {"path": "res://audio/sfx/item_pickup.ogg", "db": 0.0, "gap": 0.07, "voices": 2},
+	"shelve": {"path": "res://audio/sfx/item_shelve.ogg", "db": 0.0, "gap": 0.09, "voices": 2},
+	"success": {"path": "res://audio/sfx/action_success.ogg", "db": -2.0, "gap": 0.3, "voices": 1},
+	"stamp": {"path": "res://audio/sfx/contract_stamp.ogg", "db": -3.0, "gap": 0.0, "voices": 1},
+	"appoint": {"path": "res://audio/sfx/keeper_appointment.ogg", "db": -4.0, "gap": 0.0, "voices": 1},
+}
 
 ## 장면 → 플레이어. 모두 같이 재생하고 음량만 바꾼다
 var _players := {}
@@ -26,6 +35,9 @@ var _levels := {}
 var _scene := "main"
 var _siren: AudioStreamPlayer
 var _fail: AudioStreamPlayer
+## 승인 효과음: 이벤트 → 음성 풀 · 마지막 재생 시각 (ms)
+var _sfx_pool := {}
+var _sfx_last := {}
 
 
 func _ready() -> void:
@@ -61,6 +73,37 @@ func play_warning() -> void:
 func on_quest_result(r: Dictionary) -> void:
 	if str(r.get("result", "")) == "failed":
 		_fail.play()
+	elif str(r.get("result", "")) == "success":
+		play_sfx("success")
+
+
+## 승인 효과음 한 번 재생. 간격 안의 중복 호출 · 동시 음성 초과는 버린다. 성공 여부를 돌려준다
+func play_sfx(event: String) -> bool:
+	if not SFX_EVENTS.has(event):
+		return false
+	var spec: Dictionary = SFX_EVENTS[event]
+	var now := Time.get_ticks_msec()
+	if now - int(_sfx_last.get(event, -1000000)) < int(float(spec["gap"]) * 1000.0):
+		return false
+	var pool: Array = _sfx_pool.get(event, [])
+	var target: AudioStreamPlayer = null
+	for p: AudioStreamPlayer in pool:
+		if not p.playing:
+			target = p
+			break
+	if target == null:
+		if pool.size() >= int(spec["voices"]):
+			return false
+		target = AudioStreamPlayer.new()
+		target.bus = "SFX"
+		target.volume_db = float(spec["db"])
+		target.stream = load(str(spec["path"])) as AudioStream
+		add_child(target)
+		pool.append(target)
+		_sfx_pool[event] = pool
+	_sfx_last[event] = now
+	target.play()
+	return true
 
 
 func fail_sound_playing() -> bool:
@@ -144,9 +187,10 @@ func positions() -> Array:
 
 
 ## 긴급 요청이 진행 중인가 (DungeonManager 의 현재 요청)
+## 경보 (사이렌 · 긴급 BGM) 대상 요청인가. 튜토리얼 일반 빵 요청은 alarm = false 라 제외된다
 func quest_active() -> bool:
 	var dm := get_node_or_null("/root/DungeonManager")
-	return dm != null and dm.quests != null and dm.quests.is_active()
+	return dm != null and dm.quests != null and dm.quests.alarm_active()
 
 
 func is_playing() -> bool:
