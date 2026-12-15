@@ -208,3 +208,22 @@ A01 의 보너스 소비 (스킬 쿨타임 2초 감소) 는 `storage_room.gd` �
 실행 2: 통합 테스트 `test_augment_v22_remaining.gd` 11건, `test_augment_v22_qa_fix.gd` 10건 모두 통과 (A04 포함 조합 검증).
 
 판정: 나머지 11종은 **기존 검증으로 확인 (PASS)**. 단, 이번 실행은 수동 QA 스크립트 (run_tests 에 미등록) 와 통합 테스트를 직접 돌린 결과이며, 수치 세부는 해당 스크립트 본문 기준이다.
+
+### 4-5. 스킬 10종 행위 검증 (2026-12-16)
+
+신규 테스트: `tests/unit/test_skill_behavior_10.gd` 10건 통과. 레벨별 표 값이 게임 접근 함수 (`MetaService.value`, `floor_limit_bonus`, `auto_pick_count`, `auto_pick_cooldown`, `auto_sort_cooldown`, `free_rerolls`, `move_bonus`) 로 올바르게 나오는지 확인.
+
+| ID | 확인 내용 | 한계 |
+|---|---|---|
+| floor_skill | 레벨 1~3 → +5 / +10 / +15 | 게임 화면 적용 여부는 미확인 |
+| sleep_time | 10 s × 레벨, dungeon_flow 공식과 일치 | 없음 |
+| bag_skill | 2 × 레벨, item_manager 공식과 일치 | 없음 |
+| shelf_skill | 표 값 = 레벨 (1 / 2) | 시작 선반 수 적용은 storage_room 에서 확인 안 함 |
+| slot_skill | 표 값 = 레벨, 선반 칸 상한 6 | 상한 검증은 상수 산술 수준. 실제 적용은 storage_room 에서 확인 안 함 |
+| sort_master | 정리 조건 시 +10/20/30%, 미달성 시 0 | 없음 |
+| auto_sort_cd | 35 / 30 / 25 s | 없음 |
+| auto_pick_count | 2 / 3 / 4 | 없음 |
+| auto_pick_cd | 26 / 22 / 18 / 14 s | 없음 |
+| reroll_free | 1 / 2 / 3 회 | 실제 리롤 소비 경로는 미확인 |
+
+판정: 표 값과 접근 함수는 확인됨. 화면 적용 (floor, shelf, slot, reroll) 은 **부분 확인**이며 나머지 실행 검증은 다음 단계.
