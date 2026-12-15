@@ -239,6 +239,8 @@ func _run_one(seed_value: int) -> Dictionary:
 	MagicService.clear()
 	_placed_clock = []
 	_sort_until = -1.0
+	_dash_ready_at = 0.0
+	_light_until = -1.0
 	shelves = []
 	for i in RoomLike.START_SHELVES + MetaService.level("shelf_skill"):
 		add_shelf()
@@ -590,7 +592,7 @@ func _note_placement() -> void:
 
 
 func _speed_div() -> float:
-	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until}
+	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until, "dash_recent": run_clock < _light_until}
 	var bonus: float = MetaService.move_bonus(ctx) if MetaService.has_method("move_bonus") else MetaService.speed_bonus()
 	return (1.0 + EconomyManager.augment_bonus("speed") + bonus) * MagicService.speed_mul()
 
@@ -608,10 +610,32 @@ func _act(t: float, fn: Callable = Callable()) -> void:
 	queue.append({"t": t, "fn": fn})
 
 
+## 대시 행동 (BAL-01-03-R01 승인). 이동 시작 때 1회 판정 (틱마다 반복 아님).
+## 조건: 대시 보유 (MetaService.has_dash) · 쿨타임 종료 · 이동 거리 3칸 이상. 확률은 persona dash_prob.
+## 거리 가정: 게임 타일 32 px 기준. 서로 다른 위치 사이 이동은 3칸 이상으로 본다 (선반 간 간격 170 px ≈ 5.3 칸; 바닥 영역의 정확한 좌표는 미확정 → 승인 기록에 남김)
+## 최소 이동 거리 3칸: 위 가정으로 서로 다른 위치 간 이동은 모두 통과한다 (sim 은 위치 좌표를 갖지 않음)
+var _dash_ready_at := 0.0
+var _light_until := -1.0
+
+
+func _try_dash() -> void:
+	if not MetaService.has_dash() or run_clock < _dash_ready_at:
+		return
+	_stat("dash_try")
+	if rng.randf() >= float(P.get("dash_prob", 0.0)):
+		return
+	_stat("dash_ok")
+	_dash_ready_at = run_clock + MetaService.dash_cooldown()
+	# 경쾌한 발걸음: 실제 대시 성공 시에만. 지속 시간은 게임 레벨 표 (2 / 3 s). 이동 시간 단축은 추가하지 않는다 (중복 계산 방지)
+	if MetaService.level("light_step") > 0:
+		_light_until = run_clock + MetaService.light_step_seconds()
+
+
 func _move(to: String) -> void:
 	if _plan_loc == to:
 		return
 	_plan_loc = to
+	_try_dash()
 	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to)
 
 
@@ -1147,6 +1171,7 @@ func report(results: Array, seed_base: int) -> String:
 	done_h.sort()
 	var med_txt := "-" if done_h.is_empty() else "%.2f h" % float(done_h[done_h.size() / 2])
 	var done_txt := "해당 없음 (MODE=first)" if results.is_empty() or str(results[0].get("mode", "first")) != "continue" else ("완료 %d/%d, 중앙 %s, 상한 미완료 %d (0시간으로 집계하지 않음)" % [done_h.size(), results.size(), med_txt, cap_n])
+	out.append("- 대시: 조건 충족 판정 %d회, 발동 %d회 (경쾌한 발걸음 미보유 시에도 발동)" % [int(agg.get("dash_try", 0)), int(agg.get("dash_ok", 0))])
 	out.append("- 전체 콘텐츠 완료 (엔딩 8종 + 스킬 27종): %s" % done_txt)
 	out.append("")
 	out.append("| 지표 (최초 달성) | 달성 | 중앙값 (h) | 25% (h) | 75% (h) | 중앙 도전 횟수 | 미달성 |")
