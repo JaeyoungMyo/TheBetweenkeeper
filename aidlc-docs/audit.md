@@ -6098,3 +6098,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/9272f03d-FONT-02_Instruction.md"
 **AI Response**: 지시서 FONT-02 의 Claude 담당분 수행. 엔진 기본 폰트는 Open Sans SemiBold 이며 한글 글리프가 없음 (런타임 확인). 캡처 환경 한글은 시스템 폴백으로 표시되나 실제 파일은 미확인 (fontconfig 기준 WenQuanYi Zen Hei). 추가 캡처: 도감 (c01), 튜토리얼 전체 흐름 1280x720 15 프레임, 텍스트 스트레스 샘플 (c10). 증강 · 정산 · 게임오버 · 요청 · 엔딩 진행은 미확보 (증강 캡처 호출 120초 초과로 강제 종료, 나머지는 진행 조건 미충족). 바꾼 파일: aidlc-docs/font/FONT-01-R01_Report.md, FONT-01-R01_Visual_Evidence.zip, FONT-02_Technical_Review.md, aidlc-docs/audit.md. 제품 코드 · UI · 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서 · 증거만 변경이라 생략. 남은 것: 세린 라이선스 검증, 미확보 화면 캡처, Windows 실기, P-3 엔딩 정상 경로 재현.
 **Context**: FONT-02 (Claude 담당). 기준 FONT-01 판정 조건부 통과.
+
+---
+
+## FONT-02-R01 Claude 담당: 후보 폰트 실물 검증 및 FONT-03 준비 샘플
+**Timestamp**: 2026-12-16T08:26:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/b3aad30e-FONT-02-R01_Instruction.md"
+**AI Response**: Pretendard · Galmuri 공식 저장소 원본을 git clone 으로 확보, SHA256 · name ID · 굵기 · fsType · 글리프 누락 검사 완료 (한글 완성형 11172 전부 포함, 게임 사용 한글 738종 누락 0). 기호 6종 (─ ▦ ◈ ✔ ✦ ➜) 누락으로 폴백 필요. 격리 Godot 에서 import 와 비교 샘플 1장 (O · A · B-b · Galmuri11) 렌더 성공. 메이플스토리체 · 던파 비트비트체 V2 는 배포처 네트워크 차단으로 미확보, 공식 정책 원문 스냅샷 미확보, Open Sans 정확한 버전과 실제 시스템 폴백 명칭 미확정, Windows 실기 미실행. FONT-01-R01 의 추가 화면 캡처는 이번 라운드 미실시. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Report.md, FONT-02-R01_License_Evidence.md, FONT-02-R01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 원화 · 폰트 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서와 증거만 변경이라 생략.
+**Context**: FONT-02-R01 (Claude 담당). 세린 담당 라이선스 검증과 FONT-03 게이트는 별도.
