@@ -6090,3 +6090,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/8c581581-FONT-01_Instruction.md"
 **AI Response**: 지시서 FONT-01 에 따라 조사만 수행. 기준 브랜치 claude/pensive-goldberg-ygj9ma, 기준 SHA 566ab27 (origin/master 와 동일). 결과: 폰트 파일 · Godot Theme · project.godot 기본 폰트 · 씬 font 오버라이드 모두 0건. 글꼴은 엔진 기본값 + 시스템 폴백에 의존. 화면 캡처 8장 (1280x720, Xvfb), 도감 캡처는 실패해 제외. 바꾼 파일: aidlc-docs/font/FONT-01_Report.md, aidlc-docs/font/FONT-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · 리소스 변경 없음. 테스트: 문서만 변경이라 생략 (CLAUDE.md 규칙). 남은 것: 전투 · 정산 · 게임 오버 · 증강 등 화면 캡처, 엔딩 겹침 재현, 한글 글리프 출처 확인 (FONT-02).
 **Context**: FONT-01 (기준일 2026-12-16). 후속 FONT-02 라이선스 검증, FONT-03 비교 시안. 일반 수정 요청 아님, 지시서 업무.
+
+---
+
+## FONT-02 Claude 담당: FONT-01-R01 보완 및 기술 검증
+**Timestamp**: 2026-12-16T07:52:37+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/9272f03d-FONT-02_Instruction.md"
+**AI Response**: 지시서 FONT-02 의 Claude 담당분 수행. 엔진 기본 폰트는 Open Sans SemiBold 이며 한글 글리프가 없음 (런타임 확인). 캡처 환경 한글은 시스템 폴백으로 표시되나 실제 파일은 미확인 (fontconfig 기준 WenQuanYi Zen Hei). 추가 캡처: 도감 (c01), 튜토리얼 전체 흐름 1280x720 15 프레임, 텍스트 스트레스 샘플 (c10). 증강 · 정산 · 게임오버 · 요청 · 엔딩 진행은 미확보 (증강 캡처 호출 120초 초과로 강제 종료, 나머지는 진행 조건 미충족). 바꾼 파일: aidlc-docs/font/FONT-01-R01_Report.md, FONT-01-R01_Visual_Evidence.zip, FONT-02_Technical_Review.md, aidlc-docs/audit.md. 제품 코드 · UI · 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서 · 증거만 변경이라 생략. 남은 것: 세린 라이선스 검증, 미확보 화면 캡처, Windows 실기, P-3 엔딩 정상 경로 재현.
+**Context**: FONT-02 (Claude 담당). 기준 FONT-01 판정 조건부 통과.
