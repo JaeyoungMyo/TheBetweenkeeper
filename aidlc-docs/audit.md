@@ -6210,3 +6210,11 @@ git diff --check 실행.
 **User Input**: "승인"
 **AI Response**: 승인된 PNG 4종을 art/ui/tutorial/ 에 원본 그대로 적용. tutorial_storage.gd (안내 패널 · 꼬리 · 목표 배너 · 캐릭터 배치), dungeon_ui.gd (튜토리얼 전용 의뢰 패널 스킨) 만 변경. 검증: import 2회 exit 0, SCRIPT ERROR 0, 전체 회귀 tests=630 failed=0. 보고서 aidlc-docs/ui/TUT-UI-03_Report.md. 실화면 검수는 TUT-UI-04. master 병합 · PR · 버전 변경 없음.
 **Context**: TUT-UI-03 (TUT-UI-02 에셋 매니페스트 기반), 일반 플레이 HUD · 진행 · 저장 · 밸런스 · 사운드 정책 변경 없음
+
+---
+
+## 튜토리얼 상단 목표 명판에 대사가 들어가는 문제 원인 확인 (코드 변경 없음)
+**Timestamp**: 2026-12-16T07:06:33+09:00
+**User Input**: "가이드 문구가 상단에 들어가면 어떻게 가이드문구는 대화창으로 들어가야지"
+**AI Response**: 원인 확인만 수행, 제품 코드 미변경. 상단 명판은 _goal_text(step) 가 대사 첫 줄 60자를 그대로 쓰는 구조 (tutorial_storage.gd:844-847, 868). 대화창 본문 글자색 (0.18,0.13,0.22) 이 어두운 보라 배경과 겹쳐 거의 안 보임 (tutorial_storage.gd:237). 수정안과 승인 요청을 보고함.
+**Context**: TUT-UI-04 후속 확인, 일반 수정 요청
