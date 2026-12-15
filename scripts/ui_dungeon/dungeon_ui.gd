@@ -1184,6 +1184,24 @@ func _announce(text: String, color: Color) -> void:
 	tween.tween_callback(banner.queue_free)
 
 
+## TUT-UI-03: 튜토리얼 전용 요청 패널 배치 · 승인 원화 (1280×720 기준 x1008 y76, 254×142, 9-slice 16px).
+## 일반 플레이 HUD 는 바꾸지 않는다 (튜토리얼 씬에서만 호출). 수량 · 긴급 시간의 개별 글자 크기는 이 함수에서 바꾸지 않는다
+func apply_tutorial_skin() -> void:
+	_quest_box.position = Vector2(1008, 76)
+	_quest_box.custom_minimum_size = Vector2(254, 142)
+	var skin := StyleBoxTexture.new()
+	skin.texture = load("res://art/ui/tutorial/request_panel.png")
+	skin.texture_margin_left = 16
+	skin.texture_margin_right = 16
+	skin.texture_margin_top = 16
+	skin.texture_margin_bottom = 16
+	skin.set_content_margin_all(16)
+	_quest_box.add_theme_stylebox_override("panel", skin)
+	_quest_text.custom_minimum_size = Vector2(222, 0)
+	_quest_text.add_theme_font_size_override("normal_font_size", 20)
+	_quest_text.add_theme_font_size_override("bold_font_size", 20)
+
+
 func _build_hud() -> void:
 	_quest_box = PanelContainer.new()
 	# 맵 안 오른쪽 위 구석의 작은 반투명 오버레이 (INV-02). 요청 · 판매 중에만 보인다.

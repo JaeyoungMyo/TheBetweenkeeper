@@ -38,7 +38,7 @@ var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
 var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
-var _guide_base := Vector2(16, 464)  # 안내 캐릭터 기준 위치 (연출 후 복원)
+var _guide_base := Vector2(40, 282)  # 안내 캐릭터 기준 위치 (TUT-UI-03: R02 좌측 영역 x40~290, y282~621)
 var _pose := ""  # 지금 표정 (G01~G08)
 var _pose_tween: Tween
 var _react_label: Label  # 감정 대사 줄 (행동 안내 말풍선과 분리: 서로 덮어쓰지 않는다)
@@ -89,6 +89,7 @@ func _ready() -> void:
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
 	_ui.tutorial_mode = true
+	_ui.apply_tutorial_skin()  # TUT-UI-03: 튜토리얼 요청 패널 배치 · 승인 원화
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)
@@ -103,6 +104,10 @@ func _ready() -> void:
 ## CH00 (V2): 첫 출근 대사가 뜨자마자 조작을 허용하고, 약 0.8초 뒤 첫 회복약이 입고된다 (대사 종료를 기다리지 않는다)
 const FIRST_INTAKE_SEC := 0.8
 const HUD_ORDER := ["bag", "shelf", "request", "urgent", "sell"]
+## TUT-UI-03 (1280×720 기준): 대화창 위치 · 폭 (승인 R02 좌측 가이드 배치)
+const TUT_DIALOGUE_X := 28.0
+const TUT_DIALOGUE_Y := 86.0
+const TUT_DIALOGUE_W := 318.0
 var _hud_level := 0
 
 
@@ -165,39 +170,34 @@ func _build_guide() -> void:
 	_guide.layer = 6
 	add_child(_guide)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(236, 596)  # 맵 아래쪽, 안내 고양이 (왼쪽 아래) 오른쪽. 오른쪽의 선반 · 포탈 창을 가리지 않게
-	panel.custom_minimum_size = Vector2(590, 0)  # 오른쪽 선반 · 포탈 창 (x 840 ~) 앞에서 끝난다
-	# 말풍선: 둥근 밝은 상자 + 캐릭터 쪽을 가리키는 꼬리
-	var bubble := StyleBoxFlat.new()
-	bubble.bg_color = Color(1.0, 0.98, 0.93, 0.96)
-	bubble.border_color = Color(0.45, 0.32, 0.55)
-	bubble.set_border_width_all(3)
-	bubble.set_corner_radius_all(14)
-	bubble.content_margin_left = 16
-	bubble.content_margin_right = 16
-	bubble.content_margin_top = 10
-	bubble.content_margin_bottom = 10
+	# TUT-UI-03: 승인 R02 좌측 가이드 배치. 대화창 x28 y86, 318 폭 (1280×720 기준)
+	panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_Y)
+	panel.custom_minimum_size = Vector2(TUT_DIALOGUE_W, 0)
+	# 대화창: 승인 원화 9-slice (16px 여백). 좌우 내용 여백 18px
+	var bubble := StyleBoxTexture.new()
+	bubble.texture = load("res://art/ui/tutorial/dialogue_panel.png")
+	bubble.texture_margin_left = 16
+	bubble.texture_margin_right = 16
+	bubble.texture_margin_top = 16
+	bubble.texture_margin_bottom = 16
+	bubble.content_margin_left = 18
+	bubble.content_margin_right = 18
+	bubble.content_margin_top = 12
+	bubble.content_margin_bottom = 12
 	panel.add_theme_stylebox_override("panel", bubble)
-	# 꼬리는 말풍선 왼쪽 윗부분에 붙어 캐릭터 쪽 (왼쪽) 을 가리킨다
-	var tail := Polygon2D.new()
+	# 꼬리: 승인 원화 일반 텍스처 50×22, 대화창 아래쪽 (3px 겹침) 에서 캐릭터 쪽 (왼쪽 아래) 을 가리킨다
+	var tail := TextureRect.new()
 	tail.name = "guide-bubble-tail"
-	tail.color = Color(0.45, 0.32, 0.55)
-	panel.add_child(tail)
-	var tail_fill := Polygon2D.new()
-	tail_fill.color = Color(1.0, 0.98, 0.93)
-	panel.add_child(tail_fill)
-	var place_tail := func() -> void:
-		tail.polygon = PackedVector2Array([Vector2(0, 12), Vector2(-20, 20), Vector2(0, 28)])
-		tail_fill.polygon = PackedVector2Array([Vector2(2, 15), Vector2(-14, 20), Vector2(2, 25)])
-	panel.resized.connect(place_tail)
+	tail.texture = load("res://art/ui/tutorial/dialogue_tail.png")
+	tail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tail.stretch_mode = TextureRect.STRETCH_SCALE
+	tail.size = Vector2(50, 22)
+	tail.position = Vector2(132, 251)  # 절대 좌표 (PanelContainer 가 자식 크기를 바꾸지 않도록 가이드 레이어에 둔다)
+	tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide_panel = panel
-	_guide_tails = [tail, tail_fill]
-	# 문구가 길어 줄이 늘어나도 아래가 잘리지 않게 화면 아래 (여백 6) 에 맞춰 위로 자란다 (가운데 페이지는 제외)
-	panel.resized.connect(func() -> void:
-		if not _guide_centered:
-			panel.position.y = minf(596.0, 714.0 - panel.size.y))
-	place_tail.call()
+	_guide_tails = [tail]
 	_guide.add_child(panel)
+	_guide.add_child(tail)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
@@ -206,7 +206,7 @@ func _build_guide() -> void:
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	guide_img.position = _guide_base
 	guide_img.flip_h = true  # 오른쪽 (말풍선) 을 본다
-	guide_img.size = Vector2(200, 256)
+	guide_img.size = Vector2(250, 339)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
 	_guide_img = guide_img
@@ -230,7 +230,10 @@ func _build_guide() -> void:
 	_guide_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 긴 문구는 말풍선 안에서 줄바꿈 (0.15.16)
 	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 줄마다 가운데 (말풍선 안 폭 = 패널 폭 - 여백)
 	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_guide_label.custom_minimum_size = Vector2(556, 0)  # 패널 590 - 좌우 여백 32 = 558 보다 작게: 패널이 라벨보다 넓어 한쪽으로 쏠리지 않게
+	_guide_label.custom_minimum_size = Vector2(TUT_DIALOGUE_W - 36, 0)  # TUT-UI-03: 대화창 318 - 좌우 여백 36 = 282
+	_guide_label.add_theme_font_size_override("normal_font_size", 19)  # 본문 19px
+	_guide_label.add_theme_font_size_override("bold_font_size", 19)
+	_guide_label.add_theme_constant_override("line_separation", 11)  # 줄 높이 약 30px (19px 글꼴 + 간격 11)
 	_guide_label.add_theme_color_override("default_color", Color(0.18, 0.13, 0.22))
 	box.add_child(_guide_label)
 	_guide_button = Button.new()
@@ -375,7 +378,7 @@ func _set_guide_centered(on: bool) -> void:
 	if on:
 		_center_guide_panel.call_deferred()
 	else:
-		_guide_panel.position = Vector2(236, 596)
+		_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_Y)  # TUT-UI-03: 좌측 대화창 위치
 
 
 func _center_guide_panel() -> void:
@@ -795,12 +798,27 @@ func _build_goal_banner() -> void:
 	_goal_layer = CanvasLayer.new()
 	_goal_layer.layer = 40
 	add_child(_goal_layer)
+	# TUT-UI-03: 목표 배너 승인 원화 (410×50, x435 y8). 9-slice 16px. 목표 문구는 중앙 정렬 23px
+	var plate := NinePatchRect.new()
+	plate.name = "goal-plate"
+	plate.texture = load("res://art/ui/tutorial/goal_plate.png")
+	plate.patch_margin_left = 16
+	plate.patch_margin_right = 16
+	plate.patch_margin_top = 16
+	plate.patch_margin_bottom = 16
+	plate.position = Vector2(435, 8)
+	plate.size = Vector2(410, 50)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_layer.add_child(plate)
 	_goal_label = Label.new()
 	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_goal_label.position = Vector2(240, 6)
-	_goal_label.size = Vector2(800, 28)
+	_goal_label.position = Vector2(435, 8)
+	_goal_label.size = Vector2(410, 50)
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_goal_label.add_theme_font_size_override("font_size", 18)
+	_goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_goal_label.clip_text = true
+	_goal_label.add_theme_font_size_override("font_size", 23)
+	_goal_label.add_theme_color_override("font_color", Color(0.98, 0.93, 0.80))
 	_goal_layer.add_child(_goal_label)
 	_target_ring = Panel.new()
 	_target_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE

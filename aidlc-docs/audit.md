@@ -6202,3 +6202,11 @@ git diff --check 실행.
 **User Input**: "TUT-06-S03 — 사운드 통합 결함 수정 지시서 (기준 claude/tutorial-v2 @ 80d4498, 근거 TUT-06-S02_Independent_QA_Report.md)"
 **AI Response**: F01: tutorial_storage.gd 의 _ensure_on_shelf · _store_new 를 action_source "auto" 로 감싸고 조기 반환에도 이전 출처를 복원 (줍기·적재 효과음 및 직접 행동 집계 제외). F02: BgmService.play_sfx_token / stop_sfx_token 추가 (재생별 소유 토큰, 전역 풀 정지 없음), prologue_player.gd 가 시작한 도장음만 _finish 와 _exit_tree 에서 정지. F04: test_sfx_events.gd 에 _quiet_sfx 준비·정리 추가, 토큰 · 입고 정책 테스트 2건 추가. F03: 음량·간격·상한 코드 변경 없음, 정책 테스트로 고정. 검증: 기준 격리 HOME 628/0 (exit 0), 수정 격리 HOME 630/0 (exit 0), SFX 테스트 연속 2회 10/0, 프롤로그 29/0, import SCRIPT ERROR 기준 21 → 수정 0. 전체 회귀 ERROR 줄은 기준·수정 모두 22 (의도된 음성 테스트 및 기존 grab_focus 오류). 남은 것: F01 의 실제 튜토리얼 씬 동적 검증 (NOT_TESTED), F02 10초 경계 실제 창 검증 (NOT_TESTED), F05 및 Windows 실청취는 범위 밖.
 **Context**: TUT-06-S03 (수정 지시서 F01–F04), S01 사운드 통합 관련, 일반 수정 요청
+
+---
+
+## TUT-UI-03 튜토리얼 UI 적용 (승인 ZIP PNG 4종 · 최소 코드)
+**Timestamp**: 2026-12-16T06:38:28+09:00
+**User Input**: "승인"
+**AI Response**: 승인된 PNG 4종을 art/ui/tutorial/ 에 원본 그대로 적용. tutorial_storage.gd (안내 패널 · 꼬리 · 목표 배너 · 캐릭터 배치), dungeon_ui.gd (튜토리얼 전용 의뢰 패널 스킨) 만 변경. 검증: import 2회 exit 0, SCRIPT ERROR 0, 전체 회귀 tests=630 failed=0. 보고서 aidlc-docs/ui/TUT-UI-03_Report.md. 실화면 검수는 TUT-UI-04. master 병합 · PR · 버전 변경 없음.
+**Context**: TUT-UI-03 (TUT-UI-02 에셋 매니페스트 기반), 일반 플레이 HUD · 진행 · 저장 · 밸런스 · 사운드 정책 변경 없음
