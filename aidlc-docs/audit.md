@@ -6098,3 +6098,11 @@ git diff --check 실행.
 **User Input**: "단계 B 진행해줘"
 **AI Response**: 기준 origin/claude/tutorial-v2 `2192c90` 에서 재개. 바꾼 파일: `scripts/storage/tutorial_storage.gd` (상단 목표 배너 CanvasLayer, 단계 첫 줄을 목표로 표시, 진행 signature (단계 + 게임 상태) 변화 시 무진행 시간 초기화, 5초 말풍선 튕김, 10초 힌트 문구, 일시정지 · 선반 창 열림 중 무진행 미계산), `scripts/ui_dungeon/dungeon_ui.gd` (튜토리얼 모드일 때 던전 제목만 "0. 첫 출근 (연습 던전)" 표시, 내부 flow.dungeon_no 는 1 유지), `tests/integration/test_tutorial_practice_b.gd` (신규 4건), `tests/run_tests.gd` (등록), `TEST.md` (TUT04-B1~B3 HUMAN 미체크). 검증: TEST_ONLY=tutorial_practice 7/0 (A 3건 + B 4건), TEST_ONLY=tutorial 20/0, progress 6/0, dungeon_ui 3/0. 미구현 (단계 C 또는 후속 보고): 챕터 CH00~CH06 재구성 (현재 13단계 유지), 일반 요청 빵 단계, 두 번째 도전 대상 강조 표시, 10초 화살표, 입력 매핑 설명 연동, 자동 입고 · 요청 중복 차단 전수 확인. 미검증: 실제 창 플레이, 1280×720 가림 여부.
 **Context**: TUT-04 단계 B 부분 구현. 관련: tutorial_storage.gd 단계 표시, dungeon_ui.gd 던전 제목.
+
+---
+
+## TUT-04 단계 B 잔여 항목 확인 (코드 변경 없음)
+**Timestamp**: 2026-12-15T15:15:51+09:00
+**User Input**: "단계 B 잔여 항목을 이어서 진행"
+**AI Response**: 기준 origin/claude/tutorial-v2 `148a68c`. 잔여 항목 확인 결과: (1) 일반 요청 빵: 코드베이스에 긴급과 구분되는 일반 (비시간제) 요청 경로가 없다. 모든 요청은 `DungeonFlow.quest_spec()` 기반 단일 퀘스트 시스템이며 UI 도 "긴급 요청" 으로 표시한다. 별도 일반 요청 시스템은 신규 범위라 보고 후 보류. (2) CH00~CH06 재구성: 13단계 테스트 (`test_tutorial_has_only_core_lessons`) 와 단계 구조 변경이 필요해 별도 단계로 분리. (3) 두 번째 도전 대상 강조 · 10초 화살표: 강조 대상 좌표 API 를 확인하지 못해 미구현. (4) HUD 공개 순서: 미구현, 확인 미완. 코드 · 테스트 변경 없음. 미검증: 전부.
+**Context**: TUT-04 단계 B 잔여 확인. 관련: dungeon_flow.gd quest_spec, quest_controller.gd spawn, tests/integration/test_tutorial_slice.gd 13단계 테스트.
