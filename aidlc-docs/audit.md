@@ -6086,7 +6086,7 @@ git diff --check 실행.
 ---
 
 ## TUT-04 단계 A: 실습 실패 페널티 · 재도전 (P1 · P2)
-**Timestamp**: 2026-12-15T06:10:00+09:00
+**Timestamp**: 2026-12-15T15:11:42+09:00
 **User Input**: "A 단계부터 진행해줘"
 **AI Response**: 기준 origin/claude/tutorial-v2 `1107aaf` 에서 재개. 바꾼 파일: `autoload/dungeon_manager.gd` (실패 시 쓰러짐 처리의 `no_failures` 조건 제거, 과적 게임오버 방지는 그대로. 정식 게임은 `no_failures` 가 false 라 동작 동일), `scripts/storage/tutorial_storage.gd` (실습 제한 시간 20/20/30 `practice_limit`, 퀘스트 타이머 고정 해제 (판매 99초 고정은 유지), 실패 시 재정비 info 단계 후 같은 회복약 재요청, 회복약이 어디에도 없을 때만 1개 생성 `_ensure_exists`, 실습 종료 시 쓰러짐 횟수 초기화), `tests/integration/test_tutorial_practice_a.gd` (신규, 3건), `tests/run_tests.gd` (등록), `TEST.md` (TUT04-A1, A2 HUMAN 미체크). 검증: TEST_ONLY=tutorial_practice_a 3/0 (autoload 원복 시 1건 실패로 검출 확인), TEST_ONLY=tutorial 16/0, TEST_ONLY=quest 73/0. 미검증: 실제 창 플레이, 힌트 강조 시각 효과 (텍스트 힌트만 구현), 전체 회귀 (병합 단계 유보). 남은 단계: B (챕터 상태 기계 · HUD), C (판매 · 수면 · 종료 정리).
 **Context**: TUT-04 P1, P2. 관련: tutorial_storage.gd 긴급 요청 단계, dungeon_manager.gd 실패 처리.
