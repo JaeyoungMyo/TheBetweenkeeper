@@ -6114,3 +6114,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/24c4a331-MaplestoryFont_TTF.zip"
 **AI Response**: 업로드 zip 을 격리 폴더에 풀어 메타데이터와 글리프를 확인. Bold (700), Light (300) 2개, 한글 완성형 전부 포함, fsType 8. 저작권 NEXON-Maplestory, 상표 고지 있음, 라이선스 텍스트와 name 13·14 없음. 권리 근거를 확인하지 못해 게이트는 보류. 원본 TTF 는 저장소에 커밋하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Maplestory_Addendum.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R01 추가 (메이플스토리 후보, 권리 보류).
+
+---
+
+## FONT-02-R02 메이플스토리체 라이선스 확인 (조건부 통과)
+**Timestamp**: 2026-12-16T08:52:20+09:00
+**User Input**: "FONT-02-R02 — 메이플스토리체 라이선스 확인 ... 공식 정책 요약 ... 넥슨공식싸이트에서 찾았어" (앵보 정책 요약 및 판정 문구)
+**AI Response**: 앵보가 제공한 넥슨 공식 정책 요약을 기록. Claude 는 공식 원문을 직접 열지 못함 (도메인 차단). 격리 Godot import 는 성공, 원본 TTF 해시 불변 확인. Godot export 는 템플릿 부재로 미실행. 공식 배포본 해시 대조, 저작권 안내 전문, 원문 스냅샷이 없어 최종 통과는 보류하고 조건부 통과로 기록. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인, 1팀 앵보 지시).
