@@ -6106,3 +6106,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/b3aad30e-FONT-02-R01_Instruction.md"
 **AI Response**: Pretendard · Galmuri 공식 저장소 원본을 git clone 으로 확보, SHA256 · name ID · 굵기 · fsType · 글리프 누락 검사 완료 (한글 완성형 11172 전부 포함, 게임 사용 한글 738종 누락 0). 기호 6종 (─ ▦ ◈ ✔ ✦ ➜) 누락으로 폴백 필요. 격리 Godot 에서 import 와 비교 샘플 1장 (O · A · B-b · Galmuri11) 렌더 성공. 메이플스토리체 · 던파 비트비트체 V2 는 배포처 네트워크 차단으로 미확보, 공식 정책 원문 스냅샷 미확보, Open Sans 정확한 버전과 실제 시스템 폴백 명칭 미확정, Windows 실기 미실행. FONT-01-R01 의 추가 화면 캡처는 이번 라운드 미실시. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Report.md, FONT-02-R01_License_Evidence.md, FONT-02-R01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 원화 · 폰트 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서와 증거만 변경이라 생략.
 **Context**: FONT-02-R01 (Claude 담당). 세린 담당 라이선스 검증과 FONT-03 게이트는 별도.
+
+---
+
+## FONT-02-R01 추가: 메이플스토리 업로드 파일 검증 (보류)
+**Timestamp**: 2026-12-16T08:50:20+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/24c4a331-MaplestoryFont_TTF.zip"
+**AI Response**: 업로드 zip 을 격리 폴더에 풀어 메타데이터와 글리프를 확인. Bold (700), Light (300) 2개, 한글 완성형 전부 포함, fsType 8. 저작권 NEXON-Maplestory, 상표 고지 있음, 라이선스 텍스트와 name 13·14 없음. 권리 근거를 확인하지 못해 게이트는 보류. 원본 TTF 는 저장소에 커밋하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Maplestory_Addendum.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R01 추가 (메이플스토리 후보, 권리 보류).
