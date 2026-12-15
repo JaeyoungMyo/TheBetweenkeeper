@@ -487,7 +487,10 @@ func _show_tut_quest(q: Quest, title: String) -> void:
 	var sig := "%s|%s|%d" % [head, str(q.lines), ceili(q.remaining) if urgent else -1]
 	_quest_text.visible = false
 	_tut_rows.visible = true
-	_tut_head.text = head
+	_tut_head.text = ("! 긴급 요청" if urgent else head)
+	_tut_head.add_theme_color_override("font_color", Color("#F2A078") if urgent else Color("#F4EBD8"))
+	_tut_head.add_theme_color_override("font_outline_color", Color("#F2A078") if urgent else Color("#F4EBD8"))
+	_tut_head.add_theme_constant_override("outline_size", 1)  # R04: 굵은 느낌 (테마 굵은 글꼴 없이 외곽선으로 보강)
 	_quest_box.custom_minimum_size = Vector2(254, 0 if urgent else 142)
 	_tut_timer.visible = urgent
 	_tut_gauge.visible = urgent
@@ -495,6 +498,14 @@ func _show_tut_quest(q: Quest, title: String) -> void:
 		_tut_timer.text = "남은 시간 %d초" % ceili(q.remaining)
 		_tut_gauge.max_value = q.time_limit
 		_tut_gauge.value = clampf(q.remaining, 0.0, q.time_limit)
+		# R04: 잔여 비율로 색만 바꾼다 (>50% 금색, 20~50% 주황, <20% 적색). 숫자는 20% 미만에서 적색
+		var ratio := q.remaining / q.time_limit if q.time_limit > 0.0 else 0.0
+		var col := Color("#D9AE65") if ratio > 0.5 else (Color("#E89A50") if ratio >= 0.2 else Color("#EF7770"))
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = col
+		fill.set_corner_radius_all(2)
+		_tut_gauge.add_theme_stylebox_override("fill", fill)
+		_tut_timer.add_theme_color_override("font_color", Color("#EF7770") if ratio < 0.2 else Color("#F4EBD8"))
 	if sig == _tut_sig:
 		return
 	_tut_sig = sig
