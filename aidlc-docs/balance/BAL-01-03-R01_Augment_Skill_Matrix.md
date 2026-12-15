@@ -227,3 +227,16 @@ A01 의 보너스 소비 (스킬 쿨타임 2초 감소) 는 `storage_room.gd` �
 | reroll_free | 1 / 2 / 3 회 | 실제 리롤 소비 경로는 미확인 |
 
 판정: 표 값과 접근 함수는 확인됨. 화면 적용 (floor, shelf, slot, reroll) 은 **부분 확인**이며 나머지 실행 검증은 다음 단계.
+
+### 4-6. 화면 쪽 적용 확인 (2026-12-16)
+
+신규 테스트: `tests/unit/test_skill_screen_apply.gd` 4건 통과.
+
+| 스킬 | 게임 적용 경로 | 확인 |
+|---|---|---|
+| shelf_skill | `storage_room.gd` `_initial_shelf_count` = 3 + 레벨 | 통과 (레벨 0 / 1 / 2) |
+| slot_skill | `storage_room.gd` `skill_slots` = 레벨, 적용 루프 `mini(skill_slots(), 6 - slot_count)` (266행) | 레벨 값은 통과. **266행 상한 적용은 루프 내부라 테스트하지 않음 (부분 확인)** |
+| floor_skill | `dungeon_manager.gd` `floor_limit` = 35 + 증강 + `floor_limit_bonus` (5/10/15) | 통과 |
+| reroll_free | `economy_manager.gd` `reset_run` 에서 `free_rerolls` = 표 값 | 통과 (레벨 0~3) |
+
+확인된 불일치 (코드 수정은 하지 않음): `dungeon_manager.gd` 218행 주석은 "게임오버 완화 스킬 (+10 레벨당)" 이지만 실제 값은 표 값 5/10/15 이다. 코드 동작은 데이터와 일치하므로 주석만 정정 대상으로 기록한다.

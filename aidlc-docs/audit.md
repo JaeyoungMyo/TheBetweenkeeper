@@ -6186,3 +6186,11 @@ git diff --check 실행.
 **User Input**: "다음 작업 진행"
 **AI Response**: 신규 필요 스킬 10종에 대해 레벨별 표 값과 접근 함수 테스트 10건 작성, 통과. 화면 적용 (floor · shelf · slot · reroll) 은 부분 확인으로 대응표 4-5절에 기록. 게임 코드 변경 없음.
 **Context**: BAL-01-03-R01 (스킬 27종 행위 검증)
+
+---
+
+## BAL-01-03-R01 스킬 화면 쪽 적용 확인
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "화면 쪽 적용까지 진행해줘"
+**AI Response**: shelf_skill, floor_skill, reroll_free 의 게임 적용 경로를 테스트로 확인 (4건 통과). slot_skill 은 레벨 값만 확인하고 상한 적용 루프는 부분 확인으로 기록. dungeon_manager.gd 218행 주석 (+10 레벨당) 과 실제 표 값 (5/10/15) 불일치 기록. 게임 코드 변경 없음.
+**Context**: BAL-01-03-R01 (스킬 화면 쪽 적용)
