@@ -6082,3 +6082,11 @@ git diff --check 실행.
 **User Input**: "@PC006_R2_Claude.md [대표 승인] PC006_R2_Claude.md에 명시된 잔여 클릭 포커스 결함 수정, 집중 검증 및 기존 작업 브랜치 일반 push를 승인합니다. DOC-01 문서 작업과 혼합하지 마세요. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
 **AI Response**: 기준 master 는 DOC-01 병합으로 d9c6fd5 가 되었고, 대표 승인 (기준 SHA 갱신) 에 따라 작업 브랜치 924b9d6 위에서 진행 (docs-only 차이라 코드 기준 동일). 원인 근거: 비활성 행이 focus_mode 를 유지해 클릭 · 엔진 기본 포커스를 받을 수 있고, 그 뒤 `_release_if_disabled_focus` 가 첫 활성 형제 (새 게임) 로 옮김. 수정: `main_menu_row.gd` 에 `_sync_disabled_focus` 추가 (비활성 행 focus_mode NONE, 활성화 시 FOCUS_ALL 복원, 대표 아이템 TextureButton disabled 동기화), `_refresh_state` 에서 포커스 해제 후 모드 변경. 바꾼 파일: `scripts/ui/main_menu_row.gd`, `tests/integration/test_main_menu_focus.gd` (실제 마우스 입력 클릭 회귀 2건 추가), `TEST.md` (PC006-03 HUMAN 추가, 미체크), `aidlc-docs/audit.md`. 검증: 집중 테스트 TEST_ONLY=main_menu 6/0 (수정 전 코드에서는 신규 클릭 회귀 2건 실패: 설정 포커스가 새 게임으로 이동, 재현 확인). 독립 probe (실제 입력 주입) 는 수정 전후 모두 포커스 유지로 나와 이 환경 단독 재현은 못 함 (미검증 사항). 미검증: Windows 실기 (PC006-01/02/03), 실제 GUI hover, 전체 회귀 (병합 단계로 유보). master 병합 금지.
 **Context**: PC-006 R2 (Windows QA FAIL 후속). 관련: 메인 메뉴 행 포커스, TEST.md PC006-01~03.
+
+---
+
+## FONT-01 기존 폰트 및 적용 현황 전수조사
+**Timestamp**: 2026-12-16T07:35:59+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/8c581581-FONT-01_Instruction.md"
+**AI Response**: 지시서 FONT-01 에 따라 조사만 수행. 기준 브랜치 claude/pensive-goldberg-ygj9ma, 기준 SHA 566ab27 (origin/master 와 동일). 결과: 폰트 파일 · Godot Theme · project.godot 기본 폰트 · 씬 font 오버라이드 모두 0건. 글꼴은 엔진 기본값 + 시스템 폴백에 의존. 화면 캡처 8장 (1280x720, Xvfb), 도감 캡처는 실패해 제외. 바꾼 파일: aidlc-docs/font/FONT-01_Report.md, aidlc-docs/font/FONT-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · 리소스 변경 없음. 테스트: 문서만 변경이라 생략 (CLAUDE.md 규칙). 남은 것: 전투 · 정산 · 게임 오버 · 증강 등 화면 캡처, 엔딩 겹침 재현, 한글 글리프 출처 확인 (FONT-02).
+**Context**: FONT-01 (기준일 2026-12-16). 후속 FONT-02 라이선스 검증, FONT-03 비교 시안. 일반 수정 요청 아님, 지시서 업무.
