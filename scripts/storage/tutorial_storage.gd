@@ -37,6 +37,8 @@ var _guide_running := false
 var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
+const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
+const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
 const IDLE_PULSE_SEC := 5.0
 const IDLE_HINT_SEC := 10.0
 var _goal_layer: CanvasLayer
@@ -279,6 +281,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()
 	_apply_hud()
+	_tick_sleep_progress()
 	_update_goal_and_idle(delta)
 	if not _guide_running or _step >= _steps.size():
 		return
@@ -449,7 +452,7 @@ func _end_tutorial_village() -> void:
 
 func _start_sleep() -> void:
 	DungeonManager.flow.begin_sleep()
-	DungeonManager.flow.sleep_left = 6.0
+	DungeonManager.flow.sleep_left = SLEEP_CLEAN_SEC if _cleanup_pending() else SLEEP_REST_SEC
 
 
 func _on_tutorial_sell(r: Dictionary) -> void:
@@ -480,6 +483,26 @@ func _apply_hud() -> void:
 		return
 	_ui._quest_box.visible = _ui._quest_box.visible and _hud_level >= HUD_ORDER.find("request")
 	_ui._progress.visible = _hud_level >= HUD_ORDER.find("urgent")
+	# SP 표시는 판매 단계에 공개. 마을 판매 목록 (_quest_box) 은 판매 조작에 필요하므로 가리지 않는다 (조작 불능 방지 예외)
+	if growth != null and is_instance_valid(growth) and growth.hud != null:
+		growth.hud.visible = _hud_level >= HUD_ORDER.find("sell")
+
+
+## 수면: 정리할 물건 (입고 · 보자기 · 임시) 이 남아 있으면 정리 시간을 주고, 이미 다 정리했으면 짧은 휴식만 준다
+func _cleanup_pending() -> bool:
+	for it in tutorial_items:
+		if it.state == ItemInstance.State.INCOMING or it.state == ItemInstance.State.CARRIED or it.state == ItemInstance.State.TEMP:
+			return true
+	return false
+
+
+## 수면 중 실제 진행 상태로 완료 판정: 정리를 마치면 남은 시간을 짧은 휴식으로 줄인다 (대기 없음)
+func _tick_sleep_progress() -> void:
+	var flow := DungeonManager.flow
+	if flow.state != DungeonFlow.State.SLEEP:
+		return
+	if not _cleanup_pending() and flow.sleep_left > SLEEP_REST_SEC:
+		flow.sleep_left = SLEEP_REST_SEC
 
 
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
