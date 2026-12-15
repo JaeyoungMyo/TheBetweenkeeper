@@ -20,8 +20,7 @@ func test_goal_banner_shows_current_step_goal() -> void:
 	room._steps = room._build_steps()
 	room._step = 0
 	room._update_goal_and_idle(0.0)
-	# 상단 명판은 총괄 문구 확정 전까지 비운다 (대사는 대화창에만 표시)
-	expect(room._goal_label.text == "", "goal banner is empty until copy is approved")
+	expect(room._goal_label.text == "아이템 가까이 이동하기", "goal banner shows the confirmed S00 goal")
 	expect(room._guide_label.text.length() > 0, "guide dialogue carries the step text")
 	expect(room._goal_label.mouse_filter == Control.MOUSE_FILTER_IGNORE, "goal banner does not block input")
 	room.free()

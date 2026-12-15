@@ -6234,3 +6234,11 @@ git diff --check 실행.
 **User Input**: "@TUT-UI-03-R01_Request_Panel.md"
 **AI Response**: dungeon_ui.gd 에 튜토리얼 전용 요청 행 표시 추가 (아이콘 40px, 이름 20px, 수량 22px, 긴급 제목 · 24px 시간 · 게이지). 타이머 로직 미변경, 일반 HUD 미변경. TEST_ONLY=tutorial 47/0. S10 캡처 1장 확인. 목표 명판 문구 파일 (TUT-GOAL-BANNER_Response.md) 미수신으로 명판은 비움 유지. 보고서 aidlc-docs/ui/TUT-UI-03-R01_Report.md.
 **Context**: TUT-UI-03-R01, 중앙 총괄 지시서 적용
+
+---
+
+## TUT-GOAL-BANNER 확정 문구 적용 및 요청 패널 일반·긴급 공통 표시
+**Timestamp**: 2026-12-16T07:17:52+09:00
+**User Input**: "@TUT-GOAL-BANNER_Response.md [TUT-UI-03-R01 중앙 총괄 결정] ..."
+**AI Response**: tutorial_storage.gd 에 S00~S19 목표 문구 상수 추가, 상단 명판에 단계별 문구 표시. dungeon_ui.gd 튜토리얼 요청 패널에서 일반 요청도 같은 패널 표시 (타이머 없음), 긴급만 제목 · 시간 · 게이지, 패널 높이 일반 142 최소 · 긴급 내용 맞춤. 테스트 수정 1건 (명판 문구 검사). TEST_ONLY=tutorial 47/0. S10 긴급 캡처 1장 확인, 대사와 패널 요청 종류 불일치 관찰 (미확정). 보고서 aidlc-docs/ui/TUT-UI-03-R01_Report.md 7절.
+**Context**: TUT-GOAL-BANNER, TUT-UI-03-R01 2차, 일반 수정 요청

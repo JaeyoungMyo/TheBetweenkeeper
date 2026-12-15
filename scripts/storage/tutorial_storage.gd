@@ -105,6 +105,28 @@ func _ready() -> void:
 const FIRST_INTAKE_SEC := 0.8
 const HUD_ORDER := ["bag", "shelf", "request", "urgent", "sell"]
 ## TUT-UI-03 (1280×720 기준): 대화창 위치 · 폭 (승인 R02 좌측 가이드 배치)
+const TUT_GOAL_TEXTS := [
+	"아이템 가까이 이동하기",
+	"아이템 줍기",
+	"선반 앞으로 이동하기",
+	"선반 열기",
+	"아이템을 선반에 정리하기",
+	"선반 닫기",
+	"남은 아이템 정리하기",
+	"선반에서 아이템 꺼내기",
+	"긴급 요청 물품 꺼내기",
+	"회복약 전달하기",
+	"선반에서 빵 꺼내기",
+	"빵 전달하기",
+	"용사의 수면 시간",
+	"아이템 판매하기",
+	"추가 물품 정리하기",
+	"요청받은 빵 꺼내기",
+	"빵 전달하기",
+	"정식 관리인 임명",
+	"가이드와 작별 인사",
+	"첫 출근 준비 완료",
+]  # TUT-GOAL-BANNER 확정 문구 (S00~S19)
 const TUT_DIALOGUE_X := 28.0
 const TUT_DIALOGUE_Y := 86.0
 const TUT_DIALOGUE_W := 318.0
@@ -865,8 +887,8 @@ func _update_goal_and_idle(delta: float) -> void:
 		_hint_shown = false
 	elif not get_tree().paused and not room_panel_visible():
 		_idle += delta
-	# 상단 명판은 총괄 문구 확정 전까지 비운다 (대사는 대화창에만 표시)
-	_goal_label.text = ""
+	# 상단 명판: 총괄 확정 목표 문구 (대사는 대화창에만 표시)
+	_goal_label.text = TUT_GOAL_TEXTS[_step] if _step < TUT_GOAL_TEXTS.size() else ""
 	_target_kind = str(step.get("target", ""))
 	# 두 번째 이후 긴급 도전은 대상을 바로 강조한다 (처음 도전은 무진행 5초 뒤)
 	var instant := _target_kind == "potion_hp" and _attempt >= 2 and _quest_kind == "potion_hp"

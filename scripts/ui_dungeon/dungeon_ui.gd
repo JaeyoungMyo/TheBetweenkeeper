@@ -481,11 +481,14 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 ## TUT-UI-03-R01: 튜토리얼 요청 패널 행 표시. 아이템 원본 아이콘 40×40 · 이름 · 현재/필요 수량.
 ## 긴급 요청은 제목 · 남은 시간 (24px) · 시간 게이지를 추가한다. 일반 요청에는 타이머를 넣지 않는다. 시간 로직은 건드리지 않고 값만 읽는다
 func _show_tut_quest(q: Quest, title: String) -> void:
-	var urgent := title == "긴급 요청" and q.time_limit > 0.0
-	var sig := "%s|%s|%d" % [title, str(q.lines), ceili(q.remaining) if urgent else -1]
+	# 긴급(alarm) 요청만 제목 · 시간 · 게이지를 보인다. 일반 요청은 같은 패널에 아이템 행만 표시
+	var urgent := q.alarm and q.time_limit > 0.0
+	var head := "긴급 요청" if urgent else "일반 요청"
+	var sig := "%s|%s|%d" % [head, str(q.lines), ceili(q.remaining) if urgent else -1]
 	_quest_text.visible = false
 	_tut_rows.visible = true
-	_tut_head.text = title
+	_tut_head.text = head
+	_quest_box.custom_minimum_size = Vector2(254, 0 if urgent else 142)
 	_tut_timer.visible = urgent
 	_tut_gauge.visible = urgent
 	if urgent:
