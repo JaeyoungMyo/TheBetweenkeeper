@@ -1258,3 +1258,11 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - [ ] EXP02-04 (HUMAN) 스킬 화면 노드 아이콘 (일반 · 잠김 누끼) 표시
 
 - EXP-04 보완 (자동): F01 book 6장 (background · category · title · action · disabled · back) import 설정을 keep → texture 로 보완, 하네스 메뉴→스킬 패널 10/10. F02/F03 원본 해시 불변 (headless · OpenGL 동일). 실기 확인 항목 EXP02-01~04 는 그대로 미체크 (HUMAN_REQUIRED).
+
+## PC-006 비활성 이어하기 포커스 (HUMAN_REQUIRED 실기 확인 1건)
+
+자동 확인: 모의 hover (mouse_entered 신호) + 실제 키 입력 이벤트로 재현 → 수정 후 해소. 집중 테스트 `test_main_menu_focus.gd` 2건 추가, main_menu 필터 4/0.
+
+- [ ] PC006-01 (HUMAN) Windows 실기: 이어하기 비활성 상태에서 새 게임 · 설정 → 이어하기 hover → 빈 공간 → 위 방향키 반복. 포커스 표시가 사라지지 않고 위 · 아래로 이동하는지
+- [ ] PC006-02 (HUMAN) 이어하기 활성 (저장 있음) 상태에서 hover · 방향키 · 클릭이 정상인지
+- [ ] PC006-03 (HUMAN) R2 Windows 실기: 설정 또는 새 게임에 포커스 → 비활성 이어하기 본체 · 대표 아이템 클릭 → 기존 포커스 (설정 · 새 게임) 가 유지되는지 (자동 집중 테스트는 클릭 경로 회귀를 잡음, 실기 미검증)
