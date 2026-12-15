@@ -22,6 +22,8 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_out + "/normal")
 	_log = FileAccess.open(_out + "/capture.log", FileAccess.WRITE)
 	_log.store_line("start QA_OUT=%s viewport=%s" % [_out, str(root.get_visible_rect().size)])
+	# R03: 기본 해상도 1280×720 으로 캡처 (창 크기만 지정, 제품 설정 미변경)
+	DisplayServer.window_set_size(Vector2i(1280, 720))
 	change_scene_to_file(TUT)
 
 
@@ -40,6 +42,8 @@ func _process(_delta: float) -> bool:
 	_settle += 1
 	if _settle == SETTLE and step < tut._steps.size():
 		_shoot(tut, step)
+	if _settle == SETTLE + 60 and step < tut._steps.size():
+		_shoot_mid(tut, step)
 		# 단계 완료 조건을 실제 입력 없이 강제로 넘긴다 (manifest 에 forced 로 기록)
 		tut._step = step + 1
 		tut._show_step()
@@ -59,6 +63,14 @@ func _shoot(tut, step: int) -> void:
 	img.save_png(_out + "/" + name)
 	_shots += 1
 	_log.store_line("SHOT %s size=%dx%d step=%d text=%s" % [name, img.get_width(), img.get_height(), step, text.left(60)])
+
+
+func _shoot_mid(tut, step: int) -> void:
+	var name := "normal/%03d_S%02d_mid.png" % [_shots + 1, step]
+	var img := root.get_texture().get_image()
+	img.save_png(_out + "/" + name)
+	_shots += 1
+	_log.store_line("SHOT %s size=%dx%d step=%d mid-state (after 60 frames, forced)" % [name, img.get_width(), img.get_height(), step])
 
 
 func _finish() -> void:
