@@ -190,6 +190,13 @@ func _build_guide() -> void:
 	_skip_button.text = "튜토리얼 건너뛰기"
 	_skip_button.visible = false
 	_skip_button.pressed.connect(_on_skip_pressed)
+	# 포커스 표시: 말풍선 테두리와 같은 색의 굵은 테두리 (기본 테마에서는 거의 보이지 않는다)
+	var focus_box := StyleBoxFlat.new()
+	focus_box.draw_center = false
+	focus_box.set_border_width_all(4)
+	focus_box.border_color = Color(0.45, 0.32, 0.55)
+	focus_box.set_corner_radius_all(6)
+	_skip_button.add_theme_stylebox_override("focus", focus_box)
 	box.add_child(_skip_button)
 	_guide.visible = false
 
@@ -405,6 +412,19 @@ func _exit_tree() -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		_spawn_potion_quest.call_deferred()
+
+
+## 아무 것에도 포커스가 없을 때 Tab 을 처음 누르면 건너뛰기 버튼으로 간다 (기본 포커스는 두지 않는다. Enter 는 포커스가 있을 때만 작동)
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo or event.keycode != KEY_TAB:
+		return
+	if _skip_button == null or not _skip_button.visible or completed:
+		return
+	var vp := get_viewport()
+	if vp.gui_get_focus_owner() != null:
+		return
+	_skip_button.grab_focus()
+	vp.set_input_as_handled()
 
 
 ## 건너뛰기 버튼: 튜토리얼 완료와 같은 종료 경로를 쓴다 (보상 없음, 던전 1 로 한 번만 진입)

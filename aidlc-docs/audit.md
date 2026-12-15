@@ -6031,3 +6031,11 @@ git diff --check 실행.
 **User Input**: "[중앙 총괄 → Claude] P-05 재개 승인. 기준 origin/master e840ae9, 새 브랜치 claude/prologue-gallery-v1. 도감에 독립 '프롤로그 다시보기' 진입점, 시청 표시 없이 접근, 읽기 전용, 완주·스킵·오류 모두 도감으로 한 번만 복귀, 선택 위치 · 포커스 · BGM 복원, 진행 · 튜토리얼 · 판 불변. prologue_seen 중복 신설 · 변경 금지. 해당 브랜치만 push, master · PR · 버전 · ship.sh · 원화 · ART_TASK.md · PROJECT_CONTROL.md 금지, P-06 금지."
 **AI Response**: codex_panel.gd 에 여섯째 탭 '프롤로그' (PROLOGUE_TAB=5, 칸 없이 버튼 하나) 추가. 버튼은 기존 prologue.tscn 재생기를 도감 위에 겹쳐 띄우고 (autoplay 끔, 최초 자동 호스트 미호출), 종료 신호에서 재생기를 제거하고 같은 탭 · 포커스로 복귀. 재생 중에는 도감 입력을 받지 않음 (ESC 는 재생기 스킵). BgmService.set_suspended 로 BGM 일시정지 · 복원. prologue_seen · tutorial_done 은 읽거나 쓰지 않음. 테스트 tests/unit/test_prologue_gallery.gd 3건. 임시 씬 체인 (Xvfb): 도감 → 프롤로그 → ESC 스킵 → 도감 복귀 확인 후 도구 삭제. 전체 테스트 결과는 커밋 전 기록. 미확인: 실제 PC BGM·포커스·입력 (PRO-P5-05~07).
 **Context**: P-05 도감 프롤로그 다시 보기. TEST.md PRO-P5-01~07. 저장 스키마 무변경, 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정, master 병합 · PR · ship.sh 없음, P-06 미착수.
+
+---
+
+## P-06 한정 수정 2건 (claude/p06-ui-fix)
+**Timestamp**: 2026-12-15T09:20:00+09:00
+**User Input**: "[중앙 총괄 → Claude] P-06 한정 수정 2건. 기준 origin/master c034600. PRO-P3-03 자막 첫 문장 잘림 수정 (폭 1 에서 잰 줄바꿈 높이가 717 로 굳던 결함). PRO-P4-09 Tab 으로 건너뛰기 도달 (기본 포커스 없음, Enter 단독 스킵 방지 유지). 새 브랜치 claude/p06-ui-fix 에만 push. master · PR · 버전 · ship.sh 금지, 엔딩 6-1 금지."
+**AI Response**: prologue_player.gd: 자막 폭을 글 넣기 전에 맞추고, 높이는 화면 높이 - 36 으로 맞춤. 1280×720 · 1536×864 실제 캡처에서 첫 문장 전체 표시 (자막 높이 684). tutorial_storage.gd: 포커스가 없을 때 Tab 첫 입력이 건너뛰기 버튼으로 가게 함, 포커스 테두리 추가 (말풍선 테두리색). 기본 포커스 · 전역 키맵 · 마우스 · 수동 메뉴 버튼 숨김은 그대로. 테스트 추가 2건 (자막 높이, Tab 도달) 은 수정 전 FAIL · 수정 후 PASS 확인. 관련 테스트 (prologue 29 · tutorial 13, 그중 tutorial_skip 4) 통과, 전체 회귀는 이번 범위 밖이라 실행 안 함. 미확인: PC 실기 (TEST.md PRO-P3-04~07, PRO-P4-11).
+**Context**: P-06 한정 수정. TEST.md PRO-P3-03 · PRO-P4-09 · PRO-P4-11 및 재현 절차. 저장 스키마 무변경, 버전 변경 없음, ART_TASK · PROJECT_CONTROL 미수정.

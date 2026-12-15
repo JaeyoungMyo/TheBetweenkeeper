@@ -57,3 +57,34 @@ func test_skip_does_not_keep_practice_items() -> void:
 	room._reset_practice_state()
 	expect(im.carried_ids.is_empty(), "practice items are dropped before the dungeon")
 	room.free()
+
+
+# P-04A 보완 (PRO-P4-09): 포커스 없이 Tab 한 번으로 건너뛰기에 도달하고, Enter 는 포커스가 있을 때 한 번만 스킵한다
+func _key(code: int, pressed: bool) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = pressed
+	return ev
+
+
+func test_tab_reaches_skip_and_enter_skips_once() -> void:
+	var save = _save()
+	var original: String = save.settings_path
+	save.settings_path = "user://test_tutorial_skip_tab.cfg"
+	save.clear_tutorial_done()
+	var room = await _room("res://scenes/game/game.tscn")
+	var vp := tree.root.get_viewport()
+	expect(vp.gui_get_focus_owner() == null, "no default focus on the tutorial")
+	vp.push_input(_key(KEY_ENTER, true))
+	vp.push_input(_key(KEY_ENTER, false))
+	expect(not room.completed, "Enter without focus does not skip")
+	vp.push_input(_key(KEY_TAB, true))
+	vp.push_input(_key(KEY_TAB, false))
+	expect(vp.gui_get_focus_owner() == room._skip_button, "first Tab focuses the skip button")
+	vp.push_input(_key(KEY_ENTER, true))
+	vp.push_input(_key(KEY_ENTER, false))
+	expect(room.completed and not room._guide_running, "Enter on focused skip ends the guide")
+	room.free()
+	save.clear_tutorial_done()
+	save.settings_path = original

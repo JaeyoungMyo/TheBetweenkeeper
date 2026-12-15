@@ -269,3 +269,18 @@ func test_fit_rect_keeps_aspect_and_centers() -> void:
 	expect(abs(r.size.x / r.size.y - 1672.0 / 941.0) < 0.001, "aspect kept")
 	expect(r.size.x <= 1280.0 and r.size.y <= 720.0, "fits inside the box")
 	expect(abs(r.position.x - (1280.0 - r.size.x) * 0.5) < 0.01, "centered horizontally")
+
+
+# P-06: 첫 자막이 처음부터 화면 아래 여백 36 을 두고 맞는다 (폭 1 에서 잰 줄바꿈 높이가 남아 717 로 굳던 결함)
+# 실제 씬 (prologue.tscn) 을 붙이고 한 프레임 뒤에 시작한다 (게임 흐름과 같은 순서)
+func test_subtitle_fits_above_bottom_margin_from_first_cut() -> void:
+	var p = load("res://scenes/prologue/prologue.tscn").instantiate()
+	p.autoplay = false
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	p.start(load(SCRIPT).load_timeline())
+	var s: Label = p._subtitle
+	expect(s.text == "언젠가 나도 모험가가 되고 싶었다.", "first cut subtitle is shown")
+	expect(is_equal_approx(s.size.y, p.size.y - 36.0), "subtitle height ends 36 above the bottom at once (got %s, screen %s)" % [str(s.size.y), str(p.size.y)])
+	expect(is_equal_approx(s.size.x, p.size.x), "subtitle width follows the screen")
+	_unmount(p)
