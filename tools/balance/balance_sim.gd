@@ -144,7 +144,7 @@ func _ensure_req(id: String) -> bool:
 func _run_one(seed_value: int) -> Dictionary:
 	ItemManager.reset_run()
 	EconomyManager.rng.seed = seed_value + 1
-	EconomyManager.reset_run()
+	EconomyManager.reset_run(true)  # V2.2 (게임 dungeon_ui.gd:107 과 같은 모드, BAL-01-03-R01)
 	DungeonManager.rng.seed = seed_value + 2
 	DungeonManager.reset_run()
 	MagicService.clear()
@@ -352,19 +352,13 @@ func _buy_augment() -> void:
 		_stat("augments")
 
 
-## 우선순위 증강 (살 수 있는 것). 없으면 -1
+## V2.2 (BAL-01-03-R01): 구형 우선순위 목록 (augment_order) 과 가격 기준을 쓰지 않는다. 항상 -1 → _choose_any 가 무작위 선택
+## 가정: V2.2 선택 전략은 승인 전 임시로 무작위 (명시적 가정, 대표 승인 대상)
 func _choose_offer() -> int:
-	if P["augment"] == "cheapest":
-		return _choose_any()
-	for id in P["augment_order"]:
-		for i in EconomyManager.offers.size():
-			var a: Dictionary = EconomyManager.offers[i]
-			if a["id"] == id and EconomyManager.price_of(a) <= EconomyManager.run_sp:
-				return i
 	return -1
 
 
-## 살 수 있는 후보 중 하나: 초보는 가장 싼 것 (같으면 무작위), 나머지는 무작위
+## 살 수 있는 후보 중 하나: V2.2 는 무료 선택이라 가격 0 → 전부 후보, 무작위 (가격 기반 정책 제거)
 func _choose_any() -> int:
 	var ok: Array = []
 	for i in EconomyManager.offers.size():
@@ -372,11 +366,6 @@ func _choose_any() -> int:
 			ok.append(i)
 	if ok.is_empty():
 		return -1
-	if P["augment"] == "cheapest":
-		var best := 1 << 30
-		for i in ok:
-			best = mini(best, EconomyManager.price_of(EconomyManager.offers[i]))
-		ok = ok.filter(func(i: int) -> bool: return EconomyManager.price_of(EconomyManager.offers[i]) == best)
 	return ok[rng.randi_range(0, ok.size() - 1)]
 
 
@@ -483,8 +472,9 @@ func _p_mistake() -> float:
 	return maxf(0.0, float(P["mistake"]) - float(P["prof"]["mistake_rate"]) * k)
 
 
+## 헷갈림은 환생 감소가 없다 (BAL-01-03-R01 승인: 각 초기 확률 유지, 실수 감소와 분리)
 func _p_confuse() -> float:
-	return maxf(0.0, float(P["confuse"]) - float(P["prof"]["mistake_rate"]) * k)
+	return float(P["confuse"])
 
 
 func _p_find() -> float:
