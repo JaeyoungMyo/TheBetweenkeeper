@@ -418,7 +418,7 @@ func _place_tail() -> void:
 	if _guide_panel == null or _guide_tails.is_empty():
 		return
 	var tail: TextureRect = _guide_tails[0]
-	tail.position = Vector2(132, _guide_panel.position.y + _guide_panel.size.y - 3.0)
+	tail.position = Vector2(132, _guide_panel.position.y + _guide_panel.size.y - 9.0)
 
 
 func _center_guide_panel() -> void:
