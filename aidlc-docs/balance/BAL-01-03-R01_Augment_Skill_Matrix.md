@@ -187,3 +187,24 @@
 | 나머지 11종 (M04, M06, C01, C06, C07, O06, O07, D05, D06, A04, R07) | 미작성. 효과가 `storage_room.gd` 의 화면 쪽 함수에 있어 단위 테스트 구성이 필요 | NOT_TESTED |
 
 A01 의 보너스 소비 (스킬 쿨타임 2초 감소) 는 `storage_room.gd` 의 `_v22_a01_apply` 에 있어 이번 테스트 범위 밖이다.
+
+### 4-4. 나머지 11종 행위 검증 (기존 수동 QA 스크립트 · 통합 테스트 실행, 2026-12-16)
+
+실행 1: `tests/support/manual_qa_augment_actions.gd` (SceneTree 스크립트, 격리 XDG `/tmp/manual019/bal01_<시각>`). 결과 PASS 항목:
+
+| ID | 확인 항목 | 결과 |
+|---|---|---|
+| M04 | 바람의 주머니 (걸으며 줍기 +2) | PASS |
+| M06 | 질풍가도 (걸은 길 +5) | PASS |
+| C01 | 끼워 담기 (주변 1개 추가) | PASS (C01_space, C01_click) |
+| C06 | 직송 계약 | PASS |
+| C07 | 아공간 하역장 | PASS |
+| O06 | 완벽한 진열 (원격 적재) | PASS (O06_remote) |
+| O07 | 연결된 선반 | PASS |
+| D05 | 배송 전용 통로 (활성 · 종료) | PASS (D05_active, D05_ends) |
+| D06 | 아공간 택배망 (실시간 배달 · 보스 제외) | PASS (D06_live, D06_boss_excluded) |
+| R07 | 재난 복구 매뉴얼 | PASS |
+
+실행 2: 통합 테스트 `test_augment_v22_remaining.gd` 11건, `test_augment_v22_qa_fix.gd` 10건 모두 통과 (A04 포함 조합 검증).
+
+판정: 나머지 11종은 **기존 검증으로 확인 (PASS)**. 단, 이번 실행은 수동 QA 스크립트 (run_tests 에 미등록) 와 통합 테스트를 직접 돌린 결과이며, 수치 세부는 해당 스크립트 본문 기준이다.
