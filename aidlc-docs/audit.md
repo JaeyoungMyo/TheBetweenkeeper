@@ -6130,3 +6130,11 @@ git diff --check 실행.
 **User Input**: "B 잔여 항목 진행해줘"
 **AI Response**: 기준 origin/claude/tutorial-v2 `7313613`. 잔여 4개 재확인: (1) 두 번째 도전 대상 강조: 선반 아이템을 가리키는 표시 API 가 없고 전달 영역 깜빡임 (`set_zone_guide`) 만 있어 대상 강조로 대체하면 잘못된 대상 (포탈) 을 가리킴 → 미구현, 대상 강조 API 신설 필요 (범위 확인 요청). (2) 10초 화살표: 같은 이유로 가리킬 좌표 API 없음 → 미구현. (3) CH00 (0.8초 회복약 입고), CH06 (판매 후 추가 입고 · 일반 요청) 재구성: 13단계 → 챕터 구조 변경 필요, 별도 단계 승인 필요. (4) HUD 공개 순서 (보자기 → 선반 → 요청 → 긴급 → 판매/SP): 공개 순서 제어 코드 없음 → 미구현. 코드 · 테스트 변경 없음.
 **Context**: TUT-04 단계 B 잔여 재확인. 관련: dungeon_ui.gd set_zone_guide, tutorial_storage.gd 단계 목록.
+
+---
+
+## TUT-04 B2: 대상 위치 추적 · 힌트 강조 · CH06 추가 입고 및 일반 요청
+**Timestamp**: 2026-12-15T15:29:40+09:00
+**User Input**: "B 잔여 항목 진행해줘" (중앙 총괄 B2 재개 지시, Q1·Q2·Q3 (a) 승인)
+**AI Response**: 기준 origin/claude/tutorial-v2 `3684316`. 구현: `locate(kind)` 로 물품 실제 위치 추적 (보자기 > 선반 > 바닥 우선순위, 닫힌 선반은 선반 본체 화면 좌표, 바닥은 ItemView 화면 좌표). 대상 링과 화살표를 실제 화면 좌표에 표시. 5초 무진행 링, 10초 화살표와 상세 힌트, 두 번째 긴급 도전은 즉시 링 표시, 일시정지 중 정지. 단계에 `target` 키 추가 (긴급 · 빵 요청 · 포탈 단계). CH06: 판매 후 추가 빵 입고 → 일반 요청 (`_spawn_bread_quest`, 실제 요청 경로) → 전달 → 정식 관리인 완료 대사 (단계 수 15 → 18). 바꾼 파일: `scripts/storage/tutorial_storage.gd`, `tests/integration/test_tutorial_b2.gd` (신규 3건), `tests/integration/test_tutorial_slice.gd` (단계 수 18, 완료 문구 기대값 갱신), `tests/run_tests.gd`, `TEST.md`. 검증: TEST_ONLY=tutorial 27/0, village 10/0, storage 10/0. 미구현: CH00 (첫 회복약 0.8초 지연 입고 · 대사 대기 없음), HUD 공개 순서 제어, 튜토리얼 외 기본 동작 비교 (정식 게임 영향 전체 회귀는 병합 단계). 미검증: 실제 화면 링 위치, 화살표 가림, 실기 플레이.
+**Context**: TUT-04 B2. 관련: tutorial_storage.gd 대상 표시와 단계 목록, test_tutorial_b2.gd, test_tutorial_slice.gd 단계 검증.

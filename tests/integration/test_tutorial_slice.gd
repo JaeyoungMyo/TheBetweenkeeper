@@ -210,14 +210,14 @@ func test_tutorial_has_only_core_lessons() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 15, "15 steps: 13 + bread normal request 2 (got %d)" % steps.size())
+	expect(steps.size() == 18, "18 steps: 13 + bread request 2 + CH06 extra intake, request, delivery (got %d)" % steps.size())
 	var all := ""
 	for st in steps:
 		all += String(st["text"]) + "\n"
 	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)
-	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "튜토리얼 완료", "모험하면서"]:
+	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "정식 아공간 관리인", "월급은 없다"]:
 		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()
 

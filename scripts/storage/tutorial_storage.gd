@@ -45,6 +45,9 @@ var _idle_sig := ""
 var _idle := 0.0
 var _idle_pulsed := false
 var _hint_shown := false
+var _target_ring: Panel
+var _target_arrow: Label
+var _target_kind := ""  # 현재 단계가 필요로 하는 물품 종류 (단계의 "target" 값)
 
 
 func _initial_shelf_count() -> int:
@@ -235,16 +238,20 @@ func _build_steps() -> Array:
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")})
-	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done()})
+	s.append({"text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
+	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
 	# 2-2. 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 를 쓰고 UI 라벨은 기존 요청 표시를 그대로 따른다
-	s.append({"text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread")})
-	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done()})
+	s.append({"text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
+	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	# 3. 수면
 	s.append({"text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
-	s.append({"info": true, "text": "[b]튜토리얼 완료![/b] 정말 잘했다냥! 나머지는 모험하면서 알아보자옹.\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
+	# CH06: 판매 후 추가 입고 (독립 사건) → 일반 요청 1회 (실제 요청 경로) → 정식 관리인 완료
+	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
+	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
+	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
+	s.append({"info": true, "text": "[b]축하한다냥![/b] 이제 정식 아공간 관리인이다냥! 참고로 월급은 없다냥!\n메인 메뉴에서 [b]새 게임[/b] 을 눌러 시작해 보자옹.", "enter": func() -> void: _end_tutorial_village()})
 	return s
 
 
@@ -354,6 +361,11 @@ static func practice_limit(attempt: int) -> float:
 	return PRACTICE_TIME_FIRST if attempt <= 2 else PRACTICE_TIME_LATER
 
 
+## CH06 추가 입고: 바닥에 빵 1개를 떨어뜨린다 (기존 물품은 건드리지 않는다)
+func _spawn_extra_bread() -> void:
+	add_item(load("res://data/items/bread.tres"), shelves[0].position + Vector2(0, 60), true)
+
+
 ## 튜토리얼 지원: 선반에 kind 아이템이 없으면 (이미 꺼냈거나 빠진 경우) 새로 만들어 선반에 넣는다
 ## 손에 들고 있거나 선반에 있으면 아무것도 하지 않는다. 칸이 없으면 바닥에 둔다
 func _ensure_on_shelf(kind: String) -> void:
@@ -459,7 +471,7 @@ func _insert_retry_steps() -> void:
 	elif next_attempt == 2:
 		ready_text += "\n[b]힌트:[/b] 요청받은 물건을 찾아보자옹."
 	var ready := {"info": true, "text": ready_text}
-	var retry := {"text": "다시 요청이 들어왔다냥! 요청받은 물건을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _retry_spawn(), "check": func() -> bool: return _carrying(_quest_kind)}
+	var retry := {"text": "다시 요청이 들어왔다냥! 요청받은 물건을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _retry_spawn(), "check": func() -> bool: return _carrying(_quest_kind), "target": "potion_hp"}
 	_steps.insert(_step, retry)
 	_steps.insert(_step, ready)
 	_show_step()
@@ -597,6 +609,24 @@ func _build_goal_banner() -> void:
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal_label.add_theme_font_size_override("font_size", 18)
 	_goal_layer.add_child(_goal_label)
+	_target_ring = Panel.new()
+	_target_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_ring.size = Vector2(56, 56)
+	var ring := StyleBoxFlat.new()
+	ring.bg_color = Color(1, 0.9, 0.3, 0.0)
+	ring.set_border_width_all(4)
+	ring.border_color = Color(1, 0.85, 0.2, 0.95)
+	ring.set_corner_radius_all(28)
+	_target_ring.add_theme_stylebox_override("panel", ring)
+	_target_ring.visible = false
+	_goal_layer.add_child(_target_ring)
+	_target_arrow = Label.new()
+	_target_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_arrow.text = "▼"
+	_target_arrow.add_theme_font_size_override("font_size", 28)
+	_target_arrow.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
+	_target_arrow.visible = false
+	_goal_layer.add_child(_target_arrow)
 
 
 ## 목표 문구: 단계 첫 줄 (굵은 글씨 표시 제거, 60자 이내)
@@ -613,6 +643,7 @@ func _update_goal_and_idle(delta: float) -> void:
 		return
 	if not _guide_running or _step >= _steps.size():
 		_goal_label.text = ""
+		_hide_target()
 		return
 	var step: Dictionary = _steps[_step]
 	var sig := "%d|%s" % [_step, _state()]
@@ -624,12 +655,65 @@ func _update_goal_and_idle(delta: float) -> void:
 	elif not get_tree().paused and not room_panel_visible():
 		_idle += delta
 	_goal_label.text = "목표: " + _goal_text(step)
+	_target_kind = str(step.get("target", ""))
+	# 두 번째 이후 긴급 도전은 대상을 바로 강조한다 (처음 도전은 무진행 5초 뒤)
+	var instant := _target_kind == "potion_hp" and _attempt >= 2 and _quest_kind == "potion_hp"
 	if _idle >= IDLE_HINT_SEC and not _hint_shown:
 		_hint_shown = true
 		_goal_label.text += "   (힌트: %s)" % str(step.get("hint", _goal_text(step)))
 	elif _idle >= IDLE_PULSE_SEC and not _idle_pulsed:
 		_idle_pulsed = true
 		_pulse_guide()
+	if _target_kind != "" and (instant or _idle >= IDLE_PULSE_SEC):
+		_show_target(_target_kind, instant or _idle >= IDLE_HINT_SEC)
+	else:
+		_hide_target()
+
+
+## 물품의 실제 위치: 바닥 (노드 위치), 선반 (닫힌 선반 본체), 보자기 (화면 위치 없음)
+## 반환: {"where": "floor"|"shelf"|"carried"|"none", "screen": 화면 좌표 또는 Vector2.INF}
+func locate(kind: String) -> Dictionary:
+	# 우선순위: 손 (보자기) > 선반 > 바닥. 같은 종류가 여러 개면 손에 든 것부터 가리킨다
+	var vp := get_viewport()
+	var best := {"where": "none", "screen": Vector2.INF}
+	var rank := 99
+	for id in ItemManager.items:
+		var it: ItemInstance = ItemManager.items[id]
+		if it.data.item_id != kind:
+			continue
+		if it.instance_id in ItemManager.carried_ids and rank > 0:
+			best = {"where": "carried", "screen": Vector2.INF}
+			rank = 0
+		elif it.state == ItemInstance.State.STORED and rank > 1:
+			for sh in shelves:
+				if sh.state.facility_id == it.facility_id:
+					best = {"where": "shelf", "screen": vp.get_canvas_transform() * sh.bounds().get_center()}
+					rank = 1
+					break
+		elif it.state == ItemInstance.State.INCOMING and rank > 2 and views.has(it.instance_id) and is_instance_valid(views[it.instance_id]):
+			best = {"where": "floor", "screen": vp.get_canvas_transform() * views[it.instance_id].global_position}
+			rank = 2
+	return best
+
+
+## 대상 표시: 실제 화면 좌표에 링을 놓고, 필요하면 화살표를 위에 단다. 대상이 없으면 표시를 지운다
+func _show_target(kind: String, arrow: bool) -> void:
+	var loc := locate(kind)
+	if loc["screen"] == Vector2.INF:
+		_hide_target()
+		return
+	var at: Vector2 = loc["screen"]
+	_target_ring.position = at - _target_ring.size * 0.5
+	_target_ring.visible = true
+	_target_arrow.position = at + Vector2(-14, -92)
+	_target_arrow.visible = arrow
+
+
+func _hide_target() -> void:
+	if _target_ring != null:
+		_target_ring.visible = false
+	if _target_arrow != null:
+		_target_arrow.visible = false
 
 
 ## 5초 무진행: 말풍선을 짧게 한 번 튕긴다 (입력 지연 없음)
