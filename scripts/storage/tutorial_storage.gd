@@ -119,8 +119,7 @@ func _intake_first_item() -> void:
 func _spawn_tutorial_item(i: int) -> void:
 	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
 	if i == 0:
-		_set_pose("G03")  # 첫 입고: 짧은 움찔
-		_say("앗! 벌써 왔다냥?!")
+		_say("앗! 벌써 왔다냥?!", "G03")  # 첫 입고: 짧은 움찔과 대사를 한 단위로
 	tutorial_items.append(add_item(load("res://data/items/%s.tres" % TUTORIAL_IDS[i]), pos))
 
 
@@ -315,8 +314,7 @@ func _process(delta: float) -> void:
 		_set_pose("G01")  # 수면이 끝나면 졸림 연출을 멈춘다
 	if not _first_store_done and _stored_count() >= 1:
 		_first_store_done = true  # 실제 첫 선반 적재 성공 (1회)
-		_set_pose("G04")
-		_say("오오! 재능이 있다냥!")
+		_say("오오! 재능이 있다냥!", "G04")
 	if _react_showing and not completed:
 		_react_left -= delta
 		if _react_left <= 0.0:
@@ -354,7 +352,8 @@ func _show_step() -> void:
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
 	if step.has("react"):
-		_say(str(step["react"]))  # 감정 대사는 행동 안내와 분리된 줄에 (덮어쓰지 않는다)
+		var react_prio := TutorialGuidePose.priority_of(str(step["pose"])) if step.has("pose") else 2
+		_say(str(step["react"]), "", react_prio)  # 감정 대사는 행동 안내와 분리된 줄에 (덮어쓰지 않는다)
 	_set_guide_centered(step.get("center", false))
 	# 전달 영역에 넣는 단계는 영역을 열고 깜빡여 알려 준다
 	if _ui != null:
@@ -389,34 +388,42 @@ func _set_pose(pose: String) -> void:
 		return  # 긴급 연출이 도는 동안 일반 칭찬은 무시한다
 	var anim: String = TutorialGuidePose.anim_of(pose)
 	_play_pose(pose, anim)
-	if pose == "G06":
-		# 떨림이 끝나면 격려 표정 (G01) 과 격려 대사로 이어 간다. 우선순위 검사 없이 직접 바꾼다 (끝난 뒤에는 무시)
-		_say("으아아악! 내 창고가아아!!")
-		_pose_tween.tween_callback(func() -> void:
-			if completed or _guide_gone:
-				return
-			_play_pose("G01", "entrance")
-			_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!"))
 
 
-## 감정 대사 한 줄: 이미 보이는 대사가 있으면 기다렸다가 차례로 보인다 (같은 프레임에 덮여 사라지지 않는다)
-func _say(text: String) -> void:
+## 감정 대사 한 단위 (표정 + 한 줄). 대기열에 들어간 단위는 차례가 되어 표시될 때 표정과 줄이 함께 바뀐다.
+## 노출 2.4초는 표시 시작부터 잰다 (대기 시간은 노출 시간에 넣지 않는다). 긴급 · 실패 (우선순위 3) 는 대기 중인 낮은 단위를 버린다.
+func _say(text: String, pose := "", prio := -1) -> void:
 	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label):
 		return
-	_react_queue.append(text)
+	var p := prio
+	if p < 0:
+		p = TutorialGuidePose.priority_of(pose) if pose != "" else 2
+	if p >= 3:
+		_react_queue = _react_queue.filter(func(u: Dictionary) -> bool: return int(u["prio"]) >= 3)
+	_react_queue.append({"text": text, "pose": pose, "prio": p})
 	if not _react_showing:
 		_next_say()
 
 
 func _next_say() -> void:
-	if _react_queue.is_empty():
-		_react_showing = false
-		_react_label.visible = false
+	while not _react_queue.is_empty():
+		var u: Dictionary = _react_queue.pop_front()
+		if _react_stale(int(u["prio"])):
+			continue  # 지금 더 높은 연출이 도는 중이면 오래된 칭찬은 버린다
+		_react_showing = true
+		_react_label.text = str(u["text"])
+		_react_label.visible = true
+		_react_left = REACT_HOLD_SEC
+		if str(u["pose"]) != "":
+			_play_pose(str(u["pose"]), TutorialGuidePose.anim_of(str(u["pose"])))
 		return
-	_react_showing = true
-	_react_label.text = str(_react_queue.pop_front())
-	_react_label.visible = true
-	_react_left = REACT_HOLD_SEC
+	_react_showing = false
+	_react_label.visible = false
+
+
+## 대기 단위가 지금 연출과 겹치는지: 더 높은 표정이 아직 움직이는 중이면 낮은 단위는 오래된 것으로 본다
+func _react_stale(prio: int) -> bool:
+	return _pose_tween != null and _pose_tween.is_valid() and _pose_tween.is_running() and TutorialGuidePose.priority_of(_pose) > prio
 
 
 ## 종료 시 가이드를 완전히 내린다: 연출 · 대사 · 지연 콜백 정리
@@ -617,7 +624,9 @@ func _tick_sleep_progress() -> void:
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
-		_set_pose("G06")  # 실패: 코믹한 떨림 후 G01 격려
+		# 실패: 울음 표정과 울음 대사 (2.4초) 를 한 단위로, 끝나면 격려 표정과 격려 대사를 한 단위로 바꾼다
+		_say("으아아악! 내 창고가아아!!", "G06")
+		_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!", "G01")
 		_insert_retry_steps()
 
 
@@ -679,7 +688,7 @@ func _finish_tutorial(skipped := false) -> void:
 		else:
 			show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
 		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 다음 씬으로 가기 전에 멈춤을 푼다
-		get_tree().create_timer(2.5, true).timeout.connect(func() -> void:
+		get_tree().create_timer(1.0, true).timeout.connect(func() -> void:
 			get_tree().paused = false
 			_leave_tutorial())
 
