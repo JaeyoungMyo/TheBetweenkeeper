@@ -7,6 +7,8 @@
 extends SceneTree
 
 const PREFIX := "sim_balance_"
+## 시작 때 정리하는 잔여물의 최소 나이 (초). 이보다 새 파일은 다른 실행일 수 있어 건드리지 않는다
+const STALE_SEC := 3600
 
 
 func _initialize() -> void:
@@ -34,8 +36,9 @@ func _snapshot() -> Dictionary:
 	return out
 
 
-## 접두사 파일 (본 파일과 모든 보조 파일) 을 지운다
-func _clean_sim_files() -> int:
+## 접두사 파일을 지운다. only_tag 가 있으면 그 태그 파일만, 없으면 수정 시각이 STALE_SEC 보다 오래된 것만 지운다
+## (다른 실행이 지금 쓰고 있는 파일은 건드리지 않는다: R-2)
+func _clean_sim_files(only_tag := "") -> int:
 	var dir := DirAccess.open("user://")
 	if dir == null:
 		return 0
@@ -43,9 +46,14 @@ func _clean_sim_files() -> int:
 	dir.list_dir_begin()
 	var name := dir.get_next()
 	var names: Array = []
+	var now := int(Time.get_unix_time_from_system())
 	while name != "":
 		if not dir.current_is_dir() and name.begins_with(PREFIX):
-			names.append(name)
+			if only_tag != "":
+				if name.begins_with(PREFIX + only_tag + "_"):
+					names.append(name)
+			elif now - FileAccess.get_modified_time("user://" + name) > STALE_SEC:
+				names.append(name)
 		name = dir.get_next()
 	dir.list_dir_end()
 	for f in names:
@@ -66,10 +74,13 @@ func _run() -> void:
 		return
 	var before := _snapshot()
 	_clean_sim_files()
-	var meta_path := "user://%smeta_%s.cfg" % [PREFIX, persona_id]
-	var save_path := "user://%ssave.dat" % PREFIX
-	var settle_path := "user://%ssettlement.cfg" % PREFIX
-	var settings_path := "user://%ssettings.cfg" % PREFIX
+	# 실행마다 고유 태그: 동시에 돌아도 파일이 섞이지 않는다 (sim_balance_<태그>_<이름>)
+	randomize()
+	var tag := "%d%05d" % [int(Time.get_unix_time_from_system()), randi() % 100000]
+	var meta_path := "user://%s%s_meta_%s.cfg" % [PREFIX, tag, persona_id]
+	var save_path := "user://%s%s_save.dat" % [PREFIX, tag]
+	var settle_path := "user://%s%s_settlement.cfg" % [PREFIX, tag]
+	var settings_path := "user://%s%s_settings.cfg" % [PREFIX, tag]
 	root.get_node("MetaService").path = meta_path
 	root.get_node("SaveService").path = save_path
 	root.get_node("SaveService").settle_path = settle_path
@@ -95,7 +106,7 @@ func _run() -> void:
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(text + "\n")
 		f.close()
-	var removed := _clean_sim_files()
+	var removed := _clean_sim_files(tag)
 	sim.free()
 	# 실제 사용자 파일이 하나라도 바뀌었으면 실패 (격리 위반)
 	var after := _snapshot()

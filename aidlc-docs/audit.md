@@ -6106,3 +6106,11 @@ git diff --check 실행.
 **User Input**: "BAL-01-02-R01 — 저장 격리 최종 보완 검증" (중앙 총괄 지시)
 **AI Response**: 격리 HOME 에서 V1~V8 검증 수행. 해시 불일치 종료 코드 3 확인, kill -9 후 실제 파일 해시 보존 및 잔여 4개 다음 실행 정리 확인, 삭제 범위가 접두사 일반 파일로 제한됨 확인, 동일 시드 재현 확인, 동시 실행 1회 시험 (리포트 표 동일, 공유 파일 위험 잔존). 코드 변경 없음. 승인 준비 자료 (일반 값 비교, 환생별 실수·헷갈림 표, 42종·27종·엔딩 표) 작성.
 **Context**: BAL-01-02-R01, 보고 기준 d2b7f2f. 보고서: aidlc-docs/balance/BAL-01-02-R01_Final_Report.md
+
+---
+
+## BAL-01-02-R02 동시 실행 충돌 (R-2) 수정
+**Timestamp**: 2026-12-16T01:10:33+09:00
+**User Input**: "approve R-2 fix and re-run the concurrency test"
+**AI Response**: run_balance.gd 에 실행별 태그 (sim_balance_<태그>_<이름>) 도입, 종료 정리는 자기 태그만, 시작 정리는 1시간 넘은 파일만. 동시 실행 재시험: 두 실행 결과 단독 실행과 동일, 잔여 0. 강제 종료 잔여물은 다른 실행이 지우지 않음 확인, 오래된 잔여물은 다음 실행에서 정리 확인, 해시 불일치 종료 코드 3 회귀 확인. 게임 코드·행동 모델·승인값 변경 없음.
+**Context**: BAL-01-02-R02 (BAL-01-02-R01 의 R-2 후속). 보고서: aidlc-docs/balance/BAL-01-02-R02_Concurrency_Fix.md
