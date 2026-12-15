@@ -81,6 +81,40 @@ var completed_sec := -1.0
 const ALL_ENDINGS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
 
 
+## 측정 지표 (BAL-01-03-R01): 최초 달성 시점 (누적 모델 시간 · 판 수). 같은 지표는 한 번만 기록
+var milestones := {}
+const HIDDEN_IDS := ["H01", "H02", "H03", "H04", "H05"]
+
+
+func _milestones_check(sec: float, cleared_now: bool, runs: int) -> void:
+	var owned := MetaService.codex_endings
+	var checks := {
+		"first_d10": cleared_now,
+		"hidden_all": _has_all(owned, HIDDEN_IDS),
+		"true_end": "T00" in owned,
+		"all_endings": _has_all(owned, ALL_ENDINGS),
+		"skills_all": _skills_all(),
+		"complete": _all_done(),
+	}
+	for key in checks.keys():
+		if bool(checks[key]) and not milestones.has(key):
+			milestones[key] = {"sec": sec, "runs": runs}
+
+
+func _has_all(owned: Array, ids: Array) -> bool:
+	for e in ids:
+		if not (e in owned):
+			return false
+	return true
+
+
+func _skills_all() -> bool:
+	for sk in MetaService.SKILLS:
+		if MetaService.level(sk["id"]) <= 0:
+			return false
+	return true
+
+
 func _all_done() -> bool:
 	for e in ALL_ENDINGS:
 		if not (e in MetaService.codex_endings):
@@ -98,6 +132,7 @@ func run_campaign(seed_value: int) -> Dictionary:
 	MetaService.reset_all()
 	k = 0
 	endings_first = {}
+	milestones = {}
 	S = {}
 	run_log = []
 	var order: Array = (P["skills"] as Array).duplicate()
@@ -125,6 +160,7 @@ func run_campaign(seed_value: int) -> Dictionary:
 		else:
 			k += 1
 		_buy_skills(order)
+		_milestones_check(total_sec, cleared, run_log.size())
 		if mode == "continue" and completed_sec < 0.0 and _all_done():
 			completed_sec = total_sec
 		if mode == "continue":
@@ -135,7 +171,7 @@ func run_campaign(seed_value: int) -> Dictionary:
 	var lv := 0
 	for s in MetaService.SKILLS:
 		lv += MetaService.level(s["id"])
-	return {"cleared": cleared, "runs": run_log.size(), "rebirths": k, "hours": total_sec / 3600.0, "skill_levels": lv, "log": run_log.duplicate(), "stats": S.duplicate(), "endings_first": endings_first.duplicate(), "completed_hours": completed_sec / 3600.0 if completed_sec >= 0.0 else -1.0, "mode": mode, "cap_reached": mode == "continue" and completed_sec < 0.0}
+	return {"cleared": cleared, "runs": run_log.size(), "rebirths": k, "hours": total_sec / 3600.0, "skill_levels": lv, "log": run_log.duplicate(), "stats": S.duplicate(), "endings_first": endings_first.duplicate(), "milestones": milestones.duplicate(), "completed_hours": completed_sec / 3600.0 if completed_sec >= 0.0 else -1.0, "mode": mode, "cap_reached": mode == "continue" and completed_sec < 0.0}
 
 
 ## 엔딩 판정 (BAL-01-03-R01): 게임 정산과 같은 EndingRules.evaluate · plan 을 쓴다. 조건 · 수치는 건드리지 않는다.
@@ -1112,4 +1148,23 @@ func report(results: Array, seed_base: int) -> String:
 	var med_txt := "-" if done_h.is_empty() else "%.2f h" % float(done_h[done_h.size() / 2])
 	var done_txt := "해당 없음 (MODE=first)" if results.is_empty() or str(results[0].get("mode", "first")) != "continue" else ("완료 %d/%d, 중앙 %s, 상한 미완료 %d (0시간으로 집계하지 않음)" % [done_h.size(), results.size(), med_txt, cap_n])
 	out.append("- 전체 콘텐츠 완료 (엔딩 8종 + 스킬 27종): %s" % done_txt)
+	out.append("")
+	out.append("| 지표 (최초 달성) | 달성 | 중앙값 (h) | 25% (h) | 75% (h) | 중앙 도전 횟수 | 미달성 |")
+	out.append("|---|---|---|---|---|---|---|")
+	var labels := {"first_d10": "최초 D10 클리어", "hidden_all": "히든 H01–H05 전체", "true_end": "진엔딩 T00", "all_endings": "엔딩 8종 전체", "skills_all": "영구 스킬 27종 전체", "complete": "전체 콘텐츠 완료"}
+	for key in ["first_d10", "hidden_all", "true_end", "all_endings", "skills_all", "complete"]:
+		var mh: Array = []
+		var mr: Array = []
+		for res in results:
+			var m: Dictionary = res.get("milestones", {})
+			if m.has(key):
+				mh.append(float(m[key]["sec"]) / 3600.0)
+				mr.append(int(m[key]["runs"]))
+		mh.sort()
+		mr.sort()
+		var n := results.size()
+		var miss := n - mh.size()
+		var q := func(a: Array, f: float) -> String: return "-" if a.is_empty() else "%.2f" % float(a[clampi(int(round(f * (a.size() - 1))), 0, a.size() - 1)])
+		out.append("| %s | %d/%d | %s | %s | %s | %s | %d (%.0f%%) |" % [labels[key], mh.size(), n, q.call(mh, 0.5), q.call(mh, 0.25), q.call(mh, 0.75), "-" if mr.is_empty() else str(mr[mr.size() / 2]), miss, 100.0 * miss / max(n, 1)])
+	out.append("- 미달성은 0시간이 아니다. 상한 도달 시 '상한 미완료'로 본다. 표의 중앙값은 달성 사례만 쓴다.")
 	return "\n".join(out)
