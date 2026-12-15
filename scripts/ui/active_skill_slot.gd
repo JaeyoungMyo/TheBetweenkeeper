@@ -41,8 +41,9 @@ const NAMES := {
 func _ready() -> void:
 	tooltip_text = NAMES.get(skill_id, "")
 	# 그림 아이콘 (41px 고정, 칸 위쪽 가운데). 단축키는 아이콘 바로 아래 (겹치지 않게)
-	# 가져오기 (.import) 파일이 없는 새 클론에서도 보이도록 파일을 직접 읽는다
-	var img := Image.load_from_file(ProjectSettings.globalize_path(ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])))
+	var icon_path: String = ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])
+	var src: Texture2D = (load(icon_path) as Texture2D) if ResourceLoader.exists(icon_path, "Texture2D") else null
+	var img := _safe_copy(src)
 	if img != null:
 		# 작게 줄인 뒤 흑백 사본을 만든다 (쿨타임 중 표시용)
 		img.resize(96, 96, Image.INTERPOLATE_LANCZOS)
@@ -54,6 +55,23 @@ func _ready() -> void:
 				var v: float = px.r * 0.299 + px.g * 0.587 + px.b * 0.114
 				gray.set_pixel(x, y, Color(v, v, v, px.a))
 		_tex_gray = ImageTexture.create_from_image(gray)
+
+
+## 텍스처의 독립 RGBA8 복사본을 만든다 (공유 원본은 건드리지 않음). 실패하면 null
+static func _safe_copy(src: Texture2D) -> Image:
+	if src == null:
+		return null
+	var raw := src.get_image()
+	if raw == null or raw.is_empty():
+		return null
+	var img := raw.duplicate() as Image
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed() and img.decompress() != OK:
+		return null
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 func set_cooldown(l: float, t: float) -> void:

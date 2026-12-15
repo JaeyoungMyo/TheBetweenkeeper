@@ -170,24 +170,44 @@ func _texture(path: String, muted := false) -> Texture2D:
 	var key := path + "#muted" if muted else path
 	if _textures.has(key):
 		return _textures[key]
-	var image: Image
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	var texture: Texture2D = null
 	if muted:
 		var original := _texture(path)
-		if original:
-			image = original.get_image()
-			image.adjust_bcs(0.83, 1.0, 0.22)
+		var image := _safe_copy(original)
+		if image == null:
+			return null
+		image.adjust_bcs(0.83, 1.0, 0.22)
+		texture = ImageTexture.create_from_image(image)
 	else:
-		image = Image.load_from_file(path)
-	if image == null:
+		texture = load(path) as Texture2D
+	if texture == null:
 		return null
-	var texture := ImageTexture.create_from_image(image)
 	_textures[key] = texture
 	return texture
 
 
+## 텍스처의 독립 RGBA8 복사본을 만든다 (공유 원본은 건드리지 않음). 실패하면 null
+static func _safe_copy(src: Texture2D) -> Image:
+	if src == null:
+		return null
+	var raw := src.get_image()
+	if raw == null or raw.is_empty():
+		return null
+	var img := raw.duplicate() as Image
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed() and img.decompress() != OK:
+		return null
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
 func _icon(id: String, muted := false) -> Texture2D:
 	var file: String = ICON_FILES.get(id, NEW_BOOK + "node%02d.png" % ICON_NUMBERS[id])
-	return _texture(file, muted) if FileAccess.file_exists(file) else null
+	return _texture(file, muted)
 
 
 func _art(parent: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
