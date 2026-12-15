@@ -6138,3 +6138,11 @@ git diff --check 실행.
 **User Input**: "B 잔여 항목 진행해줘" (중앙 총괄 B2 재개 지시, Q1·Q2·Q3 (a) 승인)
 **AI Response**: 기준 origin/claude/tutorial-v2 `3684316`. 구현: `locate(kind)` 로 물품 실제 위치 추적 (보자기 > 선반 > 바닥 우선순위, 닫힌 선반은 선반 본체 화면 좌표, 바닥은 ItemView 화면 좌표). 대상 링과 화살표를 실제 화면 좌표에 표시. 5초 무진행 링, 10초 화살표와 상세 힌트, 두 번째 긴급 도전은 즉시 링 표시, 일시정지 중 정지. 단계에 `target` 키 추가 (긴급 · 빵 요청 · 포탈 단계). CH06: 판매 후 추가 빵 입고 → 일반 요청 (`_spawn_bread_quest`, 실제 요청 경로) → 전달 → 정식 관리인 완료 대사 (단계 수 15 → 18). 바꾼 파일: `scripts/storage/tutorial_storage.gd`, `tests/integration/test_tutorial_b2.gd` (신규 3건), `tests/integration/test_tutorial_slice.gd` (단계 수 18, 완료 문구 기대값 갱신), `tests/run_tests.gd`, `TEST.md`. 검증: TEST_ONLY=tutorial 27/0, village 10/0, storage 10/0. 미구현: CH00 (첫 회복약 0.8초 지연 입고 · 대사 대기 없음), HUD 공개 순서 제어, 튜토리얼 외 기본 동작 비교 (정식 게임 영향 전체 회귀는 병합 단계). 미검증: 실제 화면 링 위치, 화살표 가림, 실기 플레이.
 **Context**: TUT-04 B2. 관련: tutorial_storage.gd 대상 표시와 단계 목록, test_tutorial_b2.gd, test_tutorial_slice.gd 단계 검증.
+
+---
+
+## TUT-04 CH00 지연 입고 · HUD 공개 순서
+**Timestamp**: 2026-12-15T15:36:41+09:00
+**User Input**: "CH00 지연 입고와 HUD 공개 순서를 이어서 구현"
+**AI Response**: 기준 origin/claude/tutorial-v2 `3e0b559`. 구현: CH00 — 튜토리얼 시작 시 회복약을 바로 두지 않고 0.8초 뒤 `_intake_first_item` 으로 입고 (대사 대기 없음, 조작 즉시 허용). HUD — 단계에 `hud` 키 (bag/shelf/request/urgent/sell), 단계가 진행하며 단조 증가하는 공개 레벨, 매 프레임 `_apply_hud` 로 튜토리얼 노드 (요청 상자 `_quest_box`, 상단 진행 바 `_progress`) 만 가림. 보자기 · 선반은 조작에 필요하므로 항상 보임. 종료 시 (`_exit_tree`) 진행 바 표시 복구. 바꾼 파일: `scripts/storage/tutorial_storage.gd`, `tests/integration/test_tutorial_hud_order.gd` (신규), `tests/integration/test_tutorial_slice.gd`, `test_story_gaps.gd` (CH00 입고 시점, 실습 제한 시간 20초 로 기대값 갱신), `test_tutorial_practice_a.gd`, `test_active_skills.gd`, `test_behavior_input.gd`, `test_tutorial_skip.gd` (테스트가 첫 회복약을 즉시 맞추도록 `_intake_first_item()` 호출 추가, 기대값은 유지), `tests/run_tests.gd`, `TEST.md`. 검증: TEST_ONLY tutorial 28/0, story 20/0, village 10/0, storage 10/0, quest 73/0, progress 6/0, dungeon 11/0, main_menu 6/0. 미구현/미검증: HUD 공개 순서는 요청 상자 · 진행 바만 제어 (판매/SP 표시 세부 제어 미구현), 정식 게임 전체 회귀 (병합 단계 유보), 실제 화면 확인.
+**Context**: TUT-04 B2 잔여 (CH00, HUD). 관련: tutorial_storage.gd, dungeon_ui.gd (`_quest_box`, `_progress`).

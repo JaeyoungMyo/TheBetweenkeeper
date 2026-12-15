@@ -28,6 +28,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_tutorial_practice_b.gd",
 	"res://tests/integration/test_tutorial_practice_c.gd",
 	"res://tests/integration/test_tutorial_b2.gd",
+	"res://tests/integration/test_tutorial_hud_order.gd",
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
 	"res://tests/integration/test_keyboard_only.gd",

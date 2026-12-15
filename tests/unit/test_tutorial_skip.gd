@@ -75,7 +75,7 @@ func test_tab_reaches_skip_and_enter_skips_once() -> void:
 	save.clear_tutorial_done()
 	var room = await _room("res://scenes/game/game.tscn")
 	var vp := tree.root.get_viewport()
-	expect(vp.gui_get_focus_owner() == null, "no default focus on the tutorial")
+	expect(vp.gui_get_focus_owner() == null, "no default focus on the tutorial (owner=%s)" % (vp.gui_get_focus_owner().name if vp.gui_get_focus_owner() else "none"))
 	vp.push_input(_key(KEY_ENTER, true))
 	vp.push_input(_key(KEY_ENTER, false))
 	expect(not room.completed, "Enter without focus does not skip")

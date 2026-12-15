@@ -87,9 +87,20 @@ func _ready() -> void:
 
 
 ## 처음에는 아이템 1개만 떨어진다. 나머지는 첫 번째를 선반에 넣고 나서 떨어진다 (_spawn_rest_items)
+## CH00 (V2): 첫 출근 대사가 뜨자마자 조작을 허용하고, 약 0.8초 뒤 첫 회복약이 입고된다 (대사 종료를 기다리지 않는다)
+const FIRST_INTAKE_SEC := 0.8
+const HUD_ORDER := ["bag", "shelf", "request", "urgent", "sell"]
+var _hud_level := 0
+
+
 func _create_tutorial_items() -> void:
 	tutorial_items.clear()
-	_spawn_tutorial_item(0)
+	get_tree().create_timer(FIRST_INTAKE_SEC).timeout.connect(_intake_first_item)
+
+
+func _intake_first_item() -> void:
+	if tutorial_items.is_empty() and is_inside_tree():
+		_spawn_tutorial_item(0)
 
 
 func _spawn_tutorial_item(i: int) -> void:
@@ -226,10 +237,10 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"hud": "bag", "text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
-	s.append({"text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
 	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
@@ -238,15 +249,15 @@ func _build_steps() -> Array:
 	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
 	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
+	s.append({"hud": "request", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
 	# 2-2. 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 를 쓰고 UI 라벨은 기존 요청 표시를 그대로 따른다
-	s.append({"text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
+	s.append({"hud": "urgent", "text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	# 3. 수면
 	s.append({"text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	# CH06: 판매 후 추가 입고 (독립 사건) → 일반 요청 1회 (실제 요청 경로) → 정식 관리인 완료
 	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
 	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
@@ -267,6 +278,7 @@ func room_shelves() -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()
+	_apply_hud()
 	_update_goal_and_idle(delta)
 	if not _guide_running or _step >= _steps.size():
 		return
@@ -288,6 +300,8 @@ func _show_step() -> void:
 		_tlog("END all steps done")
 		_finish_tutorial()
 		return
+	if _steps[_step].has("hud"):
+		_hud_level = maxi(_hud_level, HUD_ORDER.find(str(_steps[_step]["hud"])))
 	var step: Dictionary = _steps[_step]
 	_tlog("SHOW step=%d  %s | info=%s has_check=%s has_enter=%s | %s" % [_step, _short(step), str(step.get("info", false)), str(step.has("check")), str(step.has("enter")), _state()])
 	if step.has("enter") and not step.get("entered", false):
@@ -454,6 +468,18 @@ func _on_tutorial_village_done() -> void:
 func _exit_tree() -> void:
 	DungeonManager.no_failures = false
 	DungeonManager.failures.reset()
+	if _ui != null and is_instance_valid(_ui):
+		_ui._progress.visible = true  # 실습 HUD 제한 해제 (정식 화면은 기본 표시)
+		_ui._quest_box.visible = false
+
+
+## HUD 공개 순서 (실습 전용): 보자기 → 선반 → 요청 · 포탈 (요청 상자) → 긴급 타이머 (상단 진행 바) → 판매 · SP.
+## 보자기와 선반은 조작에 필요하므로 항상 보인다. 요청 상자 · 진행 바만 단계에 따라 가린다
+func _apply_hud() -> void:
+	if _ui == null or not is_instance_valid(_ui):
+		return
+	_ui._quest_box.visible = _ui._quest_box.visible and _hud_level >= HUD_ORDER.find("request")
+	_ui._progress.visible = _hud_level >= HUD_ORDER.find("urgent")
 
 
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다

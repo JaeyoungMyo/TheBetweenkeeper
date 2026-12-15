@@ -42,6 +42,7 @@ func test_retry_inserts_ready_step_and_keeps_existing_potion() -> void:
 	var room = _room()
 	await tree.process_frame
 	var im = room.get_node("/root/ItemManager")
+	room._intake_first_item()  # CH00: 첫 회복약 입고 (0.8초 뒤) 를 바로 맞춘다
 	room._guide_running = true
 	room._steps = room._build_steps()
 	var potion_before := 0
