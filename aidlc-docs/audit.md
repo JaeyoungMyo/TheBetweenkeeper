@@ -6242,3 +6242,11 @@ git diff --check 실행.
 **User Input**: "@TUT-GOAL-BANNER_Response.md [TUT-UI-03-R01 중앙 총괄 결정] ..."
 **AI Response**: tutorial_storage.gd 에 S00~S19 목표 문구 상수 추가, 상단 명판에 단계별 문구 표시. dungeon_ui.gd 튜토리얼 요청 패널에서 일반 요청도 같은 패널 표시 (타이머 없음), 긴급만 제목 · 시간 · 게이지, 패널 높이 일반 142 최소 · 긴급 내용 맞춤. 테스트 수정 1건 (명판 문구 검사). TEST_ONLY=tutorial 47/0. S10 긴급 캡처 1장 확인, 대사와 패널 요청 종류 불일치 관찰 (미확정). 보고서 aidlc-docs/ui/TUT-UI-03-R01_Report.md 7절.
 **Context**: TUT-GOAL-BANNER, TUT-UI-03-R01 2차, 일반 수정 요청
+
+---
+
+## TUT-UI-03-R02 말풍선 개선 (높이 자동, 꼬리 하단 연결, 좌측 정렬, 줄 간격)
+**Timestamp**: 2026-12-16T07:23:37+09:00
+**User Input**: "@TUT-UI-03-R02_Dialogue_Panel.md"
+**AI Response**: tutorial_storage.gd: 꼬리를 패널 실제 하단에 3px 겹쳐 연결 (고정 Y 제거), 본문 좌측 정렬, 줄 간격 7px, 패널 텍스트에 맞춰 높이 재산정. TEST_ONLY=tutorial 47/0. S10 캡처 1장 확인 (강제 전환 · 긴급 요청 활성). 가이드 이름 16px 은 기존 명칭을 찾지 못해 미적용. 보고서는 저장소에 넣지 않고 직접 전달.
+**Context**: TUT-UI-03-R02, 일반 수정 요청

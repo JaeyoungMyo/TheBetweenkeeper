@@ -214,12 +214,13 @@ func _build_guide() -> void:
 	tail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tail.stretch_mode = TextureRect.STRETCH_SCALE
 	tail.size = Vector2(50, 22)
-	tail.position = Vector2(132, 251)  # 절대 좌표 (PanelContainer 가 자식 크기를 바꾸지 않도록 가이드 레이어에 둔다)
+	tail.position = Vector2(132, TUT_DIALOGUE_Y + 165)  # 초기값, 실제 위치는 _place_tail() 이 패널 하단에 맞춘다
 	tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide_panel = panel
 	_guide_tails = [tail]
 	_guide.add_child(panel)
 	_guide.add_child(tail)
+	panel.resized.connect(_place_tail)  # R02: 꼬리는 패널 실제 하단에 3px 겹쳐 붙는다 (고정 Y 없음)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
@@ -250,12 +251,12 @@ func _build_guide() -> void:
 	_guide_label.bbcode_enabled = true
 	_guide_label.fit_content = true
 	_guide_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 긴 문구는 말풍선 안에서 줄바꿈 (0.15.16)
-	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 줄마다 가운데 (말풍선 안 폭 = 패널 폭 - 여백)
+	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT  # R02: 좌측 정렬, 단어 단위 줄바꿈
 	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guide_label.custom_minimum_size = Vector2(TUT_DIALOGUE_W - 36, 0)  # TUT-UI-03: 대화창 318 - 좌우 여백 36 = 282
 	_guide_label.add_theme_font_size_override("normal_font_size", 19)  # 본문 19px
 	_guide_label.add_theme_font_size_override("bold_font_size", 19)
-	_guide_label.add_theme_constant_override("line_separation", 11)  # 줄 높이 약 30px (19px 글꼴 + 간격 11)
+	_guide_label.add_theme_constant_override("line_separation", 7)  # R02: 줄 간격 7px (6~8px 권장)
 	_guide_label.add_theme_color_override("default_color", Color(0.98, 0.93, 0.80))  # 어두운 대화창 배경 위 밝은 글자
 	box.add_child(_guide_label)
 	_guide_button = Button.new()
@@ -376,7 +377,8 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = "[center]%s[/center]" % str(step["text"])  # 문구를 말풍선 가운데에 맞춘다 (2026-12-11 요청)
+	_guide_label.text = str(step["text"])  # R02: 좌측 정렬 (가운데 정렬 제거)
+	_guide_panel.reset_size.call_deferred()  # R02: 텍스트에 맞춰 대화창 높이 다시 산정 (빈 공간 제거)
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
 	if step.has("react"):
@@ -401,6 +403,14 @@ func _set_guide_centered(on: bool) -> void:
 		_center_guide_panel.call_deferred()
 	else:
 		_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_Y)  # TUT-UI-03: 좌측 대화창 위치
+
+
+## R02: 꼬리를 대화창 실제 하단에 3px 겹쳐 붙인다 (가이드 방향 유지: x 132 고정)
+func _place_tail() -> void:
+	if _guide_panel == null or _guide_tails.is_empty():
+		return
+	var tail: TextureRect = _guide_tails[0]
+	tail.position = Vector2(132, _guide_panel.position.y + _guide_panel.size.y - 3.0)
 
 
 func _center_guide_panel() -> void:
