@@ -23,7 +23,7 @@
 | INV-02 | 긴급 요청 · 판매 창은 오른쪽 위 오버레이, 창과 안 겹침 | 통과 | `test_layout_without_side_columns`, 캡처 m_shelf (요청 창 x 1048 부터 · 오른쪽 판 x 652 ~ 1036) |
 | INV-03 · 04 · 05 | 왼쪽 보자기, 칸 수 = 손에 드는 개수, 주운 순서, 이름 툴팁 | 통과 | `test_bag_slots_show_carried_icons_in_pick_order` |
 | INV-06 · 09 | 맵 선반 그림 6칸, 못 쓰는 칸 거미줄, 단 위 차곡차곡 | 통과 | `test_shelf_shows_six_rows_with_cobwebs`, 캡처 m_shelf |
-| INV-07 | 임시 그림 + 프롬프트 (투명 배경 PNG) | 통과 | `art/ui/inventory/prompt.md` |
+| INV-07 | 임시 그림 + 프롬프트 (투명 배경 PNG) | 통과 | `art_source/ui/inventory/prompt.md` |
 | INV-10 | E · ESC 닫기 (ESC 는 메뉴를 열지 않음) | 통과 | `test_e_opens_bag_mode_away_from_shelf_and_closes`, `test_esc_closes_window_without_pause_menu`, `test_only_e_closes_shelf` |
 | INV-11 · 13 | 모드 판정, 자동 전환 | 통과 | `test_pick_mode_rules`, `test_bag_mode_switches_to_shelf_when_arriving`, `test_zone_mode_on_delivery_zone` |
 | INV-12 · 14 | 보자기 모드 이동 · 줍기, 선반 · 전달 모드 이동 잠금 | 통과 | `test_bag_mode_can_pick_up`, `test_e_at_shelf_opens_shelf_mode_and_locks` |
@@ -48,7 +48,7 @@
 | 1 | 낮음 | "긴급 요청 발생!" 배너 (y 44) 와 알림 줄 (y 64) 이 잠깐 겹친다 (캡처 m_zone_fx). 이번 업데이트 전부터 있던 배치 | 그대로 둠. 배너 2초 뒤 사라짐 |
 | 2 | 정보 | 실제 마우스 · 창 크기 변경에서의 드래그 좌표는 자동 테스트로 보장하지 않는다 (캡처는 가짜 마우스 이벤트) | TEST.md B-2 · B-10 수동 항목, backlog |
 | 4 | 정보 | 대칭 배치라 보자기 모드에서도 보자기 판 (244 ~ 628, 156 ~ 540) 이 맵 가운데 왼쪽을 가린다. 전달 영역 위쪽 일부와 그 근처 플레이어가 판 뒤에 가려질 수 있다 | 사용자 확인 필요 (보자기 모드만 판을 반투명하게 하는 등) |
-| 3 | 정보 | 창 · 칸 · 거미줄 · 포탈 연출은 임시 그림 | `art/ui/inventory/prompt.md`, backlog |
+| 3 | 정보 | 창 · 칸 · 거미줄 · 포탈 연출은 임시 그림 | `art_source/ui/inventory/prompt.md`, backlog |
 
 ## 4. 밸런스 (10단계)
 

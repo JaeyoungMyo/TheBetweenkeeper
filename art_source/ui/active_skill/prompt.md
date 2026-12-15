@@ -1,5 +1,7 @@
 # 액티브 스킬 아이콘 프롬프트
 
+> 위치 안내 (ART-R04): 이 파일은 `art_source/` 로 옮겼다. 아래 `art/…` 경로는 게임 출력 기준 (원래 위치) 이다. 원본 `source/` 는 `art_source/` 아래 같은 상대 경로에 있다.
+
 오른쪽 아래 스킬 칸 4개 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리) 의 그림을 만든다.
 
 관련 코드: `scripts/ui/active_skill_slot.gd` (칸 하나, 아이콘 41 px 고정), `scripts/ui/active_skill_bar.gd` (칸 4개 배치), `scripts/ui/skill_icon.gd` (지금은 코드로 그린 도형).
