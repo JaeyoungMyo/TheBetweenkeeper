@@ -6226,3 +6226,11 @@ git diff --check 실행.
 **User Input**: "상단 명판 문구를 총괄에게 요청하게 보고서를 줘. 그리고 일단 상단명판 비우고 대화창으로옮기는거 시작해. 스샷은 한장만 찍어서 확인해"
 **AI Response**: tutorial_storage.gd: 상단 명판 텍스트를 비움 (힌트 명판 표시도 제거), 대화창 글자색을 밝은 색으로 변경 (어두운 배경 대비). test_tutorial_practice_b.gd: 명판 문구 검사 2건을 "명판 비움 · 힌트 플래그" 기준으로 수정. TEST_ONLY=tutorial 47건 failed=0. S10 캡처 1장 확인: 대화창에 대사 가독성 확보, 명판 비어 있음. 총괄 요청 보고서 aidlc-docs/ui/TUT-GOAL-BANNER-REQUEST.md.
 **Context**: TUT-UI-04 후속 수정 요청, 일반 수정 요청
+
+---
+
+## TUT-UI-03-R01 요청 패널 보완 (튜토리얼 전용 행 표시)
+**Timestamp**: 2026-12-16T07:14:55+09:00
+**User Input**: "@TUT-UI-03-R01_Request_Panel.md"
+**AI Response**: dungeon_ui.gd 에 튜토리얼 전용 요청 행 표시 추가 (아이콘 40px, 이름 20px, 수량 22px, 긴급 제목 · 24px 시간 · 게이지). 타이머 로직 미변경, 일반 HUD 미변경. TEST_ONLY=tutorial 47/0. S10 캡처 1장 확인. 목표 명판 문구 파일 (TUT-GOAL-BANNER_Response.md) 미수신으로 명판은 비움 유지. 보고서 aidlc-docs/ui/TUT-UI-03-R01_Report.md.
+**Context**: TUT-UI-03-R01, 중앙 총괄 지시서 적용

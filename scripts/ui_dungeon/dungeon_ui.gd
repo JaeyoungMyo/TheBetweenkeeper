@@ -56,6 +56,13 @@ var _battle_timer := 0.0
 var _gap_timer := 0.0
 var _running := false
 var _shown_quest_text := ""
+## TUT-UI-03-R01: 튜토리얼 요청 패널 전용 행 (아이콘 · 이름 · 수량 · 긴급 제목/시간/게이지). 튜토리얼 씬에서만 쓴다
+var _tut_rows: VBoxContainer
+var _tut_head: Label
+var _tut_timer: Label
+var _tut_gauge: ProgressBar
+var _tut_line_box: VBoxContainer
+var _tut_sig := ""
 var village: VillageFlow = null
 ## 튜토리얼 모드: 상점은 열리지만 다음 던전을 시작하지 않고 튜토리얼에 알린다
 var tutorial_mode := false
@@ -432,6 +439,9 @@ func _on_village_end_pressed() -> void:
 
 func _show_village() -> void:
 	_quest_box.visible = true
+	_quest_text.visible = true
+	if _tut_rows != null:
+		_tut_rows.visible = false
 	_village_end_btn.visible = true
 	var lines := village.list_lines()
 	var list := "
@@ -460,10 +470,57 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 		else:
 			lines.append("· " + text)
 	var body := "\n".join(lines) + "\n남은 시간 %d초" % ceili(q.remaining)
+	if tutorial_mode and _tut_rows != null:
+		_show_tut_quest(q, title)
+		return
 	if body != _shown_quest_text:
 		_shown_quest_text = body
 		_quest_text.text = "[b]%s[/b]\n" % title + body
 
+
+## TUT-UI-03-R01: 튜토리얼 요청 패널 행 표시. 아이템 원본 아이콘 40×40 · 이름 · 현재/필요 수량.
+## 긴급 요청은 제목 · 남은 시간 (24px) · 시간 게이지를 추가한다. 일반 요청에는 타이머를 넣지 않는다. 시간 로직은 건드리지 않고 값만 읽는다
+func _show_tut_quest(q: Quest, title: String) -> void:
+	var urgent := title == "긴급 요청" and q.time_limit > 0.0
+	var sig := "%s|%s|%d" % [title, str(q.lines), ceili(q.remaining) if urgent else -1]
+	_quest_text.visible = false
+	_tut_rows.visible = true
+	_tut_head.text = title
+	_tut_timer.visible = urgent
+	_tut_gauge.visible = urgent
+	if urgent:
+		_tut_timer.text = "남은 시간 %d초" % ceili(q.remaining)
+		_tut_gauge.max_value = q.time_limit
+		_tut_gauge.value = clampf(q.remaining, 0.0, q.time_limit)
+	if sig == _tut_sig:
+		return
+	_tut_sig = sig
+	for c in _tut_line_box.get_children():
+		c.queue_free()
+	for l: Dictionary in q.lines:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(40, 40)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var data = load("res://data/items/%s.tres" % str(l["item_kind"]))
+		if data != null and data.has_method("icon"):
+			icon.texture = data.icon()
+		row.add_child(icon)
+		var name_label := Label.new()
+		name_label.text = _name(l["item_kind"])
+		name_label.add_theme_font_size_override("font_size", 20)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		var qty := Label.new()
+		qty.text = "%d/%d" % [l["delivered"], l["required"]]
+		qty.add_theme_font_size_override("font_size", 22)
+		if l["delivered"] >= l["required"]:
+			qty.text = "✔ " + qty.text
+			row.modulate = Color(1, 1, 1, 0.5)
+		row.add_child(qty)
+		_tut_line_box.add_child(row)
 
 func _name(kind: String) -> String:
 	var label := QuestRules.kind_label(kind)
@@ -1200,6 +1257,27 @@ func apply_tutorial_skin() -> void:
 	_quest_text.custom_minimum_size = Vector2(222, 0)
 	_quest_text.add_theme_font_size_override("normal_font_size", 20)
 	_quest_text.add_theme_font_size_override("bold_font_size", 20)
+	# TUT-UI-03-R01: 행 기반 요청 표시 (튜토리얼 전용). 기존 _quest_text 는 마을 판매 목록에 계속 쓴다
+	_tut_rows = VBoxContainer.new()
+	_tut_rows.add_theme_constant_override("separation", 6)
+	_tut_rows.custom_minimum_size = Vector2(222, 0)
+	_tut_rows.visible = false
+	_tut_head = Label.new()
+	_tut_head.add_theme_font_size_override("font_size", 20)
+	_tut_rows.add_child(_tut_head)
+	_tut_timer = Label.new()
+	_tut_timer.add_theme_font_size_override("font_size", 24)
+	_tut_rows.add_child(_tut_timer)
+	_tut_gauge = ProgressBar.new()
+	_tut_gauge.show_percentage = false
+	_tut_gauge.custom_minimum_size = Vector2(222, 10)
+	_tut_rows.add_child(_tut_gauge)
+	_tut_line_box = VBoxContainer.new()
+	_tut_line_box.add_theme_constant_override("separation", 4)
+	_tut_rows.add_child(_tut_line_box)
+	var column := _quest_text.get_parent()
+	column.add_child(_tut_rows)
+	column.move_child(_tut_rows, 0)
 
 
 func _build_hud() -> void:
