@@ -8,6 +8,9 @@ const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
 ## 튜토리얼의 긴급 요청 · 마을 판매 시간: 99초에 고정 (줄어들지 않아 시간 초과 이벤트가 없다)
 const TUTORIAL_TIME := 99.0
+## 실습 긴급 요청 제한 시간 (V2): 첫 · 두 번째 20초, 세 번째 이후 30초. 정식 타이머는 건드리지 않는다
+const PRACTICE_TIME_FIRST := 20.0
+const PRACTICE_TIME_LATER := 30.0
 
 ## 실행 중에는 true. 테스트에서는 false 로 두어 씬 전환을 막는다
 var auto_return := true
@@ -32,6 +35,7 @@ const LOG_PATH := "user://tutorial_log.txt"
 var _wait_frames := 0
 var _guide_running := false
 var _quest_kind := ""
+var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
 
 
@@ -310,10 +314,16 @@ func _on_guide_next() -> void:
 
 # ----- 단계별 동작 -----
 
-## 튜토리얼 긴급 퀘스트: 항상 회복약 1개
+## 튜토리얼 긴급 퀘스트: 항상 회복약 1개. 첫 · 두 번째 도전 20초, 세 번째 이후 30초 (실습 전용)
 func _spawn_potion_quest() -> void:
 	_quest_kind = "potion_hp"
-	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": TUTORIAL_TIME, "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	_attempt += 1
+	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": practice_limit(_attempt), "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+
+
+## 실습 긴급 요청 제한 시간 (n 번째 도전): 1 · 2 번째 20초, 3 번째 이후 30초
+static func practice_limit(attempt: int) -> float:
+	return PRACTICE_TIME_FIRST if attempt <= 2 else PRACTICE_TIME_LATER
 
 
 ## 튜토리얼 지원: 선반에 kind 아이템이 없으면 (이미 꺼냈거나 빠진 경우) 새로 만들어 선반에 넣는다
@@ -372,11 +382,8 @@ func _quest_done() -> bool:
 	return DungeonManager.quests.quest != null and DungeonManager.quests.quest.status == Quest.Status.SUCCESS
 
 
-## 튜토리얼: 긴급 요청 · 마을 판매 시간을 99초에 묶어 둔다
+## 튜토리얼: 마을 판매 시간을 99초에 묶어 둔다 (긴급 요청 시간은 실습 제한 시간을 그대로 쓴다)
 func _freeze_timers() -> void:
-	var q = DungeonManager.quests.quest
-	if q != null and DungeonManager.quests.is_active():
-		q.remaining = TUTORIAL_TIME
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.time_left = TUTORIAL_TIME
 
@@ -403,15 +410,39 @@ func _on_tutorial_village_done() -> void:
 		_ui.tutorial_reopen_village()
 
 
-## B3: 긴급 요청 (회복약) 이 시간 안에 실패하면 같은 요청을 다시 낸다
+## 실습 종료 (자동 · 수동 · 건너뛰기 모두): 실습 모드 해제, 실습 중 쓰러짐 횟수는 정식 게임으로 넘기지 않는다
 func _exit_tree() -> void:
 	DungeonManager.no_failures = false
+	DungeonManager.failures.reset()
 
 
-
+## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind == "potion_hp" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
-		_spawn_potion_quest.call_deferred()
+		_insert_retry_steps()
+
+
+## 재정비: 타이머 없이 멈춘 뒤 [다음] 으로 준비가 끝났음을 알리면 같은 회복약 요청을 다시 낸다 (새 물품 세트는 만들지 않는다)
+func _insert_retry_steps() -> void:
+	var next_attempt := _attempt + 1
+	var ready_text := "회복약이 떨어졌다냥! 용사님이 쓰러졌다옹. 바닥에 떨어진 물건을 정리하고, 준비가 되면 [b]다음[/b] 을 눌러 다시 요청을 받자옹."
+	if next_attempt >= 3:
+		ready_text += "\n[b]힌트:[/b] 회복약을 선반 창에서 보자기로 끌어 꺼낸 뒤, 포탈로 끌어 넣으면 된다냥."
+	elif next_attempt == 2:
+		ready_text += "\n[b]힌트:[/b] 회복약을 찾아보자옹."
+	var ready := {"info": true, "text": ready_text}
+	var retry := {"text": "다시 요청이 들어왔다냥! 회복약을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _ensure_exists("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp")}
+	_steps.insert(_step, retry)
+	_steps.insert(_step, ready)
+	_show_step()
+
+
+## 튜토리얼 지원: 회복약이 어디에도 없을 때만 한 개 만든다 (바닥 · 선반 · 보자기에 있으면 아무것도 하지 않는다)
+func _ensure_exists(kind: String) -> void:
+	for id in ItemManager.items:
+		if ItemManager.items[id].data.item_id == kind:
+			return
+	add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
 
 
 ## 아무 것에도 포커스가 없을 때 Tab 을 처음 누르면 건너뛰기 버튼으로 간다 (기본 포커스는 두지 않는다. Enter 는 포커스가 있을 때만 작동)
@@ -440,6 +471,7 @@ func _finish_tutorial(skipped := false) -> void:
 	_skip_button.visible = false
 	_guide_running = false
 	completed = true
+	DungeonManager.failures.reset()  # 실습 중 쓰러짐은 정식 저장에 남기지 않는다
 	SaveService.mark_tutorial_done()  # 완료 · 건너뛰기 모두 다음 새 게임의 자동 튜토리얼을 막는다
 	if auto_return:
 		if next_scene == GAME_SCENE:

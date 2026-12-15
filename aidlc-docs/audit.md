@@ -6082,3 +6082,11 @@ git diff --check 실행.
 **User Input**: "@PC006_R2_Claude.md [대표 승인] PC006_R2_Claude.md에 명시된 잔여 클릭 포커스 결함 수정, 집중 검증 및 기존 작업 브랜치 일반 push를 승인합니다. DOC-01 문서 작업과 혼합하지 마세요. master 병합 및 범위 외 수정은 금지합니다. 최종 결과는 다운로드 가능한 MD 파일로만 제출해 주세요."
 **AI Response**: 기준 master 는 DOC-01 병합으로 d9c6fd5 가 되었고, 대표 승인 (기준 SHA 갱신) 에 따라 작업 브랜치 924b9d6 위에서 진행 (docs-only 차이라 코드 기준 동일). 원인 근거: 비활성 행이 focus_mode 를 유지해 클릭 · 엔진 기본 포커스를 받을 수 있고, 그 뒤 `_release_if_disabled_focus` 가 첫 활성 형제 (새 게임) 로 옮김. 수정: `main_menu_row.gd` 에 `_sync_disabled_focus` 추가 (비활성 행 focus_mode NONE, 활성화 시 FOCUS_ALL 복원, 대표 아이템 TextureButton disabled 동기화), `_refresh_state` 에서 포커스 해제 후 모드 변경. 바꾼 파일: `scripts/ui/main_menu_row.gd`, `tests/integration/test_main_menu_focus.gd` (실제 마우스 입력 클릭 회귀 2건 추가), `TEST.md` (PC006-03 HUMAN 추가, 미체크), `aidlc-docs/audit.md`. 검증: 집중 테스트 TEST_ONLY=main_menu 6/0 (수정 전 코드에서는 신규 클릭 회귀 2건 실패: 설정 포커스가 새 게임으로 이동, 재현 확인). 독립 probe (실제 입력 주입) 는 수정 전후 모두 포커스 유지로 나와 이 환경 단독 재현은 못 함 (미검증 사항). 미검증: Windows 실기 (PC006-01/02/03), 실제 GUI hover, 전체 회귀 (병합 단계로 유보). master 병합 금지.
 **Context**: PC-006 R2 (Windows QA FAIL 후속). 관련: 메인 메뉴 행 포커스, TEST.md PC006-01~03.
+
+---
+
+## TUT-04 단계 A: 실습 실패 페널티 · 재도전 (P1 · P2)
+**Timestamp**: 2026-12-15T06:10:00+09:00
+**User Input**: "A 단계부터 진행해줘"
+**AI Response**: 기준 origin/claude/tutorial-v2 `1107aaf` 에서 재개. 바꾼 파일: `autoload/dungeon_manager.gd` (실패 시 쓰러짐 처리의 `no_failures` 조건 제거, 과적 게임오버 방지는 그대로. 정식 게임은 `no_failures` 가 false 라 동작 동일), `scripts/storage/tutorial_storage.gd` (실습 제한 시간 20/20/30 `practice_limit`, 퀘스트 타이머 고정 해제 (판매 99초 고정은 유지), 실패 시 재정비 info 단계 후 같은 회복약 재요청, 회복약이 어디에도 없을 때만 1개 생성 `_ensure_exists`, 실습 종료 시 쓰러짐 횟수 초기화), `tests/integration/test_tutorial_practice_a.gd` (신규, 3건), `tests/run_tests.gd` (등록), `TEST.md` (TUT04-A1, A2 HUMAN 미체크). 검증: TEST_ONLY=tutorial_practice_a 3/0 (autoload 원복 시 1건 실패로 검출 확인), TEST_ONLY=tutorial 16/0, TEST_ONLY=quest 73/0. 미검증: 실제 창 플레이, 힌트 강조 시각 효과 (텍스트 힌트만 구현), 전체 회귀 (병합 단계 유보). 남은 단계: B (챕터 상태 기계 · HUD), C (판매 · 수면 · 종료 정리).
+**Context**: TUT-04 P1, P2. 관련: tutorial_storage.gd 긴급 요청 단계, dungeon_manager.gd 실패 처리.
