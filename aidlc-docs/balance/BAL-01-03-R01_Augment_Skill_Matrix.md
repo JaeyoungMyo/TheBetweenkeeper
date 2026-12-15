@@ -92,3 +92,88 @@
 | 시뮬레이터 측정 경로 반영 | 무작위 선택 경로 1 | 정리의 달인 연결, 미모델링 1 (light_step) |
 
 행위 검증 (발동 조건 · 수치 · 지속시간) 은 아직 하지 않았다. 다음 단계의 과제.
+
+## 4. 행위 검증 현황 (기존 게임 테스트 기준, 2026-12-16)
+
+판정 규칙: 함수 이름에 ID 가 들어간 기존 테스트가 있으면 **기존 테스트 존재** (전체 augment 스위트 74건 · skill 스위트 30건 모두 통과 확인). 이름에 ID 가 없으면 **행위 테스트 없음 → 신규 필요**. 테스트 이름 기반 판정이므로 세부 수치 일치는 테스트 본문 확인이 필요하다.
+
+### 4-1. 증강 42종
+
+| ID | 행위 테스트 | 판정 |
+|---|---|---|
+| M01 | test_augment_v22_effects.gd::test_m01_absent_gives_no_bonus<br>test_augment_v22_effects.gd::test_m01_bonus_only_when_bag_empty<br>test_augment_v22_manual_qa.gd::test_m01_empty_bag_changes_actual_movement_speed | 기존 테스트 존재 |
+| M02 | test_augment_v22_effects.gd::test_m02_m05_r01_move_bonus<br>test_augment_v22_manual_qa.gd::test_m02_and_m05_store_trigger_and_expire_separately | 기존 테스트 존재 |
+| M03 | test_augment_v22_effects.gd::test_m03_pickup_after_two_seconds_of_walking<br>test_augment_v22_remaining.gd::test_m03_movement_pickup_stop_and_wall | 기존 테스트 존재 |
+| M04 | 없음 | **신규 필요** |
+| M05 | test_augment_v22_effects.gd::test_m02_m05_r01_move_bonus<br>test_augment_v22_manual_qa.gd::test_m02_and_m05_store_trigger_and_expire_separately | 기존 테스트 존재 |
+| M06 | 없음 | **신규 필요** |
+| M07 | test_quest_stock_phase2.gd::test_m07_reference_shelf_survives_run_dict_round_trip | 기존 테스트 존재 |
+| C01 | 없음 | **신규 필요** |
+| C02 | test_augment_v22_effects.gd::test_c02_bonus_only_while_timer_active | 기존 테스트 존재 |
+| C03 | test_augment_v22_effects.gd::test_c03_doubles_store_range_only_with_one_item | 기존 테스트 존재 |
+| C04 | test_augment_v22_qa_fix.gd::test_c04_applies_only_to_matching_direct_pickups | 기존 테스트 존재 |
+| C05 | test_augment_v22_effects.gd::test_o02_and_c05_are_registered_as_implemented | 기존 테스트 존재 |
+| C06 | 없음 | **신규 필요** |
+| C07 | 없음 | **신규 필요** |
+| O01 | test_augment_v22_effects.gd::test_o01_o04_take_o05_multipliers | 기존 테스트 존재 |
+| O02 | test_augment_v22_effects.gd::test_o02_and_c05_are_registered_as_implemented<br>test_augment_v22_effects.gd::test_o02_charge_only_when_card_held_and_consumed_once | 기존 테스트 존재 |
+| O03 | test_augment_v22_effects.gd::test_o03_and_d01_move_bonus_while_active<br>test_augment_v22_effects.gd::test_o03_streak_starts_on_second_store_to_same_shelf | 기존 테스트 존재 |
+| O04 | test_augment_v22_effects.gd::test_o01_o04_take_o05_multipliers | 기존 테스트 존재 |
+| O05 | test_augment_v22_effects.gd::test_o01_o04_take_o05_multipliers | 기존 테스트 존재 |
+| O06 | 없음 | **신규 필요** |
+| O07 | 없음 | **신규 필요** |
+| D01 | test_augment_v22_effects.gd::test_o03_and_d01_move_bonus_while_active<br>test_augment_v22_remaining.gd::test_d01_starts_with_real_request_and_combines_with_swift_delivery<br>test_augment_v22_remaining.gd::test_debug_request_grants_d01_until_elapsed_or_new_run | 기존 테스트 존재 |
+| D02 | test_augment_v22_remaining.gd::test_d02_d03_real_deliveries_consumption_and_failure | 기존 테스트 존재 |
+| D03 | test_augment_v22_remaining.gd::test_d02_d03_real_deliveries_consumption_and_failure<br>test_augment_v22_remaining.gd::test_d03_persists_only_remaining_duration_through_sleep_resume | 기존 테스트 존재 |
+| D04 | test_augment_v22_remaining.gd::test_d04_time_boundary_and_a07_delivery_trigger<br>test_augment_v22_remaining.gd::test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap | 기존 테스트 존재 |
+| D05 | 없음 | **신규 필요** |
+| D06 | 없음 | **신규 필요** |
+| D07 | test_augment_v22_remaining.gd::test_d07_streak_break_save_restore_and_independent_rewards | 기존 테스트 존재 |
+| A01 | 없음 | **신규 필요** |
+| A02 | 없음 | **신규 필요** |
+| A03 | test_augment_v22_qa_fix.gd::test_a06_auxiliary_pickups_do_not_charge_a03 | 기존 테스트 존재 |
+| A04 | 없음 | **신규 필요** |
+| A05 | test_augment_v22_manual_qa.gd::test_a05_triggers_on_eighth_direct_deposit | 기존 테스트 존재 |
+| A06 | test_augment_v22_manual_qa.gd::test_a06_tenth_deposit_arms_a_single_remote_pick<br>test_augment_v22_qa_fix.gd::test_a06_auxiliary_pickups_do_not_charge_a03 | 기존 테스트 존재 |
+| A07 | test_augment_v22_remaining.gd::test_d04_time_boundary_and_a07_delivery_trigger<br>test_augment_v22_remaining.gd::test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap | 기존 테스트 존재 |
+| R01 | test_augment_v22_effects.gd::test_m02_m05_r01_move_bonus<br>test_save_safety_v019.gd::test_r01_broken_main_recovers_from_verified_temp<br>test_save_safety_v019.gd::test_r01_missing_record_is_none_and_garbage_record_blocks | 기존 테스트 존재 |
+| R02 | test_save_safety_v019.gd::test_r02_failed_cleanup_is_reported_and_main_kept_until_last<br>test_save_safety_v019.gd::test_r02_paid_settlement_with_blocked_cleanup_never_pays_twice | 기존 테스트 존재 |
+| R03 | test_augment_v22_remaining.gd::test_r03_inventory_entry_and_taking_at_real_range<br>test_save_safety_v019.gd::test_r03_copy_from_missing_source_fails_and_keeps_target<br>test_save_safety_v019.gd::test_r03_copy_is_byte_identical<br>test_save_safety_v019.gd::test_r03_failed_replace_restores_previous_backup | 기존 테스트 존재 |
+| R04 | test_save_safety_v019.gd::test_r04_existing_corrupt_copy_is_never_overwritten | 기존 테스트 존재 |
+| R05 | test_save_safety_v019.gd::test_r05_incomplete_or_invalid_record_is_broken | 기존 테스트 존재 |
+| R06 | test_augment_v22_effects.gd::test_r06_last_chance_once_per_run<br>test_augment_v22_qa_fix.gd::test_r06_holds_and_delivers_one_intake | 기존 테스트 존재 |
+| R07 | 없음 | **신규 필요** |
+
+### 4-2. 영구 스킬 27종
+
+| ID | 행위 테스트 | 판정 |
+|---|---|---|
+| sp_gain | test_skill_tree.gd::test_sp_gain_bonus_uses_residual_per_run | 기존 테스트 존재 |
+| speed | test_augment_v22_manual_qa.gd::test_m01_empty_bag_changes_actual_movement_speed<br>test_meta.gd::test_speed_bonus_is_table_value_not_sum<br>test_move_bonus.gd::test_speed_skill_and_sources_add_then_cap_at_eighty<br>test_movement_speed.gd::test_speed_does_not_change_with_carried_items<br>test_scroll_effects.gd::test_last_speed_effect_wins | 기존 테스트 존재 |
+| dash | test_active_skills.gd::test_dash_needs_skill_and_has_cooldown<br>test_meta.gd::test_dash_unlocks_and_cooldown_table<br>test_move_bonus.gd::test_light_step_only_counts_right_after_dash | 기존 테스트 존재 |
+| pickup_skill | test_economy.gd::test_pickup_skill_uses_table_percent | 기존 테스트 존재 |
+| find_same | test_active_skills.gd::test_find_same_highlights_floor_items_of_carried_kind<br>test_meta.gd::test_find_same_unlock_and_rebirth<br>test_meta.gd::test_skill_tree_prerequisites_and_find_same_cooldown | 기존 테스트 존재 |
+| quest_mark | test_new_skills.gd::test_quest_mark_turns_on_after_buying | 기존 테스트 존재 |
+| light_step | test_move_bonus.gd::test_light_step_duration_by_level<br>test_move_bonus.gd::test_light_step_only_counts_right_after_dash | 기존 테스트 존재 |
+| swift_delivery | test_augment_v22_remaining.gd::test_d01_starts_with_real_request_and_combines_with_swift_delivery | 기존 테스트 존재 |
+| fail_limit | test_meta.gd::test_fail_limit_skill_reduces_collapse_drop | 기존 테스트 존재 |
+| time_bonus | test_meta.gd::test_time_bonus_skill_is_table_seconds<br>test_quest_timing.gd::test_time_bonus_is_table_seconds | 기존 테스트 존재 |
+| floor_skill | 없음 | **신규 필요** |
+| sleep_time | 없음 | **신규 필요** |
+| boss_time | test_quest_timing.gd::test_boss_time_skill_adds_one_second_per_level | 기존 테스트 존재 |
+| guard | test_survival_skills.gd::test_guard_once_per_run | 기존 테스트 존재 |
+| time_stop | test_survival_skills.gd::test_time_stop_halved_in_boss_battle<br>test_survival_skills.gd::test_time_stop_needs_skill_and_cools_down<br>test_survival_skills.gd::test_time_stop_timer_runs_on_real_time_and_ends | 기존 테스트 존재 |
+| bag_skill | 없음 | **신규 필요** |
+| shelf_skill | 없음 | **신규 필요** |
+| slot_skill | 없음 | **신규 필요** |
+| sort_master | 없음 | **신규 필요** |
+| auto_sort | test_active_skills.gd::test_auto_sort_keeps_quest_items_and_no_cooldown_when_nothing_moved<br>test_active_skills.gd::test_auto_sort_levels_slot_key_and_tree<br>test_active_skills.gd::test_auto_sort_same_kind_then_empty_slot | 기존 테스트 존재 |
+| auto_sort_cd | 없음 | **신규 필요** |
+| temp_store | test_survival_skills.gd::test_temp_store_keeps_quest_items_and_saves<br>test_survival_skills.gd::test_temp_store_moves_general_items_then_returns | 기존 테스트 존재 |
+| auto_pick | test_active_skills.gd::test_auto_pick_levels_cooldown_and_count<br>test_active_skills.gd::test_auto_pick_respects_bag_room_and_no_cooldown_when_nothing_picked<br>test_active_skills.gd::test_auto_pick_slot_and_tree<br>test_active_skills.gd::test_auto_pick_takes_nearest_floor_items_from_anywhere | 기존 테스트 존재 |
+| auto_pick_count | 없음 | **신규 필요** |
+| auto_pick_cd | 없음 | **신규 필요** |
+| sell_auto | test_new_skills.gd::test_sell_auto_count_follows_level | 기존 테스트 존재 |
+| reroll_free | 없음 | **신규 필요** |
+
+요약: 증강 신규 필요 13종 / 스킬 신규 필요 10종. 신규 테스트 작성 후 본 표를 갱신한다.
