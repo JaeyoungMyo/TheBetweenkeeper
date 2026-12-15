@@ -237,8 +237,10 @@ func _build_guide() -> void:
 	_pose = "G01"
 	_react_label = Label.new()
 	_react_label.name = "guide-reaction"
-	_react_label.position = Vector2(236, 548)  # 대화창 바로 위 (행동 안내 말풍선과 겹치지 않게)
-	_react_label.size = Vector2(900, 40)
+	# R03: 상황 대사는 가이드 캐릭터 아래 중앙 (x 40~290, 캐릭터 바닥 아래 y 590). 캐릭터와 겹치지 않는다
+	_react_label.position = Vector2(40, 590)
+	_react_label.size = Vector2(250, 30)
+	_react_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_react_label.add_theme_font_size_override("font_size", 22)
 	_react_label.add_theme_color_override("font_color", Color(1, 0.95, 0.6))
 	_react_label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
@@ -251,7 +253,7 @@ func _build_guide() -> void:
 	_guide_label = RichTextLabel.new()
 	_guide_label.bbcode_enabled = true
 	_guide_label.fit_content = true
-	_guide_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 긴 문구는 말풍선 안에서 줄바꿈 (0.15.16)
+	_guide_label.autowrap_mode = TextServer.AUTOWRAP_WORD  # R03: 공백 기준 줄바꿈 (어절 중간 끊김 방지). 폭보다 긴 단일 어절만 예외
 	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT  # R02: 좌측 정렬, 단어 단위 줄바꿈
 	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guide_label.custom_minimum_size = Vector2(TUT_DIALOGUE_W - 36, 0)  # TUT-UI-03: 대화창 318 - 좌우 여백 36 = 282
@@ -378,7 +380,7 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = str(step["text"])  # R02: 좌측 정렬 (가운데 정렬 제거)
+	_guide_label.text = _keep_words(str(step["text"]))  # R03: 어절 중간 줄바꿈 방지
 	_guide_panel.reset_size.call_deferred()  # R02: 텍스트에 맞춰 대화창 높이 다시 산정 (빈 공간 제거)
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
@@ -404,6 +406,25 @@ func _set_guide_centered(on: bool) -> void:
 		_center_guide_panel.call_deferred()
 	else:
 		_place_panel()
+
+
+## R03: 한 어절 안에서 줄이 끊기지 않도록 글자 사이에 단어 결합 문자 (U+2060) 를 넣는다. 공백은 그대로 줄바꿈 기준. BBCode 태그는 건드리지 않는다
+static func _keep_words(text: String) -> String:
+	var re := RegEx.create_from_string("\\[[^\\]]*\\]|[^\\s\\[]+")
+	var out := ""
+	var last := 0
+	for m in re.search_all(text):
+		out += text.substr(last, m.get_start() - last)
+		var tok := m.get_string()
+		if tok.begins_with("["):
+			out += tok
+		else:
+			var parts := PackedStringArray()
+			for i in tok.length():
+				parts.append(tok[i])
+			out += "⁠".join(parts)
+		last = m.get_end()
+	return out + text.substr(last)
 
 
 ## 좌측 말풍선: 하단을 캐릭터 머리 위에 고정하고 글이 길어지면 위로 자란다. 꼬리는 하단에 3px 겹쳐 캐릭터를 가리킨다
