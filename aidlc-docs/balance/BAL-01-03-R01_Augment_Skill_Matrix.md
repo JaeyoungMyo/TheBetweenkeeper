@@ -177,3 +177,13 @@
 | reroll_free | 없음 | **신규 필요** |
 
 요약: 증강 신규 필요 13종 / 스킬 신규 필요 10종. 신규 테스트 작성 후 본 표를 갱신한다.
+
+### 4-3. 신규 행위 테스트 (증강 13종 작업)
+
+| ID | 신규 테스트 | 결과 |
+|---|---|---|
+| A01 | `tests/unit/test_augment_v22_a_series.gd` · `test_a01_bonus_after_five_new_stores`, `test_a01_absent_gives_no_bonus` | 통과 |
+| A02 | 같은 파일 · `test_a02_charge_only_when_held` | 통과 |
+| 나머지 11종 (M04, M06, C01, C06, C07, O06, O07, D05, D06, A04, R07) | 미작성. 효과가 `storage_room.gd` 의 화면 쪽 함수에 있어 단위 테스트 구성이 필요 | NOT_TESTED |
+
+A01 의 보너스 소비 (스킬 쿨타임 2초 감소) 는 `storage_room.gd` 의 `_v22_a01_apply` 에 있어 이번 테스트 범위 밖이다.
