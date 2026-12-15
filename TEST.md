@@ -1246,3 +1246,13 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 확인 1 (자동, 실제 키 이벤트 push_input): `tests/unit/test_tutorial_skip.gd::test_tab_reaches_skip_and_enter_skips_once` — 수정 전 FAIL, 수정 후 PASS.
 - 확인 2 (실제 씬, Xvfb, 실제 키 이벤트): Enter (포커스 없음) → 튜토리얼 유지, 던전 0. Tab 1 회 → 건너뛰기 포커스 (테두리 캡처 확인), Tab 14 회 → 포커스 유지, Enter 1 회 → 던전 1 한 번 진입. 마우스 클릭 → 던전 1 한 번. 수동 메뉴 튜토리얼 → 버튼 숨김, Tab 5 회 + Enter → 튜토리얼 유지.
 - 실기 확인 (HUMAN): PRO-P4-11.
+
+
+## EXP-02 이미지 직접 읽기 제거 실기 확인 (HUMAN_REQUIRED)
+
+자동 확인: 격리 하네스 19/19 (메뉴 텍스처 12 · 로고 폴백 · 슬롯 가공 · 스크롤바 6장 및 누락 · 스킬 노드 · muted). 기존 테스트 main_menu 2/0, skill 30/0, active_skill 13/0, settings 16/0.
+
+- [ ] EXP02-01 (HUMAN) 메인 메뉴 배경 · 버튼 판 · 아이템 · 로고가 PC 화면에 모두 보이는지, 경고 "will not work on export" 가 사라졌는지
+- [ ] EXP02-02 (HUMAN) 액티브 스킬 칸 아이콘 (일반 · 쿨타임 흑백) 표시
+- [ ] EXP02-03 (HUMAN) 설정 화면 키보드 목록 스크롤바 손잡이 · 틀 표시와 드래그
+- [ ] EXP02-04 (HUMAN) 스킬 화면 노드 아이콘 (일반 · 잠김 누끼) 표시

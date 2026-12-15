@@ -31,8 +31,16 @@ func _init() -> void:
 
 
 static func _load(file: String) -> Texture2D:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(DIR + file))
-	return ImageTexture.create_from_image(img)
+	var path := DIR + file
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	return load(path) as Texture2D
+
+
+## 그림 여섯 장이 모두 있어야 그린다 (하나라도 없으면 바를 숨긴다)
+func _has_art() -> bool:
+	return _track_top != null and _track_mid != null and _track_bottom != null \
+		and _grab_top != null and _grab_mid != null and _grab_bottom != null
 
 
 func attach(scroll: ScrollContainer) -> void:
@@ -47,7 +55,7 @@ func attach(scroll: ScrollContainer) -> void:
 ## 손잡이 계산: 길이 = 틀 안쪽 길이 x (보이는 높이 / 전체 높이), 끝 두 조각 합보다 짧아지지 않음
 func _geometry() -> Dictionary:
 	var empty := {"visible": false}
-	if _scroll == null:
+	if _scroll == null or not _has_art():
 		return empty
 	var vb := _scroll.get_v_scroll_bar()
 	var total := vb.max_value
@@ -65,6 +73,8 @@ func _geometry() -> Dictionary:
 
 
 func _draw() -> void:
+	if not _has_art():
+		return
 	# 틀: 위 끝 · 가운데 (이어 붙임) · 아래 끝
 	var top_h := float(_track_top.get_height())
 	var bot_h := float(_track_bottom.get_height())

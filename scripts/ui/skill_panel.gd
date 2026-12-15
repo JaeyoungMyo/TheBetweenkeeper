@@ -170,24 +170,31 @@ func _texture(path: String, muted := false) -> Texture2D:
 	var key := path + "#muted" if muted else path
 	if _textures.has(key):
 		return _textures[key]
-	var image: Image
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	var texture: Texture2D = null
 	if muted:
 		var original := _texture(path)
-		if original:
-			image = original.get_image()
-			image.adjust_bcs(0.83, 1.0, 0.22)
+		var image: Image = original.get_image() if original != null else null
+		if image == null:
+			return null
+		if image.is_compressed():
+			image.decompress()
+		if image.get_format() != Image.FORMAT_RGBA8:
+			image.convert(Image.FORMAT_RGBA8)
+		image.adjust_bcs(0.83, 1.0, 0.22)
+		texture = ImageTexture.create_from_image(image)
 	else:
-		image = Image.load_from_file(path)
-	if image == null:
+		texture = load(path) as Texture2D
+	if texture == null:
 		return null
-	var texture := ImageTexture.create_from_image(image)
 	_textures[key] = texture
 	return texture
 
 
 func _icon(id: String, muted := false) -> Texture2D:
 	var file: String = ICON_FILES.get(id, NEW_BOOK + "node%02d.png" % ICON_NUMBERS[id])
-	return _texture(file, muted) if FileAccess.file_exists(file) else null
+	return _texture(file, muted)
 
 
 func _art(parent: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
