@@ -6218,3 +6218,11 @@ git diff --check 실행.
 **User Input**: "가이드 문구가 상단에 들어가면 어떻게 가이드문구는 대화창으로 들어가야지"
 **AI Response**: 원인 확인만 수행, 제품 코드 미변경. 상단 명판은 _goal_text(step) 가 대사 첫 줄 60자를 그대로 쓰는 구조 (tutorial_storage.gd:844-847, 868). 대화창 본문 글자색 (0.18,0.13,0.22) 이 어두운 보라 배경과 겹쳐 거의 안 보임 (tutorial_storage.gd:237). 수정안과 승인 요청을 보고함.
 **Context**: TUT-UI-04 후속 확인, 일반 수정 요청
+
+---
+
+## 상단 목표 명판 비우고 대사를 대화창에 표시 (1차)
+**Timestamp**: 2026-12-16T07:10:09+09:00
+**User Input**: "상단 명판 문구를 총괄에게 요청하게 보고서를 줘. 그리고 일단 상단명판 비우고 대화창으로옮기는거 시작해. 스샷은 한장만 찍어서 확인해"
+**AI Response**: tutorial_storage.gd: 상단 명판 텍스트를 비움 (힌트 명판 표시도 제거), 대화창 글자색을 밝은 색으로 변경 (어두운 배경 대비). test_tutorial_practice_b.gd: 명판 문구 검사 2건을 "명판 비움 · 힌트 플래그" 기준으로 수정. TEST_ONLY=tutorial 47건 failed=0. S10 캡처 1장 확인: 대화창에 대사 가독성 확보, 명판 비어 있음. 총괄 요청 보고서 aidlc-docs/ui/TUT-GOAL-BANNER-REQUEST.md.
+**Context**: TUT-UI-04 후속 수정 요청, 일반 수정 요청

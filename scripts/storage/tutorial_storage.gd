@@ -234,7 +234,7 @@ func _build_guide() -> void:
 	_guide_label.add_theme_font_size_override("normal_font_size", 19)  # 본문 19px
 	_guide_label.add_theme_font_size_override("bold_font_size", 19)
 	_guide_label.add_theme_constant_override("line_separation", 11)  # 줄 높이 약 30px (19px 글꼴 + 간격 11)
-	_guide_label.add_theme_color_override("default_color", Color(0.18, 0.13, 0.22))
+	_guide_label.add_theme_color_override("default_color", Color(0.98, 0.93, 0.80))  # 어두운 대화창 배경 위 밝은 글자
 	box.add_child(_guide_label)
 	_guide_button = Button.new()
 	_guide_button.text = "다음"
@@ -865,13 +865,13 @@ func _update_goal_and_idle(delta: float) -> void:
 		_hint_shown = false
 	elif not get_tree().paused and not room_panel_visible():
 		_idle += delta
-	_goal_label.text = "목표: " + _goal_text(step)
+	# 상단 명판은 총괄 문구 확정 전까지 비운다 (대사는 대화창에만 표시)
+	_goal_label.text = ""
 	_target_kind = str(step.get("target", ""))
 	# 두 번째 이후 긴급 도전은 대상을 바로 강조한다 (처음 도전은 무진행 5초 뒤)
 	var instant := _target_kind == "potion_hp" and _attempt >= 2 and _quest_kind == "potion_hp"
 	if _idle >= IDLE_HINT_SEC and not _hint_shown:
 		_hint_shown = true
-		_goal_label.text += "   (힌트: %s)" % str(step.get("hint", _goal_text(step)))
 	elif _idle >= IDLE_PULSE_SEC and not _idle_pulsed:
 		_idle_pulsed = true
 		_pulse_guide()
