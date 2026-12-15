@@ -1,0 +1,88 @@
+finish=ok
+prologue_started wall=1.14
+capture elapsed=0.131 c01_fade_0.1
+000_t00.13_c01_fade_0.1.png|1536x864
+capture elapsed=0.154 c01_enter
+001_t00.15_c01_enter.png|1536x864
+capture elapsed=0.420 c01_fade_0.3
+002_t00.42_c01_fade_0.3.png|1536x864
+capture elapsed=0.570 c01_fade_0.5
+003_t00.57_c01_fade_0.5.png|1536x864
+capture elapsed=2.005 c01_mid
+004_t02.00_c01_mid.png|1536x864
+capture elapsed=3.857 c01_end
+005_t03.86_c01_end.png|1536x864
+capture elapsed=4.155 c02_enter
+006_t04.15_c02_enter.png|1536x864
+capture elapsed=7.007 c02_mid
+007_t07.01_c02_mid.png|1536x864
+capture elapsed=9.861 c02_end
+008_t09.86_c02_end.png|1536x864
+capture elapsed=10.161 c03_enter
+009_t10.16_c03_enter.png|1536x864
+capture elapsed=12.007 c03_mid
+010_t12.01_c03_mid.png|1536x864
+capture elapsed=13.854 c03_end
+011_t13.85_c03_end.png|1536x864
+capture elapsed=14.111 c04_flash_14.1
+012_t14.11_c04_flash_14.1.png|1536x864
+capture elapsed=14.267 c04_enter
+013_t14.27_c04_enter.png|1536x864
+capture elapsed=14.287 c04_flash_14.2
+014_t14.29_c04_flash_14.2.png|1536x864
+capture elapsed=14.429 c04_flash_14.3
+015_t14.43_c04_flash_14.3.png|1536x864
+capture elapsed=16.016 c04_mid
+016_t16.02_c04_mid.png|1536x864
+capture elapsed=17.860 c04_end
+017_t17.86_c04_end.png|1536x864
+capture elapsed=18.108 c05a_shake_18.1
+018_t18.11_c05a_shake_18.1.png|1536x864
+capture elapsed=18.263 c05a_enter
+019_t18.26_c05a_enter.png|1536x864
+capture elapsed=18.420 c05a_shake_18.3
+020_t18.42_c05a_shake_18.3.png|1536x864
+capture elapsed=18.570 c05a_shake_18.5
+021_t18.57_c05a_shake_18.5.png|1536x864
+capture elapsed=19.003 c05a_mid
+022_t19.00_c05a_mid.png|1536x864
+capture elapsed=19.853 c05a_end
+023_t19.85_c05a_end.png|1536x864
+capture elapsed=20.165 c05b_enter
+024_t20.17_c05b_enter.png|1536x864
+capture elapsed=21.507 c05b_mid
+025_t21.51_c05b_mid.png|1536x864
+capture elapsed=22.859 c05b_end
+026_t22.86_c05b_end.png|1536x864
+capture elapsed=23.164 c06_enter
+027_t23.16_c06_enter.png|1536x864
+capture elapsed=23.304 contract_23.2
+028_t23.30_contract_23.2.png|1536x864
+capture elapsed=23.463 contract_23.4
+029_t23.46_contract_23.4.png|1536x864
+capture elapsed=24.606 c06_mid
+030_t24.61_c06_mid.png|1536x864
+capture elapsed=26.002 contract_26.0
+031_t26.00_contract_26.0.png|1536x864
+capture elapsed=26.137 c06_end
+032_t26.14_c06_end.png|1536x864
+capture elapsed=26.357 black_enter
+033_t26.36_black_enter.png|1536x864
+capture elapsed=26.412 contract_26.4
+034_t26.41_contract_26.4.png|1536x864
+capture elapsed=26.654 black_mid
+035_t26.65_black_mid.png|1536x864
+capture elapsed=26.962 black_end
+036_t26.96_black_end.png|1536x864
+capture elapsed=27.261 logo_enter
+037_t27.26_logo_enter.png|1536x864
+capture elapsed=27.420 logo_hold_27.4
+038_t27.42_logo_hold_27.4.png|1536x864
+capture elapsed=27.586 logo_mid
+039_t27.59_logo_mid.png|1536x864
+capture elapsed=27.604 logo_hold_27.6
+040_t27.60_logo_hold_27.6.png|1536x864
+capture elapsed=27.886 logo_end
+041_t27.89_logo_end.png|1536x864
+tutorial_entered wall=29.23
+042_tutorial_first_entry.png|1536x864

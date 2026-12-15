@@ -1,0 +1,10 @@
+finish=ok
+prologue_started wall=1.13
+capture elapsed=1.005 c01_mid
+000_t01.00_c01_mid.png|1536x864
+capture elapsed=2.901 c01_before_esc
+001_t02.90_c01_before_esc.png|1536x864
+key ESC at elapsed=3.060 (esc1_pressed)
+key ESC at elapsed=3.081 (esc2_pressed)
+tutorial_entered wall=4.35
+002_tutorial_first_entry.png|1536x864
