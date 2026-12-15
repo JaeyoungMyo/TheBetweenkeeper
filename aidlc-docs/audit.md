@@ -6114,3 +6114,11 @@ git diff --check 실행.
 **User Input**: "approve R-2 fix and re-run the concurrency test"
 **AI Response**: run_balance.gd 에 실행별 태그 (sim_balance_<태그>_<이름>) 도입, 종료 정리는 자기 태그만, 시작 정리는 1시간 넘은 파일만. 동시 실행 재시험: 두 실행 결과 단독 실행과 동일, 잔여 0. 강제 종료 잔여물은 다른 실행이 지우지 않음 확인, 오래된 잔여물은 다음 실행에서 정리 확인, 해시 불일치 종료 코드 3 회귀 확인. 게임 코드·행동 모델·승인값 변경 없음.
 **Context**: BAL-01-02-R02 (BAL-01-02-R01 의 R-2 후속). 보고서: aidlc-docs/balance/BAL-01-02-R02_Concurrency_Fix.md
+
+---
+
+## BAL-01-02 종결 (R03 축소 지시 반영) 및 BAL-01-03 착수
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "BAL-01-02 종결 및 BAL-01-03 착수 지시서 (R03 축소, 시작 시 자동 삭제 제거, 최소 회귀, BAL-01-03 착수)"
+**AI Response**: `run_balance.gd` 시작 시 자동 삭제 제거 · 잔여 목록 출력 · 태그 PID+난수 · 종료 코드 5 추가, `sed` 로 `join` 타입 수정. README 잔여물 정책 갱신. 격리 회귀 4건 통과 (정상 실행 해시 동일 및 자기 파일 정리, 타 태그 파일 보존, 해시 불일치 종료 코드 3). 저장 경로 정적 점검: 로그 2종 (`prologue_log.txt`, `tutorial_log.txt`) 미리다이렉트 기록. BAL-01-02 종결 보고서 작성. 변경 파일: run_balance.gd, README.md, BAL-01-02_Final_Report.md, audit.md.
+**Context**: BAL-01-02 종결 및 BAL-01-03 착수 지시서

@@ -1,14 +1,15 @@
 # 밸런스 시뮬레이션 실행기. 사용법은 tools/balance/README.md
 #   PERSONA=regular CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd
-# 격리 (BAL-01-02): 시뮬레이션이 쓰는 모든 파일은 user://sim_balance_ 접두사를 쓴다 (메타 · 판 저장 · 정산 · 설정).
-#   판 저장 (본 파일 · .bak · .tmp · .old · .corrupt · .unsupported · 작업 슬롯) 과 정산 저널도 전부 이 접두사로 옮긴다.
-#   실행 전후 사용자 디렉터리 (접두사가 없는 파일 전부) 의 해시를 비교해, 하나라도 바뀌면 실패한다 (exit 3).
-#   시작과 끝에 접두사 파일을 모두 지운다. 실제 저장은 읽지도 복구하지도 않는다.
+# 격리 (BAL-01-02): 시뮬레이션이 쓰는 모든 파일은 user://sim_balance_<태그>_ 접두사를 쓴다 (메타 · 판 저장 · 정산 · 설정).
+#   태그는 실행마다 새로 만든다 (PID + 암호 난수). 게임 RNG 와 섞이지 않는다 (Crypto 만 쓴다).
+#   정상 종료 때는 자기 태그 파일만 지운다. 시작 때 다른 실행의 파일은 절대 지우지 않는다 (R03).
+#   강제 종료 잔여물은 시작 때 목록과 용량만 안내하고 보존한다. 수동 정리는 README 절차 (모든 시뮬레이터 종료 후).
+#   실행 전후 사용자 디렉터리 (접두사가 없는 일반 파일 전부) 의 해시를 비교해, 하나라도 바뀌면 실패한다 (exit 3).
+#   실제 저장은 읽지도 복구하지도 않는다.
 extends SceneTree
 
 const PREFIX := "sim_balance_"
-## 시작 때 정리하는 잔여물의 최소 나이 (초). 이보다 새 파일은 다른 실행일 수 있어 건드리지 않는다
-const STALE_SEC := 3600
+const TAG_TRIES := 10
 
 
 func _initialize() -> void:
@@ -36,30 +37,53 @@ func _snapshot() -> Dictionary:
 	return out
 
 
-## 접두사 파일을 지운다. only_tag 가 있으면 그 태그 파일만, 없으면 수정 시각이 STALE_SEC 보다 오래된 것만 지운다
-## (다른 실행이 지금 쓰고 있는 파일은 건드리지 않는다: R-2)
-func _clean_sim_files(only_tag := "") -> int:
+## 접두사 파일 이름 목록 (하위 폴더 제외). 정리하지 않는다
+func _residue_names() -> Array:
+	var out: Array = []
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var name := dir.get_next()
+	while name != "":
+		if not dir.current_is_dir() and name.begins_with(PREFIX):
+			out.append(name)
+		name = dir.get_next()
+	dir.list_dir_end()
+	out.sort()
+	return out
+
+
+## 자기 태그 파일만 지운다 (정상 종료 때만 쓴다)
+func _clean_own(tag: String) -> int:
 	var dir := DirAccess.open("user://")
 	if dir == null:
 		return 0
 	var n := 0
-	dir.list_dir_begin()
-	var name := dir.get_next()
-	var names: Array = []
-	var now := int(Time.get_unix_time_from_system())
-	while name != "":
-		if not dir.current_is_dir() and name.begins_with(PREFIX):
-			if only_tag != "":
-				if name.begins_with(PREFIX + only_tag + "_"):
-					names.append(name)
-			elif now - FileAccess.get_modified_time("user://" + name) > STALE_SEC:
-				names.append(name)
-		name = dir.get_next()
-	dir.list_dir_end()
-	for f in names:
-		if dir.remove(f) == OK:
+	for f in _residue_names():
+		if f.begins_with(PREFIX + tag + "_") and dir.remove(f) == OK:
 			n += 1
 	return n
+
+
+## 실행 태그: PID + 암호 난수 (16바이트). 게임 RNG 를 건드리지 않는다
+func _new_tag() -> String:
+	return "%d_%s" % [OS.get_process_id(), Crypto.new().generate_random_bytes(16).hex_encode()]
+
+
+## 같은 태그의 파일이 하나라도 있으면 다른 태그를 만든다 (기존 파일은 덮어쓰지 않는다)
+func _claim_tag() -> String:
+	var existing := _residue_names()
+	for _i in TAG_TRIES:
+		var t := _new_tag()
+		var taken := false
+		for f in existing:
+			if f.begins_with(PREFIX + t + "_"):
+				taken = true
+				break
+		if not taken:
+			return t
+	return ""
 
 
 func _run() -> void:
@@ -73,10 +97,18 @@ func _run() -> void:
 		quit(1)
 		return
 	var before := _snapshot()
-	_clean_sim_files()
-	# 실행마다 고유 태그: 동시에 돌아도 파일이 섞이지 않는다 (sim_balance_<태그>_<이름>)
-	randomize()
-	var tag := "%d%05d" % [int(Time.get_unix_time_from_system()), randi() % 100000]
+	# 잔여물 안내 (삭제하지 않는다)
+	var stale := _residue_names()
+	if not stale.is_empty():
+		var total := 0
+		for f in stale:
+			total += FileAccess.get_file_as_bytes("user://" + f).size()
+		print("잔여 시뮬레이션 파일 %d개, 합계 %d 바이트 (보존, 삭제하지 않음): %s" % [stale.size(), total, ", ".join(PackedStringArray(stale))])
+	var tag := _claim_tag()
+	if tag == "":
+		printerr("태그 충돌: 새 태그를 만들지 못했다 (기존 파일은 건드리지 않음)")
+		quit(5)
+		return
 	var meta_path := "user://%s%s_meta_%s.cfg" % [PREFIX, tag, persona_id]
 	var save_path := "user://%s%s_save.dat" % [PREFIX, tag]
 	var settle_path := "user://%s%s_settlement.cfg" % [PREFIX, tag]
@@ -89,8 +121,8 @@ func _run() -> void:
 	# 리디렉션 확인: 하나라도 접두사를 벗어나면 실행하지 않는다
 	var targets := [root.get_node("MetaService").path, root.get_node("SaveService").path, root.get_node("SaveService").settle_path, root.get_node("SaveService").settings_path, root.get_node("SettingsService").path]
 	for t in targets:
-		if not String(t).begins_with("user://" + PREFIX):
-			printerr("격리 실패: 저장 경로가 시뮬레이션 전용이 아니다: %s" % t)
+		if not String(t).begins_with("user://%s%s_" % [PREFIX, tag]):
+			printerr("격리 실패: 저장 경로가 이 실행 전용이 아니다: %s" % t)
 			quit(4)
 			return
 	var sim: Node = load("res://tools/balance/balance_sim.gd").new()
@@ -106,7 +138,7 @@ func _run() -> void:
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(text + "\n")
 		f.close()
-	var removed := _clean_sim_files(tag)
+	var removed := _clean_own(tag)
 	sim.free()
 	# 실제 사용자 파일이 하나라도 바뀌었으면 실패 (격리 위반)
 	var after := _snapshot()
@@ -121,5 +153,5 @@ func _run() -> void:
 		printerr("격리 위반: 실제 사용자 파일 변화 %s" % str(changed))
 		quit(3)
 		return
-	print("격리 확인: 실제 사용자 파일 %d개 변화 없음, 시뮬레이션 전용 파일 %d개 정리" % [before.size(), removed])
+	print("격리 확인: 실제 사용자 파일 %d개 변화 없음, 자기 태그 %s 파일 %d개 정리, 다른 실행 파일 보존" % [before.size(), tag, removed])
 	quit(0)
