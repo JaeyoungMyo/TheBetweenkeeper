@@ -6751,3 +6751,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/5b5639b3-DEF-05-01-A_________.md (DEF-05-01-A 테스트 환경 격리 조사 업무지시서)"
 **AI Response**: 기준 SHA ce44dcb (HEAD = origin/master, 작업 트리 깨끗함) 기록. 테스트 · 도구 진입점 12개 목록화, user:// 경로 · 삭제 함수 추적. 격리 없이 실제 세이브를 지우는 경로 3곳 확인 (run_tests.gd delete_save, tutorial_playthrough.gd, perf_items.gd). 보고서 aidlc-docs/def/DEF-05-01-A_조사보고서.md 작성. 테스트 실행 · 코드 수정 · master 병합 없음. 검증 결과: 해당 없음 (조사만). 남은 것: 팀장 결정 D1-D7, 미확인 U1-U9 (보고서 §8-§9).
 **Context**: DEF-05-01 (P0) / DEF-05-01-A 조사 단계. 지시서 §3 금지 사항 준수. 작업 브랜치 claude/gallant-faraday-rru34a 에만 기록.
+
+---
+
+## DEF-05-01-B 테스트 환경 격리 최소 수정 (구현 중단 · 승인 요청)
+**Timestamp**: 2026-12-16T07:45:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/4e86b790-DEF-05-01-B___________.md (DEF-05-01-B 테스트 환경 격리 최소 수정 업무지시서)"
+**AI Response**: 기준 기록 (master ce44dcb, HEAD 74cf0fc, 작업 트리 깨끗함). U2~U6 정적 조사 해소: U2 는 SafeStore.resolve 가 로드 중 실제 meta.cfg 를 복구 쓰기할 수 있음 확인, U3·U4 는 경로 재지정 확인, U5 는 augment QA 두 스크립트가 record_* → save_meta 로 실제 meta.cfg 에 간접 쓰기 확인, U6 은 격리 하위 폴더만 사용 확인. Autoload 이전 차단은 제품 · 설정 변경 없이 직접 실행에 대해 달성 불가능 (autoload _ready 가 러너 가드보다 먼저 실행) 하여 구현 중단. 옵션 A (project.godot 맨 앞 가드 autoload), B, C 를 보고서 §5 에 제시. 변경 파일: 보고서 · audit.md 만. 코드 · 설정 · 테스트 실행 없음, ship.sh · master 병합 없음. 남은 것: 팀장 승인 (옵션 선택).
+**Context**: DEF-05-01-B (DEF-05-01 P0). 지시서 §2-3 (Autoload 이전 안전) · §5 (중단 보고) 에 따름. DEF-05-01-A 조사보고서 U2~U6 해소.
