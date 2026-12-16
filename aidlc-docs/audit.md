@@ -6219,3 +6219,11 @@ git diff --check 실행.
 **User Input**: "FONT-07-03 착수 승인 권고안 ... 대표 승인 후 착수한다." (권고 10개 항목)
 **AI Response**: 권고 3번 일반 글자 하한 15px 를 증강 카드 설명 (augment_offer_card.gd) 에 적용했다. 나머지 크기 조정, 타이머 고정 폭, 실제 런 캡처, 타 팀 배치 협의, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=augment tests=74 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. master 병합 안 함.
 **Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 착수 승인 권고안
+
+---
+
+## FONT-07-03 나머지 크기 조정 적용
+**Timestamp**: 2026-12-16T13:00:00+09:00
+**User Input**: "나머지 크기 조정 적용해줘"
+**AI Response**: 노드별 표 기준으로 스킬 구매 버튼 23→22, 스킬 상세 이름 30→24, 설정 힌트 14→15, 저장고 목록 라벨 13→15 를 바꾸고, 메인 메뉴 캡션과 스킬 자동 축소 하한을 1px 에서 15px 로 올렸다. 엔딩·프롤로그·튜토리얼 진행 바는 타 팀 소관이라 건드리지 않았다. Light 굵기 전환, 타이머 고정 폭, 실제 화면 캡처, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=skill tests=30 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 5
