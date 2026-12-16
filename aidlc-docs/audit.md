@@ -6210,3 +6210,12 @@ git diff --check 실행.
 **User Input**: "대표 승인이야, 진행해"
 **AI Response**: claude/font-07-03 브랜치에서 메인 메뉴 중복 굵기 제거 (0ca9677) 를 유지하고, before/after 캡처 · 크기 비교 · 타이머 폭 측정을 증빙 zip (FONT-07-03_Visual_Evidence.zip) 과 FONT-07-03_Report.md 로 정리했다. 노드별 값 표, 크기 · 타이머 고정 폭 적용, 실제 런 캡처, 엔딩 · 튜토리얼 · 프롤로그 연계, 설백 재검수, Codex QA, Windows 확인은 미완료다. master 병합은 하지 않았다. 테스트는 이번 단계에서 전체 실행하지 않았다.
 **Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 중간 보고
+
+
+---
+
+## FONT-07-03 착수 승인 권고안 반영 (증강 카드 하한 15px)
+**Timestamp**: 2026-12-16T11:00:00+09:00
+**User Input**: "FONT-07-03 착수 승인 권고안 ... 대표 승인 후 착수한다." (권고 10개 항목)
+**AI Response**: 권고 3번 일반 글자 하한 15px 를 증강 카드 설명 (augment_offer_card.gd) 에 적용했다. 나머지 크기 조정, 타이머 고정 폭, 실제 런 캡처, 타 팀 배치 협의, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=augment tests=74 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. master 병합 안 함.
+**Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 착수 승인 권고안

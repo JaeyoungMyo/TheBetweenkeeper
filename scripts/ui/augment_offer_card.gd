@@ -78,11 +78,12 @@ func setup(card: Dictionary, grade: String) -> void:
 
 func _fit_description(markup: String, max_size: int) -> int:
 	_description.text = markup
-	for font_size in range(max_size, 13, -1):
+	# FONT-07-03: 일반 글자 하한 15px (기존 14px). 하한에서도 안 맞으면 15px 로 표시하고 text_fits() 로 검수한다.
+	for font_size in range(max_size, 14, -1):
 		_description.add_theme_font_size_override("normal_font_size", font_size)
 		if _description.get_content_height() <= _description.size.y:
 			return font_size
-	return 14
+	return 15
 
 
 func text_fits() -> bool:
