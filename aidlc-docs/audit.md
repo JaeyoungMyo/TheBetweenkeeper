@@ -6186,3 +6186,11 @@ git diff --check 실행.
 **User Input**: "최종 보고서 작성"
 **AI Response**: FONT-01 부터 제품 적용까지의 경과, 최종 게이트 현황 (미충족 G-1 ~ G-4, 미실행 G-5 ~ G-6), 변경 내역, 배포 체크리스트를 aidlc-docs/font/FONT_Final_Report.md 에 정리. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
 **Context**: 메이플스토리 서체 적용 최종 기록.
+
+---
+
+## FONT-07-01 폰트 적용 후 전체 화면 캡처
+**Timestamp**: 2026-12-16T09:37:34+09:00
+**User Input**: "FONT-07-01 — 폰트 적용 후 전체 화면 캡처" (기준 master c0ba97a)
+**AI Response**: 격리 클론에서 메이플스토리 원본을 복사해 캡처. 메인 메뉴, 설정, 스킬, 도감, 팝업, 프롤로그, 튜토리얼 13단계 (정상 입력), 창고와 던전 HUD, 엔딩 (직접 로드), 합성 화면 (긴 텍스트, 특수기호, 실제 증강 카드) 확보. 요청, 증강 선택, 정산, 게임오버, 엔딩 진행은 판 진행 경로 미실행으로 미확보. 엔딩 직접 로드에서 줄 겹침 관찰. 바꾼 파일: aidlc-docs/font/FONT-07-01_Report.md, aidlc-docs/font/FONT-07-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI 변경 없음. 원본 TTF 커밋하지 않음. 테스트 생략 (문서와 증거만 변경).
+**Context**: FONT-07-01 (폰트 적용 후 캡처).
