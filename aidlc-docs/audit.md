@@ -6154,3 +6154,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/4e97bffc-FONT-02-R05_Claude_Handoff.zip"
 **AI Response**: 대표 승인된 외부 원본 동봉 방식을 격리 프로젝트의 Linux 검증 빌드로 확인. 실행 파일 기준 경로에서 Bold 700, Light 300 원본 로드 성공, 작업 디렉터리를 바꿔도 동작, 빌드 전후 해시 일치, pck 에 원본 바이트 없음. 원본 누락 시 로그만 남기고 기본 폰트로 조용히 대체됨 (제품 구현 필요). 라이선스 파일은 전사본이라 저작권 안내 전문 미충족. Windows, Steam 미실행. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Technical_Report.md, aidlc-docs/font/FONT-02-R05_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 타이틀 로고 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함 (승인 전). 테스트 생략 (문서와 검증 빌드, 제품 테스트 대상 없음).
 **Context**: FONT-02-R05 (대표 승인 범위 내 기술 검증).
+
+---
+
+## FONT-02-R05 캡처 검토 (45161.jpg 내용 확인)
+**Timestamp**: 2026-12-16T09:16:37+09:00
+**User Input**: "아니 보냈잖아!" (첨부 공식 페이지 캡처)
+**AI Response**: 이전 R05 기술 검증에서 캡처 내용을 열어 보지 않고 해시만 기록한 것을 정정. 캡처를 직접 확인한 결과: 공식 페이지에 TTF 윈도우용과 OTF 맥용 다운로드가 따로 있음, 미리보기의 BOLD·LIGHT 확인, 사용 조건 첫 항목 확인. 날짜와 전체 URL 은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토.
