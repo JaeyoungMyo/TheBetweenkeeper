@@ -6146,3 +6146,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/f0544976-FONT-02-R03_Art_Review.md"
 **AI Response**: 설백 보고서의 ZIP CRC, 크기, SHA256, cmap, 한글·자모·ASCII 커버리지, name ID 13 유무를 독립 재검증. 전 항목 일치. 최종 게이트는 보류 유지 (공식 서버 해시, 라이선스 원문, 저작권 안내 전문, export 설계 미충족). 바꾼 파일: aidlc-docs/font/FONT-02-R03_Cross_Check.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 파일 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R03 교차 검증.
+
+---
+
+## FONT-02-R05 메이플스토리 원본 외부 동봉 기술 검증 (Linux)
+**Timestamp**: 2026-12-16T09:14:00+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/4e97bffc-FONT-02-R05_Claude_Handoff.zip"
+**AI Response**: 대표 승인된 외부 원본 동봉 방식을 격리 프로젝트의 Linux 검증 빌드로 확인. 실행 파일 기준 경로에서 Bold 700, Light 300 원본 로드 성공, 작업 디렉터리를 바꿔도 동작, 빌드 전후 해시 일치, pck 에 원본 바이트 없음. 원본 누락 시 로그만 남기고 기본 폰트로 조용히 대체됨 (제품 구현 필요). 라이선스 파일은 전사본이라 저작권 안내 전문 미충족. Windows, Steam 미실행. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Technical_Report.md, aidlc-docs/font/FONT-02-R05_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 타이틀 로고 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함 (승인 전). 테스트 생략 (문서와 검증 빌드, 제품 테스트 대상 없음).
+**Context**: FONT-02-R05 (대표 승인 범위 내 기술 검증).
