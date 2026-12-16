@@ -6218,3 +6218,11 @@ git diff --check 실행.
 **User Input**: "BAL-01-03 종결 및 BAL-01-04 착수 지시서" (업로드 파일)
 **AI Response**: V2.2 증강 전략 선택 (페르소나별 30/70/90%) 구현, `test_balance_strategy_pick` 2/2 통과. 일반 · 초보 · 숙련 · 처음부터 샘플 각 1캠페인 실행, 일반 계속 재현성 IDENTICAL. 완료 기준 미달성(상한 미완료로 기록). 바꾼 파일: `tools/balance/balance_sim.gd`, `tools/balance/personas.json`, `tests/run_tests.gd`, `tests/unit/test_balance_strategy_pick.gd`, `aidlc-docs/balance/BAL-01-04_Final_Report.md`.
 **Context**: BAL-01-04 (지시서), 일반 수정 요청
+
+---
+
+## BAL-01-05 본 측정 (180캠페인) 및 최종 보고서
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "최종 보고서 작성" (BAL-01-05 본 측정 착수 지시서 이후)
+**AI Response**: 종결 게이트 스킬 27종 격리 시험 추가 (1/1 통과), 180캠페인 (3페르소나 × 2모드 × 시드 30) 실행, 오류 0건, 완료 0건, H01·H04·T00 0건. 보고서 `BAL-01-05_Final_Report.md` 와 원시 결과 `BAL-01-05_raw/` 커밋. H01·H04 격리 시험은 미작성 (갭으로 기록).
+**Context**: BAL-01-05, 일반 수정 요청
