@@ -156,12 +156,14 @@ func _build_last_request_layer() -> void:
 		[str(tx.get("request_title", "용사의 마지막 요청")), 22, Color(1.0, 0.86, 0.45)],
 		[str(tx.get("request_msg", "이번에는 네가 필요해.")), 18, Color(0.95, 0.92, 1.0)],
 		[str(tx.get("request_target", "아공간 관리인 × 1")), 16, Color(0.85, 0.8, 0.95)],
-		["제한 시간 없음", 14, Color(0.7, 0.7, 0.8)],
+		["제한 시간 없음", 15, Color(0.7, 0.7, 0.8)],
 	]:
 		var lab := Label.new()
 		lab.text = pair[0]
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.add_theme_font_size_override("font_size", pair[1])
+		if pair[1] < 22:
+			FontService.use_light(lab)
 		lab.add_theme_color_override("font_color", pair[2])
 		box.add_child(lab)
 
@@ -1580,7 +1582,8 @@ func _update_magic_label() -> void:
 			line.add_child(icon)
 			var label := Label.new()
 			label.name = "Text"
-			label.add_theme_font_size_override("font_size", 13)
+			label.add_theme_font_size_override("font_size", 15)
+			FontService.use_light(label)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			line.add_child(label)
 			magic_box.add_child(line)

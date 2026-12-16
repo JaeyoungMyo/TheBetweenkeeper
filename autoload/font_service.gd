@@ -47,6 +47,12 @@ func _load_one(path: String, file_name: String) -> FontFile:
 	return font
 
 
+## FONT-07-03: 본문용 Light 를 노드에 건다. Light 원본이 없으면 아무것도 하지 않는다 (Bold 유지).
+func use_light(control: Control, override_name := "font") -> void:
+	if light != null:
+		control.add_theme_font_override(override_name, light)
+
+
 func _show_notice() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = NOTICE_LAYER

@@ -6463,3 +6463,113 @@ git diff --check 실행.
 **User Input**: "master 병합 대표승인 튜토리얼 업무 완료"
 **AI Response**: 대표 승인에 따라 claude/tutorial-v2 를 origin/master 에 병합 (tools/ship.sh). 버전 변경 없음. 전체 검증 (verify_all) 통과 후 master fast-forward push 결과를 확인한다.
 **Context**: CLAUDE.md master 합치기 규칙 (사용자 명시 승인)
+## FONT-07-03 중간 보고 및 증빙 정리
+**Timestamp**: 2026-12-16T10:00:00+09:00
+**User Input**: "대표 승인이야, 진행해"
+**AI Response**: claude/font-07-03 브랜치에서 메인 메뉴 중복 굵기 제거 (0ca9677) 를 유지하고, before/after 캡처 · 크기 비교 · 타이머 폭 측정을 증빙 zip (FONT-07-03_Visual_Evidence.zip) 과 FONT-07-03_Report.md 로 정리했다. 노드별 값 표, 크기 · 타이머 고정 폭 적용, 실제 런 캡처, 엔딩 · 튜토리얼 · 프롤로그 연계, 설백 재검수, Codex QA, Windows 확인은 미완료다. master 병합은 하지 않았다. 테스트는 이번 단계에서 전체 실행하지 않았다.
+**Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 중간 보고
+
+
+---
+
+## FONT-07-03 착수 승인 권고안 반영 (증강 카드 하한 15px)
+**Timestamp**: 2026-12-16T11:00:00+09:00
+**User Input**: "FONT-07-03 착수 승인 권고안 ... 대표 승인 후 착수한다." (권고 10개 항목)
+**AI Response**: 권고 3번 일반 글자 하한 15px 를 증강 카드 설명 (augment_offer_card.gd) 에 적용했다. 나머지 크기 조정, 타이머 고정 폭, 실제 런 캡처, 타 팀 배치 협의, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=augment tests=74 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. master 병합 안 함.
+**Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 착수 승인 권고안
+
+---
+
+## FONT-07-03 나머지 크기 조정 적용
+**Timestamp**: 2026-12-16T13:00:00+09:00
+**User Input**: "나머지 크기 조정 적용해줘"
+**AI Response**: 노드별 표 기준으로 스킬 구매 버튼 23→22, 스킬 상세 이름 30→24, 설정 힌트 14→15, 저장고 목록 라벨 13→15 를 바꾸고, 메인 메뉴 캡션과 스킬 자동 축소 하한을 1px 에서 15px 로 올렸다. 엔딩·프롤로그·튜토리얼 진행 바는 타 팀 소관이라 건드리지 않았다. Light 굵기 전환, 타이머 고정 폭, 실제 화면 캡처, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=skill tests=30 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 5
+
+---
+
+## FONT-07-03 Light 굵기 전환 적용
+**Timestamp**: 2026-12-16T14:00:00+09:00
+**User Input**: "Light 굵기 전환도 적용해줘"
+**AI Response**: FontService.use_light() 헬퍼를 추가하고, 설정 힌트·안내, 스킬 상세 본문·상태·초기화 라벨, 활성 스킬 슬롯, 저장고 요청 본문·목록 라벨, 증강 카드 설명에 Light 를 걸었다. 도감·던전 진행 바·엔딩·프롤로그는 범위 확인 전이라 보류했다. 검증은 자동 테스트만 했고, Light 적용 후 실제 화면 캡처와 설백 재검수는 미완료다. master 병합은 하지 않았다. 검증: augment 74/0, skill 30/0, storage 10/0, settings 16/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 6
+
+---
+
+## FONT-07-03 설백 의견 반영 (밝은 배경 본문 Light 유지, 핵심 수치 Bold)
+**Timestamp**: 2026-12-16T15:00:00+09:00
+**User Input**: "Claude 전달 의견: 밝은 배경의 본문은 Light를 유지한다. 전체 Bold 복원은 권장하지 않는다. 효과 증가량 및 필요 SP 등 핵심 수치에만 부분적으로 Bold를 적용하는 것을 권장한다."
+**AI Response**: 스킬 상세의 다음 레벨 (효과 증가량) 과 필요 SP 상태를 Bold 로 되돌리고, 나머지 본문은 Light 를 유지했다. 검증: skill 30/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 실제 원본 크기 가독성 검수는 미완료다. master 병합은 하지 않았다.
+**Context**: FONT-07-03 노드별 표 section 8
+
+---
+
+## FONT-07-03 최종 캡처 및 증강 화면 캡처 경로 조사
+**Timestamp**: 2026-12-16T16:00:00+09:00
+**User Input**: "응 그대로 캡처. 2번도 조사해봐"
+**AI Response**: 스킬 패널을 1280×720 원본으로 다시 캡처하고 상세 영역을 1:1 로 잘라 확인했다. 증강 화면은 tutorial_storage 방에서 GrowthUi.open_run_end 를 호출하면 던전 런 없이 제안 카드 3장이 캡처됨을 확인했다. 이전 중단 원인은 확정하지 못했다. before/after 증강 비교는 무작위 제안 때문에 무효이며 고정 시드가 필요하다. 사람의 최종 가독성 판정, 정산·게임 오버·엔딩·실제 전투 캡처, 설백 재검수, Codex QA, master 병합은 미완료다.
+**Context**: FONT-07-03 노드별 표 section 9
+
+---
+
+## FONT-07-03 증강 고정 시드 비교 (v2.2)
+**Timestamp**: 2026-12-16T17:00:00+09:00
+**User Input**: "증강 비교를 고정 시드로 다시 찍어줘"
+**AI Response**: 실제 게임과 같은 v2.2 모드 (reset_run(true), mark_pending(1)) 에서 RNG 시드를 고정해 전 (92f9400) 과 후 (e8a9279) 를 찍었다. 후를 두 번 찍어 결정성을 확인했다 (차이 없음). 전후 차이는 설명 문구 영역 (Light 전환) 뿐이다. 앞선 증강 캡처 (섹션 9) 가 v2.2 가 아닌 기존 카드 경로였음을 정정했다. 사람의 실제 크기 가독성 판정, 정산·게임 오버·엔딩·실제 전투 캡처, 설백 재검수, Codex QA, master 병합은 미완료다.
+**Context**: FONT-07-03 노드별 표 section 10
+
+---
+
+## FONT-07-03 설백 재검수 요청 문서 작성
+**Timestamp**: 2026-12-16T18:00:00+09:00
+**User Input**: "설백한테 재검수 요청하자"
+**AI Response**: Claude 가 설백에게 직접 메시지를 보낼 수단이 없어, 재검수 요청 문서 (FONT-07-03_Review_Request.md) 를 작성했다. 변경 목록, 검수 자료 위치, 검수 질문 5개, 범위 밖 항목을 담았다. 대표가 이 문서를 설백에게 전달해야 한다. 설백 판정 결과는 아직 없음. Codex QA, master 병합은 미완료.
+**Context**: FONT-07-03 설백 재검수 (디자인 판정)
+
+---
+
+## FONT-07-03 설백 디자인 재검수 보고서 수령
+**Timestamp**: 2026-12-16T19:00:00+09:00
+**User Input**: 설백 디자인 재검수 보고서 (935b6f69-FONT-07-03_Design_Review_Report.md) 전달
+**AI Response**: 판정은 디자인 방향 조건부 통과, 최종 승인 및 병합 보류. 권고는 P2 3건 (증강 설명 어절 줄바꿈, 핵심 수치 Bold·금색 유지, 회색 카드 Light 대상 확인) 과 자동 축소 하한 15px 유지. 재검수 조건 (42종 증강 설명, 저장고 긴급·일반 요청, 정산·게임오버·엔딩·실제 전투 캡처, Windows, Codex QA) 은 미충족. 보고서 사본은 aidlc-docs/font/FONT-07-03_Design_Review_Report_설백.md. 제품 코드는 변경하지 않음. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 결과
+
+---
+
+## FONT-07-03 설백 P2 권고 적용 (증강 줄바꿈, 금색 Bold 수치)
+**Timestamp**: 2026-12-16T20:00:00+09:00
+**User Input**: "P2 권고 적용해줘"
+**AI Response**: 증강 v2.2 카드 설명에 어절 단위 줄바꿈 (단어 결합 기호, 장문은 15px 에 안 들어가면 원래 방식으로 되돌림) 과 금색 Bold 수치를 적용했다. 회색 카드 Light 대상은 설백 확인이 필요해 보류. 검증: augment 74/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 증강 42종 전체 확인과 원본 크기 판정은 미완료. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 P2 권고
+
+---
+
+## FONT-07-03 최종 보고서 작성 (master 병합 보류)
+**Timestamp**: 2026-12-16T21:00:00+09:00
+**User Input**: "마스터병합하고 최종보고서 작성"
+**AI Response**: 최종 보고서 (FONT-07-03_Final_Report.md) 를 작성했다. master 병합은 하지 않았다. 설백 재검수 결과가 "최종 승인 및 병합 보류" 이고 Codex 독립 QA 가 미실행이라, 지시서의 병합 조건을 충족하지 않았기 때문이다. 대표 확인 후 병합 여부를 결정한다.
+**Context**: FONT-07-03 최종 보고 및 병합 조건 확인
+
+---
+
+## FONT-07-03 증강 42종 확인 및 저장고 요청 캡처
+**Timestamp**: 2026-12-16T22:00:00+09:00
+**User Input**: "2번하자...."
+**AI Response**: 증강 v2.2 42종의 설명 칸 맞음 검사 42/42 통과, 42장을 11 페이지로 캡처했다. 저장고 "용사의 마지막 요청" 화면을 1280×720 으로 캡처했다. 저장고 긴급 (제한 시간 있음) 과 일반 요청 상태는 캡처하지 못했다. 저장고 하단 여백과 분홍 사각형 원인은 미확인. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 조건 (증강 42종, 저장고 요청)
+
+---
+
+## FONT-07-03-R01 P3: 제한 시간 없음 라벨 15px
+**Timestamp**: 2026-12-16T23:00:00+09:00
+**User Input**: "제한 시간 없음 15px로 올려줘"
+**AI Response**: 저장고 요청 "제한 시간 없음" 라벨을 14px 에서 15px 로 올렸다 (storage_room.gd). 검증: TEST_ONLY=storage 10/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 캡처 재확인은 하지 않았다. master 병합 안 함.
+**Context**: FONT-07-03-R01 설백 P3 권고
+
+---
+
+## FONT-07-03 최종 보고서 갱신 (master 병합 완료 반영)
+**Timestamp**: 2026-12-17T10:00:00+09:00
+**User Input**: "최종 보고서 작성해"
+**AI Response**: 최종 보고서를 master 병합 완료 상태 (30c53fa) 와 설백 1차·R01 재검수 결과 기준으로 갱신했다. Codex 독립 QA, 회색 카드 Light 대상, 증강 카드 잘림 확인, 저장고 일반·긴급 요청, 정산·게임 오버·엔딩·실제 전투, 배포 QA 는 미완료로 남겼다.
+**Context**: FONT-07-03 최종 보고
