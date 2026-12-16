@@ -6162,3 +6162,11 @@ git diff --check 실행.
 **User Input**: "아니 보냈잖아!" (첨부 공식 페이지 캡처)
 **AI Response**: 이전 R05 기술 검증에서 캡처 내용을 열어 보지 않고 해시만 기록한 것을 정정. 캡처를 직접 확인한 결과: 공식 페이지에 TTF 윈도우용과 OTF 맥용 다운로드가 따로 있음, 미리보기의 BOLD·LIGHT 확인, 사용 조건 첫 항목 확인. 날짜와 전체 URL 은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R05 캡처 검토.
+
+---
+
+## FONT-02-R05 추가 캡처 검토 (45459.jpg)
+**Timestamp**: 2026-12-16T09:17:49+09:00
+**User Input**: 첨부 공식 페이지 캡처 (하단까지 스크롤된 화면)
+**AI Response**: 사용 조건 7개 항목 전부 확인, 정책 요약과 일치. 하단에 넥슨코리아 회사 정보 있음. 날짜, 전체 URL, 저작권 안내 전문은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토 추가.
