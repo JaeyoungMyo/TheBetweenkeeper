@@ -206,9 +206,13 @@ func _start_new_game() -> void:
 	DungeonManager.reset_run()
 	GameSession.continue_requested = false
 	if route["first"]:
-		# 최초 새 게임: (프롤로그) → 튜토리얼 자동 진입 → 튜토리얼 완료 뒤 던전 1
-		GameSession.after_tutorial_scene = GAME_SCENE
-		var target: String = PrologueRoute.HOST_SCENE if route["prologue"] else PrologueRoute.TUTORIAL_SCENE
+		# 새 게임: (프롤로그) → (튜토리얼) → 던전 1. 프롤로그 · 튜토리얼 각각 기록이 있으면 건너뛴다 (T09 정책 표)
+		var target: String = PrologueRoute.GAME_SCENE
+		if route["prologue"]:
+			target = PrologueRoute.HOST_SCENE
+		elif route["tutorial"]:
+			target = PrologueRoute.TUTORIAL_SCENE
+		GameSession.after_tutorial_scene = GAME_SCENE if target != PrologueRoute.GAME_SCENE else ""
 		get_tree().change_scene_to_file(target)
 		return
 	GameSession.after_tutorial_scene = ""

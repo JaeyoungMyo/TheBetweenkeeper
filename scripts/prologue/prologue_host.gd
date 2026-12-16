@@ -1,6 +1,8 @@
-# 프롤로그 호스트 (P-04): 재생기를 띄우고 종료 신호 1회를 받아 튜토리얼로 한 번만 넘긴다.
+# 프롤로그 호스트 (P-04): 재생기를 띄우고 종료 신호 1회를 받아 다음 씬 (튜토리얼 또는 던전 1) 으로 한 번만 넘긴다.
 # 완료 · 스킵은 시청 표시를 남기고, 오류는 표시를 남기지 않고 기록만 한다. 오류여도 튜토리얼로 간다.
 extends Node
+
+const PrologueRoute := preload("res://scripts/prologue/prologue_route.gd")
 
 const PLAYER_SCENE := "res://scenes/prologue/prologue.tscn"
 const TIMELINE_SCRIPT := "res://scripts/prologue/prologue_player.gd"
@@ -35,7 +37,11 @@ func _on_finished(reason: String) -> void:
 	if act["log"] != "":
 		_log(act["log"])
 	BgmService.set_suspended(false)
-	get_tree().change_scene_to_file("res://scenes/storage/tutorial_storage.tscn")
+	# TUT-PLAY-01-02-R02 T09: 튜토리얼 완료 기록이 있으면 튜토리얼을 다시 열지 않고 던전 1 로 간다 (새 게임 초기화는 호스트 전에 끝나 있다)
+	var next_scene: String = PrologueRoute.after_prologue_scene()
+	if next_scene == PrologueRoute.GAME_SCENE:
+		GameSession.after_tutorial_scene = ""
+	get_tree().change_scene_to_file(next_scene)
 
 
 static func _log(line: String) -> void:

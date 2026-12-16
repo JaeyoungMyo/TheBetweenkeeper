@@ -15,9 +15,33 @@ func test_empty_trace_is_first_run_with_prologue() -> void:
 
 
 func test_each_progress_trace_marks_existing_user() -> void:
-	for key in ["save", "settlement", "tutorial", "meta"]:
+	for key in ["save", "settlement", "meta"]:
 		var r: Dictionary = load(ROUTE).judge({key: true})
-		expect(r["first"] == false and r["prologue"] == false, "trace %s -> existing user" % key)
+		expect(r["first"] == false and r["prologue"] == false and r["tutorial"] == false, "trace %s -> existing user" % key)
+
+
+## T09 확정 정책 표: 프롤로그 시청 기록과 튜토리얼 완료 기록은 독립이다
+func test_policy_table_combinations() -> void:
+	var route = load(ROUTE)
+	var none: Dictionary = route.judge({})
+	expect(none["prologue"] == true and none["tutorial"] == true, "no seen, no tutorial -> prologue, tutorial, dungeon 1")
+	var tut_only: Dictionary = route.judge({"tutorial": true})
+	expect(tut_only["prologue"] == true and tut_only["tutorial"] == false, "no seen, tutorial done -> prologue, dungeon 1")
+	var seen_only: Dictionary = route.judge({"seen": true})
+	expect(seen_only["prologue"] == false and seen_only["tutorial"] == true, "seen, no tutorial -> tutorial, dungeon 1")
+	var both: Dictionary = route.judge({"seen": true, "tutorial": true})
+	expect(both["prologue"] == false and both["tutorial"] == false and both["first"] == true, "seen and tutorial done -> dungeon 1 direct")
+
+
+func test_after_prologue_scene_follows_tutorial_record() -> void:
+	var save = _save()
+	var original: String = save.settings_path
+	save.settings_path = "user://test_t09_settings.cfg"
+	save.clear_tutorial_done()
+	expect(load(ROUTE).after_prologue_scene() == load(ROUTE).TUTORIAL_SCENE, "no tutorial record -> tutorial after prologue")
+	save.mark_tutorial_done()
+	expect(load(ROUTE).after_prologue_scene() == load(ROUTE).GAME_SCENE, "tutorial record -> dungeon 1 after prologue")
+	save.settings_path = original
 
 
 func test_seen_flag_alone_skips_prologue_but_keeps_tutorial_auto() -> void:
