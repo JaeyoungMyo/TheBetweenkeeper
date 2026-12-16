@@ -6227,3 +6227,11 @@ git diff --check 실행.
 **User Input**: "나머지 크기 조정 적용해줘"
 **AI Response**: 노드별 표 기준으로 스킬 구매 버튼 23→22, 스킬 상세 이름 30→24, 설정 힌트 14→15, 저장고 목록 라벨 13→15 를 바꾸고, 메인 메뉴 캡션과 스킬 자동 축소 하한을 1px 에서 15px 로 올렸다. 엔딩·프롤로그·튜토리얼 진행 바는 타 팀 소관이라 건드리지 않았다. Light 굵기 전환, 타이머 고정 폭, 실제 화면 캡처, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=skill tests=30 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
 **Context**: FONT-07-03 노드별 표 section 5
+
+---
+
+## FONT-07-03 Light 굵기 전환 적용
+**Timestamp**: 2026-12-16T14:00:00+09:00
+**User Input**: "Light 굵기 전환도 적용해줘"
+**AI Response**: FontService.use_light() 헬퍼를 추가하고, 설정 힌트·안내, 스킬 상세 본문·상태·초기화 라벨, 활성 스킬 슬롯, 저장고 요청 본문·목록 라벨, 증강 카드 설명에 Light 를 걸었다. 도감·던전 진행 바·엔딩·프롤로그는 범위 확인 전이라 보류했다. 검증은 자동 테스트만 했고, Light 적용 후 실제 화면 캡처와 설백 재검수는 미완료다. master 병합은 하지 않았다. 검증: augment 74/0, skill 30/0, storage 10/0, settings 16/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 6
