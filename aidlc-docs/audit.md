@@ -6299,3 +6299,11 @@ git diff --check 실행.
 **User Input**: "2번하자...."
 **AI Response**: 증강 v2.2 42종의 설명 칸 맞음 검사 42/42 통과, 42장을 11 페이지로 캡처했다. 저장고 "용사의 마지막 요청" 화면을 1280×720 으로 캡처했다. 저장고 긴급 (제한 시간 있음) 과 일반 요청 상태는 캡처하지 못했다. 저장고 하단 여백과 분홍 사각형 원인은 미확인. master 병합 안 함.
 **Context**: FONT-07-03 설백 재검수 조건 (증강 42종, 저장고 요청)
+
+---
+
+## FONT-07-03-R01 P3: 제한 시간 없음 라벨 15px
+**Timestamp**: 2026-12-16T23:00:00+09:00
+**User Input**: "제한 시간 없음 15px로 올려줘"
+**AI Response**: 저장고 요청 "제한 시간 없음" 라벨을 14px 에서 15px 로 올렸다 (storage_room.gd). 검증: TEST_ONLY=storage 10/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 캡처 재확인은 하지 않았다. master 병합 안 함.
+**Context**: FONT-07-03-R01 설백 P3 권고

@@ -156,7 +156,7 @@ func _build_last_request_layer() -> void:
 		[str(tx.get("request_title", "용사의 마지막 요청")), 22, Color(1.0, 0.86, 0.45)],
 		[str(tx.get("request_msg", "이번에는 네가 필요해.")), 18, Color(0.95, 0.92, 1.0)],
 		[str(tx.get("request_target", "아공간 관리인 × 1")), 16, Color(0.85, 0.8, 0.95)],
-		["제한 시간 없음", 14, Color(0.7, 0.7, 0.8)],
+		["제한 시간 없음", 15, Color(0.7, 0.7, 0.8)],
 	]:
 		var lab := Label.new()
 		lab.text = pair[0]
