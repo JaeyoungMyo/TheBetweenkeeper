@@ -6722,3 +6722,11 @@ git diff --check 실행.
 **User Input**: "FONT-07-04-R01 추가 요구사항: 원본 TTF 와 저작권 안내를 Git 프로젝트 내부에 포함, tools/run_game 과 에디터 모두 자동 로드, 배포 빌드 자동 동봉, 시스템 폰트 설치 불필요, 라이선스 고지 준수"
 **AI Response**: 원본 TTF 두 개 (SHA-256 일치 확인) 와 저작권 고지 (fonts/Maplestory/LICENSE_NOTICE.md) 를 저장소 res://fonts/Maplestory/ 에 넣었다. font_service.gd 는 res:// 에서 바이트를 읽어 로드한다 (에디터, run_game, 배포 빌드 공통). Windows export 프리셋 (export_presets.cfg) 으로 pck 에 원본과 고지가 들어감을 확인했다 (--export-pack). .gitignore 의 제외 규칙은 제거했다. 검증: TEST_ONLY=font_service 3/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. 미확인: 넥슨 정책 원문과 전체 저작권 고지 문구, 공식 zip 서버 해시, 다운로드 날짜·URL 증빙, Windows 실기기 실행 (사용자 PC 확인 필요).
 **Context**: FONT-07-04-R01 (추가 요구) — 기존 "원본 외부 동봉" 방식을 대표 요구로 변경
+
+---
+
+## F1 디버그: 증강 선택창 열기 · 메인 메뉴 도감 모두 채우기
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "이거말고 게임내에서 f1 디버그에서 증강선택창 열리게 해줘. 그리고 메인창에서 f1으로 도감 모두채우기도 만들어줘"
+**AI Response**: 게임 안 F1 디버그 메뉴에 "증강 선택창 열기 (던전 끝 제안)" 버튼을 추가했다 (제안이 없으면 안내 문구만 표시, 고르거나 넘기면 판 정산 없이 닫힘). 메인 메뉴 F1 디버그에 "도감 모두 채우기" 버튼을 추가했다 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각을 빠진 것만 넣고 한 번 저장). 바꾼 파일: scripts/ui/debug_menu.gd, 버전 0.19.2 (project.godot, 기획서 머리말 · 변경 기록, TEST.md, aidlc-state.md). 검증: 전체 테스트 결과는 ship.sh 실행 기록 참고.
+**Context**: 일반 수정 요청 (디버그 기능, 패치 버전 0.19.2)

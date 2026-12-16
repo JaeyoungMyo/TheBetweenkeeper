@@ -45,7 +45,7 @@ func test_debug_menu_opens_from_main_menu() -> void:
 	expect(not dbg.panel.visible, "debug panel starts hidden")
 	dbg.panel.show()
 	expect(dbg.panel.visible and dbg.menu_mode, "debug menu opens in main menu (F1 toggles the same panel)")
-	expect(dbg.panel.get_child(0).get_child_count() == 3, "only menu-safe actions (%d)" % dbg.panel.get_child(0).get_child_count())
+	expect(dbg.panel.get_child(0).get_child_count() == 4, "only menu-safe actions (디버그 던전 · SP · 도감 모두 채우기 · 완전 초기화) (%d)" % dbg.panel.get_child(0).get_child_count())
 	menu.free()
 
 
