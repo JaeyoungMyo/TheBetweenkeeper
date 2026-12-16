@@ -6812,3 +6812,11 @@ git diff --check 실행.
 **User Input**: "CODEX-01-R03 스킬 자산 폴더 최종 통합. art/ui/skill_book/ 및 art/ui/skill_screen/ 을 art/ui/skill/ 로 통합한다. 실기 검증 (도감 스킬 탭, 인게임 우측 하단 스킬 HUD, 스킬트리) 과 스크린샷 증빙을 포함한다."
 **AI Response**: 두 폴더 107개 항목을 art/ui/skill/ 아래 icons · states · panels · buttons · source 로 git mv 이동 (이름 충돌 · 동일 내용 없음, UID 유지). 스킬 그림은 SkillPanel.icon_path 한 곳에서 (스킬북 · 도감 · V2.2 증강 카드 fallback · HUD). HUD 액티브 칸은 구형 art/ui/active_skill 대신 같은 공급원을 쓰고 time_stop 은 전용 그림 사용. 보존: art/ui/active_skill (스킬 그림과 중복 아님, 참조 해제, 범위 밖이라 보고). 실기: Xvfb 에서 실제 Godot 화면 캡처 (도감 스킬 탭 · 보관실 HUD 준비 · 쿨타임 · 스킬트리 구매 전후). 검증: 27종 경로 존재, 전체 회귀 tests=659 failed=0. 버전 0.19.5. 화면 결함 (HUD 맨 왼쪽 칸 장식 울타리 가림) 은 master 기준 캡처에서도 동일하여 범위 밖 기존 결함으로 보고.
 **Context**: CODEX-01-R03 (스킬 자산 폴더 최종 통합), 일반 수정 요청
+
+---
+
+## CODEX-01-R04 HUD 가림 수정 · 최종 검증 증빙
+**Timestamp**: 2026-12-16T18:14:48+09:00
+**User Input**: "CODEX-01-R04 HUD 수정 및 최종 검증 지시서. 최종 보고서 작성."
+**AI Response**: 우측 하단 액티브 스킬 칸의 대시 아이콘 · Shift 안내가 던전 진행 바 장식에 가려지던 문제를 레이어로 해결. 스킬 칸 노드만 CanvasLayer 3 (던전 UI 는 CanvasLayer 2) 로 옮겼고 좌표 (RIGHT_BOTTOM 1268,710) 와 간격은 그대로. 진행 바 원화 · 다른 HUD 변경 없음. 실제 게임 씬 (game.tscn) 에서 캡처해 가림 해소 확인. 27종 전체 획득 도감, 미획득 물음표, 스킬트리 구매 전후, HUD 5종 준비 및 쿨타임 증빙. 테스트 결과와 캡처 기준 SHA 는 보고서 참조. 병합 승인 없음. 버전 0.19.6.
+**Context**: CODEX-01-R04 (HUD 수정 및 최종 검증), 일반 수정 요청

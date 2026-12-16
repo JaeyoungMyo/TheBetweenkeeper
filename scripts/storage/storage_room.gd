@@ -356,7 +356,12 @@ func _build_ui() -> void:
 	skill_bar.has_skill = Callable(self, "_has_active_skill")
 	skill_bar.cooldown_of = Callable(self, "_active_cooldown")
 	skill_bar.use_skill = Callable(self, "use_active_skill")
-	layer.add_child(skill_bar)
+	# 던전 진행 바 (DungeonUi, CanvasLayer 2) 의 장식 위에 그린다. 좌표는 그대로, 그리는 층만 올린다 (R04)
+	var skill_layer := CanvasLayer.new()
+	skill_layer.name = "ActiveSkillLayer"
+	skill_layer.layer = 3
+	add_child(skill_layer)
+	skill_layer.add_child(skill_bar)
 	_make_bag_button(layer)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
