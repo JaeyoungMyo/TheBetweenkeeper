@@ -118,17 +118,13 @@ const TUT_GOAL_TEXTS := [
 	"선반에서 아이템 꺼내기",
 	"긴급 요청 물품 꺼내기",
 	"회복약 전달하기",
-	"선반에서 빵 꺼내기",
-	"빵 전달하기",
 	"용사의 수면 시간",
 	"아이템 판매하기",
 	"추가 물품 정리하기",
-	"요청받은 빵 꺼내기",
-	"빵 전달하기",
 	"정식 관리인 임명",
 	"가이드와 작별 인사",
 	"첫 출근 준비 완료",
-]  # TUT-GOAL-BANNER 확정 문구 (S00~S19)
+]  # TUT-GOAL-BANNER 확정 문구 (일반 빵 요청 제거 후 16단계)
 const TUT_DIALOGUE_X := 28.0
 const TUT_DIALOGUE_Y := 86.0
 const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
@@ -313,17 +309,12 @@ func _build_steps() -> Array:
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.\n요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
-	# 2-2. 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 를 쓰고 UI 라벨은 기존 요청 표시를 그대로 따른다
-	s.append({"hud": "urgent", "text": "이번에는 [b]빵[/b] 한 개를 요청받았다옹. 선반에서 빵을 꺼내 포탈로 전달해 보자냥.", "enter": func() -> void: _ensure_exists("bread"); _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
-	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	# 3. 수면
 	s.append({"pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
 	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	# CH06: 판매 후 추가 입고 (독립 사건) → 일반 요청 1회 (실제 요청 경로) → 정식 관리인 완료
 	s.append({"text": "용사님이 추가 물품을 가져왔다냥! 바닥에 떨어진 [b]빵[/b] 을 선반에 정리해 보자옹.", "enter": func() -> void: _spawn_extra_bread(), "check": func() -> bool: return _stored_kind("bread"), "target": "bread"})
-	s.append({"text": "새로 정리한 빵으로 [b]일반 요청[/b] 이 들어왔다옹. 빵을 꺼내 포탈로 전달해 보자냥!", "enter": func() -> void: _spawn_bread_quest(), "check": func() -> bool: return _carrying("bread"), "target": "bread"})
-	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
 	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})
@@ -534,25 +525,10 @@ func _spawn_potion_quest() -> void:
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": practice_limit(_attempt), "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 
 
-## 일반 요청 (빵 1개): 기존 요청 경로 (quest_spec) 에 고정 줄만 빵으로 바꾼다. 물품은 새로 만들지 않는다
-func _spawn_bread_quest() -> void:
-	_quest_kind = "bread"
-	var spec: Dictionary = DungeonManager.flow.quest_spec()
-	spec["quantity"] = 1
-	spec["line_max"] = 1
-	spec["alarm"] = false  # 튜토리얼 일반 요청: 무경보 (사이렌 · 긴급 BGM 없음)
-	spec["fixed_lines"] = [{"item_kind": "bread", "required": 1}]
-	DungeonManager.spawn_quest_now(spec)
-
-
 ## 재도전: 직전에 실패한 요청 종류를 다시 낸다
 func _retry_spawn() -> void:
-	if _quest_kind == "bread":
-		_ensure_exists("bread")
-		_spawn_bread_quest()
-	else:
-		_ensure_exists("potion_hp")
-		_spawn_potion_quest()
+	_ensure_exists("potion_hp")
+	_spawn_potion_quest()
 
 
 ## 실습 긴급 요청 제한 시간 (n 번째 도전): 1 · 2 번째 20초, 3 번째 이후 30초
