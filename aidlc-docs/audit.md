@@ -6322,3 +6322,120 @@ git diff --check 실행.
 **User Input**: "계속 진행해줘"
 **AI Response**: 실입력 드라이버 (scratchpad 전용, 저장소 밖) 를 S10 이후까지 확장: 빵 요청 전달 (10·11·15·16), 수면 대기 (12), 마을 판매 (13: 방어구 · 무기 꺼내 포탈), 추가 빵 줍기 · 보관 (14), 대사 넘김 (17–19). 결과: 실입력으로 마지막 대사 (S19 "아, 참고로 월급은 없다냥!") 도달, 화면에 "시작" 버튼 대기. 저장소 코드 변경 없음. 남은 것: "시작" 버튼 누르기 (던전 진입) 는 실행하지 않음. 캡처는 scratchpad qa2-out/qa2/final.png.
 **Context**: TUT-UI-04 1차 제출용 실입력 진행 (예외 승인 범위), 일반 수정 요청 아님
+## FONT-01 기존 폰트 및 적용 현황 전수조사
+**Timestamp**: 2026-12-16T07:35:59+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/8c581581-FONT-01_Instruction.md"
+**AI Response**: 지시서 FONT-01 에 따라 조사만 수행. 기준 브랜치 claude/pensive-goldberg-ygj9ma, 기준 SHA 566ab27 (origin/master 와 동일). 결과: 폰트 파일 · Godot Theme · project.godot 기본 폰트 · 씬 font 오버라이드 모두 0건. 글꼴은 엔진 기본값 + 시스템 폴백에 의존. 화면 캡처 8장 (1280x720, Xvfb), 도감 캡처는 실패해 제외. 바꾼 파일: aidlc-docs/font/FONT-01_Report.md, aidlc-docs/font/FONT-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · 리소스 변경 없음. 테스트: 문서만 변경이라 생략 (CLAUDE.md 규칙). 남은 것: 전투 · 정산 · 게임 오버 · 증강 등 화면 캡처, 엔딩 겹침 재현, 한글 글리프 출처 확인 (FONT-02).
+**Context**: FONT-01 (기준일 2026-12-16). 후속 FONT-02 라이선스 검증, FONT-03 비교 시안. 일반 수정 요청 아님, 지시서 업무.
+
+---
+
+## FONT-02 Claude 담당: FONT-01-R01 보완 및 기술 검증
+**Timestamp**: 2026-12-16T07:52:37+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/9272f03d-FONT-02_Instruction.md"
+**AI Response**: 지시서 FONT-02 의 Claude 담당분 수행. 엔진 기본 폰트는 Open Sans SemiBold 이며 한글 글리프가 없음 (런타임 확인). 캡처 환경 한글은 시스템 폴백으로 표시되나 실제 파일은 미확인 (fontconfig 기준 WenQuanYi Zen Hei). 추가 캡처: 도감 (c01), 튜토리얼 전체 흐름 1280x720 15 프레임, 텍스트 스트레스 샘플 (c10). 증강 · 정산 · 게임오버 · 요청 · 엔딩 진행은 미확보 (증강 캡처 호출 120초 초과로 강제 종료, 나머지는 진행 조건 미충족). 바꾼 파일: aidlc-docs/font/FONT-01-R01_Report.md, FONT-01-R01_Visual_Evidence.zip, FONT-02_Technical_Review.md, aidlc-docs/audit.md. 제품 코드 · UI · 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서 · 증거만 변경이라 생략. 남은 것: 세린 라이선스 검증, 미확보 화면 캡처, Windows 실기, P-3 엔딩 정상 경로 재현.
+**Context**: FONT-02 (Claude 담당). 기준 FONT-01 판정 조건부 통과.
+
+---
+
+## FONT-02-R01 Claude 담당: 후보 폰트 실물 검증 및 FONT-03 준비 샘플
+**Timestamp**: 2026-12-16T08:26:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/b3aad30e-FONT-02-R01_Instruction.md"
+**AI Response**: Pretendard · Galmuri 공식 저장소 원본을 git clone 으로 확보, SHA256 · name ID · 굵기 · fsType · 글리프 누락 검사 완료 (한글 완성형 11172 전부 포함, 게임 사용 한글 738종 누락 0). 기호 6종 (─ ▦ ◈ ✔ ✦ ➜) 누락으로 폴백 필요. 격리 Godot 에서 import 와 비교 샘플 1장 (O · A · B-b · Galmuri11) 렌더 성공. 메이플스토리체 · 던파 비트비트체 V2 는 배포처 네트워크 차단으로 미확보, 공식 정책 원문 스냅샷 미확보, Open Sans 정확한 버전과 실제 시스템 폴백 명칭 미확정, Windows 실기 미실행. FONT-01-R01 의 추가 화면 캡처는 이번 라운드 미실시. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Report.md, FONT-02-R01_License_Evidence.md, FONT-02-R01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 원화 · 폰트 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서와 증거만 변경이라 생략.
+**Context**: FONT-02-R01 (Claude 담당). 세린 담당 라이선스 검증과 FONT-03 게이트는 별도.
+
+---
+
+## FONT-02-R01 추가: 메이플스토리 업로드 파일 검증 (보류)
+**Timestamp**: 2026-12-16T08:50:20+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/24c4a331-MaplestoryFont_TTF.zip"
+**AI Response**: 업로드 zip 을 격리 폴더에 풀어 메타데이터와 글리프를 확인. Bold (700), Light (300) 2개, 한글 완성형 전부 포함, fsType 8. 저작권 NEXON-Maplestory, 상표 고지 있음, 라이선스 텍스트와 name 13·14 없음. 권리 근거를 확인하지 못해 게이트는 보류. 원본 TTF 는 저장소에 커밋하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Maplestory_Addendum.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R01 추가 (메이플스토리 후보, 권리 보류).
+
+---
+
+## FONT-02-R02 메이플스토리체 라이선스 확인 (조건부 통과)
+**Timestamp**: 2026-12-16T08:52:20+09:00
+**User Input**: "FONT-02-R02 — 메이플스토리체 라이선스 확인 ... 공식 정책 요약 ... 넥슨공식싸이트에서 찾았어" (앵보 정책 요약 및 판정 문구)
+**AI Response**: 앵보가 제공한 넥슨 공식 정책 요약을 기록. Claude 는 공식 원문을 직접 열지 못함 (도메인 차단). 격리 Godot import 는 성공, 원본 TTF 해시 불변 확인. Godot export 는 템플릿 부재로 미실행. 공식 배포본 해시 대조, 저작권 안내 전문, 원문 스냅샷이 없어 최종 통과는 보류하고 조건부 통과로 기록. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인, 1팀 앵보 지시).
+
+---
+
+## FONT-02-R02 추가 검증: Godot export (최종 통과 보류 유지)
+**Timestamp**: 2026-12-16T09:01:11+09:00
+**User Input**: "아...일단 해주면 안되?"
+**AI Response**: Godot 4.7.2 export 템플릿을 설치하고 격리 프로젝트에서 Linux pack 을 내보냄 (저장소 밖). 결과: 패키지에 원본 TTF 바이트가 들어가지 않고 임포트된 .fontdata 만 들어감. include_filter 로 원본을 넣는 시도는 실패. 공식 배포본 해시 대조와 저작권 안내 전문이 없어 최종 통과는 하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인).
+
+---
+
+## FONT-02-R02 추가 증거 검토 (조건부 통과 유지)
+**Timestamp**: 2026-12-16T09:01:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/28873bd7-FONT-02-R02_License_Evidence.zip"
+**AI Response**: 업로드 증거 ZIP 을 격리 폴더에 풀어 검토. 정책 캡처 (WebP 로 확인, .jpg 확장자 불일치) 와 전사본은 일치. 출처 URL · 날짜는 캡처에 없고, 공식 서버 해시는 대조하지 않음. 저작권 안내 전문 미확보. 최종 통과는 하지 않고 조건부 통과 유지. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Evidence_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 증거 ZIP 과 TTF 는 저장소에 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 추가 증거 검토.
+
+---
+
+## FONT-02-R03 교차 검증 (설백 실물 검수 재확인)
+**Timestamp**: 2026-12-16T09:07:22+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/f0544976-FONT-02-R03_Art_Review.md"
+**AI Response**: 설백 보고서의 ZIP CRC, 크기, SHA256, cmap, 한글·자모·ASCII 커버리지, name ID 13 유무를 독립 재검증. 전 항목 일치. 최종 게이트는 보류 유지 (공식 서버 해시, 라이선스 원문, 저작권 안내 전문, export 설계 미충족). 바꾼 파일: aidlc-docs/font/FONT-02-R03_Cross_Check.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 파일 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R03 교차 검증.
+
+---
+
+## FONT-02-R05 메이플스토리 원본 외부 동봉 기술 검증 (Linux)
+**Timestamp**: 2026-12-16T09:14:00+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/4e97bffc-FONT-02-R05_Claude_Handoff.zip"
+**AI Response**: 대표 승인된 외부 원본 동봉 방식을 격리 프로젝트의 Linux 검증 빌드로 확인. 실행 파일 기준 경로에서 Bold 700, Light 300 원본 로드 성공, 작업 디렉터리를 바꿔도 동작, 빌드 전후 해시 일치, pck 에 원본 바이트 없음. 원본 누락 시 로그만 남기고 기본 폰트로 조용히 대체됨 (제품 구현 필요). 라이선스 파일은 전사본이라 저작권 안내 전문 미충족. Windows, Steam 미실행. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Technical_Report.md, aidlc-docs/font/FONT-02-R05_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 타이틀 로고 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함 (승인 전). 테스트 생략 (문서와 검증 빌드, 제품 테스트 대상 없음).
+**Context**: FONT-02-R05 (대표 승인 범위 내 기술 검증).
+
+---
+
+## FONT-02-R05 캡처 검토 (45161.jpg 내용 확인)
+**Timestamp**: 2026-12-16T09:16:37+09:00
+**User Input**: "아니 보냈잖아!" (첨부 공식 페이지 캡처)
+**AI Response**: 이전 R05 기술 검증에서 캡처 내용을 열어 보지 않고 해시만 기록한 것을 정정. 캡처를 직접 확인한 결과: 공식 페이지에 TTF 윈도우용과 OTF 맥용 다운로드가 따로 있음, 미리보기의 BOLD·LIGHT 확인, 사용 조건 첫 항목 확인. 날짜와 전체 URL 은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토.
+
+---
+
+## FONT-02-R05 추가 캡처 검토 (45459.jpg)
+**Timestamp**: 2026-12-16T09:17:49+09:00
+**User Input**: 첨부 공식 페이지 캡처 (하단까지 스크롤된 화면)
+**AI Response**: 사용 조건 7개 항목 전부 확인, 정책 요약과 일치. 하단에 넥슨코리아 회사 정보 있음. 날짜, 전체 URL, 저작권 안내 전문은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토 추가.
+
+---
+
+## 메이플스토리 서체 제품 적용 (대표 승인, FONT-02-R05)
+**Timestamp**: 2026-12-16T09:21:41+09:00
+**User Input**: "제품 적용 승인해" (대표 승인 메시지, 같은 대화에서 "내가 대표라고" 로 확인)
+**AI Response**: 원본 Bold · Light 를 실행 파일 옆 fonts/Maplestory/ 에서 읽어 기본 글꼴로 설정 (autoload/font_service.gd). 원본이 없으면 push_error 와 화면 안내 표시, 조용한 대체 없음. 단위 테스트 2건 추가 (누락 경로). 버전 0.19.0 → 0.19.1. 원본 TTF 는 저장소에 넣지 않음. 미충족으로 남는 것: 공식 서버 해시 대조, 저작권 안내 전문, Windows 실기, Godot export 의 원본 바이트 유지 (배포 시 fonts/Maplestory 복사 필요, export 설정 없음), 기호 ✔ ✦ ➜ ↳ – 는 Maplestory 에 없어 엔진 폴백. 바꾼 파일: autoload/font_service.gd, project.godot, tests/run_tests.gd, tests/unit/test_font_service.gd, TEST.md, aidlc-docs/aidlc-state.md, 기획서 (버전 절), aidlc-docs/audit.md. 테스트: TEST_ONLY=font_service 2/0 통과. 전체 검증은 tools/ship.sh 에서 실행.
+**Context**: FONT-02-R05 제품 적용. 대표 승인 후 적용, 미충족 항목은 대표 승인 범위에서 기록.
+
+---
+
+## 메이플스토리 서체 최종 보고서
+**Timestamp**: 2026-12-16T09:29:35+09:00
+**User Input**: "최종 보고서 작성"
+**AI Response**: FONT-01 부터 제품 적용까지의 경과, 최종 게이트 현황 (미충족 G-1 ~ G-4, 미실행 G-5 ~ G-6), 변경 내역, 배포 체크리스트를 aidlc-docs/font/FONT_Final_Report.md 에 정리. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: 메이플스토리 서체 적용 최종 기록.
+
+---
+
+## FONT-07-01 폰트 적용 후 전체 화면 캡처
+**Timestamp**: 2026-12-16T09:37:34+09:00
+**User Input**: "FONT-07-01 — 폰트 적용 후 전체 화면 캡처" (기준 master c0ba97a)
+**AI Response**: 격리 클론에서 메이플스토리 원본을 복사해 캡처. 메인 메뉴, 설정, 스킬, 도감, 팝업, 프롤로그, 튜토리얼 13단계 (정상 입력), 창고와 던전 HUD, 엔딩 (직접 로드), 합성 화면 (긴 텍스트, 특수기호, 실제 증강 카드) 확보. 요청, 증강 선택, 정산, 게임오버, 엔딩 진행은 판 진행 경로 미실행으로 미확보. 엔딩 직접 로드에서 줄 겹침 관찰. 바꾼 파일: aidlc-docs/font/FONT-07-01_Report.md, aidlc-docs/font/FONT-07-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI 변경 없음. 원본 TTF 커밋하지 않음. 테스트 생략 (문서와 증거만 변경).
+**Context**: FONT-07-01 (폰트 적용 후 캡처).
+
+---
+
+## 메이플스토리 서체 최종 결과 보고서 (md · zip)
+**Timestamp**: 2026-12-16T09:41:39+09:00
+**User Input**: "일단 이까지하고 최종 결과보고 zip이랑 md로 제공해줘"
+**AI Response**: 전 과정 결과를 aidlc-docs/font/FONT_RESULT_FINAL.md 로 정리하고 주요 증거 ZIP 을 묶어 제공. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: 메이플스토리 서체 최종 결과.
