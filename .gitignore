@@ -15,3 +15,6 @@ assets
 
 # 밸런스 시뮬 실행 중 생기는 Godot 번역 바이너리 (커밋 대상 아님)
 *.translation
+
+# Godot 내보내기 산출물 (CLEAN-01-02)
+build/

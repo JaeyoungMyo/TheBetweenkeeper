@@ -23,7 +23,7 @@ glossy top edge, empty flat center for icon and text, transparent background, no
 - open: `{STATE}` = blue-violet with a soft bright blue border
 - learned: `{STATE}` = gold-purple with a warm gold glow
 
-저장: `art/ui/skill_screen/node_locked.png`, `node_open.png`, `node_learned.png`
+저장: `art_source/ui/skill_screen/node_locked.png`, `node_open.png`, `node_learned.png`
 
 ## 2. 선택 테두리 (키보드로 고른 노드를 감싸는 링)
 
@@ -41,7 +41,7 @@ small game UI pip, filled glowing gold circle with dark outline, transparent bac
 ```
 small game UI pip, empty dark purple circle with thin grey outline, transparent background, 32x32
 ```
-저장: `art/ui/skill_screen/pip_on.png`, `pip_off.png`
+저장: `art_source/ui/skill_screen/pip_on.png`, `pip_off.png`
 
 ## 4. 스킬 아이콘 (18종, 각 128 x 128)
 
@@ -83,7 +83,7 @@ large game UI info panel background, deep purple glossy inner area, thin gold in
 dark outline, small gold corner ornaments, flat calm center for text, transparent outside corners,
 no text
 ```
-저장: `art/ui/skill_screen/detail_panel.png`
+저장: `art_source/ui/skill_screen/detail_panel.png`
 
 ## 6. 열 제목 장식 (3묶음 제목 밑줄, 200 x 24)
 
@@ -91,7 +91,7 @@ no text
 thin decorative divider line for a game UI section title, gold ornament at both ends,
 small purple diamond in the middle, transparent background, no text
 ```
-저장: `art/ui/skill_screen/column_divider.png`
+저장: `art_source/ui/skill_screen/column_divider.png`
 
 ## 7. 연결선 (선행 관계 선, 세로 · 가로 2종) — 선택 사항
 
@@ -108,4 +108,4 @@ thin glowing gold line segment, vertical and horizontal versions, soft glow, tra
 
 ---
 
-저장 원칙: 원본 여러 후보는 `art/ui/skill_screen/source/` 에 보관하고, 게임에 쓰는 파일은 위 이름으로 둔다.
+저장 원칙: 원본 여러 후보는 `art_source/ui/skill_screen/source/` 에 보관하고, 게임에 쓰는 파일은 위 이름으로 둔다.
