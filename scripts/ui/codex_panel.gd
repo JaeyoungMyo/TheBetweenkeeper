@@ -17,6 +17,7 @@ const SCROLL_DESC := {
 	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
 }
 const ART := "res://art/ui/skill_screen/"
+const AUGMENT_ICON_DIR := "res://art/ui/augment_v22/icons/"
 const CELL := 64.0
 const COLUMNS := 9
 const GOLD := Color(1, 0.92, 0.65)
@@ -24,13 +25,6 @@ const LAVENDER := Color(0.88, 0.84, 1.0)
 const DIM := Color(0.6, 0.57, 0.7)
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "재료", "주문서"]
-## 증강 아이콘: 같은 효과의 스킬 그림을 빌려 쓴다
-const AUGMENT_ICON := {
-	"speed": "speed", "shelf_add": "shelf_skill", "slot_add": "slot_skill",
-	"bag_add": "bag_skill", "bag_add_rare": "bag_skill", "bag_add_epic": "bag_skill",
-	"floor_add": "floor_skill", "quest_time_add": "time_bonus", "collapse_add": "fail_limit",
-	"pickup_range": "pickup_skill", "pickup_range_rare": "pickup_skill",
-}
 const RARITY := {"normal": ["노말", Color(0.75, 0.75, 0.8)], "rare": ["레어", Color(0.45, 0.7, 1.0)], "epic": ["에픽", Color(0.85, 0.5, 1.0)]}
 
 var _tab := 0
@@ -305,7 +299,7 @@ func _build_entries() -> Array:
 				var id := str(a["id"])
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
-					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _png(str(AUGMENT_ICON.get(id, ""))), "drawn": str(AUGMENT_ICON.get(id, "")), "edge": r[1]})
+					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
 		4:
 			# 엔딩 8종 + 기억 조각 5종. 조회만 한다 (지급 · 수집 없음). 미획득 엔딩 이름과 잠긴 조각 이름은 가린다
 			for x: Dictionary in EndingCodex.entries(MetaService.codex_endings, MetaService.ending_fragments):
@@ -361,6 +355,12 @@ func _magic_tex(id: String) -> Texture2D:
 	var file := str(MagicIcon.ICON_FILES.get(id, ""))
 	var p := MagicIcon.ICON_DIR + file + ".png"
 	return load(p) if file != "" and ResourceLoader.exists(p) else null
+
+
+## V2.2 증강 그림: 오퍼 카드와 같은 폴더 (art/ui/augment_v22/icons/<id>.png). 없으면 이름만 보인다
+func _augment_tex(id: String) -> Texture2D:
+	var p := AUGMENT_ICON_DIR + id + ".png"
+	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
 
 
 func _png(id: String) -> Texture2D:
@@ -521,9 +521,9 @@ func _all_items() -> Array:
 	return out
 
 
+## 증강 도감은 런타임 V2.2 카드 데이터 (augments_v22.json) 를 그대로 쓴다 (구형 augments.json 은 쓰지 않는다)
 func _load_augments() -> Array:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
-	return parsed if parsed is Array else []
+	return AugmentV22Round.cards()
 
 
 func _close() -> void:

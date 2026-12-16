@@ -128,11 +128,9 @@ func fill_codex_all() -> void:
 	for e: Dictionary in ScrollEffects.EFFECTS:
 		if not (str(e["id"]) in meta.codex_scrolls):
 			meta.codex_scrolls.append(str(e["id"]))
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
-	if parsed is Array:
-		for a: Dictionary in parsed:
-			if not (str(a["id"]) in meta.codex_augments):
-				meta.codex_augments.append(str(a["id"]))
+	for a: Dictionary in AugmentV22Round.cards():
+		if not (str(a["id"]) in meta.codex_augments):
+			meta.codex_augments.append(str(a["id"]))
 	for id in EndingCodex.ENDING_ORDER:
 		if not (id in meta.codex_endings):
 			meta.codex_endings.append(id)
