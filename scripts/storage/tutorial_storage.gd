@@ -104,6 +104,7 @@ func _ready() -> void:
 ## 처음에는 아이템 1개만 떨어진다. 나머지는 첫 번째를 선반에 넣고 나서 떨어진다 (_spawn_rest_items)
 ## CH00 (V2): 첫 출근 대사가 뜨자마자 조작을 허용하고, 약 0.8초 뒤 첫 회복약이 입고된다 (대사 종료를 기다리지 않는다)
 const FIRST_INTAKE_SEC := 0.8
+const TUT_SP_POS := Vector2(24, 24)  # R01: 튜토리얼 SP 표시 위치 (좌측 상단 안쪽)
 const HUD_ORDER := ["bag", "shelf", "request", "urgent", "sell"]
 ## TUT-UI-03 (1280×720 기준): 대화창 위치 · 폭 (승인 R02 좌측 가이드 배치)
 const TUT_GOAL_TEXTS := [
@@ -263,7 +264,7 @@ func _build_guide() -> void:
 	_guide_label.add_theme_constant_override("line_separation", 7)  # R02: 줄 간격 7px (6~8px 권장)
 	_guide_label.add_theme_color_override("default_color", Color(0.98, 0.93, 0.80))  # 어두운 대화창 배경 위 밝은 글자
 	box.add_child(_guide_label)
-	_guide_button = Button.new()
+	_guide_button = UiStyle.menu_button(Button.new())  # R01: 메인 메뉴와 같은 승인 버튼 그림 (활성 상태가 분명하게)
 	_guide_button.text = "다음"
 	_guide_button.visible = false
 	_guide_button.pressed.connect(_on_guide_next)
@@ -325,7 +326,7 @@ func _build_steps() -> Array:
 	s.append({"text": "빵을 [b]포탈로 끌어[/b] 넣으면 전달된다냥!", "zone": true, "check": func() -> bool: return _quest_done(), "target": "bread"})
 	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
-	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]"})
+	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})
 	return s
 
 
@@ -643,6 +644,12 @@ func _freeze_timers() -> void:
 
 
 ## 판매 연습이 끝나면 마을 판매를 닫는다 (시간이 줄지 않으므로 직접 끝낸다)
+## R01: 완료 대사 진입 시 남은 보자기 · 선반 · 전달 패널을 기존 닫기 경로로 정리한다
+func _close_leftover_panels() -> void:
+	if inventory_open():
+		close_inventory()
+
+
 func _end_tutorial_village() -> void:
 	if _ui != null and _ui.village != null and _ui.village.state == VillageFlow.State.SELL:
 		_ui.village.finish_now()
@@ -688,6 +695,7 @@ func _apply_hud() -> void:
 	# SP 표시는 판매 단계에 공개. 마을 판매 목록 (_quest_box) 은 판매 조작에 필요하므로 가리지 않는다 (조작 불능 방지 예외)
 	if growth != null and is_instance_valid(growth) and growth.hud != null:
 		growth.hud.visible = _hud_level >= HUD_ORDER.find("sell")
+		growth.hud.position = TUT_SP_POS  # R01: 화면 가장자리에서 안쪽으로 (튜토리얼 전용, 일반 HUD 는 그대로)
 
 
 ## 수면: 정리할 물건 (입고 · 보자기 · 임시) 이 남아 있으면 정리 시간을 주고, 이미 다 정리했으면 짧은 휴식만 준다

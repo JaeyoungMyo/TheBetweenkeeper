@@ -6439,3 +6439,11 @@ git diff --check 실행.
 **User Input**: "일단 이까지하고 최종 결과보고 zip이랑 md로 제공해줘"
 **AI Response**: 전 과정 결과를 aidlc-docs/font/FONT_RESULT_FINAL.md 로 정리하고 주요 증거 ZIP 을 묶어 제공. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
 **Context**: 메이플스토리 서체 최종 결과.
+
+---
+
+## TUT-UI-04-R01 최종 화면 최소 보완 (S19 패널 정리 · 시작 버튼 · SP 위치)
+**Timestamp**: 2026-12-16T11:48:00+09:00
+**User Input**: "@TUT-UI-04-R01_Final_Polish.md" (2팀 팀장 김진우 요청서: S19 열린 패널 정리, 시작 버튼 활성 표시, 튜토리얼 SP 위치, S10 잔존 연출은 재현 시에만 보고)
+**AI Response**: 기준 HEAD 9c50ae5 에 origin/master 를 합침 (audit.md 충돌은 양쪽 기록 유지). 변경: tutorial_storage.gd — (1) 시작 버튼에 UiStyle.menu_button 적용 (승인 버튼 그림 재사용), (2) S19 진입 시 _close_leftover_panels 로 기존 닫기 경로 (close_inventory) 사용, (3) 튜토리얼 SP 표시를 (24,24) 로 이동 (튜토리얼 전용). 검증: TEST_ONLY=tutorial 47/0. 실입력: S19 도달 후 패널 닫힘 · 버튼 활성 · SP 좌측 상단 안쪽 확인 (캡처 1장). 시작 버튼 클릭 결과: 메인 메뉴로 복귀 (메뉴의 연습 진입 경로라 next_scene 이 메인 메뉴. 던전 1 진입은 새 게임 자동 튜토리얼 경로에서만 발생, 이번에 미검증). S10 잔존 연출은 이번 실행에서 재현 확인 못 함 (보고 대상 아님).
+**Context**: TUT-UI-04-R01 (2팀 요청서), 시작 버튼 · HUD 위치 · 패널 정리 (아이템 · 진행 조건 · 일반 HUD 미변경)
