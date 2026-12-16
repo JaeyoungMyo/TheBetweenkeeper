@@ -6783,3 +6783,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/cbcff541-DEF-05-01-B-R02_________.md (DEF-05-01-B-R02 테스트 환경 격리 최소 보완 최종 업무지시서)"
 **AI Response**: 기준 origin/master ce44dcb, 작업 HEAD 1cf5c2a, 작업 트리 깨끗함으로 시작. 가드 테스트 판정을 보완 (`./tests/`, 절대 경로, Windows 구분자 형태의 .gd 인자를 tests/·tools/ 폴더 포함 여부로 판정). 현재 유효한 실행 안내의 옛 직접 실행 명령을 래퍼 명령으로 교체: TEST.md (튜토리얼 블록의 옛 HOME·XDG 수동 격리 포함, 화면 검증 명령), CLAUDE.md, aidlc-docs/balance/README.md, aidlc-docs/construction/build-and-test/unit-test-instructions.md, integration-test-instructions.md. 과거 보고서와 감사 기록은 변경하지 않음. 정적 검토: 래퍼 루트·표식·정리 경로, 초기화 순서, 하위 프로세스 환경, Windows cmd 인용 PASS. bash -n PASS. GDScript·cmd 구문과 실행 검증은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R02_보완보고서.md. 남은 것: C단계 회사 PC 검증, Codex 독립 QA, 팀장 후속 지시. master 병합 없음, ship.sh 실행·수정 없음.
 **Context**: DEF-05-01-B-R02 (최종 지시서, B-R01 구현 유지). 정상 실행 결함만 보완, 보안 공격 대응 제외.
+
+---
+
+## DEF-05-01-B-R03 실행 결함 최소 수정 (정적 검수 · 합성 샌드박스 검증, Windows 실행 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:30:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/c8447b91-DEF-05-01-B-R03___________.md (DEF-05-01-B-R03 실행 결함 최소 수정 지시서) / 항상 보고는 md로 보고서형태로 나한테줘 복사가능하게"
+**AI Response**: 기준 원격 SHA f3a17aa 일치 확인. C-M01 원문은 저장소와 Git 이력에 없어 확인 불가, 지시서 지적 항목만 따름. M01-01: Windows 래퍼를 블록 밖 상태 확인 (BK_ISO_RESULT) 구조로 재작성, 빈 토큰 거부, 토큰 생성 실패 시 Godot 미실행. M01-02: Linux 생성 토큰 보관 (BK_ROOT, BK_CREATED_TOKEN), 정리 직전 owner.token 과 비교, 불일치 시 삭제 안 함. verify_all 은 연관 배열로 토큰 보관. M01-03: isolated_run.sh 755, 인덱스 100755. M01-04: TEST.md 보호 범위 문장 추가, 회귀 건수 (tests=394, tests=12) 를 실행 요약 기준으로 정정. 검증: bash -n PASS, 합성 샌드박스 (가짜 Godot, 임시 TMPDIR) T1–T7 7/7 PASS (정상 정리, 종료 코드 전달, 토큰 불일치 보존, 토큰 일치 정리, 기준 밖 경로 보존, verify_all 정상 · 변조). Windows cmd 실행, 실제 Godot 실행, U1 은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R03_수정보고서.md. master 병합 없음, ship.sh 실행·수정 없음.
+**Context**: DEF-05-01-B-R03 (DEF-05-01-C-M01 독립 QA 근거). 정상 실행 결함 최소 수정, 공격 대응 제외.

@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# 테스트 격리 공통 함수 (DEF-05-01-B-R01, Linux). source 해서 쓴다. 직접 실행하지 않는다.
+# 테스트 격리 공통 함수 (DEF-05-01-B-R01 · R03, Linux). source 해서 쓴다. 직접 실행하지 않는다.
 # 실행마다 고유 루트 (betweenkeeper-test-XXXX) 를 만들고 owner.token 을 쓴다.
 # Godot 시작 전에 XDG_DATA_HOME 등을 루트 안으로 돌려, autoload 의 user:// 접근도 루트 안에서만 일어나게 한다.
-# 정리는 이 루트의 소유 표식 · 경로 · 링크 검사를 모두 통과한 경우에만 지운다. 하나라도 어긋나면 남기고 보고한다.
+# 보호 범위: 루트 안의 저장 · 메타 · 설정 · 정산 기록과 복구 후보 파일. 엔진이 만드는 로그와 캐시는 루트 안에서만 허용한다.
+# 정리는 (1) 루트 경로 검사, (2) 링크 없음 검사, (3) 생성 시 보관한 토큰과 현재 owner.token 이 같음 을 모두 통과해야 지운다.
+# 호출 규칙: bk_make_root 는 명령 치환 ($(...)) 으로 부르지 않는다. 결과는 전역 BK_ROOT · BK_CREATED_TOKEN 으로 받는다.
 
 # 임시 기준 폴더 (realpath 로 정규화). 루트는 항상 이 아래에만 만든다
 bk_base() { realpath -e -- "${TMPDIR:-/tmp}"; }
 
-# 새 루트를 만들고 경로를 출력한다. 실패하면 1
+# 새 루트를 만든다. 성공 시 BK_ROOT · BK_CREATED_TOKEN 설정, 실패하면 1 (만든 것은 지운다)
 bk_make_root() {
   local base root token
+  BK_ROOT=""; BK_CREATED_TOKEN=""
   base="$(bk_base)" || return 1
   root="$(mktemp -d "$base/betweenkeeper-test-XXXXXXXX")" || return 1
   token="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
@@ -17,11 +20,12 @@ bk_make_root() {
      || ! printf '%s\n' "$token" >"$root/owner.token"; then
     rm -rf -- "$root"; return 1
   fi
-  printf '%s\n' "$root"
+  BK_ROOT="$root"
+  BK_CREATED_TOKEN="$token"
 }
 
-# 루트 검사: 디렉터리이고, 입력 경로가 정규화 경로와 같고 (심볼릭 링크 · .. 거부), 기준 폴더 아래이며,
-# 하위 항목에 링크가 없고, 소유 표식이 있어야 한다. 하나라도 어긋나면 1
+# 루트 경로 검사: 디렉터리이고, 입력 경로가 정규화 경로와 같고 (심볼릭 링크 · .. 거부), 기준 폴더 아래이며,
+# 하위 항목에 링크가 없고, 소유 표식과 하위 폴더가 있어야 한다. 하나라도 어긋나면 1
 bk_check_root() {
   local root="$1" real base p
   [ -n "$root" ] && [ -d "$root" ] && [ ! -L "$root" ] || return 1
@@ -45,11 +49,17 @@ bk_run() {
       BK_TEST_ROOT="$root" BK_TEST_TOKEN="$token" "$@"
 }
 
-# 정리: 검사를 통과한 자기 루트만 지운다. 실패하면 남기고 1
+# 정리: 경로 검사를 통과하고, 현재 owner.token 이 생성 시 보관한 토큰 ($2) 과 같을 때만 지운다.
+# 하나라도 어긋나면 삭제하지 않고 경로와 사유를 보고한 뒤 1 을 돌려준다.
 bk_cleanup() {
-  local root="$1"
+  local root="$1" expected="${2:-}" current
   if ! bk_check_root "$root"; then
-    echo "[정리] 확인 실패로 남김: $root" >&2
+    echo "[정리] 경로 확인 실패로 남김: $root" >&2
+    return 1
+  fi
+  current="$(cat -- "$root/owner.token" 2>/dev/null || true)"
+  if [ -z "$expected" ] || [ "$current" != "$expected" ]; then
+    echo "[정리] 소유 토큰 불일치로 삭제하지 않음 (남김): $root" >&2
     return 1
   fi
   if ! rm -rf -- "$root" || [ -e "$root" ]; then

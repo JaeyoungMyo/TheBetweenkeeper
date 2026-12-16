@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # 검증 게이트 (ship.sh 가 호출). 저장소 루트에서: tools/verify_all.sh
 # 단계: 일반 회귀 → 저장 안전 러너 → 프로세스 재실행 검증 → scene 체인. 각 단계는 실제 종료 코드로 판정한다.
-# 실패 조건: 종료 코드 != 0 · 요약 줄 없음 · failed != 0 · SCRIPT ERROR · LOAD FAIL · PROBE_FAIL · 정리 실패.
+# 실패 조건: 종료 코드 != 0 · 요약 줄 없음 · failed != 0 · SCRIPT ERROR · LOAD FAIL · PROBE_FAIL · ISOLATION_FAIL · 정리 실패.
 # 성공 요약이 있어도 종료 코드가 0 이 아니면 실패다. 앞 단계가 실패하면 뒤 단계는 실행하지 않는다.
-# 격리: 단계마다 고유 루트 (tools/isolation_lib.sh). 재실행 검증 6 프로세스는 한 루트를 공유한다. 정리는 자기 루트만.
+# 격리: 단계마다 고유 루트 (tools/isolation_lib.sh). 재실행 검증 6 프로세스는 한 루트를 공유한다.
+# 정리는 이 실행이 만든 루트만, 생성 시 보관한 토큰이 맞을 때만 지운다. 불일치는 남기고 실패로 보고한다.
 # GODOT_BIN 으로 다른 실행 파일을 줄 수 있다 (검증 스크립트 자체 테스트용 가짜 godot).
+# 요구: bash 4 이상 (연관 배열).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 . tools/isolation_lib.sh
@@ -12,6 +14,16 @@ GODOT="${GODOT_BIN:-godot}"
 TIMEOUT_SEC="${VERIFY_TIMEOUT:-900}"
 work="$(mktemp -d)"
 ROOTS=()
+declare -A ROOT_TOKEN=()
+NEW_ROOT=""
+
+# 새 루트를 만들고 NEW_ROOT 에 넣는다. 생성 토큰은 ROOT_TOKEN 에 보관한다 (명령 치환 금지: 전역이 사라진다)
+new_root() {
+  bk_make_root || return 1
+  NEW_ROOT="$BK_ROOT"
+  ROOTS+=("$NEW_ROOT")
+  ROOT_TOKEN["$NEW_ROOT"]="$BK_CREATED_TOKEN"
+}
 
 # 이 실행이 만든 루트 목록 (정상 정리되면 목록에서 뺀다). 종료 시 남은 것만 정리를 시도한다
 forget_root() {
@@ -21,7 +33,7 @@ forget_root() {
 }
 on_exit() {
   local r
-  for r in "${ROOTS[@]+"${ROOTS[@]}"}"; do bk_cleanup "$r" || true; done
+  for r in "${ROOTS[@]+"${ROOTS[@]}"}"; do bk_cleanup "$r" "${ROOT_TOKEN[$r]:-}" || true; done
   rm -rf -- "$work"
 }
 trap on_exit EXIT
@@ -30,11 +42,11 @@ trap on_exit EXIT
 run_stage() {
   local name="$1" pattern="$2"; shift 2
   local log="$work/$name.log" root code line failed
-  root="$(bk_make_root)" || { echo "[$name] 실패: 격리 루트 생성"; return 1; }
-  ROOTS+=("$root")
+  if ! new_root; then echo "[$name] 실패: 격리 루트 생성"; return 1; fi
+  root="$NEW_ROOT"
   bk_run "$root" timeout "$TIMEOUT_SEC" "$@" >"$log" 2>&1
   code=$?
-  if ! bk_cleanup "$root"; then echo "[$name] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
+  if ! bk_cleanup "$root" "${ROOT_TOKEN[$root]}"; then echo "[$name] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
   forget_root "$root"
   line="$(grep -o "$pattern" "$log" | tail -1 || true)"
   echo "[$name] 종료 코드=$code 요약=${line:-없음}"
@@ -51,8 +63,8 @@ run_stage() {
 restart_probe() {
   local root dir="$work/restart" mode log code rc=0
   mkdir -p "$dir"
-  root="$(bk_make_root)" || { echo "[probe] 실패: 격리 루트 생성"; return 1; }
-  ROOTS+=("$root")
+  if ! new_root; then echo "[probe] 실패: 격리 루트 생성"; return 1; fi
+  root="$NEW_ROOT"
   for mode in tmp_prepare tmp_verify settle_prepare settle_verify post_prepare post_verify; do
     log="$work/probe-$mode.log"
     local target="$dir"
@@ -64,7 +76,7 @@ restart_probe() {
       echo "[probe:$mode] 실패"; grep -n "PROBE_FAIL\|SCRIPT ERROR\|ISOLATION_FAIL" "$log" | head -5; rc=1; break
     fi
   done
-  if ! bk_cleanup "$root"; then echo "[probe] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
+  if ! bk_cleanup "$root" "${ROOT_TOKEN[$root]}"; then echo "[probe] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
   forget_root "$root"
   return $rc
 }
