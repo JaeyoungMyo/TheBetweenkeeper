@@ -55,19 +55,20 @@ func setup(card: Dictionary, grade: String) -> void:
 	_description.bbcode_enabled = true
 	_description.add_theme_color_override("default_color", Color("#fbf2df"))
 	FontService.use_light(_description, "normal_font")
+	# FONT-07-03 (설백 P2): 강조 수치는 Bold. Bold 원본이 없으면 굵기 없이 색만 유지한다.
+	if FontService.bold != null:
+		_description.add_theme_font_override("bold_font", FontService.bold)
 	_place(_description, Rect2(42, 293, 204, 71))
 	var amount_pattern := "[0-9]+(?:[.,][0-9]+)?(?:%|초|개|배|회)?|두 배|한 번"
 	var amounts := RegEx.create_from_string(amount_pattern)
 	var joined_units := RegEx.create_from_string("(?>%s)(?=[가-힣])" % amount_pattern)
 	# 수치와 바로 뒤에 붙는 조사·어미가 서로 다른 줄로 갈라지지 않게 한다.
 	var effect := joined_units.sub(str(card["desc"]), "$0\u2060", true)
-	var markup := ""
-	var cursor := 0
-	for amount in amounts.search_all(effect):
-		markup += effect.substr(cursor, amount.get_start() - cursor)
-		markup += "[color=#ffdf88]%s[/color]" % "\u2060".join(amount.get_string().split(""))
-		cursor = amount.get_end()
-	var joined_markup := "[center]%s%s[/center]" % [markup, effect.substr(cursor)]
+	var keep_markup := _effect_markup(effect, amounts, true)
+	var plain_markup := _effect_markup(effect, amounts, false)
+	# 어절 묶기로 15px 에 안 들어가는 장문은 묶지 않은 표시로 되돌린다 (잘림 없이 줄바꿈 우선, 설백 P2).
+	var chosen := keep_markup if _fits_at(keep_markup, 15) else plain_markup
+	var joined_markup := chosen
 	var font_size := _fit_description(joined_markup, 19)
 	if font_size < 17:
 		# 줄바꿈을 묶어서 기존 폰트보다 작아지는 장문은 기존 표시를 유지한다.
@@ -75,6 +76,35 @@ func setup(card: Dictionary, grade: String) -> void:
 		if _fit_description(original_markup, 17) <= font_size:
 			_description.text = joined_markup
 			_description.add_theme_font_size_override("normal_font_size", font_size)
+
+
+## 수치는 금색 Bold, 나머지 문장은 어절 묶음 (keep) 여부에 따라 표시 문자열을 만든다
+func _effect_markup(effect: String, amounts: RegEx, keep: bool) -> String:
+	var markup := ""
+	var cursor := 0
+	for amount in amounts.search_all(effect):
+		var gap := effect.substr(cursor, amount.get_start() - cursor)
+		markup += _keep_words(gap) if keep else gap
+		markup += "[b][color=#ffdf88]%s[/color][/b]" % "\u2060".join(amount.get_string().split(""))
+		cursor = amount.get_end()
+	var tail := effect.substr(cursor)
+	return "[center]%s%s[/center]" % [markup, _keep_words(tail) if keep else tail]
+
+
+## 지정 글자 크기로 본문이 칸 안에 들어가는지
+func _fits_at(markup: String, font_size: int) -> bool:
+	_description.text = markup
+	_description.add_theme_font_size_override("normal_font_size", font_size)
+	return _description.get_content_height() <= _description.size.y
+
+
+## FONT-07-03 (설백 P2): 어절 중간에서 줄이 갈리지 않게 글자 사이에 단어 결합 기호 (U+2060) 를 넣는다. 띄어쓰기는 줄바꿈 자리로 남긴다.
+static func _keep_words(text: String) -> String:
+	var words := text.split(" ")
+	var out := PackedStringArray()
+	for w in words:
+		out.append("\u2060".join(w.split("")))
+	return " ".join(out)
 
 
 func _fit_description(markup: String, max_size: int) -> int:

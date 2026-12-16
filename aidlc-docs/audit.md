@@ -6275,3 +6275,11 @@ git diff --check 실행.
 **User Input**: 설백 디자인 재검수 보고서 (935b6f69-FONT-07-03_Design_Review_Report.md) 전달
 **AI Response**: 판정은 디자인 방향 조건부 통과, 최종 승인 및 병합 보류. 권고는 P2 3건 (증강 설명 어절 줄바꿈, 핵심 수치 Bold·금색 유지, 회색 카드 Light 대상 확인) 과 자동 축소 하한 15px 유지. 재검수 조건 (42종 증강 설명, 저장고 긴급·일반 요청, 정산·게임오버·엔딩·실제 전투 캡처, Windows, Codex QA) 은 미충족. 보고서 사본은 aidlc-docs/font/FONT-07-03_Design_Review_Report_설백.md. 제품 코드는 변경하지 않음. master 병합 안 함.
 **Context**: FONT-07-03 설백 재검수 결과
+
+---
+
+## FONT-07-03 설백 P2 권고 적용 (증강 줄바꿈, 금색 Bold 수치)
+**Timestamp**: 2026-12-16T20:00:00+09:00
+**User Input**: "P2 권고 적용해줘"
+**AI Response**: 증강 v2.2 카드 설명에 어절 단위 줄바꿈 (단어 결합 기호, 장문은 15px 에 안 들어가면 원래 방식으로 되돌림) 과 금색 Bold 수치를 적용했다. 회색 카드 Light 대상은 설백 확인이 필요해 보류. 검증: augment 74/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 증강 42종 전체 확인과 원본 크기 판정은 미완료. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 P2 권고
