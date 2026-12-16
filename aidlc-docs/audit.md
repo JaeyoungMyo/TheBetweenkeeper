@@ -6170,3 +6170,11 @@ git diff --check 실행.
 **User Input**: 첨부 공식 페이지 캡처 (하단까지 스크롤된 화면)
 **AI Response**: 사용 조건 7개 항목 전부 확인, 정책 요약과 일치. 하단에 넥슨코리아 회사 정보 있음. 날짜, 전체 URL, 저작권 안내 전문은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R05 캡처 검토 추가.
+
+---
+
+## 메이플스토리 서체 제품 적용 (대표 승인, FONT-02-R05)
+**Timestamp**: 2026-12-16T09:21:41+09:00
+**User Input**: "제품 적용 승인해" (대표 승인 메시지, 같은 대화에서 "내가 대표라고" 로 확인)
+**AI Response**: 원본 Bold · Light 를 실행 파일 옆 fonts/Maplestory/ 에서 읽어 기본 글꼴로 설정 (autoload/font_service.gd). 원본이 없으면 push_error 와 화면 안내 표시, 조용한 대체 없음. 단위 테스트 2건 추가 (누락 경로). 버전 0.19.0 → 0.19.1. 원본 TTF 는 저장소에 넣지 않음. 미충족으로 남는 것: 공식 서버 해시 대조, 저작권 안내 전문, Windows 실기, Godot export 의 원본 바이트 유지 (배포 시 fonts/Maplestory 복사 필요, export 설정 없음), 기호 ✔ ✦ ➜ ↳ – 는 Maplestory 에 없어 엔진 폴백. 바꾼 파일: autoload/font_service.gd, project.godot, tests/run_tests.gd, tests/unit/test_font_service.gd, TEST.md, aidlc-docs/aidlc-state.md, 기획서 (버전 절), aidlc-docs/audit.md. 테스트: TEST_ONLY=font_service 2/0 통과. 전체 검증은 tools/ship.sh 에서 실행.
+**Context**: FONT-02-R05 제품 적용. 대표 승인 후 적용, 미충족 항목은 대표 승인 범위에서 기록.
