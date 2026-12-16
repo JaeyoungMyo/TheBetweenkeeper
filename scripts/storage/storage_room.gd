@@ -162,6 +162,8 @@ func _build_last_request_layer() -> void:
 		lab.text = pair[0]
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.add_theme_font_size_override("font_size", pair[1])
+		if pair[1] < 22:
+			FontService.use_light(lab)
 		lab.add_theme_color_override("font_color", pair[2])
 		box.add_child(lab)
 
@@ -1581,6 +1583,7 @@ func _update_magic_label() -> void:
 			var label := Label.new()
 			label.name = "Text"
 			label.add_theme_font_size_override("font_size", 15)
+			FontService.use_light(label)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			line.add_child(label)
 			magic_box.add_child(line)

@@ -529,6 +529,7 @@ func refresh() -> void:
 	if _reset_selected and not _reset_armed and _reset_label.text == "":
 		_reset_label.text = tr("Enter: 초기화 선택 · ↑: 스킬로 돌아가기")
 	_fit_text(_reset_label, 14, _reset_label.size.x)
+	FontService.use_light(_reset_label)
 
 
 func _refresh_detail() -> void:
@@ -575,6 +576,8 @@ func _refresh_detail() -> void:
 	for label in [_d_name, _d_now, _d_next, _d_state]:
 		var font_size := 24 if label == _d_name else (15 if label == _d_state else 20)
 		_fit_text(label, font_size, label.size.x)
+		if label != _d_name:
+			FontService.use_light(label)
 
 
 func _fit_text(control: Control, maximum_size: int, width: float) -> void:

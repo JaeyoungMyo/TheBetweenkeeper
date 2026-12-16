@@ -87,3 +87,18 @@
 - 하한 15px 에서도 안 맞는 경우: 잘리지 않고 15px 로 두며, 검수 대상으로 남긴다.
 - 검증: TEST_ONLY=skill tests=30 failed=0 / verify_all general 588·0, save_safety 91·0, scene_chain 17·0
 - **적용 안 함 (보류)**: Light 굵기 전환 (실제 캡처 후 판단), 엔딩·프롤로그·튜토리얼 진행 바 (타 팀 소관), 인자 값 노드 (호출부 확인 필요), 타이머 고정 폭, 실제 화면 캡처 (증강·정산 등)
+
+## 6. Light 굵기 전환 적용 (2026-12-16)
+
+| 노드 | 굵기 | 파일 |
+|---|---|---|
+| 설정 힌트, 설정 안내 | Light | settings_panel.gd |
+| 스킬 상세 상태·본문, 스킬 초기화 라벨 | Light | skill_panel.gd (이름 24 은 Bold 유지) |
+| 활성 스킬 슬롯 | Light | active_skill_slot.gd |
+| 저장고 요청 본문·대상·제한 없음 (22 제목 제외), 목록 라벨 | Light | storage_room.gd |
+| 증강 카드 설명 | Light | augment_offer_card.gd |
+| `FontService.use_light()` 헬퍼 | light 원본이 없으면 Bold 유지 | font_service.gd |
+
+- 보류: 도감 라벨 (범위 불명확), 던전 진행 바 (지누팀 소관), 엔딩·프롤로그 (타 팀).
+- 검증: augment 74/0, skill 30/0, storage 10/0, settings 16/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+- 미검증: Light 적용 후 **실제 화면 가독성 캡처는 아직 없음** (설백 재검수 필요).

@@ -54,6 +54,7 @@ func setup(card: Dictionary, grade: String) -> void:
 	_description.scroll_active = false
 	_description.bbcode_enabled = true
 	_description.add_theme_color_override("default_color", Color("#fbf2df"))
+	FontService.use_light(_description, "normal_font")
 	_place(_description, Rect2(42, 293, 204, 71))
 	var amount_pattern := "[0-9]+(?:[.,][0-9]+)?(?:%|초|개|배|회)?|두 배|한 번"
 	var amounts := RegEx.create_from_string(amount_pattern)
