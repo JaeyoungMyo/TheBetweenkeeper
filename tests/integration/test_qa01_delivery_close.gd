@@ -75,3 +75,35 @@ func test_empty_bag_closes_after_delivery() -> void:
 	expect(ItemManager.carried_ids.is_empty(), "bag emptied (%s)" % str(ItemManager.carried_ids))
 	expect(not room.inventory_open(), "empty bag closes as before")
 	room.free()
+
+
+## R01: 마을 판매 대상 전체를 전달하면 보자기가 닫히고, 목록 밖 소지품은 남는다
+func test_full_sale_closes_bag_and_keeps_leftovers() -> void:
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+	var room = _room()
+	await _frames(3)
+	var ui = room.find_child("DungeonUi", true, false)
+	_carry(room, "res://data/items/sword.tres")
+	_carry(room, "res://data/items/egg.tres")
+	ui._open_village()
+	await _frames(1)
+	var village = ui.village
+	var sale_ids := []
+	var leftover = null
+	for id in ItemManager.carried_ids.duplicate():
+		var it: ItemInstance = ItemManager.items[id]
+		if village.sell_list.has(VillageRules.sell_key(village.config, it)):
+			sale_ids.append(id)
+		elif leftover == null:
+			leftover = it
+	expect(not sale_ids.is_empty() and leftover != null, "fixture: one sale item and one leftover (%s)" % str(village.sell_list))
+	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.open_inventory()
+	await _frames(1)
+	ui.deliver_ids(sale_ids)
+	await _frames(1)
+	expect(village.sell_list.is_empty(), "sale list emptied by the full delivery")
+	expect(not room.inventory_open(), "bag closes when the whole sale list is delivered")
+	expect(leftover != null and ItemManager.carried_ids.has(leftover.instance_id), "leftover item stays carried")
+	room.free()

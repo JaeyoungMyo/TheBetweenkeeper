@@ -49,6 +49,7 @@ var _zone_guide := false
 var _sleep: ColorRect
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
+var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
 var _flash_t := 0.0
 var _sleep_label: Label
 var _game_over: ColorRect
@@ -302,6 +303,7 @@ func _express_deliver(id: int) -> bool:
 func deliver_ids(ids: Array) -> Dictionary:
 	var out := {"sucked": [], "spat": [], "reason": ""}
 	var before := _delivery_success_count
+	var sale_before := _sale_complete_count
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():
 		return out
 	for id in ids:
@@ -325,7 +327,7 @@ func deliver_ids(ids: Array) -> Dictionary:
 	# 보자기가 비었거나, 이번 전달로 긴급 요청이 성공했으면 보자기 · 전달 창을 닫는다 (문구 없음)
 	# TUT-PLAY-01-02 T04: 성공은 퀘스트 결과 신호로 센다 (성공 뒤 비활성 상태를 다시 조회하지 않는다). 남은 소지품은 그대로 둔다
 	if not out["sucked"].is_empty() or not out["spat"].is_empty():
-		if ItemManager.carried_ids.is_empty() or _delivery_success_count > before:
+		if ItemManager.carried_ids.is_empty() or _delivery_success_count > before or _sale_complete_count > sale_before:
 			room.close_inventory()
 	return out
 
@@ -1078,6 +1080,9 @@ func _process_village(delta: float) -> void:
 
 func _on_sell_finished(r: Dictionary) -> void:
 	tutorial_sell_result.emit(r)
+	# 판매 목록이 비었고 팔린 것이 있으면 판매 대상 전체 전달 완료 (일부 판매 후 Enter 로 끝낸 경우는 포함하지 않는다)
+	if int(r.get("sold", 0)) > 0 and village.sell_list.is_empty():
+		_sale_complete_count += 1
 	if int(r.get("sold", 0)) > 0:
 		BgmService.play_sfx("success")  # 판매 확정 (성공음과 같은 간격 안에서 한 번만)
 	if int(r.get("sold", 0)) > 0 and village.sell_list.is_empty():
