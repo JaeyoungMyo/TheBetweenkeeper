@@ -74,7 +74,7 @@ dark outline, glossy highlight, transparent background, centered, no text
 ```
 배경 없이 (투명 배경) PNG 로 만든다. 배경 색 · 바닥 그림자 · 배경 장면은 넣지 않는다.
 
-저장: `art/ui/skill_screen/icon_{id}.png`
+저장: `art/ui/skill_book/icon_{id}.png` (스킬 그림은 `SkillPanel.icon_path` 가 정하는 `skill_book/nodeNN.png` 를 쓴다. 신규 스킬 아이콘은 설백 제작분만 추가)
 
 ## 5. 상세 패널 배경 (오른쪽 큰 패널, 420 x 520, 9-슬라이스 40px)
 

@@ -11,13 +11,13 @@ const FRAMES := {
 	"epic": preload("res://art/ui/augment_v22/epic.png"),
 }
 const ICON_DIR := "res://art/ui/augment_v22/icons/"
-const SKILL_ICON_DIR := "res://art/ui/skill_screen/"
+## 증강 그림이 없을 때 쓰는 스킬 그림 (스킬 ID, 경로는 SkillPanel.icon_path 가 정한다)
 const ICONS := {
-	"M02": "icon_speed.png", "M03": "icon_dash.png", "C01": "icon_pickup_skill.png",
-	"C02": "icon_bag_skill.png", "C03": "icon_bag_skill.png", "C05": "icon_slot_skill.png",
-	"O04": "icon_slot_skill.png", "D01": "icon_quest_mark.png", "D04": "icon_time_bonus.png",
-	"A03": "icon_pickup_skill.png", "A05": "icon_floor_skill.png", "R02": "icon_find_same.png",
-	"R06": "icon_fail_limit.png",
+	"M02": "speed", "M03": "dash", "C01": "pickup_skill",
+	"C02": "bag_skill", "C03": "bag_skill", "C05": "slot_skill",
+	"O04": "slot_skill", "D01": "quest_mark", "D04": "time_bonus",
+	"A03": "pickup_skill", "A05": "floor_skill", "R02": "find_same",
+	"R06": "fail_limit",
 }
 const FAMILY_SYMBOLS := {"move": "↗", "carry": "◈", "sort": "▦", "deliver": "➜", "magic": "✦", "crisis": "!"}
 
@@ -144,7 +144,7 @@ func _set_highlight(value: float) -> void:
 func _add_icon(id: String, family: String) -> void:
 	var icon_path := ICON_DIR + id + ".png"
 	if not ResourceLoader.exists(icon_path, "Texture2D") and ICONS.has(id):
-		icon_path = SKILL_ICON_DIR + str(ICONS[id])
+		icon_path = SkillPanel.icon_path(str(ICONS[id]))
 	if ResourceLoader.exists(icon_path, "Texture2D"):
 		var icon := TextureRect.new()
 		icon.texture = load(icon_path)

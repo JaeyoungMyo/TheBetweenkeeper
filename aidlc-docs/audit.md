@@ -6796,3 +6796,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/c8447b91-DEF-05-01-B-R03___________.md (DEF-05-01-B-R03 실행 결함 최소 수정 지시서) / 항상 보고는 md로 보고서형태로 나한테줘 복사가능하게"
 **AI Response**: 기준 원격 SHA f3a17aa 일치 확인. C-M01 원문은 저장소와 Git 이력에 없어 확인 불가, 지시서 지적 항목만 따름. M01-01: Windows 래퍼를 블록 밖 상태 확인 (BK_ISO_RESULT) 구조로 재작성, 빈 토큰 거부, 토큰 생성 실패 시 Godot 미실행. M01-02: Linux 생성 토큰 보관 (BK_ROOT, BK_CREATED_TOKEN), 정리 직전 owner.token 과 비교, 불일치 시 삭제 안 함. verify_all 은 연관 배열로 토큰 보관. M01-03: isolated_run.sh 755, 인덱스 100755. M01-04: TEST.md 보호 범위 문장 추가, 회귀 건수 (tests=394, tests=12) 를 실행 요약 기준으로 정정. 검증: bash -n PASS, 합성 샌드박스 (가짜 Godot, 임시 TMPDIR) T1–T7 7/7 PASS (정상 정리, 종료 코드 전달, 토큰 불일치 보존, 토큰 일치 정리, 기준 밖 경로 보존, verify_all 정상 · 변조). Windows cmd 실행, 실제 Godot 실행, U1 은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R03_수정보고서.md. master 병합 없음, ship.sh 실행·수정 없음.
 **Context**: DEF-05-01-B-R03 (DEF-05-01-C-M01 독립 QA 근거). 정상 실행 결함 최소 수정, 공격 대응 제외.
+
+---
+
+## CODEX-01-R02 스킬 아이콘 참조 통합 · 구형 아이콘 정리
+**Timestamp**: 2026-12-16T17:37:56+09:00
+**User Input**: "CODEX-01-R02 추가 지시. art/ui/skill_screen/ 및 art/ui/skill_book27/의 전체 자산을 비교한다. 1. 동일 스킬의 중복 아이콘 및 구형 아이콘을 조사한다. 2. 현행 스킬북 아이콘을 기준으로 참조를 통합한다. 3. 참조가 완전히 제거된 중복·구형 아이콘은 삭제한다. 4. 배경, 패널, 버튼 등 다른 용도로 사용되는 자산은 유지한다. 5. skill_screen 폴더에 사용 중인 자산이 없다면 폴더도 제거한다. 6. 최종 유지 및 삭제 파일 목록을 보고한다. 다른 부서의 자산과 작업 범위는 침범하지 않는다."
+**AI Response**: art/ui/skill_book27 → art/ui/skill_book (git mv). 스킬 아이콘 경로를 SkillPanel.icon_path 한 곳으로 통합 (스킬북·도감·V2.2 증강 카드 fallback 공용). 도감은 기존 skill_screen/icon_*.png 대신 스킬북 그림을 쓰도록 변경. 참조가 0인 구형 파일 41개 (skill_screen/icon_*.png 14, skill_screen/book/node00~20 21, 상태 파일 6) 와 .import 삭제. skill_screen 은 다른 UI 자산 (배경·패널·버튼·pip·노드 상태, prompt.md, source) 이 남아 폴더 유지. 신규 아이콘 제작 없음. 검증: 스킬 27종 경로 정적 확인 통과, 격리 래퍼 전체 회귀 tests=659 failed=0. 버전 0.19.4. 화면 캡처 미실행.
+**Context**: CODEX-01-R02 (스킬 아이콘 참조 통합), 일반 수정 요청

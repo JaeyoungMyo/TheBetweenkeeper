@@ -16,7 +16,6 @@ const SCROLL_DESC := {
 	"speed_half": "30초 동안 이동 속도 절반 (나쁜 효과)",
 	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
 }
-const ART := "res://art/ui/skill_screen/"
 const AUGMENT_ICON_DIR := "res://art/ui/augment_v22/icons/"
 const CELL := 64.0
 const COLUMNS := 9
@@ -363,9 +362,12 @@ func _augment_tex(id: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
 
 
+## 스킬 그림: 스킬북과 같은 공급원 (SkillPanel.icon_path)
 func _png(id: String) -> Texture2D:
-	var p := ART + "icon_%s.png" % id
-	return load(p) if id != "" and ResourceLoader.exists(p) else null
+	if id == "" or not (SkillPanel.ICON_FILES.has(id) or SkillPanel.ICON_NUMBERS.has(id)):
+		return null
+	var p := SkillPanel.icon_path(id)
+	return load(p) if ResourceLoader.exists(p) else null
 
 
 ## 칸 하나: 얻었으면 그림, 아니면 "?"
