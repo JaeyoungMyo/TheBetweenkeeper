@@ -6725,6 +6725,11 @@ git diff --check 실행.
 
 ---
 
+## FONT-07-05-R01 증강 A07 어절 끊김 · Bold 누락 수정 (DEF-01)
+**Timestamp**: 2026-12-17T14:00:00+09:00
+**User Input**: "FONT-07-05-R01 최종 최소 수정 지시서 (DEF-01: A07 적재에서 끊김, 6개 Bold 누락)"
+**AI Response**: 원래 표시로 되돌리는 경로를 제거해 A07 에서 어절 묶음과 금색 Bold 가 유지되게 했다 (augment_offer_card.gd). 수정 전후 캡처 (FONT-07-05-R01_A07_Before_After.png) 로 "적재에서" 유지와 "6개" Bold 를 확인했다. 검증: augment 77/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. master 병합은 대표 승인 대기.
+**Context**: FONT-07-05-R01 DEF-01
 ## F1 디버그: 증강 선택창 열기 · 메인 메뉴 도감 모두 채우기
 **Timestamp**: 2026-12-16T00:00:00+09:00
 **User Input**: "이거말고 게임내에서 f1 디버그에서 증강선택창 열리게 해줘. 그리고 메인창에서 f1으로 도감 모두채우기도 만들어줘"
