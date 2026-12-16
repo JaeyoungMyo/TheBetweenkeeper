@@ -65,7 +65,8 @@ func _ready() -> void:
 	column.add_child(title)
 	var hint := Label.new()
 	hint.text = "Ctrl+Tab: 다음 탭 · Tab: 다음 항목 · ESC: 닫기"
-	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_font_size_override("font_size", 15)
+	FontService.use_light(hint)
 	hint.add_theme_color_override("font_color", DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
@@ -520,6 +521,7 @@ func _note(text: String) -> Label:
 	var note := Label.new()
 	note.text = text
 	note.add_theme_font_size_override("font_size", 15)
+	FontService.use_light(note)
 	note.add_theme_color_override("font_color", DIM)
 	return note
 

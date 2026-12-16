@@ -6226,3 +6226,233 @@ git diff --check 실행.
 **User Input**: "최종 보고서 작성" (BAL-01-05 본 측정 착수 지시서 이후)
 **AI Response**: 종결 게이트 스킬 27종 격리 시험 추가 (1/1 통과), 180캠페인 (3페르소나 × 2모드 × 시드 30) 실행, 오류 0건, 완료 0건, H01·H04·T00 0건. 보고서 `BAL-01-05_Final_Report.md` 와 원시 결과 `BAL-01-05_raw/` 커밋. H01·H04 격리 시험은 미작성 (갭으로 기록).
 **Context**: BAL-01-05, 일반 수정 요청
+## FONT-01 기존 폰트 및 적용 현황 전수조사
+**Timestamp**: 2026-12-16T07:35:59+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/8c581581-FONT-01_Instruction.md"
+**AI Response**: 지시서 FONT-01 에 따라 조사만 수행. 기준 브랜치 claude/pensive-goldberg-ygj9ma, 기준 SHA 566ab27 (origin/master 와 동일). 결과: 폰트 파일 · Godot Theme · project.godot 기본 폰트 · 씬 font 오버라이드 모두 0건. 글꼴은 엔진 기본값 + 시스템 폴백에 의존. 화면 캡처 8장 (1280x720, Xvfb), 도감 캡처는 실패해 제외. 바꾼 파일: aidlc-docs/font/FONT-01_Report.md, aidlc-docs/font/FONT-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · 리소스 변경 없음. 테스트: 문서만 변경이라 생략 (CLAUDE.md 규칙). 남은 것: 전투 · 정산 · 게임 오버 · 증강 등 화면 캡처, 엔딩 겹침 재현, 한글 글리프 출처 확인 (FONT-02).
+**Context**: FONT-01 (기준일 2026-12-16). 후속 FONT-02 라이선스 검증, FONT-03 비교 시안. 일반 수정 요청 아님, 지시서 업무.
+
+---
+
+## FONT-02 Claude 담당: FONT-01-R01 보완 및 기술 검증
+**Timestamp**: 2026-12-16T07:52:37+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/9272f03d-FONT-02_Instruction.md"
+**AI Response**: 지시서 FONT-02 의 Claude 담당분 수행. 엔진 기본 폰트는 Open Sans SemiBold 이며 한글 글리프가 없음 (런타임 확인). 캡처 환경 한글은 시스템 폴백으로 표시되나 실제 파일은 미확인 (fontconfig 기준 WenQuanYi Zen Hei). 추가 캡처: 도감 (c01), 튜토리얼 전체 흐름 1280x720 15 프레임, 텍스트 스트레스 샘플 (c10). 증강 · 정산 · 게임오버 · 요청 · 엔딩 진행은 미확보 (증강 캡처 호출 120초 초과로 강제 종료, 나머지는 진행 조건 미충족). 바꾼 파일: aidlc-docs/font/FONT-01-R01_Report.md, FONT-01-R01_Visual_Evidence.zip, FONT-02_Technical_Review.md, aidlc-docs/audit.md. 제품 코드 · UI · 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서 · 증거만 변경이라 생략. 남은 것: 세린 라이선스 검증, 미확보 화면 캡처, Windows 실기, P-3 엔딩 정상 경로 재현.
+**Context**: FONT-02 (Claude 담당). 기준 FONT-01 판정 조건부 통과.
+
+---
+
+## FONT-02-R01 Claude 담당: 후보 폰트 실물 검증 및 FONT-03 준비 샘플
+**Timestamp**: 2026-12-16T08:26:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/b3aad30e-FONT-02-R01_Instruction.md"
+**AI Response**: Pretendard · Galmuri 공식 저장소 원본을 git clone 으로 확보, SHA256 · name ID · 굵기 · fsType · 글리프 누락 검사 완료 (한글 완성형 11172 전부 포함, 게임 사용 한글 738종 누락 0). 기호 6종 (─ ▦ ◈ ✔ ✦ ➜) 누락으로 폴백 필요. 격리 Godot 에서 import 와 비교 샘플 1장 (O · A · B-b · Galmuri11) 렌더 성공. 메이플스토리체 · 던파 비트비트체 V2 는 배포처 네트워크 차단으로 미확보, 공식 정책 원문 스냅샷 미확보, Open Sans 정확한 버전과 실제 시스템 폴백 명칭 미확정, Windows 실기 미실행. FONT-01-R01 의 추가 화면 캡처는 이번 라운드 미실시. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Report.md, FONT-02-R01_License_Evidence.md, FONT-02-R01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 원화 · 폰트 리소스 변경 없음. master 병합 안 함 (지시서 금지). 테스트: 문서와 증거만 변경이라 생략.
+**Context**: FONT-02-R01 (Claude 담당). 세린 담당 라이선스 검증과 FONT-03 게이트는 별도.
+
+---
+
+## FONT-02-R01 추가: 메이플스토리 업로드 파일 검증 (보류)
+**Timestamp**: 2026-12-16T08:50:20+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/24c4a331-MaplestoryFont_TTF.zip"
+**AI Response**: 업로드 zip 을 격리 폴더에 풀어 메타데이터와 글리프를 확인. Bold (700), Light (300) 2개, 한글 완성형 전부 포함, fsType 8. 저작권 NEXON-Maplestory, 상표 고지 있음, 라이선스 텍스트와 name 13·14 없음. 권리 근거를 확인하지 못해 게이트는 보류. 원본 TTF 는 저장소에 커밋하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R01_Maplestory_Addendum.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R01 추가 (메이플스토리 후보, 권리 보류).
+
+---
+
+## FONT-02-R02 메이플스토리체 라이선스 확인 (조건부 통과)
+**Timestamp**: 2026-12-16T08:52:20+09:00
+**User Input**: "FONT-02-R02 — 메이플스토리체 라이선스 확인 ... 공식 정책 요약 ... 넥슨공식싸이트에서 찾았어" (앵보 정책 요약 및 판정 문구)
+**AI Response**: 앵보가 제공한 넥슨 공식 정책 요약을 기록. Claude 는 공식 원문을 직접 열지 못함 (도메인 차단). 격리 Godot import 는 성공, 원본 TTF 해시 불변 확인. Godot export 는 템플릿 부재로 미실행. 공식 배포본 해시 대조, 저작권 안내 전문, 원문 스냅샷이 없어 최종 통과는 보류하고 조건부 통과로 기록. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인, 1팀 앵보 지시).
+
+---
+
+## FONT-02-R02 추가 검증: Godot export (최종 통과 보류 유지)
+**Timestamp**: 2026-12-16T09:01:11+09:00
+**User Input**: "아...일단 해주면 안되?"
+**AI Response**: Godot 4.7.2 export 템플릿을 설치하고 격리 프로젝트에서 Linux pack 을 내보냄 (저장소 밖). 결과: 패키지에 원본 TTF 바이트가 들어가지 않고 임포트된 .fontdata 만 들어감. include_filter 로 원본을 넣는 시도는 실패. 공식 배포본 해시 대조와 저작권 안내 전문이 없어 최종 통과는 하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인).
+
+---
+
+## FONT-02-R02 추가 증거 검토 (조건부 통과 유지)
+**Timestamp**: 2026-12-16T09:01:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/28873bd7-FONT-02-R02_License_Evidence.zip"
+**AI Response**: 업로드 증거 ZIP 을 격리 폴더에 풀어 검토. 정책 캡처 (WebP 로 확인, .jpg 확장자 불일치) 와 전사본은 일치. 출처 URL · 날짜는 캡처에 없고, 공식 서버 해시는 대조하지 않음. 저작권 안내 전문 미확보. 최종 통과는 하지 않고 조건부 통과 유지. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Evidence_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 증거 ZIP 과 TTF 는 저장소에 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 추가 증거 검토.
+
+---
+
+## FONT-02-R03 교차 검증 (설백 실물 검수 재확인)
+**Timestamp**: 2026-12-16T09:07:22+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/f0544976-FONT-02-R03_Art_Review.md"
+**AI Response**: 설백 보고서의 ZIP CRC, 크기, SHA256, cmap, 한글·자모·ASCII 커버리지, name ID 13 유무를 독립 재검증. 전 항목 일치. 최종 게이트는 보류 유지 (공식 서버 해시, 라이선스 원문, 저작권 안내 전문, export 설계 미충족). 바꾼 파일: aidlc-docs/font/FONT-02-R03_Cross_Check.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 파일 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R03 교차 검증.
+
+---
+
+## FONT-02-R05 메이플스토리 원본 외부 동봉 기술 검증 (Linux)
+**Timestamp**: 2026-12-16T09:14:00+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/4e97bffc-FONT-02-R05_Claude_Handoff.zip"
+**AI Response**: 대표 승인된 외부 원본 동봉 방식을 격리 프로젝트의 Linux 검증 빌드로 확인. 실행 파일 기준 경로에서 Bold 700, Light 300 원본 로드 성공, 작업 디렉터리를 바꿔도 동작, 빌드 전후 해시 일치, pck 에 원본 바이트 없음. 원본 누락 시 로그만 남기고 기본 폰트로 조용히 대체됨 (제품 구현 필요). 라이선스 파일은 전사본이라 저작권 안내 전문 미충족. Windows, Steam 미실행. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Technical_Report.md, aidlc-docs/font/FONT-02-R05_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI · 타이틀 로고 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함 (승인 전). 테스트 생략 (문서와 검증 빌드, 제품 테스트 대상 없음).
+**Context**: FONT-02-R05 (대표 승인 범위 내 기술 검증).
+
+---
+
+## FONT-02-R05 캡처 검토 (45161.jpg 내용 확인)
+**Timestamp**: 2026-12-16T09:16:37+09:00
+**User Input**: "아니 보냈잖아!" (첨부 공식 페이지 캡처)
+**AI Response**: 이전 R05 기술 검증에서 캡처 내용을 열어 보지 않고 해시만 기록한 것을 정정. 캡처를 직접 확인한 결과: 공식 페이지에 TTF 윈도우용과 OTF 맥용 다운로드가 따로 있음, 미리보기의 BOLD·LIGHT 확인, 사용 조건 첫 항목 확인. 날짜와 전체 URL 은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 바이너리 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토.
+
+---
+
+## FONT-02-R05 추가 캡처 검토 (45459.jpg)
+**Timestamp**: 2026-12-16T09:17:49+09:00
+**User Input**: 첨부 공식 페이지 캡처 (하단까지 스크롤된 화면)
+**AI Response**: 사용 조건 7개 항목 전부 확인, 정책 요약과 일치. 하단에 넥슨코리아 회사 정보 있음. 날짜, 전체 URL, 저작권 안내 전문은 캡처에 없음. 바꾼 파일: aidlc-docs/font/FONT-02-R05_Capture_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R05 캡처 검토 추가.
+
+---
+
+## 메이플스토리 서체 제품 적용 (대표 승인, FONT-02-R05)
+**Timestamp**: 2026-12-16T09:21:41+09:00
+**User Input**: "제품 적용 승인해" (대표 승인 메시지, 같은 대화에서 "내가 대표라고" 로 확인)
+**AI Response**: 원본 Bold · Light 를 실행 파일 옆 fonts/Maplestory/ 에서 읽어 기본 글꼴로 설정 (autoload/font_service.gd). 원본이 없으면 push_error 와 화면 안내 표시, 조용한 대체 없음. 단위 테스트 2건 추가 (누락 경로). 버전 0.19.0 → 0.19.1. 원본 TTF 는 저장소에 넣지 않음. 미충족으로 남는 것: 공식 서버 해시 대조, 저작권 안내 전문, Windows 실기, Godot export 의 원본 바이트 유지 (배포 시 fonts/Maplestory 복사 필요, export 설정 없음), 기호 ✔ ✦ ➜ ↳ – 는 Maplestory 에 없어 엔진 폴백. 바꾼 파일: autoload/font_service.gd, project.godot, tests/run_tests.gd, tests/unit/test_font_service.gd, TEST.md, aidlc-docs/aidlc-state.md, 기획서 (버전 절), aidlc-docs/audit.md. 테스트: TEST_ONLY=font_service 2/0 통과. 전체 검증은 tools/ship.sh 에서 실행.
+**Context**: FONT-02-R05 제품 적용. 대표 승인 후 적용, 미충족 항목은 대표 승인 범위에서 기록.
+
+---
+
+## 메이플스토리 서체 최종 보고서
+**Timestamp**: 2026-12-16T09:29:35+09:00
+**User Input**: "최종 보고서 작성"
+**AI Response**: FONT-01 부터 제품 적용까지의 경과, 최종 게이트 현황 (미충족 G-1 ~ G-4, 미실행 G-5 ~ G-6), 변경 내역, 배포 체크리스트를 aidlc-docs/font/FONT_Final_Report.md 에 정리. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: 메이플스토리 서체 적용 최종 기록.
+
+---
+
+## FONT-07-01 폰트 적용 후 전체 화면 캡처
+**Timestamp**: 2026-12-16T09:37:34+09:00
+**User Input**: "FONT-07-01 — 폰트 적용 후 전체 화면 캡처" (기준 master c0ba97a)
+**AI Response**: 격리 클론에서 메이플스토리 원본을 복사해 캡처. 메인 메뉴, 설정, 스킬, 도감, 팝업, 프롤로그, 튜토리얼 13단계 (정상 입력), 창고와 던전 HUD, 엔딩 (직접 로드), 합성 화면 (긴 텍스트, 특수기호, 실제 증강 카드) 확보. 요청, 증강 선택, 정산, 게임오버, 엔딩 진행은 판 진행 경로 미실행으로 미확보. 엔딩 직접 로드에서 줄 겹침 관찰. 바꾼 파일: aidlc-docs/font/FONT-07-01_Report.md, aidlc-docs/font/FONT-07-01_Visual_Evidence.zip, aidlc-docs/audit.md. 제품 코드 · UI 변경 없음. 원본 TTF 커밋하지 않음. 테스트 생략 (문서와 증거만 변경).
+**Context**: FONT-07-01 (폰트 적용 후 캡처).
+
+---
+
+## 메이플스토리 서체 최종 결과 보고서 (md · zip)
+**Timestamp**: 2026-12-16T09:41:39+09:00
+**User Input**: "일단 이까지하고 최종 결과보고 zip이랑 md로 제공해줘"
+**AI Response**: 전 과정 결과를 aidlc-docs/font/FONT_RESULT_FINAL.md 로 정리하고 주요 증거 ZIP 을 묶어 제공. 제품 코드 변경 없음. 테스트 생략 (문서만 변경).
+**Context**: 메이플스토리 서체 최종 결과.
+
+---
+
+## FONT-07-03 중간 보고 및 증빙 정리
+**Timestamp**: 2026-12-16T10:00:00+09:00
+**User Input**: "대표 승인이야, 진행해"
+**AI Response**: claude/font-07-03 브랜치에서 메인 메뉴 중복 굵기 제거 (0ca9677) 를 유지하고, before/after 캡처 · 크기 비교 · 타이머 폭 측정을 증빙 zip (FONT-07-03_Visual_Evidence.zip) 과 FONT-07-03_Report.md 로 정리했다. 노드별 값 표, 크기 · 타이머 고정 폭 적용, 실제 런 캡처, 엔딩 · 튜토리얼 · 프롤로그 연계, 설백 재검수, Codex QA, Windows 확인은 미완료다. master 병합은 하지 않았다. 테스트는 이번 단계에서 전체 실행하지 않았다.
+**Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 중간 보고
+
+
+---
+
+## FONT-07-03 착수 승인 권고안 반영 (증강 카드 하한 15px)
+**Timestamp**: 2026-12-16T11:00:00+09:00
+**User Input**: "FONT-07-03 착수 승인 권고안 ... 대표 승인 후 착수한다." (권고 10개 항목)
+**AI Response**: 권고 3번 일반 글자 하한 15px 를 증강 카드 설명 (augment_offer_card.gd) 에 적용했다. 나머지 크기 조정, 타이머 고정 폭, 실제 런 캡처, 타 팀 배치 협의, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=augment tests=74 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. master 병합 안 함.
+**Context**: FONT-07-03 (폰트 디자인 개선 및 실제 화면 검증) 착수 승인 권고안
+
+---
+
+## FONT-07-03 나머지 크기 조정 적용
+**Timestamp**: 2026-12-16T13:00:00+09:00
+**User Input**: "나머지 크기 조정 적용해줘"
+**AI Response**: 노드별 표 기준으로 스킬 구매 버튼 23→22, 스킬 상세 이름 30→24, 설정 힌트 14→15, 저장고 목록 라벨 13→15 를 바꾸고, 메인 메뉴 캡션과 스킬 자동 축소 하한을 1px 에서 15px 로 올렸다. 엔딩·프롤로그·튜토리얼 진행 바는 타 팀 소관이라 건드리지 않았다. Light 굵기 전환, 타이머 고정 폭, 실제 화면 캡처, 설백 재검수, Codex QA, master 병합은 미완료다. 검증: TEST_ONLY=skill tests=30 failed=0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 5
+
+---
+
+## FONT-07-03 Light 굵기 전환 적용
+**Timestamp**: 2026-12-16T14:00:00+09:00
+**User Input**: "Light 굵기 전환도 적용해줘"
+**AI Response**: FontService.use_light() 헬퍼를 추가하고, 설정 힌트·안내, 스킬 상세 본문·상태·초기화 라벨, 활성 스킬 슬롯, 저장고 요청 본문·목록 라벨, 증강 카드 설명에 Light 를 걸었다. 도감·던전 진행 바·엔딩·프롤로그는 범위 확인 전이라 보류했다. 검증은 자동 테스트만 했고, Light 적용 후 실제 화면 캡처와 설백 재검수는 미완료다. master 병합은 하지 않았다. 검증: augment 74/0, skill 30/0, storage 10/0, settings 16/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
+**Context**: FONT-07-03 노드별 표 section 6
+
+---
+
+## FONT-07-03 설백 의견 반영 (밝은 배경 본문 Light 유지, 핵심 수치 Bold)
+**Timestamp**: 2026-12-16T15:00:00+09:00
+**User Input**: "Claude 전달 의견: 밝은 배경의 본문은 Light를 유지한다. 전체 Bold 복원은 권장하지 않는다. 효과 증가량 및 필요 SP 등 핵심 수치에만 부분적으로 Bold를 적용하는 것을 권장한다."
+**AI Response**: 스킬 상세의 다음 레벨 (효과 증가량) 과 필요 SP 상태를 Bold 로 되돌리고, 나머지 본문은 Light 를 유지했다. 검증: skill 30/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 실제 원본 크기 가독성 검수는 미완료다. master 병합은 하지 않았다.
+**Context**: FONT-07-03 노드별 표 section 8
+
+---
+
+## FONT-07-03 최종 캡처 및 증강 화면 캡처 경로 조사
+**Timestamp**: 2026-12-16T16:00:00+09:00
+**User Input**: "응 그대로 캡처. 2번도 조사해봐"
+**AI Response**: 스킬 패널을 1280×720 원본으로 다시 캡처하고 상세 영역을 1:1 로 잘라 확인했다. 증강 화면은 tutorial_storage 방에서 GrowthUi.open_run_end 를 호출하면 던전 런 없이 제안 카드 3장이 캡처됨을 확인했다. 이전 중단 원인은 확정하지 못했다. before/after 증강 비교는 무작위 제안 때문에 무효이며 고정 시드가 필요하다. 사람의 최종 가독성 판정, 정산·게임 오버·엔딩·실제 전투 캡처, 설백 재검수, Codex QA, master 병합은 미완료다.
+**Context**: FONT-07-03 노드별 표 section 9
+
+---
+
+## FONT-07-03 증강 고정 시드 비교 (v2.2)
+**Timestamp**: 2026-12-16T17:00:00+09:00
+**User Input**: "증강 비교를 고정 시드로 다시 찍어줘"
+**AI Response**: 실제 게임과 같은 v2.2 모드 (reset_run(true), mark_pending(1)) 에서 RNG 시드를 고정해 전 (92f9400) 과 후 (e8a9279) 를 찍었다. 후를 두 번 찍어 결정성을 확인했다 (차이 없음). 전후 차이는 설명 문구 영역 (Light 전환) 뿐이다. 앞선 증강 캡처 (섹션 9) 가 v2.2 가 아닌 기존 카드 경로였음을 정정했다. 사람의 실제 크기 가독성 판정, 정산·게임 오버·엔딩·실제 전투 캡처, 설백 재검수, Codex QA, master 병합은 미완료다.
+**Context**: FONT-07-03 노드별 표 section 10
+
+---
+
+## FONT-07-03 설백 재검수 요청 문서 작성
+**Timestamp**: 2026-12-16T18:00:00+09:00
+**User Input**: "설백한테 재검수 요청하자"
+**AI Response**: Claude 가 설백에게 직접 메시지를 보낼 수단이 없어, 재검수 요청 문서 (FONT-07-03_Review_Request.md) 를 작성했다. 변경 목록, 검수 자료 위치, 검수 질문 5개, 범위 밖 항목을 담았다. 대표가 이 문서를 설백에게 전달해야 한다. 설백 판정 결과는 아직 없음. Codex QA, master 병합은 미완료.
+**Context**: FONT-07-03 설백 재검수 (디자인 판정)
+
+---
+
+## FONT-07-03 설백 디자인 재검수 보고서 수령
+**Timestamp**: 2026-12-16T19:00:00+09:00
+**User Input**: 설백 디자인 재검수 보고서 (935b6f69-FONT-07-03_Design_Review_Report.md) 전달
+**AI Response**: 판정은 디자인 방향 조건부 통과, 최종 승인 및 병합 보류. 권고는 P2 3건 (증강 설명 어절 줄바꿈, 핵심 수치 Bold·금색 유지, 회색 카드 Light 대상 확인) 과 자동 축소 하한 15px 유지. 재검수 조건 (42종 증강 설명, 저장고 긴급·일반 요청, 정산·게임오버·엔딩·실제 전투 캡처, Windows, Codex QA) 은 미충족. 보고서 사본은 aidlc-docs/font/FONT-07-03_Design_Review_Report_설백.md. 제품 코드는 변경하지 않음. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 결과
+
+---
+
+## FONT-07-03 설백 P2 권고 적용 (증강 줄바꿈, 금색 Bold 수치)
+**Timestamp**: 2026-12-16T20:00:00+09:00
+**User Input**: "P2 권고 적용해줘"
+**AI Response**: 증강 v2.2 카드 설명에 어절 단위 줄바꿈 (단어 결합 기호, 장문은 15px 에 안 들어가면 원래 방식으로 되돌림) 과 금색 Bold 수치를 적용했다. 회색 카드 Light 대상은 설백 확인이 필요해 보류. 검증: augment 74/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 증강 42종 전체 확인과 원본 크기 판정은 미완료. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 P2 권고
+
+---
+
+## FONT-07-03 최종 보고서 작성 (master 병합 보류)
+**Timestamp**: 2026-12-16T21:00:00+09:00
+**User Input**: "마스터병합하고 최종보고서 작성"
+**AI Response**: 최종 보고서 (FONT-07-03_Final_Report.md) 를 작성했다. master 병합은 하지 않았다. 설백 재검수 결과가 "최종 승인 및 병합 보류" 이고 Codex 독립 QA 가 미실행이라, 지시서의 병합 조건을 충족하지 않았기 때문이다. 대표 확인 후 병합 여부를 결정한다.
+**Context**: FONT-07-03 최종 보고 및 병합 조건 확인
+
+---
+
+## FONT-07-03 증강 42종 확인 및 저장고 요청 캡처
+**Timestamp**: 2026-12-16T22:00:00+09:00
+**User Input**: "2번하자...."
+**AI Response**: 증강 v2.2 42종의 설명 칸 맞음 검사 42/42 통과, 42장을 11 페이지로 캡처했다. 저장고 "용사의 마지막 요청" 화면을 1280×720 으로 캡처했다. 저장고 긴급 (제한 시간 있음) 과 일반 요청 상태는 캡처하지 못했다. 저장고 하단 여백과 분홍 사각형 원인은 미확인. master 병합 안 함.
+**Context**: FONT-07-03 설백 재검수 조건 (증강 42종, 저장고 요청)
+
+---
+
+## FONT-07-03-R01 P3: 제한 시간 없음 라벨 15px
+**Timestamp**: 2026-12-16T23:00:00+09:00
+**User Input**: "제한 시간 없음 15px로 올려줘"
+**AI Response**: 저장고 요청 "제한 시간 없음" 라벨을 14px 에서 15px 로 올렸다 (storage_room.gd). 검증: TEST_ONLY=storage 10/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 캡처 재확인은 하지 않았다. master 병합 안 함.
+**Context**: FONT-07-03-R01 설백 P3 권고
+
+---
+
+## FONT-07-03 최종 보고서 갱신 (master 병합 완료 반영)
+**Timestamp**: 2026-12-17T10:00:00+09:00
+**User Input**: "최종 보고서 작성해"
+**AI Response**: 최종 보고서를 master 병합 완료 상태 (30c53fa) 와 설백 1차·R01 재검수 결과 기준으로 갱신했다. Codex 독립 QA, 회색 카드 Light 대상, 증강 카드 잘림 확인, 저장고 일반·긴급 요청, 정산·게임 오버·엔딩·실제 전투, 배포 QA 는 미완료로 남겼다.
+**Context**: FONT-07-03 최종 보고

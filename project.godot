@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="아공간 관리인"
-config/version="0.19.0"
+config/version="0.19.1"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Compatibility")
 
@@ -21,6 +21,7 @@ MetaService="*res://autoload/meta_service.gd"
 SettingsService="*res://autoload/settings_service.gd"
 BgmService="*res://autoload/bgm_service.gd"
 MagicService="*res://autoload/magic_service.gd"
+FontService="*res://autoload/font_service.gd"
 
 [display]
 
