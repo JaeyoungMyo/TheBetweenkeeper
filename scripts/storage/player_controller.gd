@@ -22,9 +22,6 @@ const WALK_SCALE := 0.0575
 const WALK_FPS := 8.0
 ## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
 const SPRITE_POS := Vector2(0, -25.5)
-## 옆 모습만 따로 키운 배율 (대표 승인): 옆 그림 높이를 기존 옆 모습 (약 70px) 에 맞춘다. 발 바닥 기준은 정면·뒤와 같다
-const SIDE_SCALE := 0.0655
-const SIDE_POS := Vector2(0, -29.8)
 var _sprite: AnimatedSprite2D
 
 
@@ -74,16 +71,7 @@ func _update_anim(v: Vector2) -> void:
 	else:
 		_sprite.animation = "up"
 		_sprite.flip_h = false
-	_apply_view()
 	_sprite.play()
-
-
-## 옆 모습이면 옆 배율 · 위치, 아니면 공통 배율 · 위치를 쓴다 (발 바닥은 두 경우 모두 같은 세계 위치)
-func _apply_view() -> void:
-	var side := _sprite.animation == "side"
-	var s := SIDE_SCALE if side else WALK_SCALE
-	_sprite.scale = Vector2(s, s)
-	_sprite.position = SIDE_POS if side else SPRITE_POS
 
 
 ## 등짐 (가방) 의 위치: 그림 셀 중심 기준 오프셋 (그림 축척 0.3, 행마다 다름). 옆 방향은 flip_h 에 따라 x 를 뒤집는다
