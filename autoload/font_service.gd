@@ -1,9 +1,12 @@
-# 메이플스토리체 원본 외부 로딩 (FONT-02-R05, 대표 승인 2026-12-16 "제품 적용").
-# 원본 TTF 두 개는 저장소에 없고, 배포 시 실행 파일 옆 fonts/Maplestory/ 에 바이트 그대로 둔다.
-# 에디터 실행은 프로젝트 옆 같은 폴더를 본다. 원본이 없으면 조용히 넘기지 않고 화면에 안내를 띄운다.
+# 메이플스토리체 원본 로딩 (FONT-07-04-R01).
+# 원본 TTF 두 개와 저작권 고지는 저장소 res://fonts/Maplestory/ 에 바이트 그대로 들어 있다.
+# 에디터, tools/run_game, 배포 빌드 모두 res:// 에서 읽는다 (시스템 폰트 설치 불필요).
+# 배포 빌드에서는 export 프리셋이 이 폴더를 pck 에 동봉한다. 실행 파일 옆 폴더는 보조 경로로만 본다.
+# 원본이 없으면 조용히 넘기지 않고 화면에 안내를 띄운다.
 extends Node
 
 const FONT_DIR := "fonts/Maplestory"
+const PROJECT_FONT_PATH := "res://fonts/Maplestory"
 const BOLD_FILE := "Maplestory Bold.ttf"
 const LIGHT_FILE := "Maplestory Light.ttf"
 const NOTICE_LAYER := 120
@@ -21,11 +24,9 @@ func _ready() -> void:
 		_show_notice()
 
 
-# 실행 파일 기준 폴더 (에디터에서는 프로젝트 폴더)
+# 원본을 찾는 기본 폴더: 프로젝트 (res://) 안. 에디터·run_game·배포 빌드 모두 같은 경로
 static func font_base_dir() -> String:
-	if OS.has_feature("editor"):
-		return ProjectSettings.globalize_path("res://").path_join(FONT_DIR)
-	return OS.get_executable_path().get_base_dir().path_join(FONT_DIR)
+	return PROJECT_FONT_PATH
 
 
 # 두 원본을 읽는다. 하나라도 없거나 열 수 없으면 false 를 돌려주고 missing 에 이름을 남긴다.
@@ -37,13 +38,12 @@ func load_fonts(dir: String) -> bool:
 
 
 func _load_one(path: String, file_name: String) -> FontFile:
-	if not FileAccess.file_exists(path):
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
 		missing.append(file_name)
 		return null
 	var font := FontFile.new()
-	if font.load_dynamic_font(path) != OK:
-		missing.append(file_name)
-		return null
+	font.data = bytes
 	return font
 
 

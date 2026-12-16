@@ -23,3 +23,12 @@ func test_font_directory_path_is_under_fonts_folder() -> void:
 	expect(s.FONT_DIR == "fonts/Maplestory", "font folder is fonts/Maplestory")
 	expect(s.font_base_dir().ends_with("fonts/Maplestory"), "base dir ends with the font folder")
 	s.free()
+
+
+func test_bundled_originals_load_from_project() -> void:
+	var s = _service()
+	var ok: bool = s.load_fonts("res://fonts/Maplestory")
+	expect(ok, "bundled originals load from res://fonts/Maplestory")
+	expect(s.bold != null and s.light != null, "both bundled fonts are available")
+	expect(s.missing.is_empty(), "no missing originals when bundled")
+	s.free()

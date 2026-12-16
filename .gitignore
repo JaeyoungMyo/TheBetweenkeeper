@@ -12,5 +12,3 @@ assets
 # Godot 임포트 설정 (PC마다 달라지므로 추적하지 않음)
 *.import
 
-# 메이플스토리 서체 원본은 저장소에 넣지 않는다 (라이선스 · 외부 동봉 승인 조건). tools\setup_fonts.cmd 로 로컬에만 복사한다.
-fonts/Maplestory/

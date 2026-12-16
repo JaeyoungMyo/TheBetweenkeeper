@@ -6714,3 +6714,11 @@ git diff --check 실행.
 **User Input**: "최종 보고서 작성해"
 **AI Response**: 최종 보고서를 master 병합 완료 상태 (30c53fa) 와 설백 1차·R01 재검수 결과 기준으로 갱신했다. Codex 독립 QA, 회색 카드 Light 대상, 증강 카드 잘림 확인, 저장고 일반·긴급 요청, 정산·게임 오버·엔딩·실제 전투, 배포 QA 는 미완료로 남겼다.
 **Context**: FONT-07-03 최종 보고
+
+---
+
+## FONT-07-04-R01 메이플스토리 원본 프로젝트 내 동봉
+**Timestamp**: 2026-12-17T12:00:00+09:00
+**User Input**: "FONT-07-04-R01 추가 요구사항: 원본 TTF 와 저작권 안내를 Git 프로젝트 내부에 포함, tools/run_game 과 에디터 모두 자동 로드, 배포 빌드 자동 동봉, 시스템 폰트 설치 불필요, 라이선스 고지 준수"
+**AI Response**: 원본 TTF 두 개 (SHA-256 일치 확인) 와 저작권 고지 (fonts/Maplestory/LICENSE_NOTICE.md) 를 저장소 res://fonts/Maplestory/ 에 넣었다. font_service.gd 는 res:// 에서 바이트를 읽어 로드한다 (에디터, run_game, 배포 빌드 공통). Windows export 프리셋 (export_presets.cfg) 으로 pck 에 원본과 고지가 들어감을 확인했다 (--export-pack). .gitignore 의 제외 규칙은 제거했다. 검증: TEST_ONLY=font_service 3/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. 미확인: 넥슨 정책 원문과 전체 저작권 고지 문구, 공식 zip 서버 해시, 다운로드 날짜·URL 증빙, Windows 실기기 실행 (사용자 PC 확인 필요).
+**Context**: FONT-07-04-R01 (추가 요구) — 기존 "원본 외부 동봉" 방식을 대표 요구로 변경
