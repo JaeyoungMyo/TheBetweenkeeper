@@ -1,31 +1,37 @@
-# 게임 캐릭터 프롬프트: 뚱냥이 (등짐, 네발)
+# 관리인 (뚱냥이) 그림 규격 — 현행
 
-## 이미지 생성용 프롬프트 (영문, 이미지 AI 에 그대로 붙여넣기)
+현행 게임 적용 자산과 규격을 적는다. 이전 시트 (`player_sheet.png`, 256 셀 1열×4행, 걷기 없음) 와 이전 프롬프트 (3열×4행, 397×330) 는 현행이 아니다.
 
-```
-pixel art sprite sheet, chubby cat character, slightly round body, four legs, running on all fours,
-wearing a large brown backpack strapped on its back with a bedroll on top, cute chibi proportions,
-soft purple and brown palette, clean black outline, transparent background, no ground shadow,
-3 columns by 4 rows, each cell the same size, columns = walk cycle frames (left, middle, right),
-rows = facing down (toward viewer), facing side (left), facing up (away from viewer), facing side (right),
-consistent scale and feet baseline across all frames, no text, no border
-```
+## 1. 적용 자산
 
-네거티브 프롬프트 (지원하는 도구에서 사용):
-```
-blurry, photo, realistic, 3d render, extra legs, two-legged, human, text, watermark, cropped feet, background
-```
+| 용도 | 경로 | 규격 |
+|---|---|---|
+| 정지 · 걷기 (정면) | `walk/front/45724.png` (I), `45722.png` (A), `45723.png` (B) | 1312×1199 RGBA, 투명 배경 |
+| 정지 · 걷기 (뒤) | `walk/back/45737.png` (I), `45760.png` (A), `45761.png` (B) | 〃 |
+| 정지 · 걷기 (왼쪽) | `walk/left/left_idle.png` (I), `left_walk_01.png` (A), `left_walk_02.png` (B) | 〃. 오른쪽은 수평 반전 |
+| 대시 점프 | `dash/dash_down.png` (J), `dash/dash_up.png` (J), `dash/dash_left.png` (J) | 〃. 오른쪽은 수평 반전 |
 
-## 조건 (게임 쪽 요구사항)
+- I = 정지 자세, A · B = 걷기 중간 자세, J = 대시 중 점프 자세.
+- 원본 참고 원화 (`source/player_ref_4view.png`) 는 현행 제작에서 쓰지 않아 삭제했다 (Git 이력에 남음).
 
-- 형식: PNG, 배경 투명 (알파 채널 있음)
-- 시트 배치: 3열 x 4행, 셀 크기 모두 동일 (현재 게임은 397x330 기준으로 동작)
-- 행 순서: 0 = 아래 (정면), 1 = 옆 (왼쪽을 바라봄), 2 = 3/4 뒤 (미사용), 3 = 위 (뒷모습)
-- 열 순서: 걷기 프레임 3장 (왼발 / 가운데 / 오른발)
-- 발 기준: 모든 프레임에서 발 바닥 y 와 몸 중심 x 가 같아야 함 (흔들림 방지)
-- 옆 방향은 왼쪽을 바라보는 그림 하나만 그리면 됨 (오른쪽은 게임에서 좌우 반전)
+## 2. 재생 규칙 (코드 기준: `scripts/storage/player_controller.gd`)
 
-## 저장
+| 항목 | 값 |
+|---|---|
+| 걷기 프레임 순서 | I → A → I → B 반복 |
+| 걷기 FPS | 8 (초기 제안) |
+| 정지 | 마지막 방향의 I |
+| 대시 표시 | 정지 I → 점프 J → 정지 I. 경과 20~80% 구간만 J (0.15초 기준 30~120ms) |
+| 공통 배율 | 0.0575 (네 방향 동일) |
+| 스프라이트 위치 | (0, −25.5). 발 바닥 세계 y ≈ +5. 대시 점프는 그림에 상승이 들어 있어 위치를 보정하지 않음 |
 
-- 완성 파일을 `art/cat_player/player_sheet.png` 로 저장
-- 원본(배경 포함)은 `art/cat_player/source/` 에 보관
+## 3. 제작 조건
+
+- 투명 배경 PNG, 배경색 · 바닥 그림자 · 배경 장면 없음 (CLAUDE.md 이미지 규칙)
+- 캔버스는 1312×1199 로 통일. 방향 · 프레임 사이 발 기준과 중심 x 를 맞춤
+- 프레임별 독립 크기 정규화 금지. 공통 배율만 사용
+
+## 4. 미확인 · 미검증
+
+- 실제 게임 화면 렌더, 8 FPS 체감, 대시 타이밍 체감, 등짐 위치는 PC 실기에서 확인해야 한다.
+- 옆 모습 크기 (공통 배율 기준 기존 옆 모습보다 약간 작음) 는 체감 확인 대상.

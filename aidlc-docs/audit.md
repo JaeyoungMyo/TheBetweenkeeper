@@ -6844,3 +6844,11 @@ git diff --check 실행.
 **User Input**: "승인하고 진행해"
 **AI Response**: 최신 master(`415bcd5`) 기준 `claude/char-01-04-a02-dash` 브랜치에서 진행. 대시 자산 `art/cat_player/dash/` 3장 (우측은 좌측 반전) 추가. `player_controller.gd`: 대시 중 정지 I → 점프 J → 정지 I (경과 20%~80% 만 J, 0.15초 기준 30~120ms). 이동 · 쿨타임 · 충돌 · 등짐 위치 값 변경 없음 (등짐 조회 키만 점프 이름에서 방향을 찾도록 보정). 버전 0.19.7 → 0.19.8. 테스트 `tests/unit/test_dash_pose.gd` 6개 추가. 검증: 전체 665/665 통과. 실기 렌더 · 타이밍 체감 · 프레임 누락 · 등짐 위치는 미검증. master 병합은 별도 승인 전 금지.
 **Context**: CHAR-01-04-A02 (대시 모션 개발), 결과 보고는 브랜치 밖에서 제출
+
+---
+
+## 구형 캐릭터 자산 정리 (CHAR-01-CLEAN-01)
+**Timestamp**: 2026-12-17T02:00:00+09:00
+**User Input**: "CHAR-01-CLEAN-01 구형 캐릭터 자산 정리 지시서 (대표 재영 승인)"
+**AI Response**: 최신 master(`25abcb7`, v0.19.8) 기준 `claude/char-01-clean-01` 브랜치. 참조 조사 후 `art/cat_player/source/player_ref_4view.png` 삭제 (현행 코드 · 문서 참조 없음, 감사 기록 역사 참조만). `player_sheet.png` 는 `ART_TASK.md` · `PROJECT_CONTROL.md` 의 기준 원화 참조가 현행이라 보존. `art/cat_player/prompt.md` 를 현행 규격 (걷기 9장 · 대시 3장 · 배율 · 프레임 순서) 으로 갱신. 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
+**Context**: CHAR-01-CLEAN-01 (구형 캐릭터 자산 정리)
