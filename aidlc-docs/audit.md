@@ -6775,3 +6775,11 @@ git diff --check 실행.
 **User Input**: "최종 보고서 작성해줘"
 **AI Response**: DEF-05-01-A (조사, 74cf0fc), DEF-05-01-B (중단, f6114fc), DEF-05-01-B-R01 (구현, 38dc91e) 을 종합한 최종 보고서 aidlc-docs/def/DEF-05-01_최종보고서.md 작성. 변경 파일 목록, 격리 방식, 검증 상태 (정적 PASS, 실행 NOT_TESTED), 잔여 위험 R1–R9, 남은 절차, 팀장 확인 요청 Q1–Q5 포함. 코드 변경 없음. master 병합 없음, ship.sh 실행 없음.
 **Context**: DEF-05-01 P0 최종 정리. 실행 검증 전 단계이므로 격리 동작을 입증됐다고 기록하지 않음.
+
+---
+
+## DEF-05-01-B-R02 테스트 환경 격리 최소 보완 (정적 검수, 실행 검증 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:40:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/cbcff541-DEF-05-01-B-R02_________.md (DEF-05-01-B-R02 테스트 환경 격리 최소 보완 최종 업무지시서)"
+**AI Response**: 기준 origin/master ce44dcb, 작업 HEAD 1cf5c2a, 작업 트리 깨끗함으로 시작. 가드 테스트 판정을 보완 (`./tests/`, 절대 경로, Windows 구분자 형태의 .gd 인자를 tests/·tools/ 폴더 포함 여부로 판정). 현재 유효한 실행 안내의 옛 직접 실행 명령을 래퍼 명령으로 교체: TEST.md (튜토리얼 블록의 옛 HOME·XDG 수동 격리 포함, 화면 검증 명령), CLAUDE.md, aidlc-docs/balance/README.md, aidlc-docs/construction/build-and-test/unit-test-instructions.md, integration-test-instructions.md. 과거 보고서와 감사 기록은 변경하지 않음. 정적 검토: 래퍼 루트·표식·정리 경로, 초기화 순서, 하위 프로세스 환경, Windows cmd 인용 PASS. bash -n PASS. GDScript·cmd 구문과 실행 검증은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R02_보완보고서.md. 남은 것: C단계 회사 PC 검증, Codex 독립 QA, 팀장 후속 지시. master 병합 없음, ship.sh 실행·수정 없음.
+**Context**: DEF-05-01-B-R02 (최종 지시서, B-R01 구현 유지). 정상 실행 결함만 보완, 보안 공격 대응 제외.

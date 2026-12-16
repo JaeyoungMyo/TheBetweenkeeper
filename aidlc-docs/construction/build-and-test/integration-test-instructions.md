@@ -15,7 +15,7 @@
 
 ## 실행
 ```
-godot --headless --path . -s res://tests/run_tests.gd
+tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
 (단위 테스트와 같은 실행에서 함께 실행된다)
 

@@ -2,9 +2,9 @@
 
 ## 실행
 ```
-godot --headless --path . -s res://tests/run_tests.gd
+tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
-러너 (`tests/run_tests.gd`) 가 단위 · 통합 · PBT 를 모두 실행한다. 실행 전에 저장 파일 (`user://save.dat`) 을 지운다.
+러너 (`tests/run_tests.gd`) 가 단위 · 통합 · PBT 를 모두 실행한다. 실행 전에 격리 루트 안의 저장 파일을 지운다 (실제 사용자 저장은 건드리지 않는다).
 
 ## 기대 결과
 - 마지막 줄: `PBT seed=20261124 tests=134 failed=0` (단위 · 통합 · PBT · 동작 합계, 2026-11-29 기준)
@@ -13,7 +13,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 ## PBT 재현
 - 실패한 PBT 는 `PBT_SEED=<seed>` 환경 변수로 같은 무작위 값을 재현한다.
-  - 예: `PBT_SEED=20261124 godot --headless --path . -s res://tests/run_tests.gd`
+  - 예: `PBT_SEED=20261124 tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`
 
 ## 테스트 목록 (단위 · PBT)
 | 영역 | 파일 |

@@ -20,10 +20,14 @@ func _init() -> void:
 		OS.kill(OS.get_process_id())
 
 
+## 테스트 진입 판정: .gd 인자가 tests/ 또는 tools/ 폴더를 거치면 테스트로 본다.
+## res://tests/x.gd · ./tests/x.gd · tests/x.gd · /abs/repo/tests/x.gd · C:\repo\tests\x.gd 모두 해당.
 func _is_test_run() -> bool:
 	for a in OS.get_cmdline_args():
 		var s := String(a).replace("\\", "/")
-		if s.ends_with(".gd") and (s.begins_with("res://tests/") or s.begins_with("res://tools/") or s.begins_with("tests/") or s.begins_with("tools/")):
+		if not s.ends_with(".gd"):
+			continue
+		if s.begins_with("tests/") or s.begins_with("tools/") or s.contains("/tests/") or s.contains("/tools/"):
 			return true
 	return false
 
