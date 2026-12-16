@@ -6130,3 +6130,11 @@ git diff --check 실행.
 **User Input**: "아...일단 해주면 안되?"
 **AI Response**: Godot 4.7.2 export 템플릿을 설치하고 격리 프로젝트에서 Linux pack 을 내보냄 (저장소 밖). 결과: 패키지에 원본 TTF 바이트가 들어가지 않고 임포트된 .fontdata 만 들어감. include_filter 로 원본을 넣는 시도는 실패. 공식 배포본 해시 대조와 저작권 안내 전문이 없어 최종 통과는 하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R02 (메이플스토리 라이선스 확인).
+
+---
+
+## FONT-02-R02 추가 증거 검토 (조건부 통과 유지)
+**Timestamp**: 2026-12-16T09:01:45+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/28873bd7-FONT-02-R02_License_Evidence.zip"
+**AI Response**: 업로드 증거 ZIP 을 격리 폴더에 풀어 검토. 정책 캡처 (WebP 로 확인, .jpg 확장자 불일치) 와 전사본은 일치. 출처 URL · 날짜는 캡처에 없고, 공식 서버 해시는 대조하지 않음. 저작권 안내 전문 미확보. 최종 통과는 하지 않고 조건부 통과 유지. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Evidence_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 증거 ZIP 과 TTF 는 저장소에 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 추가 증거 검토.
