@@ -50,10 +50,7 @@ func configure(plates: Dictionary) -> void:
 	_caption.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var bold := FontVariation.new()
-	bold.base_font = _caption.get_theme_font("font")
-	bold.variation_embolden = 0.6
-	_caption.add_theme_font_override("font", bold)
+	# 기본 글꼴이 메이플스토리 Bold 원본이라 합성 굵기 (embolden) 를 더하지 않는다 (FONT-07-03 중복 굵기 제거)
 	_caption.position.x = CAPTION_MARGIN
 	_caption.size = size - Vector2(CAPTION_MARGIN * 2.0, 0.0)
 	_caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
