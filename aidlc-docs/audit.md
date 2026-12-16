@@ -6455,3 +6455,11 @@ git diff --check 실행.
 **User Input**: "던전 1 진입도 확인해줘"
 **AI Response**: 빈 세이브 (격리 HOME) 에서 새 게임을 시작해 프롤로그 · 자동 튜토리얼을 실입력으로 진행 (S00~S19), 시작 버튼 클릭 후 scene=res://scenes/game/game.tscn 확인, 화면 "1. 마을 앞 전투 1/3" 캡처. 저장소 코드 변경 없음 (테스트 복사본에서 실행, 드라이버는 scratchpad). 남은 것: 드라이버의 판매 단계 (S13) 는 재시도 끝에 통과, 사람이 실제 연출 확인 필요.
 **Context**: TUT-UI-04-R01 후속 확인 (일반 수정 요청 아님)
+
+---
+
+## 튜토리얼 업무 master 병합 (대표 승인)
+**Timestamp**: 2026-12-16T11:59:51+09:00
+**User Input**: "master 병합 대표승인 튜토리얼 업무 완료"
+**AI Response**: 대표 승인에 따라 claude/tutorial-v2 를 origin/master 에 병합 (tools/ship.sh). 버전 변경 없음. 전체 검증 (verify_all) 통과 후 master fast-forward push 결과를 확인한다.
+**Context**: CLAUDE.md master 합치기 규칙 (사용자 명시 승인)
