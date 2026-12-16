@@ -6722,3 +6722,11 @@ git diff --check 실행.
 **User Input**: "FONT-07-04-R01 추가 요구사항: 원본 TTF 와 저작권 안내를 Git 프로젝트 내부에 포함, tools/run_game 과 에디터 모두 자동 로드, 배포 빌드 자동 동봉, 시스템 폰트 설치 불필요, 라이선스 고지 준수"
 **AI Response**: 원본 TTF 두 개 (SHA-256 일치 확인) 와 저작권 고지 (fonts/Maplestory/LICENSE_NOTICE.md) 를 저장소 res://fonts/Maplestory/ 에 넣었다. font_service.gd 는 res:// 에서 바이트를 읽어 로드한다 (에디터, run_game, 배포 빌드 공통). Windows export 프리셋 (export_presets.cfg) 으로 pck 에 원본과 고지가 들어감을 확인했다 (--export-pack). .gitignore 의 제외 규칙은 제거했다. 검증: TEST_ONLY=font_service 3/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. 미확인: 넥슨 정책 원문과 전체 저작권 고지 문구, 공식 zip 서버 해시, 다운로드 날짜·URL 증빙, Windows 실기기 실행 (사용자 PC 확인 필요).
 **Context**: FONT-07-04-R01 (추가 요구) — 기존 "원본 외부 동봉" 방식을 대표 요구로 변경
+
+---
+
+## FONT-07-05-R01 증강 A07 어절 끊김 · Bold 누락 수정 (DEF-01)
+**Timestamp**: 2026-12-17T14:00:00+09:00
+**User Input**: "FONT-07-05-R01 최종 최소 수정 지시서 (DEF-01: A07 적재에서 끊김, 6개 Bold 누락)"
+**AI Response**: 원래 표시로 되돌리는 경로를 제거해 A07 에서 어절 묶음과 금색 Bold 가 유지되게 했다 (augment_offer_card.gd). 수정 전후 캡처 (FONT-07-05-R01_A07_Before_After.png) 로 "적재에서" 유지와 "6개" Bold 를 확인했다. 검증: augment 77/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. master 병합은 대표 승인 대기.
+**Context**: FONT-07-05-R01 DEF-01

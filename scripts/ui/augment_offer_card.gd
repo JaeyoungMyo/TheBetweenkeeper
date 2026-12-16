@@ -68,14 +68,10 @@ func setup(card: Dictionary, grade: String) -> void:
 	var plain_markup := _effect_markup(effect, amounts, false)
 	# 어절 묶기로 15px 에 안 들어가는 장문은 묶지 않은 표시로 되돌린다 (잘림 없이 줄바꿈 우선, 설백 P2).
 	var chosen := keep_markup if _fits_at(keep_markup, 15) else plain_markup
-	var joined_markup := chosen
-	var font_size := _fit_description(joined_markup, 19)
-	if font_size < 17:
-		# 줄바꿈을 묶어서 기존 폰트보다 작아지는 장문은 기존 표시를 유지한다.
-		var original_markup := "[center]%s[/center]" % amounts.sub(str(card["desc"]), "[color=#ffdf88]$0[/color]", true)
-		if _fit_description(original_markup, 17) <= font_size:
-			_description.text = joined_markup
-			_description.add_theme_font_size_override("normal_font_size", font_size)
+	# FONT-07-05-R01: 어절 묶음과 금색 Bold 수치를 항상 유지한다. 원래 표시로 되돌리는 경로는 제거 (A07 이 그 경로로 빠져 어절 끊김·Bold 누락이 났음).
+	var font_size := _fit_description(chosen, 19)
+	_description.text = chosen
+	_description.add_theme_font_size_override("normal_font_size", font_size)
 
 
 ## 수치는 금색 Bold, 나머지 문장은 어절 묶음 (keep) 여부에 따라 표시 문자열을 만든다
