@@ -1,0 +1,74 @@
+# FONT-07-03 노드별 글꼴 표 (old → 제안 new)
+
+- 기준: 코드 읽기 전용 조사 (claude/font-07-03, 증강 하한 15px 반영 후)
+- 현재 상태: **모든 노드가 기본 글꼴 (메이플스토리 Bold) 을 씀.** Light 는 코드 어디에서도 쓰지 않는다.
+- 'old' = 현재 코드 값, 'new' = 권고안 (설백 범위 + 대표 권고 3·4번). 'new' 는 아직 적용 전이다.
+- 자동 축소 하한: 현재 1px 까지 줄어듦 → 권고 3번에 따라 **하한 15px** 로 바꾸고, 안 맞으면 강제 잘림 없이 줄바꿈/검수 대상으로 남긴다.
+
+## 1. 메인 메뉴·설정·스킬·도감
+
+| 노드 | 파일 | old (크기 / 굵기 / 외곽선 / 축소 하한) | new (크기 / 굵기) | 비고 |
+|---|---|---|---|---|
+| 메인 메뉴 캡션 | main_menu_row.gd | 22 / Bold / – / 1px | 22 / Bold / 하한 15 | 중복 embolden 은 0ca9677 에서 제거 |
+| 설정 제목 | settings_panel.gd:63 | 34 / Bold | 26–34 / Bold | 설백 범위 |
+| 설정 힌트 | settings_panel.gd:68 | 14 / Bold | 15 / Light | 하한 15 |
+| 설정 항목 이름 | settings_panel.gd:321, 373 | 22 / Bold | 20–22 / Bold | 버튼·항목 |
+| 설정 항목 값 | settings_panel.gd:338 | 24 / Bold | 24 / Bold | 주요 수치 |
+| 설정 안내 | settings_panel.gd:522 | 15 / Bold | 15 / Light | 보조 |
+| 스킬 판 이름 (plaque) | skill_panel.gd:243 | 30 / 15 / 20 / 1px | 20–24 / Bold / 하한 15 | 1px 축소 → 하한 15 |
+| 스킬 상세 이름 | skill_panel.gd:576 | 30 / Bold / 1px | 24 / Bold / 하한 15 | 축소 하한 |
+| 스킬 상세 상태 | skill_panel.gd:576 | 15 / Bold | 15 / Light | 보조 |
+| 스킬 상세 본문 | skill_panel.gd:576 | 20 / Bold | 18–20 / Light | 본문 |
+| 스킬 구매 버튼 | skill_panel.gd:573 | 23 / Bold / 1px | 22 / Bold / 하한 15 | 버튼 |
+| 스킬 초기화 버튼 | skill_panel.gd:527 | 18 / Bold / 1px | 18 / Bold / 하한 15 | 버튼 |
+| 스킬 초기화 라벨 | skill_panel.gd:531 | 14 / Bold / 1px | 15 / Light / 하한 15 | 보조 |
+| 도감 버튼 | codex_panel.gd:108 | 18 / Bold | 18 / Bold | 버튼 |
+| 도감 라벨 | codex_panel.gd:493 | 인자 값 | 본문 18 / Light | 호출부 기준 |
+| 일시정지 메뉴 | pause_menu.gd:56, 68 | 인자 값 / 20 / Bold | 20 / Bold | 버튼 |
+| 활성 스킬 슬롯 | active_skill_slot.gd:110 | 16 / Bold | 16 / Light | 보조 |
+| 가방 창 | inventory_window.gd:131 | 인자 값 (기본 0 = 기본 크기) | 호출부별 | 확인 필요 |
+
+## 2. 증강·성장·엔딩
+
+| 노드 | 파일 | old | new | 비고 |
+|---|---|---|---|---|
+| 증강 카드 설명 | augment_offer_card.gd:70–85 | 19 시작, 14–19 축소 (하한 14, 맞지 않으면 14) | 19 시작, 하한 **15** (반영 완료) | 설명 Light 전환은 측정 후 |
+| 증강 카드 제목·수치 | augment_offer_card.gd:159 | 인자 값 | 이름 20–24 Bold / 수치 18–24 Bold | 실제 캡처 필요 |
+| 성장 창 제목 | growth_ui.gd:226 | 22 / Bold | 22 / Bold | 제목 |
+| 성장 창 이름 | growth_ui.gd:442 | 20 / Bold | 20–24 / Bold | 이름 |
+| 성장 창 선택지 | growth_ui.gd:351–359 | 인자 값 | 본문 18 / Light | 호출부 확인 필요 |
+| 엔딩 제목 | ending.gd:76 | 40 / Bold | 32–40 / Bold | 엔딩팀 확인 후 |
+| 엔딩 점 | ending.gd:67 | 28 / Bold | 28 / Bold | 장식 |
+| 엔딩 크레딧 | ending.gd:114 | 24 / Bold | 24 / Bold / 본문은 Light | 엔딩팀 확인 후 |
+| 엔딩 선택 확인 | ending_choice.gd:100 | 20 / Bold | 20 / Bold | 버튼 |
+| 엔딩 선택지 버튼 | ending_choice.gd:121 | 17 / Bold | 18 / Bold | 버튼 |
+| 엔딩 선택 라벨 | ending_choice.gd:164 | 인자 값 | 호출부 확인 필요 | – |
+| 새 게임 확인 제목 | new_game_confirm.gd:40 | 24 / Bold | 24 / Bold | 제목 |
+
+## 3. 던전·저장고·프롤로그
+
+| 노드 | 파일 | old (크기 / 외곽선) | new | 비고 |
+|---|---|---|---|---|
+| 던전 진행 바 제목 | dungeon_progress_bar.gd:63 | 15 / Bold | 20 / Bold | 설백 범위 |
+| 던전 진행 바 페이즈 | dungeon_progress_bar.gd:69 | 20 / Bold | 20 / Bold | 유지 |
+| 던전 진행 바 정보 | dungeon_progress_bar.gd:63, 70 | 13 / Bold, 16 / Bold | 16 / Light | 13px Bold 가독성 낮음 |
+| 던전 HUD 라벨 | dungeon_ui.gd:986 | 18 / 외곽선 6 | 18 / Bold / 외곽선 6 | 유지 |
+| 던전 배너 | dungeon_ui.gd:1162, 1165 | 36 / 외곽선 6 | 32–36 / Bold / 외곽선 6 | 설백 범위 |
+| 던전 마을 귀환 버튼 | dungeon_ui.gd:1214 | 18 / Bold | 18 / Bold | 버튼 |
+| 저장고 요청 제목 | storage_room.gd:156 | 22 / Bold | 22 / Bold | 제목 |
+| 저장고 요청 본문 | storage_room.gd:157 | 18 / Bold | 18 / Light | 본문 |
+| 저장고 요청 대상 | storage_room.gd:158 | 16 / Bold | 16 / Light | 보조 |
+| 저장고 제한 없음 | storage_room.gd:159 | 14 / Bold | 15 / Light | 하한 15 |
+| 저장고 메시지 | storage_room.gd:370 | 20 / Bold | 20 / Bold | 메시지 |
+| 저장고 목록 라벨 | storage_room.gd:1583 | 13 / Bold | 15 / Light | 13px Bold → 하한 15 |
+| 저장고 안내 라벨 | storage_room.gd:1620, 1623 | 18 / 외곽선 5 | 18 / Bold / 외곽선 5 | 유지 |
+| 프롤로그 라벨 | prologue_player.gd:164–167 | 인자 값 / 외곽선 6 | 굵기·외곽선 **프롤로그팀 협의** | 직접 변경 금지 |
+
+## 4. 측정 · 미정 항목
+
+| 항목 | 상태 |
+|---|---|
+| 타이머 폭 (00:00~100:00) | 18px 기준 47–61px, 24px 기준 63–81px (측정 완료). 고정 폭 영역은 아직 미적용 |
+| 글리프 ✔ ✦ ➜ ↳ – ◈ ▦ ─ | 대체 출처 미확인. 표에 포함하지 않음 |
+| 인자 값으로 받는 노드 (표 ※) | 호출부를 더 읽어야 확정 가능 |
+| 엔딩·프롤로그·튜토리얼 | 타 팀 소관. 배치·굵기 변경은 협의 후 |
