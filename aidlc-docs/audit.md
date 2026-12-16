@@ -6138,3 +6138,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/28873bd7-FONT-02-R02_License_Evidence.zip"
 **AI Response**: 업로드 증거 ZIP 을 격리 폴더에 풀어 검토. 정책 캡처 (WebP 로 확인, .jpg 확장자 불일치) 와 전사본은 일치. 출처 URL · 날짜는 캡처에 없고, 공식 서버 해시는 대조하지 않음. 저작권 안내 전문 미확보. 최종 통과는 하지 않고 조건부 통과 유지. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Evidence_Review.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 증거 ZIP 과 TTF 는 저장소에 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R02 추가 증거 검토.
+
+---
+
+## FONT-02-R03 교차 검증 (설백 실물 검수 재확인)
+**Timestamp**: 2026-12-16T09:07:22+09:00
+**User Input**: "@/root/.claude/uploads/e875a708-acb5-5582-b656-df9d3adc9d23/f0544976-FONT-02-R03_Art_Review.md"
+**AI Response**: 설백 보고서의 ZIP CRC, 크기, SHA256, cmap, 한글·자모·ASCII 커버리지, name ID 13 유무를 독립 재검증. 전 항목 일치. 최종 게이트는 보류 유지 (공식 서버 해시, 라이선스 원문, 저작권 안내 전문, export 설계 미충족). 바꾼 파일: aidlc-docs/font/FONT-02-R03_Cross_Check.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 폰트 파일 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R03 교차 검증.
