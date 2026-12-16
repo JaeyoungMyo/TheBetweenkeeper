@@ -6751,3 +6751,48 @@ git diff --check 실행.
 **User Input**: "@CODEX-01_____________.md CODEX-01 업무를 착수한다. 첨부된 CODEX-01_도감_최신화_업무지시서.md를 기준으로 진행한다. 최신 원격 master를 기준으로 별도 작업 브랜치를 생성하고, 데이터 불일치 조사부터 수정까지 진행한다. 실제 게임 데이터 및 밸런스 변경 금지. 사용자 저장 데이터 변경 금지. CLEAN-01 작업 범위 침범 금지. master 직접 수정 및 병합 금지. 모바일 환경에서 실행할 수 없는 검증은 미실행으로 명시한다. 작업 완료 후 CODEX-01_Completion_Report.md를 제출한다."
 **AI Response**: master ce44dcb 기준 `claude/codex-01` 브랜치 생성. 도감 증강 탭이 구형 augments.json (12종) 을 읽던 것을 런타임 V2.2 augments_v22.json (42종) 으로 교체, 증강 그림을 augment_v22/icons 에서 읽도록 변경, 디버그 도감 채우기와 도감 테스트 기대값 (12 → 42) 수정. 버전 0.19.2 → 0.19.3. 완료 보고서 CODEX-01_Completion_Report.md 작성. 검증: 데이터 정합 · 아이콘 존재 정적 확인 통과 (증강 42, 스킬 27). GDScript 완전 컴파일 · 도감 테스트 · 화면 확인은 미실행 (DEF-05 격리 미확인, 모바일 환경). 스킬 아이콘 13종 없음 (보고만). 구형 증강 기록 12종은 저장 유지, 도감 미표시. 남은 것: 팀장 검토, 테스트 격리 확인 후 실행, 병합은 중앙 총괄 승인 후.
 **Context**: CODEX-01 (도감 최신화 업무지시서), 일반 수정 요청. 착수 기준 master ce44dcb
+## DEF-05-01-A 테스트 환경 격리 조사 (조사 전용, 구현 · 실행 · 병합 없음)
+**Timestamp**: 2026-12-16T07:29:32+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/5b5639b3-DEF-05-01-A_________.md (DEF-05-01-A 테스트 환경 격리 조사 업무지시서)"
+**AI Response**: 기준 SHA ce44dcb (HEAD = origin/master, 작업 트리 깨끗함) 기록. 테스트 · 도구 진입점 12개 목록화, user:// 경로 · 삭제 함수 추적. 격리 없이 실제 세이브를 지우는 경로 3곳 확인 (run_tests.gd delete_save, tutorial_playthrough.gd, perf_items.gd). 보고서 aidlc-docs/def/DEF-05-01-A_조사보고서.md 작성. 테스트 실행 · 코드 수정 · master 병합 없음. 검증 결과: 해당 없음 (조사만). 남은 것: 팀장 결정 D1-D7, 미확인 U1-U9 (보고서 §8-§9).
+**Context**: DEF-05-01 (P0) / DEF-05-01-A 조사 단계. 지시서 §3 금지 사항 준수. 작업 브랜치 claude/gallant-faraday-rru34a 에만 기록.
+
+---
+
+## DEF-05-01-B 테스트 환경 격리 최소 수정 (구현 중단 · 승인 요청)
+**Timestamp**: 2026-12-16T07:45:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/4e86b790-DEF-05-01-B___________.md (DEF-05-01-B 테스트 환경 격리 최소 수정 업무지시서)"
+**AI Response**: 기준 기록 (master ce44dcb, HEAD 74cf0fc, 작업 트리 깨끗함). U2~U6 정적 조사 해소: U2 는 SafeStore.resolve 가 로드 중 실제 meta.cfg 를 복구 쓰기할 수 있음 확인, U3·U4 는 경로 재지정 확인, U5 는 augment QA 두 스크립트가 record_* → save_meta 로 실제 meta.cfg 에 간접 쓰기 확인, U6 은 격리 하위 폴더만 사용 확인. Autoload 이전 차단은 제품 · 설정 변경 없이 직접 실행에 대해 달성 불가능 (autoload _ready 가 러너 가드보다 먼저 실행) 하여 구현 중단. 옵션 A (project.godot 맨 앞 가드 autoload), B, C 를 보고서 §5 에 제시. 변경 파일: 보고서 · audit.md 만. 코드 · 설정 · 테스트 실행 없음, ship.sh · master 병합 없음. 남은 것: 팀장 승인 (옵션 선택).
+**Context**: DEF-05-01-B (DEF-05-01 P0). 지시서 §2-3 (Autoload 이전 안전) · §5 (중단 보고) 에 따름. DEF-05-01-A 조사보고서 U2~U6 해소.
+
+---
+
+## DEF-05-01-B-R01 테스트 환경 격리 보완 (구현 · 정적 검수, 실행 검증 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:10:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/a3db625c-DEF-05-01-B-R01___________.md (DEF-05-01-B-R01 테스트 환경 격리 보완 업무지시서) / 비니 범위 변경 승인 확인됐어, 진행해"
+**AI Response**: 기준 origin/master ce44dcb, 작업 HEAD f6114fc, 작업 트리 깨끗함으로 시작. 최우선 Autoload 가드 방식 선택 (첫 번째 autoload `TestIsolationGuard`, 테스트 스크립트 실행일 때만 `_init` 에서 루트 · 토큰 · 경계 · 표식 검사, 실패 시 OS.kill). 변경: autoload/test_isolation_guard.gd (신규), project.godot (autoload 1줄), tools/isolation_lib.sh · isolated_run.sh · verify_all.sh (재작성), tools/isolation_lib.cmd · isolated_run.cmd · run_tests.cmd (재작성), tools/balance/README.md (1줄). 정적 검수: bash -n PASS, ship.sh 변경 없음. GDScript · cmd 구문과 실행 검증은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R01_수정보고서.md. 남은 것: C단계 회사 PC 검증, Codex 독립 QA, 잔여 위험 R1–R8. master 병합 없음, ship.sh 실행 없음.
+**Context**: DEF-05-01-B-R01 (DEF-05-01 P0). 지시서 §2-§7 준수. 중앙 총괄 승인 확인 후 구현.
+
+---
+
+## DEF-05-01 최종 보고서 작성
+**Timestamp**: 2026-12-16T08:20:00+09:00
+**User Input**: "최종 보고서 작성해줘"
+**AI Response**: DEF-05-01-A (조사, 74cf0fc), DEF-05-01-B (중단, f6114fc), DEF-05-01-B-R01 (구현, 38dc91e) 을 종합한 최종 보고서 aidlc-docs/def/DEF-05-01_최종보고서.md 작성. 변경 파일 목록, 격리 방식, 검증 상태 (정적 PASS, 실행 NOT_TESTED), 잔여 위험 R1–R9, 남은 절차, 팀장 확인 요청 Q1–Q5 포함. 코드 변경 없음. master 병합 없음, ship.sh 실행 없음.
+**Context**: DEF-05-01 P0 최종 정리. 실행 검증 전 단계이므로 격리 동작을 입증됐다고 기록하지 않음.
+
+---
+
+## DEF-05-01-B-R02 테스트 환경 격리 최소 보완 (정적 검수, 실행 검증 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:40:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/cbcff541-DEF-05-01-B-R02_________.md (DEF-05-01-B-R02 테스트 환경 격리 최소 보완 최종 업무지시서)"
+**AI Response**: 기준 origin/master ce44dcb, 작업 HEAD 1cf5c2a, 작업 트리 깨끗함으로 시작. 가드 테스트 판정을 보완 (`./tests/`, 절대 경로, Windows 구분자 형태의 .gd 인자를 tests/·tools/ 폴더 포함 여부로 판정). 현재 유효한 실행 안내의 옛 직접 실행 명령을 래퍼 명령으로 교체: TEST.md (튜토리얼 블록의 옛 HOME·XDG 수동 격리 포함, 화면 검증 명령), CLAUDE.md, aidlc-docs/balance/README.md, aidlc-docs/construction/build-and-test/unit-test-instructions.md, integration-test-instructions.md. 과거 보고서와 감사 기록은 변경하지 않음. 정적 검토: 래퍼 루트·표식·정리 경로, 초기화 순서, 하위 프로세스 환경, Windows cmd 인용 PASS. bash -n PASS. GDScript·cmd 구문과 실행 검증은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R02_보완보고서.md. 남은 것: C단계 회사 PC 검증, Codex 독립 QA, 팀장 후속 지시. master 병합 없음, ship.sh 실행·수정 없음.
+**Context**: DEF-05-01-B-R02 (최종 지시서, B-R01 구현 유지). 정상 실행 결함만 보완, 보안 공격 대응 제외.
+
+---
+
+## DEF-05-01-B-R03 실행 결함 최소 수정 (정적 검수 · 합성 샌드박스 검증, Windows 실행 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:30:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/c8447b91-DEF-05-01-B-R03___________.md (DEF-05-01-B-R03 실행 결함 최소 수정 지시서) / 항상 보고는 md로 보고서형태로 나한테줘 복사가능하게"
+**AI Response**: 기준 원격 SHA f3a17aa 일치 확인. C-M01 원문은 저장소와 Git 이력에 없어 확인 불가, 지시서 지적 항목만 따름. M01-01: Windows 래퍼를 블록 밖 상태 확인 (BK_ISO_RESULT) 구조로 재작성, 빈 토큰 거부, 토큰 생성 실패 시 Godot 미실행. M01-02: Linux 생성 토큰 보관 (BK_ROOT, BK_CREATED_TOKEN), 정리 직전 owner.token 과 비교, 불일치 시 삭제 안 함. verify_all 은 연관 배열로 토큰 보관. M01-03: isolated_run.sh 755, 인덱스 100755. M01-04: TEST.md 보호 범위 문장 추가, 회귀 건수 (tests=394, tests=12) 를 실행 요약 기준으로 정정. 검증: bash -n PASS, 합성 샌드박스 (가짜 Godot, 임시 TMPDIR) T1–T7 7/7 PASS (정상 정리, 종료 코드 전달, 토큰 불일치 보존, 토큰 일치 정리, 기준 밖 경로 보존, verify_all 정상 · 변조). Windows cmd 실행, 실제 Godot 실행, U1 은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R03_수정보고서.md. master 병합 없음, ship.sh 실행·수정 없음.
+**Context**: DEF-05-01-B-R03 (DEF-05-01-C-M01 독립 QA 근거). 정상 실행 결함 최소 수정, 공격 대응 제외.

@@ -35,12 +35,12 @@
 ## 토큰 절약 규칙 (2026-12-10 사용자 요청)
 
 - 코드를 찾을 때는 큰 파일을 통째로 읽기 전에 `aidlc-docs/code-map.md` (흐름별 파일 · 함수 지도) 를 먼저 보고, 필요한 함수만 `grep -n` 과 줄 범위로 읽는다. 구조가 바뀌면 code-map.md 도 고친다.
-- 고치는 중에는 관련 테스트만 돌린다: `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd`. 전체 테스트는 커밋 전에 한 번 (`tools/ship.sh` 가 돌린다).
+- 고치는 중에는 관련 테스트만 돌린다: `TEST_ONLY=<파일 이름 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`. 전체 테스트는 커밋 전에 한 번 (`tools/ship.sh` 가 돌린다).
 - 테스트 · 시뮬레이션 출력은 요약 줄만 본다 (`grep "tests=\|FAIL\|SCRIPT ERROR"`).
 
 ## 밸런스 시뮬레이션 규칙
 
-- 밸런스 시뮬레이션 (패르소나 캠페인) 은 **저장소의 고정 시뮬레이터** 로 돌린다 (2026-12-10 사용자 결정, 토큰 절약): `PERSONA=<beginner|regular> CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법은 `tools/balance/README.md`.
+- 밸런스 시뮬레이션 (패르소나 캠페인) 은 **저장소의 고정 시뮬레이터** 로 돌린다 (2026-12-10 사용자 결정, 토큰 절약): `PERSONA=<beginner|regular> CAMPAIGNS=5 tools/isolated_run.sh godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법은 `tools/balance/README.md`.
 - 서브에이전트를 띄우거나 시뮬레이션 스크립트를 새로 짜지 않는다. 명령을 돌려 나온 요약 표만 쓴다.
 - 패르소나 규칙이 바뀌면 `tools/balance/personas.json` (값) 과 `aidlc-docs/balance/persona-rules.md` 를 같이 고친다. 게임 코드가 바뀌어 화면 쪽 흐름 (`dungeon_ui.gd` · `storage_room.gd`) 이 달라지면 `tools/balance/balance_sim.gd` 의 같은 자리를 고친다.
 - 토큰이 들기 때문에 **자주 돌리지 않는다**: 큰 변경 (minor 버전) 때 사용자에게 먼저 묻고 돌린다. 숙련도는 항상 적용한다.

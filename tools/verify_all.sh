@@ -1,56 +1,84 @@
 #!/usr/bin/env bash
 # 검증 게이트 (ship.sh 가 호출). 저장소 루트에서: tools/verify_all.sh
-# 단계: 일반 회귀 → 저장 안전 러너 → 프로세스 재실행 검증. 각 단계는 실제 종료 코드로 판정한다.
-# 실패 조건: 종료 코드 != 0 · 요약 줄 없음 · failed != 0 · SCRIPT ERROR · LOAD FAIL · PROBE_FAIL.
+# 단계: 일반 회귀 → 저장 안전 러너 → 프로세스 재실행 검증 → scene 체인. 각 단계는 실제 종료 코드로 판정한다.
+# 실패 조건: 종료 코드 != 0 · 요약 줄 없음 · failed != 0 · SCRIPT ERROR · LOAD FAIL · PROBE_FAIL · ISOLATION_FAIL · 정리 실패.
 # 성공 요약이 있어도 종료 코드가 0 이 아니면 실패다. 앞 단계가 실패하면 뒤 단계는 실행하지 않는다.
+# 격리: 단계마다 고유 루트 (tools/isolation_lib.sh). 재실행 검증 6 프로세스는 한 루트를 공유한다.
+# 정리는 이 실행이 만든 루트만, 생성 시 보관한 토큰이 맞을 때만 지운다. 불일치는 남기고 실패로 보고한다.
 # GODOT_BIN 으로 다른 실행 파일을 줄 수 있다 (검증 스크립트 자체 테스트용 가짜 godot).
+# 요구: bash 4 이상 (연관 배열).
 set -uo pipefail
 cd "$(dirname "$0")/.."
+. tools/isolation_lib.sh
 GODOT="${GODOT_BIN:-godot}"
 TIMEOUT_SEC="${VERIFY_TIMEOUT:-900}"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+ROOTS=()
+declare -A ROOT_TOKEN=()
+NEW_ROOT=""
 
-# 실행마다 임시 HOME/XDG 를 준다 (실제 사용자 저장 경로를 건드리지 않는다). 절대 경로 격리 확인은 러너가 한다.
-isolated() {
-  local home="$1"; shift
-  mkdir -p "$home/data" "$home/config"
-  env XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config" HOME="$home" "$@"
+# 새 루트를 만들고 NEW_ROOT 에 넣는다. 생성 토큰은 ROOT_TOKEN 에 보관한다 (명령 치환 금지: 전역이 사라진다)
+new_root() {
+  bk_make_root || return 1
+  NEW_ROOT="$BK_ROOT"
+  ROOTS+=("$NEW_ROOT")
+  ROOT_TOKEN["$NEW_ROOT"]="$BK_CREATED_TOKEN"
 }
+
+# 이 실행이 만든 루트 목록 (정상 정리되면 목록에서 뺀다). 종료 시 남은 것만 정리를 시도한다
+forget_root() {
+  local keep=() r
+  for r in "${ROOTS[@]+"${ROOTS[@]}"}"; do [ "$r" = "$1" ] || keep+=("$r"); done
+  ROOTS=("${keep[@]+"${keep[@]}"}")
+}
+on_exit() {
+  local r
+  for r in "${ROOTS[@]+"${ROOTS[@]}"}"; do bk_cleanup "$r" "${ROOT_TOKEN[$r]:-}" || true; done
+  rm -rf -- "$work"
+}
+trap on_exit EXIT
 
 # 단계 실행: 로그 파일 · 종료 코드 · 요약 줄을 모두 검사한다. 실패면 1 을 돌려준다.
 run_stage() {
   local name="$1" pattern="$2"; shift 2
-  local log="$work/$name.log" home="$work/$name-home" code line
-  isolated "$home" timeout "$TIMEOUT_SEC" "$@" >"$log" 2>&1
+  local log="$work/$name.log" root code line failed
+  if ! new_root; then echo "[$name] 실패: 격리 루트 생성"; return 1; fi
+  root="$NEW_ROOT"
+  bk_run "$root" timeout "$TIMEOUT_SEC" "$@" >"$log" 2>&1
   code=$?
+  if ! bk_cleanup "$root" "${ROOT_TOKEN[$root]}"; then echo "[$name] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
+  forget_root "$root"
   line="$(grep -o "$pattern" "$log" | tail -1 || true)"
   echo "[$name] 종료 코드=$code 요약=${line:-없음}"
-  if [ "$code" -ne 0 ]; then echo "[$name] 실패: 종료 코드 $code"; grep -n "FAIL\|SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL" "$log" | head -20; return 1; fi
+  if [ "$code" -ne 0 ]; then echo "[$name] 실패: 종료 코드 $code"; grep -n "FAIL\|SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL\|ISOLATION_FAIL" "$log" | head -20; return 1; fi
   if [ -z "$line" ]; then echo "[$name] 실패: 요약 줄 없음"; tail -20 "$log"; return 1; fi
-  if grep -q "SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL" "$log"; then echo "[$name] 실패: 오류 줄"; grep -n "SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL" "$log" | head -20; return 1; fi
-  local failed; failed="$(echo "$line" | grep -o 'failed=[0-9]*' | cut -d= -f2)"
+  if grep -q "SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL\|ISOLATION_FAIL" "$log"; then echo "[$name] 실패: 오류 줄"; grep -n "SCRIPT ERROR\|LOAD FAIL\|PROBE_FAIL\|ISOLATION_FAIL" "$log" | head -20; return 1; fi
+  failed="$(echo "$line" | grep -o 'failed=[0-9]*' | cut -d= -f2)"
   if [ "$failed" != "0" ]; then echo "[$name] 실패: failed=$failed"; return 1; fi
   echo "$line" >"$work/$name.summary"
   return 0
 }
 
-# 프로세스 재실행: 같은 격리 디렉터리를 두 번째 별도 프로세스가 읽는다 (쓰기 후 재시작 시나리오)
+# 프로세스 재실행: 같은 격리 루트를 두 번째 별도 프로세스가 읽는다 (쓰기 후 재시작 시나리오)
 restart_probe() {
-  local dir="$work/restart"; mkdir -p "$dir"
-  local mode log code
+  local root dir="$work/restart" mode log code rc=0
+  mkdir -p "$dir"
+  if ! new_root; then echo "[probe] 실패: 격리 루트 생성"; return 1; fi
+  root="$NEW_ROOT"
   for mode in tmp_prepare tmp_verify settle_prepare settle_verify post_prepare post_verify; do
     log="$work/probe-$mode.log"
     local target="$dir"
     case "$mode" in post_*) target="$work/restart-post"; mkdir -p "$target" ;; esac
-    isolated "$work/probe-home" timeout "$TIMEOUT_SEC" "$GODOT" --headless --path . -s res://tests/save_safety/restart_probe.gd -- "$mode" "$target" >"$log" 2>&1
+    bk_run "$root" timeout "$TIMEOUT_SEC" "$GODOT" --headless --path . -s res://tests/save_safety/restart_probe.gd -- "$mode" "$target" >"$log" 2>&1
     code=$?
     echo "[probe:$mode] 종료 코드=$code"
-    if [ "$code" -ne 0 ] || grep -q "PROBE_FAIL\|SCRIPT ERROR" "$log" || ! grep -q "PROBE_OK ${mode%_*}" "$log"; then
-      echo "[probe:$mode] 실패"; grep -n "PROBE_FAIL\|SCRIPT ERROR" "$log" | head -5; return 1
+    if [ "$code" -ne 0 ] || grep -q "PROBE_FAIL\|SCRIPT ERROR\|ISOLATION_FAIL" "$log" || ! grep -q "PROBE_OK ${mode%_*}" "$log"; then
+      echo "[probe:$mode] 실패"; grep -n "PROBE_FAIL\|SCRIPT ERROR\|ISOLATION_FAIL" "$log" | head -5; rc=1; break
     fi
   done
-  return 0
+  if ! bk_cleanup "$root" "${ROOT_TOKEN[$root]}"; then echo "[probe] 실패: 정리 확인 실패 (루트 남김: $root)"; return 1; fi
+  forget_root "$root"
+  return $rc
 }
 
 if ! run_stage general "PBT seed=[0-9]* tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/run_tests.gd; then

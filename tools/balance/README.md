@@ -5,7 +5,7 @@
 ## 실행
 
 ```
-PERSONA=regular CAMPAIGNS=5 godot --headless --path . -s res://tools/balance/run_balance.gd
+PERSONA=regular CAMPAIGNS=5 tools/isolated_run.sh godot --headless --path . -s res://tools/balance/run_balance.gd
 ```
 
 | 환경 변수 | 뜻 | 기본 |
