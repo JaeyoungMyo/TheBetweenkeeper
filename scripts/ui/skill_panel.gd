@@ -576,7 +576,8 @@ func _refresh_detail() -> void:
 	for label in [_d_name, _d_now, _d_next, _d_state]:
 		var font_size := 24 if label == _d_name else (15 if label == _d_state else 20)
 		_fit_text(label, font_size, label.size.x)
-		if label != _d_name:
+		# FONT-07-03 판정: 밝은 배경 본문은 Light. 효과 증가량 (다음 레벨) 과 필요 SP 상태는 핵심 수치라 Bold 유지.
+		if label != _d_name and label != _d_next and label != _d_state:
 			FontService.use_light(label)
 
 

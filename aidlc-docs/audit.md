@@ -6235,3 +6235,11 @@ git diff --check 실행.
 **User Input**: "Light 굵기 전환도 적용해줘"
 **AI Response**: FontService.use_light() 헬퍼를 추가하고, 설정 힌트·안내, 스킬 상세 본문·상태·초기화 라벨, 활성 스킬 슬롯, 저장고 요청 본문·목록 라벨, 증강 카드 설명에 Light 를 걸었다. 도감·던전 진행 바·엔딩·프롤로그는 범위 확인 전이라 보류했다. 검증은 자동 테스트만 했고, Light 적용 후 실제 화면 캡처와 설백 재검수는 미완료다. master 병합은 하지 않았다. 검증: augment 74/0, skill 30/0, storage 10/0, settings 16/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
 **Context**: FONT-07-03 노드별 표 section 6
+
+---
+
+## FONT-07-03 설백 의견 반영 (밝은 배경 본문 Light 유지, 핵심 수치 Bold)
+**Timestamp**: 2026-12-16T15:00:00+09:00
+**User Input**: "Claude 전달 의견: 밝은 배경의 본문은 Light를 유지한다. 전체 Bold 복원은 권장하지 않는다. 효과 증가량 및 필요 SP 등 핵심 수치에만 부분적으로 Bold를 적용하는 것을 권장한다."
+**AI Response**: 스킬 상세의 다음 레벨 (효과 증가량) 과 필요 SP 상태를 Bold 로 되돌리고, 나머지 본문은 Light 를 유지했다. 검증: skill 30/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 실제 원본 크기 가독성 검수는 미완료다. master 병합은 하지 않았다.
+**Context**: FONT-07-03 노드별 표 section 8
