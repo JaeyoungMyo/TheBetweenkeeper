@@ -6447,3 +6447,11 @@ git diff --check 실행.
 **User Input**: "@TUT-UI-04-R01_Final_Polish.md" (2팀 팀장 김진우 요청서: S19 열린 패널 정리, 시작 버튼 활성 표시, 튜토리얼 SP 위치, S10 잔존 연출은 재현 시에만 보고)
 **AI Response**: 기준 HEAD 9c50ae5 에 origin/master 를 합침 (audit.md 충돌은 양쪽 기록 유지). 변경: tutorial_storage.gd — (1) 시작 버튼에 UiStyle.menu_button 적용 (승인 버튼 그림 재사용), (2) S19 진입 시 _close_leftover_panels 로 기존 닫기 경로 (close_inventory) 사용, (3) 튜토리얼 SP 표시를 (24,24) 로 이동 (튜토리얼 전용). 검증: TEST_ONLY=tutorial 47/0. 실입력: S19 도달 후 패널 닫힘 · 버튼 활성 · SP 좌측 상단 안쪽 확인 (캡처 1장). 시작 버튼 클릭 결과: 메인 메뉴로 복귀 (메뉴의 연습 진입 경로라 next_scene 이 메인 메뉴. 던전 1 진입은 새 게임 자동 튜토리얼 경로에서만 발생, 이번에 미검증). S10 잔존 연출은 이번 실행에서 재현 확인 못 함 (보고 대상 아님).
 **Context**: TUT-UI-04-R01 (2팀 요청서), 시작 버튼 · HUD 위치 · 패널 정리 (아이템 · 진행 조건 · 일반 HUD 미변경)
+
+---
+
+## TUT-UI-04-R01 후속: 새 게임 자동 튜토리얼 → 시작 → 던전 1 진입 확인
+**Timestamp**: 2026-12-16T11:54:31+09:00
+**User Input**: "던전 1 진입도 확인해줘"
+**AI Response**: 빈 세이브 (격리 HOME) 에서 새 게임을 시작해 프롤로그 · 자동 튜토리얼을 실입력으로 진행 (S00~S19), 시작 버튼 클릭 후 scene=res://scenes/game/game.tscn 확인, 화면 "1. 마을 앞 전투 1/3" 캡처. 저장소 코드 변경 없음 (테스트 복사본에서 실행, 드라이버는 scratchpad). 남은 것: 드라이버의 판매 단계 (S13) 는 재시도 끝에 통과, 사람이 실제 연출 확인 필요.
+**Context**: TUT-UI-04-R01 후속 확인 (일반 수정 요청 아님)
