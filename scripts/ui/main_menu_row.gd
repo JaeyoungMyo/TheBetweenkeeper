@@ -92,7 +92,8 @@ func set_caption(caption: String) -> void:
 	text = caption
 	var font := _caption.get_theme_font("font")
 	var font_size := CAPTION_FONT_SIZE
-	while font_size > 1 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > _caption.size.x:
+	# FONT-07-03: 자동 축소 하한 15px (기존 1px)
+	while font_size > 15 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > _caption.size.x:
 		font_size -= 1
 	_caption.add_theme_font_size_override("font_size", font_size)
 	_caption.text = caption

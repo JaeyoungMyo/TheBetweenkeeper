@@ -570,10 +570,10 @@ func _refresh_detail() -> void:
 		_d_state.text = tr("Enter 키로 강화할 수 있어요") if lv > 0 else tr("Enter 키로 습득할 수 있어요")
 		_buy.text = "스킬 습득" if lv == 0 else "스킬 강화 (Enter)"
 	_buy.disabled = not MetaService.can_upgrade(id)
-	_fit_text(_buy, 23, 336)
+	_fit_text(_buy, 22, 336)
 	_sync_button(_buy)
 	for label in [_d_name, _d_now, _d_next, _d_state]:
-		var font_size := 30 if label == _d_name else (15 if label == _d_state else 20)
+		var font_size := 24 if label == _d_name else (15 if label == _d_state else 20)
 		_fit_text(label, font_size, label.size.x)
 
 
@@ -581,7 +581,8 @@ func _fit_text(control: Control, maximum_size: int, width: float) -> void:
 	var message := tr(str(control.get("text")))
 	var font := control.get_theme_font("font")
 	var font_size := maximum_size
-	while font_size > 1 and font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+	# FONT-07-03: 자동 축소 하한 15px. 그래도 안 맞으면 15px 로 두고 강제 잘림 없이 검수 대상으로 남긴다.
+	while font_size > 15 and font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 		font_size -= 1
 	control.add_theme_font_size_override("font_size", font_size)
 

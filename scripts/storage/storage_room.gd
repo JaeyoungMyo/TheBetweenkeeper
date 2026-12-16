@@ -1580,7 +1580,7 @@ func _update_magic_label() -> void:
 			line.add_child(icon)
 			var label := Label.new()
 			label.name = "Text"
-			label.add_theme_font_size_override("font_size", 13)
+			label.add_theme_font_size_override("font_size", 15)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			line.add_child(label)
 			magic_box.add_child(line)
