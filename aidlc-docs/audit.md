@@ -6759,3 +6759,11 @@ git diff --check 실행.
 **User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/4e86b790-DEF-05-01-B___________.md (DEF-05-01-B 테스트 환경 격리 최소 수정 업무지시서)"
 **AI Response**: 기준 기록 (master ce44dcb, HEAD 74cf0fc, 작업 트리 깨끗함). U2~U6 정적 조사 해소: U2 는 SafeStore.resolve 가 로드 중 실제 meta.cfg 를 복구 쓰기할 수 있음 확인, U3·U4 는 경로 재지정 확인, U5 는 augment QA 두 스크립트가 record_* → save_meta 로 실제 meta.cfg 에 간접 쓰기 확인, U6 은 격리 하위 폴더만 사용 확인. Autoload 이전 차단은 제품 · 설정 변경 없이 직접 실행에 대해 달성 불가능 (autoload _ready 가 러너 가드보다 먼저 실행) 하여 구현 중단. 옵션 A (project.godot 맨 앞 가드 autoload), B, C 를 보고서 §5 에 제시. 변경 파일: 보고서 · audit.md 만. 코드 · 설정 · 테스트 실행 없음, ship.sh · master 병합 없음. 남은 것: 팀장 승인 (옵션 선택).
 **Context**: DEF-05-01-B (DEF-05-01 P0). 지시서 §2-3 (Autoload 이전 안전) · §5 (중단 보고) 에 따름. DEF-05-01-A 조사보고서 U2~U6 해소.
+
+---
+
+## DEF-05-01-B-R01 테스트 환경 격리 보완 (구현 · 정적 검수, 실행 검증 NOT_TESTED)
+**Timestamp**: 2026-12-16T08:10:00+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/a3db625c-DEF-05-01-B-R01___________.md (DEF-05-01-B-R01 테스트 환경 격리 보완 업무지시서) / 비니 범위 변경 승인 확인됐어, 진행해"
+**AI Response**: 기준 origin/master ce44dcb, 작업 HEAD f6114fc, 작업 트리 깨끗함으로 시작. 최우선 Autoload 가드 방식 선택 (첫 번째 autoload `TestIsolationGuard`, 테스트 스크립트 실행일 때만 `_init` 에서 루트 · 토큰 · 경계 · 표식 검사, 실패 시 OS.kill). 변경: autoload/test_isolation_guard.gd (신규), project.godot (autoload 1줄), tools/isolation_lib.sh · isolated_run.sh · verify_all.sh (재작성), tools/isolation_lib.cmd · isolated_run.cmd · run_tests.cmd (재작성), tools/balance/README.md (1줄). 정적 검수: bash -n PASS, ship.sh 변경 없음. GDScript · cmd 구문과 실행 검증은 NOT_TESTED. 보고서 aidlc-docs/def/DEF-05-01-B-R01_수정보고서.md. 남은 것: C단계 회사 PC 검증, Codex 독립 QA, 잔여 위험 R1–R8. master 병합 없음, ship.sh 실행 없음.
+**Context**: DEF-05-01-B-R01 (DEF-05-01 P0). 지시서 §2-§7 준수. 중앙 총괄 승인 확인 후 구현.
