@@ -122,8 +122,8 @@ func _hide_hud_for_last_request() -> void:
 			continue
 		if not (child is CanvasLayer):
 			continue
-		if child == keep_message_layer or child == _skill_layer:
-			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다 (스킬 칸 레이어도 같은 방식)
+		if child == keep_message_layer:
+			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다
 			for part in child.get_children():
 				if part == message or not (part is CanvasItem) or not part.visible:
 					continue
@@ -133,6 +133,12 @@ func _hide_hud_for_last_request() -> void:
 		if child.visible:
 			_last_request_hidden.append({"node": child, "visible": true})
 			child.set("visible", false)
+		if child == _skill_layer:
+			# 스킬 칸 레이어 안의 칸도 따로 숨겨 기록한다 (복원은 같은 기록으로)
+			for part in child.get_children():
+				if part is CanvasItem and part.visible:
+					_last_request_hidden.append({"node": part, "visible": true})
+					part.set("visible", false)
 
 
 func _last_request_tick() -> void:
