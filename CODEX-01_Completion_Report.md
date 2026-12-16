@@ -4,8 +4,8 @@
 |---|---|
 | 기준 master SHA | `ce44dcb` |
 | 작업 브랜치 | `claude/codex-01` (master 에서 생성) |
-| 완료 SHA | 커밋 후 브랜치 HEAD (보고 메시지 참조) |
-| push 여부 | 작업 브랜치 push 시도 (결과는 최종 응답 참조). master 직접 push · 병합 없음 |
+| 완료 SHA | `2b8dab7` (도감 코드 · 테스트 · 버전 · 감사 기록) |
+| push 여부 | 완료 (`origin/claude/codex-01` = `2b8dab7`). master 직접 push · 병합 없음 (`origin/master` = `ce44dcb`) |
 | 버전 | 0.19.2 → 0.19.3 (패치, `tools/bump_version.py`) |
 
 ## 1. 변경 파일과 변경 전후 불일치
