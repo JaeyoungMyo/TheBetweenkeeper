@@ -125,3 +125,21 @@
 - 현재 상태 (스킬 상세): 현재 효과 Light / 다음 레벨 Bold / 필요 SP 상태 Bold / 이름 Bold.
 - 검증: TEST_ONLY=skill 30/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0.
 - 한계: 비교 이미지 기준 판정이다. **실제 원본 크기에서의 최종 가독성 검수는 별도로 필요**하다 (미완료).
+
+## 9. 최종 캡처 및 증강 화면 조사 (2026-12-16, 커밋 e8a9279 기준)
+
+### 9-1. 스킬 패널 원본 크기 캡처
+- 1280×720 원본 전체 화면 + 상세 영역 1:1 크롭 (`final/skill_final_1280x720.png`, `final/skill_detail_crop_1to1.png`)
+- 확인: 현재 효과·설명 본문은 Light, 다음 레벨 (효과 증가량) 과 필요 SP, 이름은 Bold.
+- **한계**: 1:1 크롭으로 확인했지만 사람의 최종 가독성 판정은 별도로 필요하다 (미완료).
+
+### 9-2. 증강 화면 조사
+| 항목 | 결과 |
+|---|---|
+| 진입 경로 | `tutorial_storage.tscn` 방 인스턴스 → `GrowthUi.open_run_end()` 호출 (`tests/integration/test_run_end_offer.gd` 와 같은 방식) |
+| 조건 | `EconomyManager.run_sp = 50`, `reset_run()` 후 호출. 던전 실제 런 불필요 |
+| 결과 | 제안 카드 3장 표시, 캡처 성공 (`aug/augment_offer_1280x720.png`) |
+| 이전 중단 원인 | 확정 못함. 추정: 런 밖 씬에서 GrowthUi 없이 호출하거나 제안이 비어 있을 때 done 콜백만 호출되는 경로 |
+| before/after 비교 | **무효**. 제안 카드가 매번 무작위로 뽑혀 두 캡처의 증강 종류가 달랐음. 고정 시드 필요 |
+
+- 남은 것: 고정 시드로 before/after 재캡처, 정산·게임 오버·정상 엔딩·실제 전투 타이머는 여전히 미확보.

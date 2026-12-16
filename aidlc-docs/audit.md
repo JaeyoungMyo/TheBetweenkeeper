@@ -6243,3 +6243,11 @@ git diff --check 실행.
 **User Input**: "Claude 전달 의견: 밝은 배경의 본문은 Light를 유지한다. 전체 Bold 복원은 권장하지 않는다. 효과 증가량 및 필요 SP 등 핵심 수치에만 부분적으로 Bold를 적용하는 것을 권장한다."
 **AI Response**: 스킬 상세의 다음 레벨 (효과 증가량) 과 필요 SP 상태를 Bold 로 되돌리고, 나머지 본문은 Light 를 유지했다. 검증: skill 30/0, verify_all general 588/0, save_safety 91/0, scene_chain 17/0. 실제 원본 크기 가독성 검수는 미완료다. master 병합은 하지 않았다.
 **Context**: FONT-07-03 노드별 표 section 8
+
+---
+
+## FONT-07-03 최종 캡처 및 증강 화면 캡처 경로 조사
+**Timestamp**: 2026-12-16T16:00:00+09:00
+**User Input**: "응 그대로 캡처. 2번도 조사해봐"
+**AI Response**: 스킬 패널을 1280×720 원본으로 다시 캡처하고 상세 영역을 1:1 로 잘라 확인했다. 증강 화면은 tutorial_storage 방에서 GrowthUi.open_run_end 를 호출하면 던전 런 없이 제안 카드 3장이 캡처됨을 확인했다. 이전 중단 원인은 확정하지 못했다. before/after 증강 비교는 무작위 제안 때문에 무효이며 고정 시드가 필요하다. 사람의 최종 가독성 판정, 정산·게임 오버·엔딩·실제 전투 캡처, 설백 재검수, Codex QA, master 병합은 미완료다.
+**Context**: FONT-07-03 노드별 표 section 9
