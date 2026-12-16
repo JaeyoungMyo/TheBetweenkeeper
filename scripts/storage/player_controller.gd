@@ -7,11 +7,21 @@ extends CharacterBody2D
 const FEET_OFFSET := Vector2(0, 10)
 
 
-## 방향 그림 (art/cat_player/player_sheet.png: 256x256 셀 1열 x 4행, 걷기 프레임 없음)
-## 행 0 = 앞 (아래), 행 1 = 옆 (왼쪽을 봄, 오른쪽은 뒤집기), 행 2 = 미사용, 행 3 = 뒤 (위)
-const SHEET := "res://art/cat_player/player_sheet.png"
-const CELL := Vector2(256, 256)
-const SPRITE_SCALE := 0.3
+## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경).
+## 방향마다 프레임 순서 I -> A -> I -> B 를 반복한다. I = 정지 자세 (정지 시 이 그림). 오른쪽은 왼쪽 그림을 수평 반전한다.
+## 이전 시트 (art/cat_player/player_sheet.png) 는 보존만 하고 더 이상 읽지 않는다.
+const WALK_DIR := "res://art/cat_player/walk/"
+const FRAMES := {
+	"down": ["front/45724.png", "front/45722.png", "front/45724.png", "front/45723.png"],
+	"side": ["left/left_idle.png", "left/left_walk_01.png", "left/left_idle.png", "left/left_walk_02.png"],
+	"up": ["back/45737.png", "back/45760.png", "back/45737.png", "back/45761.png"],
+}
+## 공통 배율 (세 방향 그림 높이의 평균이 기존 시트 표시 높이와 맞도록 정함). 프레임별 크기 정규화는 하지 않는다
+const WALK_SCALE := 0.0575
+## 걷기 프레임 속도 (초기 제안, 화면 검증 후 확정)
+const WALK_FPS := 8.0
+## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
+const SPRITE_POS := Vector2(0, -25.5)
 var _sprite: AnimatedSprite2D
 
 
@@ -24,27 +34,22 @@ func _ready() -> void:
 	add_child(shape)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = _build_frames()
-	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	_sprite.scale = Vector2(WALK_SCALE, WALK_SCALE)
 	# 발 (원점 근처) 이 캐릭터 위치에 오도록 올린다
-	_sprite.position = Vector2(0, 8 - CELL.y * SPRITE_SCALE / 2.0)
+	_sprite.position = SPRITE_POS
 	_sprite.animation = "down"
 	_sprite.play()
 	add_child(_sprite)
 
 
 func _build_frames() -> SpriteFrames:
-	var tex: Texture2D = load(SHEET)
 	var frames := SpriteFrames.new()
-	var rows := {"down": 0, "side": 1, "up": 3}
-	for anim in rows:
+	for anim in FRAMES:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
-		frames.set_animation_speed(anim, 1.0)
-		# 방향마다 그림 한 장 (걷기 모션 없음)
-		var atlas := AtlasTexture.new()
-		atlas.atlas = tex
-		atlas.region = Rect2(0, rows[anim] * CELL.y, CELL.x, CELL.y)
-		frames.add_frame(anim, atlas)
+		frames.set_animation_speed(anim, WALK_FPS)
+		for file in FRAMES[anim]:
+			frames.add_frame(anim, load(WALK_DIR + file))
 	return frames
 
 
