@@ -6743,3 +6743,11 @@ git diff --check 실행.
 **User Input**: "@TUT-FINAL-R01_Claude______.md (튜토리얼 일반 요청 제거 개발 지시서)"
 **AI Response**: 착수 전 master bc9db09 로 최신화. tutorial_storage.gd: 일반 빵 요청 · 전달 단계 (S10~S11, S15~S16) 와 목표 문구 4개 제거, 빵 요청 경로 (_spawn_bread_quest, 재도전의 빵 분기) 삭제. 긴급 회복약 · 수면 · 판매 · 추가 정리 · 마무리 유지. 테스트: 단계 수 20→16, 빵 요청 경로 테스트 제거, 소스 검사 테스트 문구 교체. 검증: tools/verify_all.sh 일반 회귀 659 통과 / 실패 0, 저장 안전 91 / 0, 프로브 6, scene_chain 17 / 0. 실입력 (새 게임, 격리 HOME): S00~S09 → 수면 → 판매 → 추가 빵 → 마무리 → 시작 → 던전 1 (game.tscn) 진입. 일반 빵 요청 발생 없음. master 병합 · PR · 버전 변경 없음 (작업 브랜치에서 완료 보고).
 **Context**: TUT-FINAL-R01 (통합 업무 2번), 착수 지시서 기준
+
+---
+
+## DEF-05-01-A 테스트 환경 격리 조사 (조사 전용, 구현 · 실행 · 병합 없음)
+**Timestamp**: 2026-12-16T07:29:32+09:00
+**User Input**: "@/root/.claude/uploads/4c9cf267-dc9c-5894-a329-0cfebba13adf/5b5639b3-DEF-05-01-A_________.md (DEF-05-01-A 테스트 환경 격리 조사 업무지시서)"
+**AI Response**: 기준 SHA ce44dcb (HEAD = origin/master, 작업 트리 깨끗함) 기록. 테스트 · 도구 진입점 12개 목록화, user:// 경로 · 삭제 함수 추적. 격리 없이 실제 세이브를 지우는 경로 3곳 확인 (run_tests.gd delete_save, tutorial_playthrough.gd, perf_items.gd). 보고서 aidlc-docs/def/DEF-05-01-A_조사보고서.md 작성. 테스트 실행 · 코드 수정 · master 병합 없음. 검증 결과: 해당 없음 (조사만). 남은 것: 팀장 결정 D1-D7, 미확인 U1-U9 (보고서 §8-§9).
+**Context**: DEF-05-01 (P0) / DEF-05-01-A 조사 단계. 지시서 §3 금지 사항 준수. 작업 브랜치 claude/gallant-faraday-rru34a 에만 기록.
