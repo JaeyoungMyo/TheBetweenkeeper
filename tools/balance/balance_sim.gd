@@ -452,6 +452,9 @@ func _choose_offer() -> int:
 
 
 ## 살 수 있는 후보 중 하나: V2.2 는 무료 선택이라 가격 0 → 전부 후보, 무작위 (가격 기반 정책 제거)
+## 증강 선택 (BAL-01-04 승인 정책): strategy_prob 확률로 전략 선택, 나머지는 무작위.
+## 전략: 보유 계열이 가장 적은 후보 (계열 분산). 동률은 제시 순서 (고정 후보 순서, 임시 재현성 규칙).
+## 전략은 제시된 후보와 현재 보유 상태만 본다 (미래 RNG 미참조). 전략 선택 여부 판정 1회를 rng 로 소비한다.
 func _choose_any() -> int:
 	var ok: Array = []
 	for i in EconomyManager.offers.size():
@@ -459,7 +462,25 @@ func _choose_any() -> int:
 			ok.append(i)
 	if ok.is_empty():
 		return -1
+	if rng.randf() < float(P.get("strategy_prob", 0.0)):
+		return _strategy_pick(ok)
 	return ok[rng.randi_range(0, ok.size() - 1)]
+
+
+func _strategy_pick(ok: Array) -> int:
+	var held_fam := {}
+	for id in EconomyManager.held_ids():
+		var fam := str(AugmentV22Round.card_by_id(str(id)).get("family", ""))
+		held_fam[fam] = int(held_fam.get(fam, 0)) + 1
+	var best := -1
+	var best_n := 1 << 30
+	for i in ok:
+		var fam := str(EconomyManager.offers[i].get("family", ""))
+		var n := int(held_fam.get(fam, 0))
+		if n < best_n:
+			best_n = n
+			best = i
+	return best
 
 
 # ---------------- 선반 (storage_room 대역: EconomyManager.buy_offer 가 부른다) ----------------

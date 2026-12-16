@@ -6210,3 +6210,11 @@ git diff --check 실행.
 **User Input**: "전체 결과 보고서 정리해줘"
 **AI Response**: BAL-01-03-R01_Final_Report.md 작성. 판정, 변경 파일, 실행 방법, 미검증 항목, 대표 결정 10건, 다음 단계 정리. 코드 변경 없음.
 **Context**: BAL-01-03-R01 최종 보고
+
+---
+
+## BAL-01-04 시작 · V2.2 전략 선택 구현 · 샘플 측정 · 최종 보고서
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "BAL-01-03 종결 및 BAL-01-04 착수 지시서" (업로드 파일)
+**AI Response**: V2.2 증강 전략 선택 (페르소나별 30/70/90%) 구현, `test_balance_strategy_pick` 2/2 통과. 일반 · 초보 · 숙련 · 처음부터 샘플 각 1캠페인 실행, 일반 계속 재현성 IDENTICAL. 완료 기준 미달성(상한 미완료로 기록). 바꾼 파일: `tools/balance/balance_sim.gd`, `tools/balance/personas.json`, `tests/run_tests.gd`, `tests/unit/test_balance_strategy_pick.gd`, `aidlc-docs/balance/BAL-01-04_Final_Report.md`.
+**Context**: BAL-01-04 (지시서), 일반 수정 요청
