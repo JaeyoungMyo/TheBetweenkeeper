@@ -87,3 +87,13 @@
 | `aidlc-docs/font/FONT-07-03_Final_Captures.zip` | 스킬 원본 크기 캡처 |
 | `aidlc-docs/font/FONT-07-03_Seeded_Augment.zip` | 증강 고정 시드 비교 |
 | `aidlc-docs/font/FONT-07-03_P2_Card_Before_After.png` | P2 전후 비교 |
+
+## 9. 추가 확인 결과 (설백 재검수 조건)
+
+| 항목 | 결과 |
+|---|---|
+| 증강 v2.2 42종 설명 칸 맞음 (text_fits) | **42/42 통과** (NOT_FIT 없음) |
+| 증강 42종 시각 확인 | 11 페이지 캡처 (`FONT-07-03_Check_Cards_Storage.zip` / cards42). 1:1, 카드 4장씩. 수치 금색 Bold, 어절 줄바꿈 확인 |
+| 저장고 "용사의 마지막 요청" 캡처 | 1280×720 캡처 완료. 제목 Bold, 요청 본문 Light, "제한 시간 없음" 14px Light 확인 |
+| 저장고 긴급·일반 요청 | 제한 시간이 있는 요청 및 일반 요청 상태는 **미캡처** |
+| 캡처 관찰 | 저장고 하단 회색 여백과 분홍색 사각형 (요청 방 레이아웃 또는 자리표시). 원인 미확인 |
