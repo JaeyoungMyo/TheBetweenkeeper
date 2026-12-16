@@ -438,9 +438,9 @@ func _handle(r: Dictionary) -> void:
 		EconomyManager.stat_add("quest_failed")
 		EconomyManager.v22_on_quest_failed()
 		# 긴급 요청 실패는 게임오버가 아니라 용사가 쓰러진다 (선반 아이템 절반이 바닥에 떨어진다)
-		if not no_failures:
-			failures.add_failure()  # 쓰러짐 횟수만 센다 (게임오버와 무관)
-			hero_collapsed.emit(failures.count)
+		# no_failures 는 과적 게임오버만 막는다 (튜토리얼 실습 중에도 쓰러짐 페널티는 1회 적용)
+		failures.add_failure()  # 쓰러짐 횟수만 센다 (게임오버와 무관)
+		hero_collapsed.emit(failures.count)
 	quest_result.emit(r)
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:

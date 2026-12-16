@@ -38,10 +38,12 @@ func _hold(action: String, frames: int) -> void:
 
 ## AC-01-1: 튜토리얼 시작 시 연습 아이템 5개가 바닥에 놓여 있다
 func test_ac_01_1_tutorial_starts_with_one_floor_item() -> void:
-	# 처음에는 1개만 떨어진다. 나머지 4개는 첫 아이템을 선반에 넣은 뒤 떨어진다
+	# V2 CH00: 첫 회복약은 대사 도중 약 0.8초 뒤 입고된다. 나머지 4개는 첫 아이템을 선반에 넣은 뒤 떨어진다
 	var room = _room()
 	await _frames(3)
-	expect(room.tutorial_items.size() == 1, "1 tutorial item (got %d)" % room.tutorial_items.size())
+	expect(room.tutorial_items.is_empty(), "CH00: nothing before the first intake")
+	await tree_timer(0.9)
+	expect(room.tutorial_items.size() == 1, "1 tutorial item after 0.8s (got %d)" % room.tutorial_items.size())
 	expect(room.tutorial_items.all(func(it): return it.state == ItemInstance.State.INCOMING), "all on the floor")
 	room._spawn_rest_items()
 	expect(room.tutorial_items.size() == 5, "5 after the rest drop (got %d)" % room.tutorial_items.size())
@@ -59,7 +61,8 @@ func test_ac_01_4_tutorial_has_no_game_over_and_fixed_time() -> void:
 	await _frames(30)
 	expect(DungeonManager.flow.state != DungeonFlow.State.GAME_OVER, "floor overflow is not game over in tutorial")
 	var q = DungeonManager.quests.quest
-	expect(q != null and is_equal_approx(q.remaining, 99.0), "quest time stays at 99")
+	# V2 실습 제한 시간: 첫 도전 20초 (구 기획 99초 고정은 폐기)
+	expect(q != null and is_equal_approx(q.time_limit, 20.0), "practice quest time limit is 20s on the first try")
 	room.free()
 
 
@@ -67,6 +70,7 @@ func test_ac_01_4_tutorial_has_no_game_over_and_fixed_time() -> void:
 func test_ac_02_item_list_visible_and_updates_on_pickup() -> void:
 	var room = _room()
 	await _frames(3)
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var target = room.tutorial_items[0]
 	room.player.position = target.world_position + Vector2(0, 20)
 	await _frames(2)
@@ -83,6 +87,7 @@ func test_ac_02_item_list_visible_and_updates_on_pickup() -> void:
 func test_ac_03_2_number_key_does_nothing_when_panel_closed() -> void:
 	var room = _room()
 	await _frames(3)
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var target = room.tutorial_items[0]
 	ItemManager.try_pick_up(target, target.world_position)
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
@@ -135,6 +140,7 @@ func test_ac_13_sleep_shows_time_and_allows_storing() -> void:
 	await _frames(3)
 	var ui = room.find_child("DungeonUi", true, false)
 	expect(ui._sleep_label.text.contains("정리 시간"), "sleep time shown: %s" % ui._sleep_label.text)
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var target = room.tutorial_items[0]
 	ItemManager.try_pick_up(target, target.world_position)
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
@@ -326,3 +332,7 @@ func test_ac_12_3_last_dungeon_clear_ends_run() -> void:
 	tree.paused = false
 	room.free()
 	DungeonManager.reset_run()
+
+
+func tree_timer(sec: float) -> void:
+	await Engine.get_main_loop().create_timer(sec).timeout

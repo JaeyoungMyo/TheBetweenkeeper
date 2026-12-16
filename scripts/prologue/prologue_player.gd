@@ -51,6 +51,8 @@ var _contract_a: Label
 var _contract_b: Label
 var _bgm: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
+## 프롤로그가 시작한 도장음 재생의 소유 토큰 (0 = 없음). 종료 시 이 재생만 정지한다 (F02)
+var _stamp_token := 0
 ## 마지막 종료 사유 (completed · skipped · error). 아직 끝나지 않았으면 빈 문자열
 var last_reason := ""
 
@@ -360,6 +362,13 @@ func _play_bgm(action: String) -> void:
 
 
 func _play_sfx(name: String) -> void:
+	if name == "stamp":
+		var bgm := get_node_or_null("/root/BgmService")
+		if bgm != null:
+			_stamp_token = bgm.play_sfx_token("stamp")
+			if _stamp_token != 0:
+				_events.append("sfx:stamp")
+				return
 	if name == "drop" and ResourceLoader.exists(SFX_DROP_PATH):
 		_sfx.stream = load(SFX_DROP_PATH) as AudioStream
 		_sfx.play()
@@ -430,6 +439,14 @@ func _stop_audio() -> void:
 	_sfx.stream_paused = false
 
 
+## F02: 끝내지 않고 노드가 해제되어도 (씬 전환 · 해제) 이 재생의 도장음은 정지한다
+func _exit_tree() -> void:
+	var bgm_exit := get_node_or_null("/root/BgmService")
+	if bgm_exit != null and _stamp_token != 0:
+		bgm_exit.stop_sfx_token(_stamp_token)
+	_stamp_token = 0
+
+
 func _finish(reason: String, message := "") -> void:
 	if _done:
 		return
@@ -439,6 +456,11 @@ func _finish(reason: String, message := "") -> void:
 	set_process(false)
 	set_process_unhandled_input(false)
 	_stop_audio()
+	# F02: 프롤로그가 시작한 도장음 재생만 정지한다 (다음 씬으로 잔류 방지). 다른 효과음 · 공통 BGM 은 건드리지 않는다
+	var bgm_stop := get_node_or_null("/root/BgmService")
+	if bgm_stop != null and _stamp_token != 0:
+		bgm_stop.stop_sfx_token(_stamp_token)
+	_stamp_token = 0
 	if _image != null:
 		_image.texture = null
 	_textures.clear()

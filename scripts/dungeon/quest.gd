@@ -9,9 +9,12 @@ var time_limit := 30.0
 var remaining := 0.0
 var status: Status = Status.PENDING
 var reward_sp := 0
+## 경보 대상 (사이렌 · 긴급 BGM). 정식 요청은 기본 true, 튜토리얼 일반 빵 요청만 false
+var alarm := true
 
 
-func _init(line_list: Array, limit: float, sp_value: int) -> void:
+func _init(line_list: Array, limit: float, sp_value: int, alarm_on: bool = true) -> void:
+	alarm = alarm_on
 	for l: Dictionary in line_list:
 		lines.append({"item_kind": l["item_kind"], "required": int(l["required"]), "delivered": 0})
 	time_limit = limit

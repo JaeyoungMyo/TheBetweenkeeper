@@ -30,6 +30,7 @@ func test_space_picks_up_and_e_opens_shelf_mode() -> void:
 	# Space 로 주운 아이템이 보자기에 들어가고, 선반 앞에서 E 를 누르면 선반 모드 창이 열린다 (KEY-11, 13)
 	var room = _room()
 	await _frames(3)
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var target = room.tutorial_items[0]
 	room.player.position = target.world_position + Vector2(0, 20)
 	await _frames(2)
@@ -106,6 +107,7 @@ func test_key_one_finds_same_item() -> void:
 	var room = _room()
 	await _frames(3)
 	MetaService.levels["find_same"] = 1  # 스킬을 찍은 상태
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var a = room.tutorial_items[0]
 	ItemManager.try_pick_up(a, a.world_position)
 	var twin = room.add_item(load("res://data/items/%s.tres" % a.data.item_id), Vector2(700, 480))

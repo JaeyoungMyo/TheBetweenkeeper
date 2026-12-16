@@ -9,7 +9,9 @@ func test_tutorial_pieces() -> void:
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	tree.root.add_child(room)
 	await tree.process_frame
-	expect(room.tutorial_items.size() == 1, "tutorial starts with 1 item (got %d)" % room.tutorial_items.size())
+	expect(room.tutorial_items.is_empty(), "CH00: no item before the first intake")
+	await tree.create_timer(0.9).timeout
+	expect(room.tutorial_items.size() == 1, "tutorial first potion lands about 0.8s in (got %d)" % room.tutorial_items.size())
 	room._spawn_rest_items()
 	expect(room.tutorial_items.size() == 5, "tutorial has 5 items after the rest drop")
 	var shelf_center: Vector2 = room.shelves[0].position
@@ -27,6 +29,7 @@ func test_tutorial_pieces() -> void:
 	room.player.position = room.shelves[0].position + Vector2(0, 60)
 	await tree.process_frame
 	room.open_inventory()
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var first: ItemInstance = room.tutorial_items[0]
 	room.inventory.drop("bag", {"kind": "items", "from": "shelf:0", "ids": [first.instance_id]})
 	expect(room.take_out_count == 1 and im.carried_ids.size() == 1, "dragged item taken out")
@@ -138,10 +141,12 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 	room.auto_return = false
 	tree.root.add_child(room)
 	await tree.process_frame
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var it = room.tutorial_items[0]
 	ItemManager.try_pick_up(it, it.world_position)
 	ItemManager.place_carried(it.instance_id, room.shelves[0].state, 0)
 	room._spawn_potion_quest()
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	expect(room.tutorial_items[0].data.item_id == "potion_hp", "tutorial quest needs the potion")
 	var ui = room.find_child("DungeonUi", true, false)
 	ui._process(0.1)
@@ -181,6 +186,7 @@ func test_tutorial_quest_steps_with_the_window() -> void:
 		if "긴급 요청" in room._steps[i]["text"] and quest_step < 0:
 			quest_step = i
 	expect(quest_step >= 0, "quest step exists")
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	room._step = quest_step
 	room._show_step()
 	# 회복약을 선반에서 끌어 꺼내고 포탈로 끌어 넣는다
@@ -210,14 +216,14 @@ func test_tutorial_has_only_core_lessons() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 13, "13 steps (got %d)" % steps.size())
+	expect(steps.size() == 20, "20 steps: 13 + bread request 2 + CH06 extra intake, request, delivery + farewell 2 (got %d)" % steps.size())
 	var all := ""
 	for st in steps:
 		all += String(st["text"]) + "\n"
 	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)
-	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "튜토리얼 완료", "모험하면서"]:
+	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "정식 관리인", "월급은 없다"]:
 		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()
 

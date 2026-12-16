@@ -36,6 +36,7 @@ func test_find_same_highlights_floor_items_of_carried_kind() -> void:
 	MetaService.upgrade("dash")
 	MetaService.upgrade("find_same")
 	var im = tree.root.get_node("ItemManager")
+	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var held = room.tutorial_items[0]
 	im.try_pick_up(held, held.world_position)
 	var twin = room.add_item(load("res://data/items/%s.tres" % held.data.item_id), Vector2(560, 420))

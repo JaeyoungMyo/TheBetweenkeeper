@@ -167,7 +167,8 @@ func test_sound_events_fire_once_each() -> void:
 	expect(ev.count("bgm:play") == 1, "bgm play once")
 	expect(ev.count("bgm:stop") == 1, "bgm stop once")
 	expect(ev.has("sfx:drop"), "drop sound used (quest_fail_spill)")
-	expect(ev.has("sfx:stamp:no_audio"), "stamp has no matching audio, event only")
+	expect(ev.count("sfx:stamp") == 1, "stamp plays the approved contract_stamp once (TUT-06-S01)")
+	expect(not ev.has("sfx:stamp:no_audio"), "stamp no longer missing audio")
 	expect(ev.count("sfx:drop") == 1, "drop sound once")
 	_unmount(p)
 
