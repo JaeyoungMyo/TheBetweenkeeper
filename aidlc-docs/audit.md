@@ -6122,3 +6122,11 @@ git diff --check 실행.
 **User Input**: "FONT-02-R02 — 메이플스토리체 라이선스 확인 ... 공식 정책 요약 ... 넥슨공식싸이트에서 찾았어" (앵보 정책 요약 및 판정 문구)
 **AI Response**: 앵보가 제공한 넥슨 공식 정책 요약을 기록. Claude 는 공식 원문을 직접 열지 못함 (도메인 차단). 격리 Godot import 는 성공, 원본 TTF 해시 불변 확인. Godot export 는 템플릿 부재로 미실행. 공식 배포본 해시 대조, 저작권 안내 전문, 원문 스냅샷이 없어 최종 통과는 보류하고 조건부 통과로 기록. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
 **Context**: FONT-02-R02 (메이플스토리 라이선스 확인, 1팀 앵보 지시).
+
+---
+
+## FONT-02-R02 추가 검증: Godot export (최종 통과 보류 유지)
+**Timestamp**: 2026-12-16T09:01:11+09:00
+**User Input**: "아...일단 해주면 안되?"
+**AI Response**: Godot 4.7.2 export 템플릿을 설치하고 격리 프로젝트에서 Linux pack 을 내보냄 (저장소 밖). 결과: 패키지에 원본 TTF 바이트가 들어가지 않고 임포트된 .fontdata 만 들어감. include_filter 로 원본을 넣는 시도는 실패. 공식 배포본 해시 대조와 저작권 안내 전문이 없어 최종 통과는 하지 않음. 바꾼 파일: aidlc-docs/font/FONT-02-R02_Maplestory_License.md, aidlc-docs/audit.md. 제품 코드 · 폰트 리소스 변경 없음. 원본 TTF 커밋하지 않음. master 병합 안 함. 테스트 생략 (문서만 변경).
+**Context**: FONT-02-R02 (메이플스토리 라이선스 확인).
