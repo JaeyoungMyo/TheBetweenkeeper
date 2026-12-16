@@ -68,3 +68,36 @@
 ## 5. 알려진 링크 문제 (미수정)
 
 - `aidlc-docs/` 와 `TEST.md`, `docs/` 의 과거 문서에 구 경로 (`art/floor/delivery_zone/source/` 등) 가 남아 있다. 이번 작업에서는 수정하지 않았다 (지시 범위 밖, 과거 기록 보존).
+
+## 6. 캐릭터 파일 이름 규칙 (art/cat_player/)
+
+- 형식: `<대상>_<방향>_<포즈>.png` (소문자 snake_case, 원본 번호는 이름에 넣지 않음)
+- 대상: `player` (관리인)
+- 방향: `down` (정면) · `up` (뒤) · `side` (왼쪽 원본. 오른쪽은 게임에서 수평 반전)
+- 포즈: `idle` (정지 I) · `walk_a` · `walk_b` (걷기 A·B) · `dash_jump` (대시 점프 J)
+- 폴더: `walk/` (정지·걷기 9장), `dash/` (대시 점프 3장)
+
+### 6-1. 현행 파일과 원본 번호
+
+| 현행 경로 | 포즈 | 원본 번호 (ZIP) |
+|---|---|---|
+| `walk/player_down_idle.png` | 정지 I (정면) | 45724 |
+| `walk/player_down_walk_a.png` | 걷기 A (정면) | 45722 |
+| `walk/player_down_walk_b.png` | 걷기 B (정면) | 45723 |
+| `walk/player_up_idle.png` | 정지 I (뒤) | 45737 |
+| `walk/player_up_walk_a.png` | 걷기 A (뒤) | 45760 |
+| `walk/player_up_walk_b.png` | 걷기 B (뒤) | 45761 |
+| `walk/player_side_idle.png` | 정지 I (왼쪽) | left_idle |
+| `walk/player_side_walk_a.png` | 걷기 A (왼쪽) | left_walk_01 |
+| `walk/player_side_walk_b.png` | 걷기 B (왼쪽) | left_walk_02 |
+| `dash/player_down_dash_jump.png` | 대시 점프 J (정면) | dash_down |
+| `dash/player_up_dash_jump.png` | 대시 점프 J (뒤) | dash_up |
+| `dash/player_side_dash_jump.png` | 대시 점프 J (왼쪽) | dash_left |
+
+### 6-2. 삭제된 구형 자산 (정보만 보존)
+
+| 구 경로 | 내용 | 처리 |
+|---|---|---|
+| `art/cat_player/player_sheet.png` | 구형 관리인 픽셀 시트 (256×1024, 1열×4행, 걷기 없음) | 대표 승인 후 삭제 |
+| `art/cat_player/prompt.md` | 구형 이미지 생성 프롬프트 (3열×4행) | 이미지 생성 완료로 삭제 |
+| `art/cat_player/source/player_ref_4view.png` | 구형 4방향 참고 원화 | 현행 참조 없음으로 삭제 (Git 이력 보존) |

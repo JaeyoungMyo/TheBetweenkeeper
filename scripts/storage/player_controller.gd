@@ -7,14 +7,13 @@ extends CharacterBody2D
 const FEET_OFFSET := Vector2(0, 10)
 
 
-## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경).
-## 방향마다 프레임 순서 I -> A -> I -> B 를 반복한다. I = 정지 자세 (정지 시 이 그림). 오른쪽은 왼쪽 그림을 수평 반전한다.
-## 이전 시트 (art/cat_player/player_sheet.png) 는 보존만 하고 더 이상 읽지 않는다.
+## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경). 이름 규칙: <대상>_<방향>_<포즈>.png (ART_INDEX.md 참고)
+## 방향마다 프레임 순서 idle -> walk_a -> idle -> walk_b 를 반복한다 (idle = 정지 자세). 오른쪽은 side 그림을 수평 반전한다.
 const WALK_DIR := "res://art/cat_player/walk/"
 const FRAMES := {
-	"down": ["front/45724.png", "front/45722.png", "front/45724.png", "front/45723.png"],
-	"side": ["left/left_idle.png", "left/left_walk_01.png", "left/left_idle.png", "left/left_walk_02.png"],
-	"up": ["back/45737.png", "back/45760.png", "back/45737.png", "back/45761.png"],
+	"down": ["player_down_idle.png", "player_down_walk_a.png", "player_down_idle.png", "player_down_walk_b.png"],
+	"side": ["player_side_idle.png", "player_side_walk_a.png", "player_side_idle.png", "player_side_walk_b.png"],
+	"up": ["player_up_idle.png", "player_up_walk_a.png", "player_up_idle.png", "player_up_walk_b.png"],
 }
 ## 공통 배율 (세 방향 그림 높이의 평균이 기존 시트 표시 높이와 맞도록 정함). 프레임별 크기 정규화는 하지 않는다
 const WALK_SCALE := 0.0575
@@ -23,10 +22,11 @@ const WALK_FPS := 8.0
 ## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
 const SPRITE_POS := Vector2(0, -25.5)
 ## 대시 점프 그림 (CHAR-01-04-A02): 방향별 1장 (art/cat_player/dash/). 오른쪽은 왼쪽 그림을 반전한다. 발 상승은 그림에 들어 있어 위치를 보정하지 않는다
+const JUMP_DIR := "res://art/cat_player/dash/"
 const JUMP_FRAMES := {
-	"jump_down": "dash/dash_down.png",
-	"jump_side": "dash/dash_left.png",
-	"jump_up": "dash/dash_up.png",
+	"jump_down": "player_down_dash_jump.png",
+	"jump_side": "player_side_dash_jump.png",
+	"jump_up": "player_up_dash_jump.png",
 }
 ## 대시 시간 안에서 점프 그림이 보이는 구간 (초기 제안 20% ~ 80%, 0.15초 기준 30 ~ 120ms). 나머지 구간은 정지 I 그림
 const DASH_JUMP_FROM := 0.2
@@ -62,7 +62,7 @@ func _build_frames() -> SpriteFrames:
 	for anim in JUMP_FRAMES:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
-		frames.add_frame(anim, load(WALK_DIR + JUMP_FRAMES[anim]))
+		frames.add_frame(anim, load(JUMP_DIR + JUMP_FRAMES[anim]))
 	return frames
 
 

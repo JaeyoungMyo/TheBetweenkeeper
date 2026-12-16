@@ -6852,3 +6852,11 @@ git diff --check 실행.
 **User Input**: "CHAR-01-CLEAN-01 구형 캐릭터 자산 정리 지시서 (대표 재영 승인)"
 **AI Response**: 최신 master(`25abcb7`, v0.19.8) 기준 `claude/char-01-clean-01` 브랜치. 참조 조사 후 `art/cat_player/source/player_ref_4view.png` 삭제 (현행 코드 · 문서 참조 없음, 감사 기록 역사 참조만). `player_sheet.png` 는 `ART_TASK.md` · `PROJECT_CONTROL.md` 의 기준 원화 참조가 현행이라 보존. `art/cat_player/prompt.md` 를 현행 규격 (걷기 9장 · 대시 3장 · 배율 · 프레임 순서) 으로 갱신. 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
 **Context**: CHAR-01-CLEAN-01 (구형 캐릭터 자산 정리)
+
+---
+
+## 구형 관리인 시트 · 프롬프트 삭제 및 캐릭터 파일 이름 규칙 적용 (CHAR-01-CLEAN-01 후속)
+**Timestamp**: 2026-12-17T02:30:00+09:00
+**User Input**: "art/cat_player/player_sheet.png 도 삭제. 정보만 남겨둠. 대표 승인. art/cat_player/prompt.md 도 삭제. walk, dash에 있는 파일들 이름변경 승인."
+**AI Response**: `player_sheet.png` · `prompt.md` 삭제 (정보는 ART_INDEX.md 6-2, ART_TASK.md · PROJECT_CONTROL.md 설명 문구로 보존). walk · dash 파일을 `<대상>_<방향>_<포즈>.png` 규칙으로 이름 변경 (walk 9장, dash 3장, 원본 번호 대응은 ART_INDEX.md 6-1). `player_controller.gd` 경로와 프레임 이름 갱신 (동작 · 배율 · 위치 · 타이밍 변경 없음). 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
+**Context**: CHAR-01-CLEAN-01 후속, 일반 수정 요청

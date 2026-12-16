@@ -58,7 +58,7 @@ H02 목표는 4컷 연속성 검수와 납품이다. STEP 06~13은 선행 제작
 
 | 확인한 파일 | 참고 용도 |
 | --- | --- |
-| [player_sheet.png](art/cat_player/player_sheet.png) | 관리인 기본 외형 및 픽셀 아트 |
+| player_sheet.png (삭제, 정보만 보존: 구형 관리인 시트) | 관리인 기본 외형 및 픽셀 아트 |
 | [guide.png](art/cat_guide/guide.png) | 치비 외형 |
 | [main_bg.png](art/main_bg/main_bg.png) | 기존 배경 참고 |
 | [cut_1.png](art/ending/cut_1.png) | 엔딩 화풍, 용사, N00 CUT01 |
