@@ -39,6 +39,8 @@ var message: Label
 ## 지속 주문서 효과 아이콘 목록
 var magic_box: VBoxContainer
 var skill_bar: ActiveSkillBar
+## 액티브 스킬 칸 전용 레이어 (CanvasLayer 3). 마지막 요청 중에는 칸 자체를 숨긴다 (보관실 HUD 와 같은 방식)
+var _skill_layer: CanvasLayer
 var _magic_ids: Array = []
 ## 이름과 남은 초를 보여 줄 남은 시간 (주문서를 먹은 뒤 2초). 아이콘은 항상 보인다
 const MAGIC_TEXT_SECONDS := 2.0
@@ -120,8 +122,8 @@ func _hide_hud_for_last_request() -> void:
 			continue
 		if not (child is CanvasLayer):
 			continue
-		if child == keep_message_layer:
-			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다
+		if child == keep_message_layer or child == _skill_layer:
+			# 같은 레이어 안의 저장 오류 안내 (message) 는 남기고, 나머지 HUD 자식만 숨긴다 (스킬 칸 레이어도 같은 방식)
 			for part in child.get_children():
 				if part == message or not (part is CanvasItem) or not part.visible:
 					continue
@@ -361,6 +363,7 @@ func _build_ui() -> void:
 	skill_layer.name = "ActiveSkillLayer"
 	skill_layer.layer = 3
 	add_child(skill_layer)
+	_skill_layer = skill_layer
 	skill_layer.add_child(skill_bar)
 	_make_bag_button(layer)
 	inventory = InventoryWindow.new()
