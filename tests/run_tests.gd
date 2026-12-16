@@ -36,6 +36,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_active_skills.gd",
 	"res://tests/integration/test_keyboard_only.gd",
 	"res://tests/integration/test_inventory_window.gd",
+	"res://tests/integration/test_qa01_delivery_close.gd",
 	"res://tests/integration/test_story_gaps.gd",
 	"res://tests/unit/test_dungeon_rules.gd",
 	"res://tests/unit/test_scroll_effects.gd",

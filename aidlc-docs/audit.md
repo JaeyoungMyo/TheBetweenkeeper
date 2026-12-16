@@ -6868,3 +6868,11 @@ git diff --check 실행.
 **User Input**: "TUT-PLAY-01-02 개발 수정 지시서 (T02 강조 글꼴, T03 단계 goal, T04 긴급 요청 성공 시 보자기 닫기, T05 판매 제목 글꼴, T06 추가 빵 단계 제거, T01·T07 제외, master 병합 금지)"
 **AI Response**: 기준 master 9175240 (0.19.8) 확인, 개발 브랜치 claude/tut-play-01-02 에서 수정. T02: 가이드 bold_font 를 FontService.bold 로 명시 (null 가드). T03: 기본 단계 15개에 goal 부여, 재도전 단계는 기준 단계 goal 복사, 명판은 step goal 사용. T04: dungeon_ui 에서 퀘스트 성공 신호 횟수로 보자기 닫기 판정 (공통 경로 · 선반 직접 전달), _quest_needs_met 제거. T05: 판매 제목 _quest_text 의 bold_font 명시. T06: 추가 물품 정리 단계 · _spawn_extra_bread 제거, 15단계, 테스트 수 갱신. 버전 0.19.9. 검증: TEST_ONLY=tutorial 46건 실패 0, 전체 회귀 tests=665 failed=0. 캡처 비교 · 실패 시나리오 실행 · 실제 마지막 전달 시나리오는 미실행 (미확인). master 병합 안 함.
 **Context**: 개발 수정 (TUT-PLAY-01-02 지시서, 선행 TUT-PLAY-01-01 · R01)
+
+---
+
+## TUT-PLAY-01-QA-01 최종 검증 + 대표 요청 T08 (회복약 전달 안내 문구)
+**Timestamp**: 2026-12-17T08:30:42+09:00
+**User Input**: "TUT-PLAY-01-QA-01 최종 검증 지시서 (검증 · 전용 테스트만, master 병합 금지)" 및 중간 요청 "T08 — 회복약 전달하기 가이드 대사 간소화: 요청에 없는 물건은 뱉어낸다는 안내 삭제, 회복약 포탈 전달 조작 안내 유지, 강조 · 폰트 유지, 포탈 거부 기능 미변경"
+**AI Response**: 원격 HEAD b935661 = 로컬, master 9175240 과 충돌 없음 확인. 격리 실행으로 전체 회귀 tests=668 failed=0 (기존 665 + T04 전용 3건 신규). T04 전용 테스트 test_qa01_delivery_close.gd 추가 (마지막 전달 성공 · 부분 전달 · 빈 보자기). 자동 플레이 (tools/tutorial_playthrough.gd) 로 튜토리얼 완료 및 메인 메뉴 복귀 확인 (임시 사본, Enter 보강, 실행 후 삭제). T08: 회복약 전달 단계의 "요청에 없는 물건은 포탈이 퉤 뱉어낸다옹!" 문장 삭제, 조작 안내와 강조 태그 유지, 포탈 거부 기능 미변경. 미확인: 캡처별 강조 · 영문 · 판매 제목 대조, 단계 8/9 실패 실행, T04 실패 · 직접 전달 · 다음 요청 즉시 시작, 던전 진입, 실행본 SHA. master 병합 안 함.
+**Context**: QA 검증 + 대표 요청 문구 수정 (TUT-PLAY-01-QA-01, 선행 TUT-PLAY-01-02)
