@@ -48,6 +48,7 @@ var _zone_glow_tw: Tween
 var _zone_guide := false
 var _sleep: ColorRect
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
+var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _flash_t := 0.0
 var _sleep_label: Label
 var _game_over: ColorRect
@@ -289,13 +290,18 @@ func _express_deliver(id: int) -> bool:
 	if not wants_for_quest(item):
 		return false
 	ItemManager.carried_ids.erase(id)
+	var before := _delivery_success_count
 	DungeonManager.put_in_delivery(item)
+	# TUT-PLAY-01-02 T04: 직접 전달로 요청이 성공했고 보자기가 열려 있으면 같은 정책으로 닫는다 (소지품은 그대로)
+	if _delivery_success_count > before and room.inventory_open():
+		room.close_inventory()
 	_layout_delivery()
 	return true
 
 
 func deliver_ids(ids: Array) -> Dictionary:
 	var out := {"sucked": [], "spat": [], "reason": ""}
+	var before := _delivery_success_count
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or not zone_open():
 		return out
 	for id in ids:
@@ -316,22 +322,12 @@ func deliver_ids(ids: Array) -> Dictionary:
 		else:
 			out["sucked"].append(id)
 	room.refresh()
-	# 보자기가 비었거나 긴급 요청에 필요한 물건을 다 넣으면 보자기 · 전달 창을 닫고 맵으로 돌아간다 (문구 없음)
+	# 보자기가 비었거나, 이번 전달로 긴급 요청이 성공했으면 보자기 · 전달 창을 닫는다 (문구 없음)
+	# TUT-PLAY-01-02 T04: 성공은 퀘스트 결과 신호로 센다 (성공 뒤 비활성 상태를 다시 조회하지 않는다). 남은 소지품은 그대로 둔다
 	if not out["sucked"].is_empty() or not out["spat"].is_empty():
-		if ItemManager.carried_ids.is_empty() or _quest_needs_met():
+		if ItemManager.carried_ids.is_empty() or _delivery_success_count > before:
 			room.close_inventory()
 	return out
-
-
-## 긴급 요청의 필요한 물건이 모두 포탈에 들어갔는지
-func _quest_needs_met() -> bool:
-	if not DungeonManager.quests.is_active():
-		return false
-	var in_zone: Dictionary = DungeonManager.delivery.counts()
-	for l: Dictionary in DungeonManager.quests.quest.lines:
-		if int(in_zone.get(l["item_kind"], 0)) < int(l["required"]):
-			return false
-	return true
 
 
 ## 긴급 요청에 아직 모자란 종류인지 (포탈에 이미 넣어 둔 개수까지 센다)
@@ -583,6 +579,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
+		_delivery_success_count += 1
 		room.show_message("퀘스트 성공! SP +%d" % r["sp"])
 	elif r.get("short", false):
 		room.show_message("요청할 물건이 모자라 용사가 쓰러졌다!")
@@ -1271,6 +1268,8 @@ func apply_tutorial_skin() -> void:
 	_quest_text.custom_minimum_size = Vector2(222, 0)
 	_quest_text.add_theme_font_size_override("normal_font_size", 20)
 	_quest_text.add_theme_font_size_override("bold_font_size", 20)
+	if FontService.bold != null:  # TUT-PLAY-01-02 T05: 판매 제목 [b] 를 메이플 Bold 로 (테마 기본 bold_font 대신). 공유 텍스트라 긴급 · 일반 요청 제목도 같이 바뀐다
+		_quest_text.add_theme_font_override("bold_font", FontService.bold)
 	# TUT-UI-03-R01: 행 기반 요청 표시 (튜토리얼 전용). 기존 _quest_text 는 마을 판매 목록에 계속 쓴다
 	_tut_rows = VBoxContainer.new()
 	_tut_rows.add_theme_constant_override("separation", 6)

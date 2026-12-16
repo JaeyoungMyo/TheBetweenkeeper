@@ -216,7 +216,12 @@ func test_tutorial_has_only_core_lessons() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 16, "16 steps after removing the normal bread request (got %d)" % steps.size())
+	expect(steps.size() == 15, "15 steps after removing the normal bread request and extra-bread step (got %d)" % steps.size())
+	expect(steps.size() == room.TUT_GOAL_TEXTS.size(), "every step has a goal text")
+	var goal_ok := true
+	for gi in steps.size():
+		goal_ok = goal_ok and String(steps[gi].get("goal", "")) == room.TUT_GOAL_TEXTS[gi]
+	expect(goal_ok, "each base step carries its goal text by position")
 	var all := ""
 	for st in steps:
 		all += String(st["text"]) + "\n"

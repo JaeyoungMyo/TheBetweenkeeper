@@ -6860,3 +6860,11 @@ git diff --check 실행.
 **User Input**: "art/cat_player/player_sheet.png 도 삭제. 정보만 남겨둠. 대표 승인. art/cat_player/prompt.md 도 삭제. walk, dash에 있는 파일들 이름변경 승인."
 **AI Response**: `player_sheet.png` · `prompt.md` 삭제 (정보는 ART_INDEX.md 6-2, ART_TASK.md · PROJECT_CONTROL.md 설명 문구로 보존). walk · dash 파일을 `<대상>_<방향>_<포즈>.png` 규칙으로 이름 변경 (walk 9장, dash 3장, 원본 번호 대응은 ART_INDEX.md 6-1). `player_controller.gd` 경로와 프레임 이름 갱신 (동작 · 배율 · 위치 · 타이밍 변경 없음). 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
 **Context**: CHAR-01-CLEAN-01 후속, 일반 수정 요청
+
+---
+
+## TUT-PLAY-01-02 개발 수정 (T02 · T03 · T04 · T05 · T06, 패치 0.19.9)
+**Timestamp**: 2026-12-17T08:14:27+09:00
+**User Input**: "TUT-PLAY-01-02 개발 수정 지시서 (T02 강조 글꼴, T03 단계 goal, T04 긴급 요청 성공 시 보자기 닫기, T05 판매 제목 글꼴, T06 추가 빵 단계 제거, T01·T07 제외, master 병합 금지)"
+**AI Response**: 기준 master 9175240 (0.19.8) 확인, 개발 브랜치 claude/tut-play-01-02 에서 수정. T02: 가이드 bold_font 를 FontService.bold 로 명시 (null 가드). T03: 기본 단계 15개에 goal 부여, 재도전 단계는 기준 단계 goal 복사, 명판은 step goal 사용. T04: dungeon_ui 에서 퀘스트 성공 신호 횟수로 보자기 닫기 판정 (공통 경로 · 선반 직접 전달), _quest_needs_met 제거. T05: 판매 제목 _quest_text 의 bold_font 명시. T06: 추가 물품 정리 단계 · _spawn_extra_bread 제거, 15단계, 테스트 수 갱신. 버전 0.19.9. 검증: TEST_ONLY=tutorial 46건 실패 0, 전체 회귀 tests=665 failed=0. 캡처 비교 · 실패 시나리오 실행 · 실제 마지막 전달 시나리오는 미실행 (미확인). master 병합 안 함.
+**Context**: 개발 수정 (TUT-PLAY-01-02 지시서, 선행 TUT-PLAY-01-01 · R01)
