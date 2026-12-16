@@ -6860,3 +6860,11 @@ git diff --check 실행.
 **User Input**: "art/cat_player/player_sheet.png 도 삭제. 정보만 남겨둠. 대표 승인. art/cat_player/prompt.md 도 삭제. walk, dash에 있는 파일들 이름변경 승인."
 **AI Response**: `player_sheet.png` · `prompt.md` 삭제 (정보는 ART_INDEX.md 6-2, ART_TASK.md · PROJECT_CONTROL.md 설명 문구로 보존). walk · dash 파일을 `<대상>_<방향>_<포즈>.png` 규칙으로 이름 변경 (walk 9장, dash 3장, 원본 번호 대응은 ART_INDEX.md 6-1). `player_controller.gd` 경로와 프레임 이름 갱신 (동작 · 배율 · 위치 · 타이밍 변경 없음). 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
 **Context**: CHAR-01-CLEAN-01 후속, 일반 수정 요청
+
+---
+
+## TUT-PLAY-01-01 원인 조사 및 최소 수정 계획 (읽기 전용)
+**Timestamp**: 2026-12-17T07:45:13+09:00
+**User Input**: "TUT-PLAY-01-01 — 원인 조사 및 최소 수정 계획 수립 지시서 (읽기 전용, 제품 코드 수정 · master 병합 금지, 보고서 한 파일)"
+**AI Response**: 기준 SHA 9175240 (버전 0.19.8) 확인, 대표 실행본은 미확인으로 기록. T01~T07 정적 조사. 제품 코드 · 자산 수정 없음. 보고서 `aidlc-docs/play/TUT-PLAY-01-01_원인조사_및_최소수정계획.md` 작성. 주요 결과: T03 은 명판이 단계 배열 인덱스로 고르고 재정비 단계 삽입 후 +2 밀려 "아이템 판매하기" 가 표시되는 경로 확인. T04 자동 닫힘 분기는 이미 존재 (실행 미확인). T06 빵 요청 제거는 master 반영. T07 G01 잔여 배경 미발견, 하단 잘림 · 하드 알파는 설백 이관 대상. 실행 재현은 하지 않음 (미확인 표 참고). 테스트 미실행 (문서만 변경).
+**Context**: 일반 수정 요청 (읽기 전용 조사). 관련 이력: TUT-FINAL-R01 (d147cd8), FONT-07-04-R01
