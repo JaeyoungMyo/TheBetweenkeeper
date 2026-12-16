@@ -22,6 +22,15 @@ const WALK_SCALE := 0.0575
 const WALK_FPS := 8.0
 ## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
 const SPRITE_POS := Vector2(0, -25.5)
+## 대시 점프 그림 (CHAR-01-04-A02): 방향별 1장 (art/cat_player/dash/). 오른쪽은 왼쪽 그림을 반전한다. 발 상승은 그림에 들어 있어 위치를 보정하지 않는다
+const JUMP_FRAMES := {
+	"jump_down": "dash/dash_down.png",
+	"jump_side": "dash/dash_left.png",
+	"jump_up": "dash/dash_up.png",
+}
+## 대시 시간 안에서 점프 그림이 보이는 구간 (초기 제안 20% ~ 80%, 0.15초 기준 30 ~ 120ms). 나머지 구간은 정지 I 그림
+const DASH_JUMP_FROM := 0.2
+const DASH_JUMP_TO := 0.8
 var _sprite: AnimatedSprite2D
 
 
@@ -50,6 +59,10 @@ func _build_frames() -> SpriteFrames:
 		frames.set_animation_speed(anim, WALK_FPS)
 		for file in FRAMES[anim]:
 			frames.add_frame(anim, load(WALK_DIR + file))
+	for anim in JUMP_FRAMES:
+		frames.add_animation(anim)
+		frames.set_animation_loop(anim, true)
+		frames.add_frame(anim, load(WALK_DIR + JUMP_FRAMES[anim]))
 	return frames
 
 
@@ -61,16 +74,26 @@ func _update_anim(v: Vector2) -> void:
 		_sprite.frame = 0
 		_sprite.pause()
 		return
+	var base: String
 	if absf(v.x) >= absf(v.y):
 		# 옆 행은 왼쪽을 보는 그림이다: 왼쪽으로 갈 때는 그대로, 오른쪽으로 갈 때는 뒤집는다
-		_sprite.animation = "side"
+		base = "side"
 		_sprite.flip_h = v.x > 0
 	elif v.y > 0:
-		_sprite.animation = "down"
+		base = "down"
 		_sprite.flip_h = false
 	else:
-		_sprite.animation = "up"
+		base = "up"
 		_sprite.flip_h = false
+	if _dash_left > 0.0:
+		# 대시 중: 정지 I → 점프 J → 정지 I. 화면 표시만 바꾸며 이동 · 판정은 건드리지 않는다
+		var elapsed := DASH_SECONDS - _dash_left
+		var jumping := elapsed >= DASH_SECONDS * DASH_JUMP_FROM and elapsed < DASH_SECONDS * DASH_JUMP_TO
+		_sprite.animation = "jump_" + base if jumping else base
+		_sprite.frame = 0
+		_sprite.pause()
+		return
+	_sprite.animation = base
 	_sprite.play()
 
 
@@ -80,7 +103,8 @@ const BAG_OFFSETS := {"down": Vector2(0, -38.8), "side": Vector2(3.6, -46.3), "u
 
 ## 가방이 있는 화면 (월드) 좌표. 줍기 · 꺼내기 연출의 도착점
 func bag_world_position() -> Vector2:
-	var off: Vector2 = BAG_OFFSETS.get(_sprite.animation if _sprite != null else "down", BAG_OFFSETS["down"])
+	var key: String = _sprite.animation.trim_prefix("jump_") if _sprite != null else "down"
+	var off: Vector2 = BAG_OFFSETS.get(key, BAG_OFFSETS["down"])
 	if _sprite != null and _sprite.flip_h:
 		off.x = -off.x
 	return global_position + off

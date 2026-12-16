@@ -6836,3 +6836,11 @@ git diff --check 실행.
 **User Input**: "중앙 승인 받았으니 걷기 모션 작업 진행해줘"
 **AI Response**: 최신 master(`a2c366d`) 기준 `claude/char-01-03-r02-walk` 브랜치에서 진행. `art/cat_player/walk/` 에 ZIP PNG 9장 추가 (기존 시트 보존). `scripts/storage/player_controller.gd` 를 I→A→I→B 프레임 · 공통 배율 0.0575 · 8 FPS · 발 기준 (0, −25.5) 으로 변경, 오른쪽은 반전. 버전 0.19.6 → 0.19.7. 검증: `TEST_ONLY=active_skills` 13/13, 전체 659/659 (실패 0). 실기 렌더 · 등짐 위치 · 걷기 체감은 미검증 (PC 후속). ZIP 파일명 (GIF vs GIF2) 확인 필요. master 병합 안 함.
 **Context**: CHAR-01-03-R02 (뚱냥이 정지·걷기 모션), 결과 보고 `CHAR-01-03-R02_개발_결과보고.md`
+
+---
+
+## 대시 점프 모션 적용 (CHAR-01-04-A02)
+**Timestamp**: 2026-12-17T01:10:00+09:00
+**User Input**: "승인하고 진행해"
+**AI Response**: 최신 master(`415bcd5`) 기준 `claude/char-01-04-a02-dash` 브랜치에서 진행. 대시 자산 `art/cat_player/dash/` 3장 (우측은 좌측 반전) 추가. `player_controller.gd`: 대시 중 정지 I → 점프 J → 정지 I (경과 20%~80% 만 J, 0.15초 기준 30~120ms). 이동 · 쿨타임 · 충돌 · 등짐 위치 값 변경 없음 (등짐 조회 키만 점프 이름에서 방향을 찾도록 보정). 버전 0.19.7 → 0.19.8. 테스트 `tests/unit/test_dash_pose.gd` 6개 추가. 검증: 전체 665/665 통과. 실기 렌더 · 타이밍 체감 · 프레임 누락 · 등짐 위치는 미검증. master 병합은 별도 승인 전 금지.
+**Context**: CHAR-01-04-A02 (대시 모션 개발), 결과 보고는 브랜치 밖에서 제출
