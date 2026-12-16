@@ -12,14 +12,6 @@ var total := 1.0
 var _tex: Texture2D
 var _tex_gray: Texture2D
 const ICON := 41.0
-## 스킬별 아이콘 그림 (art/ui/active_skill, 투명 배경 PNG)
-const ICON_PATHS := {
-	"dash": "res://art/ui/active_skill/icon_dash.png",
-	"find_same": "res://art/ui/active_skill/icon_find_same.png",
-	"auto_pick": "res://art/ui/active_skill/icon_pickup_skill.png",
-	"auto_sort": "res://art/ui/active_skill/icon_shelf_sort.png",
-	"time_stop": "res://art/ui/active_skill/icon_dash.png",  # 시간 정지 전용 그림 없음: 임시로 대시 그림
-}
 
 
 func _init() -> void:
@@ -41,7 +33,9 @@ const NAMES := {
 func _ready() -> void:
 	tooltip_text = NAMES.get(skill_id, "")
 	# 그림 아이콘 (41px 고정, 칸 위쪽 가운데). 단축키는 아이콘 바로 아래 (겹치지 않게)
-	var icon_path: String = ICON_PATHS.get(icon_kind, ICON_PATHS["dash"])
+	# 스킬 그림은 스킬북 · 도감과 같은 공급원 (SkillPanel.icon_path). 모르는 종류는 대시 그림
+	var kind := icon_kind if (SkillPanel.ICON_NUMBERS.has(icon_kind) or SkillPanel.ICON_FILES.has(icon_kind)) else "dash"
+	var icon_path: String = SkillPanel.icon_path(kind)
 	var src: Texture2D = (load(icon_path) as Texture2D) if ResourceLoader.exists(icon_path, "Texture2D") else null
 	var img := _safe_copy(src)
 	if img != null:

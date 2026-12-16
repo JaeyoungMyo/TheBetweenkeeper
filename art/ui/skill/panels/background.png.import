@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhfu4y72etveu"
-path="res://.godot/imported/disabled.png-27a6282dcda45bf86b5fcd86904c2ab4.ctex"
+uid="uid://co7uydr1xs1ry"
+path="res://.godot/imported/background.png-63a2d2c2baa7cc1221df77b983e5dbe7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/skill_screen/book/disabled.png"
-dest_files=["res://.godot/imported/disabled.png-27a6282dcda45bf86b5fcd86904c2ab4.ctex"]
+source_file="res://art/ui/skill/panels/background.png"
+dest_files=["res://.godot/imported/background.png-63a2d2c2baa7cc1221df77b983e5dbe7.ctex"]
 
 [params]
 

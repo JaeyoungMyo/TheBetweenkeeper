@@ -6804,3 +6804,11 @@ git diff --check 실행.
 **User Input**: "CODEX-01-R02 추가 지시. art/ui/skill_screen/ 및 art/ui/skill_book27/의 전체 자산을 비교한다. 1. 동일 스킬의 중복 아이콘 및 구형 아이콘을 조사한다. 2. 현행 스킬북 아이콘을 기준으로 참조를 통합한다. 3. 참조가 완전히 제거된 중복·구형 아이콘은 삭제한다. 4. 배경, 패널, 버튼 등 다른 용도로 사용되는 자산은 유지한다. 5. skill_screen 폴더에 사용 중인 자산이 없다면 폴더도 제거한다. 6. 최종 유지 및 삭제 파일 목록을 보고한다. 다른 부서의 자산과 작업 범위는 침범하지 않는다."
 **AI Response**: art/ui/skill_book27 → art/ui/skill_book (git mv). 스킬 아이콘 경로를 SkillPanel.icon_path 한 곳으로 통합 (스킬북·도감·V2.2 증강 카드 fallback 공용). 도감은 기존 skill_screen/icon_*.png 대신 스킬북 그림을 쓰도록 변경. 참조가 0인 구형 파일 41개 (skill_screen/icon_*.png 14, skill_screen/book/node00~20 21, 상태 파일 6) 와 .import 삭제. skill_screen 은 다른 UI 자산 (배경·패널·버튼·pip·노드 상태, prompt.md, source) 이 남아 폴더 유지. 신규 아이콘 제작 없음. 검증: 스킬 27종 경로 정적 확인 통과, 격리 래퍼 전체 회귀 tests=659 failed=0. 버전 0.19.4. 화면 캡처 미실행.
 **Context**: CODEX-01-R02 (스킬 아이콘 참조 통합), 일반 수정 요청
+
+---
+
+## CODEX-01-R03 스킬 자산 폴더 최종 통합 · 실기 캡처
+**Timestamp**: 2026-12-16T18:00:47+09:00
+**User Input**: "CODEX-01-R03 스킬 자산 폴더 최종 통합. art/ui/skill_book/ 및 art/ui/skill_screen/ 을 art/ui/skill/ 로 통합한다. 실기 검증 (도감 스킬 탭, 인게임 우측 하단 스킬 HUD, 스킬트리) 과 스크린샷 증빙을 포함한다."
+**AI Response**: 두 폴더 107개 항목을 art/ui/skill/ 아래 icons · states · panels · buttons · source 로 git mv 이동 (이름 충돌 · 동일 내용 없음, UID 유지). 스킬 그림은 SkillPanel.icon_path 한 곳에서 (스킬북 · 도감 · V2.2 증강 카드 fallback · HUD). HUD 액티브 칸은 구형 art/ui/active_skill 대신 같은 공급원을 쓰고 time_stop 은 전용 그림 사용. 보존: art/ui/active_skill (스킬 그림과 중복 아님, 참조 해제, 범위 밖이라 보고). 실기: Xvfb 에서 실제 Godot 화면 캡처 (도감 스킬 탭 · 보관실 HUD 준비 · 쿨타임 · 스킬트리 구매 전후). 검증: 27종 경로 존재, 전체 회귀 tests=659 failed=0. 버전 0.19.5. 화면 결함 (HUD 맨 왼쪽 칸 장식 울타리 가림) 은 master 기준 캡처에서도 동일하여 범위 밖 기존 결함으로 보고.
+**Context**: CODEX-01-R03 (스킬 자산 폴더 최종 통합), 일반 수정 요청

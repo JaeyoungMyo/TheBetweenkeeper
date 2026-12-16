@@ -5,8 +5,12 @@ extends Control
 signal closed
 
 const BookNode := preload("res://scripts/ui/skill_book_node.gd")
-const ART := "res://art/ui/skill_screen/"
-const BOOK := ART + "book/"
+## 스킬 자산 한 폴더 (art/ui/skill): 아이콘 · 상태 · 판 · 버튼으로 나눈다
+const ART := "res://art/ui/skill/"
+const ICON_DIR := ART + "icons/"
+const STATE_DIR := ART + "states/"
+const PANEL_DIR := ART + "panels/"
+const BUTTON_DIR := ART + "buttons/"
 const CANVAS := Vector2(1536, 864)
 const RESET_FEE := 20
 const GOLD := Color("#ffe6a6")
@@ -23,7 +27,6 @@ const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
 
 # layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
-const NEW_BOOK := "res://art/ui/skill_book/"
 ## UI 전용 그룹 앵커 (스킬이 아니다). 경영 리본은 판매 자동화 · 리롤 무료의 시각적 부모일 뿐이고,
 ## 실제 선행 조건은 skills.json 의 requires (둘 다 sp_gain) 를 그대로 쓴다.
 const GROUP_POS := {"management": Vector2(808, 550)}
@@ -61,18 +64,18 @@ const POS := {
 	"sell_auto": Vector2(761, 660),
 	"reroll_free": Vector2(855, 660),
 }
-# 아이콘 번호 (art/ui/skill_book/nodeNN.png). 도감 · V2.2 증강 카드도 icon_path 로 같은 그림을 쓴다
+# 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_sort_cd": 20, "auto_pick": 23, "auto_pick_count": 24, "auto_pick_cd": 22, "sell_auto": 25, "reroll_free": 26}
 
 ## 아이콘 파일을 따로 쓰는 스킬 (번호 대신 그림 파일): 수면 시간 (달과 베개, 기존 그림), 시간 정지 (정지 시계), 자동 정리 쿨타임 (선반과 시계)
 const ICON_FILES := {
-	"sleep_time": "res://art/ui/skill_book/icon_sleep_time.png",
-	"time_stop": "res://art/ui/skill_book/icon_time_stop.png",
-	"auto_sort_cd": "res://art/ui/skill_book/icon_auto_sort_cd.png",
+	"sleep_time": ICON_DIR + "icon_sleep_time.png",
+	"time_stop": ICON_DIR + "icon_time_stop.png",
+	"auto_sort_cd": ICON_DIR + "icon_auto_sort_cd.png",
 }
 ## 스킬 아이콘 경로의 단일 공급원 (스킬북 · 도감 · V2.2 증강 카드 fallback 이 모두 이것을 쓴다)
 static func icon_path(id: String) -> String:
-	return ICON_FILES.get(id, NEW_BOOK + "node%02d.png" % ICON_NUMBERS[id])
+	return ICON_FILES.get(id, ICON_DIR + "node%02d.png" % ICON_NUMBERS[id])
 
 
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -113,7 +116,7 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(_fit_book)
 	_fit_book()
-	_art(_canvas, _texture(BOOK + "background.png"), Rect2(Vector2.ZERO, CANVAS))
+	_art(_canvas, _texture(PANEL_DIR + "background.png"), Rect2(Vector2.ZERO, CANVAS))
 
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_links)
@@ -243,7 +246,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color :=
 
 func _plaque(asset: String, center: Vector2, dimensions: Vector2, text: String, font_size: int, color := GOLD) -> Label:
 	var rect := Rect2(center - dimensions * 0.5, dimensions)
-	_art(_canvas, _texture(BOOK + asset + ".png"), rect)
+	_art(_canvas, _texture(PANEL_DIR + asset + ".png"), rect)
 	var caption := _label(_canvas, text, rect.grow_individual(-20, 0, -20, 0), font_size, color)
 	_plaque_font_sizes[caption] = font_size
 	return caption
@@ -280,7 +283,7 @@ func _button(asset: String, rect: Rect2, font_size: int, action: Callable) -> Bu
 
 func _button_style(asset: String) -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
-	box.texture = _texture(BOOK + asset + ".png")
+	box.texture = _texture(BUTTON_DIR + asset + ".png")
 	box.set_content_margin_all(14)
 	return box
 
@@ -515,8 +518,8 @@ func refresh() -> void:
 	_rebirths.text = tr("환생 %d회") % MetaService.rebirths
 	for caption in _plaque_font_sizes:
 		_fit_text(caption, _plaque_font_sizes[caption], caption.size.x)
-	var empty := _texture(NEW_BOOK + "empty.png")
-	var filled := _texture(NEW_BOOK + "filled.png")
+	var empty := _texture(STATE_DIR + "empty.png")
+	var filled := _texture(STATE_DIR + "filled.png")
 	for skill in MetaService.SKILLS:
 		var id := str(skill["id"])
 		var lv := MetaService.level(id)
@@ -524,7 +527,7 @@ func refresh() -> void:
 		var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
 		if lv >= _skill(id)["costs"].size():
 			state = "learned"  # 최대 레벨 링은 노드가 그린다 (스킬 노드 _draw_max_ring)
-		_nodes[id].update_state(_icon(id, not unlocked), _texture(NEW_BOOK + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+		_nodes[id].update_state(_icon(id, not unlocked), _texture(STATE_DIR + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
 	_links.queue_redraw()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
