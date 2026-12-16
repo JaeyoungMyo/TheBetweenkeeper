@@ -6730,3 +6730,8 @@ git diff --check 실행.
 **User Input**: "FONT-07-05-R01 최종 최소 수정 지시서 (DEF-01: A07 적재에서 끊김, 6개 Bold 누락)"
 **AI Response**: 원래 표시로 되돌리는 경로를 제거해 A07 에서 어절 묶음과 금색 Bold 가 유지되게 했다 (augment_offer_card.gd). 수정 전후 캡처 (FONT-07-05-R01_A07_Before_After.png) 로 "적재에서" 유지와 "6개" Bold 를 확인했다. 검증: augment 77/0, verify_all general 660/0, save_safety 91/0, scene_chain 17/0. master 병합은 대표 승인 대기.
 **Context**: FONT-07-05-R01 DEF-01
+## F1 디버그: 증강 선택창 열기 · 메인 메뉴 도감 모두 채우기
+**Timestamp**: 2026-12-16T00:00:00+09:00
+**User Input**: "이거말고 게임내에서 f1 디버그에서 증강선택창 열리게 해줘. 그리고 메인창에서 f1으로 도감 모두채우기도 만들어줘"
+**AI Response**: 게임 안 F1 디버그 메뉴에 "증강 선택창 열기 (던전 끝 제안)" 버튼을 추가했다 (제안이 없으면 안내 문구만 표시, 고르거나 넘기면 판 정산 없이 닫힘). 메인 메뉴 F1 디버그에 "도감 모두 채우기" 버튼을 추가했다 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각을 빠진 것만 넣고 한 번 저장). 바꾼 파일: scripts/ui/debug_menu.gd, 버전 0.19.2 (project.godot, 기획서 머리말 · 변경 기록, TEST.md, aidlc-state.md). 검증: 전체 테스트 결과는 ship.sh 실행 기록 참고.
+**Context**: 일반 수정 요청 (디버그 기능, 패치 버전 0.19.2)

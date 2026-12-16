@@ -11,7 +11,7 @@ credentials.json
 assets
 # Godot 임포트 설정 (PC마다 달라지므로 추적하지 않음)
 *.import
-
+*.uid
 
 # 밸런스 시뮬 실행 중 생기는 Godot 번역 바이너리 (커밋 대상 아님)
 *.translation

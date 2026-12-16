@@ -30,6 +30,7 @@ func _ready() -> void:
 		# 메인 메뉴에서 연 것: 방 (창고) 이 없으므로 판을 시작하거나 초기화하는 것만 쓴다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
 		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
+		_add("도감 모두 채우기 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각)", fill_codex_all)
 		_add("완전 초기화 (메인 메뉴로)", full_reset)
 	else:
 		_build_room_actions()
@@ -45,6 +46,7 @@ func _build_room_actions() -> void:
 		_add("아이템 10개 생성", func() -> void: spawn(10))
 		_add("퀘스트 발생", func() -> void: DungeonManager.debug_spawn_quest())
 		_add("바닥 아이템 모두 제거", clear_floor)
+		_add("증강 선택창 열기 (던전 끝 제안)", open_growth_offer)
 		# 디버그 던전 (새 판): SP 300, 바닥 아이템 8개로 시작한다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
 		_add("테스트 종료 (일반 데이터로 메인 메뉴)", _end_debug_play)
@@ -96,6 +98,48 @@ func clear_floor() -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
 			ItemManager.mark_sold(item)
+
+
+## 증강 선택창 (던전 끝 제안) 을 연다. 고르거나 넘기면 그냥 닫힌다 (판 정산은 하지 않는다)
+func open_growth_offer() -> void:
+	if room == null or room.growth == null:
+		return
+	EconomyManager.refresh_offers()
+	if EconomyManager.offers.is_empty():
+		room.show_message("제안할 증강이 없습니다")
+		return
+	panel.hide()
+	room.growth.open_run_end(Callable())
+
+
+## 도감을 모두 채운다 (디버그 전용, 메인 메뉴). 이미 있는 항목은 그대로 두고 빠진 것만 넣은 뒤 한 번 저장한다
+func fill_codex_all() -> void:
+	var meta: Node = get_tree().root.get_node("MetaService")
+	for f in DirAccess.get_files_at("res://data/items"):
+		var file := f.trim_suffix(".remap")
+		if not file.ends_with(".tres"):
+			continue
+		var d: Variant = load("res://data/items/" + file)
+		if d is ItemData and String(d.item_id) != "" and not (String(d.item_id) in meta.codex_items):
+			meta.codex_items.append(String(d.item_id))
+	for s: Dictionary in meta.SKILLS:
+		if not (str(s["id"]) in meta.codex_skills):
+			meta.codex_skills.append(str(s["id"]))
+	for e: Dictionary in ScrollEffects.EFFECTS:
+		if not (str(e["id"]) in meta.codex_scrolls):
+			meta.codex_scrolls.append(str(e["id"]))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments.json"))
+	if parsed is Array:
+		for a: Dictionary in parsed:
+			if not (str(a["id"]) in meta.codex_augments):
+				meta.codex_augments.append(str(a["id"]))
+	for id in EndingCodex.ENDING_ORDER:
+		if not (id in meta.codex_endings):
+			meta.codex_endings.append(id)
+	for id in EndingCodex.FRAGMENT_ORDER:
+		if not (id in meta.ending_fragments):
+			meta.ending_fragments.append(id)
+	meta.save_meta()
 
 
 ## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 표시를 모두 지우고 메인 메뉴로 간다
