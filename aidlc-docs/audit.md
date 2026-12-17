@@ -7115,3 +7115,11 @@ git diff --check 실행.
 **User Input**: "조금만 아래와 오른쪽으로 가능한가? 좀더 벽으로 붙게"
 **AI Response**: active_skill_bar.gd 기준점 (1240, 608) → (1250, 616). 낙하 금지 영역은 기준점에 따라 같이 이동. 스킬 관련 테스트 15개 통과 (실패 0). 캡처 갱신 (after/C_all.png), 보고서 기준점 수정.
 **Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)
+
+---
+
+## PLAY-FIX-01-P05-02 입고 · 수동 내려놓기 HUD 침범 검증 및 최종 회귀
+**Timestamp**: 2026-12-18T10:30:00+09:00
+**User Input**: "반복 입고 및 수동 내려놓기 시 HUD 영역에 아이템이 떨어지지 않는지 확인. 최종 좌표 변경 기준 전체 회귀 테스트 재실행."
+**AI Response**: 실제 StorageRoom 인스턴스로 입고 (add_item, HUD 판 중심 · 가장자리 · 모서리 36 지점 × 6회) 와 수동 내려놓기 (drop_to_floor, 3회) 를 검증하는 tests/integration/test_active_skill_hud_drop.gd 추가 (run_tests.gd 등록). 두 테스트 모두 HUD 침범 0건, 유실 · 중복 0건. 최종 좌표 (1250, 616) 기준 전체 회귀: 696 중 실패 0. 보고서 6 · 9장 갱신. 실제 사람 조작 실측과 던전 씬 캡처는 미검증.
+**Context**: PLAY-FIX-01-P05-02 검증 보강 (일반 검증 요청)
