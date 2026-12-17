@@ -7020,6 +7020,126 @@ git diff --check 실행.
 
 ---
 
+## END-01-05-01-R01 H02 승인 회수본 등록 · 재생 연결 (0.19.19)
+**Timestamp**: 2026-12-17T14:10:00+09:00
+**User Input**: "[END-01-05-01-R01 H02 자산 등록 및 재생 연결 지시서] 입력 H02_recovered.zip (설백 납품) 및 지시서 파일 첨부"
+**AI Response**: ZIP CRC · PNG 검증 후 art/ending/h02/cut_01~04.png 4장 등록 (지시서 해시 4개 · 해상도 일치, 리사이즈 · 재생성 없음). playback.json 의 H02 img 4개만 연결. ART_TASK 의 H02 현황 (STEP 05 · 표 · 251행) 정정. 테스트 기대값 (연결 원화 수) 16 → 20 갱신. 전체 회귀 684건 중 실패 0. 최초 원본 동일성 미검증 (WebP 회수본) 명시. 대표 PC 확인 보류. 작업 브랜치 push, master 병합 없음. 버전 0.19.18 → 0.19.19 (그림 교체 = 패치).
+**Context**: END-01-05-01-R01 (H02 최고의 파트너). H03 이후 원화 · 연결은 별도 지시 전 착수하지 않음
+
+---
+
+## SKILL-ICON-01-03 영구 스킬 아이콘 27종 승인 원화 적용
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03 개발 적용 지시서 (첨부: SKILL-ICON-01_최종원화_27종.zip, 아트완료 이관보고서)"
+**AI Response**: 기준 origin/master 7466ae5, 작업 브랜치 claude/skill-icon-01-03. ZIP SHA256SUMS 27/27 일치, 파일명 ID 27종 = skills.json 1:1. 승인 PNG 를 재가공 없이 게임 경로 (node00~26, icon_time_stop · icon_sleep_time · icon_auto_sort_cd) 에 복사, 30개 파일 변경. 코드 변경 없음. 원화 자동 검사: 128×128 RGBA 27/27, 외곽 여백 최소 4px, 중심 오차 0.5px 이내. 테스트: skill 47/0, 전체 684/0 (승인본 적용 상태, 종료 코드 0). 스킬창 1920 캡처 적용 전후 저장 (새 프로필, 전부 잠금 상태). 미확인: 습득 후 컬러, 상세 이중 프레임, 도감·HUD, 증강 fallback. 구형 자산 삭제 없음. 보고서 aidlc-docs/skill-icon/SKILL-ICON-01-03_적용_결과보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03 (개발 적용). 아트 원화 교체, 코드 변경 없음.
+## END-01-05-02 H03 승인 원화 4장 등록 · 재생 연결 (0.19.20)
+**Timestamp**: 2026-12-17T20:31:16+09:00
+**User Input**: "END-01-05-02 H03 개발 적용 지시서 (H03.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h03/cut_01~04.png 4장 등록 (ZIP CRC 통과, SHA-256 4장 SHA256SUMS 와 일치, 리사이즈 · 재인코딩 없음). data/endings/playback.json 의 H03 4컷을 연결 (01→02→03→04). H03 해금 조건 (완벽 정리 6회 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 20 → 24. 엔딩 관련 123건 통과, 전체 회귀 tests=684 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행 예정.
+**Context**: END-01-05-02 (H03 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## 마법 4종 시전 정면 포즈 적용 (CHAR-01-04-B02)
+**Timestamp**: 2026-12-17T03:00:00+09:00
+**User Input**: "승인하고 진행해" (CHAR-01-04-B02 마법 4종 모션 개발지시서, 납품 CHAR-01-04-B01_magic_assets3.zip)
+**AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.20 → 0.19.21 (master 의 H02 0.19.19 와 번호 충돌을 피해 0.19.21 로 올림). 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
+**Context**: CHAR-01-04-B02 (마법 4종 모션 개발)
+
+---
+
+## SKILL-ICON-01-03-R02 상세 테두리 판단 및 고아 PNG 7종 정리
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03-R02 상세 테두리 및 고아 리소스 통합 수정 지시서"
+**AI Response**: master 379a401 을 작업 브랜치에 merge (audit.md 충돌은 양쪽 기록 보존). 스킬창 우측 대형 아이콘은 원화 자체 금색 테두리만 있어 추가 프레임 없이 변경 없음. 도감 상세는 보라 박스 안 원화라 이중 테두리 가능성이 있으나 도감 디자인 유지 지시로 미변경, 대표 판단 요청. 삭제: art/ui/skill/icons/node10·12·20.png, art/ui/active_skill/icon_dash·find_same·pickup_skill·shelf_sort.png (각 .import 포함, .import 는 gitignore 대상). 복원 기준 7466ae5. 재임포트 오류 0, skill 47/0, 전체 692/0, 증강 fallback 13 대상 해석 정상. 캡처 5장 aidlc-docs/verification/skill-icon-01-03-r02/. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R02_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R02 (상세 테두리 판단 및 고아 리소스 정리). 일반 수정 요청.
+
+---
+
+## SKILL-ICON-01-03-R03 우측 상세 아이콘에 트리 장식 프레임 적용
+**Timestamp**: 2026-12-17T15:10:00+09:00
+**User Input**: "SKILL-ICON-01-03-R03 — 우측 상세 아이콘 프레임 적용 재지시"
+**AI Response**: 왼쪽 트리 노드의 상태 프레임 (states/learned · available · locked, 상하좌우 장식 포함) 을 우측 대형 아이콘에 같은 상태 규칙으로 겹침. skill_panel.gd: `_d_frame` 추가, `_frame_state(id)` 공통화 (트리 동작 동일), `_refresh_detail` 에서 프레임 설정. 보라 선택 링과 다이아몬드는 제외. 신규 원화 없음. 픽셀 회귀: 왼쪽 트리 영역 잠금·최대 레벨 모두 0px 차이, 우측 상세만 변경. 테스트 skill 47/0, 전체 692/0, SCRIPT ERROR 0. 도감과 리소스 변경 없음. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R03_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R03 (재지시 이행). 일반 수정 요청.
+## END-01-05-03 H04 승인 원화 4장 등록 · 재생 연결 (0.19.22)
+**Timestamp**: 2026-12-17T22:58:00+09:00
+**User Input**: "END-01-05-03 H04 개발 적용 지시서 (H04.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h04/cut_01~04.png 4장 등록 (원본 바이트 그대로, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). data/endings/playback.json 의 H04 4컷을 연결 (01→02→03→04). H04 조건 (전체 입고 대비 최초 자동 적재 20% 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 24 → 28. origin/master 379a401 (타 부서 마법 시전 포즈) 을 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
+**Context**: END-01-05-03 (H04 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## 스킬 아이콘 보고서·캡처 제거 후 master 병합
+**Timestamp**: 2026-12-17T23:27:19+09:00
+**User Input**: "넣었던 스크린샷 보고서 모두 제거하고 master병합진행."
+**AI Response**: 제출용 보고서(aidlc-docs/skill-icon/)와 검증 폴더(aidlc-docs/verification/skill-icon-01-03, -r02, -r03)를 제거 (commit e6dac5f). origin/master(d156b8f, H04 원화 4장)를 작업 브랜치에 병합 (merge ee7a10f, audit.md 충돌은 양쪽 기록 유지). 병합 후 전체 테스트 1건 실패 (test_every_linked_playback_image_exists, H04 원화 cut_01~04): 재임포트(godot --import)로 .import 생성 후 해당 테스트 통과, 전체 테스트 tests=692 failed=0. 이어서 master fast-forward 병합 진행. 남은 것: audit.md 기존 기록은 삭제된 경로를 그대로 가리킨다 (append-only 규칙으로 유지, 파일은 git 이력에 남음).
+**Context**: SKILL-ICON-01-03 · R02 · R03 후속 정리, 일반 수정 요청
+
+---
+
+## END-01-05-04 H05 승인 원화 4장 등록 · 재생 연결 (0.19.23)
+**Timestamp**: 2026-12-18T00:26:33+09:00
+**User Input**: "END-01-05-04 H05 개발 적용 지시서 (H05.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h05/cut_01~04.png 4장 등록 (원본 바이트 그대로, cmp 확인, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). 기존 H05 원화 파일 없음. 기존 조각은 텍스트 표시이고 조각 아이콘 파일 없음, 배달구 바닥 아이콘은 승인 원화와 해상도 체계가 달라 직접 비교 불가 (차이 보고만, 덮어쓰기 없음). data/endings/playback.json 의 H05 4컷 연결 (01→02→03→04). H05 조건 (조각 5종 영구 누적, N00 선행) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 28 → 32. origin/master ba873eb 를 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
+**Context**: END-01-05-04 (H05 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## PLAY-FIX-01-P05-01 액티브 스킬 HUD 현황 조사 및 배치 시안
+**Timestamp**: 2026-12-18T07:03:23+09:00
+**User Input**: "PLAY-FIX-01-P05-01 액티브 스킬 HUD 현황 조사 및 배치 시안 지시서 (첨부 md)"
+**AI Response**: 제품 코드 · 자산 변경 없이 조사와 목업만 수행. 기준 origin/master ffbc6c2 (0.19.23). Godot 4.7.2 + Xvfb 로 마을 보관실을 실행해 대시만 · 중간 (3종) · 전체 (5종) 상태를 1280×720 설계 기준으로 캡처 (창 1536×864). 현행 5종 한 줄 (= 후보 A) 위치와 주변 UI (진행 바, 요청 패널, 깨우기 버튼 등) 간섭을 좌표로 점검하고, 실제 캡처 위에 B (3+2) · C (대시 분리 + 마법 4종 그룹) 목업을 그림. 보고서: aidlc-docs/reports/PLAY-FIX-01-P05-01_현황조사_및_배치시안_보고서.md, 근거: aidlc-docs/reports/PLAY-FIX-01-P05-01/ (캡처 3장, 목업 시트 3장, 스크립트 2개). 권장안은 현행 (A) 유지, C 는 설백 검토 후. 테스트는 문서 · 캡처 전용 변경이라 실행하지 않음 (코드 변경 없음). 미검증: 던전 요청 패널 · 긴급 패널 · 깨우기 팝업 (P03 우측 상단은 가정), 쿨타임 표시, 후보별 클릭 입력. master 병합은 지시서 금지 사항에 따라 하지 않음.
+**Context**: PLAY-FIX-01-P05-01 (선행 P05), 일반 조사 지시. 코드 변경 없음
+
+---
+
+## PLAY-FIX-01-P05-02 액티브 HUD 배치 개선 (맵 안 우측 하단 한 줄 · 낙하 금지 영역)
+**Timestamp**: 2026-12-18T08:30:00+09:00
+**User Input**: "PLAY-FIX-01-P05-02 액티브 HUD 배치 개선 개발지시서 (첨부 md)"
+**AI Response**: 기준 origin/master ffbc6c2 (0.19.23). 설백 안 (맵 안 우측 하단) 적용: active_skill_bar.gd 를 기준점 (1240, 608) 기준 우측 정렬로 바꿈. 대시 한 칸 + 마법 4종 그룹 사이 16px, 해금된 것만 표시, 판매 오버레이와 같은 검은 반투명 판 (0.45 / 모서리 4 / 여백 8). 낙하 금지 영역 ActiveSkillBar.drop_guard_rect() (5종 기준 판 + 아이템 반지름 10) 을 storage_room.gd _ready 에서 extra_blocked 에 등록 (floor_blocked 경로 재사용). 테스트: test_active_skill_drop_guard.gd 신규 (2개, run_tests.gd 등록), test_active_skills.gd 의 칸 y 기준 600→540 수정. 전체 테스트 694 / 실패 0. 캡처 전후 저장 (aidlc-docs/reports/PLAY-FIX-01-P05-02/). 패치 버전 0.19.24 (bump_version). 미검증: 던전 씬 캡처, 반복 입고 실측, P03 간섭, 쿨타임 캡처, 판매 UI 육안 대조. 잔여: 저장 복원 좌표가 낙하 금지 영역을 검사하지 않음 (정책 결정 필요). master 병합은 지시서에 따라 하지 않음.
+**Context**: PLAY-FIX-01-P05-02 (선행 P05-01). 기능 변경 (HUD 배치 · 낙하 금지 영역)
+
+---
+
+## PLAY-FIX-01-P05-02 HUD 배경 판 제거 (아이콘만 표시)
+**Timestamp**: 2026-12-18T09:00:00+09:00
+**User Input**: "그 네모박스는 없애줘 스킬아이콘만 떠있게"
+**AI Response**: active_skill_bar.gd 의 배경 판 (Panel) 생성 · 표시 코드 제거. 배치 좌표와 낙하 금지 영역은 그대로. 스킬 관련 테스트 15개 통과 (실패 0). 적용 후 캡처 갱신 (after/C_all.png). 보고서에 추가 수정 한 줄 기록.
+**Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)
+
+---
+
+## PLAY-FIX-01-P05-02 HUD 위치를 벽 쪽으로 이동
+**Timestamp**: 2026-12-18T09:30:00+09:00
+**User Input**: "조금만 아래와 오른쪽으로 가능한가? 좀더 벽으로 붙게"
+**AI Response**: active_skill_bar.gd 기준점 (1240, 608) → (1250, 616). 낙하 금지 영역은 기준점에 따라 같이 이동. 스킬 관련 테스트 15개 통과 (실패 0). 캡처 갱신 (after/C_all.png), 보고서 기준점 수정.
+**Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)
+
+---
+
+## PLAY-FIX-01-P05-02 입고 · 수동 내려놓기 HUD 침범 검증 및 최종 회귀
+**Timestamp**: 2026-12-18T10:30:00+09:00
+**User Input**: "반복 입고 및 수동 내려놓기 시 HUD 영역에 아이템이 떨어지지 않는지 확인. 최종 좌표 변경 기준 전체 회귀 테스트 재실행."
+**AI Response**: 실제 StorageRoom 인스턴스로 입고 (add_item, HUD 판 중심 · 가장자리 · 모서리 36 지점 × 6회) 와 수동 내려놓기 (drop_to_floor, 3회) 를 검증하는 tests/integration/test_active_skill_hud_drop.gd 추가 (run_tests.gd 등록). 두 테스트 모두 HUD 침범 0건, 유실 · 중복 0건. 최종 좌표 (1250, 616) 기준 전체 회귀: 696 중 실패 0. 보고서 6 · 9장 갱신. 실제 사람 조작 실측과 던전 씬 캡처는 미검증.
+**Context**: PLAY-FIX-01-P05-02 검증 보강 (일반 검증 요청)
+
+## PLAY-FIX-01-P03-02 수면 패널 우측 상단 통일
+**Timestamp**: 2026-12-17T22:19:51+09:00
+**User Input**: "@/root/.claude/uploads/.../PLAY-FIX-01-P03-02_______UI_________.md (수면 패널 UI 통일 및 적용 지시서)"
+**AI Response**: 수면 중 중앙 문구·깨우기 버튼을 우측 상단 수면 패널 (1048, 84, 184px, 마을 판매 패널과 같은 배경·버튼 스타일) 로 이동. 버튼 문구는 "용사 깨우기". 배경 필터 MOUSE_FILTER_IGNORE 유지, wake_up 연결·포커스 정책 유지. 변경 파일: scripts/ui_dungeon/dungeon_ui.gd, project.godot, 기획서 머리말·변경 기록, TEST.md, aidlc-state.md (0.19.24). 검증: 전체 테스트 692건 실패 0 (관련 dungeon_ui 3건, dungeon_slice 1건, village 10건 통과). 1280×720 실제 실행 캡처로 수면 패널·판매 패널 위치 일치 확인. 남은 것: 설백 최종 UI 검수, 대표 버튼 문구 확인, T04–T06 실제 조작 검증은 미수행 (미검증), master 병합은 중앙 승인 대기.
+**Context**: PLAY-FIX-01-P03-02 (선행 P03-01 보고서 기준)
+
+---
+
+## master 병합 승인 (PLAY-FIX-01-P05-02)
+**Timestamp**: 2026-12-18T11:30:00+09:00
+**User Input**: "병합승인해"
+**AI Response**: origin/master (d144508, P03-02 0.19.24) 를 작업 브랜치에 병합. 기획서 · audit 충돌 해결 (양쪽 기록 유지). P05-02 변경은 0.19.25 로 재번호 (bump_version). 병합 후 전체 테스트 696 중 실패 0. 작업 브랜치 push 후 master 에 fast-forward 병합.
+**Context**: PLAY-FIX-01-P05-02 master 병합 (중앙 승인)
+
+---
+
 ## 맵 선반 아이템 위치 어긋남 수정
 **Timestamp**: 2026-12-17T16:00:00+09:00
 **User Input**: "선반에 아이템을 넣고 케릭터를 옮긴뒤 캡처. 선반에 제대로 안들어가고 삐져나옴"

@@ -47,6 +47,7 @@ var _zone_glow_tw: Tween
 ## 튜토리얼이 전달 영역을 알려 줄 때: 영역을 열고 테두리를 깜빡인다
 var _zone_guide := false
 var _sleep: ColorRect
+var _sleep_panel: PanelContainer
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
@@ -200,6 +201,7 @@ func _process(delta: float) -> void:
 func _refresh_hud() -> void:
 	var flow := DungeonManager.flow
 	_sleep.visible = flow.state == DungeonFlow.State.SLEEP
+	_sleep_panel.visible = _sleep.visible
 	if _sleep.visible:
 		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
@@ -1340,23 +1342,51 @@ func _build_hud() -> void:
 
 
 func _build_sleep() -> void:
+	# 전체 화면 어둡기 (검은색 0.5). 클릭은 통과시킨다
 	_sleep = ColorRect.new()
 	_sleep.color = Color(0, 0, 0, 0.5)
 	_sleep.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sleep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep.visible = false
 	add_child(_sleep)
+	# 수면 패널: 우측 상단 (1048, 84), 마을 판매 패널과 같은 위치 · 폭 · 배경 · 여백 · 글꼴 (P03-02)
+	_sleep_panel = PanelContainer.new()
+	_sleep_panel.name = "sleep-panel"
+	_sleep_panel.position = Vector2(QUEST_OVERLAY_X, 84)
+	_sleep_panel.custom_minimum_size = Vector2(184, 0)
+	_sleep_panel.visible = false
+	_sleep_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box_style := StyleBoxFlat.new()
+	box_style.bg_color = Color(0, 0, 0, 0.45)
+	box_style.set_corner_radius_all(4)
+	box_style.set_content_margin_all(8)
+	_sleep_panel.add_theme_stylebox_override("panel", box_style)
+	add_child(_sleep_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sleep_panel.add_child(column)
 	_sleep_label = Label.new()
-	_sleep_label.position = Vector2(540, 300)
-	_sleep.add_child(_sleep_label)
-	# 정리할 게 없으면 바로 깨워서 마을 방문으로 넘어간다
+	_sleep_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sleep_label.custom_minimum_size = Vector2(168, 0)
+	_sleep_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_sleep_label)
+	# 정리할 게 없으면 바로 깨워서 마을 방문으로 넘어간다 (판매 끝내기 버튼과 같은 스타일)
 	var wake := Button.new()
 	wake.name = "sleep-wake-button"
-	wake.text = "용사 깨우기 (수면 건너뛰기)"
-	wake.position = Vector2(520, 360)
+	wake.text = "용사 깨우기"
 	wake.focus_mode = Control.FOCUS_NONE  # 마우스 클릭으로만 깨운다 (Space · Enter 로 깨지 않게, 줍기 키와 겹침)
+	wake.custom_minimum_size = Vector2(168, 32)
+	wake.add_theme_font_size_override("font_size", 18)
+	for state in ["normal", "hover", "pressed"]:
+		var btn_style := StyleBoxFlat.new()
+		btn_style.bg_color = Color(0.25, 0.2, 0.1, 0.9) if state != "hover" else Color(0.4, 0.32, 0.15, 0.95)
+		btn_style.border_color = Color(0.95, 0.8, 0.35)
+		btn_style.set_border_width_all(2)
+		btn_style.set_corner_radius_all(4)
+		wake.add_theme_stylebox_override(state, btn_style)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
-	_sleep.add_child(wake)
+	column.add_child(wake)
 
 
 ## 키보드 포커스: 화면 안의 첫 버튼을 고른다 (Enter 로 누른다)

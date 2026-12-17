@@ -91,8 +91,8 @@ func test_every_linked_playback_image_exists() -> void:
 					continue
 				linked += 1
 				expect(ResourceLoader.exists(img), "linked art exists: %s" % img)
-	# G00 4 + N00 일반 4 + N00 특별판 4 + H01 4 = 16 (H02~H05 · T00 은 대체 화면 유지)
-	expect(linked == 16, "sixteen linked cut entries (found %d)" % linked)
+	# G00 4 + N00 일반 4 + N00 특별판 4 + H01 4 + H02 4 + H03 4 + H04 4 + H05 4 = 32 (T00 은 대체 화면 유지)
+	expect(linked == 32, "thirty-two linked cut entries (found %d)" % linked)
 
 
 func test_normal_n00_is_identity_safe_and_special_uses_reveal_art() -> void:

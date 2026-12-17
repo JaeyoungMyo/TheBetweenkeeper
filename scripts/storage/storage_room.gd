@@ -52,6 +52,8 @@ var extra_blocked: Array = []
 func _ready() -> void:
 	_magic_rng.randomize()
 	MagicService.changed.connect(_refresh)
+	# P05-02: 액티브 스킬 HUD 판 (화면 고정, 최대 5종 기준) 위에는 아이템이 떨어지지 않게 한다
+	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	ItemManager.floor_bounds = ROOM
@@ -548,6 +550,8 @@ func _process(_d: float) -> void:
 func use_active_skill(id: String) -> void:
 	if not _cast_active_skill(id):
 		return
+	if player != null and id != "dash":
+		player.show_cast_pose(id)  # 성공한 시전만 정면 포즈 (대시는 자체 점프 포즈)
 	EconomyManager.v22_a02_arm()
 	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
