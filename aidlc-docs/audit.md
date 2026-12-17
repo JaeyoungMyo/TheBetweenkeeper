@@ -7041,3 +7041,11 @@ git diff --check 실행.
 **User Input**: "승인하고 진행해" (CHAR-01-04-B02 마법 4종 모션 개발지시서, 납품 CHAR-01-04-B01_magic_assets3.zip)
 **AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.20 → 0.19.21 (master 의 H02 0.19.19 와 번호 충돌을 피해 0.19.21 로 올림). 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
 **Context**: CHAR-01-04-B02 (마법 4종 모션 개발)
+
+---
+
+## END-01-05-03 H04 승인 원화 4장 등록 · 재생 연결 (0.19.22)
+**Timestamp**: 2026-12-17T22:58:00+09:00
+**User Input**: "END-01-05-03 H04 개발 적용 지시서 (H04.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h04/cut_01~04.png 4장 등록 (원본 바이트 그대로, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). data/endings/playback.json 의 H04 4컷을 연결 (01→02→03→04). H04 조건 (전체 입고 대비 최초 자동 적재 20% 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 24 → 28. origin/master 379a401 (타 부서 마법 시전 포즈) 을 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
+**Context**: END-01-05-03 (H04 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)

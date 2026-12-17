@@ -99,16 +99,16 @@
  "H04": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/h04/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h04/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h04/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h04/cut_04.png"
    }
   ]
  },
