@@ -6924,3 +6924,8 @@ git diff --check 실행.
 **User Input**: "초기화 버튼시에 도감이 초기화가 안되나보네 이전에 작업한 초기화에서 도감도 초기화되게해줘봐. 그리고 문제 재현되는지 봐봐"
 **AI Response**: 재현 확인: 디버그 던전 (테스트 모드) 안에서 완전 초기화 시 메타 파일이 남아 테스트 모드 종료 때 도감 복원. `full_reset()` 에 `DebugPlay.end()` 선행 추가, 회귀 테스트 1건 추가, 버전 0.19.14. 단위 11/0, 전체 회귀 674/0. 실제 화면 확인 미확인. 보고서 `aidlc-docs/play/TUT-PLAY-01-02-R04_완전초기화_도감_보고.md`.
 **Context**: 일반 수정 요청 (디버그 완전 초기화, TUT-PLAY-01-02-R03 후속)
+## 판매 완료 문구에서 SP 증가 표시 제거
+**Timestamp**: 2026-12-17T08:43:56+09:00
+**User Input**: "아이템 판매 퀘스트에서 다팔고나면 다팔았어요! sp얼마 증가 라고 나오는거 제거해줘"
+**AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` `_on_sell_finished` 의 '다 팔았어요!' 메시지에서 ', SP +N' 부분을 뺐다 (결과: "다 팔았어요! N개 판매"). 개수 밖의 'N개 판매! SP +N' 메시지는 그대로 둠. 버전 0.19.8 → 0.19.9 (patch, `tools/bump_version.py`). 테스트 결과는 ship 단계에서 확인.
+**Context**: 일반 수정 요청 (문구 변경, patch 버전)
