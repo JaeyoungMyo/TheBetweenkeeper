@@ -61,7 +61,7 @@ def panel(shot, learned, layout_fn, title, src, mask_old=True):
         d.rectangle([round(x * S), round(y * S), round((x + SLOT_W) * S), round((y + SLOT_H) * S)], outline=(255, 90, 90, 255), width=2)
     # 주석: 칸 좌표 (디자인 px)
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
+        font = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 22)
     except Exception:
         font = ImageFont.load_default()
     d.rectangle([0, 0, 760, 40], fill=(0, 0, 0, 200))
@@ -79,7 +79,7 @@ def sheet(shot, learned, tag):
     crops = [p.crop(box) for p in (p0, p1, p2)]
     w, h = crops[0].size
     labels = ["현행 = 후보 A (5종 한 줄)", "후보 B (3+2 두 줄)", "후보 C (대시 분리 + 마법 4종 그룹)"]
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 16)
     canvas = Image.new("RGB", (w, (h + 26) * 3), (255, 255, 255))
     dd = ImageDraw.Draw(canvas)
     for i, c in enumerate(crops):
