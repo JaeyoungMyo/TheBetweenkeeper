@@ -140,11 +140,12 @@ func fill_codex_all() -> void:
 	meta.save_meta()
 
 
-## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 표시를 모두 지우고 메인 메뉴로 간다
+## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 · 프롤로그 시청 표시를 모두 지우고 메인 메뉴로 간다
 func full_reset() -> void:
 	MetaService.reset_all()
 	SaveService.delete_save()
 	SaveService.clear_tutorial_done()
+	SaveService.clear_prologue_seen()
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 	EconomyManager.reset_run()

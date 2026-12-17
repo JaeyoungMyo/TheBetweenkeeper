@@ -71,3 +71,15 @@ func test_prologue_seen_flag_round_trip_is_independent_of_tutorial() -> void:
 	s.clear_tutorial_done()
 	expect(s.prologue_seen_saved(), "clearing tutorial done does not clear prologue seen")
 	expect(not s.tutorial_done_saved(), "tutorial flag stays independent")
+
+
+## 디버그 완전 초기화 (0.19.12): 프롤로그 시청 기록을 지우면 다음 새 게임에서 프롤로그가 다시 나온다
+func test_clear_prologue_seen_makes_prologue_play_again() -> void:
+	var save = _save()
+	var original: String = save.settings_path
+	save.settings_path = "user://test_clear_seen_settings.cfg"
+	save.mark_prologue_seen()
+	expect(load(ROUTE).judge({"seen": save.prologue_seen_saved()})["prologue"] == false, "watched -> no prologue")
+	save.clear_prologue_seen()
+	expect(load(ROUTE).judge({"seen": save.prologue_seen_saved()})["prologue"] == true, "after full reset -> prologue plays again")
+	save.settings_path = original

@@ -241,6 +241,16 @@ func prologue_seen_saved() -> bool:
 	return bool(cfg.get_value("progress", "prologue_seen", false))
 
 
+## 디버그 완전 초기화용: 프롤로그 시청 기록을 지운다 (다음 새 게임에서 프롤로그가 다시 나온다)
+func clear_prologue_seen() -> void:
+	if DebugPlay.active:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(settings_path)
+	cfg.set_value("progress", "prologue_seen", false)
+	cfg.save(settings_path)
+
+
 ## 프롤로그 시청 완료 (completed · skipped) 때만 호출. 쓰기 성공 여부를 돌려준다
 func mark_prologue_seen() -> bool:
 	if DebugPlay.active:
