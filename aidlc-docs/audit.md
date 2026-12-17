@@ -7017,3 +7017,11 @@ git diff --check 실행.
 **User Input**: "정리해줘"
 **AI Response**: 앞 보고서에서 보존 여부를 물었던 `aidlc-docs/verification/map-shelf-cobweb/` (PNG 3장) 를 삭제. 게임 참조와 문서 경로 참조가 없음을 확인. git 이력에는 남음. 코드 변경 없음.
 **Context**: SHELF-01-04-R01 후속 정리 — 일반 수정 요청
+
+---
+
+## END-01-05-01-R01 H02 승인 회수본 등록 · 재생 연결 (0.19.19)
+**Timestamp**: 2026-12-17T14:10:00+09:00
+**User Input**: "[END-01-05-01-R01 H02 자산 등록 및 재생 연결 지시서] 입력 H02_recovered.zip (설백 납품) 및 지시서 파일 첨부"
+**AI Response**: ZIP CRC · PNG 검증 후 art/ending/h02/cut_01~04.png 4장 등록 (지시서 해시 4개 · 해상도 일치, 리사이즈 · 재생성 없음). playback.json 의 H02 img 4개만 연결. ART_TASK 의 H02 현황 (STEP 05 · 표 · 251행) 정정. 테스트 기대값 (연결 원화 수) 16 → 20 갱신. 전체 회귀 684건 중 실패 0. 최초 원본 동일성 미검증 (WebP 회수본) 명시. 대표 PC 확인 보류. 작업 브랜치 push, master 병합 없음. 버전 0.19.18 → 0.19.19 (그림 교체 = 패치).
+**Context**: END-01-05-01-R01 (H02 최고의 파트너). H03 이후 원화 · 연결은 별도 지시 전 착수하지 않음
