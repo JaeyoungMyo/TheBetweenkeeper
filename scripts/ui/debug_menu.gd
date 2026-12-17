@@ -31,6 +31,8 @@ func _ready() -> void:
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
 		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
 		_add("도감 모두 채우기 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각)", fill_codex_all)
+		# 엔딩 임시 해금: 메모리 전용 (재시작 · 완전 초기화 때 해제). 저장 · 실제 획득 · 판정에 영향 없음
+		_add("엔딩 모두 해금 (임시 · 재시작 시 초기화)", func() -> void: EndingCodex.debug_all_unlocked = true)
 		_add("완전 초기화 (메인 메뉴로)", full_reset)
 	else:
 		_build_room_actions()
@@ -146,6 +148,7 @@ func full_reset() -> void:
 	# 끝내지 않으면 파일은 그대로 남고, 테스트 모드 종료 때 옛 도감이 되돌아온다 (TUT-PLAY-01-02-R04)
 	DebugPlay.end()
 	MetaService.reset_all()
+	EndingCodex.clear_debug_unlock()  # 엔딩 임시 해금도 함께 해제 (메모리 전용 상태)
 	SaveService.delete_save()
 	SaveService.clear_tutorial_done()
 	SaveService.clear_prologue_seen()

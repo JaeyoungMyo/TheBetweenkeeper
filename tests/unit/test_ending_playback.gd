@@ -1,8 +1,8 @@
 # 멀티 엔딩 4단계: 엔딩 재생 데이터 · 노출 규칙 (END-TEST-24~31). 순수 조회 (저장 · 메타 변경 없음)
 extends TestBase
 
-const CUT_2 := "res://art/ending/cut_2.png"
-const CUT_4 := "res://art/ending/cut_4.png"
+const CUT_2 := "res://art/ending/n00/cut_02_special.png"
+const CUT_4 := "res://art/ending/n00/cut_04_special.png"
 
 
 func test_playable_endings_have_four_cuts_and_t00_is_not_playable() -> void:

@@ -30,6 +30,21 @@ static func choice_text(id: String) -> Dictionary:
 	return texts().get("choice", {}).get(id, {"title": id, "desc": ""})
 
 
+## 디버그 임시 해금 (메모리 전용, 재시작 시 초기화). 저장 · 메타 · 판정 · 정산에는 쓰지 않는다. 도감 표시와 다시 보기 권한만 합성한다
+static var debug_all_unlocked := false
+
+
+## 도감 표시 · 다시 보기 권한용 목록. 임시 해금이 켜진 디버그 빌드에서만 8종 전부를 돌려준다. 그 밖에는 실제 보유 목록을 그대로 돌려준다
+static func view_owned(owned: Array) -> Array:
+	if debug_all_unlocked and OS.is_debug_build():
+		return ENDING_ORDER.duplicate()
+	return owned
+
+
+static func clear_debug_unlock() -> void:
+	debug_all_unlocked = false
+
+
 static func ending_total() -> int:
 	return ENDING_ORDER.size()
 

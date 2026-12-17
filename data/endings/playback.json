@@ -1,49 +1,49 @@
 {
- "_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음.",
+ "_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음. 원화 경로 규칙: res://art/ending/<소문자 엔딩 ID>/cut_NN.png (일반 · 특별판이 다른 컷만 _normal · _special 접미사).",
  "G00": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/g00/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/g00/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/g00/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/g00/cut_04.png"
    }
   ]
  },
  "N00": {
   "cuts": [
    {
-    "img": "res://art/ending/cut_1.png"
+    "img": "res://art/ending/n00/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/n00/cut_02_normal.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/n00/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/n00/cut_04_normal.png"
    }
   ],
   "special": {
    "cuts": [
     {
-     "img": "res://art/ending/cut_1.png"
+     "img": "res://art/ending/n00/cut_01.png"
     },
     {
-     "img": "res://art/ending/cut_2.png"
+     "img": "res://art/ending/n00/cut_02_special.png"
     },
     {
-     "img": ""
+     "img": "res://art/ending/n00/cut_03.png"
     },
     {
-     "img": "res://art/ending/cut_4.png"
+     "img": "res://art/ending/n00/cut_04_special.png"
     }
    ]
   }
@@ -51,16 +51,16 @@
  "H01": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/h01/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h01/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h01/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h01/cut_04.png"
    }
   ]
  },

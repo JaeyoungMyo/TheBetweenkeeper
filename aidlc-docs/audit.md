@@ -6953,3 +6953,11 @@ git diff --check 실행.
 **User Input**: "최종보고서 md형태로 작성"
 **AI Response**: 판매 문구 정리 요청 3건 (0.19.9, 0.19.16, 0.19.17) 의 경과, 최종 상태, 검증 결과, 남은 것을 `aidlc-docs/reports/마을_판매_문구_정리_최종보고서.md` 에 정리. 코드 변경 없음, 버전 변경 없음.
 **Context**: 일반 수정 요청 (문서 작성)
+
+---
+
+## END-01-03 원화 연결 · 파일 정리 · 엔딩 임시 해금 (0.19.18)
+**Timestamp**: 2026-12-17T11:57:07+09:00
+**User Input**: "[END-01-03 원화 연결·파일 정리 및 엔딩 디버그 개발지시서] 첨부 파일 @\"/root/.claude/uploads/f2cb6cee-be9a-5352-9f2f-6c62107f036a/4345cc2e-END-01-03________________________.md\""
+**AI Response**: 원화 이동 4개 (cut_1 → n00/cut_01, cut_2 → n00/cut_02_special, cut_4 → n00/cut_04_special, n00/cut_03_common → n00/cut_03), 미사용 cut_3.png 삭제 (코드 · 데이터 · 씬 · 테스트 참조 없음 확인). 이동 전후 SHA-256 동일. playback.json 연결 16개 (G00 4 · H01 4 · N00 일반 4 · N00 특별판 4). F1 메인 메뉴에 `엔딩 모두 해금 (임시 · 재시작 시 초기화)` 버튼 1개 추가 (EndingCodex 메모리 플래그, 도감 표시 · 다시 보기 4개 지점 합성, 완전 초기화에서 해제, 디버그 빌드 전용). 판정 · 정산 · 저장 · 재생기는 변경 없음. 테스트 전체 회귀 682건 중 실패 0 (신규 8건 포함). 기존 test_main_menu 버튼 기대값 4 → 5 (버튼 1개 추가 반영). 문서 정정: ART_TASK · multi-ending-v020 · 기획서 · prompt.md · PROJECT_CONTROL · TEST.md 활성 경로. 버전 0.19.17 → 0.19.18. PC 수동 P1~P10 미실행 (TEST.md END-TEST-95 NOT_TESTED). master 병합 없음.
+**Context**: END-01-03 (상위 END-01 · END-01-02-R02). 원화 정리 · 엔딩 디버그 임시 해금 (TEST.md END-TEST-93~95, multi-ending-v020 §22)

@@ -223,7 +223,7 @@ func refresh() -> void:
 	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
 	if _tab == 4:
-		_summary.text = EndingCodex.summary(MetaService.codex_endings, MetaService.ending_fragments)
+		_summary.text = EndingCodex.summary(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments)
 	if _tab == PROLOGUE_TAB:
 		_summary.text = "프롤로그  다시 보기"
 		_entries = []
@@ -301,7 +301,7 @@ func _build_entries() -> Array:
 					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
 		4:
 			# 엔딩 8종 + 기억 조각 5종. 조회만 한다 (지급 · 수집 없음). 미획득 엔딩 이름과 잠긴 조각 이름은 가린다
-			for x: Dictionary in EndingCodex.entries(MetaService.codex_endings, MetaService.ending_fragments):
+			for x: Dictionary in EndingCodex.entries(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments):
 				var is_frag := str(x["kind"]) == "fragment"
 				var got := bool(x["got"])
 				var shown := str(x["name"]) if (got or (is_frag and not bool(x["locked"]))) else "???"
@@ -621,7 +621,7 @@ func _show_prologue_detail() -> void:
 func _update_replay(e: Dictionary) -> void:
 	var is_ending := not e.is_empty() and str(e.get("kind", "")) == "ending"
 	var id := str(e.get("id", ""))
-	var owned := MetaService.codex_endings
+	var owned := EndingCodex.view_owned(MetaService.codex_endings)
 	_replay_btn.visible = is_ending
 	_replay_special_btn.visible = is_ending and id == "N00" and "T00" in owned
 	_replay_btn.disabled = not allow_replay or not EndingPlayback.can_view(id, owned, false)
@@ -655,7 +655,7 @@ func _on_replay(special: bool) -> void:
 		return
 	var e: Dictionary = _entries[_sel]
 	var id := str(e.get("id", ""))
-	if not EndingPlayback.can_view(id, MetaService.codex_endings, special):
+	if not EndingPlayback.can_view(id, EndingCodex.view_owned(MetaService.codex_endings), special):
 		return
 	EndingPlayback.request_replay(id, special, _sel)
 	get_tree().change_scene_to_file(ENDING_SCENE)

@@ -61,10 +61,10 @@ H02 목표는 4컷 연속성 검수와 납품이다. STEP 06~13은 선행 제작
 | player_sheet.png (삭제, 정보만 보존: 구형 관리인 시트) | 관리인 기본 외형 및 픽셀 아트 |
 | [guide.png](art/cat_guide/guide.png) | 치비 외형 |
 | [main_bg.png](art/main_bg/main_bg.png) | 기존 배경 참고 |
-| [cut_1.png](art/ending/cut_1.png) | 엔딩 화풍, 용사, N00 CUT01 |
-| [cut_2.png](art/ending/cut_2.png) | 기존 엔딩 원화 보존 |
-| [cut_3.png](art/ending/cut_3.png) | 기존 원화 보존. 공용판은 신규 등록 |
-| [cut_4.png](art/ending/cut_4.png) | 기존 엔딩 원화 보존 |
+| [n00/cut_01.png](art/ending/n00/cut_01.png) | 엔딩 화풍, 용사, N00 CUT01 (일반·특별 공용, 2026-12-17 이동) |
+| [n00/cut_02_special.png](art/ending/n00/cut_02_special.png) | N00 특별판 CUT02, 가이드 노출 (2026-12-17 이동) |
+| (삭제) cut_3.png | 미사용 확인 후 2026-12-17 삭제. 공용 CUT03 은 n00/cut_03.png |
+| [n00/cut_04_special.png](art/ending/n00/cut_04_special.png) | N00 특별판 CUT04, 가이드 노출 (2026-12-17 이동) |
 
 **플레이어 — 관리인.** 통통하고 둥근 고양이. 밀크티색 갈색 털, 크림색 입 주변, 짧은 다리, 진한 갈색 꼬리 끝, 청보라색 눈동자, 보라색 목 리본. 갈색 가죽 등짐에는 양쪽 수납 가방과 위에 가로로 말린 침낭이 있다. 회색 줄무늬 고양이로 바꾸거나 고글·마법사 모자를 추가하지 않는다. 기존 체형과 색상을 유지한다.
 
@@ -142,16 +142,16 @@ STEP 01~04의 체크는 원화 승인·납품·아트 브랜치 등록까지를 
 
 ## 8. STEP 03 — N00 퇴사합니다!
 
-[일반판 및 공용 원화 3장](art/ending/n00/) 승인·납품·등록 완료. 기존 `art/ending/cut_1.png`부터 `cut_4.png`까지 모두 보존한다.
+[일반판 및 공용 원화 3장](art/ending/n00/) 승인·납품·등록 완료. 2026-12-17 정리: cut_1 → n00/cut_01.png, cut_2 → n00/cut_02_special.png, cut_4 → n00/cut_04_special.png, n00/cut_03_common.png → n00/cut_03.png 로 이동. cut_3.png 는 미사용 확인 후 삭제. 원화 내용은 변경하지 않았다.
 
 | 컷 | 계획 |
 | --- | --- |
-| CUT01 | 용사가 사직서를 발견. 기존 cut_1.png 활용. |
-| CUT02 | 정체를 알 수 없는 장난스러운 사직서 그림. 가이드 외형·특징 노출 없이 기존 cut_2.png와 별도의 일반판 `cut_02_normal.png` 등록. |
-| CUT03 | 분노한 용사의 뒷모습. 기존 cut_3.png 재사용 검토 후 신규 공용판 `cut_03_common.png` 등록. |
-| CUT04 | 해변 선베드 뒷면. 관리인과 가이드의 실물 없이 익숙한 등짐과 음료만 남김. 일반판 `cut_04_normal.png` 등록. |
+| CUT01 | 용사가 사직서를 발견. 기존 cut_1.png → n00/cut_01.png (공용). |
+| CUT02 | 정체를 알 수 없는 장난스러운 사직서 그림. 가이드 외형·특징 노출 없이 일반판 `n00/cut_02_normal.png`. 특별판은 구 cut_2.png 를 `n00/cut_02_special.png` 로 이동. |
+| CUT03 | 분노한 용사의 뒷모습. 공용판 `n00/cut_03.png` (구 cut_03_common.png 이름 변경). 구 cut_3.png 는 미사용으로 삭제. |
+| CUT04 | 해변 선베드 뒷면. 관리인과 가이드의 실물 없이 익숙한 등짐과 음료만 남김. 일반판 `n00/cut_04_normal.png`. 특별판은 구 cut_4.png 를 `n00/cut_04_special.png` 로 이동. |
 
-기존 cut_2.png와 cut_4.png는 삭제하거나 덮어쓰지 않는다. 이 원화는 T00 영구 획득 이후 도감에서만 열리는 N00 특별판에 사용한다.
+구 cut_2.png · cut_4.png 는 이동만 했고 내용은 바꾸지 않았다. cut_02_special · cut_04_special 은 T00 보유 후 도감에서만 여는 특별판 전용이다. cut_01 · cut_03 은 일반판과 특별판이 함께 쓴다.
 
 ## 9. STEP 04~08 — 히든 엔딩
 
