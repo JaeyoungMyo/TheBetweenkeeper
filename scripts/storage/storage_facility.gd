@@ -11,16 +11,16 @@ var facility_id := ""
 var shelf_index := 0
 var body: Node2D
 
-## 신규 선반 본체 (1x, 96×85). 맵과 E 창이 같이 쓴다
-const BODY_TEX: Texture2D = preload("res://art/shelf/shelf_body_96x85.png")
-## 칸별 잡동사니 오버레이 (36×12, 칸 번호 k → 같은 칸은 두 화면에서 항상 같은 그림)
+## 신규 선반 본체 원화 (912×817, 설백 원본). 맵 표시 크기 96×85 로 줄여 그린다 (축소는 밉맵으로 부드럽게)
+const BODY_TEX: Texture2D = preload("res://art/shelf/source/shelf_body_master.png")
+## 칸별 잡동사니 오버레이 원화 (칸 번호 k → 같은 칸은 두 화면에서 항상 같은 그림). 폭 36 으로 줄여 그린다
 const CLUTTER_TEX: Array[Texture2D] = [
-	preload("res://art/shelf/clutter/overlay_A_36x12.png"),
-	preload("res://art/shelf/clutter/overlay_B_36x12.png"),
-	preload("res://art/shelf/clutter/overlay_C_36x12.png"),
-	preload("res://art/shelf/clutter/overlay_D_36x12.png"),
-	preload("res://art/shelf/clutter/overlay_E_36x12.png"),
-	preload("res://art/shelf/clutter/overlay_F_36x12.png"),
+	preload("res://art/shelf/source/overlay_A_master.png"),
+	preload("res://art/shelf/source/overlay_B_master.png"),
+	preload("res://art/shelf/source/overlay_C_master.png"),
+	preload("res://art/shelf/source/overlay_D_master.png"),
+	preload("res://art/shelf/source/overlay_E_master.png"),
+	preload("res://art/shelf/source/overlay_F_master.png"),
 ]
 const BODY_SIZE := Vector2(96, 85)
 ## 칸 사각형 (본체 그림 안 좌표, 왼쪽 위 기준). 왼쪽 열 0~2, 오른쪽 열 3~5 (위에서 아래 순서)
@@ -92,6 +92,17 @@ static func slot_rect(slot: int) -> Rect2:
 	return Rect2(body_origin() + r.position, r.size)
 
 
+## 잡동사니 오버레이 배율 (원화 폭 → CLUTTER_W, 비율 유지)
+static func clutter_scale(slot: int) -> float:
+	return CLUTTER_W / (CLUTTER_TEX[slot] as Texture2D).get_width()
+
+
+## 잡동사니 오버레이 표시 크기 (노드 단위)
+static func clutter_size(slot: int) -> Vector2:
+	var t := CLUTTER_TEX[slot] as Texture2D
+	return Vector2(CLUTTER_W, t.get_height() * clutter_scale(slot))
+
+
 ## 칸 번호 → 칸 사각형 (노드 로컬 좌표). 기존 이름 호환
 func tier_rect(slot: int) -> Rect2:
 	return slot_rect(slot)
@@ -112,7 +123,9 @@ func refresh_look() -> void:
 	body.modulate = Color(1, 1, 1)
 	var sprite := Sprite2D.new()
 	sprite.texture = BODY_TEX
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.centered = false
+	sprite.scale = BODY_SIZE / BODY_TEX.get_size()
 	sprite.position = body_origin()
 	body.add_child(sprite)
 	_draw_clutter()
@@ -126,9 +139,11 @@ func _draw_clutter() -> void:
 		var pic := Sprite2D.new()
 		pic.name = "Clutter%d" % slot
 		pic.texture = CLUTTER_TEX[slot]
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.centered = false
-		var tex_h := (CLUTTER_TEX[slot] as Texture2D).get_height()
-		pic.position = Vector2(r.position.x + (r.size.x - CLUTTER_W) / 2, r.end.y - tex_h)
+		pic.scale = Vector2.ONE * clutter_scale(slot)
+		var h := clutter_size(slot).y
+		pic.position = Vector2(r.position.x + (r.size.x - CLUTTER_W) / 2, r.end.y - h)
 		body.add_child(pic)
 
 

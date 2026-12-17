@@ -6969,3 +6969,11 @@ git diff --check 실행.
 **User Input**: "SHELF-01-03 — 신규 선반 개발 적용 및 구형 자산 정리 지시서 (첨부, 승인: 대표 재영). 입력 자료 SHELF-01-02_processed.zip"
 **AI Response**: 신규 본체 `art/shelf/shelf_body_96x85.png` (96×85) 와 잡동사니 오버레이 6종 (`art/shelf/clutter/`, 36×12) 을 적용. 원본은 `art/shelf/source/`. 칸 좌표는 신규 본체를 픽셀 측정해 `StorageFacility.SLOT_RECTS` 로 정의 (왼쪽 x 12~45, 오른쪽 x 50~83, 단 윗면 y 27/51/73). 맵 · E 창 · 튜토리얼 (같은 `StorageFacility`) 이 같은 좌표를 쓰고 E 창은 3.5배로 변환. 잠긴 칸 오버레이는 칸 번호 k 로 고정 매핑 (저장 필드 없음), 개방 시 해당 칸 오버레이만 제거. 구형 `scripts/ui/cobweb.gd` 와 `art/shelf/shelf_sheet.png` 삭제 (참조 0 확인). 시작 선반 수 · 칸 수 · 용량 · 스킬 · 배치 · 충돌체 · 이동 판정은 변경하지 않음. 테스트 참조 (`has_cobweb` → `has_clutter`, `combo()` → `size()`) 갱신. 검증: 전체 자동 테스트 682개 통과 / 실패 0 (headless). 캡처 (맵, E 창, 3~6칸 개방) 확인. 버전 bump (0.19.x) 와 master 병합은 하지 않음 (TEST.md 수정 금지 지시, master 병합 별도 승인). 남은 것: 5번째 선반 (640,330) 과 시작 위치 겹침은 기존 상태 그대로 확인 사항으로 남김.
 **Context**: SHELF-01-03 (선행 SHELF-01-01-R01, SHELF-01-02). 신규 선반 원화 적용 · 구형 자산 정리
+
+---
+
+## 신규 선반 원화 고해상도 원본 적용 (SHELF-01-03 보완)
+**Timestamp**: 2026-12-17T14:19:38+09:00
+**User Input**: "그 안에보면 화질좋은애들 있거든? 걔네좀 써"
+**AI Response**: 1x 축소본 대신 원화 `art/shelf/source/` (본체 912×817, 잡동사니 6종) 를 표시에 사용. 본체는 96×85, 오버레이는 폭 36 으로 비율 유지 축소하며 밉맵 (LINEAR_WITH_MIPMAPS) 으로 샘플링. 칸 좌표는 변경 없음 (96×85 기준). 원본 `.import` 에 mipmaps 설정 (추적 파일). 1x 사본 (`art/shelf/shelf_body_96x85.png`, `art/shelf/clutter/`) 은 제거. 검증: 자동 테스트 682개 통과 / 실패 0, 맵 · E 창 캡처 확인.
+**Context**: SHELF-01-03 보완. 원화 표시 품질

@@ -331,7 +331,7 @@ func _build_shelf_panel() -> void:
 	box.add_child(art)
 	var piece := TextureRect.new()
 	piece.texture = StorageFacility.BODY_TEX
-	piece.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	piece.size = StorageFacility.BODY_SIZE * SHELF_SCALE
 	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -372,10 +372,10 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			var pic := TextureRect.new()
 			pic.name = "Clutter%d" % k
 			pic.texture = StorageFacility.CLUTTER_TEX[k]
-			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_SCALE
-			var tex_size := (StorageFacility.CLUTTER_TEX[k] as Texture2D).get_size() * SHELF_SCALE
+			var tex_size := StorageFacility.clutter_size(k) * SHELF_SCALE
 			pic.size = tex_size
 			pic.position = Vector2((area.size.x - tex_size.x) / 2, area.size.y - tex_size.y)
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
