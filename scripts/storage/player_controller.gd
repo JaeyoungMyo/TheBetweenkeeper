@@ -31,6 +31,18 @@ const JUMP_FRAMES := {
 ## 대시 시간 안에서 점프 그림이 보이는 구간 (초기 제안 20% ~ 80%, 0.15초 기준 30 ~ 120ms). 나머지 구간은 정지 I 그림
 const DASH_JUMP_FROM := 0.2
 const DASH_JUMP_TO := 0.8
+## 마법 시전 정면 포즈 (CHAR-01-04-B02): 성공한 시전에만 표시. 정면 원화 1장씩 (art/cat_player/magic/)
+const CAST_DIR := "res://art/cat_player/magic/"
+const CAST_FRAMES := {
+	"cast_find_same": "player_down_find_same.png",
+	"cast_auto_pick": "player_down_auto_pick.png",
+	"cast_auto_sort": "player_down_auto_sort.png",
+	"cast_time_stop": "player_down_time_stop.png",
+}
+## 정면 포즈 표시 시간 (초기 제안 0.3초). 실시간으로 센다. 시간 정지 중에도 흐른다 (플레이어는 시간 정지에 멈추지 않음)
+const CAST_SECONDS := 0.3
+var _cast_left := 0.0
+var _cast_anim := ""
 var _sprite: AnimatedSprite2D
 
 
@@ -63,12 +75,23 @@ func _build_frames() -> SpriteFrames:
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
 		frames.add_frame(anim, load(JUMP_DIR + JUMP_FRAMES[anim]))
+	for anim in CAST_FRAMES:
+		frames.add_animation(anim)
+		frames.set_animation_loop(anim, true)
+		frames.add_frame(anim, load(CAST_DIR + CAST_FRAMES[anim]))
 	return frames
 
 
 ## 움직임 방향에 맞춰 걷기 애니메이션을 고른다. 멈추면 첫 프레임
 func _update_anim(v: Vector2) -> void:
 	if _sprite == null:
+		return
+	if _cast_left > 0.0 and _dash_left <= 0.0:
+		# 시전 포즈: 정면 원화 한 장. 이동 · 판정은 그대로, 표시만 정면으로 바꾼다. 끝나면 현재 이동 · 정지 방향으로 돌아간다
+		_sprite.animation = _cast_anim
+		_sprite.flip_h = false
+		_sprite.frame = 0
+		_sprite.pause()
 		return
 	if v == Vector2.ZERO:
 		_sprite.frame = 0
@@ -103,7 +126,9 @@ const BAG_OFFSETS := {"down": Vector2(0, -38.8), "side": Vector2(3.6, -46.3), "u
 
 ## 가방이 있는 화면 (월드) 좌표. 줍기 · 꺼내기 연출의 도착점
 func bag_world_position() -> Vector2:
-	var key: String = _sprite.animation.trim_prefix("jump_") if _sprite != null else "down"
+	var key := "down"
+	if _sprite != null and not _sprite.animation.begins_with("cast_"):
+		key = _sprite.animation.trim_prefix("jump_")  # 대시 점프 · 정지 방향 (시전 포즈는 정면 기준)
 	var off: Vector2 = BAG_OFFSETS.get(key, BAG_OFFSETS["down"])
 	if _sprite != null and _sprite.flip_h:
 		off.x = -off.x
@@ -129,10 +154,12 @@ const DASH_SPEED_MUL := 3.0
 
 func _physics_process(delta: float) -> void:
 	EconomyManager.v22_tick(delta)
+	_cast_left = maxf(0.0, _cast_left - delta)
 	if locked:
 		_update_walk_time(delta, false)
 		velocity = Vector2.ZERO
 		_dash_left = 0.0
+		_cast_left = 0.0  # 잠금 (선반 · 전달 창) 이면 시전 포즈도 즉시 취소
 		_update_anim(Vector2.ZERO)
 		return
 	if not DungeonManager.time_stopped():  # 시간 정지 중에는 대시 쿨타임이 멈춘다 (이동은 허용)
@@ -214,9 +241,20 @@ func try_dash() -> bool:
 		return false
 	_dash_dir = _last_dir.normalized()
 	_dash_left = DASH_SECONDS
+	_cast_left = 0.0  # 대시가 시작되면 시전 포즈는 취소 (우선순위: 잠금 > 대시 > 시전 > 이동)
 	_dash_cd = MetaService.dash_cooldown()
 	_light_left = MetaService.light_step_seconds() if MetaService.level("light_step") > 0 else 0.0
 	return true
+
+
+## 성공한 시전 (dash 제외) 에 호출. 잠금 · 대시 중이면 무시한다. 같은 스킬을 다시 쓰면 타이머를 새로 시작한다
+func show_cast_pose(id: String) -> void:
+	var anim := "cast_" + id
+	if locked or _dash_left > 0.0 or not CAST_FRAMES.has(anim):
+		return
+	_cast_anim = anim
+	_cast_left = CAST_SECONDS
+	_update_anim(velocity)
 
 
 func feet_position() -> Vector2:

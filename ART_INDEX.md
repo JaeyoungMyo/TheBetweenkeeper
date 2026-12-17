@@ -102,3 +102,10 @@
 | `art/cat_player/player_sheet.png` | 구형 관리인 픽셀 시트 (256×1024, 1열×4행, 걷기 없음) | 대표 승인 후 삭제 |
 | `art/cat_player/prompt.md` | 구형 이미지 생성 프롬프트 (3열×4행) | 이미지 생성 완료로 삭제 |
 | `art/cat_player/source/player_ref_4view.png` | 구형 4방향 참고 원화 | 현행 참조 없음으로 삭제 (Git 이력 보존) |
+
+### 6-3. 마법 시전 포즈 (art/cat_player/magic/, CHAR-01-04-B02)
+
+- 형식: `player_down_<스킬 ID>.png` (포즈 자리에 실제 스킬 ID 를 씀). 정면 전용 1장씩, 1312×1199 RGBA, 투명 배경
+- 스킬 ID 와 파일: `find_same` → `player_down_find_same.png` · `auto_pick` → `player_down_auto_pick.png` · `auto_sort` → `player_down_auto_sort.png` · `time_stop` → `player_down_time_stop.png`
+- 납품 ZIP 의 `player_down_auto_pickup.png` 는 스킬 ID (`auto_pick`) 에 맞춰 `player_down_auto_pick.png` 로 이름을 바꿔 등록했다.
+- GIF · 비교 시트 · alignment.json 은 런타임에 넣지 않는다.
