@@ -115,16 +115,16 @@
  "H05": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/h05/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h05/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h05/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h05/cut_04.png"
    }
   ]
  },
