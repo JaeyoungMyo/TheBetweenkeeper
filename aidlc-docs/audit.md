@@ -7054,3 +7054,11 @@ git diff --check 실행.
 **User Input**: "SKILL-ICON-01-03-R02 상세 테두리 및 고아 리소스 통합 수정 지시서"
 **AI Response**: master 379a401 을 작업 브랜치에 merge (audit.md 충돌은 양쪽 기록 보존). 스킬창 우측 대형 아이콘은 원화 자체 금색 테두리만 있어 추가 프레임 없이 변경 없음. 도감 상세는 보라 박스 안 원화라 이중 테두리 가능성이 있으나 도감 디자인 유지 지시로 미변경, 대표 판단 요청. 삭제: art/ui/skill/icons/node10·12·20.png, art/ui/active_skill/icon_dash·find_same·pickup_skill·shelf_sort.png (각 .import 포함, .import 는 gitignore 대상). 복원 기준 7466ae5. 재임포트 오류 0, skill 47/0, 전체 692/0, 증강 fallback 13 대상 해석 정상. 캡처 5장 aidlc-docs/verification/skill-icon-01-03-r02/. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R02_최종수정보고.md. master 병합 안 함.
 **Context**: SKILL-ICON-01-03-R02 (상세 테두리 판단 및 고아 리소스 정리). 일반 수정 요청.
+
+---
+
+## SKILL-ICON-01-03-R03 우측 상세 아이콘에 트리 장식 프레임 적용
+**Timestamp**: 2026-12-17T15:10:00+09:00
+**User Input**: "SKILL-ICON-01-03-R03 — 우측 상세 아이콘 프레임 적용 재지시"
+**AI Response**: 왼쪽 트리 노드의 상태 프레임 (states/learned · available · locked, 상하좌우 장식 포함) 을 우측 대형 아이콘에 같은 상태 규칙으로 겹침. skill_panel.gd: `_d_frame` 추가, `_frame_state(id)` 공통화 (트리 동작 동일), `_refresh_detail` 에서 프레임 설정. 보라 선택 링과 다이아몬드는 제외. 신규 원화 없음. 픽셀 회귀: 왼쪽 트리 영역 잠금·최대 레벨 모두 0px 차이, 우측 상세만 변경. 테스트 skill 47/0, 전체 692/0, SCRIPT ERROR 0. 도감과 리소스 변경 없음. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R03_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R03 (재지시 이행). 일반 수정 요청.
