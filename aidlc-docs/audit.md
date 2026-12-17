@@ -7009,3 +7009,11 @@ git diff --check 실행.
 **User Input**: "SHELF-01-04-R01 구형 선반 자산 정리 지시서" (파일 첨부)
 **AI Response**: 구형 선반 자산 참조를 조사. 원본이 없는 고아 `art/shelf/shelf_sheet.png.import` 를 로컬에서 삭제 (git 미추적). 신규 자산과 라이선스 기록, QA 증빙 이미지는 유지. 최소 검증: inventory 29 · storage 10 · tutorial 46 tests, 실패 0. 결과 보고서: `aidlc-docs/review/SHELF-01-04-R01_구형선반_자산정리_결과보고.md`. master 미병합.
 **Context**: SHELF-01-04-R01 구형 선반 자산 정리 지시서 — 일반 수정 요청
+
+---
+
+## 구형 거미줄 증빙 이미지 정리
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "정리해줘"
+**AI Response**: 앞 보고서에서 보존 여부를 물었던 `aidlc-docs/verification/map-shelf-cobweb/` (PNG 3장) 를 삭제. 게임 참조와 문서 경로 참조가 없음을 확인. git 이력에는 남음. 코드 변경 없음.
+**Context**: SHELF-01-04-R01 후속 정리 — 일반 수정 요청
