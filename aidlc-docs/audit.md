@@ -7062,3 +7062,8 @@ git diff --check 실행.
 **User Input**: "SKILL-ICON-01-03-R03 — 우측 상세 아이콘 프레임 적용 재지시"
 **AI Response**: 왼쪽 트리 노드의 상태 프레임 (states/learned · available · locked, 상하좌우 장식 포함) 을 우측 대형 아이콘에 같은 상태 규칙으로 겹침. skill_panel.gd: `_d_frame` 추가, `_frame_state(id)` 공통화 (트리 동작 동일), `_refresh_detail` 에서 프레임 설정. 보라 선택 링과 다이아몬드는 제외. 신규 원화 없음. 픽셀 회귀: 왼쪽 트리 영역 잠금·최대 레벨 모두 0px 차이, 우측 상세만 변경. 테스트 skill 47/0, 전체 692/0, SCRIPT ERROR 0. 도감과 리소스 변경 없음. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R03_최종수정보고.md. master 병합 안 함.
 **Context**: SKILL-ICON-01-03-R03 (재지시 이행). 일반 수정 요청.
+## END-01-05-03 H04 승인 원화 4장 등록 · 재생 연결 (0.19.22)
+**Timestamp**: 2026-12-17T22:58:00+09:00
+**User Input**: "END-01-05-03 H04 개발 적용 지시서 (H04.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h04/cut_01~04.png 4장 등록 (원본 바이트 그대로, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). data/endings/playback.json 의 H04 4컷을 연결 (01→02→03→04). H04 조건 (전체 입고 대비 최초 자동 적재 20% 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 24 → 28. origin/master 379a401 (타 부서 마법 시전 포즈) 을 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
+**Context**: END-01-05-03 (H04 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
