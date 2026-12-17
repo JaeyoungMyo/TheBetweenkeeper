@@ -28,6 +28,8 @@ const ICON_FILES := {
 ## frac: 남은 시간 비율 (1 = 방금 발동, 0 = 끝). good: 좋은 효과 여부
 var frac := 1.0
 var good := true
+## 효과 id (ScrollEffects.EFFECTS). 툴팁 이름 · 적용 효과 설명의 원본
+var effect_id := ""
 var _texture: Texture2D = null
 
 
@@ -36,7 +38,8 @@ var _time := 0.0
 
 func _init() -> void:
 	custom_minimum_size = SIZE
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# PASS: 마우스 올림 (툴팁) 은 받되, 클릭은 그대로 아래 (맵 클릭 · 입력) 로 넘긴다
+	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _process(delta: float) -> void:
@@ -46,13 +49,50 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func set_state(f: float, is_good: bool, effect_id: String = "") -> void:
+func set_state(f: float, is_good: bool, id: String = "") -> void:
 	frac = clampf(f, 0.0, 1.0)
 	good = is_good
-	if effect_id != "" and ICON_FILES.has(effect_id):
-		var path := ICON_DIR + String(ICON_FILES[effect_id]) + ".png"
+	if id != effect_id:
+		effect_id = id
+		tooltip_text = tooltip_name(id) + "\n" + tooltip_effect(id) if id != "" else ""
+	if id != "" and ICON_FILES.has(id):
+		var path := ICON_DIR + String(ICON_FILES[id]) + ".png"
 		_texture = load(path) if ResourceLoader.exists(path) else null
 	queue_redraw()
+
+
+## 툴팁 제목: 주문서 효과 이름 (데이터: ScrollEffects). 모르는 id 는 빈 문자열
+static func tooltip_name(id: String) -> String:
+	var e := ScrollEffects.find(id)
+	return str(e.get("name", ""))
+
+
+## 툴팁 설명: 실제 적용 효과 (도감과 같은 문구, CodexPanel.SCROLL_DESC 재사용)
+static func tooltip_effect(id: String) -> String:
+	return str(CodexPanel.SCROLL_DESC.get(id, ""))
+
+
+## 툴팁 바탕: 어두운 바탕 · 금색 테두리 · 흰 글씨 (액티브 스킬 칸 툴팁과 같은 스타일)
+func _make_custom_tooltip(for_text: String) -> Object:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.07, 0.11, 0.92)
+	style.border_color = Color(1.0, 0.84, 0.3)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	panel.add_child(box)
+	var lines := for_text.split("\n", false)
+	for i in lines.size():
+		var label := Label.new()
+		label.text = lines[i]
+		label.add_theme_font_size_override("font_size", 16 if i == 0 else 14)
+		FontService.use_light(label)
+		box.add_child(label)
+	return panel
 
 
 func _draw() -> void:
