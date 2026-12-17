@@ -32,7 +32,7 @@ def layout_C(learned):
     # 대시 분리 (맨 오른쪽 1칸), 마법 4종 그룹 (대시 왼쪽, 16px 띄움, 그룹 우측 끝 1208)
     out = []
     if "dash" in learned:
-        out.append(("dash", 1224, 654))
+        out.append(("dash", 1224, 594))  # 대시만 한 줄 위 (2줄 구조)
     magic = [i for i in ORDER if i != "dash" and i in learned]
     if magic:
         group_right = 1208
