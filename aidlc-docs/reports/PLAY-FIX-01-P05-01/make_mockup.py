@@ -35,7 +35,7 @@ def layout_C(learned):
         out.append(("dash", 1224, 594))  # 대시만 한 줄 위 (2줄 구조)
     magic = [i for i in ORDER if i != "dash" and i in learned]
     if magic:
-        group_right = 1208
+        group_right = 1268  # 대시와 같은 우측 끝
         out += row_right(magic, 654, right=group_right)
     return out
 
