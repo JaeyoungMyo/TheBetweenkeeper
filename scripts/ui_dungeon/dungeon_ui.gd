@@ -1085,14 +1085,6 @@ func _on_sell_finished(r: Dictionary) -> void:
 		_sale_complete_count += 1
 	if int(r.get("sold", 0)) > 0:
 		BgmService.play_sfx("success")  # 판매 확정 (성공음과 같은 간격 안에서 한 번만)
-	if int(r.get("sold", 0)) > 0 and village.sell_list.is_empty():
-		pass  # 다 팔았을 때는 위에 아무 메시지도 띄우지 않는다
-	elif int(r.get("sold", 0)) > 0:
-		room.show_message("%d개 판매! SP +%d" % [r["sold"], r["sp"]])
-	elif village.sell_list.is_empty():
-		room.show_message("이번에는 팔 아이템이 없어요")
-	else:
-		room.show_message("팔린 아이템이 없어요 (남은 아이템은 맵으로 돌아가요)")
 
 
 
