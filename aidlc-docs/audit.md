@@ -7099,3 +7099,11 @@ git diff --check 실행.
 **User Input**: "PLAY-FIX-01-P05-02 액티브 HUD 배치 개선 개발지시서 (첨부 md)"
 **AI Response**: 기준 origin/master ffbc6c2 (0.19.23). 설백 안 (맵 안 우측 하단) 적용: active_skill_bar.gd 를 기준점 (1240, 608) 기준 우측 정렬로 바꿈. 대시 한 칸 + 마법 4종 그룹 사이 16px, 해금된 것만 표시, 판매 오버레이와 같은 검은 반투명 판 (0.45 / 모서리 4 / 여백 8). 낙하 금지 영역 ActiveSkillBar.drop_guard_rect() (5종 기준 판 + 아이템 반지름 10) 을 storage_room.gd _ready 에서 extra_blocked 에 등록 (floor_blocked 경로 재사용). 테스트: test_active_skill_drop_guard.gd 신규 (2개, run_tests.gd 등록), test_active_skills.gd 의 칸 y 기준 600→540 수정. 전체 테스트 694 / 실패 0. 캡처 전후 저장 (aidlc-docs/reports/PLAY-FIX-01-P05-02/). 패치 버전 0.19.24 (bump_version). 미검증: 던전 씬 캡처, 반복 입고 실측, P03 간섭, 쿨타임 캡처, 판매 UI 육안 대조. 잔여: 저장 복원 좌표가 낙하 금지 영역을 검사하지 않음 (정책 결정 필요). master 병합은 지시서에 따라 하지 않음.
 **Context**: PLAY-FIX-01-P05-02 (선행 P05-01). 기능 변경 (HUD 배치 · 낙하 금지 영역)
+
+---
+
+## PLAY-FIX-01-P05-02 HUD 배경 판 제거 (아이콘만 표시)
+**Timestamp**: 2026-12-18T09:00:00+09:00
+**User Input**: "그 네모박스는 없애줘 스킬아이콘만 떠있게"
+**AI Response**: active_skill_bar.gd 의 배경 판 (Panel) 생성 · 표시 코드 제거. 배치 좌표와 낙하 금지 영역은 그대로. 스킬 관련 테스트 15개 통과 (실패 0). 적용 후 캡처 갱신 (after/C_all.png). 보고서에 추가 수정 한 줄 기록.
+**Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)

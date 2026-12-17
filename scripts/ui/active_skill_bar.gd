@@ -1,14 +1,13 @@
 # 액티브 스킬 칸 (맵 안 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리 · 시간 정지) 을 아이콘 + 단축키로 보여 주고,
 # 쿨타임은 주문서 효과 아이콘처럼 원형 호와 남은 초로 보여 준다. 마우스로 칸을 누르면 그 스킬을 쓴다
-# 배치 (P05-02): 대시 (Shift) 한 칸 + 마법 4종 (1~4) 그룹을 한 줄에 놓고, 그룹 사이를 GROUP_GAP 만큼 띄운다. 해금된 것만, 우측 정렬
-# 배경은 판매 오버레이 (DungeonUi._build_hud) 와 같은 검은 반투명 판 (alpha 0.45, 모서리 4, 여백 8)
+# 배치 (P05-02): 대시 (Shift) 한 칸 + 마법 4종 (1~4) 그룹을 한 줄에 놓고, 그룹 사이를 GROUP_GAP 만큼 띄운다. 해금된 것만, 우측 정렬. 배경 판 없이 아이콘만 보인다
 class_name ActiveSkillBar
 extends Control
 
 const SLOT := Vector2(44, 56)  # 칸 44px (아이콘 41px + 단축키)
 const GAP := 4.0  # 같은 그룹 안 칸 사이
 const GROUP_GAP := 16.0  # 대시 칸과 마법 그룹 사이
-const BACK_PAD := 8.0  # 배경 판 여백 (판매 오버레이 content margin 과 같다)
+const BACK_PAD := 8.0  # 낙하 금지 영역 여백 (화면에는 그리지 않는다)
 ## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 방 (ROOM 24..1256 x 24..624) 안쪽 우측 하단.
 ## 배경 판의 오른쪽 끝은 1248 (판매 오버레이 오른쪽 끝과 맞춘다), 아래 끝은 방 바닥 안쪽 8px
 const RIGHT_BOTTOM := Vector2(1240, 608)
@@ -43,7 +42,6 @@ var cooldown_of: Callable
 var use_skill: Callable
 
 var _slots := {}
-var _backdrop: Panel
 
 
 func _init() -> void:
@@ -51,15 +49,6 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_backdrop = Panel.new()
-	_backdrop.name = "Backdrop"
-	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_backdrop.visible = false
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.45)
-	style.set_corner_radius_all(4)
-	_backdrop.add_theme_stylebox_override("panel", style)
-	add_child(_backdrop)
 	for s in SKILLS:
 		var slot := ActiveSkillSlot.new()
 		slot.name = "Skill_" + String(s["id"])
@@ -101,21 +90,9 @@ func refresh() -> void:
 		slot.position = Vector2(x, RIGHT_BOTTOM.y - SLOT.y)
 		x += SLOT.x + GAP
 	# 대시: 마법이 있으면 그룹과 GROUP_GAP 만큼 띄우고, 없으면 오른쪽 끝에 맞춘다
-	var union := Rect2()
-	var has_any := false
 	if dash_slot != null:
 		var dx := (RIGHT_BOTTOM.x - magic_w - GROUP_GAP if not magic.is_empty() else RIGHT_BOTTOM.x) - SLOT.x
 		dash_slot.position = Vector2(dx, RIGHT_BOTTOM.y - SLOT.y)
-		union = Rect2(dash_slot.position, SLOT)
-		has_any = true
-	if not magic.is_empty():
-		var mr := Rect2(RIGHT_BOTTOM.x - magic_w, RIGHT_BOTTOM.y - SLOT.y, magic_w, SLOT.y)
-		union = mr if not has_any else union.merge(mr)
-		has_any = true
-	_backdrop.visible = has_any
-	if has_any:
-		_backdrop.position = union.position - Vector2(BACK_PAD, BACK_PAD)
-		_backdrop.size = union.size + Vector2(BACK_PAD, BACK_PAD) * 2.0
 
 
 func slot_of(id: String) -> ActiveSkillSlot:
