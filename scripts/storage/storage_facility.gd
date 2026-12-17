@@ -1,5 +1,5 @@
 # 선반 (StaticBody2D). 칸 6개 (가로 2열 × 세로 3단), 칸당 12 (FD-U1-7). 가까이 가서 E 로 선반 패널을 연다 (FR-03)
-# 그림: 신규 본체 (art/shelf/shelf_body_96x85.png, 96×85) 하나. 아직 못 쓰는 칸은 잡동사니 오버레이 6종으로 덮는다 (E 창 선반과 같다)
+# 그림: 신규 본체 (art/shelf/source/shelf_body_master.png, 912×817 을 96×85 로 축소) 하나. 아직 못 쓰는 칸은 잡동사니 오버레이 6종으로 덮는다 (E 창 선반과 같다)
 # 찬 칸에는 들어 있는 아이템 아이콘을 단 위에 작게 그린다
 class_name StorageFacility
 extends StaticBody2D
@@ -11,32 +11,32 @@ var facility_id := ""
 var shelf_index := 0
 var body: Node2D
 
-## 신규 선반 본체 원화 (912×817, 설백 원본). 맵 표시 크기 96×85 로 줄여 그린다 (축소는 밉맵으로 부드럽게)
+## 신규 선반 본체 원화 (912×817, 설백 원본). 맵 표시 크기 96×85 로 줄여 그린다 (밉맵 샘플링)
 const BODY_TEX: Texture2D = preload("res://art/shelf/source/shelf_body_master.png")
-## 칸별 잡동사니 오버레이 원화 (칸 번호 k → 같은 칸은 두 화면에서 항상 같은 그림). 폭 36 으로 줄여 그린다
+## 칸별 잡동사니 오버레이 원화 (R02 HD, 374 px 캔버스). 칸 번호 k → 같은 칸은 두 화면에서 항상 같은 그림
 const CLUTTER_TEX: Array[Texture2D] = [
-	preload("res://art/shelf/source/overlay_A_master.png"),
-	preload("res://art/shelf/source/overlay_B_master.png"),
-	preload("res://art/shelf/source/overlay_C_master.png"),
-	preload("res://art/shelf/source/overlay_D_master.png"),
-	preload("res://art/shelf/source/overlay_E_master.png"),
-	preload("res://art/shelf/source/overlay_F_master.png"),
+	preload("res://art/shelf/source/r02/overlay_A.png"),
+	preload("res://art/shelf/source/r02/overlay_B.png"),
+	preload("res://art/shelf/source/r02/overlay_C.png"),
+	preload("res://art/shelf/source/r02/overlay_D.png"),
+	preload("res://art/shelf/source/r02/overlay_E.png"),
+	preload("res://art/shelf/source/r02/overlay_F.png"),
 ]
+## 오버레이 배치 (원화 912×817 좌표, R02 layout.json). 칸 k 의 오버레이 좌상단
+const CLUTTER_LAYOUT := [Vector2(60, 78), Vector2(60, 312), Vector2(60, 558), Vector2(478, 78), Vector2(478, 312), Vector2(478, 548)]
+const BODY_MASTER_SIZE := Vector2(912, 817)
 const BODY_SIZE := Vector2(96, 85)
 ## 칸 사각형 (본체 그림 안 좌표, 왼쪽 위 기준). 왼쪽 열 0~2, 오른쪽 열 3~5 (위에서 아래 순서)
-## 측정: 왼쪽 내부 x 12~45, 오른쪽 내부 x 50~83 (가운데 기둥 46~49 기준 대칭). 단 윗면 y: 27 / 51 / 73
+## R02 원화 기준 (912×817 내부 좌표를 96×85 로 옮김): 왼쪽 내부 x 60~434, 오른쪽 478~852, 단 윗면 y 247 / 478 / 703 (축소 후 좌우 여백 6 씩 대칭)
 const SLOT_RECTS := [
-	Rect2(12, 8, 33, 19),
-	Rect2(12, 33, 33, 18),
-	Rect2(12, 57, 33, 16),
-	Rect2(50, 8, 33, 19),
-	Rect2(50, 33, 33, 18),
-	Rect2(50, 57, 33, 16),
+	Rect2(6, 8, 40, 18),
+	Rect2(6, 33, 40, 17),
+	Rect2(6, 57, 40, 16),
+	Rect2(50, 8, 40, 18),
+	Rect2(50, 33, 40, 17),
+	Rect2(50, 57, 40, 16),
 ]
 const MAX_SLOTS := 6
-## 오버레이 가로 (36) 가 칸 (33) 보다 넓어 가운데 맞춤 (양쪽 1.5 px 겹침)
-const CLUTTER_W := 36.0
-const ICON_SIZE := 14.0
 ## 선반 바닥선은 position.y + FOOT 에 맞춘다
 const FOOT := 42.0
 ## 그림 배율 (1x). 맵 표시 크기 = 본체 크기
@@ -92,15 +92,11 @@ static func slot_rect(slot: int) -> Rect2:
 	return Rect2(body_origin() + r.position, r.size)
 
 
-## 잡동사니 오버레이 배율 (원화 폭 → CLUTTER_W, 비율 유지)
-static func clutter_scale(slot: int) -> float:
-	return CLUTTER_W / (CLUTTER_TEX[slot] as Texture2D).get_width()
-
-
-## 잡동사니 오버레이 표시 크기 (노드 단위)
-static func clutter_size(slot: int) -> Vector2:
-	var t := CLUTTER_TEX[slot] as Texture2D
-	return Vector2(CLUTTER_W, t.get_height() * clutter_scale(slot))
+## 잡동사니 오버레이 표시 위치·크기 (본체 그림 기준, 노드 단위). 위치는 칸 번호, 그림은 pick (칸마다 랜덤) 으로 정한다
+static func clutter_rect(slot: int, pick: int) -> Rect2:
+	var k := BODY_SIZE / BODY_MASTER_SIZE
+	var t := CLUTTER_TEX[pick] as Texture2D
+	return Rect2(CLUTTER_LAYOUT[slot] * k, t.get_size() * k)
 
 
 ## 칸 번호 → 칸 사각형 (노드 로컬 좌표). 기존 이름 호환
@@ -138,12 +134,14 @@ func _draw_clutter() -> void:
 		var r := tier_rect(slot)
 		var pic := Sprite2D.new()
 		pic.name = "Clutter%d" % slot
-		pic.texture = CLUTTER_TEX[slot]
+		var pick: int = state.clutter_of(slot)
+		pic.texture = CLUTTER_TEX[pick]
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.centered = false
-		pic.scale = Vector2.ONE * clutter_scale(slot)
-		var h := clutter_size(slot).y
-		pic.position = Vector2(r.position.x + (r.size.x - CLUTTER_W) / 2, r.end.y - h)
+		var cr := clutter_rect(slot, pick)
+		var tex_size := (CLUTTER_TEX[pick] as Texture2D).get_size()
+		pic.scale = cr.size / tex_size
+		pic.position = body_origin() + cr.position
 		body.add_child(pic)
 
 
@@ -152,25 +150,50 @@ func has_clutter(slot: int) -> bool:
 	return body != null and body.get_node_or_null("Clutter%d" % slot) != null
 
 
-## 찬 칸: 들어 있는 아이템 아이콘을 단 위에 나란히 (넘치면 겹쳐서) 놓는다
+## 아이템 배치 (칸 k 안, 노드 단위가 아닌 본체 그림 단위 = 96×85 기준). 칸의 내부 가로폭을 아이템 수로 똑같이 나누고
+## 각 아이템을 자기 구역 가운데에 놓는다 (개수에 따라 자연스럽게 가운데 정렬). 아이템 그림의 불투명 부분 하단을 칸 바닥 (단 윗면) 에 맞추고,
+## 불투명 부분 높이가 칸 높이에 맞도록 원본 비율을 유지해 줄인다. 반환: 칸 안 아이템 그림 사각형 (전체 그림, 본체 그림 단위)
+static func item_layout(slot: int, textures: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var n := textures.size()
+	if n == 0:
+		return out
+	var cell: Rect2 = SLOT_RECTS[slot]
+	var pitch := cell.size.x / n
+	for i in n:
+		var tex: Texture2D = textures[i]
+		var opaque := icon_opaque_rect(tex)
+		var sc := minf(pitch / opaque.size.x, cell.size.y / opaque.size.y)
+		var sz := tex.get_size() * sc
+		var x := cell.position.x + pitch * i + (pitch - opaque.size.x * sc) / 2 - opaque.position.x * sc
+		var y := cell.end.y - opaque.end.y * sc
+		out.append(Rect2(Vector2(x, y), sz))
+	return out
+
+
+## 아이템 그림의 불투명 영역 (픽셀, 전체 그림 기준)
+static func icon_opaque_rect(tex: Texture2D) -> Rect2:
+	var used := tex.get_image().get_used_rect()
+	return Rect2(used.position, used.size)
+
+
+## 찬 칸: 들어 있는 아이템 그림을 단 위에 균등하게 (칸 안 가운데 정렬) 놓는다
 func _draw_contents() -> void:
 	for slot in state.slot_count:
 		var ids: Array = state.slot_items[slot]
-		if ids.is_empty():
-			continue
-		var r := tier_rect(slot)
-		var step := minf(ICON_SIZE, (r.size.x - ICON_SIZE) / maxf(1, ids.size() - 1))
-		for k in ids.size():
-			var item: ItemInstance = ItemManager.items.get(ids[k])
-			if item == null:
-				continue
-			var tex: Texture2D = item.data.icon()
-			if tex == null:
-				continue
+		var textures: Array = []
+		for id in ids:
+			var item: ItemInstance = ItemManager.items.get(id)
+			var tex: Texture2D = item.data.icon() if item != null else null
+			if tex != null:
+				textures.append(tex)
+		var rects := item_layout(slot, textures)
+		for k in rects.size():
 			var icon := Sprite2D.new()
-			icon.texture = tex
+			icon.texture = textures[k]
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			icon.centered = false
-			icon.scale = Vector2.ONE * ICON_SIZE / tex.get_size().x
-			icon.position = Vector2(r.position.x + k * step, r.end.y - ICON_SIZE)
+			icon.scale = rects[k].size / (textures[k] as Texture2D).get_size()
+			icon.position = rects[k].position
 			icon.modulate = Color(1, 1, 1) / body.modulate  # 아이콘은 선반 색에 물들지 않게
 			body.add_child(icon)

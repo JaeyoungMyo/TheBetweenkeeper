@@ -7,6 +7,8 @@ var slot_count: int
 var slot_limit: int
 # 칸마다 아이템 instance_id 목록
 var slot_items: Array = []
+# 칸마다 잠긴 칸에 깔릴 잡동사니 오버레이 번호 (0~5, 완전 랜덤). 판이 열려 있는 동안 고정, 저장하지 않는다
+var clutter_pick: Array[int] = []
 
 
 func _init(id: String, count: int, limit: int = SlotRules.SLOT_ITEM_LIMIT) -> void:
@@ -15,11 +17,20 @@ func _init(id: String, count: int, limit: int = SlotRules.SLOT_ITEM_LIMIT) -> vo
 	slot_limit = limit
 	for i in count:
 		slot_items.append([])
+		clutter_pick.append(randi() % 6)
 
 
 func add_slot() -> void:
 	slot_count += 1
 	slot_items.append([])
+	clutter_pick.append(randi() % 6)
+
+
+## 칸 k 의 잠긴 칸 오버레이 번호 (없으면 그 자리에서 랜덤으로 정해 둔다)
+func clutter_of(slot: int) -> int:
+	while clutter_pick.size() <= slot:
+		clutter_pick.append(randi() % 6)
+	return clutter_pick[slot]
 
 
 func total_items() -> int:

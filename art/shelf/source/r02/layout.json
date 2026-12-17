@@ -1,0 +1,104 @@
+{
+  "body_size": [
+    912,
+    817
+  ],
+  "overlays": {
+    "A": {
+      "x": 60,
+      "y": 78,
+      "width": 374,
+      "height": 198,
+      "content_size": [
+        374,
+        198
+      ],
+      "source_crop": [
+        4,
+        4,
+        1614,
+        468
+      ]
+    },
+    "B": {
+      "x": 60,
+      "y": 312,
+      "width": 374,
+      "height": 198,
+      "content_size": [
+        374,
+        198
+      ],
+      "source_crop": [
+        6,
+        0,
+        878,
+        331
+      ]
+    },
+    "C": {
+      "x": 60,
+      "y": 558,
+      "width": 374,
+      "height": 188,
+      "content_size": [
+        374,
+        188
+      ],
+      "source_crop": [
+        3,
+        4,
+        1603,
+        474
+      ]
+    },
+    "D": {
+      "x": 478,
+      "y": 78,
+      "width": 374,
+      "height": 198,
+      "content_size": [
+        374,
+        198
+      ],
+      "source_crop": [
+        6,
+        5,
+        872,
+        415
+      ]
+    },
+    "E": {
+      "x": 478,
+      "y": 312,
+      "width": 374,
+      "height": 208,
+      "content_size": [
+        374,
+        208
+      ],
+      "source_crop": [
+        9,
+        0,
+        900,
+        401
+      ]
+    },
+    "F": {
+      "x": 478,
+      "y": 548,
+      "width": 374,
+      "height": 212,
+      "content_size": [
+        374,
+        212
+      ],
+      "source_crop": [
+        6,
+        3,
+        875,
+        362
+      ]
+    }
+  }
+}

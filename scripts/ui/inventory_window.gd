@@ -40,7 +40,6 @@ const COLUMNS := 6
 ## 선반 그림: 맵의 6칸 선반 (3단 책장 두 개) 을 3.5배로 (StorageFacility 와 같은 시트 · 단 위치)
 const SHELF_SCALE := 3.5
 const SHELF_SLOTS_SHOWN := 6
-const SHELF_ICON := 40.0
 ## 포탈 그림 크기, 포탈 위 아이템 칸 크기
 const PORTAL_SIZE := Vector2(300, 300)
 const ZONE_CELL := Vector2(40, 40)
@@ -371,13 +370,14 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			_shelf_rows.add_child(row)
 			var pic := TextureRect.new()
 			pic.name = "Clutter%d" % k
-			pic.texture = StorageFacility.CLUTTER_TEX[k]
+			var pick: int = state.clutter_of(k)
+			pic.texture = StorageFacility.CLUTTER_TEX[pick]
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_SCALE
-			var tex_size := StorageFacility.clutter_size(k) * SHELF_SCALE
-			pic.size = tex_size
-			pic.position = Vector2((area.size.x - tex_size.x) / 2, area.size.y - tex_size.y)
+			var cr := StorageFacility.clutter_rect(k, pick)
+			pic.size = cr.size * SHELF_SCALE
+			pic.position = cr.position * SHELF_SCALE - area.position + Vector2(0, 0)
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(pic)
 			continue
@@ -395,18 +395,26 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		drop.add_child(tint)
 		# 맵 선반처럼 단 위에 나란히, 넘치면 겹쳐서 (차곡차곡)
+		# 맵과 같은 배치 (StorageFacility.item_layout), 배율만 곱한다
 		var ids: Array = state.slot_items[k]
-		var step := minf(SHELF_ICON + 2.0, (area.size.x - SHELF_ICON) / maxf(1, ids.size() - 1))
+		var shown: Array = []
+		var textures: Array = []
 		for i in ids.size():
 			var item: ItemInstance = items.get(ids[i])
 			if item == null:
 				continue
+			shown.append(item)
+			textures.append(item.data.icon())
+		var rects := StorageFacility.item_layout(k, textures)
+		for i in shown.size():
+			var item: ItemInstance = shown[i]
 			on_shelf.append(item.instance_id)
 			var cell := ItemSlot.new()
 			cell.bare = true
 			drop.add_child(cell)
-			cell.setup(self, "shelf:%d" % k, item, i, Vector2(SHELF_ICON, SHELF_ICON))
-			cell.position = Vector2(i * step, area.size.y - SHELF_ICON)
+			var r: Rect2 = rects[i]
+			cell.setup(self, "shelf:%d" % k, item, i, r.size * SHELF_SCALE)
+			cell.position = r.position * SHELF_SCALE - area.position
 	if _selected_from == "shelf":
 		_selected = _selected.filter(func(id: int) -> bool: return id in on_shelf)
 	_update_slot_looks()
