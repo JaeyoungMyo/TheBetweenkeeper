@@ -3,7 +3,7 @@
 - 작성일: 2026-12-18
 - 발신: 개발 담당 Claude / 수신: 1팀 팀장 앵보
 - 선행: PLAY-FIX-01-P05-01 (조사 · 목업)
-- 상태: 구현 및 자동 테스트 완료. 실제 던전 씬 캡처 · 반복 입고 검증은 **미검증** (9장)
+- 상태: 구현 및 자동 테스트 완료 (입고 · 수동 내려놓기 HUD 침범 0건). 실제 던전 씬 캡처와 사람이 하는 화면 조작 실측은 **미검증** (9장)
 - 작업 브랜치: `claude/keen-turing-0sff9x` / **master 병합 없음** (중앙 총괄 승인 전)
 
 ## 1. 기준
@@ -13,7 +13,7 @@
 | 기준 master | `ffbc6c2` (0.19.23) |
 | 적용 버전 | **0.19.24** (패치, `tools/bump_version.py`) |
 | 확정안 | 설백 안: 맵 내부 우측 하단, 대시 (Shift) + 마법 4종 (1~4) 한 줄, 그룹 사이 여백 |
-| 커밋 | `f5701d4` 구현 → `72b4218` 배경 판 제거 → `7e50732` 기준점 벽 쪽 이동 |
+| 커밋 | `f5701d4` 구현 → `72b4218` 배경 판 제거 → `7e50732` 기준점 벽 쪽 이동 → `19c1bc3` 입고 · 내려놓기 검증 → `3dc6424` 보고서 |
 
 ## 2. 변경 파일
 
@@ -81,7 +81,7 @@
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 전체 자동 테스트 (최종 좌표 (1250, 616) 기준) | **696 중 실패 0** | `tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd` |
-| 액티브 스킬 테스트 (칸 배치 · 단축키 · 쿨타임 · 클릭) | 통과 (기준점 변경 후 15개 중 실패 0) | `test_active_skills.gd`, `test_active_skill_drop_guard.gd` |
+| 액티브 스킬 관련 테스트 (칸 배치 · 단축키 · 쿨타임 · 클릭 · 낙하 금지 · 입고 · 내려놓기) | 통과 (17개 중 실패 0) | `test_active_skills.gd`, `test_active_skill_drop_guard.gd`, `test_active_skill_hud_drop.gd` |
 | 낙하 금지 동작 (판 중심 낙하 → 판 밖, 판 밖 낙하 → 그대로) | 통과 | `test_active_skill_drop_guard.gd` |
 | 반복 입고 (HUD 판 중심 · 가장자리 · 모서리 36 지점 × 6회) | HUD 침범 0건, 유실 · 중복 0건 | `tests/integration/test_active_skill_hud_drop.gd` |
 | 수동 내려놓기 (HUD 판 지점 × 3회, `drop_to_floor` 경로) | HUD 침범 0건, 전부 바닥 (INCOMING) 상태 | 같은 파일 |
