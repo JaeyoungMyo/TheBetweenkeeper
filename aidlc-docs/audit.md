@@ -7083,3 +7083,11 @@ git diff --check 실행.
 **User Input**: "END-01-05-04 H05 개발 적용 지시서 (H05.zip, 4컷 등록 및 재생 연결)"
 **AI Response**: art/ending/h05/cut_01~04.png 4장 등록 (원본 바이트 그대로, cmp 확인, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). 기존 H05 원화 파일 없음. 기존 조각은 텍스트 표시이고 조각 아이콘 파일 없음, 배달구 바닥 아이콘은 승인 원화와 해상도 체계가 달라 직접 비교 불가 (차이 보고만, 덮어쓰기 없음). data/endings/playback.json 의 H05 4컷 연결 (01→02→03→04). H05 조건 (조각 5종 영구 누적, N00 선행) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 28 → 32. origin/master ba873eb 를 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
 **Context**: END-01-05-04 (H05 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## PLAY-FIX-01-P03-02 수면 패널 우측 상단 통일
+**Timestamp**: 2026-12-17T22:19:51+09:00
+**User Input**: "@/root/.claude/uploads/.../PLAY-FIX-01-P03-02_______UI_________.md (수면 패널 UI 통일 및 적용 지시서)"
+**AI Response**: 수면 중 중앙 문구·깨우기 버튼을 우측 상단 수면 패널 (1048, 84, 184px, 마을 판매 패널과 같은 배경·버튼 스타일) 로 이동. 버튼 문구는 "용사 깨우기". 배경 필터 MOUSE_FILTER_IGNORE 유지, wake_up 연결·포커스 정책 유지. 변경 파일: scripts/ui_dungeon/dungeon_ui.gd, project.godot, 기획서 머리말·변경 기록, TEST.md, aidlc-state.md (0.19.24). 검증: 전체 테스트 692건 실패 0 (관련 dungeon_ui 3건, dungeon_slice 1건, village 10건 통과). 1280×720 실제 실행 캡처로 수면 패널·판매 패널 위치 일치 확인. 남은 것: 설백 최종 UI 검수, 대표 버튼 문구 확인, T04–T06 실제 조작 검증은 미수행 (미검증), master 병합은 중앙 승인 대기.
+**Context**: PLAY-FIX-01-P03-02 (선행 P03-01 보고서 기준)
