@@ -6860,3 +6860,11 @@ git diff --check 실행.
 **User Input**: "art/cat_player/player_sheet.png 도 삭제. 정보만 남겨둠. 대표 승인. art/cat_player/prompt.md 도 삭제. walk, dash에 있는 파일들 이름변경 승인."
 **AI Response**: `player_sheet.png` · `prompt.md` 삭제 (정보는 ART_INDEX.md 6-2, ART_TASK.md · PROJECT_CONTROL.md 설명 문구로 보존). walk · dash 파일을 `<대상>_<방향>_<포즈>.png` 규칙으로 이름 변경 (walk 9장, dash 3장, 원본 번호 대응은 ART_INDEX.md 6-1). `player_controller.gd` 경로와 프레임 이름 갱신 (동작 · 배율 · 위치 · 타이밍 변경 없음). 버전 변경 없음. 재임포트 정상, 전체 665/665 통과. master 병합 안 함.
 **Context**: CHAR-01-CLEAN-01 후속, 일반 수정 요청
+
+---
+
+## 판매 완료 문구에서 SP 증가 표시 제거
+**Timestamp**: 2026-12-17T08:43:56+09:00
+**User Input**: "아이템 판매 퀘스트에서 다팔고나면 다팔았어요! sp얼마 증가 라고 나오는거 제거해줘"
+**AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` `_on_sell_finished` 의 '다 팔았어요!' 메시지에서 ', SP +N' 부분을 뺐다 (결과: "다 팔았어요! N개 판매"). 개수 밖의 'N개 판매! SP +N' 메시지는 그대로 둠. 버전 0.19.8 → 0.19.9 (patch, `tools/bump_version.py`). 테스트 결과는 ship 단계에서 확인.
+**Context**: 일반 수정 요청 (문구 변경, patch 버전)

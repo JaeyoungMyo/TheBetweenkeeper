@@ -1084,7 +1084,7 @@ func _on_sell_finished(r: Dictionary) -> void:
 	if int(r.get("sold", 0)) > 0:
 		BgmService.play_sfx("success")  # 판매 확정 (성공음과 같은 간격 안에서 한 번만)
 	if int(r.get("sold", 0)) > 0 and village.sell_list.is_empty():
-		room.show_message("다 팔았어요! %d개 판매, SP +%d" % [r["sold"], r["sp"]])
+		room.show_message("다 팔았어요! %d개 판매" % [r["sold"]])
 	elif int(r.get("sold", 0)) > 0:
 		room.show_message("%d개 판매! SP +%d" % [r["sold"], r["sp"]])
 	elif village.sell_list.is_empty():
