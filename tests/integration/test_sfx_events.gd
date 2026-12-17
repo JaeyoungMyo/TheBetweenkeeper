@@ -120,3 +120,26 @@ func test_tutorial_has_no_alarm_bread_request_in_source() -> void:
 	# TUT-FINAL-R01: 튜토리얼 일반 빵 요청 제거 (무경보 요청 경로 삭제). 튜토리얼이 경보 요청을 켜지 않는지만 확인한다
 	expect(not src.contains("_spawn_bread_quest"), "tutorial no longer spawns the normal bread request")
 	expect(not src.contains('spec["alarm"] = true'), "tutorial never forces alarm on")
+
+
+## SOUND-FIX-01-02: 개별 효과음 게인 목표 절대값 (중복 가산 없음). 청취용 후보
+func test_individual_gains_match_fix_02_targets() -> void:
+	var bgm = _bgm()
+	var want := {"arrival": 0.0, "pickup": 3.0, "shelve": 2.0, "success": -2.0, "stamp": -3.0, "appoint": -1.0}
+	for key in want:
+		expect(is_equal_approx(float(bgm.SFX_EVENTS[key]["db"]), float(want[key])), "%s target dB = %s" % [key, want[key]])
+	expect(is_equal_approx(bgm.FAIL_DB, -3.0), "fail (shared with bad-order warning) target dB = -3")
+	expect(is_equal_approx(bgm.SIREN_DB, -6.0), "siren target dB = -6")
+
+
+## SOUND-FIX-01-02: 실제 플레이어에 목표값이 한 번만 적용된다 (실패 · 사이렌 플레이어 포함)
+func test_gains_applied_to_players_once() -> void:
+	_quiet_sfx()
+	var bgm = _bgm()
+	bgm.play_sfx("pickup")
+	expect(is_equal_approx(bgm._sfx_pool["pickup"][0].volume_db, 3.0), "pickup player volume_db is 3 dB")
+	bgm.play_warning()
+	expect(is_equal_approx(bgm._fail.volume_db, bgm.FAIL_DB), "fail player volume_db is FAIL_DB")
+	expect(is_equal_approx(bgm._siren.volume_db, bgm.SIREN_DB), "siren player volume_db is SIREN_DB")
+	bgm._fail.stop()
+	_quiet_sfx()
