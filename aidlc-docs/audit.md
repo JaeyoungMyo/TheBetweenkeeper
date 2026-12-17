@@ -6993,3 +6993,11 @@ git diff --check 실행.
 **User Input**: "SHELF-01 — 선반 아이템 표시 및 조작 개선 지시서"
 **AI Response**: 보자기 UI 선반 칸을 가로 3 × 세로 2 격자로 바꾸고 1~6개 모두 같은 크기로 표시 (`StorageFacility.grid_layout`). 창고 맵은 `floor_layout` 으로 바닥 배치 유지. 마우스 오버 시 대상 아이템 테두리 강조 (`item_slot.gd`). 보자기 빈 칸 테두리 상시 표시 제거. 테스트 추가: 격자 고정 크기·겹침 없음, 아이템별 개별 Ctrl+클릭 및 오버 표시. 수정 파일: storage_facility.gd, inventory_window.gd, item_slot.gd, test_inventory_window.gd. R02 아트·용량·조건·충돌·밸런스·줍기/넣기 정책 변경 없음. 검증: 전체 테스트 684 tests, 0 failed. 남은 것: 1~6개 캡처 비교와 대표 검수, 머지 승인 요청 (머지하지 않음).
 **Context**: SHELF-01 아이템 표시 및 조작 개선 지시서 — 일반 수정 요청
+
+---
+
+## SHELF-01 보자기 UI 아이템 표시 크기 개선 (기준 대비 12% 확대)
+**Timestamp**: 2026-12-17T13:00:00+09:00
+**User Input**: "SHELF-01 — 보자기 UI 아이템 표시 크기 개선 지시서"
+**AI Response**: 보자기 격자 아이템 확대 배율 `GRID_GROW` 를 추가 (storage_facility.gd). 지시서 순서대로 20% → 15% 를 시험했으나 칸 사이 클릭 영역 세로 겹침이 생겨 (테스트 `test_shelf_grid_fixed_size_and_no_overlap` 실패), 겹치지 않는 최대치인 12% (1.12) 로 확정. 3×2 격자 중심 좌표 · 원본 비율 · 픽셀 필터 · 적재 수량과 무관한 고정 크기 유지. 선반 본체 · 오버레이 · 창고 맵 · 용량 · 조건 · 충돌 · 밸런스는 건드리지 않음. 검증: 전체 테스트 684 tests, 0 failed. 캡처: 수정 전 `scratchpad/shots5`, 수정 후 `scratchpad/shots6` (1·3·6개), 비교 `shots6/compare_shelf_1_3_6.png`. 대표 검수 전 master 병합 안 함.
+**Context**: SHELF-01 보자기 UI 아이템 표시 크기 개선 지시서 — 일반 수정 요청

@@ -183,12 +183,15 @@ static func grid_layout(slot: int, textures: Array) -> Array[Rect2]:
 		var tex: Texture2D = textures[i]
 		var opaque := icon_opaque_rect(tex)
 		var box := Vector2(cw - 1.0, ch - 1.0)
-		var sc := minf(box.x / opaque.size.x, box.y / opaque.size.y)
+		var sc := minf(box.x / opaque.size.x, box.y / opaque.size.y) * GRID_GROW
 		var center := cell.position + Vector2((i % 3 + 0.5) * cw, (i / 3 + 0.5) * ch)
 		var pos := center - (opaque.position + opaque.size / 2) * sc
 		out.append(Rect2(pos, tex.get_size() * sc))
 	return out
 
+
+## 보자기 격자 아이템 확대 배율 (기준 크기 대비). 칸 간 겹침이 생기지 않는 최대치로 맞춘다
+const GRID_GROW := 1.12
 
 ## 아이템 그림의 불투명 영역 (픽셀, 전체 그림 기준)
 static func icon_opaque_rect(tex: Texture2D) -> Rect2:
