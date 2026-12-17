@@ -7025,3 +7025,11 @@ git diff --check 실행.
 **User Input**: "[END-01-05-01-R01 H02 자산 등록 및 재생 연결 지시서] 입력 H02_recovered.zip (설백 납품) 및 지시서 파일 첨부"
 **AI Response**: ZIP CRC · PNG 검증 후 art/ending/h02/cut_01~04.png 4장 등록 (지시서 해시 4개 · 해상도 일치, 리사이즈 · 재생성 없음). playback.json 의 H02 img 4개만 연결. ART_TASK 의 H02 현황 (STEP 05 · 표 · 251행) 정정. 테스트 기대값 (연결 원화 수) 16 → 20 갱신. 전체 회귀 684건 중 실패 0. 최초 원본 동일성 미검증 (WebP 회수본) 명시. 대표 PC 확인 보류. 작업 브랜치 push, master 병합 없음. 버전 0.19.18 → 0.19.19 (그림 교체 = 패치).
 **Context**: END-01-05-01-R01 (H02 최고의 파트너). H03 이후 원화 · 연결은 별도 지시 전 착수하지 않음
+
+---
+
+## SKILL-ICON-01-03 영구 스킬 아이콘 27종 승인 원화 적용
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03 개발 적용 지시서 (첨부: SKILL-ICON-01_최종원화_27종.zip, 아트완료 이관보고서)"
+**AI Response**: 기준 origin/master 7466ae5, 작업 브랜치 claude/skill-icon-01-03. ZIP SHA256SUMS 27/27 일치, 파일명 ID 27종 = skills.json 1:1. 승인 PNG 를 재가공 없이 게임 경로 (node00~26, icon_time_stop · icon_sleep_time · icon_auto_sort_cd) 에 복사, 30개 파일 변경. 코드 변경 없음. 원화 자동 검사: 128×128 RGBA 27/27, 외곽 여백 최소 4px, 중심 오차 0.5px 이내. 테스트: skill 47/0, 전체 684/0 (승인본 적용 상태, 종료 코드 0). 스킬창 1920 캡처 적용 전후 저장 (새 프로필, 전부 잠금 상태). 미확인: 습득 후 컬러, 상세 이중 프레임, 도감·HUD, 증강 fallback. 구형 자산 삭제 없음. 보고서 aidlc-docs/skill-icon/SKILL-ICON-01-03_적용_결과보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03 (개발 적용). 아트 원화 교체, 코드 변경 없음.
