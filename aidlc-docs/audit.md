@@ -7001,3 +7001,11 @@ git diff --check 실행.
 **User Input**: "SHELF-01 — 보자기 UI 아이템 표시 크기 개선 지시서"
 **AI Response**: 보자기 격자 아이템 확대 배율 `GRID_GROW` 를 추가 (storage_facility.gd). 지시서 순서대로 20% → 15% 를 시험했으나 칸 사이 클릭 영역 세로 겹침이 생겨 (테스트 `test_shelf_grid_fixed_size_and_no_overlap` 실패), 겹치지 않는 최대치인 12% (1.12) 로 확정. 3×2 격자 중심 좌표 · 원본 비율 · 픽셀 필터 · 적재 수량과 무관한 고정 크기 유지. 선반 본체 · 오버레이 · 창고 맵 · 용량 · 조건 · 충돌 · 밸런스는 건드리지 않음. 검증: 전체 테스트 684 tests, 0 failed. 캡처: 수정 전 `scratchpad/shots5`, 수정 후 `scratchpad/shots6` (1·3·6개), 비교 `shots6/compare_shelf_1_3_6.png`. 대표 검수 전 master 병합 안 함.
 **Context**: SHELF-01 보자기 UI 아이템 표시 크기 개선 지시서 — 일반 수정 요청
+
+---
+
+## SHELF-01-04-R01 구형 선반 자산 정리
+**Timestamp**: 2026-12-17T14:00:00+09:00
+**User Input**: "SHELF-01-04-R01 구형 선반 자산 정리 지시서" (파일 첨부)
+**AI Response**: 구형 선반 자산 참조를 조사. 원본이 없는 고아 `art/shelf/shelf_sheet.png.import` 를 로컬에서 삭제 (git 미추적). 신규 자산과 라이선스 기록, QA 증빙 이미지는 유지. 최소 검증: inventory 29 · storage 10 · tutorial 46 tests, 실패 0. 결과 보고서: `aidlc-docs/review/SHELF-01-04-R01_구형선반_자산정리_결과보고.md`. master 미병합.
+**Context**: SHELF-01-04-R01 구형 선반 자산 정리 지시서 — 일반 수정 요청
