@@ -53,7 +53,8 @@
 | `art/ui/title_logo.png` | 스타일 기준. 현재 로고 여부 미확인 (UNKNOWN) |
 | `art/floor/floor_tile.png` | 코드 미참조, 과거 사용 문서 있음 (UNKNOWN) |
 | `art/floor/delivery_tile.png` | 코드 미참조, 문서상 미사용 (UNUSED, 삭제 안 함) |
-| `art/floor/License.txt`, `art/shelf/License.txt` | 라이선스 (두 파일 해시 동일, 원위치) |
+| `art/floor/License.txt`, `art/shelf/License.txt` | 라이선스 (두 파일 해시 동일, 원위치). `art/shelf/License.txt` 의 구형 시트 `shelf_sheet.png` 는 SHELF-01-03 에서 삭제 (미사용 확인), 라이선스 파일은 기록용으로 보존 |
+| `art/shelf/shelf_body_96x85.png`, `art/shelf/clutter/overlay_[A-F]_36x12.png` | 신규 선반 본체 (1x) · 잡동사니 오버레이 6종 (칸 번호 k 와 1:1, SHELF-01-02 납품 · SHELF-01-03 적용). 원본은 `art/shelf/source/` |
 | `art/ui/magic_icon/prompt.md`, `art/ui/settings/prompt.md`, `art/ui/skill/prompt.md`, `art/ui/skill/source/skill_sheet_provided.png` | 폴더 단위 동적 참조 (CODEX-01-R03 에서 art/ui/skill 로 통합) |
 | `art/**/*.import` (34개) | 원본 PNG 와 함께 관리 (이번 이동 대상 아님) |
 

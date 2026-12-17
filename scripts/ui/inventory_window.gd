@@ -1,7 +1,7 @@
 # E 창 (보자기 창). 맵 위에 뜬다: 화면 가운데 기준 왼쪽에 보자기 (주운 아이템 아이콘), 오른쪽에는 모드에 따라 선반 · 전달구역 포탈 (INV-03 ~ 05)
 # 칸 (ItemSlot) 과 넓은 자리 (DropArea) 는 판정을 이 창의 can_drop · drop 에 맡기고,
 # 창은 방 (StorageRoom) 이 넣어 준 accept_check · drop_handler 로 실제 규칙을 부른다
-# 선반은 맵의 6칸 선반 그림을 크게 그리고 칸마다 아이템을 맵처럼 차곡차곡 겹쳐 놓는다. 못 쓰는 칸은 거미줄 (INV-06)
+# 선반은 맵의 6칸 선반 그림을 크게 그리고 칸마다 아이템을 맵처럼 차곡차곡 겹쳐 놓는다. 못 쓰는 칸은 잡동사니 오버레이 (INV-06)
 # 포탈은 맵의 전달구역 그림을 쓴다. 넣은 아이템은 빙글빙글 돌며 빨려 들어가고, 전달할 것이 아니면 맵으로 튀어 나간다 (INV-22)
 class_name InventoryWindow
 extends Control
@@ -329,41 +329,31 @@ func _build_shelf_panel() -> void:
 	art.position = Vector2(0, 34)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(art)
-	for col in 2:
-		var piece := TextureRect.new()
-		var atlas := AtlasTexture.new()
-		atlas.atlas = StorageFacility.SHEET
-		atlas.region = StorageFacility.PIECE_RECTS[3]
-		piece.texture = atlas
-		piece.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		piece.position = Vector2(col * StorageFacility.PIECE_W * SHELF_SCALE, 0)
-		piece.size = atlas.region.size * SHELF_SCALE
-		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		art.add_child(piece)
+	var piece := TextureRect.new()
+	piece.texture = StorageFacility.BODY_TEX
+	piece.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	piece.size = StorageFacility.BODY_SIZE * SHELF_SCALE
+	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.add_child(piece)
 	_shelf_rows = Control.new()
 	_shelf_rows.name = "ShelfRows"
 	_shelf_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.add_child(_shelf_rows)
 
 
-## 칸 k 의 단 영역 (선반 그림 안 좌표). 맵 선반과 같이 왼쪽 책장 위 단부터 센다 (StorageFacility.tier_rect 와 같은 자리)
+## 칸 k 의 칸 사각형 (선반 그림 안 좌표, 3.5배). 맵과 같은 좌표 (StorageFacility.SLOT_RECTS) 를 배율만 곱한다
 static func tier_rect(k: int) -> Rect2:
-	var col := k / 3
-	var n := k % 3
-	var x := col * StorageFacility.PIECE_W + StorageFacility.TIER_PAD
-	var y := StorageFacility.TIER_TOP + n * StorageFacility.TIER_STEP
-	return Rect2(Vector2(x, y) * SHELF_SCALE, Vector2(StorageFacility.PIECE_W - StorageFacility.TIER_PAD * 2, StorageFacility.TIER_H) * SHELF_SCALE)
+	var r: Rect2 = StorageFacility.SLOT_RECTS[k]
+	return Rect2(r.position * SHELF_SCALE, r.size * SHELF_SCALE)
 
 
-## 놓는 자리: 단 위쪽 빈 공간까지 넓힌다 (단 사이 틈에 놓아도 그 칸으로)
+## 놓는 자리: 칸 사각형과 같다 (칸 사이 틈은 두지 않는다)
 static func tier_drop_rect(k: int) -> Rect2:
-	var r := tier_rect(k)
-	var lift := (StorageFacility.TIER_STEP - StorageFacility.TIER_H) * SHELF_SCALE
-	return Rect2(r.position - Vector2(0, lift), r.size + Vector2(0, lift))
+	return tier_rect(k)
 
 
-## 선반 6칸을 그린다. 칸마다 단 위에 아이템을 맵처럼 겹쳐 놓는다. 쓸 수 없는 칸 (k >= slot_count) 은 거미줄로 덮는다
+## 선반 6칸을 그린다. 칸마다 단 위에 아이템을 맵처럼 겹쳐 놓는다. 쓸 수 없는 칸 (k >= slot_count) 은 잡동사니 오버레이로 덮는다
 func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 	_shelf_title.text = title
 	for c in _shelf_rows.get_children():
@@ -379,10 +369,17 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			row.size = area.size
 			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_shelf_rows.add_child(row)
-			var web := Cobweb.new()
-			web.name = "Cobweb%d" % k
-			web.size = area.size
-			row.add_child(web)
+			var pic := TextureRect.new()
+			pic.name = "Clutter%d" % k
+			pic.texture = StorageFacility.CLUTTER_TEX[k]
+			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_SCALE
+			var tex_size := (StorageFacility.CLUTTER_TEX[k] as Texture2D).get_size() * SHELF_SCALE
+			pic.size = tex_size
+			pic.position = Vector2((area.size.x - tex_size.x) / 2, area.size.y - tex_size.y)
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(pic)
 			continue
 		var drop := DropArea.new()
 		drop.setup(self, "shelf:%d" % k)
@@ -433,9 +430,9 @@ func shelf_cell(k: int, i: int) -> ItemSlot:
 	return cells[i] if i < cells.size() else null
 
 
-func has_cobweb(k: int) -> bool:
+func has_clutter(k: int) -> bool:
 	var row := _shelf_row(k)
-	return row != null and row.get_node_or_null("Cobweb%d" % k) != null
+	return row != null and row.get_node_or_null("Clutter%d" % k) != null
 
 
 func _shelf_row(k: int) -> Control:

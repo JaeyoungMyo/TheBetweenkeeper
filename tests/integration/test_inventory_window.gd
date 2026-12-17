@@ -301,7 +301,7 @@ func _open_shelf_with(room, paths: Array, cap := 8) -> Array:
 	return out
 
 
-func test_shelf_shows_six_rows_with_cobwebs() -> void:
+func test_shelf_shows_six_rows_with_clutter() -> void:
 	var room = _room()
 	await _frames(3)
 	await _open_shelf_with(room, [])
@@ -309,13 +309,13 @@ func test_shelf_shows_six_rows_with_cobwebs() -> void:
 	expect(win.mode == InventoryMode.Mode.SHELF, "shelf mode")
 	var state: FacilityState = room.shelves[0].state
 	for k in 6:
-		expect(win.has_cobweb(k) == (k >= state.slot_count), "row %d cobweb = %s" % [k + 1, str(k >= state.slot_count)])
-	expect(not win.can_drop("shelf:%d" % state.slot_count, {"kind": "items", "from": "bag", "ids": [1]}), "cobweb row does not accept")
+		expect(win.has_clutter(k) == (k >= state.slot_count), "row %d clutter = %s" % [k + 1, str(k >= state.slot_count)])
+	expect(not win.can_drop("shelf:%d" % state.slot_count, {"kind": "items", "from": "bag", "ids": [1]}), "clutter row does not accept")
 	room.shelves[0].state.add_slot()
 	room._refresh()
 	await _frames(1)
-	expect(not win.has_cobweb(state.slot_count - 1), "after slot expansion only that row is cleared")
-	expect(win.has_cobweb(state.slot_count), "next row still has cobweb")
+	expect(not win.has_clutter(state.slot_count - 1), "after slot expansion only that row is cleared")
+	expect(win.has_clutter(state.slot_count), "next row still has clutter")
 	room.free()
 
 
@@ -575,7 +575,7 @@ func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
 	room.free()
 
 
-func test_map_shelf_always_six_tiers_with_cobwebs() -> void:
+func test_map_shelf_always_six_tiers_with_clutter() -> void:
 	# 맵 선반도 E 창 선반처럼 언제나 6칸 (3단 책장 두 개) 을 그리고, 못 쓰는 칸만 거미줄로 덮는다
 	var room = load("res://scenes/storage/storage_room.tscn").instantiate()
 	tree.root.add_child(room)
@@ -584,12 +584,12 @@ func test_map_shelf_always_six_tiers_with_cobwebs() -> void:
 	var n: int = s.state.slot_count
 	expect(n < 6, "starts with fewer than 6 slots (%d)" % n)
 	var size_before: Vector2 = s.world_size()
-	expect(s.combo() == [3, 3], "always two 3-tier bookcases")
+	expect(s.size() == Vector2(96, 85), "body is the new 96x85 art")
 	for k in 6:
-		expect(s.has_cobweb(k) == (k >= n), "slot %d cobweb %s (slot_count %d)" % [k, k >= n, n])
+		expect(s.has_clutter(k) == (k >= n), "slot %d clutter %s (slot_count %d)" % [k, k >= n, n])
 	room.add_slot_next()
 	await tree.process_frame
-	expect(not s.has_cobweb(n) and s.has_cobweb(5), "adding a slot clears only that cobweb")
+	expect(not s.has_clutter(n) and s.has_clutter(5), "adding a slot clears only that clutter")
 	expect(s.world_size() == size_before, "shelf size does not change with slots")
 	tree.root.remove_child(room)
 	room.free()

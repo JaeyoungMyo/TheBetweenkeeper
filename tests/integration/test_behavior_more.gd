@@ -155,9 +155,9 @@ func test_slot_augment_adds_slot_to_open_shelf() -> void:
 	room.open_inventory()
 	await _frames(1)
 	var before: int = room.shelves[0].state.slot_count
-	expect(room.inventory.has_cobweb(before), "next slot is covered by a cobweb")
+	expect(room.inventory.has_clutter(before), "next slot is covered by a clutter")
 	room.add_slot_next()
 	await _frames(2)
 	expect(room.shelves[0].state.slot_count == before + 1, "slot augment adds a slot to the first shelf")
-	expect(not room.inventory.has_cobweb(before), "the open shelf window clears that cobweb")
+	expect(not room.inventory.has_clutter(before), "the open shelf window clears that clutter")
 	room.free()

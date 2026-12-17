@@ -6961,3 +6961,11 @@ git diff --check 실행.
 **User Input**: "[END-01-03 원화 연결·파일 정리 및 엔딩 디버그 개발지시서] 첨부 파일 @\"/root/.claude/uploads/f2cb6cee-be9a-5352-9f2f-6c62107f036a/4345cc2e-END-01-03________________________.md\""
 **AI Response**: 원화 이동 4개 (cut_1 → n00/cut_01, cut_2 → n00/cut_02_special, cut_4 → n00/cut_04_special, n00/cut_03_common → n00/cut_03), 미사용 cut_3.png 삭제 (코드 · 데이터 · 씬 · 테스트 참조 없음 확인). 이동 전후 SHA-256 동일. playback.json 연결 16개 (G00 4 · H01 4 · N00 일반 4 · N00 특별판 4). F1 메인 메뉴에 `엔딩 모두 해금 (임시 · 재시작 시 초기화)` 버튼 1개 추가 (EndingCodex 메모리 플래그, 도감 표시 · 다시 보기 4개 지점 합성, 완전 초기화에서 해제, 디버그 빌드 전용). 판정 · 정산 · 저장 · 재생기는 변경 없음. 테스트 전체 회귀 682건 중 실패 0 (신규 8건 포함). 기존 test_main_menu 버튼 기대값 4 → 5 (버튼 1개 추가 반영). 문서 정정: ART_TASK · multi-ending-v020 · 기획서 · prompt.md · PROJECT_CONTROL · TEST.md 활성 경로. 버전 0.19.17 → 0.19.18. PC 수동 P1~P10 미실행 (TEST.md END-TEST-95 NOT_TESTED). master 병합 없음.
 **Context**: END-01-03 (상위 END-01 · END-01-02-R02). 원화 정리 · 엔딩 디버그 임시 해금 (TEST.md END-TEST-93~95, multi-ending-v020 §22)
+
+---
+
+## 신규 선반 원화 적용 및 구형 선반 자산 정리 (SHELF-01-03)
+**Timestamp**: 2026-12-17T14:12:48+09:00
+**User Input**: "SHELF-01-03 — 신규 선반 개발 적용 및 구형 자산 정리 지시서 (첨부, 승인: 대표 재영). 입력 자료 SHELF-01-02_processed.zip"
+**AI Response**: 신규 본체 `art/shelf/shelf_body_96x85.png` (96×85) 와 잡동사니 오버레이 6종 (`art/shelf/clutter/`, 36×12) 을 적용. 원본은 `art/shelf/source/`. 칸 좌표는 신규 본체를 픽셀 측정해 `StorageFacility.SLOT_RECTS` 로 정의 (왼쪽 x 12~45, 오른쪽 x 50~83, 단 윗면 y 27/51/73). 맵 · E 창 · 튜토리얼 (같은 `StorageFacility`) 이 같은 좌표를 쓰고 E 창은 3.5배로 변환. 잠긴 칸 오버레이는 칸 번호 k 로 고정 매핑 (저장 필드 없음), 개방 시 해당 칸 오버레이만 제거. 구형 `scripts/ui/cobweb.gd` 와 `art/shelf/shelf_sheet.png` 삭제 (참조 0 확인). 시작 선반 수 · 칸 수 · 용량 · 스킬 · 배치 · 충돌체 · 이동 판정은 변경하지 않음. 테스트 참조 (`has_cobweb` → `has_clutter`, `combo()` → `size()`) 갱신. 검증: 전체 자동 테스트 682개 통과 / 실패 0 (headless). 캡처 (맵, E 창, 3~6칸 개방) 확인. 버전 bump (0.19.x) 와 master 병합은 하지 않음 (TEST.md 수정 금지 지시, master 병합 별도 승인). 남은 것: 5번째 선반 (640,330) 과 시작 위치 겹침은 기존 상태 그대로 확인 사항으로 남김.
+**Context**: SHELF-01-03 (선행 SHELF-01-01-R01, SHELF-01-02). 신규 선반 원화 적용 · 구형 자산 정리
