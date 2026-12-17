@@ -7017,3 +7017,11 @@ git diff --check 실행.
 **User Input**: "정리해줘"
 **AI Response**: 앞 보고서에서 보존 여부를 물었던 `aidlc-docs/verification/map-shelf-cobweb/` (PNG 3장) 를 삭제. 게임 참조와 문서 경로 참조가 없음을 확인. git 이력에는 남음. 코드 변경 없음.
 **Context**: SHELF-01-04-R01 후속 정리 — 일반 수정 요청
+
+---
+
+## 맵 선반 아이템 위치 어긋남 수정
+**Timestamp**: 2026-12-17T16:00:00+09:00
+**User Input**: "선반에 아이템을 넣고 케릭터를 옮긴뒤 캡처. 선반에 제대로 안들어가고 삐져나옴"
+**AI Response**: 맵 선반에 넣은 아이템이 칸 밖으로 밀려 나오는 원인을 찾음. 아이템 그림 위치에 선반 본체 기준점 (`body_origin()`) 을 더하지 않아 (48, 43) 만큼 오른쪽 아래로 밀렸음. 칸 오버레이가 쓰는 기준과 맞춤 (`storage_facility.gd` `_draw_contents`). 수정 후 1 · 3 · 6개 캡처에서 모든 칸 안에 들어감. 검증: storage 10 · inventory 29 tests, 전체 684 tests, 실패 0. 캡처: `scratchpad/mapfix/montage_fix.png`.
+**Context**: SHELF-01 맵 선반 아이템 배치 확인 — 일반 수정 요청
