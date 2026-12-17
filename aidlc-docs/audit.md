@@ -6929,3 +6929,11 @@ git diff --check 실행.
 **User Input**: "아이템 판매 퀘스트에서 다팔고나면 다팔았어요! sp얼마 증가 라고 나오는거 제거해줘"
 **AI Response**: `scripts/ui_dungeon/dungeon_ui.gd` `_on_sell_finished` 의 '다 팔았어요!' 메시지에서 ', SP +N' 부분을 뺐다 (결과: "다 팔았어요! N개 판매"). 개수 밖의 'N개 판매! SP +N' 메시지는 그대로 둠. 버전 0.19.8 → 0.19.9 (patch, `tools/bump_version.py`). 테스트 결과는 ship 단계에서 확인.
 **Context**: 일반 수정 요청 (문구 변경, patch 버전)
+
+---
+
+## 다 팔았을 때 위 메시지 완전 제거
+**Timestamp**: 2026-12-17T10:21:26+09:00
+**User Input**: "응 아예 위에 아무것도 안나오게해줘"
+**AI Response**: `dungeon_ui.gd` `_on_sell_finished` 에서 다 팔았을 때의 메시지 호출을 빼서 위에 아무 문구도 나오지 않게 했다. 일부만 팔았을 때 메시지는 그대로 둠. 버전 0.19.15 → 0.19.16 (patch). master 최신 위에서 다시 적용 (이전 시도의 로컬 커밋은 버림).
+**Context**: 일반 수정 요청 (문구 제거, patch 버전)
