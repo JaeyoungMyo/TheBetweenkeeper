@@ -7017,3 +7017,11 @@ git diff --check 실행.
 **User Input**: "정리해줘"
 **AI Response**: 앞 보고서에서 보존 여부를 물었던 `aidlc-docs/verification/map-shelf-cobweb/` (PNG 3장) 를 삭제. 게임 참조와 문서 경로 참조가 없음을 확인. git 이력에는 남음. 코드 변경 없음.
 **Context**: SHELF-01-04-R01 후속 정리 — 일반 수정 요청
+
+---
+
+## 마법 4종 시전 정면 포즈 적용 (CHAR-01-04-B02)
+**Timestamp**: 2026-12-17T03:00:00+09:00
+**User Input**: "승인하고 진행해" (CHAR-01-04-B02 마법 4종 모션 개발지시서, 납품 CHAR-01-04-B01_magic_assets3.zip)
+**AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.18 → 0.19.19. 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
+**Context**: CHAR-01-04-B02 (마법 4종 모션 개발)

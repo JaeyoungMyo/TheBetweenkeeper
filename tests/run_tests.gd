@@ -34,6 +34,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_sfx_events.gd",
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
+	"res://tests/integration/test_cast_pose.gd",
 	"res://tests/integration/test_keyboard_only.gd",
 	"res://tests/integration/test_inventory_window.gd",
 	"res://tests/integration/test_qa01_delivery_close.gd",

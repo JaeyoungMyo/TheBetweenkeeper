@@ -548,6 +548,8 @@ func _process(_d: float) -> void:
 func use_active_skill(id: String) -> void:
 	if not _cast_active_skill(id):
 		return
+	if player != null and id != "dash":
+		player.show_cast_pose(id)  # 성공한 시전만 정면 포즈 (대시는 자체 점프 포즈)
 	EconomyManager.v22_a02_arm()
 	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
