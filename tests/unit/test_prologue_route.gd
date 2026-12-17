@@ -83,3 +83,33 @@ func test_clear_prologue_seen_makes_prologue_play_again() -> void:
 	save.clear_prologue_seen()
 	expect(load(ROUTE).judge({"seen": save.prologue_seen_saved()})["prologue"] == true, "after full reset -> prologue plays again")
 	save.settings_path = original
+
+
+## TUT-PLAY-01-02-R03: 튜토리얼만 완료한 신규 사용자. 튜토리얼 실습이 실제로 남기는 도감 기록 (MetaService.record_item) 을 그대로 만든다.
+func test_tutorial_only_codex_records_keep_new_user_prologue() -> void:
+	var meta = Engine.get_main_loop().root.get_node("MetaService")
+	var tut = load("res://scripts/storage/tutorial_storage.gd")
+	var original_path: String = meta.path
+	var snap := {"points": meta.points, "rebirths": meta.rebirths, "items": meta.codex_items.duplicate(), "skills": meta.codex_skills.duplicate(), "augments": meta.codex_augments.duplicate(), "scrolls": meta.codex_scrolls.duplicate()}
+	meta.path = "user://test_r03_meta.cfg"
+	meta.reset_all()
+	for id in tut.TUTORIAL_IDS:
+		meta.record_item(id)
+	var route = load(ROUTE)
+	expect(not meta.codex_items.is_empty(), "tutorial pickups recorded in codex")
+	var progress: bool = route.meta_is_progress(int(meta.points), int(meta.rebirths), meta.codex_items, meta.codex_skills, meta.codex_augments, meta.codex_scrolls)
+	expect(progress == false, "tutorial-only codex is not play history")
+	var r: Dictionary = route.judge({"save": false, "settlement": false, "meta": progress, "tutorial": true, "seen": false})
+	expect(r["first"] == true and r["prologue"] == true and r["tutorial"] == false, "tutorial-only new user -> unseen prologue, then game")
+	meta.record_item("dagger_real_player_item")
+	var progress2: bool = route.meta_is_progress(int(meta.points), int(meta.rebirths), meta.codex_items, meta.codex_skills, meta.codex_augments, meta.codex_scrolls)
+	expect(progress2 == true, "non-tutorial codex item -> existing user")
+	meta.points = 5
+	expect(route.meta_is_progress(5, 0, [], [], [], []) == true, "points -> existing user")
+	meta.path = original_path
+	meta.points = snap["points"]
+	meta.rebirths = snap["rebirths"]
+	meta.codex_items = snap["items"]
+	meta.codex_skills = snap["skills"]
+	meta.codex_augments = snap["augments"]
+	meta.codex_scrolls = snap["scrolls"]

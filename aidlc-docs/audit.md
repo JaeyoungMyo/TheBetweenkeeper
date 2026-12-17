@@ -6908,3 +6908,11 @@ git diff --check 실행.
 **User Input**: "프롤로그가 완전초기화(디버그메뉴)하면 다시나오게 만들어줘."
 **AI Response**: debug_menu.gd full_reset 이 튜토리얼 완료 표시만 지우고 프롤로그 시청 표시 (settings.cfg progress.prologue_seen) 는 남겨 프롤로그가 다시 나오지 않았음. SaveService.clear_prologue_seen() 추가 (튜토리얼 완료 지우기와 같은 방식, 테스트 모드 가드 포함) 하고 full_reset 에서 호출. 테스트 추가 (시청 후 초기화 → 프롤로그 재생). 경로 테스트 9/0, 전체 회귀 672/0. 저장 스키마와 기존 기록 마이그레이션은 변경 없음. 버전 0.19.12. 실제 디버그 메뉴 화면 실행은 미수행.
 **Context**: 일반 수정 요청 (디버그 완전 초기화 동작)
+
+---
+
+## TUT-PLAY-01-02-R03 프롤로그 생략 재수정
+**Timestamp**: 2026-12-17T00:37:52+00:00
+**User Input**: "TUT-PLAY-01-02-R03 프롤로그 생략 재수정 (튜토리얼만 완료한 신규 사용자가 프롤로그를 건너뜀)"
+**AI Response**: 튜토리얼 실습의 도감 기록(codex_items)이 기존 사용자 흔적으로 판정되는 원인 확인. `prologue_route.gd` 에 `meta_is_progress()` 추가, 회귀 테스트 1건 추가, 버전 0.19.13. 단위 테스트 10/0, 전체 회귀 673/0. 실제 메뉴 흐름 Xvfb 검증은 미확인. 보고서 `aidlc-docs/play/TUT-PLAY-01-02-R03_프롤로그_생략_재수정보고.md`.
+**Context**: TUT-PLAY-01-02-R03, 프롤로그 판정 (P-04 · T09 정책 표)

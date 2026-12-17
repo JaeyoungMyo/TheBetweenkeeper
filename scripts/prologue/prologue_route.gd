@@ -21,11 +21,25 @@ static func read_trace() -> Dictionary:
 		"save": SaveService.has_save(),
 		"settlement": settle != "none",
 		"tutorial": SaveService.tutorial_done_saved(),
-		"meta": int(meta.points) > 0 or int(meta.rebirths) > 0 \
-			or not meta.codex_items.is_empty() or not meta.codex_skills.is_empty() \
-			or not meta.codex_augments.is_empty() or not meta.codex_scrolls.is_empty(),
+		"meta": meta_is_progress(int(meta.points), int(meta.rebirths), meta.codex_items,
+			meta.codex_skills, meta.codex_augments, meta.codex_scrolls),
 		"seen": SaveService.prologue_seen_saved(),
 	}
+
+
+## 도감 · 포인트 기록이 실제 플레이 이력인지 본다 (TUT-PLAY-01-02-R03).
+## 튜토리얼은 실습 중 주운 물건을 도감(codex_items)에 적는다. 그 기록만 있는 경우 (포인트 0, 환생 0,
+## 도감 항목이 전부 튜토리얼 실습 물건) 는 기존 사용자가 아니라 튜토리얼만 끝낸 신규 사용자다.
+static func meta_is_progress(points: int, rebirths: int, codex_items: Array, codex_skills: Array, codex_augments: Array, codex_scrolls: Array) -> bool:
+	if points > 0 or rebirths > 0:
+		return true
+	if not codex_skills.is_empty() or not codex_augments.is_empty() or not codex_scrolls.is_empty():
+		return true
+	var tutorial_ids: Array = load("res://scripts/storage/tutorial_storage.gd").TUTORIAL_IDS
+	for id in codex_items:
+		if not (str(id) in tutorial_ids):
+			return true
+	return false
 
 
 ## 순수 판정. first: 기존 진행 흔적이 없는 새 게임.
