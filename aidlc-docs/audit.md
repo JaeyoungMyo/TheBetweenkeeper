@@ -7046,3 +7046,11 @@ git diff --check 실행.
 **User Input**: "승인하고 진행해" (CHAR-01-04-B02 마법 4종 모션 개발지시서, 납품 CHAR-01-04-B01_magic_assets3.zip)
 **AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.20 → 0.19.21 (master 의 H02 0.19.19 와 번호 충돌을 피해 0.19.21 로 올림). 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
 **Context**: CHAR-01-04-B02 (마법 4종 모션 개발)
+
+---
+
+## SKILL-ICON-01-03-R02 상세 테두리 판단 및 고아 PNG 7종 정리
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03-R02 상세 테두리 및 고아 리소스 통합 수정 지시서"
+**AI Response**: master 379a401 을 작업 브랜치에 merge (audit.md 충돌은 양쪽 기록 보존). 스킬창 우측 대형 아이콘은 원화 자체 금색 테두리만 있어 추가 프레임 없이 변경 없음. 도감 상세는 보라 박스 안 원화라 이중 테두리 가능성이 있으나 도감 디자인 유지 지시로 미변경, 대표 판단 요청. 삭제: art/ui/skill/icons/node10·12·20.png, art/ui/active_skill/icon_dash·find_same·pickup_skill·shelf_sort.png (각 .import 포함, .import 는 gitignore 대상). 복원 기준 7466ae5. 재임포트 오류 0, skill 47/0, 전체 692/0, 증강 fallback 13 대상 해석 정상. 캡처 5장 aidlc-docs/verification/skill-icon-01-03-r02/. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R02_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R02 (상세 테두리 판단 및 고아 리소스 정리). 일반 수정 요청.
