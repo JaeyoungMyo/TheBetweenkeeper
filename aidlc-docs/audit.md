@@ -7020,8 +7020,24 @@ git diff --check 실행.
 
 ---
 
+## END-01-05-01-R01 H02 승인 회수본 등록 · 재생 연결 (0.19.19)
+**Timestamp**: 2026-12-17T14:10:00+09:00
+**User Input**: "[END-01-05-01-R01 H02 자산 등록 및 재생 연결 지시서] 입력 H02_recovered.zip (설백 납품) 및 지시서 파일 첨부"
+**AI Response**: ZIP CRC · PNG 검증 후 art/ending/h02/cut_01~04.png 4장 등록 (지시서 해시 4개 · 해상도 일치, 리사이즈 · 재생성 없음). playback.json 의 H02 img 4개만 연결. ART_TASK 의 H02 현황 (STEP 05 · 표 · 251행) 정정. 테스트 기대값 (연결 원화 수) 16 → 20 갱신. 전체 회귀 684건 중 실패 0. 최초 원본 동일성 미검증 (WebP 회수본) 명시. 대표 PC 확인 보류. 작업 브랜치 push, master 병합 없음. 버전 0.19.18 → 0.19.19 (그림 교체 = 패치).
+**Context**: END-01-05-01-R01 (H02 최고의 파트너). H03 이후 원화 · 연결은 별도 지시 전 착수하지 않음
+
+---
+
+## END-01-05-02 H03 승인 원화 4장 등록 · 재생 연결 (0.19.20)
+**Timestamp**: 2026-12-17T20:31:16+09:00
+**User Input**: "END-01-05-02 H03 개발 적용 지시서 (H03.zip, 4컷 등록 및 재생 연결)"
+**AI Response**: art/ending/h03/cut_01~04.png 4장 등록 (ZIP CRC 통과, SHA-256 4장 SHA256SUMS 와 일치, 리사이즈 · 재인코딩 없음). data/endings/playback.json 의 H03 4컷을 연결 (01→02→03→04). H03 해금 조건 (완벽 정리 6회 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 20 → 24. 엔딩 관련 123건 통과, 전체 회귀 tests=684 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행 예정.
+**Context**: END-01-05-02 (H03 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
 ## 마법 4종 시전 정면 포즈 적용 (CHAR-01-04-B02)
 **Timestamp**: 2026-12-17T03:00:00+09:00
 **User Input**: "승인하고 진행해" (CHAR-01-04-B02 마법 4종 모션 개발지시서, 납품 CHAR-01-04-B01_magic_assets3.zip)
-**AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.18 → 0.19.19. 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
+**AI Response**: 최신 master(`5d68319`, v0.19.18) 기준 `claude/char-01-04-b02-magic` 브랜치. `art/cat_player/magic/` 에 정면 PNG 4장 등록 (`auto_pickup` 은 스킬 ID 에 맞춰 `auto_pick` 로 이름 변경). 성공한 시전 (`storage_room.use_active_skill` 의 성공 분기, dash 제외) 에 `PlayerController.show_cast_pose` 호출 → 0.3초 정면 포즈 (실시간, 시간 정지 중에도 흐름). 우선순위 잠금 > 대시 > 시전 > 이동. 잠금 · 대시 시작 시 즉시 취소, 같은 스킬 재시전은 타이머 재시작. 이동 · 판정 · 스킬 효과 · 쿨타임 변경 없음. ART_INDEX 6-3 추가. 버전 0.19.20 → 0.19.21 (master 의 H02 0.19.19 와 번호 충돌을 피해 0.19.21 로 올림). 테스트 `tests/integration/test_cast_pose.gd` 8개 추가. 검증: 전체 692/692 통과. 실기 화면 · 자동 정리 축소 · 소품 겹침 · 효과 잘림은 미검증. master 병합 안 함.
 **Context**: CHAR-01-04-B02 (마법 4종 모션 개발)

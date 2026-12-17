@@ -67,32 +67,32 @@
  "H02": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/h02/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h02/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h02/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h02/cut_04.png"
    }
   ]
  },
  "H03": {
   "cuts": [
    {
-    "img": ""
+    "img": "res://art/ending/h03/cut_01.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h03/cut_02.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h03/cut_03.png"
    },
    {
-    "img": ""
+    "img": "res://art/ending/h03/cut_04.png"
    }
   ]
  },
