@@ -15,17 +15,17 @@
 
 | 구 경로 | 신 경로 | 분류 | 바이트 | SHA-256 (이동 전후 동일) | 설명 |
 |---|---|---|---|---|---|
-| `art/floor/delivery_zone/prompt.md` | `art_source/floor/delivery_zone/prompt.md` | REFERENCE (프롬프트) | 5,368 | `c89105862a322e6823b8b8195272291a9f13a65028ebd04497ec4a54cb662e8e` | 전달 영역 프롬프트 |
+| `art/floor/delivery_zone/prompt.md` | `art_source/floor/delivery_zone/prompt.md` | 삭제됨 (2026-12-17) | 5,368 | `c89105862a322e6823b8b8195272291a9f13a65028ebd04497ec4a54cb662e8e` | 전달 영역 프롬프트 |
 | `art/floor/delivery_zone/source/closed_provided.png` | `art_source/floor/delivery_zone/source/closed_provided.png` | SOURCE (제공 원본) | 2,009,409 | `3cd067e0a225bc20d2e187363cd7392b663be0bff7dc55e4b9a56a179584c676` | 닫힘 전달 영역 제공 원본 |
 | `art/floor/delivery_zone/source/open_provided.png` | `art_source/floor/delivery_zone/source/open_provided.png` | SOURCE (제공 원본) | 1,575,151 | `c68d575e6b0cbcc1b8c1a111e25a965051d2f7e2ecbfbc6df11096647cd004df` | 열림 전달 영역 제공 원본 |
-| `art/floor/room/prompt.md` | `art_source/floor/room/prompt.md` | REFERENCE (프롬프트) | 6,240 | `78214cf23d9196e6f5c5906d869386ce0a05d4845a336e900222f3dd91e1147f` | 방 바닥 프롬프트 |
+| `art/floor/room/prompt.md` | `art_source/floor/room/prompt.md` | 삭제됨 (2026-12-17) | 6,240 | `78214cf23d9196e6f5c5906d869386ce0a05d4845a336e900222f3dd91e1147f` | 방 바닥 프롬프트 |
 | `art/floor/room/source/ref_floor_sheet.png` | `art_source/floor/room/source/ref_floor_sheet.png` | REFERENCE (참고 시트) | 2,035,792 | `d078e353a913c26a22d67ffafefb1b64076633e87bf4e1102df31d4b9ed20401` | 방 바닥 참고 시트 |
 | `art/floor/room/source/ref_isometric_sheet.png` | `art_source/floor/room/source/ref_isometric_sheet.png` | REFERENCE (참고 시트) | 1,765,840 | `bd036cf9616ec2db408180749be0850614df261aa2fdf9806d5e9b5b9dbad586` | 등각 참고 시트 (게임 미사용) |
-| `art/ui/active_skill/prompt.md` | `art_source/ui/active_skill/prompt.md` | REFERENCE (프롬프트) | 2,803 | `bd0a43faef514fb6c55204e81a49af00a4ce4fd2822376f4064206c3688fb25c` | 액티브 스킬 아이콘 프롬프트 |
-| `art/ui/dungeon_bar/prompt.md` | `art_source/ui/dungeon_bar/prompt.md` | REFERENCE (프롬프트) | 3,236 | `d5f18a00b6a19b68895823b8059c406e7a62c7cf685a8d8f9f779052f644464c` | 던전 진행 바 프롬프트 |
+| `art/ui/active_skill/prompt.md` | `art_source/ui/active_skill/prompt.md` | 삭제됨 (2026-12-17) | 2,803 | `bd0a43faef514fb6c55204e81a49af00a4ce4fd2822376f4064206c3688fb25c` | 액티브 스킬 아이콘 프롬프트 |
+| `art/ui/dungeon_bar/prompt.md` | `art_source/ui/dungeon_bar/prompt.md` | 삭제됨 (2026-12-17) | 3,236 | `d5f18a00b6a19b68895823b8059c406e7a62c7cf685a8d8f9f779052f644464c` | 던전 진행 바 프롬프트 |
 | `art/ui/dungeon_bar/source/dungeon_bars_sheet.png` | `art_source/ui/dungeon_bar/source/dungeon_bars_sheet.png` | SOURCE (원본 시트) | 1,689,016 | `0cd3d137792119ea12190adc767f26dc8d74b8c07e0eb89de589cd8e24a6500f` | 던전 진행 바 원본 시트 |
-| `art/ui/inventory/prompt.md` | `art_source/ui/inventory/prompt.md` | REFERENCE (프롬프트) | 6,562 | `f0cb0d04c327003d52dbfb7fb75cf18f6cf057eb2d315d946b22edd58dfeb354` | 인벤토리 프롬프트 |
-| `art/ui/menu_button/prompt.md` | `art_source/ui/menu_button/prompt.md` | REFERENCE (프롬프트) | 1,874 | `bfe5e83ff99a9ff2621f727b0f5268ca56fbb71cdd99ac2505f00b89fa2799ce` | 메뉴 버튼 프롬프트 |
+| `art/ui/inventory/prompt.md` | `art_source/ui/inventory/prompt.md` | 삭제됨 (2026-12-17) | 6,562 | `f0cb0d04c327003d52dbfb7fb75cf18f6cf057eb2d315d946b22edd58dfeb354` | 인벤토리 프롬프트 |
+| `art/ui/menu_button/prompt.md` | `art_source/ui/menu_button/prompt.md` | 삭제됨 (2026-12-17) | 1,874 | `bfe5e83ff99a9ff2621f727b0f5268ca56fbb71cdd99ac2505f00b89fa2799ce` | 메뉴 버튼 프롬프트 |
 | `art/ui/menu_button/source/buttons_provided.png` | `art_source/ui/menu_button/source/buttons_provided.png` | SOURCE (제공 원본) | 1,482,380 | `991dec7909db0c2e70758905433c1eba45d0347fdb4d602344ad4b309fb3b267` | 메뉴 버튼 제공 원본 |
 
 ### 2-1. 이동 후 내용 변경 (M07)

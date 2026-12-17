@@ -13,7 +13,7 @@ const PULSE_BELOW := 0.25
 const PULSE_SPEED := 9.0
 const PULSE_AMOUNT := 0.1
 const ICON_DIR := "res://art/ui/magic_icon/"
-## 효과 id -> 아이콘 파일 이름 (art/ui/magic_icon/prompt.md 의 이름)
+## 효과 id -> 아이콘 파일 이름 (구 art/ui/magic_icon/prompt.md 의 이름, 프롬프트 md 는 2026-12-17 삭제)
 const ICON_FILES := {
 	"speed_x2": "icon_speed_up",
 	"pickup_range_x2": "icon_pickup_range",
