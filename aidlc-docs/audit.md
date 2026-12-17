@@ -7083,3 +7083,19 @@ git diff --check 실행.
 **User Input**: "END-01-05-04 H05 개발 적용 지시서 (H05.zip, 4컷 등록 및 재생 연결)"
 **AI Response**: art/ending/h05/cut_01~04.png 4장 등록 (원본 바이트 그대로, cmp 확인, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). 기존 H05 원화 파일 없음. 기존 조각은 텍스트 표시이고 조각 아이콘 파일 없음, 배달구 바닥 아이콘은 승인 원화와 해상도 체계가 달라 직접 비교 불가 (차이 보고만, 덮어쓰기 없음). data/endings/playback.json 의 H05 4컷 연결 (01→02→03→04). H05 조건 (조각 5종 영구 누적, N00 선행) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 28 → 32. origin/master ba873eb 를 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
 **Context**: END-01-05-04 (H05 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## PLAY-FIX-01-P01 스크롤 효과 아이콘 툴팁
+**Timestamp**: 2026-12-18T06:59:52+09:00
+**User Input**: "PLAY-FIX-01-P01 개발 착수 지시 (좌측 상단 스크롤 효과 아이콘 마우스오버 툴팁)"
+**AI Response**: MagicIcon 에 이름 + 적용 효과 툴팁 추가 (CodexPanel.SCROLL_DESC · ScrollEffects 재사용), 마우스 필터 PASS (클릭 통과), 아이콘별 개별 툴팁. 바꾼 파일: scripts/magic/magic_icon.gd, tests/unit/test_magic_icon_tooltip.gd, tests/integration/test_magic_icon_hud.gd, tests/run_tests.gd, 버전 0.19.24 (bump). 검증: 전체 회귀 tests=701 failed=0 (기준 692 + 신규 9). 대표 화면 1장 (Xvfb). master 병합 안 함.
+**Context**: 일반 수정 요청 (PLAY-FIX-01-P01), 버전 0.19.24 patch
+
+---
+
+## PLAY-FIX-01-P01 · P02 통합 (증강 카드 툴팁 제거 포함)
+**Timestamp**: 2026-12-18T06:59:52+09:00
+**User Input**: "PLAY-FIX-01-P01-P02 통합 개발 지시서 (P01 스크롤 툴팁 개선 + P02 증강 마우스오버 툴팁 제거, 업무별 커밋 분리)"
+**AI Response**: P02 발생 경로는 augment_offer_card.gd 의 카드 tooltip_text (이름 + 설명) 하나로 확인. 해당 한 줄 제거, 카드 본문 표시 · 선택 · 리롤 유지. test_augment_v22_card_b 의 툴팁 기대값을 "툴팁 없음 + 본문 설명 표시" 로 교체. 브랜치 claude/play-fix-01-p01-p02, 커밋 3b74870 (P01), 366b0a9 (P02), 보고서 · 화면 커밋 별도. 검증: 전체 회귀 tests=701 failed=0, SCRIPT ERROR 0. P02 화면 캡처는 실패 (미검증). master 병합 안 함 (대표 · 중앙 총괄 승인 대기).
+**Context**: PLAY-FIX-01-P01, PLAY-FIX-01-P02 (통합 지시서), 일반 수정 요청
