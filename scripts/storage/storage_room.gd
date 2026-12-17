@@ -52,6 +52,8 @@ var extra_blocked: Array = []
 func _ready() -> void:
 	_magic_rng.randomize()
 	MagicService.changed.connect(_refresh)
+	# P05-02: 액티브 스킬 HUD 판 (화면 고정, 최대 5종 기준) 위에는 아이템이 떨어지지 않게 한다
+	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	ItemManager.floor_bounds = ROOM

@@ -7091,3 +7091,11 @@ git diff --check 실행.
 **User Input**: "PLAY-FIX-01-P05-01 액티브 스킬 HUD 현황 조사 및 배치 시안 지시서 (첨부 md)"
 **AI Response**: 제품 코드 · 자산 변경 없이 조사와 목업만 수행. 기준 origin/master ffbc6c2 (0.19.23). Godot 4.7.2 + Xvfb 로 마을 보관실을 실행해 대시만 · 중간 (3종) · 전체 (5종) 상태를 1280×720 설계 기준으로 캡처 (창 1536×864). 현행 5종 한 줄 (= 후보 A) 위치와 주변 UI (진행 바, 요청 패널, 깨우기 버튼 등) 간섭을 좌표로 점검하고, 실제 캡처 위에 B (3+2) · C (대시 분리 + 마법 4종 그룹) 목업을 그림. 보고서: aidlc-docs/reports/PLAY-FIX-01-P05-01_현황조사_및_배치시안_보고서.md, 근거: aidlc-docs/reports/PLAY-FIX-01-P05-01/ (캡처 3장, 목업 시트 3장, 스크립트 2개). 권장안은 현행 (A) 유지, C 는 설백 검토 후. 테스트는 문서 · 캡처 전용 변경이라 실행하지 않음 (코드 변경 없음). 미검증: 던전 요청 패널 · 긴급 패널 · 깨우기 팝업 (P03 우측 상단은 가정), 쿨타임 표시, 후보별 클릭 입력. master 병합은 지시서 금지 사항에 따라 하지 않음.
 **Context**: PLAY-FIX-01-P05-01 (선행 P05), 일반 조사 지시. 코드 변경 없음
+
+---
+
+## PLAY-FIX-01-P05-02 액티브 HUD 배치 개선 (맵 안 우측 하단 한 줄 · 낙하 금지 영역)
+**Timestamp**: 2026-12-18T08:30:00+09:00
+**User Input**: "PLAY-FIX-01-P05-02 액티브 HUD 배치 개선 개발지시서 (첨부 md)"
+**AI Response**: 기준 origin/master ffbc6c2 (0.19.23). 설백 안 (맵 안 우측 하단) 적용: active_skill_bar.gd 를 기준점 (1240, 608) 기준 우측 정렬로 바꿈. 대시 한 칸 + 마법 4종 그룹 사이 16px, 해금된 것만 표시, 판매 오버레이와 같은 검은 반투명 판 (0.45 / 모서리 4 / 여백 8). 낙하 금지 영역 ActiveSkillBar.drop_guard_rect() (5종 기준 판 + 아이템 반지름 10) 을 storage_room.gd _ready 에서 extra_blocked 에 등록 (floor_blocked 경로 재사용). 테스트: test_active_skill_drop_guard.gd 신규 (2개, run_tests.gd 등록), test_active_skills.gd 의 칸 y 기준 600→540 수정. 전체 테스트 694 / 실패 0. 캡처 전후 저장 (aidlc-docs/reports/PLAY-FIX-01-P05-02/). 패치 버전 0.19.24 (bump_version). 미검증: 던전 씬 캡처, 반복 입고 실측, P03 간섭, 쿨타임 캡처, 판매 UI 육안 대조. 잔여: 저장 복원 좌표가 낙하 금지 영역을 검사하지 않음 (정책 결정 필요). master 병합은 지시서에 따라 하지 않음.
+**Context**: PLAY-FIX-01-P05-02 (선행 P05-01). 기능 변경 (HUD 배치 · 낙하 금지 영역)
