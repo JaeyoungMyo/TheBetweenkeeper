@@ -7067,3 +7067,11 @@ git diff --check 실행.
 **User Input**: "END-01-05-03 H04 개발 적용 지시서 (H04.zip, 4컷 등록 및 재생 연결)"
 **AI Response**: art/ending/h04/cut_01~04.png 4장 등록 (원본 바이트 그대로, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). data/endings/playback.json 의 H04 4컷을 연결 (01→02→03→04). H04 조건 (전체 입고 대비 최초 자동 적재 20% 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 24 → 28. origin/master 379a401 (타 부서 마법 시전 포즈) 을 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
 **Context**: END-01-05-03 (H04 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## 스킬 아이콘 보고서·캡처 제거 후 master 병합
+**Timestamp**: 2026-12-17T23:27:19+09:00
+**User Input**: "넣었던 스크린샷 보고서 모두 제거하고 master병합진행."
+**AI Response**: 제출용 보고서(aidlc-docs/skill-icon/)와 검증 폴더(aidlc-docs/verification/skill-icon-01-03, -r02, -r03)를 제거 (commit e6dac5f). origin/master(d156b8f, H04 원화 4장)를 작업 브랜치에 병합 (merge ee7a10f, audit.md 충돌은 양쪽 기록 유지). 병합 후 전체 테스트 1건 실패 (test_every_linked_playback_image_exists, H04 원화 cut_01~04): 재임포트(godot --import)로 .import 생성 후 해당 테스트 통과, 전체 테스트 tests=692 failed=0. 이어서 master fast-forward 병합 진행. 남은 것: audit.md 기존 기록은 삭제된 경로를 그대로 가리킨다 (append-only 규칙으로 유지, 파일은 git 이력에 남음).
+**Context**: SKILL-ICON-01-03 · R02 · R03 후속 정리, 일반 수정 요청
