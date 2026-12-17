@@ -24,7 +24,9 @@ func test_all_card_names_and_descriptions_fit() -> void:
 			expect(extent >= 84.9 and extent <= 96.01, "visible icon long side fits " + id)
 			expect(center.is_equal_approx(Card.ICON_CENTER), "visible icon center is aligned " + id)
 		expect(card.text_fits(), "full name and description fit for " + str(data["id"]))
-		expect(card.tooltip_text.ends_with(str(data["desc"])), "full effect remains accessible")
+		expect(card.tooltip_text == "", "no hover tooltip on the card (P02)")
+		var shown: String = card._description.get_parsed_text().replace("\u2060", "").replace(" ", "")
+		expect(shown == str(data["desc"]).replace(" ", ""), "full effect text is shown inside the card")
 		card.free()
 	parent.free()
 
