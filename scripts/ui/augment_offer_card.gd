@@ -34,7 +34,7 @@ func setup(card: Dictionary, grade: String) -> void:
 	var id := str(card["id"])
 	name = "Card" + id
 	size = CARD_SIZE
-	tooltip_text = "%s\n%s" % [card["name"], card["desc"]]
+	# P02: 마우스오버 툴팁 제거. 이름 · 등급 · 효과 설명은 카드 안에 그대로 보인다 (tooltip_text 를 쓰지 않는다)
 	_visual.mouse_filter = MOUSE_FILTER_IGNORE
 	_visual.size = CARD_SIZE
 	_visual.pivot_offset = CARD_SIZE / 2.0

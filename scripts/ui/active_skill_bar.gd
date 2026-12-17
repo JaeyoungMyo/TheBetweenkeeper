@@ -1,12 +1,17 @@
-# 액티브 스킬 칸 (화면 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리) 을 아이콘 + 단축키로 보여 주고,
+# 액티브 스킬 칸 (맵 안 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리 · 시간 정지) 을 아이콘 + 단축키로 보여 주고,
 # 쿨타임은 주문서 효과 아이콘처럼 원형 호와 남은 초로 보여 준다. 마우스로 칸을 누르면 그 스킬을 쓴다
+# 배치 (P05-02): 대시 (Shift) 한 칸 + 마법 4종 (1~4) 그룹을 한 줄에 놓고, 그룹 사이를 GROUP_GAP 만큼 띄운다. 해금된 것만, 우측 정렬. 배경 판 없이 아이콘만 보인다
 class_name ActiveSkillBar
 extends Control
 
 const SLOT := Vector2(44, 56)  # 칸 44px (아이콘 41px + 단축키)
-const GAP := 4.0
-## 오른쪽 아래 기준점 (화면 1280 x 720, 진행 바 오른쪽 빈자리)
-const RIGHT_BOTTOM := Vector2(1268, 710)
+const GAP := 4.0  # 같은 그룹 안 칸 사이
+const GROUP_GAP := 16.0  # 대시 칸과 마법 그룹 사이
+const BACK_PAD := 8.0  # 낙하 금지 영역 여백 (화면에는 그리지 않는다)
+## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 방 (ROOM 24..1256 x 24..624) 안쪽 우측 하단.
+## 배경 판의 오른쪽 끝은 1248 (판매 오버레이 오른쪽 끝과 맞춘다), 아래 끝은 방 바닥 안쪽 8px
+const RIGHT_BOTTOM := Vector2(1250, 616)
+const MAGIC_COUNT := 4
 ## 스킬 id -> 입력 액션 (단축키 표시용), 아이콘 종류
 const SKILLS := [
 	{"id": "dash", "action": "dash", "icon": "dash"},
@@ -17,6 +22,17 @@ const SKILLS := [
 ]
 const READY_COLOR := Color(1.0, 0.84, 0.3)
 const WAIT_COLOR := Color(0.55, 0.57, 0.62)
+
+## 보호 영역 (낙하 금지): 해금 상태와 무관하게 최대 5종 (대시 + 마법 4종) 이 차지하는 판 전체.
+## 아이템 반지름 (ItemManager.ITEM_HALF) 만큼 더 넓혀서 아이템 외곽까지 HUD 에 닿지 않게 한다. 화면 고정 HUD 라 방 좌표와 같다
+static func drop_guard_rect() -> Rect2:
+	var full_w := SLOT.x + GROUP_GAP + MAGIC_COUNT * SLOT.x + (MAGIC_COUNT - 1) * GAP
+	var r := Rect2(
+		RIGHT_BOTTOM.x - full_w - BACK_PAD,
+		RIGHT_BOTTOM.y - SLOT.y - BACK_PAD,
+		full_w + BACK_PAD * 2.0,
+		SLOT.y + BACK_PAD * 2.0)
+	return r.grow(ItemManager.ITEM_HALF)
 
 ## 배웠는지 (Callable (id) -> bool)
 var has_skill: Callable
@@ -50,22 +66,33 @@ func _process(_delta: float) -> void:
 	refresh()
 
 
-## 배운 스킬만 오른쪽부터 채워 보이고, 쿨타임을 반영한다
+## 배운 스킬만 보여 준다. 대시는 왼쪽 한 칸, 마법 4종은 오른쪽 그룹 (둘 다 우측 정렬). 쿨타임을 반영하고 배경 판을 칸 묶음에 맞춘다
 func refresh() -> void:
-	var shown: Array = []
+	var magic: Array = []
+	var dash_slot: ActiveSkillSlot = null
 	for s in SKILLS:
 		var slot: ActiveSkillSlot = _slots.get(s["id"])
 		if slot == null:
 			continue
 		slot.visible = has_skill.is_valid() and bool(has_skill.call(s["id"]))
-		if slot.visible:
-			shown.append(slot)
-			var cd: Array = cooldown_of.call(s["id"]) if cooldown_of.is_valid() else [0.0, 1.0]
-			slot.set_cooldown(float(cd[0]), float(cd[1]))
-	var x := RIGHT_BOTTOM.x - shown.size() * SLOT.x - maxf(0.0, shown.size() - 1) * GAP
-	for slot: ActiveSkillSlot in shown:
+		if not slot.visible:
+			continue
+		var cd: Array = cooldown_of.call(s["id"]) if cooldown_of.is_valid() else [0.0, 1.0]
+		slot.set_cooldown(float(cd[0]), float(cd[1]))
+		if s["id"] == "dash":
+			dash_slot = slot
+		else:
+			magic.append(slot)
+	# 마법 그룹: 오른쪽 끝 기준으로 놓는다
+	var magic_w := magic.size() * SLOT.x + maxf(0.0, magic.size() - 1) * GAP
+	var x := RIGHT_BOTTOM.x - magic_w
+	for slot: ActiveSkillSlot in magic:
 		slot.position = Vector2(x, RIGHT_BOTTOM.y - SLOT.y)
 		x += SLOT.x + GAP
+	# 대시: 마법이 있으면 그룹과 GROUP_GAP 만큼 띄우고, 없으면 오른쪽 끝에 맞춘다
+	if dash_slot != null:
+		var dx := (RIGHT_BOTTOM.x - magic_w - GROUP_GAP if not magic.is_empty() else RIGHT_BOTTOM.x) - SLOT.x
+		dash_slot.position = Vector2(dx, RIGHT_BOTTOM.y - SLOT.y)
 
 
 func slot_of(id: String) -> ActiveSkillSlot:
@@ -75,5 +102,3 @@ func slot_of(id: String) -> ActiveSkillSlot:
 func _on_clicked(id: String) -> void:
 	if use_skill.is_valid():
 		use_skill.call(id)
-
-

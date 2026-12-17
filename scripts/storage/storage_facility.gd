@@ -216,6 +216,6 @@ func _draw_contents() -> void:
 			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			icon.centered = false
 			icon.scale = rects[k].size / (textures[k] as Texture2D).get_size()
-			icon.position = rects[k].position
+			icon.position = body_origin() + rects[k].position  # 칸 좌표는 본체 그림 기준 (clutter 와 같은 기준)
 			icon.modulate = Color(1, 1, 1) / body.modulate  # 아이콘은 선반 색에 물들지 않게
 			body.add_child(icon)
