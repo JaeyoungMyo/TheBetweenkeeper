@@ -6985,3 +6985,11 @@ git diff --check 실행.
 **User Input**: "@SHELF-01-02_HD_R02.zip 참고해서 다시 넣어봐" / "SHELF-01 — 신규 선반 아이템 표시 좌표 수정" / "선반 사용불가칸에 들어가는 독립오버레이는 완전 랜덤하게 들어가게 해줘 고정이아니야"
 **AI Response**: (1) R02 패키지의 오버레이 6종 (374 px 캔버스) 과 layout.json 좌표를 `art/shelf/source/r02/` 에 넣고 `CLUTTER_LAYOUT` 으로 본체 원화 위치에 배치. 구형 오버레이 원본 (`overlay_*_master.png`) 은 R02 로 대체되어 삭제. 칸 좌표 `SLOT_RECTS` 를 R02 내부 좌표 (좌 6~46, 우 50~90, 단 윗면 26/50/73) 로 재산정. (2) 아이템 배치 `StorageFacility.item_layout`: 칸 내부 가로폭을 아이템 수로 균등 분할, 각 아이템 가운데 정렬, 불투명 영역 하단을 칸 바닥에 맞춤, 원본 비율 유지. 맵과 E 창이 같은 함수를 사용. (3) 잠긴 칸 오버레이 그림은 `FacilityState.clutter_pick` 으로 칸마다 완전 랜덤 (0~5, 중복 허용). 판이 열려 있는 동안 고정, 저장 필드 없음 (판 재로드 시 다시 뽑힘). 위치는 칸 번호 기준 그대로. 검증: 자동 테스트 682개 통과 / 실패 0, 맵 · E 창 캡처 (아이템 1·2·6개 칸) 확인.
 **Context**: SHELF-01-03 보완. 선반 원화 R02 적용 · 아이템 표시 좌표 · 잠긴 칸 랜덤
+
+---
+
+## SHELF-01 아이템 표시 및 조작 개선 (3×2 격자 · 호버 테두리 · 개별 Ctrl+클릭)
+**Timestamp**: 2026-12-17T12:00:00+09:00
+**User Input**: "SHELF-01 — 선반 아이템 표시 및 조작 개선 지시서"
+**AI Response**: 보자기 UI 선반 칸을 가로 3 × 세로 2 격자로 바꾸고 1~6개 모두 같은 크기로 표시 (`StorageFacility.grid_layout`). 창고 맵은 `floor_layout` 으로 바닥 배치 유지. 마우스 오버 시 대상 아이템 테두리 강조 (`item_slot.gd`). 보자기 빈 칸 테두리 상시 표시 제거. 테스트 추가: 격자 고정 크기·겹침 없음, 아이템별 개별 Ctrl+클릭 및 오버 표시. 수정 파일: storage_facility.gd, inventory_window.gd, item_slot.gd, test_inventory_window.gd. R02 아트·용량·조건·충돌·밸런스·줍기/넣기 정책 변경 없음. 검증: 전체 테스트 684 tests, 0 failed. 남은 것: 1~6개 캡처 비교와 대표 검수, 머지 승인 요청 (머지하지 않음).
+**Context**: SHELF-01 아이템 표시 및 조작 개선 지시서 — 일반 수정 요청

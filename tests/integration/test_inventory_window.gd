@@ -278,7 +278,7 @@ func test_partial_drop_shows_reason_and_blocked_slots_turn_red() -> void:
 	win.begin_drag_highlight(data)
 	expect(s1._style.bg_color == ItemSlot.COLOR_BLOCKED, "slot that cannot take the items is red")
 	expect(s0._style.bg_color == ItemSlot.COLOR_NORMAL, "slot that can take them stays normal")
-	expect(win.bag_slot(0)._style.bg_color == ItemSlot.COLOR_NORMAL, "source (bag) slots are not painted")
+	expect(win.bag_slot(0)._style.bg_color == Color(0, 0, 0, 0), "source (bag) slots are not painted (bare, no border)")
 	win.end_drag_highlight()
 	expect(s1._style.bg_color == ItemSlot.COLOR_NORMAL, "colors reset after drag")
 	win.drop("shelf:0", data)
@@ -592,4 +592,50 @@ func test_map_shelf_always_six_tiers_with_clutter() -> void:
 	expect(not s.has_clutter(n) and s.has_clutter(5), "adding a slot clears only that clutter")
 	expect(s.world_size() == size_before, "shelf size does not change with slots")
 	tree.root.remove_child(room)
+	room.free()
+
+
+
+## 보자기 쪽 선반 칸: 가로 3 × 세로 2 격자, 1~6개 모두 같은 크기, 칸 안에서 서로 겹치지 않는다
+func test_shelf_grid_fixed_size_and_no_overlap() -> void:
+	var tex: Texture2D = load("res://data/items/sword.tres").icon()
+	var one := StorageFacility.grid_layout(0, [tex])[0].size
+	var cell: Rect2 = StorageFacility.SLOT_RECTS[0]
+	for n in range(1, 7):
+		var textures: Array = []
+		for i in n:
+			textures.append(tex)
+		var rects := StorageFacility.grid_layout(0, textures)
+		expect(rects.size() == n, "%d items laid out" % n)
+		for i in n:
+			expect(rects[i].size == one, "%d items: item %d keeps the same size" % [n, i])
+			var c := rects[i].get_center()
+			expect(cell.has_point(c), "%d items: item %d centre inside its slot" % [n, i])
+			for j in range(i + 1, n):
+				expect(not rects[i].intersects(rects[j]), "%d items: items %d and %d do not overlap" % [n, i, j])
+
+
+## 선반 아이템 개별 Ctrl + 클릭: 누른 아이템만 고르고, 오버 표시는 그 칸에만 보인다
+func test_shelf_each_item_ctrl_click_selects_only_that_item() -> void:
+	var room = _room()
+	await _frames(3)
+	await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres", "res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	for n in 6:
+		var bag = win.bag_slot(0)
+		win.drop("shelf:0", bag.make_drag_data())
+		await _frames(1)
+	expect(win.shelf_row_ids(0).size() == 6, "six items in shelf slot 0 (got %d)" % win.shelf_row_ids(0).size())
+	for i in 6:
+		var cell = win.shelf_cell(0, i)
+		expect(cell != null, "shelf item %d has its own cell" % i)
+		if cell == null:
+			continue
+		cell._on_hover_changed(true)
+		expect(cell._style.border_width_left == 2, "hovered item %d shows outline" % i)
+		_ctrl_click(cell)
+		expect(win.selected_ids() == [cell.item_id], "ctrl+click on item %d selects only it" % i)
+		win.clear_selection()
+		cell._on_hover_changed(false)
+		expect(cell._style.border_width_left == 0, "outline gone after leaving item %d" % i)
 	room.free()

@@ -16,6 +16,9 @@ var window: InventoryWindow
 ## 바탕 없이 아이콘만 (선반 단 · 포탈 위). 고르거나 막혔을 때만 바탕색이 보인다
 var bare := false
 var _style := StyleBoxFlat.new()
+## 마우스가 올라가 있는 아이템 칸 (테두리 강조 대상. Ctrl + 클릭도 이 칸에 간다)
+var _hovered := false
+const COLOR_HOVER := Color(1.0, 0.86, 0.4)
 
 
 func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int, px := SIZE) -> void:
@@ -27,6 +30,9 @@ func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index:
 	add_theme_stylebox_override("panel", _style)
 	# 빈 칸도 놓는 곳이라 마우스를 받는다. 툴팁은 아이템 칸만 (INV-05)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not mouse_entered.is_connected(_on_hover_changed):
+		mouse_entered.connect(_on_hover_changed.bind(true))
+		mouse_exited.connect(_on_hover_changed.bind(false))
 	if item != null:
 		item_id = item.instance_id
 		tooltip_text = item.data.display_name
@@ -51,6 +57,16 @@ func update_look(blocked := false) -> void:
 		_style.bg_color = COLOR_SELECTED
 	else:
 		_style.bg_color = Color(0, 0, 0, 0) if bare else COLOR_NORMAL
+	# 마우스 오버: 아이템 칸에만 테두리 (실제 Ctrl + 클릭 대상과 같은 칸)
+	var on := _hovered and item_id >= 0
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_style.set_border_width(side, 2 if on else 0)
+	_style.border_color = COLOR_HOVER
+
+
+func _on_hover_changed(on: bool) -> void:
+	_hovered = on
+	update_look()
 
 
 ## Ctrl + 클릭: 고르기 추가 · 해제 (INV-24). 그냥 클릭은 고른 것을 모두 해제한다

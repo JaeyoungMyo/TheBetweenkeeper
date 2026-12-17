@@ -255,6 +255,7 @@ func refresh(items: Array, capacity: int) -> void:
 	for i in maxi(capacity, items.size()):
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
+		slot.bare = true  # 보자기 칸은 상시 테두리 없음 (고르거나 막혔을 때만 색이 보인다)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i, SLOT_SIZE)
 	_bag_panel.reset_size()  # 판 크기는 오른쪽 판과 같게 고정 (칸이 많아도 6열 3줄 안)
 
@@ -395,7 +396,7 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		drop.add_child(tint)
 		# 맵 선반처럼 단 위에 나란히, 넘치면 겹쳐서 (차곡차곡)
-		# 맵과 같은 배치 (StorageFacility.item_layout), 배율만 곱한다
+		# 보자기 쪽 격자 배치 (StorageFacility.grid_layout). 맵 바닥 배치와 표시 방식이 다르다 (배율만 곱한다)
 		var ids: Array = state.slot_items[k]
 		var shown: Array = []
 		var textures: Array = []
@@ -405,7 +406,7 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 				continue
 			shown.append(item)
 			textures.append(item.data.icon())
-		var rects := StorageFacility.item_layout(k, textures)
+		var rects := StorageFacility.grid_layout(k, textures)
 		for i in shown.size():
 			var item: ItemInstance = shown[i]
 			on_shelf.append(item.instance_id)
