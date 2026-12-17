@@ -7123,3 +7123,17 @@ git diff --check 실행.
 **User Input**: "반복 입고 및 수동 내려놓기 시 HUD 영역에 아이템이 떨어지지 않는지 확인. 최종 좌표 변경 기준 전체 회귀 테스트 재실행."
 **AI Response**: 실제 StorageRoom 인스턴스로 입고 (add_item, HUD 판 중심 · 가장자리 · 모서리 36 지점 × 6회) 와 수동 내려놓기 (drop_to_floor, 3회) 를 검증하는 tests/integration/test_active_skill_hud_drop.gd 추가 (run_tests.gd 등록). 두 테스트 모두 HUD 침범 0건, 유실 · 중복 0건. 최종 좌표 (1250, 616) 기준 전체 회귀: 696 중 실패 0. 보고서 6 · 9장 갱신. 실제 사람 조작 실측과 던전 씬 캡처는 미검증.
 **Context**: PLAY-FIX-01-P05-02 검증 보강 (일반 검증 요청)
+
+## PLAY-FIX-01-P03-02 수면 패널 우측 상단 통일
+**Timestamp**: 2026-12-17T22:19:51+09:00
+**User Input**: "@/root/.claude/uploads/.../PLAY-FIX-01-P03-02_______UI_________.md (수면 패널 UI 통일 및 적용 지시서)"
+**AI Response**: 수면 중 중앙 문구·깨우기 버튼을 우측 상단 수면 패널 (1048, 84, 184px, 마을 판매 패널과 같은 배경·버튼 스타일) 로 이동. 버튼 문구는 "용사 깨우기". 배경 필터 MOUSE_FILTER_IGNORE 유지, wake_up 연결·포커스 정책 유지. 변경 파일: scripts/ui_dungeon/dungeon_ui.gd, project.godot, 기획서 머리말·변경 기록, TEST.md, aidlc-state.md (0.19.24). 검증: 전체 테스트 692건 실패 0 (관련 dungeon_ui 3건, dungeon_slice 1건, village 10건 통과). 1280×720 실제 실행 캡처로 수면 패널·판매 패널 위치 일치 확인. 남은 것: 설백 최종 UI 검수, 대표 버튼 문구 확인, T04–T06 실제 조작 검증은 미수행 (미검증), master 병합은 중앙 승인 대기.
+**Context**: PLAY-FIX-01-P03-02 (선행 P03-01 보고서 기준)
+
+---
+
+## master 병합 승인 (PLAY-FIX-01-P05-02)
+**Timestamp**: 2026-12-18T11:30:00+09:00
+**User Input**: "병합승인해"
+**AI Response**: origin/master (d144508, P03-02 0.19.24) 를 작업 브랜치에 병합. 기획서 · audit 충돌 해결 (양쪽 기록 유지). P05-02 변경은 0.19.25 로 재번호 (bump_version). 병합 후 전체 테스트 696 중 실패 0. 작업 브랜치 push 후 master 에 fast-forward 병합.
+**Context**: PLAY-FIX-01-P05-02 master 병합 (중앙 승인)
