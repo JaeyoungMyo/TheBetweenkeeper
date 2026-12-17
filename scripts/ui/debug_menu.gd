@@ -142,6 +142,9 @@ func fill_codex_all() -> void:
 
 ## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 · 프롤로그 시청 표시를 모두 지우고 메인 메뉴로 간다
 func full_reset() -> void:
+	# 테스트 모드 (디버그 던전) 안에서 눌러도 영구 데이터가 실제로 초기화되도록 먼저 테스트 모드를 끝낸다.
+	# 끝내지 않으면 파일은 그대로 남고, 테스트 모드 종료 때 옛 도감이 되돌아온다 (TUT-PLAY-01-02-R04)
+	DebugPlay.end()
 	MetaService.reset_all()
 	SaveService.delete_save()
 	SaveService.clear_tutorial_done()

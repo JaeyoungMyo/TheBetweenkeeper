@@ -113,3 +113,25 @@ func test_tutorial_only_codex_records_keep_new_user_prologue() -> void:
 	meta.codex_skills = snap["skills"]
 	meta.codex_augments = snap["augments"]
 	meta.codex_scrolls = snap["scrolls"]
+
+
+## 완전 초기화 (디버그 메뉴) 가 테스트 모드 안에서 눌려도 도감이 실제로 비워지고 되돌아오지 않는지 확인 (R04)
+func test_full_reset_clears_codex_even_inside_debug_play() -> void:
+	var meta = Engine.get_main_loop().root.get_node("MetaService")
+	var dbg = load("res://scripts/ui/debug_play.gd")
+	var original_path: String = meta.path
+	var snap := {"items": meta.codex_items.duplicate(), "points": meta.points}
+	meta.path = "user://test_r04_meta.cfg"
+	meta.reset_all()
+	meta.record_item("bread")
+	expect(meta.save_meta(), "codex saved to test file")
+	dbg.enter()
+	# 디버그 메뉴 완전 초기화와 같은 순서: 테스트 모드 종료 → 초기화
+	dbg.end()
+	meta.reset_all()
+	expect(meta.codex_items.is_empty(), "memory codex cleared")
+	meta.load_meta()
+	expect(meta.codex_items.is_empty(), "codex not restored after reset in debug play")
+	meta.path = original_path
+	meta.codex_items = snap["items"]
+	meta.points = snap["points"]
