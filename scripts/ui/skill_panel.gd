@@ -78,6 +78,16 @@ static func icon_path(id: String) -> String:
 	return ICON_FILES.get(id, ICON_DIR + "node%02d.png" % ICON_NUMBERS[id])
 
 
+## 스킬 장식 고리 상태 (왼쪽 트리 노드와 우측 상세가 같이 쓴다). 최대 레벨은 learned 이고 최대 링은 노드가 그린다
+func _frame_state(id: String) -> String:
+	var lv := MetaService.level(id)
+	var unlocked := MetaService.requirement_met(id)
+	var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
+	if lv >= _skill(id)["costs"].size():
+		state = "learned"
+	return state
+
+
 static var _textures: Dictionary[String, Texture2D] = {}
 var _canvas := Control.new()
 var _links := Control.new()
@@ -96,6 +106,8 @@ var _detail := Control.new()
 var _detail_id := ""
 var _detail_tween: Tween
 var _d_icon: TextureRect
+## 우측 대형 아이콘의 장식 고리 (왼쪽 트리 노드와 같은 상태 프레임, 아이콘과 같은 크기로 겹침)
+var _d_frame: TextureRect
 var _d_name: Label
 var _d_tag: Label
 var _d_lv: Label
@@ -150,6 +162,7 @@ func _build_detail() -> void:
 	_canvas.add_child(_detail)
 	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_d_icon = _art(_detail, null, Rect2(1155, 69, 108, 108))
+	_d_frame = _art(_detail, null, Rect2(1155, 69, 108, 108))
 	_d_name = _label(_detail, "", Rect2(1000, 181, 420, 43), 30)
 	_d_tag = _label(_detail, "", Rect2(1000, 226, 420, 34), 19)
 	_d_lv = _label(_detail, "", Rect2(1000, 260, 420, 35), 23)
@@ -524,10 +537,7 @@ func refresh() -> void:
 		var id := str(skill["id"])
 		var lv := MetaService.level(id)
 		var unlocked := MetaService.requirement_met(id)
-		var state := "learned" if lv > 0 else ("available" if unlocked else "locked")
-		if lv >= _skill(id)["costs"].size():
-			state = "learned"  # 최대 레벨 링은 노드가 그린다 (스킬 노드 _draw_max_ring)
-		_nodes[id].update_state(_icon(id, not unlocked), _texture(STATE_DIR + state + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+		_nodes[id].update_state(_icon(id, not unlocked), _texture(STATE_DIR + _frame_state(id) + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
 	_links.queue_redraw()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
@@ -556,6 +566,7 @@ func _refresh_detail() -> void:
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s["effects"]
 	_d_icon.texture = _icon(id)
+	_d_frame.texture = _texture(STATE_DIR + _frame_state(id) + ".png")
 	_d_name.text = tr(str(s["name"]))
 	var passive := str(s["kind"]) == "passive"
 	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"

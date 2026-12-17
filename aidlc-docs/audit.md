@@ -7028,6 +7028,11 @@ git diff --check 실행.
 
 ---
 
+## SKILL-ICON-01-03 영구 스킬 아이콘 27종 승인 원화 적용
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03 개발 적용 지시서 (첨부: SKILL-ICON-01_최종원화_27종.zip, 아트완료 이관보고서)"
+**AI Response**: 기준 origin/master 7466ae5, 작업 브랜치 claude/skill-icon-01-03. ZIP SHA256SUMS 27/27 일치, 파일명 ID 27종 = skills.json 1:1. 승인 PNG 를 재가공 없이 게임 경로 (node00~26, icon_time_stop · icon_sleep_time · icon_auto_sort_cd) 에 복사, 30개 파일 변경. 코드 변경 없음. 원화 자동 검사: 128×128 RGBA 27/27, 외곽 여백 최소 4px, 중심 오차 0.5px 이내. 테스트: skill 47/0, 전체 684/0 (승인본 적용 상태, 종료 코드 0). 스킬창 1920 캡처 적용 전후 저장 (새 프로필, 전부 잠금 상태). 미확인: 습득 후 컬러, 상세 이중 프레임, 도감·HUD, 증강 fallback. 구형 자산 삭제 없음. 보고서 aidlc-docs/skill-icon/SKILL-ICON-01-03_적용_결과보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03 (개발 적용). 아트 원화 교체, 코드 변경 없음.
 ## END-01-05-02 H03 승인 원화 4장 등록 · 재생 연결 (0.19.20)
 **Timestamp**: 2026-12-17T20:31:16+09:00
 **User Input**: "END-01-05-02 H03 개발 적용 지시서 (H03.zip, 4컷 등록 및 재생 연결)"
@@ -7044,8 +7049,29 @@ git diff --check 실행.
 
 ---
 
+## SKILL-ICON-01-03-R02 상세 테두리 판단 및 고아 PNG 7종 정리
+**Timestamp**: 2026-12-17T14:30:00+09:00
+**User Input**: "SKILL-ICON-01-03-R02 상세 테두리 및 고아 리소스 통합 수정 지시서"
+**AI Response**: master 379a401 을 작업 브랜치에 merge (audit.md 충돌은 양쪽 기록 보존). 스킬창 우측 대형 아이콘은 원화 자체 금색 테두리만 있어 추가 프레임 없이 변경 없음. 도감 상세는 보라 박스 안 원화라 이중 테두리 가능성이 있으나 도감 디자인 유지 지시로 미변경, 대표 판단 요청. 삭제: art/ui/skill/icons/node10·12·20.png, art/ui/active_skill/icon_dash·find_same·pickup_skill·shelf_sort.png (각 .import 포함, .import 는 gitignore 대상). 복원 기준 7466ae5. 재임포트 오류 0, skill 47/0, 전체 692/0, 증강 fallback 13 대상 해석 정상. 캡처 5장 aidlc-docs/verification/skill-icon-01-03-r02/. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R02_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R02 (상세 테두리 판단 및 고아 리소스 정리). 일반 수정 요청.
+
+---
+
+## SKILL-ICON-01-03-R03 우측 상세 아이콘에 트리 장식 프레임 적용
+**Timestamp**: 2026-12-17T15:10:00+09:00
+**User Input**: "SKILL-ICON-01-03-R03 — 우측 상세 아이콘 프레임 적용 재지시"
+**AI Response**: 왼쪽 트리 노드의 상태 프레임 (states/learned · available · locked, 상하좌우 장식 포함) 을 우측 대형 아이콘에 같은 상태 규칙으로 겹침. skill_panel.gd: `_d_frame` 추가, `_frame_state(id)` 공통화 (트리 동작 동일), `_refresh_detail` 에서 프레임 설정. 보라 선택 링과 다이아몬드는 제외. 신규 원화 없음. 픽셀 회귀: 왼쪽 트리 영역 잠금·최대 레벨 모두 0px 차이, 우측 상세만 변경. 테스트 skill 47/0, 전체 692/0, SCRIPT ERROR 0. 도감과 리소스 변경 없음. 보고 aidlc-docs/skill-icon/SKILL-ICON-01-03-R03_최종수정보고.md. master 병합 안 함.
+**Context**: SKILL-ICON-01-03-R03 (재지시 이행). 일반 수정 요청.
 ## END-01-05-03 H04 승인 원화 4장 등록 · 재생 연결 (0.19.22)
 **Timestamp**: 2026-12-17T22:58:00+09:00
 **User Input**: "END-01-05-03 H04 개발 적용 지시서 (H04.zip, 4컷 등록 및 재생 연결)"
 **AI Response**: art/ending/h04/cut_01~04.png 4장 등록 (원본 바이트 그대로, ZIP CRC 통과, SHA-256 4장 SHA256SUMS · 납품 보고서와 일치). data/endings/playback.json 의 H04 4컷을 연결 (01→02→03→04). H04 조건 (전체 입고 대비 최초 자동 적재 20% 이상) · 우선순위 코드는 변경하지 않음. 테스트 연결 기대값 24 → 28. origin/master 379a401 (타 부서 마법 시전 포즈) 을 작업 브랜치에 병합 후 작업. 엔딩 관련 123건 통과, 전체 회귀 tests=692 failed=0. master 병합은 팀장 검토 · 대표 승인 후 진행.
 **Context**: END-01-05-03 (H04 적용), 엔딩 재생 연결 (일반 작업 수정 요청 포함)
+
+---
+
+## 스킬 아이콘 보고서·캡처 제거 후 master 병합
+**Timestamp**: 2026-12-17T23:27:19+09:00
+**User Input**: "넣었던 스크린샷 보고서 모두 제거하고 master병합진행."
+**AI Response**: 제출용 보고서(aidlc-docs/skill-icon/)와 검증 폴더(aidlc-docs/verification/skill-icon-01-03, -r02, -r03)를 제거 (commit e6dac5f). origin/master(d156b8f, H04 원화 4장)를 작업 브랜치에 병합 (merge ee7a10f, audit.md 충돌은 양쪽 기록 유지). 병합 후 전체 테스트 1건 실패 (test_every_linked_playback_image_exists, H04 원화 cut_01~04): 재임포트(godot --import)로 .import 생성 후 해당 테스트 통과, 전체 테스트 tests=692 failed=0. 이어서 master fast-forward 병합 진행. 남은 것: audit.md 기존 기록은 삭제된 경로를 그대로 가리킨다 (append-only 규칙으로 유지, 파일은 git 이력에 남음).
+**Context**: SKILL-ICON-01-03 · R02 · R03 후속 정리, 일반 수정 요청
