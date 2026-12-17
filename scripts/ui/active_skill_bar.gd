@@ -10,7 +10,7 @@ const GROUP_GAP := 16.0  # 대시 칸과 마법 그룹 사이
 const BACK_PAD := 8.0  # 낙하 금지 영역 여백 (화면에는 그리지 않는다)
 ## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 방 (ROOM 24..1256 x 24..624) 안쪽 우측 하단.
 ## 배경 판의 오른쪽 끝은 1248 (판매 오버레이 오른쪽 끝과 맞춘다), 아래 끝은 방 바닥 안쪽 8px
-const RIGHT_BOTTOM := Vector2(1240, 608)
+const RIGHT_BOTTOM := Vector2(1250, 616)
 const MAGIC_COUNT := 4
 ## 스킬 id -> 입력 액션 (단축키 표시용), 아이콘 종류
 const SKILLS := [

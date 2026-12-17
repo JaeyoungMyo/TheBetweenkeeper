@@ -7107,3 +7107,11 @@ git diff --check 실행.
 **User Input**: "그 네모박스는 없애줘 스킬아이콘만 떠있게"
 **AI Response**: active_skill_bar.gd 의 배경 판 (Panel) 생성 · 표시 코드 제거. 배치 좌표와 낙하 금지 영역은 그대로. 스킬 관련 테스트 15개 통과 (실패 0). 적용 후 캡처 갱신 (after/C_all.png). 보고서에 추가 수정 한 줄 기록.
 **Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)
+
+---
+
+## PLAY-FIX-01-P05-02 HUD 위치를 벽 쪽으로 이동
+**Timestamp**: 2026-12-18T09:30:00+09:00
+**User Input**: "조금만 아래와 오른쪽으로 가능한가? 좀더 벽으로 붙게"
+**AI Response**: active_skill_bar.gd 기준점 (1240, 608) → (1250, 616). 낙하 금지 영역은 기준점에 따라 같이 이동. 스킬 관련 테스트 15개 통과 (실패 0). 캡처 갱신 (after/C_all.png), 보고서 기준점 수정.
+**Context**: PLAY-FIX-01-P05-02 후속 수정 (UI 요청)
