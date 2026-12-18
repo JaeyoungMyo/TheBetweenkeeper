@@ -95,6 +95,7 @@ func _ready() -> void:
 	_build_sleep()
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
+	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
 	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("최후의 야근! %d초 안에 바닥을 정리하고 선반에 넣으세요" % ceili(sec), Color(1, 0.8, 0.3)))
@@ -552,6 +553,17 @@ func _on_intake(count: int, kinds: Array) -> void:
 		_intake_open = last_delay + INTAKE_FLIGHT + 0.3
 
 
+## STEP-04-R01: 전투 종료 · 던전 클리어 SP 가 실제 지급된 직후 (같은 0.3초 창이면 합산된다)
+func _on_dm_sp_granted(n: int) -> void:
+	if room != null:
+		room.sp_grant(n)
+
+
+func _on_village_sp_granted(n: int) -> void:
+	if room != null:
+		room.sp_grant(n)
+
+
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		_delivery_success_count += 1
@@ -1005,7 +1017,7 @@ func _open_village() -> void:
 	if village == null:
 		village = VillageFlow.new(DungeonManager.delivery, Callable(self, "_place_floor"))
 		village.sell_finished.connect(_on_sell_finished)
-		village.sp_granted.connect(func(n: int) -> void: room.sp_grant(n))  # STEP-04: 판매 SP 실제 지급마다 공통 연출
+		village.sp_granted.connect(_on_village_sp_granted)  # STEP-04: 판매 SP 실제 지급마다 공통 연출
 		village.rejected.connect(_on_sell_rejected)
 	_village_active = true
 	_village_close_timer = 0.0

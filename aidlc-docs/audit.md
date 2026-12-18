@@ -7208,3 +7208,9 @@ git diff --check 실행.
 **User Input**: "UI-FEEDBACK-01-STEP-04 SP 획득 연출 공통화 개발 지시서" (개발 착수 승인, master 병합 별도 승인)
 **AI Response**: scripts/ui/sp_gain_fx.gd 신설 (B안 별빛형, 0.3초 합산, 보자기 개방 시 미출력). 지혜 · 영감 · 퀘스트 성공 · 마을 판매(+1 실제 지급마다) 에 연결, 기존 영감 팝업과 지혜 · 퀘스트 성공 문구 제거. 전투 종료 +1 · 던전 클리어 +5 는 변경 없음 (팀장 확인 대기). 지급 로직 변경 없음. master 병합 안 함.
 **Context**: 기능 변경 (연출), patch 버전 0.19.50
+
+## SP 연출 R01 수정 (UI-FEEDBACK-01-STEP-04-R01)
+**Timestamp**: 2026-12-19T10:00:00+09:00
+**User Input**: "UI-FEEDBACK-01-STEP-04-R01 수정 및 추가 검수 지시서" (수정 착수 승인, master 병합 보류)
+**AI Response**: 전투 종료 +1 · 던전 클리어 +5 SP 실제 지급 시 DungeonManager.sp_granted 로 공통 연출 연결 (지급량 유지). 보자기 개방 시 sp_fx.clear() 로 재생 중 연출 · 대기 합산 즉시 제거. 상승 거리는 제품 40px, 비교용 rise 변수만 추가. master 병합 안 함.
+**Context**: 기능 변경 (연출 적용 범위 확장, 개방 시 즉시 정리), patch 버전 0.19.51

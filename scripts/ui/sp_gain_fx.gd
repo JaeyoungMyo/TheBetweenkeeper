@@ -7,7 +7,7 @@ extends Node2D
 const MERGE_SEC := 0.3  # 연속 획득 합산 창
 const NUMBER_SEC := 0.8  # 숫자 지속
 const STAR_SEC := 0.65  # 별빛 지속
-const RISE := 40.0  # 숫자 상승 거리 (미확정 수치: 기존 연출 26px 보다 넉넉하게, 결과보고서에 명시)
+const RISE := 40.0  # 숫자 상승 거리 (대표 비교 검수 후 확정. 제품 값은 40px 유지)
 const MAX_LIVE := 2  # 동시에 떠 있는 연출 수 (무분별한 중첩 방지)
 const TEXT_COLOR := Color("#FFDA69")
 const OUTLINE_COLOR := Color("#4A2C12")
@@ -19,6 +19,8 @@ const TOP_MARGIN := 40.0  # 상단 HUD 아래 여유 (이보다 위면 캐릭터
 
 ## 마지막 합산 결과 (테스트 · 디버그 확인용)
 var last_batch := 0
+## 상승 거리 (px). 제품은 RISE 기본값을 쓴다. 비교 검수 임시 환경에서만 바꾼다
+var rise := RISE
 var _pending := 0
 var _pending_pos := Vector2.ZERO
 var _merge_left := 0.0
@@ -119,7 +121,7 @@ func _spawn(n: int, at: Vector2) -> void:
 	var tween := root.create_tween()
 	tween.tween_property(root, "scale", Vector2(1.12, 1.12), 0.12).set_trans(Tween.TRANS_BACK)
 	tween.tween_property(root, "scale", Vector2.ONE, 0.08)
-	tween.parallel().tween_property(root, "position:y", at.y - RISE, NUMBER_SEC)
+	tween.parallel().tween_property(root, "position:y", at.y - rise, NUMBER_SEC)
 	tween.parallel().tween_property(root, "modulate:a", 0.0, 0.35).set_delay(NUMBER_SEC - 0.35)
 	tween.tween_callback(_finish.bind(root))
 

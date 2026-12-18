@@ -47,3 +47,18 @@ func test_discard_pending_drops_unshown_amount() -> void:
 	f._process(1.0)
 	expect(f.last_batch == 0, "discarded pending is never shown")
 	f.free()
+
+
+func test_default_rise_is_product_value() -> void:
+	var f = _fx()
+	expect(f.rise == 40.0, "product rise stays 40px (comparison values are set only in temporary QA runs)")
+	f.free()
+
+
+func test_clear_drops_pending_without_display() -> void:
+	var f = _fx()
+	f.grant(4, Vector2.ZERO)
+	f.clear()
+	f._process(1.0)
+	expect(f.pending_amount() == 0 and f.last_batch == 0, "clear removes pending batch and shows nothing")
+	f.free()

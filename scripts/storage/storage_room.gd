@@ -978,7 +978,7 @@ func inventory_open() -> bool:
 
 
 func open_inventory() -> void:
-	sp_fx.discard_pending()  # 보자기 개방 중에는 SP 연출을 내지 않는다. 대기 중 합산은 버린다
+	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	inventory.visible = true
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())

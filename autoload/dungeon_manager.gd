@@ -26,6 +26,7 @@ signal boss_started()
 signal midboss_started()
 ## 요청이 시작될 때 판매 (전달) 영역에 있던 아이템: 맵에 무작위로 흩어진다
 signal delivery_scattered(items: Array)
+signal sp_granted(amount: int)  # 전투 종료 · 던전 클리어 SP 가 실제 지급될 때 (STEP-04-R01 연출용, 지급 로직 아님)
 
 var flow := DungeonFlow.new()
 var delivery := DeliverySpace.new()
@@ -178,9 +179,15 @@ func finish_battle() -> void:
 		EconomyManager.ending.record_final_tail(before.floor, before.bag, before.temp, before.portal)
 	var r := flow.finish_battle()
 	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
-	EconomyManager.add_run_sp(MetaService.point_rule("battle_finished"))
+	var battle_sp: int = MetaService.point_rule("battle_finished")
+	EconomyManager.add_run_sp(battle_sp)
+	if battle_sp > 0:
+		sp_granted.emit(battle_sp)
 	if r["completed"]:
-		EconomyManager.add_run_sp(MetaService.point_rule("dungeon_clear"))
+		var clear_sp: int = MetaService.point_rule("dungeon_clear")
+		EconomyManager.add_run_sp(clear_sp)
+		if clear_sp > 0:
+			sp_granted.emit(clear_sp)
 		# 대기열을 먼저 비운다: 던전 끝의 진행 중 퀘스트만 실패하고, 대기 퀘스트는 다음 던전으로 넘어가지 않는다
 		quests.clear_pending()
 		_handle(quests.fail_active())
