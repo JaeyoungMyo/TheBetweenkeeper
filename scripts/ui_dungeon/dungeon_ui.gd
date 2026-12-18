@@ -71,13 +71,6 @@ var _battle_timer := 0.0
 var _gap_timer := 0.0
 var _running := false
 var _shown_quest_text := ""
-## TUT-UI-03-R01: 튜토리얼 요청 패널 전용 행 (아이콘 · 이름 · 수량 · 긴급 제목/시간/게이지). 튜토리얼 씬에서만 쓴다
-var _tut_rows: VBoxContainer
-var _tut_head: Label
-var _tut_timer: Label
-var _tut_gauge: ProgressBar
-var _tut_line_box: VBoxContainer
-var _tut_sig := ""
 var village: VillageFlow = null
 ## 튜토리얼 모드: 상점은 열리지만 다음 던전을 시작하지 않고 튜토리얼에 알린다
 var tutorial_mode := false
@@ -461,8 +454,6 @@ func _show_village() -> void:
 	if FontService.bold != null:
 		_quest_text.add_theme_font_override("normal_font", FontService.bold)
 		_quest_text.add_theme_font_override("bold_font", FontService.bold)
-	if _tut_rows != null:
-		_tut_rows.visible = false
 	_village_end_btn.visible = true
 	var lines := village.list_lines()
 	var list := "
@@ -482,7 +473,6 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	_quest_box.visible = active
 	_village_end_btn.visible = false
 	_hide_head()  # 긴급 요청 제목 · 시간은 아래에서 필요할 때만 다시 보인다
-	_quest_text.remove_theme_constant_override("line_separation")  # 일반 요청은 기존 줄간격
 	# 판매 글꼴 해제: 요청 패널은 기존 글꼴 (튜토리얼 skin 의 bold 는 그대로 둔다)
 	_quest_text.remove_theme_font_override("normal_font")
 	if not tutorial_mode:
@@ -497,90 +487,16 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 			lines.append("[s][color=#888888]✔ %s[/color][/s]" % text)
 		else:
 			lines.append("· " + text)
-	var urgent := q.alarm and q.time_limit > 0.0
-	# 튜토리얼 긴급 요청도 실제 던전 긴급 요청과 같은 모양으로 그린다 (기본 패널 · 같은 자리 · 제목 · 시간 · 품목 줄)
-	_use_plain_quest_look(urgent)
-	if tutorial_mode and _tut_rows != null and not urgent:
-		_show_tut_quest(q, title)
-		return
-	if _tut_rows != null:
-		_tut_rows.visible = false
-		_quest_text.visible = true
-	if urgent:
-		# 긴급 요청: 제목 · 가운데 숫자 시간 · 품목 줄 (안내 문구 없음)
-		_show_head(title, "%d초" % ceili(q.remaining), TITLE_RED)
-		_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
-		_set_gauge(_timer_gauge, q.remaining, q.time_limit)
-		var rows := "\n".join(lines)
-		if rows != _shown_quest_text:
-			_shown_quest_text = rows
-			_quest_text.text = rows
-		return
-	var body := "\n".join(lines) + "\n남은 시간 %d초" % ceili(q.remaining)  # 일반 요청: 변경 없음
-	if body != _shown_quest_text:
-		_shown_quest_text = body
-		_quest_text.text = "[b]%s[/b]\n" % title + body
+	# 모든 요청은 같은 긴급 요청 모양 (실제 던전 · 튜토리얼 공통): 제목 · 가운데 숫자 시간 · 게이지 · 품목 줄
+	_use_plain_quest_look(true)
+	_show_head(title, "%d초" % ceili(q.remaining), TITLE_RED)
+	_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
+	_set_gauge(_timer_gauge, q.remaining, q.time_limit)
+	var rows := "\n".join(lines)
+	if rows != _shown_quest_text:
+		_shown_quest_text = rows
+		_quest_text.text = rows
 
-
-## TUT-UI-03-R01: 튜토리얼 요청 패널 행 표시. 아이템 원본 아이콘 40×40 · 이름 · 현재/필요 수량.
-## 긴급 요청은 제목 · 남은 시간 (24px) · 시간 게이지를 추가한다. 일반 요청에는 타이머를 넣지 않는다. 시간 로직은 건드리지 않고 값만 읽는다
-func _show_tut_quest(q: Quest, title: String) -> void:
-	# 긴급(alarm) 요청만 제목 · 시간 · 게이지를 보인다. 일반 요청은 같은 패널에 아이템 행만 표시
-	var urgent := q.alarm and q.time_limit > 0.0
-	var head := "긴급 요청" if urgent else "일반 요청"
-	var sig := "%s|%s|%d" % [head, str(q.lines), ceili(q.remaining) if urgent else -1]
-	_quest_text.visible = false
-	_tut_rows.visible = true
-	_tut_head.text = ("! 긴급 요청" if urgent else head)
-	_tut_head.add_theme_color_override("font_color", Color("#F2A078") if urgent else Color("#F4EBD8"))
-	_tut_head.add_theme_color_override("font_outline_color", Color("#F2A078") if urgent else Color("#F4EBD8"))
-	_tut_head.add_theme_constant_override("outline_size", 1)  # R04: 굵은 느낌 (테마 굵은 글꼴 없이 외곽선으로 보강)
-	_quest_box.custom_minimum_size = Vector2(254, 0 if urgent else 142)
-	_tut_timer.visible = urgent
-	_tut_gauge.visible = urgent
-	if urgent:
-		_tut_timer.text = "%d초" % ceili(q.remaining)  # 안내 문구 없이 숫자만 (가운데 정렬)
-		_tut_gauge.max_value = q.time_limit
-		_tut_gauge.value = clampf(q.remaining, 0.0, q.time_limit)
-		# R04: 잔여 비율로 색만 바꾼다 (>50% 금색, 20~50% 주황, <20% 적색). 숫자는 20% 미만에서 적색
-		var ratio := q.remaining / q.time_limit if q.time_limit > 0.0 else 0.0
-		var col := Color("#D9AE65") if ratio > 0.5 else (Color("#E89A50") if ratio >= 0.2 else Color("#EF7770"))
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = col
-		fill.set_corner_radius_all(2)
-		_tut_gauge.add_theme_stylebox_override("fill", fill)
-		_tut_timer.add_theme_color_override("font_color", Color("#EF7770") if ratio < 0.2 else Color("#F4EBD8"))
-	if sig == _tut_sig:
-		return
-	_tut_sig = sig
-	for c in _tut_line_box.get_children():
-		c.queue_free()
-	for l: Dictionary in q.lines:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(40, 40)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		# 분류 줄 (cat:무기 등) 은 특정 아이템 그림이 없다. 세부 품목 그림으로 오인되지 않도록 아이콘을 비운다
-		if QuestRules.kind_label(str(l["item_kind"])) == "":
-			var data = load("res://data/items/%s.tres" % str(l["item_kind"]))
-			if data != null and data.has_method("icon"):
-				icon.texture = data.icon()
-		row.add_child(icon)
-		var name_label := Label.new()
-		name_label.text = _name(l["item_kind"])
-		name_label.add_theme_font_size_override("font_size", 20)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
-		var qty := Label.new()
-		qty.text = "%d/%d" % [l["delivered"], l["required"]]
-		qty.add_theme_font_size_override("font_size", 22)
-		if l["delivered"] >= l["required"]:
-			qty.text = "✔ " + qty.text
-			row.modulate = Color(1, 1, 1, 0.5)
-		row.add_child(qty)
-		_tut_line_box.add_child(row)
 
 func _name(kind: String) -> String:
 	var label := QuestRules.kind_label(kind)
@@ -1315,32 +1231,8 @@ func apply_tutorial_skin() -> void:
 	_quest_text.custom_minimum_size = Vector2(222, 0)
 	_quest_text.add_theme_font_size_override("normal_font_size", 20)
 	_quest_text.add_theme_font_size_override("bold_font_size", 20)
-	if FontService.bold != null:  # TUT-PLAY-01-02 T05: 판매 제목 [b] 를 메이플 Bold 로 (테마 기본 bold_font 대신). 공유 텍스트라 긴급 · 일반 요청 제목도 같이 바뀐다
+	if FontService.bold != null:  # TUT-PLAY-01-02 T05: 판매 제목 [b] 를 메이플 Bold 로 (테마 기본 bold_font 대신). 공유 텍스트라 요청 제목도 같이 바뀐다
 		_quest_text.add_theme_font_override("bold_font", FontService.bold)
-	# TUT-UI-03-R01: 행 기반 요청 표시 (튜토리얼 전용). 기존 _quest_text 는 마을 판매 목록에 계속 쓴다
-	_tut_rows = VBoxContainer.new()
-	_tut_rows.add_theme_constant_override("separation", 6)
-	_tut_rows.custom_minimum_size = Vector2(222, 0)
-	_tut_rows.visible = false
-	_tut_head = Label.new()
-	_tut_head.add_theme_font_size_override("font_size", 20)
-	_tut_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목 가운데 정렬
-	_tut_rows.add_child(_tut_head)
-	_tut_timer = Label.new()
-	_tut_timer.add_theme_font_size_override("font_size", 24)
-	_tut_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tut_timer.custom_minimum_size = Vector2(222, 0)
-	_tut_rows.add_child(_tut_timer)
-	_tut_gauge = ProgressBar.new()
-	_tut_gauge.show_percentage = false
-	_tut_gauge.custom_minimum_size = Vector2(222, 10)
-	_tut_rows.add_child(_tut_gauge)
-	_tut_line_box = VBoxContainer.new()
-	_tut_line_box.add_theme_constant_override("separation", 5)  # 품목 줄간격 (4~6px 권장값)
-	_tut_rows.add_child(_tut_line_box)
-	var column := _quest_text.get_parent()
-	column.add_child(_tut_rows)
-	column.move_child(_tut_rows, 0)
 
 
 func _build_hud() -> void:
@@ -1365,7 +1257,7 @@ func _build_hud() -> void:
 	# 마을 판매 끝내기 버튼: 판매 목록 아래 (마우스). 키보드 포커스는 주지 않아 Enter 가 두 번 처리되지 않는다
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)  # 정보 · 버튼 사이 12px (시간 보내기 버튼 상단 여백)
-	# 제목 · 가운데 시간 (긴급 요청 · 마을 판매에서만 보인다). 일반 요청은 이 줄을 쓰지 않는다
+	# 제목 · 가운데 시간 (긴급 요청 · 마을 판매에서만 보인다)
 	_head_label = Label.new()
 	_head_label.visible = false
 	_head_label.custom_minimum_size = Vector2(168, 0)
