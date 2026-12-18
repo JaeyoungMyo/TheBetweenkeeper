@@ -7194,5 +7194,5 @@ git diff --check 실행.
 ## 용사 휴식 Enter 시간 보내기 수정
 **Timestamp**: 2026-12-18T12:00:00+09:00
 **User Input**: "마을 판매 시간보내기는 엔터로 되는데 용사 휴식에 시간보내기는 엔터가 안됨"
-**AI Response**: 원인: 마을 판매는 dungeon_ui.gd 의 _process 에서 village_skip (Enter) 을 처리하지만, 용사 휴식 (SLEEP) 상태에는 Enter 처리가 없었다 (버튼 클릭만 wake_up 을 부른다). 수정: SLEEP 상태에서 village_skip 이 눌리면 flow.wake_up() 을 호출 (버튼과 같은 동작, GrowthUi 가 열려 있으면 무시).
-**Context**: 결함 수정, 버전 0.19.41 patch
+**AI Response**: 원인: 마을 판매는 dungeon_ui.gd 의 _process 에서 village_skip (Enter) 을 처리하지만, 용사 휴식 (SLEEP) 상태에는 Enter 처리가 없었다 (버튼 클릭만 wake_up 을 부른다). 수정: SLEEP 상태에서 village_skip 이 눌리면 DungeonUi._unhandled_input 에서 flow.wake_up() 을 호출 (버튼과 같은 동작, 증강 선택 등이 먼저 쓴 Enter 는 무시됨).
+**Context**: 결함 수정, 버전 0.19.42 patch

@@ -184,9 +184,6 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	var flow := DungeonManager.flow
-	# 용사 휴식 중 Enter: 마을 판매 Enter 와 같게 바로 깨운다 (시간 보내기 버튼과 같은 동작)
-	if flow.state == DungeonFlow.State.SLEEP and Input.is_action_just_pressed("village_skip") and not GrowthUi.any_open:
-		flow.wake_up()
 	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
 	if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 		return
@@ -204,6 +201,15 @@ func _process(delta: float) -> void:
 			_gap_timer -= delta
 			if _gap_timer <= 0.0:
 				_begin_battle()
+
+
+## 용사 휴식 중 Enter: 시간 보내기 버튼과 같게 바로 깨운다. 증강 선택 등이 먼저 쓴 입력은 여기 오지 않는다
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("village_skip") or event.is_echo():
+		return
+	if DungeonManager.flow.state == DungeonFlow.State.SLEEP and not GrowthUi.any_open:
+		DungeonManager.flow.wake_up()
+		get_viewport().set_input_as_handled()
 
 
 func _refresh_hud() -> void:
