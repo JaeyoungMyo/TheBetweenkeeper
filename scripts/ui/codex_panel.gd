@@ -17,6 +17,8 @@ const SCROLL_DESC := {
 	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
 }
 const AUGMENT_ICON_DIR := "res://art/ui/augment_v22/icons/"
+## P14 R03 도감 프롤로그 · 엔딩 그림 (art/ui/codex_ending/<키>.png). 프롤로그 키는 PRO. T00 은 승인 전이라 파일을 두지 않는다 (이름만 보인다)
+const CODEX_ENDING_ICON_DIR := "res://art/ui/codex_ending/"
 const CELL := 64.0
 const COLUMNS := 9
 const GOLD := Color(1, 0.92, 0.65)
@@ -234,7 +236,7 @@ func refresh() -> void:
 		_summary.text = "프롤로그  다시 보기"
 		# 엔딩 탭과 같은 정사각형 칸 1개. 상세 패널의 다시 보기 버튼이 재생을 연다
 		_entries = [{"key": "prologue", "kind": "prologue", "got": true, "group": "", "name": "프롤로그",
-			"tag": "언제든 다시 볼 수 있어요", "tag_color": LAVENDER, "desc": "", "tex": null, "drawn": "",
+			"tag": "언제든 다시 볼 수 있어요", "tag_color": LAVENDER, "desc": "", "tex": _codex_ending_tex("PRO"), "drawn": "",
 			"name_only": true, "cell": "프롤로그", "edge": Color(0.78, 0.6, 0.3), "index": 0}]
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
@@ -309,7 +311,7 @@ func _build_entries() -> Array:
 					desc = str(x["monologue"])
 				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "", "name": shown,
 					"tag": "기억 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
-					"cell": "기억" if is_frag else shown, "tex": null, "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
+					"cell": "기억" if is_frag else shown, "tex": null if is_frag else _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
 
 
@@ -358,6 +360,12 @@ func _magic_tex(id: String) -> Texture2D:
 ## V2.2 증강 그림: 오퍼 카드와 같은 폴더 (art/ui/augment_v22/icons/<id>.png). 없으면 이름만 보인다
 func _augment_tex(id: String) -> Texture2D:
 	var p := AUGMENT_ICON_DIR + id + ".png"
+	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
+
+
+## 엔딩 · 프롤로그 그림 (없으면 null: 칸에 이름을 쓴다). 칸과 상세 패널은 얻은 항목에만 이 그림을 쓴다
+func _codex_ending_tex(key: String) -> Texture2D:
+	var p := CODEX_ENDING_ICON_DIR + key + ".png"
 	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
 
 
@@ -594,7 +602,9 @@ func _replay_ready(b: Button) -> bool:
 func _show_ending_detail(e: Dictionary) -> void:
 	var got: bool = e.get("got", false)
 	_d_prologue.visible = false
-	_d_icon.texture = null
+	# 얻은 엔딩만 그림을 보인다. 미획득은 물음표 (그림 · 이름 비공개)
+	var tex: Texture2D = e.get("tex") if got else null
+	_d_icon.texture = tex
 	_d_drawn.visible = false
 	_d_q.visible = not got
 	_d_name.text = str(e.get("name", ""))
@@ -607,10 +617,11 @@ func _show_ending_detail(e: Dictionary) -> void:
 
 ## 프롤로그 탭 카드: 기록과 무관한 읽기 전용 안내
 func _show_prologue_detail() -> void:
-	_d_icon.texture = null
+	var pro := _codex_ending_tex("PRO")
+	_d_icon.texture = pro
 	_d_drawn.visible = false
 	_d_q.visible = false
-	_d_prologue.visible = true
+	_d_prologue.visible = pro == null
 	_d_name.text = "프롤로그"
 	_d_tag.text = "언제든 다시 볼 수 있어요"
 	_d_tag.add_theme_color_override("font_color", LAVENDER)

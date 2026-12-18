@@ -26,3 +26,12 @@ func test_codex_totals_come_from_data() -> void:
 	expect(panel._all_items().size() == 77, "item kinds total 77")
 	expect(panel._load_augments().size() == 42, "augment total is read from augments_v22.json (V2.2 42)")
 	panel.free()
+
+
+## P14 R03: 프롤로그 (PRO) 와 승인된 엔딩 그림 7종 (G00 · N00 · H01~H05) 이 있고, T00 은 승인 전이라 그림이 없다
+func test_codex_ending_icons_map_approved_set_only() -> void:
+	var panel = load("res://scripts/ui/codex_panel.gd").new()
+	for key in ["PRO", "G00", "N00", "H01", "H02", "H03", "H04", "H05"]:
+		expect(panel._codex_ending_tex(key) != null, "codex icon exists: %s" % key)
+	expect(panel._codex_ending_tex("T00") == null, "T00 has no codex icon until approved")
+	panel.free()
