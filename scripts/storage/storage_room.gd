@@ -755,6 +755,11 @@ func _update_find_highlight(delta: float) -> void:
 		_clear_find_highlight()
 
 
+## 같은 아이템 찾기 (마법 1번) 가 지금 노랗게 칠한 아이템인지 (요청 물건 표시가 이 칠을 지우지 않게 한다)
+func is_find_highlighted(v: Node2D) -> bool:
+	return _find_views.has(v)
+
+
 func _clear_find_highlight() -> void:
 	for v in _find_views:
 		if is_instance_valid(v):
