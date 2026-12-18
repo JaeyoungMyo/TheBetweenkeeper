@@ -399,6 +399,9 @@ func _build_ui() -> void:
 	growth.name = "GrowthUi"
 	growth.room = self
 	add_child(growth)
+	# 증강 제안이 열리면 주문서 아이콘 툴팁을 끈다 (화면 위에 남지 않게, PLAY-FIX-01-P01-R01)
+	growth.opened.connect(_set_magic_tips.bind(false))
+	growth.closed.connect(_set_magic_tips.bind(true))
 	if OS.is_debug_build():
 		var debug := DebugMenu.new()
 		debug.name = "DebugMenu"
@@ -1611,9 +1614,20 @@ func _update_magic_label() -> void:
 		var icon: MagicIcon = line.get_node("Icon")
 		var label: Label = line.get_node("Text")
 		icon.set_state(float(r["frac"]), bool(r["good"]), String(r["id"]))
+		icon.set_tip_enabled(not GrowthUi.any_open)
 		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
 		label.visible = _magic_text_left > 0.0  # 글은 2초만, 아이콘은 계속 보인다
 		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
+
+
+## 주문서 지속 효과 아이콘의 마우스 툴팁을 켜고 끈다 (증강 제안 화면 동안 끔)
+func _set_magic_tips(on: bool) -> void:
+	if magic_box == null:
+		return
+	for line in magic_box.get_children():
+		var icon := line.get_node_or_null("Icon") as MagicIcon
+		if icon != null:
+			icon.set_tip_enabled(on)
 
 
 ## 주문서 발동 (SCR-02, SCR-03): 지속 효과는 MagicService 가, 즉시 효과는 여기서 처리한다

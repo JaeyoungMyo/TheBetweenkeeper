@@ -30,6 +30,8 @@ var frac := 1.0
 var good := true
 ## 효과 id (ScrollEffects.EFFECTS). 툴팁 이름 · 적용 효과 설명의 원본
 var effect_id := ""
+## 툴팁을 켠 상태인지 (증강 제안 화면 동안 끔, PLAY-FIX-01-P01-R01)
+var tip_enabled := true
 var _texture: Texture2D = null
 
 
@@ -54,11 +56,29 @@ func set_state(f: float, is_good: bool, id: String = "") -> void:
 	good = is_good
 	if id != effect_id:
 		effect_id = id
-		tooltip_text = tooltip_name(id) + "\n" + tooltip_effect(id) if id != "" else ""
+		_refresh_tooltip()
 	if id != "" and ICON_FILES.has(id):
 		var path := ICON_DIR + String(ICON_FILES[id]) + ".png"
 		_texture = load(path) if ResourceLoader.exists(path) else null
 	queue_redraw()
+
+
+## 툴팁을 켜거나 끈다. 끌 때는 마우스를 받지 않아 열려 있던 툴팁도 같이 닫힌다 (화면 위 잔류 방지)
+func set_tip_enabled(on: bool) -> void:
+	tip_enabled = on
+	mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_IGNORE
+	_refresh_tooltip()
+	if not on and is_visible_in_tree():
+		# 열려 있던 툴팁은 숨김 전환으로만 닫힌다 (같은 프레임에 되돌려 화면에는 변화가 없다)
+		hide()
+		show()
+
+
+func _refresh_tooltip() -> void:
+	var text := ""
+	if tip_enabled and effect_id != "":
+		text = tooltip_name(effect_id) + "\n" + tooltip_effect(effect_id)
+	tooltip_text = text
 
 
 ## 툴팁 제목: 주문서 효과 이름 (데이터: ScrollEffects). 모르는 id 는 빈 문자열
