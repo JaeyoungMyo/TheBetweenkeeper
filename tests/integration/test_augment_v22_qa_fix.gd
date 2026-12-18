@@ -236,21 +236,21 @@ func test_r06_holds_and_delivers_one_intake() -> void:
 
 func test_debug_catalog_f1_escape_and_close() -> void:
 	var room = _game()
-	var debug = room.find_child("DebugMenu", true, false)
+	var debug = DebugHub.menu
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_F1
 	event.pressed = true
-	debug._input(event)
+	debug._shortcut_input(event)
 	expect(debug.panel.visible and not debug._v22_panel.visible, "F1 opens the base panel")
 	debug._v22_toggle()
 	expect(not debug.panel.visible and debug._v22_panel.visible, "catalog hides the base panel")
 	event.physical_keycode = 0
 	event.keycode = KEY_ESCAPE
-	debug._input(event)
+	debug._shortcut_input(event)
 	expect(debug.panel.visible and not debug._v22_panel.visible, "ESC returns from the catalog to the base panel")
 	debug._v22_toggle()
 	event.physical_keycode = KEY_F1
-	debug._input(event)
+	debug._shortcut_input(event)
 	expect(not debug.panel.visible and not debug._v22_panel.visible, "F1 from catalog closes the complete debug UI")
 	room.free()
 

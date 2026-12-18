@@ -53,8 +53,6 @@ func _ready() -> void:
 	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
 	var first := 1 if _rows[0].disabled else 0
 	_rows[first].call_deferred("grab_focus")
-	if OS.is_debug_build():
-		_open_debug()
 
 
 func _fit_layout() -> void:
@@ -277,16 +275,6 @@ func _continue() -> void:
 func _tutorial() -> void:
 	GameSession.continue_requested = false
 	get_tree().change_scene_to_file(TUTORIAL_SCENE)
-
-
-## 디버그 메뉴 (디버그 빌드만): F1 으로 메인 화면에서도 연다. 목록 버튼은 없다 (0.15.15)
-func _open_debug() -> void:
-	if get_node_or_null("DebugMenu") != null:
-		return
-	var d := DebugMenu.new()
-	d.name = "DebugMenu"
-	d.menu_mode = true
-	add_child(d)
 
 
 func _quit() -> void:

@@ -35,24 +35,28 @@ func test_main_menu_has_options_and_continue_depends_on_save() -> void:
 
 
 func test_debug_menu_opens_from_main_menu() -> void:
-	# 디버그 빌드: F1 으로 메인 메뉴에서도 디버그 메뉴 (판 시작 · 초기화) 를 연다. 방이 없어도 된다. 버튼은 없다
+	# 디버그 빌드: 전역 DebugHub 의 F1 메뉴가 메인 메뉴에서도 같은 목록으로 열린다. 방이 없어도 된다
 	if not OS.is_debug_build():
 		return
 	var menu = load("res://scenes/main_menu.tscn").instantiate()
 	tree.root.add_child(menu)
 	await tree.process_frame
-	var dbg = menu.get_node("DebugMenu")
-	expect(not dbg.panel.visible, "debug panel starts hidden")
-	dbg.panel.show()
-	expect(dbg.panel.visible and dbg.menu_mode, "debug menu opens in main menu (F1 toggles the same panel)")
-	# END-01-03: 엔딩 모두 해금 (임시) 버튼 1개 추가에 따라 5개. 그 밖의 버튼 추가는 허용하지 않는다
-	# 엔딩 검수 버튼 8개 (G00 · N00 · H01~H05 · T00 비활성) 가 추가되어 메뉴 안 버튼은 13개. 그 밖의 버튼 추가는 허용하지 않는다
-	var buttons := 0
-	for c in dbg._box.get_children():
-		if c is Button:
-			buttons += 1
-	expect(buttons == 13, "menu-safe actions (디버그 던전 · SP · 도감 · 엔딩 모두 해금 · 엔딩 검수 8 · 완전 초기화) (%d)" % buttons)
+	var dbg = DebugHub.menu
+	expect(dbg != null and not dbg.panel.visible, "global debug menu exists and starts hidden")
+	expect(get_tree_count_debug_menus() == 1, "exactly one global debug menu (no per-scene copy)")
+	dbg.on_scene_changed(menu)
+	expect(dbg.room == null, "main menu has no room (ability notices only)")
+	var buttons: Array = dbg.panel.find_children("*", "Button", true, false)
+	# 25 = 01 게임 진행 4 · 02 아이템 6 · 03 성장 4 · 04 도감 2 · 05 엔딩 8 (T00 비활성) · 06 초기화 1
+	expect(buttons.size() == 25, "25 buttons in the unified menu (%d)" % buttons.size())
 	menu.free()
+
+
+func get_tree_count_debug_menus() -> int:
+	var n := 0
+	for c in tree.root.get_children():
+		n += c.find_children("*", "DebugMenu", true, false).size()
+	return n
 
 
 func _under_debug(n: Node) -> bool:

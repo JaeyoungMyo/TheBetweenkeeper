@@ -402,11 +402,7 @@ func _build_ui() -> void:
 	# 증강 제안이 열리면 주문서 아이콘 툴팁을 끈다 (화면 위에 남지 않게, PLAY-FIX-01-P01-R01)
 	growth.opened.connect(_set_magic_tips.bind(false))
 	growth.closed.connect(_set_magic_tips.bind(true))
-	if OS.is_debug_build():
-		var debug := DebugMenu.new()
-		debug.name = "DebugMenu"
-		debug.room = self
-		add_child(debug)
+	# F1 디버그 메뉴는 전역 DebugHub (autoload) 가 맡는다 (장면별 생성 없음)
 
 
 ## 들고 있거나 선반에 있는 아이템을 플레이어 발 아래 바닥에 떨어뜨린다

@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="아공간 관리인"
-config/version="0.19.43"
+config/version="0.19.44"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Compatibility")
 
@@ -19,6 +19,7 @@ DungeonManager="*res://autoload/dungeon_manager.gd"
 SaveService="*res://autoload/save_service.gd"
 KeyboardOnly="*res://autoload/keyboard_only.gd"
 MetaService="*res://autoload/meta_service.gd"
+DebugHub="*res://autoload/debug_hub.gd"
 SettingsService="*res://autoload/settings_service.gd"
 BgmService="*res://autoload/bgm_service.gd"
 MagicService="*res://autoload/magic_service.gd"

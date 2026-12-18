@@ -126,7 +126,10 @@ func test_menu_keys_open_and_close() -> void:
 	for c in tree.root.get_children():
 		if c != room and c.has_node("PauseMenu"):
 			c.free()
-	var debug = room.get_node("DebugMenu")
+	var debug = DebugHub.menu
+	# 전역 메뉴는 앞선 테스트가 열어 둘 수 있다. 시작 상태를 닫힘으로 맞춘다
+	debug.panel.hide()
+	debug._v22_panel.hide()
 	await _key(KEY_F1)
 	await _frames(2)
 	expect(debug.panel.visible, "F1 opens debug menu")

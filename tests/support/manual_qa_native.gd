@@ -134,7 +134,7 @@ func _run() -> void:
 	print("MOUSE_PICK ", e.augments.has(last_offer))
 	print("HUD_RESTORE ", ui.get("_progress").visible and not room.growth.panel.visible)
 	await _tap(KEY_F1)
-	var dbg := room.get_node("DebugMenu")
+	var dbg := DebugHub.menu
 	dbg._v22_toggle()
 	dbg._v22_grant("M01")
 	await process_frame

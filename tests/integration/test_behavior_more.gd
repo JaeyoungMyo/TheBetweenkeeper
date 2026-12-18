@@ -27,9 +27,9 @@ func _room() -> Node:
 
 
 func _button(room: Node, text: String) -> Button:
-	var dbg = room.get_node("DebugMenu")
-	for b in dbg._box.get_children():
-		if b is Button and b.text == text:
+	var dbg = DebugHub.menu
+	for b in dbg.panel.find_children("*", "Button", true, false):
+		if b.text == text:
 			return b
 	return null
 

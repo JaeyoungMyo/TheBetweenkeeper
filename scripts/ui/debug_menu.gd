@@ -1,31 +1,41 @@
-# F1 디버그 메뉴. 디버그 빌드에서만 동작 (배포 빌드에서는 생성하지 않음)
+# F1 디버그 메뉴. 개발 빌드 전용. DebugHub (autoload) 가 전역으로 하나만 만든다 (장면마다 따로 만들지 않는다).
+# 모든 장면에서 같은 목록을 보인다. 현재 장면에 필요한 객체 (창고 · 던전) 가 없는 기능은 안내만 하고 아무것도 하지 않는다.
 class_name DebugMenu
 extends CanvasLayer
 
 static var handled_escape_frame := -1
 
+## 현재 장면이 창고 (StorageRoom, 던전 포함) 일 때만 설정된다. 아니면 null
 var room: StorageRoom
-## 메인 메뉴에서 열면 true (room 이 없다)
-var menu_mode := false
 var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
+var _grid: GridContainer
+var _status := Label.new()
+var _first_button: Button
+var _reset_dialog := ConfirmationDialog.new()
 ## 엔딩 검수 진입 ID 순서 (데이터 기준 공식 제목은 EndingCodex.ending_name). T00 은 원화 전까지 비활성
 const ENDING_QA_IDS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
 const ENDING_QA_SCENE := "res://scenes/ending/ending.tscn"
 const T00_DISABLED_REASON := "T00: 원화 · 구현 준비 전까지 비활성"
+const COL_W := 250.0
 
 
 func _ready() -> void:
-	layer = 3
-	panel.position = Vector2(230, 70)
-	# 1280x720 에서 잘리지 않도록 버튼 목록은 스크롤 안에 둔다 (높이 상한 600)
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	panel.position = Vector2(160, 40)
+	# 1280x720 에서 잘리지 않도록 목록은 스크롤 안에 둔다 (2열)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(340, 600)
+	scroll.custom_minimum_size = Vector2(540, 560)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_box.add_theme_constant_override("separation", 6)
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_box)
-	panel.add_child(scroll)
+	var wrap := VBoxContainer.new()
+	wrap.add_child(scroll)
+	_status.add_theme_color_override("font_color", Color(1, 0.8, 0.3))
+	wrap.add_child(_status)
+	panel.add_child(wrap)
 	panel.hide()
 	add_child(panel)
 	_v22_init()
@@ -37,152 +47,214 @@ func _ready() -> void:
 	_banner.offset_top = -22
 	_banner.hide()
 	add_child(_banner)
-	# 기능 목록 분류 (정리 후): 진행 · 판 / 아이템 · 요청 / 성장 · 스킬 / 엔딩 · 검수 / 초기화
-	if menu_mode:
-		# 메인 메뉴에서 연 것: 방 (창고) 이 없으므로 판을 시작하거나 초기화하는 것만 쓴다
-		_group("진행 · 판")
-		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
-		_group("성장 · 도감")
-		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
-		_add("도감 모두 채우기 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각)", fill_codex_all)
-		# 엔딩 임시 해금: 메모리 전용 (재시작 · 완전 초기화 때 해제). 저장 · 실제 획득 · 판정에 영향 없음
-		_add("엔딩 모두 해금 (임시 · 재시작 시 초기화)", func() -> void: EndingCodex.debug_all_unlocked = true)
-		_build_ending_qa()
-		_group("초기화")
-		_add("완전 초기화 (메인 메뉴로)", full_reset)
-	else:
-		_build_room_actions()
-
-
-## 창고 (방) 안에서 쓰는 테스트 버튼
-func _build_room_actions() -> void:
-		_group("진행 · 판")
-		# 디버그 던전 (새 판): SP 300, 바닥 아이템 8개로 시작한다
-		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
-		_add("테스트 종료 (일반 데이터로 메인 메뉴)", _end_debug_play)
-		_add("쓰러짐 발생 (낙하 테스트)", func() -> void: DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1))
-		_add("마을 방문 열기", func() -> void: room.find_child("DungeonUi", true, false)._on_village_visit())
-		_add("증강 선택창 열기 (던전 끝 제안)", open_growth_offer)
-		_group("아이템 · 요청")
-		_add("아이템 1개 생성", func() -> void: spawn(1))
-		_add("아이템 10개 생성", func() -> void: spawn(10))
-		_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
-		_add("퀘스트 발생", func() -> void: DungeonManager.debug_spawn_quest())
-		_add("바닥 아이템 모두 제거", clear_floor)
-		_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
-		_group("성장 · 스킬")
-		_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
-		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
-		_add("증강 테스트 (V2.2) 창 열기", _v22_toggle)
-		_build_ending_qa()
-		# 완전 초기화: 스킬 · 환생 · 도감 · 저장 · 튜토리얼 표시를 모두 처음으로 (메인 메뉴로 돌아간다)
-		_group("초기화")
-		_add("완전 초기화 (메인 메뉴로)", full_reset)
-
-
-## 엔딩 검수: 엔딩 ID 를 골라 실제 엔딩 연출 (ending.tscn) 으로 들어간다. 도감 다시 보기로 대체하지 않는다.
-## 진입 때 실제 메타 저장 경로 (MetaService.bank 의 grants) 로 해당 엔딩을 도감에 기록한다 (디버그 판 · 임시 해금과 무관)
-func _build_ending_qa() -> void:
-	_group("엔딩 · 검수")
-	for id in ENDING_QA_IDS:
-		var label := "%s · %s" % [id, EndingCodex.ending_name(id)]
-		if id == "T00":
-			_add_disabled(label, T00_DISABLED_REASON)
-		else:
-			_add(label, enter_ending.bind(id))
-
-
-## 엔딩 검수 진입. 판정 · 조건 · 우선순위는 건드리지 않고, 요청한 엔딩 한 개를 재생한다 (source "debug": 크레딧 없이 메뉴로 복귀)
-func enter_ending(id: String) -> void:
-	var meta: Node = get_tree().root.get_node("MetaService")
-	# 실제 정산 지급과 같은 경로. run_id 는 0 이 아니어야 하고 같은 판 중복 지급은 막힌다
-	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
-	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
-	if not ok:
-		# 저장 실패 · 이미 기록된 엔딩 (bank 는 이미 있는 항목을 다시 넣지 않는다)
-		if not (id in meta.codex_endings):
-			push_warning("디버그 엔딩 기록 저장 실패: %s" % id)
-	EndingPlayback.request = {"id": id, "source": "debug", "full": true}
-	get_tree().paused = false
-	get_tree().change_scene_to_file(ENDING_QA_SCENE)
-
-
-func _group(title: String) -> void:
-	var head := Label.new()
-	head.text = "── %s ──" % title
-	head.add_theme_color_override("font_color", Color(1, 0.8, 0.3))
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_child(head)
-
-
-func _add_disabled(text: String, reason: String) -> void:
-	var b := Button.new()
-	b.text = text
-	b.disabled = true
-	b.tooltip_text = reason
-	_box.add_child(b)
-	var why := Label.new()
-	why.text = "  ↳ " + reason
-	why.add_theme_font_size_override("font_size", 12)
-	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_child(why)
+	_reset_dialog.title = "완전 초기화"
+	_reset_dialog.dialog_text = "실제 세이브, SP, 영구 진행, 도감, 튜토리얼 · 프롤로그 표시가 모두 삭제됩니다.\n대표의 실제 세이브가 있는 상태에서는 실행하지 마세요."
+	_reset_dialog.ok_button_text = "초기화 실행"
+	_reset_dialog.cancel_button_text = "취소"
+	_reset_dialog.confirmed.connect(full_reset)
+	add_child(_reset_dialog)
+	_build_menu()
 
 
 func _process(_delta: float) -> void:
 	_banner.visible = DebugPlay.active
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_menu"):
-		var was_open := panel.visible or _v22_panel.visible
-		_v22_panel.hide()
-		panel.visible = not was_open
-	elif event.is_action_pressed("ui_cancel") and (panel.visible or _v22_panel.visible):
-		handled_escape_frame = Engine.get_process_frames()
-		if _v22_panel.visible:
-			_close_v22()
-		else:
-			panel.hide()
-	else:
-		return
-	get_viewport().set_input_as_handled()
+## 장면이 바뀌면 호출 (DebugHub). 창고 · 던전이면 room 을 잡고, 메뉴 · 보조 창은 닫는다
+func on_scene_changed(scene: Node) -> void:
+	room = scene as StorageRoom
+	panel.hide()
+	_v22_panel.hide()
+	_status.text = ""
 
 
-func _add(text: String, action: Callable) -> void:
+## 기능 목록 (정리 확정안, 25개 = 비활성 T00 포함)
+func _build_menu() -> void:
+	_group("01 게임 진행")
+	_add("디버그 던전 시작 (새 판)", start_debug_dungeon, "SP 300, 바닥 아이템 8개로 새 판")
+	_add("테스트 종료 (메인 메뉴)", _end_debug_play, "일반 데이터로 메인 메뉴")
+	_add("마을 방문 열기", village_visit, "창고 · 던전 장면에서만")
+	_add("쓰러짐 발생 (낙하 테스트)", collapse_test, "창고 · 던전 장면에서만")
+	_group("02 아이템 및 요청")
+	_add("아이템 1개 생성", func() -> void: spawn(1), "창고 · 던전 장면에서만")
+	_add("아이템 10개 생성", func() -> void: spawn(10), "창고 · 던전 장면에서만")
+	_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
+	_add("퀘스트 발생", quest_test, "창고 · 던전 장면에서만")
+	_add("바닥 아이템 모두 제거", clear_floor, "창고 · 던전 장면에서만")
+	_add("바닥 기준 직전까지 채우기", fill_floor_to_limit, "창고 · 던전 장면에서만")
+	_group("03 성장 및 증강")
+	_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
+	_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
+	_add("증강 테스트 (V2.2)", _v22_toggle, "증강 카드 목록 창")
+	_add("증강 선택창 열기", open_growth_offer, "던전 끝 제안 · 창고 장면에서만")
+	_group("04 도감 검수")
+	_add("도감 모두 채우기", fill_codex_all, "아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각 (영구 저장)")
+	_add("엔딩 모두 해금 (임시)", func() -> void: EndingCodex.debug_all_unlocked = true, "메모리 전용 · 재시작 시 초기화")
+	_group("05 엔딩 검수")
+	_build_ending_qa()
+	_group("06 데이터 관리")
+	_add("완전 초기화", _confirm_reset, "실제 세이브 · 영구 진행 삭제 (확인 창)")
+
+
+func _group(title: String) -> void:
+	var head := Label.new()
+	head.text = "▌ %s" % title
+	head.add_theme_color_override("font_color", Color(1, 0.8, 0.3))
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(head)
+	_grid = GridContainer.new()
+	_grid.columns = 2
+	_grid.add_theme_constant_override("h_separation", 8)
+	_grid.add_theme_constant_override("v_separation", 4)
+	_box.add_child(_grid)
+
+
+func _add(text: String, action: Callable, tip := "") -> Button:
 	var b := Button.new()
 	b.text = text
+	b.custom_minimum_size = Vector2(COL_W, 0)
+	b.tooltip_text = tip if tip != "" else text
 	b.pressed.connect(func() -> void:
 		action.call()
-		if room != null:
+		if room != null and is_instance_valid(room):
 			room.refresh())
-	_box.add_child(b)
+	_grid.add_child(b)
+	if _first_button == null:
+		_first_button = b
+	return b
+
+
+func _add_disabled(text: String, reason: String) -> void:
+	var cell := VBoxContainer.new()
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(COL_W, 0)
+	b.disabled = true
+	b.tooltip_text = reason
+	cell.add_child(b)
+	var why := Label.new()
+	why.text = "↳ " + reason
+	why.add_theme_font_size_override("font_size", 12)
+	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(why)
+	_grid.add_child(cell)
+
+
+## 현재 장면에 창고 · 던전이 없으면 안내만 하고 false
+func _need_room() -> bool:
+	if room == null or not is_instance_valid(room):
+		room = _find_room()
+	if room != null:
+		return true
+	_notice("이 장면에서는 쓸 수 없습니다 (창고 · 던전에서 사용)")
+	return false
+
+
+## 현재 장면 (또는 루트 아래) 에서 창고 · 던전 방을 찾는다. 없으면 null
+func _find_room() -> StorageRoom:
+	var scene := get_tree().current_scene as StorageRoom
+	if scene != null:
+		return scene
+	for c in get_tree().root.get_children():
+		if c is StorageRoom and is_instance_valid(c):
+			return c
+	return null
+
+
+func _notice(text: String) -> void:
+	_status.text = text
+
+
+## ---- 엔딩 검수 ----
+func _build_ending_qa() -> void:
+	for id in ENDING_QA_IDS:
+		var label := "%s · %s" % [id, EndingCodex.ending_name(id)]
+		if id == "T00":
+			_add_disabled(label, T00_DISABLED_REASON)
+		else:
+			_add(label, enter_ending.bind(id), "실제 엔딩 연출로 진입 (도감 기록 반영)")
+
+
+## 엔딩 검수 진입. 판정 · 조건 · 우선순위는 건드리지 않는다.
+## 도감 기록은 실제 메타 지급 경로 (MetaService.bank 의 grants) 로 저장한다 (중복 기록 없음).
+## 재생 source: G00 은 정상 게임오버 (크레딧 없음), 그 밖의 엔딩은 정상 판 클리어 (source clear, 크레딧 표시)
+func enter_ending(id: String) -> void:
+	var meta: Node = get_tree().root.get_node("MetaService")
+	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
+	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
+	if not ok and not (id in meta.codex_endings):
+		_notice("엔딩 기록 저장에 실패했습니다: %s" % id)
+		return
+	var source := "gameover" if id == "G00" else "clear"
+	EndingPlayback.request = {"id": id, "source": source, "full": true}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_QA_SCENE)
+
+
+## ---- 창고 · 던전 안 기능 (room 이 있을 때만) ----
+func village_visit() -> void:
+	if not _need_room():
+		return
+	var dungeon_ui := room.find_child("DungeonUi", true, false)
+	if dungeon_ui == null:
+		_notice("이 장면에서는 마을 방문을 열 수 없습니다")
+		return
+	dungeon_ui._on_village_visit()
+
+
+func collapse_test() -> void:
+	if not _need_room():
+		return
+	DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1)
+
+
+func quest_test() -> void:
+	if not _need_room():
+		return
+	DungeonManager.debug_spawn_quest()
 
 
 func spawn(count: int) -> void:
+	if not _need_room():
+		return
 	for i in count:
 		var id: String = room.ITEM_IDS.pick_random()
 		room.add_item(load("res://data/items/%s.tres" % id), room.player.feet_position())
 
 
 func clear_floor() -> void:
+	if not _need_room():
+		return
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
 			ItemManager.mark_sold(item)
 
 
+## 바닥 아이템을 기준 (40 + 증강 + 스킬) 바로 아래까지 채운다 (한 개 더 생기면 게임오버)
+func fill_floor_to_limit() -> void:
+	if not _need_room():
+		return
+	var need := DungeonManager.floor_limit() - 1 - DungeonManager.floor_count()
+	for i in maxi(0, need):
+		var id: String = room.ITEM_IDS.pick_random()
+		var item = room.add_item(load("res://data/items/%s.tres" % id), room.player.feet_position())
+		item.state = ItemInstance.State.INCOMING
+
+
 ## 증강 선택창 (던전 끝 제안) 을 연다. 고르거나 넘기면 그냥 닫힌다 (판 정산은 하지 않는다)
 func open_growth_offer() -> void:
-	if room == null or room.growth == null:
+	if not _need_room() or room.growth == null:
 		return
 	EconomyManager.refresh_offers()
 	if EconomyManager.offers.is_empty():
-		room.show_message("제안할 증강이 없습니다")
+		_notice("제안할 증강이 없습니다")
 		return
 	panel.hide()
 	room.growth.open_run_end(Callable())
 
 
-## 도감을 모두 채운다 (디버그 전용, 메인 메뉴). 이미 있는 항목은 그대로 두고 빠진 것만 넣은 뒤 한 번 저장한다
+## ---- 도감 · 데이터 ----
+## 도감을 모두 채운다. 이미 있는 항목은 그대로 두고 빠진 것만 넣은 뒤 한 번 저장한다
 func fill_codex_all() -> void:
 	var meta: Node = get_tree().root.get_node("MetaService")
 	for f in DirAccess.get_files_at("res://data/items"):
@@ -208,6 +280,12 @@ func fill_codex_all() -> void:
 		if not (id in meta.ending_fragments):
 			meta.ending_fragments.append(id)
 	meta.save_meta()
+
+
+## 완전 초기화 확인 창 (취소가 기본 선택)
+func _confirm_reset() -> void:
+	_reset_dialog.popup_centered()
+	_reset_dialog.get_cancel_button().grab_focus()
 
 
 ## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 · 프롤로그 시청 표시를 모두 지우고 메인 메뉴로 간다
@@ -240,13 +318,50 @@ func start_debug_dungeon() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
 
 
-## 바닥 아이템을 기준 (40 + 증강 + 스킬) 바로 아래까지 채운다 (한 개 더 생기면 게임오버)
-func fill_floor_to_limit() -> void:
-	var need := DungeonManager.floor_limit() - 1 - DungeonManager.floor_count()
-	for i in maxi(0, need):
-		var id: String = room.ITEM_IDS.pick_random()
-		var item = room.add_item(load("res://data/items/%s.tres" % id), room.player.feet_position())
-		item.state = ItemInstance.State.INCOMING
+func _end_debug_play() -> void:
+	DebugPlay.end()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+## ---- 열기 · 닫기 · 입력 ----
+## F1 토글, ESC 닫기. 메뉴가 열려 있으면 키 입력은 메뉴가 먼저 받고 아래 화면으로 넘기지 않는다.
+## 확인 창이 떠 있으면 확인 창이 입력을 받는다.
+func _shortcut_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if _reset_dialog.visible:
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	var open := panel.visible or _v22_panel.visible
+	# 실제 키 (physical) 를 먼저 본다. 키 코드가 없는 입력은 keycode 로 본다
+	var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	if code == KEY_F1:
+		_v22_panel.hide()
+		if open:
+			panel.hide()
+		else:
+			_open_base()
+	elif code == KEY_ESCAPE and open:
+		handled_escape_frame = Engine.get_process_frames()
+		if _v22_panel.visible:
+			_close_v22()
+		else:
+			panel.hide()
+	elif open:
+		pass  # 메뉴가 열린 동안 나머지 키는 아래 화면 (Enter · 이동 등) 으로 넘기지 않는다
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _open_base() -> void:
+	_status.text = ""
+	panel.show()
+	if _first_button != null:
+		_first_button.call_deferred("grab_focus")
 
 
 ## ---- V2.2 증강 테스트 창 (디버그 빌드 전용, 기능 위주) ----
@@ -286,12 +401,6 @@ func _v22_init() -> void:
 	_v22_panel.add_child(wrap)
 	_v22_panel.hide()
 	add_child(_v22_panel)
-
-
-func _end_debug_play() -> void:
-	DebugPlay.end()
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _v22_toggle() -> void:
@@ -358,4 +467,3 @@ func _v22_rebuild() -> void:
 				var why := Label.new()
 				why.text = "  ↳ " + _v22_reason(id)
 				_v22_box.add_child(why)
-

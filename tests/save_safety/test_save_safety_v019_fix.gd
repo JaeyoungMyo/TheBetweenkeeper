@@ -344,9 +344,7 @@ func test_p1_03_real_main_menu_tab_enter_does_not_continue() -> void:
 	if new_button == null:
 		menu.queue_free()
 		return
-	var debug_layer := menu.get_node_or_null("DebugMenu")
-	if debug_layer != null:
-		debug_layer.free()  # 디버그 빌드 전용 오버레이가 키 입력을 가로채지 않도록 이 테스트에서만 뺀다
+	# 전역 디버그 메뉴는 패널이 닫혀 있으면 키를 가로채지 않는다 (Enter 는 새 게임 버튼으로 간다)
 	new_button.grab_focus()
 	_key(KEY_ENTER)  # 새 게임 → 확인창
 	await _wait(0.3)

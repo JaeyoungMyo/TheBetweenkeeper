@@ -203,7 +203,7 @@ func test_catalog_ui_grant_multiple_disable_and_clear() -> void:
 	var levels := MetaService.levels
 	MetaService.levels = {}
 	_room()
-	var menu := room.get_node("DebugMenu") as DebugMenu
+	var menu := DebugHub.menu as DebugMenu
 	await _tap(KEY_F1)
 	menu._v22_toggle()
 	await tree.process_frame

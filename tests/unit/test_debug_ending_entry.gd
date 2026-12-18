@@ -39,3 +39,19 @@ func test_qa_list_has_all_endings_and_t00_has_disabled_reason() -> void:
 	expect(DebugMenu.ENDING_QA_IDS.size() == 8, "QA list has eight slots")
 	expect("G00" in DebugMenu.ENDING_QA_IDS and "H05" in DebugMenu.ENDING_QA_IDS, "QA list has G00 and H05")
 	expect(DebugMenu.T00_DISABLED_REASON != "", "T00 has a disabled reason")
+
+
+func test_clear_source_shows_credits_and_gameover_does_not() -> void:
+	# R02 §5: 정상 판 클리어 출처 (clear) 는 크레딧을 만들고, 정상 게임오버 (gameover) 는 만들지 않는다
+	var root: Node = Engine.get_main_loop().root
+	EndingPlayback.request = {"id": "N00", "source": "clear", "full": true}
+	var clear_scene: Node = load("res://scenes/ending/ending.tscn").instantiate()
+	root.add_child(clear_scene)
+	expect(clear_scene.get("_credits") != null, "clear source builds credits")
+	clear_scene.queue_free()
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": true}
+	var over_scene: Node = load("res://scenes/ending/ending.tscn").instantiate()
+	root.add_child(over_scene)
+	expect(over_scene.get("_credits") == null, "gameover source has no credits")
+	over_scene.queue_free()
+	EndingPlayback.request = {}
