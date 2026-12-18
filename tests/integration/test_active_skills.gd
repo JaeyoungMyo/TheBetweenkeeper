@@ -359,6 +359,24 @@ func test_auto_sort_a07_path_never_uses_empty_slots() -> void:
 	MetaService.reset_all()
 
 
+func test_auto_sort_a07_rejects_same_category_different_kind() -> void:
+	# P18-QA-01: A07 (same_kind_only) 은 같은 종류만. 같은 카테고리 (무기) 의 다른 종류 칸에는 넣지 않는다
+	var room = await _sort_room()
+	var im = tree.root.get_node("ItemManager")
+	var st: FacilityState = room.shelves[0].state
+	for slot in st.slot_count:
+		st.slot_items[slot].clear()
+	var d = _carry(room, "res://data/items/dagger.tres")
+	im.place_carried(d.instance_id, st, 0)
+	var sword = _carry(room, "res://data/items/sword.tres")
+	var states: Array = [st]
+	var sdata = im.items[sword.instance_id].data
+	expect(im._sort_target(states, sdata, true).is_empty(), "A07 path: sword not sent to dagger (same category) slot")
+	expect(not im._sort_target(states, sdata).is_empty(), "magic 3 path: sword goes to the dagger slot")
+	room.free()
+	MetaService.reset_all()
+
+
 func _all_ids(im, shelves) -> Array:
 	var ids: Array = im.carried_ids.duplicate()
 	for s in shelves:
