@@ -733,7 +733,6 @@ func find_same() -> void:
 	var kind: String = ItemManager.items[ItemManager.carried_ids[0]].data.item_id
 	_clear_find_highlight()
 	var on_floor := 0
-	var on_shelf := 0
 	for v: ItemView in views.values():
 		if v.item.data.item_id != kind or ItemManager.carried_ids.has(v.item.instance_id):
 			continue
@@ -741,10 +740,8 @@ func find_same() -> void:
 			on_floor += 1
 			v.set_find_outline(true)
 			_find_views.append(v)
-		elif v.item.state == ItemInstance.State.STORED:
-			on_shelf += 1
 	_find_left = FIND_SECONDS
-	show_message("같은 아이템: 바닥 %d · 선반 %d (잠시 밝게 표시)" % [on_floor, on_shelf])
+	show_message("같은 아이템: 바닥 %d (잠시 밝게 표시)" % on_floor)
 
 
 func _update_find_highlight(delta: float) -> void:
