@@ -40,6 +40,9 @@ static func _make_rng() -> RandomNumberGenerator:
 	return r
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
+var _head_label: Label  # 패널 제목 (마을 판매 · 긴급 요청). 구분선 위
+var _head_div: MarginContainer  # 제목 하단 1px 구분선
+var _timer_label: Label  # 가운데 정렬 남은 시간 숫자 (안내 문구 없음)
 var _village_end_btn: Button
 var _progress: DungeonProgressBar
 var _zone_glow: Panel
@@ -52,7 +55,8 @@ var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
 var _flash_t := 0.0
-var _sleep_label: Label
+var _sleep_label: Label  # 정리 시간 숫자 (가운데 정렬)
+var _sleep_title: Label  # 수면 제목 (구분선 위)
 var _game_over: ColorRect
 var _game_over_label: Label
 var _battle_timer := 0.0
@@ -62,6 +66,7 @@ var _shown_quest_text := ""
 ## TUT-UI-03-R01: 튜토리얼 요청 패널 전용 행 (아이콘 · 이름 · 수량 · 긴급 제목/시간/게이지). 튜토리얼 씬에서만 쓴다
 var _tut_rows: VBoxContainer
 var _tut_head: Label
+var _tut_div: MarginContainer  # 긴급 요청 제목 하단 구분선
 var _tut_timer: Label
 var _tut_gauge: ProgressBar
 var _tut_line_box: VBoxContainer
@@ -203,7 +208,7 @@ func _refresh_hud() -> void:
 	_sleep.visible = flow.state == DungeonFlow.State.SLEEP
 	_sleep_panel.visible = _sleep.visible
 	if _sleep.visible:
-		_sleep_label.text = "용사가 잠들었습니다\n정리 시간 %d초" % ceili(flow.sleep_left)
+		_sleep_label.text = "%d초" % ceili(flow.sleep_left)
 	_refresh_progress(flow)
 	_refresh_quest()
 
@@ -450,12 +455,11 @@ func _show_village() -> void:
 	var lines := village.list_lines()
 	var list := "
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
-	var body := "남은 시간 %d초
-%s" % [ceili(village.time_left), list]
-	if body != _shown_quest_text:
-		_shown_quest_text = body
-		_quest_text.text = "[b]마을 판매[/b]
-" + body
+	# 제목 · 구분선 · 숫자만 있는 시간 (안내 문구 없음) · 판매 목록 · 시간 보내기 버튼
+	_show_head("마을 판매", "%d초" % ceili(village.time_left))
+	if list != _shown_quest_text:
+		_shown_quest_text = list
+		_quest_text.text = list
 		_quest_box.reset_size.call_deferred()  # 목록이 줄면 창도 줄어든다
 
 
@@ -463,6 +467,7 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	var active := ctrl.is_active()
 	_quest_box.visible = active
 	_village_end_btn.visible = false
+	_hide_head()  # 긴급 요청 제목 · 구분선 · 시간은 아래에서 필요할 때만 다시 보인다
 	# 판매 글꼴 해제: 요청 패널은 기존 글꼴 (튜토리얼 skin 의 bold 는 그대로 둔다)
 	_quest_text.remove_theme_font_override("normal_font")
 	if not tutorial_mode:
@@ -477,10 +482,18 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 			lines.append("[s][color=#888888]✔ %s[/color][/s]" % text)
 		else:
 			lines.append("· " + text)
-	var body := "\n".join(lines) + "\n남은 시간 %d초" % ceili(q.remaining)
 	if tutorial_mode and _tut_rows != null:
 		_show_tut_quest(q, title)
 		return
+	if q.alarm and q.time_limit > 0.0:
+		# 긴급 요청: 제목 · 구분선 · 가운데 숫자 시간 · 품목 줄 (안내 문구 없음)
+		_show_head(title, "%d초" % ceili(q.remaining))
+		var rows := "\n".join(lines)
+		if rows != _shown_quest_text:
+			_shown_quest_text = rows
+			_quest_text.text = rows
+		return
+	var body := "\n".join(lines) + "\n남은 시간 %d초" % ceili(q.remaining)  # 일반 요청: 변경 없음
 	if body != _shown_quest_text:
 		_shown_quest_text = body
 		_quest_text.text = "[b]%s[/b]\n" % title + body
@@ -500,10 +513,11 @@ func _show_tut_quest(q: Quest, title: String) -> void:
 	_tut_head.add_theme_color_override("font_outline_color", Color("#F2A078") if urgent else Color("#F4EBD8"))
 	_tut_head.add_theme_constant_override("outline_size", 1)  # R04: 굵은 느낌 (테마 굵은 글꼴 없이 외곽선으로 보강)
 	_quest_box.custom_minimum_size = Vector2(254, 0 if urgent else 142)
+	_tut_div.visible = urgent
 	_tut_timer.visible = urgent
 	_tut_gauge.visible = urgent
 	if urgent:
-		_tut_timer.text = "남은 시간 %d초" % ceili(q.remaining)
+		_tut_timer.text = "%d초" % ceili(q.remaining)  # 안내 문구 없이 숫자만 (가운데 정렬)
 		_tut_gauge.max_value = q.time_limit
 		_tut_gauge.value = clampf(q.remaining, 0.0, q.time_limit)
 		# R04: 잔여 비율로 색만 바꾼다 (>50% 금색, 20~50% 주황, <20% 적색). 숫자는 20% 미만에서 적색
@@ -1287,15 +1301,20 @@ func apply_tutorial_skin() -> void:
 	_tut_head = Label.new()
 	_tut_head.add_theme_font_size_override("font_size", 20)
 	_tut_rows.add_child(_tut_head)
+	_tut_div = _make_divider()
+	_tut_div.visible = false
+	_tut_rows.add_child(_tut_div)
 	_tut_timer = Label.new()
 	_tut_timer.add_theme_font_size_override("font_size", 24)
+	_tut_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tut_timer.custom_minimum_size = Vector2(222, 0)
 	_tut_rows.add_child(_tut_timer)
 	_tut_gauge = ProgressBar.new()
 	_tut_gauge.show_percentage = false
 	_tut_gauge.custom_minimum_size = Vector2(222, 10)
 	_tut_rows.add_child(_tut_gauge)
 	_tut_line_box = VBoxContainer.new()
-	_tut_line_box.add_theme_constant_override("separation", 4)
+	_tut_line_box.add_theme_constant_override("separation", 5)  # 품목 줄간격 (4~6px 권장값)
 	_tut_rows.add_child(_tut_line_box)
 	var column := _quest_text.get_parent()
 	column.add_child(_tut_rows)
@@ -1322,7 +1341,24 @@ func _build_hud() -> void:
 	_quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# 마을 판매 끝내기 버튼: 판매 목록 아래 (마우스). 키보드 포커스는 주지 않아 Enter 가 두 번 처리되지 않는다
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 12)  # 정보 · 버튼 사이 12px (시간 보내기 버튼 상단 여백)
+	# 제목 · 구분선 · 가운데 시간 (긴급 요청 · 마을 판매에서만 보인다). 일반 요청은 이 줄을 쓰지 않는다
+	_head_label = Label.new()
+	_head_label.visible = false
+	_head_label.custom_minimum_size = Vector2(168, 0)
+	_head_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if FontService.bold != null:
+		_head_label.add_theme_font_override("font", FontService.bold)
+	column.add_child(_head_label)
+	_head_div = _make_divider()
+	_head_div.visible = false
+	column.add_child(_head_div)
+	_timer_label = Label.new()
+	_timer_label.visible = false
+	_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timer_label.custom_minimum_size = Vector2(168, 0)
+	_timer_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_timer_label)
 	column.add_child(_quest_text)
 	_village_end_btn = Button.new()
 	_village_end_btn.text = "시간 보내기"
@@ -1373,11 +1409,18 @@ func _build_sleep() -> void:
 	_sleep_panel.add_theme_stylebox_override("panel", box_style)
 	add_child(_sleep_panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 12)  # 정보 · 버튼 사이 12px
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep_panel.add_child(column)
-	_sleep_label = Label.new()
-	_sleep_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sleep_title = Label.new()
+	_sleep_title.text = "용사가 잠들었습니다"
+	_sleep_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sleep_title.custom_minimum_size = Vector2(168, 0)
+	_sleep_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_sleep_title)
+	column.add_child(_make_divider())  # 제목 하단 구분선
+	_sleep_label = Label.new()  # 정리 시간 숫자만 가운데 정렬 (안내 문구 없음)
+	_sleep_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sleep_label.custom_minimum_size = Vector2(168, 0)
 	_sleep_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_sleep_label)
@@ -1397,6 +1440,37 @@ func _build_sleep() -> void:
 		wake.add_theme_stylebox_override(state, btn_style)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
 	column.add_child(wake)
+
+
+## 패널 제목 줄 (마을 판매 · 긴급 요청): 제목 · 구분선 · 가운데 시간. timer_text 가 비면 시간 줄을 숨긴다
+func _show_head(title: String, timer_text: String) -> void:
+	_head_label.text = title
+	_head_label.visible = true
+	_head_div.visible = true
+	_timer_label.text = timer_text
+	_timer_label.visible = timer_text != ""
+
+
+func _hide_head() -> void:
+	_head_label.visible = false
+	_head_div.visible = false
+	_timer_label.visible = false
+
+
+## 1px 구분선 (좌우 16px · 상하 6px 여백, 기존 금색 테두리 계열 저대비). 마우스는 통과시킨다
+func _make_divider() -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 16)
+	m.add_theme_constant_override("margin_right", 16)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(0, 1)
+	line.color = Color(0.95, 0.8, 0.35, 0.3)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(line)
+	return m
 
 
 ## 키보드 포커스: 화면 안의 첫 버튼을 고른다 (Enter 로 누른다)
