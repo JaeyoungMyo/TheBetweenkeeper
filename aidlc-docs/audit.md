@@ -7182,3 +7182,11 @@ git diff --check 실행.
 **User Input**: "P03 종결해줘"
 **AI Response**: P03 계열 (P03 조사, P03-01 배치 조사 보고서, P03-02 수면 패널 우측 상단 통일 0.19.24, P03-03-R01 시간 보내기 문구 통일 및 마을 판매 글꼴 0.19.28) 의 병합이 모두 master 에 반영됨을 확인하고 업무를 종결. 종결 시점 master: 1801716. 자동 테스트 707건 통과 (마지막 전체 실행 기준). 종결 후 남은 미검증: 두 버튼 실제 클릭 (R1), 설백 최종 UI 검수 (R2), 긴급 요청 중 수면 겹침 확인 (P03-02 잔여).
 **Context**: PLAY-FIX-01-P03 (종결)
+
+---
+
+## PLAY-FIX-01-P01-R01 화면 전환 툴팁 잔류 수정
+**Timestamp**: 2026-12-18T11:11:20+09:00
+**User Input**: "PLAY-FIX-01-P01-R01 화면 전환 툴팁 잔류 수정 지시서 (스크롤 효과 툴팁이 증강 선택 화면으로 전환 후 남는 결함)"
+**AI Response**: 원인: 창고의 주문서 아이콘 위에 마우스를 둔 채 증강 제안 화면이 열리면 Godot 툴팁이 닫히지 않고 화면 위에 남는다 (증강 화면은 창고 자식으로 유지되어 아이콘이 해제되지 않음). 수정: GrowthUi 에 opened · closed 신호 추가, 창고가 열림 · 닫힘에 맞춰 주문서 아이콘 툴팁을 끄고 켬. MagicIcon.set_tip_enabled 는 끌 때 툴팁 문구를 비우고 마우스를 받지 않게 하며, 열린 툴팁은 숨김 후 같은 프레임에 다시 보여 닫는다. 바꾼 파일: scripts/magic/magic_icon.gd, scripts/storage/storage_room.gd, scripts/ui/growth_ui.gd, tests/integration/test_magic_icon_hud.gd, 버전 0.19.29. 검증: 질풍 · 가벼운 짐 호버 후 증강 화면 전환 시 툴팁 잔류 없음, 닫은 뒤 호버 시 재표시 (1536x864, 1280x720 확인). 전체 회귀 tests=708 failed=0. master 병합 안 함.
+**Context**: PLAY-FIX-01-P01-R01 (결함 수정), 버전 0.19.29 patch
