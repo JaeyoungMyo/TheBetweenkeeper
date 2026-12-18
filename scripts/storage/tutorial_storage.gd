@@ -305,8 +305,8 @@ func _build_steps() -> Array:
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
 	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
 	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
-	# 1-d. 여러 개 한 번에 꺼내기: Ctrl + 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]Ctrl + 클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
+	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})

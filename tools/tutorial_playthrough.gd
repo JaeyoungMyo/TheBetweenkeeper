@@ -1,6 +1,6 @@
 # 튜토리얼 자동 플레이 (실제 입력으로 처음부터 끝까지)
 # 실행: OUT=<스크린샷 폴더> xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s res://tools/tutorial_playthrough.gd
-# 메인 메뉴의 튜토리얼 버튼을 마우스로 누르고, 키 (WASD · Space · E · Enter · ESC) 와 마우스 끌기 · Ctrl + 클릭만으로 13단계를 진행한다.
+# 메인 메뉴의 튜토리얼 버튼을 마우스로 누르고, 키 (WASD · Space · E · Enter · ESC) 와 마우스 끌기 · 클릭만으로 13단계를 진행한다.
 # 단계마다 스크린샷을 남기고, 한 단계에서 오래 멈추면 STUCK 을 찍는다. 끝나면 메인 메뉴로 돌아왔는지 · 완료 표시를 확인한다.
 extends SceneTree
 # 튜토리얼 자동 플레이: 메인 메뉴에서 튜토리얼 버튼을 마우스로 누르고, 키 · 마우스 끌기만으로 끝까지 진행한다
@@ -332,7 +332,7 @@ func act(s: int) -> void:
 					if alternate and IM().items[ids[i]].data.item_id == "potion_hp":
 						continue
 					if picked < 2:
-						await click(center(inv.shelf_cell(k, i)), true)
+						await click(center(inv.shelf_cell(k, i)))
 						picked += 1
 			log_("selected %s" % [inv.selected_ids()])
 			var first = inv._slot_of(inv.selected_ids()[0])

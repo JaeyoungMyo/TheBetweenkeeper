@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.19.32)
+# 테스트 목록 (버전 0.19.33)
 
 ## 수동 테스트 대시보드
 
@@ -1322,3 +1322,14 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - [ ] END-TEST-95-P8 (HUMAN) 판 진행 중 도감 다시 보기 비활성 (기존 정책)
 - [ ] END-TEST-95-P9 (HUMAN) 출시 빌드에서 F1 메뉴와 버튼이 없음
 - [ ] END-TEST-95-P10 (HUMAN) 임시 해금 후 정상 판 클리어의 엔딩 판정 · 정산 결과가 해금 없이 한 것과 같음
+
+## PLAY-FIX-01-P15 아이템 클릭 고르기 (0.19.33, 2026-12-18)
+
+| ID | 검증 | 결과 | 근거 |
+|---|---|---|---|
+| P15-01 | Ctrl 없이 A 클릭 → 선택, B 클릭 → A/B, A 재클릭 → B만 | AUTO_PASS | `test_inventory_window.gd::test_plain_click_toggles` |
+| P15-02 | 선택된 복수 아이템 드래그 시 묶음 이동, 뗌은 토글하지 않음 | AUTO_PASS | `test_drag_of_selected_group_does_not_toggle_on_release` |
+| P15-03 | 미선택 아이템 드래그 시 단일 이동, 기존 선택 해제 | AUTO_PASS | `test_drag_of_unselected_item_moves_only_it_and_clears_others` |
+| P15-04 | 빈 칸 클릭 시 선택 해제 | AUTO_PASS | `test_click_on_empty_space_clears_plain_selection` |
+| P15-05 | 선반 개별 항목 클릭 고르기 · 보자기 · 튜토리얼 문구 | AUTO_PASS | `test_shelf_each_item_click_selects_only_that_item`, `test_tutorial_texts_use_new_controls` |
+| P15-06 | 실제 마우스 클릭 · 드래그 (GUI) | NOT_TESTED | 이 환경 DISPLAY 없음. 대표 PC 실기 확인 필요 (HUMAN_REQUIRED) |

@@ -14,7 +14,7 @@ func setup(win: InventoryWindow, target_name: String) -> void:
 
 ## 빈 곳 클릭은 고른 것을 해제한다 (INV-24)
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.ctrl_pressed:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		window.clear_selection()
 
 

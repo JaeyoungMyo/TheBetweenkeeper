@@ -16,9 +16,12 @@ var window: InventoryWindow
 ## 바탕 없이 아이콘만 (선반 단 · 포탈 위). 고르거나 막혔을 때만 바탕색이 보인다
 var bare := false
 var _style := StyleBoxFlat.new()
-## 마우스가 올라가 있는 아이템 칸 (테두리 강조 대상. Ctrl + 클릭도 이 칸에 간다)
+## 마우스가 올라가 있는 아이템 칸 (테두리 강조 대상. 클릭도 이 칸에 간다)
 var _hovered := false
 const COLOR_HOVER := Color(1.0, 0.86, 0.4)
+## 누른 채 떼기를 기다리는 중인지, 누를 때의 아이템 id (클릭 토글 판정용)
+var _press_pending := false
+var _press_id := -1
 
 
 func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int, px := SIZE) -> void:
@@ -57,7 +60,7 @@ func update_look(blocked := false) -> void:
 		_style.bg_color = COLOR_SELECTED
 	else:
 		_style.bg_color = Color(0, 0, 0, 0) if bare else COLOR_NORMAL
-	# 마우스 오버: 아이템 칸에만 테두리 (실제 Ctrl + 클릭 대상과 같은 칸)
+	# 마우스 오버: 아이템 칸에만 테두리 (실제 클릭 대상과 같은 칸)
 	var on := _hovered and item_id >= 0
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		_style.set_border_width(side, 2 if on else 0)
@@ -69,13 +72,20 @@ func _on_hover_changed(on: bool) -> void:
 	update_look()
 
 
-## Ctrl + 클릭: 고르기 추가 · 해제 (INV-24). 그냥 클릭은 고른 것을 모두 해제한다
+## 아이템 칸 클릭 (INV-24). Ctrl 없이 누르고 떼면 고르기 토글.
+## 끌기가 시작되면 떼도 토글하지 않는다. 빈 칸을 누르면 고른 것을 모두 해제한다.
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if event.ctrl_pressed and item_id >= 0:
-			window.toggle_select(item_id)
-		elif not event.ctrl_pressed and (item_id < 0 or not window.is_selected(item_id)):
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_press_id = item_id
+		_press_pending = item_id >= 0
+		if item_id < 0:
 			window.clear_selection()
+	elif _press_pending:
+		_press_pending = false
+		if item_id >= 0 and item_id == _press_id:
+			window.toggle_select(item_id)
 
 
 ## 끄는 데이터: 고른 칸을 끌면 고른 것 전부, 아니면 이 칸 하나
@@ -87,9 +97,13 @@ func make_drag_data() -> Dictionary:
 
 
 func _get_drag_data(_at: Vector2) -> Variant:
+	_press_pending = false  # 끌기가 시작됐으니 이번 누름은 클릭이 아니다
 	var data := make_drag_data()
 	if data.is_empty():
 		return null
+	# 고르지 않은 칸을 끌면 그 칸 하나만 옮긴다 (고른 것은 풀어 둔다)
+	if not window.is_selected(item_id):
+		window.clear_selection()
 	set_drag_preview(window.make_drag_preview(data["ids"]))
 	return data
 

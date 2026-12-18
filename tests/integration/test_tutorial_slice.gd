@@ -156,7 +156,7 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 
 
 func test_tutorial_texts_use_new_controls() -> void:
-	# 튜토리얼 문구는 새 조작 (WASD · Space · E · 끌어 놓기 · Ctrl + 클릭 · 포탈) 만 말한다 (TUT-10)
+	# 튜토리얼 문구는 새 조작 (WASD · Space · E · 끌어 놓기 · 클릭 · 포탈) 만 말한다 (TUT-10)
 	SaveService.delete_save()
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
@@ -165,7 +165,7 @@ func test_tutorial_texts_use_new_controls() -> void:
 	var all := "\n".join(room._build_steps().map(func(st: Dictionary) -> String: return st["text"]))
 	for old in ["[b]X[/b]", "[b]Z[/b]", "방향키", "숫자 키", "[b]1[/b] 을", "[b]Space[/b] 로 꺼낼", "✔"]:
 		expect(not (old in all), "old control text gone: %s" % old)
-	for new in ["WASD", "[b]Space[/b]", "끌어", "Ctrl + 클릭", "포탈", "오른쪽 위"]:
+	for new in ["WASD", "[b]Space[/b]", "끌어", "[b]클릭[/b]", "포탈", "오른쪽 위"]:
 		expect(new in all, "new control text present: %s" % new)
 	room.free()
 
@@ -228,7 +228,7 @@ func test_tutorial_has_only_core_lessons() -> void:
 	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)
-	for kept in ["Space", "Ctrl", "긴급 요청", "잠들었다", "판매 목록", "정식 관리인", "월급은 없다"]:
+	for kept in ["Space", "클릭", "긴급 요청", "잠들었다", "판매 목록", "정식 관리인", "월급은 없다"]:
 		expect(kept in all, "lesson kept: %s" % kept)
 	room.free()
 

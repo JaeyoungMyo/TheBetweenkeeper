@@ -69,7 +69,7 @@ var _shelf_rows: Control
 var _bag_drop: DropArea
 ## 선반 · 전달 모드에서 맵 영역을 흐리게 하는 막 (판 아래)
 var _blur: ColorRect
-## 고른 아이템 (Ctrl + 클릭, INV-24) 과 그 출처 ("bag" 등)
+## 고른 아이템 (클릭으로 토글, INV-24) 과 그 출처 ("bag" 등)
 var _selected: Array = []
 var _selected_from := ""
 ## 방이 넣어 준다. accept_check(target, data) -> bool,
@@ -451,7 +451,7 @@ func _shelf_row(k: int) -> Control:
 	return null
 
 
-## ---- 고르기 (Ctrl + 클릭, INV-24) ----
+## ---- 고르기 (클릭으로 토글, INV-24) ----
 
 ## 맵 영역이 흐려져 있는지 (선반 · 전달 모드)
 func map_blurred() -> bool:

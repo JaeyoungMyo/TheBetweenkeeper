@@ -171,12 +171,80 @@ func test_scroll_timer_runs_while_window_open() -> void:
 
 ## ---- 3단계: 드래그 앤 드롭 공통 (INV-23 ~ 25) ----
 
-func _ctrl_click(slot: Control, ctrl := true) -> void:
+## 실제 클릭 (INV-24): 누르고 뗀다. Ctrl 없이 고르기 토글은 뗄 때 한다
+func _click(slot: Control) -> void:
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
-	ev.ctrl_pressed = ctrl
 	slot._gui_input(ev)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	slot._gui_input(up)
+
+
+## 누른 채 끌기: 누름 → 끌기 시작(_get_drag_data) → 뗌. 뗌은 토글하지 않는다
+func _press_and_drag(slot: Control) -> Dictionary:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	slot._gui_input(ev)
+	var data = slot._get_drag_data(Vector2.ZERO)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	slot._gui_input(up)
+	return data if data is Dictionary else {}
+
+
+func test_plain_click_toggles() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var win = room.inventory
+	_click(win.bag_slot(0))
+	expect(win.selected_ids() == [its[0].instance_id], "plain click A selects A")
+	_click(win.bag_slot(1))
+	expect(win.selected_ids() == [its[0].instance_id, its[1].instance_id], "plain click B adds B (A/B)")
+	_click(win.bag_slot(0))
+	expect(win.selected_ids() == [its[1].instance_id], "plain click A again deselects A (only B)")
+	room.free()
+
+
+func test_drag_of_selected_group_does_not_toggle_on_release() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(2))
+	var data := _press_and_drag(win.bag_slot(2))
+	expect(data.get("ids", []).size() == 2, "dragging selected B moves the whole group")
+	expect(win.selected_ids() == [its[0].instance_id, its[2].instance_id], "release after drag keeps selection (no toggle)")
+	room.free()
+
+
+func test_drag_of_unselected_item_moves_only_it_and_clears_others() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var win = room.inventory
+	_click(win.bag_slot(0))
+	var data := _press_and_drag(win.bag_slot(1))
+	expect(data.get("ids", []) == [its[1].instance_id], "unselected drag moves only that item")
+	expect(win.selected_ids().is_empty(), "unselected drag releases the old selection")
+	room.free()
+
+
+func test_click_on_empty_space_clears_plain_selection() -> void:
+	var room = _room()
+	await _frames(3)
+	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var win = room.inventory
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(4))
+	expect(win.selected_ids().is_empty(), "plain click on empty slot clears selection")
+	room.free()
 
 
 func _open_bag_with(room, paths: Array) -> Array:
@@ -201,20 +269,20 @@ func test_drag_one_slot_carries_that_item() -> void:
 	room.free()
 
 
-func test_ctrl_click_selects_many_and_drags_all() -> void:
+func test_click_selects_many_and_drags_all() -> void:
 	var room = _room()
 	await _frames(3)
 	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(2))
-	expect(win.selected_ids() == [its[0].instance_id, its[2].instance_id], "ctrl+click selects two")
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(2))
+	expect(win.selected_ids() == [its[0].instance_id, its[2].instance_id], "click selects two")
 	var data: Dictionary = win.bag_slot(2).make_drag_data()
 	expect(data["ids"].size() == 2, "dragging a selected slot drags all selected")
 	expect(win.bag_slot(1).make_drag_data()["ids"] == [its[1].instance_id], "dragging an unselected slot drags only it")
-	_ctrl_click(win.bag_slot(0))
-	expect(win.selected_ids() == [its[2].instance_id], "ctrl+click again unselects")
-	_ctrl_click(win.bag_slot(4), false)
+	_click(win.bag_slot(0))
+	expect(win.selected_ids() == [its[2].instance_id], "click again unselects")
+	_click(win.bag_slot(4))
 	expect(win.selected_ids().is_empty(), "plain click on empty slot clears selection")
 	room.free()
 
@@ -224,8 +292,8 @@ func test_drop_on_map_puts_items_at_feet() -> void:
 	await _frames(3)
 	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(1))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(1))
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
 	expect(win.can_drop("map", data), "map accepts bag items in bag mode")
 	expect(not win.can_drop("bag", data), "bag does not accept its own items (no reorder)")
@@ -324,8 +392,8 @@ func test_drag_bag_items_into_shelf_slot() -> void:
 	await _frames(3)
 	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(1))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(1))
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
 	expect(win.can_drop("shelf:1", data), "shelf slot accepts bag items")
 	win.drop("shelf:1", data)
@@ -349,8 +417,8 @@ func test_drop_into_nearly_full_slot_moves_what_fits() -> void:
 	room._refresh()
 	await _frames(1)
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(1))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(1))
 	win.drop("shelf:0", win.bag_slot(0).make_drag_data())
 	await _frames(1)
 	expect(state.slot_items[0].size() == 6, "slot filled to 6")
@@ -372,8 +440,8 @@ func test_drag_shelf_items_to_bag_until_full() -> void:
 	room._refresh()
 	await _frames(1)
 	var win = room.inventory
-	_ctrl_click(win.shelf_cell(2, 0))
-	_ctrl_click(win.shelf_cell(2, 2))
+	_click(win.shelf_cell(2, 0))
+	_click(win.shelf_cell(2, 2))
 	var data: Dictionary = win.shelf_cell(2, 0).make_drag_data()
 	expect(data["from"] == "shelf:2" and data["ids"].size() == 2, "drag two shelf items (%s)" % str(data))
 	expect(win.can_drop("bag", data), "bag accepts shelf items while it has room")
@@ -445,8 +513,8 @@ func test_drag_bag_items_into_portal() -> void:
 	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
 	var win = room.inventory
 	expect(win.mode == InventoryMode.Mode.ZONE, "zone mode")
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(2))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(2))
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
 	expect(win.can_drop("zone", data), "open portal accepts bag items")
 	win.drop("zone", data)
@@ -466,8 +534,8 @@ func test_unwanted_item_is_spat_onto_the_map() -> void:
 	await _frames(3)
 	var its: Array = await _open_zone_with(room, ["res://data/items/potion_hp.tres", "res://data/items/sword.tres"])
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(1))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(1))
 	win.drop("zone", win.bag_slot(0).make_drag_data())
 	var potion: ItemInstance = its[0]
 	expect(potion.state == ItemInstance.State.INCOMING and not (potion.instance_id in ItemManager.carried_ids), "potion back on the floor")
@@ -486,18 +554,18 @@ func test_take_back_from_portal_until_bag_full() -> void:
 	await _frames(3)
 	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
 	var win = room.inventory
-	_ctrl_click(win.bag_slot(0))
-	_ctrl_click(win.bag_slot(1))
-	_ctrl_click(win.bag_slot(2))
+	_click(win.bag_slot(0))
+	_click(win.bag_slot(1))
+	_click(win.bag_slot(2))
 	win.drop("zone", win.bag_slot(0).make_drag_data())
 	await _frames(1)
 	# 보자기가 비어서 창이 자동으로 닫혔다 (전달 후 자동 닫기). 다시 연다
 	room.open_inventory()
 	await _frames(1)
 	ItemManager.bag_size = 2
-	_ctrl_click(win.zone_cell(0))
-	_ctrl_click(win.zone_cell(1))
-	_ctrl_click(win.zone_cell(2))
+	_click(win.zone_cell(0))
+	_click(win.zone_cell(1))
+	_click(win.zone_cell(2))
 	var data: Dictionary = win.zone_cell(0).make_drag_data()
 	expect(data["from"] == "zone" and data["ids"].size() == 3, "drag three from portal")
 	expect(win.can_drop("bag", data), "bag accepts portal items")
@@ -616,7 +684,7 @@ func test_shelf_grid_fixed_size_and_no_overlap() -> void:
 
 
 ## 선반 아이템 개별 Ctrl + 클릭: 누른 아이템만 고르고, 오버 표시는 그 칸에만 보인다
-func test_shelf_each_item_ctrl_click_selects_only_that_item() -> void:
+func test_shelf_each_item_click_selects_only_that_item() -> void:
 	var room = _room()
 	await _frames(3)
 	await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres", "res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
@@ -633,8 +701,8 @@ func test_shelf_each_item_ctrl_click_selects_only_that_item() -> void:
 			continue
 		cell._on_hover_changed(true)
 		expect(cell._style.border_width_left == 2, "hovered item %d shows outline" % i)
-		_ctrl_click(cell)
-		expect(win.selected_ids() == [cell.item_id], "ctrl+click on item %d selects only it" % i)
+		_click(cell)
+		expect(win.selected_ids() == [cell.item_id], "click on item %d selects only it" % i)
 		win.clear_selection()
 		cell._on_hover_changed(false)
 		expect(cell._style.border_width_left == 0, "outline gone after leaving item %d" % i)
