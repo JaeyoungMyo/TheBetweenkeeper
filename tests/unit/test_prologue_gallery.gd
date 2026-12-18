@@ -40,7 +40,7 @@ func test_gallery_entry_is_always_open_and_read_only() -> void:
 	save.clear_tutorial_done()
 	var p = await _panel()
 	expect(p.TABS.size() == 6 and p.TABS[p.PROLOGUE_TAB] == "프롤로그", "prologue tab is appended as tab 5")
-	expect(p._prologue_btn != null and p._entries.is_empty(), "prologue tab holds one button and no collection cells")
+	expect(p._entries.size() == 1 and p._entries[0]["kind"] == "prologue", "prologue tab holds one square cell")
 	expect(not save.prologue_seen_saved(), "unseen player can open the entry")
 	expect(not save.tutorial_done_saved(), "opening the entry does not touch tutorial progress")
 	p.free()

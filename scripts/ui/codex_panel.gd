@@ -59,7 +59,7 @@ const PROLOGUE_TAB := 5
 const PROLOGUE_SCENE := "res://scenes/prologue/prologue.tscn"
 const PROLOGUE_TIMELINE := "res://scripts/prologue/prologue_player.gd"
 var _playing := false
-var _prologue_btn: Button
+var _d_prologue: Label
 ## 닫힌 프레임 (같은 프레임에 메뉴가 P 입력을 다시 받아 열리지 않도록)
 var closed_frame := -1
 signal closed
@@ -138,6 +138,12 @@ func _ready() -> void:
 	_d_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_d_q.size = Vector2(96, 96)
 	_d_icon.add_child(_d_q)
+	_d_prologue = _label("프롤로그", 18, GOLD)
+	_d_prologue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_d_prologue.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_d_prologue.size = Vector2(96, 96)
+	_d_prologue.visible = false
+	_d_icon.add_child(_d_prologue)
 	_d_name = _label("", 24, GOLD)
 	_d_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.add_child(_d_name)
@@ -226,17 +232,10 @@ func refresh() -> void:
 		_summary.text = EndingCodex.summary(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments)
 	if _tab == PROLOGUE_TAB:
 		_summary.text = "프롤로그  다시 보기"
-		_entries = []
-		_prologue_btn = Button.new()
-		_prologue_btn.text = "프롤로그 다시 보기"
-		_prologue_btn.focus_mode = Control.FOCUS_ALL
-		_prologue_btn.custom_minimum_size = Vector2(360, 48)
-		_prologue_btn.pressed.connect(_play_prologue)
-		_list.add_child(_prologue_btn)
-		_scroll.scroll_vertical = 0
-		_select(0)
-		_prologue_btn.call_deferred("grab_focus")
-		return
+		# 엔딩 탭과 같은 정사각형 칸 1개. 상세 패널의 다시 보기 버튼이 재생을 연다
+		_entries = [{"key": "prologue", "kind": "prologue", "got": true, "group": "", "name": "프롤로그",
+			"tag": "언제든 다시 볼 수 있어요", "tag_color": LAVENDER, "desc": "", "tex": null, "drawn": "",
+			"name_only": true, "cell": "프롤로그", "edge": Color(0.78, 0.6, 0.3), "index": 0}]
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -445,6 +444,7 @@ func _show_detail(e: Dictionary) -> void:
 		_show_prologue_detail()
 		return
 	_update_replay({})
+	_d_prologue.visible = false
 	var got: bool = e.get("got", false)
 	var tex: Texture2D = e.get("tex") if got else null
 	_d_icon.texture = tex
@@ -593,6 +593,7 @@ func _replay_ready(b: Button) -> bool:
 ## 엔딩 탭 상세: 이름 · 힌트 (또는 조각 독백) 와 다시 보기 버튼
 func _show_ending_detail(e: Dictionary) -> void:
 	var got: bool = e.get("got", false)
+	_d_prologue.visible = false
 	_d_icon.texture = null
 	_d_drawn.visible = false
 	_d_q.visible = not got
@@ -606,15 +607,22 @@ func _show_ending_detail(e: Dictionary) -> void:
 
 ## 프롤로그 탭 카드: 기록과 무관한 읽기 전용 안내
 func _show_prologue_detail() -> void:
-	_update_replay({})
 	_d_icon.texture = null
 	_d_drawn.visible = false
 	_d_q.visible = false
+	_d_prologue.visible = true
 	_d_name.text = "프롤로그"
 	_d_tag.text = "언제든 다시 볼 수 있어요"
 	_d_tag.add_theme_color_override("font_color", LAVENDER)
 	_d_tag_box.add_theme_stylebox_override("panel", _flat(Color(0.18, 0.15, 0.26), Color(0, 0, 0, 0), 0, 10, 5))
 	_d_desc.text = "처음 새 게임을 시작할 때 나오는 도입 장면입니다. 다시 봐도 진행, 튜토리얼, 저장 상태는 바뀌지 않아요."
+	# 엔딩 탭과 같은 위치의 다시 보기 버튼 (게임 중 제한은 엔딩과 같다)
+	_replay_btn.visible = true
+	_replay_btn.disabled = not allow_replay
+	_replay_special_btn.visible = false
+	_replay_special_btn.disabled = true
+	_replay_note.visible = true
+	_replay_note.text = "" if allow_replay else "게임 중에는 다시 볼 수 없어요"
 
 
 ## 다시 보기 버튼 상태. 보유한 엔딩만 켜지며 조각 · 미구현 T00 은 버튼이 없다
@@ -651,6 +659,10 @@ func _replay_button(label: String, special: bool) -> Button:
 
 
 func _on_replay(special: bool) -> void:
+	if _tab == PROLOGUE_TAB:
+		if allow_replay:
+			_play_prologue()
+		return
 	if not allow_replay or _sel < 0 or _sel >= _entries.size():
 		return
 	var e: Dictionary = _entries[_sel]
@@ -687,8 +699,8 @@ func _on_prologue_finished(reason: String, player: Control) -> void:
 		push_warning("프롤로그 다시 보기 오류: %s" % reason)
 	# 탭 · 칸 (프롤로그 탭은 한 칸) 을 그대로 두고 버튼에 포커스를 돌린다
 	_set_tab(PROLOGUE_TAB)
-	if is_instance_valid(_prologue_btn):
-		_prologue_btn.call_deferred("grab_focus")
+	if _replay_ready(_replay_btn):
+		_replay_btn.call_deferred("grab_focus")
 
 
 ## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
