@@ -20,6 +20,7 @@ const ICON_FILES := {
 	"bag_light": "icon_bag_light",
 	"floor_clear": "icon_floor_clear",
 	"sp_gain": "icon_sp_gain",
+	"sp_random": "icon_sp_random",
 	"shelf_sort": "icon_shelf_sort",
 	"speed_half": "icon_speed_down",
 	"slow_pickup": "icon_pickup_down",
