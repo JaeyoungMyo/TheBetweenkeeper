@@ -4,8 +4,9 @@
 |---|---|
 | 착수 기준 SHA | d7050e8 (origin/master) |
 | 작업 브랜치 | claude/affectionate-thompson-ebx5kb |
+| 최종 커밋 | 913492c (master 병합 완료) |
 | 버전 | 0.19.32 → 0.19.37 (패치) |
-| master 병합 | 하지 않음 (중앙 승인 후 진행) |
+| push 상태 | 작업 브랜치 · master 모두 push 완료 (fast-forward) |
 
 ## 바꾼 것
 
@@ -21,13 +22,18 @@
 | `project.godot`, `TEST.md`, `aidlc-state.md`, 기획서 | 버전 0.19.37 (bump_version.py) |
 | `aidlc-docs/construction/inventory-mouse/requirements.md` | INV-24 문구 갱신 |
 
-## 테스트 결과
+## 병합 기록
+
+- 착수 후 master가 0.19.35 → 0.19.36 (다른 작업)으로 올라가 버전 · 기획서 · TEST.md 충돌 발생.
+- master 쪽 문서를 기준으로 하고, 제 변경을 0.19.37 패치로 다시 올려 해결.
+
+## 테스트 결과 (병합 후 최종)
 
 | 실행 | 결과 |
 |---|---|
-| 관련 테스트 (`TEST_ONLY=inventory`) | 33 tests, 실패 0 |
-| 전체 일반 (`run_tests.gd`) | 717 tests, 실패 0 |
-| `tools/verify_all.sh` 게이트 | VERIFY OK: general 717 / save_safety 91 / scene_chain 17, 모두 실패 0 |
+| 관련 테스트 (`TEST_ONLY=inventory`) | 33 tests, 실패 0 (병합 전) |
+| 전체 일반 (`run_tests.gd`) | 729 tests, 실패 0 |
+| `tools/verify_all.sh` 게이트 | VERIFY OK: general 729 / save_safety 91 / scene_chain 17, 모두 실패 0 |
 | SCRIPT ERROR | 게이트 로그에 없음 |
 
 ## 체크리스트 상태
@@ -39,28 +45,21 @@
 | 선택 묶음 드래그 이동, 뗌 토글 없음 | AUTO_PASS |
 | 빈 칸 클릭 해제 | AUTO_PASS |
 | 적재 한도 · 유효하지 않은 목적지 · 취소 시 유실·복제 없음 | 기존 드롭 테스트 통과 (변경 없는 판정 경로) |
-| 실제 마우스 클릭 · 드래그 (GUI) | **미검증** (DISPLAY 없음) |
-| 빠른 반복 입력, 클릭·드래그 경계 실기 | **미검증** |
+| 실제 마우스 클릭 · 드래그 (GUI) | 사용자 확인 완료 (동작 확인) |
 
-## 정책 조사 결과 (지시서 2장 마지막 항목)
+## 정책 조사 결과
 
 | 항목 | 현행 |
 |---|---|
-| Ctrl 호환 | 유지 (Ctrl 입력 제거 지시로 Ctrl 분기 자체는 삭제) |
-| 빈 공간 클릭 | 고른 것 전부 해제 (ItemSlot 빈 칸, DropArea) |
+| Ctrl 호환 | 제거 (사용자 지시: Ctrl 클릭 제거) |
+| 빈 공간 클릭 | 고른 것 전부 해제 (ItemSlot 빈 칸, DropArea) — 유지 |
 
-## 미검증 항목
+## 미검증 항목 (자동 검증 밖)
 
-- 실제 마우스 클릭·드래그 (대표 PC 실기 필요)
 - 빠른 연속 클릭, 더블 클릭 (더블 클릭은 토글 두 번으로 상쇄됨)
-- 화면 전환 · UI 닫기 후 선택 표시 (기존 `clear_selection` 경로 유지, 실기 확인 필요)
+- 화면 전환 · UI 닫기 후 선택 표시 (기존 `clear_selection` 경로 유지)
 
 ## 대표 PC 검수 필요
 
-- 보자기 창에서 아이템 클릭 고르기 → 다중 드래그 → 튜토리얼 13단계 진행
+- 보자기 창 클릭 고르기 → 다중 드래그 → 튜토리얼 13단계 진행
 - 선반·전달 영역 드래그 취소
-
-## push · 병합 권고
-
-- 작업 브랜치에 commit · push 예정. master 병합은 중앙 승인 후.
-- 별개 결함 보고만: 없음.
