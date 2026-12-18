@@ -23,7 +23,7 @@ const COL_W := 250.0
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	panel.position = Vector2(160, 40)
+	panel.position = Vector2(12, 40)
 	# 1280x720 에서 잘리지 않도록 목록은 스크롤 안에 둔다 (2열)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(540, 560)
