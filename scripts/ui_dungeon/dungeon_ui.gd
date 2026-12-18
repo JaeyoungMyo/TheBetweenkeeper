@@ -526,9 +526,11 @@ func _show_tut_quest(q: Quest, title: String) -> void:
 		icon.custom_minimum_size = Vector2(40, 40)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var data = load("res://data/items/%s.tres" % str(l["item_kind"]))
-		if data != null and data.has_method("icon"):
-			icon.texture = data.icon()
+		# 분류 줄 (cat:무기 등) 은 특정 아이템 그림이 없다. 세부 품목 그림으로 오인되지 않도록 아이콘을 비운다
+		if QuestRules.kind_label(str(l["item_kind"])) == "":
+			var data = load("res://data/items/%s.tres" % str(l["item_kind"]))
+			if data != null and data.has_method("icon"):
+				icon.texture = data.icon()
 		row.add_child(icon)
 		var name_label := Label.new()
 		name_label.text = _name(l["item_kind"])

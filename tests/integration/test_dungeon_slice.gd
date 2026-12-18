@@ -30,8 +30,14 @@ func test_dungeon_one_full_flow_without_scene() -> void:
 			expect(spawn["status"] == "started", "quest started")
 			# 퀘스트 줄 요구량만큼 전달 공간에 올린다
 			for l in quests.quest.lines:
+				# 분류 줄 (cat:무기 등) 은 그 분류의 아이템 하나로 채운다 (분류 값도 맞춘다)
+				var rep := {"cat:무기": "sword", "cat:방어구": "armor"}
+				var kind := str(l["item_kind"])
 				for k in int(l["required"]):
-					space.put(_item(l["item_kind"], 1000 + k))
+					var it := _item(rep.get(kind, kind), 1000 + k)
+					if kind.begins_with("cat:"):
+						it.data.category = kind.substr(4)
+					space.put(it)
 			var r := quests.on_delivery_changed()
 			expect(r.get("result") == "success", "quest succeeds after delivery")
 		var fin := flow.finish_battle()

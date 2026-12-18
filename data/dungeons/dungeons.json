@@ -24,11 +24,11 @@
         "required": 1
       },
       {
-        "item_kind": "sword",
+        "item_kind": "cat:무기",
         "required": 1
       },
       {
-        "item_kind": "armor",
+        "item_kind": "cat:방어구",
         "required": 1
       }
     ],

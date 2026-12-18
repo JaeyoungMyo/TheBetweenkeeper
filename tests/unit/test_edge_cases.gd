@@ -53,7 +53,12 @@ func test_dungeon_one_fixed_intake_and_quest() -> void:
 	expect(flow.quest_spec().has("fixed_lines"), "dungeon 1 quest has fixed lines")
 	expect(flow.quest_battles == [2], "fixed quest at battle 2 (0.12.0)")
 	var lines: Array = flow.quest_spec()["fixed_lines"]
-	expect(lines.map(func(l: Dictionary) -> String: return str(l["item_kind"])) == DungeonFlow.START_KIT, "the fixed quest asks for the start kit (potion, sword, armor)")
+	expect(lines.map(func(l: Dictionary) -> String: return str(l["item_kind"])) == ["potion_hp", "cat:무기", "cat:방어구"], "the fixed quest asks for potion, any weapon, any armor (category lines)")
+	var dagger := load("res://data/items/dagger.tres") as ItemData
+	var helmet := load("res://data/items/helmet.tres") as ItemData
+	var bread := load("res://data/items/bread.tres") as ItemData
+	expect(QuestRules.line_matches("cat:무기", dagger) and not QuestRules.line_matches("cat:무기", helmet), "weapon line takes a dagger, not armor")
+	expect(QuestRules.line_matches("cat:방어구", helmet) and not QuestRules.line_matches("cat:방어구", bread), "armor line takes helmet, not food")
 
 
 
