@@ -40,6 +40,8 @@ static func _make_rng() -> RandomNumberGenerator:
 	return r
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
+var _plain_box_style: StyleBoxFlat  # 실제 던전 요청 패널 배경 (튜토리얼 긴급 요청도 이것을 쓴다)
+var _tut_skin: StyleBoxTexture  # 튜토리얼 요청 패널 skin
 var _head_label: Label  # 패널 제목 (마을 판매 · 긴급 요청). 구분선 위
 var _head_div: MarginContainer  # 제목 하단 1px 구분선
 var _timer_label: Label  # 가운데 정렬 남은 시간 숫자 (안내 문구 없음)
@@ -443,6 +445,7 @@ func _on_village_end_pressed() -> void:
 
 
 func _show_village() -> void:
+	_use_plain_quest_look(false)  # 튜토리얼 판매 창은 튜토리얼 skin 을 쓴다
 	_quest_box.visible = true
 	_quest_text.visible = true
 	# 마을 판매 문구: 수면 패널과 같은 글꼴 (FontService Bold). 요청 패널은 이 설정을 받지 않는다
@@ -482,10 +485,16 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 			lines.append("[s][color=#888888]✔ %s[/color][/s]" % text)
 		else:
 			lines.append("· " + text)
-	if tutorial_mode and _tut_rows != null:
+	var urgent := q.alarm and q.time_limit > 0.0
+	# 튜토리얼 긴급 요청도 실제 던전 긴급 요청과 같은 모양으로 그린다 (기본 패널 · 같은 자리 · 제목 · 구분선 · 시간 · 품목 줄)
+	_use_plain_quest_look(urgent)
+	if tutorial_mode and _tut_rows != null and not urgent:
 		_show_tut_quest(q, title)
 		return
-	if q.alarm and q.time_limit > 0.0:
+	if _tut_rows != null:
+		_tut_rows.visible = false
+		_quest_text.visible = true
+	if urgent:
 		# 긴급 요청: 제목 · 구분선 · 가운데 숫자 시간 · 품목 줄 (안내 문구 없음)
 		_show_head(title, "%d초" % ceili(q.remaining))
 		var rows := "\n".join(lines)
@@ -1288,6 +1297,7 @@ func apply_tutorial_skin() -> void:
 	skin.texture_margin_bottom = 16
 	skin.set_content_margin_all(16)
 	_quest_box.add_theme_stylebox_override("panel", skin)
+	_tut_skin = skin
 	_quest_text.custom_minimum_size = Vector2(222, 0)
 	_quest_text.add_theme_font_size_override("normal_font_size", 20)
 	_quest_text.add_theme_font_size_override("bold_font_size", 20)
@@ -1300,6 +1310,7 @@ func apply_tutorial_skin() -> void:
 	_tut_rows.visible = false
 	_tut_head = Label.new()
 	_tut_head.add_theme_font_size_override("font_size", 20)
+	_tut_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목 가운데 정렬
 	_tut_rows.add_child(_tut_head)
 	_tut_div = _make_divider()
 	_tut_div.visible = false
@@ -1334,6 +1345,7 @@ func _build_hud() -> void:
 	box_style.set_corner_radius_all(4)
 	box_style.set_content_margin_all(8)
 	_quest_box.add_theme_stylebox_override("panel", box_style)
+	_plain_box_style = box_style
 	_quest_text = RichTextLabel.new()
 	_quest_text.bbcode_enabled = true
 	_quest_text.fit_content = true
@@ -1347,6 +1359,8 @@ func _build_hud() -> void:
 	_head_label.visible = false
 	_head_label.custom_minimum_size = Vector2(168, 0)
 	_head_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_head_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
+	_head_label.add_theme_font_size_override("font_size", 20)
 	if FontService.bold != null:
 		_head_label.add_theme_font_override("font", FontService.bold)
 	column.add_child(_head_label)
@@ -1413,7 +1427,9 @@ func _build_sleep() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep_panel.add_child(column)
 	_sleep_title = Label.new()
-	_sleep_title.text = "용사가 잠들었습니다"
+	_sleep_title.text = "용사 휴식"
+	_sleep_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
+	_sleep_title.add_theme_font_size_override("font_size", 20)
 	_sleep_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sleep_title.custom_minimum_size = Vector2(168, 0)
 	_sleep_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1440,6 +1456,27 @@ func _build_sleep() -> void:
 		wake.add_theme_stylebox_override(state, btn_style)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
 	column.add_child(wake)
+
+
+## 튜토리얼 요청 패널의 모양 전환. plain = 실제 던전 패널 (배경 · 자리 1048,84 · 폭 184 · 기본 글꼴 크기), 아니면 튜토리얼 skin
+func _use_plain_quest_look(plain: bool) -> void:
+	if not tutorial_mode or _tut_skin == null or _plain_box_style == null:
+		return
+	if plain:
+		_quest_box.position = Vector2(QUEST_OVERLAY_X, 84)
+		_quest_box.custom_minimum_size = Vector2(184, 0)
+		_quest_box.add_theme_stylebox_override("panel", _plain_box_style)
+		_quest_text.custom_minimum_size = Vector2(168, 0)
+		_quest_text.remove_theme_font_size_override("normal_font_size")
+		_quest_text.remove_theme_font_size_override("bold_font_size")
+		_quest_box.reset_size()  # 폭 254 → 184 로 줄 때 창 크기도 다시 맞춘다
+	else:
+		_quest_box.position = Vector2(1008, 76)
+		_quest_box.custom_minimum_size = Vector2(254, 142)
+		_quest_box.add_theme_stylebox_override("panel", _tut_skin)
+		_quest_text.custom_minimum_size = Vector2(222, 0)
+		_quest_text.add_theme_font_size_override("normal_font_size", 20)
+		_quest_text.add_theme_font_size_override("bold_font_size", 20)
 
 
 ## 패널 제목 줄 (마을 판매 · 긴급 요청): 제목 · 구분선 · 가운데 시간. timer_text 가 비면 시간 줄을 숨긴다
