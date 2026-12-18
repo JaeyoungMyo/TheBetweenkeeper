@@ -151,3 +151,13 @@ func test_sp_random_is_1_to_10_with_weight_20() -> void:
 	expect(int(e["sp_min"]) == 1 and int(e["sp_max"]) == 10, "영감 range 1..10")
 	expect(e["kind"] == "instant", "영감 is instant")
 	expect(ScrollEffects.total_weight() == 100, "weights total 100")
+
+
+## 주문서 8종 전부 도감 · HUD 그림이 매핑되고 파일이 실제로 있다 (PLAY-FIX-01-P12-02, 영감 그림 누락 재발 방지)
+func test_every_scroll_effect_has_icon_mapping_and_file() -> void:
+	for e in ScrollEffects.EFFECTS:
+		var id := str(e["id"])
+		expect(MagicIcon.ICON_FILES.has(id), "icon mapping for %s" % id)
+		if MagicIcon.ICON_FILES.has(id):
+			var path := MagicIcon.ICON_DIR + str(MagicIcon.ICON_FILES[id]) + ".png"
+			expect(ResourceLoader.exists(path), "icon file exists: %s" % path)
