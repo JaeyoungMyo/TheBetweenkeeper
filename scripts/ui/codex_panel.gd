@@ -311,7 +311,7 @@ func _build_entries() -> Array:
 					desc = str(x["monologue"])
 				# R04: 엔딩 8종과 아공간 조각 5종을 카테고리 제목으로 나눠 배치한다 (아이템 도감과 같은 방식)
 				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "아공간 조각" if is_frag else "엔딩", "name": shown,
-					"tag": "기억 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
+					"tag": "아공간 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
 					"cell": shown, "tex": _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
 
