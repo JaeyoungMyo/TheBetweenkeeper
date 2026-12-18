@@ -9,12 +9,23 @@ var room: StorageRoom
 var menu_mode := false
 var panel := PanelContainer.new()
 var _box := VBoxContainer.new()
+## 엔딩 검수 진입 ID 순서 (데이터 기준 공식 제목은 EndingCodex.ending_name). T00 은 원화 전까지 비활성
+const ENDING_QA_IDS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
+const ENDING_QA_SCENE := "res://scenes/ending/ending.tscn"
+const T00_DISABLED_REASON := "T00: 원화 · 구현 준비 전까지 비활성"
 
 
 func _ready() -> void:
 	layer = 3
 	panel.position = Vector2(230, 70)
-	panel.add_child(_box)
+	# 1280x720 에서 잘리지 않도록 버튼 목록은 스크롤 안에 둔다 (높이 상한 600)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(340, 600)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_box.add_theme_constant_override("separation", 6)
+	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_box)
+	panel.add_child(scroll)
 	panel.hide()
 	add_child(panel)
 	_v22_init()
@@ -26,13 +37,18 @@ func _ready() -> void:
 	_banner.offset_top = -22
 	_banner.hide()
 	add_child(_banner)
+	# 기능 목록 분류 (정리 후): 진행 · 판 / 아이템 · 요청 / 성장 · 스킬 / 엔딩 · 검수 / 초기화
 	if menu_mode:
 		# 메인 메뉴에서 연 것: 방 (창고) 이 없으므로 판을 시작하거나 초기화하는 것만 쓴다
+		_group("진행 · 판")
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
+		_group("성장 · 도감")
 		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
 		_add("도감 모두 채우기 (아이템 · 주문서 · 스킬 · 증강 · 엔딩 · 기억 조각)", fill_codex_all)
 		# 엔딩 임시 해금: 메모리 전용 (재시작 · 완전 초기화 때 해제). 저장 · 실제 획득 · 판정에 영향 없음
 		_add("엔딩 모두 해금 (임시 · 재시작 시 초기화)", func() -> void: EndingCodex.debug_all_unlocked = true)
+		_build_ending_qa()
+		_group("초기화")
 		_add("완전 초기화 (메인 메뉴로)", full_reset)
 	else:
 		_build_room_actions()
@@ -40,24 +56,76 @@ func _ready() -> void:
 
 ## 창고 (방) 안에서 쓰는 테스트 버튼
 func _build_room_actions() -> void:
-		_add("증강 테스트 (V2.2) 창 열기", _v22_toggle)
-		_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
-		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
-		_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
-		_add("아이템 1개 생성", func() -> void: spawn(1))
-		_add("아이템 10개 생성", func() -> void: spawn(10))
-		_add("퀘스트 발생", func() -> void: DungeonManager.debug_spawn_quest())
-		_add("바닥 아이템 모두 제거", clear_floor)
-		_add("증강 선택창 열기 (던전 끝 제안)", open_growth_offer)
+		_group("진행 · 판")
 		# 디버그 던전 (새 판): SP 300, 바닥 아이템 8개로 시작한다
 		_add("디버그 던전 시작 (새 판)", start_debug_dungeon)
 		_add("테스트 종료 (일반 데이터로 메인 메뉴)", _end_debug_play)
-		# 테스트 버튼 (현재 판에서)
 		_add("쓰러짐 발생 (낙하 테스트)", func() -> void: DungeonManager.hero_collapsed.emit(DungeonManager.failures.count + 1))
-		_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
 		_add("마을 방문 열기", func() -> void: room.find_child("DungeonUi", true, false)._on_village_visit())
+		_add("증강 선택창 열기 (던전 끝 제안)", open_growth_offer)
+		_group("아이템 · 요청")
+		_add("아이템 1개 생성", func() -> void: spawn(1))
+		_add("아이템 10개 생성", func() -> void: spawn(10))
+		_add("가방 +1", func() -> void: ItemManager.upgrade_bag())
+		_add("퀘스트 발생", func() -> void: DungeonManager.debug_spawn_quest())
+		_add("바닥 아이템 모두 제거", clear_floor)
+		_add("바닥 기준 직전까지 채우기", fill_floor_to_limit)
+		_group("성장 · 스킬")
+		_add("SP +20", func() -> void: EconomyManager.add_run_sp(20))
+		_add("스킬 포인트 +100 (영구)", func() -> void: get_tree().root.get_node("MetaService").bank(100, randi() + 1))
+		_add("증강 테스트 (V2.2) 창 열기", _v22_toggle)
+		_build_ending_qa()
 		# 완전 초기화: 스킬 · 환생 · 도감 · 저장 · 튜토리얼 표시를 모두 처음으로 (메인 메뉴로 돌아간다)
+		_group("초기화")
 		_add("완전 초기화 (메인 메뉴로)", full_reset)
+
+
+## 엔딩 검수: 엔딩 ID 를 골라 실제 엔딩 연출 (ending.tscn) 으로 들어간다. 도감 다시 보기로 대체하지 않는다.
+## 진입 때 실제 메타 저장 경로 (MetaService.bank 의 grants) 로 해당 엔딩을 도감에 기록한다 (디버그 판 · 임시 해금과 무관)
+func _build_ending_qa() -> void:
+	_group("엔딩 · 검수")
+	for id in ENDING_QA_IDS:
+		var label := "%s · %s" % [id, EndingCodex.ending_name(id)]
+		if id == "T00":
+			_add_disabled(label, T00_DISABLED_REASON)
+		else:
+			_add(label, enter_ending.bind(id))
+
+
+## 엔딩 검수 진입. 판정 · 조건 · 우선순위는 건드리지 않고, 요청한 엔딩 한 개를 재생한다 (source "debug": 크레딧 없이 메뉴로 복귀)
+func enter_ending(id: String) -> void:
+	var meta: Node = get_tree().root.get_node("MetaService")
+	# 실제 정산 지급과 같은 경로. run_id 는 0 이 아니어야 하고 같은 판 중복 지급은 막힌다
+	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
+	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
+	if not ok:
+		# 저장 실패 · 이미 기록된 엔딩 (bank 는 이미 있는 항목을 다시 넣지 않는다)
+		if not (id in meta.codex_endings):
+			push_warning("디버그 엔딩 기록 저장 실패: %s" % id)
+	EndingPlayback.request = {"id": id, "source": "debug", "full": true}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_QA_SCENE)
+
+
+func _group(title: String) -> void:
+	var head := Label.new()
+	head.text = "── %s ──" % title
+	head.add_theme_color_override("font_color", Color(1, 0.8, 0.3))
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(head)
+
+
+func _add_disabled(text: String, reason: String) -> void:
+	var b := Button.new()
+	b.text = text
+	b.disabled = true
+	b.tooltip_text = reason
+	_box.add_child(b)
+	var why := Label.new()
+	why.text = "  ↳ " + reason
+	why.add_theme_font_size_override("font_size", 12)
+	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(why)
 
 
 func _process(_delta: float) -> void:

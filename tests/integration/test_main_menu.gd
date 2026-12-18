@@ -46,7 +46,12 @@ func test_debug_menu_opens_from_main_menu() -> void:
 	dbg.panel.show()
 	expect(dbg.panel.visible and dbg.menu_mode, "debug menu opens in main menu (F1 toggles the same panel)")
 	# END-01-03: 엔딩 모두 해금 (임시) 버튼 1개 추가에 따라 5개. 그 밖의 버튼 추가는 허용하지 않는다
-	expect(dbg.panel.get_child(0).get_child_count() == 5, "only menu-safe actions (디버그 던전 · SP · 도감 모두 채우기 · 엔딩 모두 해금 · 완전 초기화) (%d)" % dbg.panel.get_child(0).get_child_count())
+	# 엔딩 검수 버튼 8개 (G00 · N00 · H01~H05 · T00 비활성) 가 추가되어 메뉴 안 버튼은 13개. 그 밖의 버튼 추가는 허용하지 않는다
+	var buttons := 0
+	for c in dbg._box.get_children():
+		if c is Button:
+			buttons += 1
+	expect(buttons == 13, "menu-safe actions (디버그 던전 · SP · 도감 · 엔딩 모두 해금 · 엔딩 검수 8 · 완전 초기화) (%d)" % buttons)
 	menu.free()
 
 
