@@ -7,7 +7,7 @@ extends Node2D
 const MERGE_SEC := 0.3  # 연속 획득 합산 창
 const NUMBER_SEC := 0.8  # 숫자 지속
 const STAR_SEC := 0.65  # 별빛 지속
-const RISE := 40.0  # 숫자 상승 거리 (대표 비교 검수 후 확정. 제품 값은 40px 유지)
+const RISE := 20.0  # 숫자 상승 거리 (대표 승인 최종 수치 20px, R02)
 const MAX_LIVE := 2  # 동시에 떠 있는 연출 수 (무분별한 중첩 방지)
 const TEXT_COLOR := Color("#FFDA69")
 const OUTLINE_COLOR := Color("#4A2C12")

@@ -7214,3 +7214,9 @@ git diff --check 실행.
 **User Input**: "UI-FEEDBACK-01-STEP-04-R01 수정 및 추가 검수 지시서" (수정 착수 승인, master 병합 보류)
 **AI Response**: 전투 종료 +1 · 던전 클리어 +5 SP 실제 지급 시 DungeonManager.sp_granted 로 공통 연출 연결 (지급량 유지). 보자기 개방 시 sp_fx.clear() 로 재생 중 연출 · 대기 합산 즉시 제거. 상승 거리는 제품 40px, 비교용 rise 변수만 추가. master 병합 안 함.
 **Context**: 기능 변경 (연출 적용 범위 확장, 개방 시 즉시 정리), patch 버전 0.19.51
+
+## SP 연출 상승 거리 최종 수치 반영 (UI-FEEDBACK-01-STEP-04-R02)
+**Timestamp**: 2026-12-19T12:00:00+09:00
+**User Input**: "UI-FEEDBACK-01-STEP-04-R02 최종 수치 반영 지시" (대표 재영 승인)
+**AI Response**: sp_gain_fx.gd RISE 40px → 20px. 테스트 기대값 갱신. 나머지 디자인 · 동작 변경 없음. master 병합 안 함.
+**Context**: 수치 변경, patch 버전 0.19.52

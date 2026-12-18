@@ -51,7 +51,7 @@ func test_discard_pending_drops_unshown_amount() -> void:
 
 func test_default_rise_is_product_value() -> void:
 	var f = _fx()
-	expect(f.rise == 40.0, "product rise stays 40px (comparison values are set only in temporary QA runs)")
+	expect(f.rise == 20.0, "product rise is the approved 20px (comparison values are set only in temporary QA runs)")
 	f.free()
 
 
