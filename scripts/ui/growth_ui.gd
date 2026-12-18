@@ -23,6 +23,9 @@ var _message := ""
 var _open := false
 ## 제안이 열려 있는지 (다른 화면이 같은 Enter 를 중복 처리하지 않도록)
 static var any_open := false
+## 증강 제안 화면이 열리고 닫힐 때 (창고 쪽 HUD 툴팁을 끄고 켜는 데 쓴다, PLAY-FIX-01-P01-R01)
+signal opened
+signal closed
 ## 제안을 Esc 로 넘긴 프레임 (같은 Esc 로 일시정지 메뉴가 함께 열리지 않도록 pause_menu 가 본다)
 static var closed_by_esc_frame := -1
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
@@ -179,6 +182,7 @@ func open() -> void:
 		_set_dungeon_progress_visible(false)
 	panel.show()
 	get_tree().paused = true
+	opened.emit()
 
 
 func close() -> void:
@@ -189,6 +193,7 @@ func close() -> void:
 		_set_dungeon_progress_visible(true)
 	if not _pause_menu_open():
 		get_tree().paused = false
+	closed.emit()
 
 
 func _set_dungeon_progress_visible(shown: bool) -> void:

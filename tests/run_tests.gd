@@ -60,6 +60,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_settings.gd",
 	"res://tests/unit/test_key_bindings.gd",
 	"res://tests/unit/test_junk_policy.gd",
+	"res://tests/unit/test_urgent_category_delivery.gd",
 	"res://tests/unit/test_quest_fit.gd",
 	"res://tests/unit/test_new_skills.gd",
 	"res://tests/integration/test_village_flow.gd",
