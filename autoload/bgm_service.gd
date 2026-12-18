@@ -20,13 +20,16 @@ const SILENT := 0.0001
 const FAIL_PATH := "res://audio/sfx/quest_fail_spill.ogg"
 ## 승인 효과음 (TUT-06-S01). 이벤트 이름 → 파일 · 음량 (dB) · 최소 간격 (초) · 동시 음성 수. 잠정값, 실기 후 조정
 const SFX_EVENTS := {
-	"arrival": {"path": "res://audio/sfx/item_arrival.ogg", "db": -3.0, "gap": 0.15, "voices": 1},
-	"pickup": {"path": "res://audio/sfx/item_pickup.ogg", "db": 0.0, "gap": 0.07, "voices": 2},
-	"shelve": {"path": "res://audio/sfx/item_shelve.ogg", "db": 0.0, "gap": 0.09, "voices": 2},
+	"arrival": {"path": "res://audio/sfx/item_arrival.ogg", "db": 0.0, "gap": 0.15, "voices": 1},
+	"pickup": {"path": "res://audio/sfx/item_pickup.ogg", "db": 3.0, "gap": 0.07, "voices": 2},
+	"shelve": {"path": "res://audio/sfx/item_shelve.ogg", "db": 2.0, "gap": 0.09, "voices": 2},
 	"success": {"path": "res://audio/sfx/action_success.ogg", "db": -2.0, "gap": 0.3, "voices": 1},
 	"stamp": {"path": "res://audio/sfx/contract_stamp.ogg", "db": -3.0, "gap": 0.0, "voices": 1},
-	"appoint": {"path": "res://audio/sfx/keeper_appointment.ogg", "db": -4.0, "gap": 0.0, "voices": 1},
+	"appoint": {"path": "res://audio/sfx/keeper_appointment.ogg", "db": -1.0, "gap": 0.0, "voices": 1},
 }
+## SOUND-FIX-01-02 (청취용 후보). 실패 플레이어는 나쁜 주문서 경고와 공유한다. 목표 dB 절대값 (중복 가산 없음)
+const FAIL_DB := -3.0
+const SIREN_DB := -6.0
 
 ## 장면 → 플레이어. 모두 같이 재생하고 음량만 바꾼다
 var _players := {}
@@ -53,8 +56,10 @@ func _ready() -> void:
 	# 사이렌은 게임이 멈추면 (메뉴 · 증강 선택) 같이 멈춘다
 	_siren = _make_player(SIREN_PATH, "SFX")
 	_siren.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_siren.volume_db = SIREN_DB
 	_fail = AudioStreamPlayer.new()
 	_fail.bus = "SFX"
+	_fail.volume_db = FAIL_DB
 	_fail.stream = load(FAIL_PATH)
 	_fail.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_fail)

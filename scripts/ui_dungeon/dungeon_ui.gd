@@ -440,6 +440,10 @@ func _on_village_end_pressed() -> void:
 func _show_village() -> void:
 	_quest_box.visible = true
 	_quest_text.visible = true
+	# 마을 판매 문구: 수면 패널과 같은 글꼴 (FontService Bold). 요청 패널은 이 설정을 받지 않는다
+	if FontService.bold != null:
+		_quest_text.add_theme_font_override("normal_font", FontService.bold)
+		_quest_text.add_theme_font_override("bold_font", FontService.bold)
 	if _tut_rows != null:
 		_tut_rows.visible = false
 	_village_end_btn.visible = true
@@ -459,6 +463,10 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	var active := ctrl.is_active()
 	_quest_box.visible = active
 	_village_end_btn.visible = false
+	# 판매 글꼴 해제: 요청 패널은 기존 글꼴 (튜토리얼 skin 의 bold 는 그대로 둔다)
+	_quest_text.remove_theme_font_override("normal_font")
+	if not tutorial_mode:
+		_quest_text.remove_theme_font_override("bold_font")
 	if not active:
 		return
 	var q := ctrl.quest
@@ -1315,7 +1323,7 @@ func _build_hud() -> void:
 	column.add_theme_constant_override("separation", 6)
 	column.add_child(_quest_text)
 	_village_end_btn = Button.new()
-	_village_end_btn.text = "판매 끝내기"
+	_village_end_btn.text = "시간 보내기"
 	_village_end_btn.focus_mode = Control.FOCUS_NONE
 	_village_end_btn.visible = false
 	_village_end_btn.custom_minimum_size = Vector2(168, 32)
@@ -1374,7 +1382,7 @@ func _build_sleep() -> void:
 	# 정리할 게 없으면 바로 깨워서 마을 방문으로 넘어간다 (판매 끝내기 버튼과 같은 스타일)
 	var wake := Button.new()
 	wake.name = "sleep-wake-button"
-	wake.text = "용사 깨우기"
+	wake.text = "시간 보내기"
 	wake.focus_mode = Control.FOCUS_NONE  # 마우스 클릭으로만 깨운다 (Space · Enter 로 깨지 않게, 줍기 키와 겹침)
 	wake.custom_minimum_size = Vector2(168, 32)
 	wake.add_theme_font_size_override("font_size", 18)

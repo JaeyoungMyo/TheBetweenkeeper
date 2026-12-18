@@ -7158,3 +7158,27 @@ git diff --check 실행.
 **User Input**: "선반에 아이템을 넣고 케릭터를 옮긴뒤 캡처. 선반에 제대로 안들어가고 삐져나옴"
 **AI Response**: 맵 선반에 넣은 아이템이 칸 밖으로 밀려 나오는 원인을 찾음. 아이템 그림 위치에 선반 본체 기준점 (`body_origin()`) 을 더하지 않아 (48, 43) 만큼 오른쪽 아래로 밀렸음. 칸 오버레이가 쓰는 기준과 맞춤 (`storage_facility.gd` `_draw_contents`). 수정 후 1 · 3 · 6개 캡처에서 모든 칸 안에 들어감. 검증: storage 10 · inventory 29 tests, 전체 684 tests, 실패 0. 캡처: `scratchpad/mapfix/montage_fix.png`.
 **Context**: SHELF-01 맵 선반 아이템 배치 확인 — 일반 수정 요청
+
+---
+
+## PLAY-FIX-01-P03-03-R01 시간 보내기 문구 통일
+**Timestamp**: 2026-12-18T00:39:40+09:00
+**User Input**: "PLAY-FIX-01-P03-03-R01 시간 보내기 버튼 문구 통일 지시서 (수면·정리 및 판매 버튼 문구를 '시간 보내기' 로 통일) / 마을판매 문구도 폰트 일치시켜줘"
+**AI Response**: 수면 패널 버튼 '용사 깨우기' 와 마을 판매 버튼 '판매 끝내기' 를 '시간 보내기' 로 변경 (위치·크기·스타일·연결 유지). 마을 판매 문구 (_quest_text) 를 수면 패널과 같은 FontService.bold 글꼴로 지정 (판매 표시 중에만 적용, 요청 패널은 기존 글꼴 유지). 변경 파일: scripts/ui_dungeon/dungeon_ui.gd, project.godot, 기획서 머리말·변경 기록, TEST.md, aidlc-state.md (0.19.25). 검증: 전체 테스트 707건 실패 0, 관련 dungeon 11건 · village 10건 통과. 1280×720 캡처로 두 패널 문구·글꼴 확인. 남은 것: 설백 UI 검수, 중앙 승인 후 master 병합.
+**Context**: PLAY-FIX-01-P03-03-R01 (기존 P03-03 대체)
+
+---
+
+## PLAY-FIX-01-P03-03-R01 버전 정정
+**Timestamp**: 2026-12-18T00:39:57+09:00
+**User Input**: 일반 수정 요청 (버전 정정)
+**AI Response**: 앞선 기록의 버전 0.19.25 는 잘못이었다 (master 는 이미 0.19.27). 버전을 0.19.28 로 정정. 기획서 머리말 · 변경 기록 · TEST.md · aidlc-state.md · project.godot 를 master 기준에서 다시 올림. 코드 변경 없음.
+**Context**: PLAY-FIX-01-P03-03-R01 (버전 규칙 정정)
+
+---
+
+## PLAY-FIX-01-P03 업무 종결
+**Timestamp**: 2026-12-18T00:53:14+09:00
+**User Input**: "P03 종결해줘"
+**AI Response**: P03 계열 (P03 조사, P03-01 배치 조사 보고서, P03-02 수면 패널 우측 상단 통일 0.19.24, P03-03-R01 시간 보내기 문구 통일 및 마을 판매 글꼴 0.19.28) 의 병합이 모두 master 에 반영됨을 확인하고 업무를 종결. 종결 시점 master: 1801716. 자동 테스트 707건 통과 (마지막 전체 실행 기준). 종결 후 남은 미검증: 두 버튼 실제 클릭 (R1), 설백 최종 UI 검수 (R2), 긴급 요청 중 수면 겹침 확인 (P03-02 잔여).
+**Context**: PLAY-FIX-01-P03 (종결)
