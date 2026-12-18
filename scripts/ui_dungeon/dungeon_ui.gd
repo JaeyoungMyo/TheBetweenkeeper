@@ -958,6 +958,7 @@ var _choice: EndingChoice
 func _show_game_over(reason: String) -> void:
 	_running = false
 	_run_outcome = "gameover"
+	room.sp_fx.clear()  # STEP-04-R02 D1: 게임오버에는 SP 연출 · 대기 합산을 남기지 않는다 (정산 실패 경로 포함)
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
 	var got := _bank_run()
 	var earned: int = got[0]

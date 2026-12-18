@@ -14,7 +14,8 @@ const OUTLINE_COLOR := Color("#4A2C12")
 const OUTLINE_SIZE := 5  # 기존 연출 외곽선 두께를 따른다
 const FONT_SIZE := 24
 const VIEW := Vector2(1280, 720)
-const EDGE_MARGIN := 70.0  # 좌우 잘림 방지 (숫자 반폭 + 여백)
+## 좌우 여백: 별빛 최외곽 (중심 기준 약 ±75px, 확대 1.12 포함) 이 화면 안에 남도록 잡는다
+const EDGE_MARGIN := 90.0
 const TOP_MARGIN := 40.0  # 상단 HUD 아래 여유 (이보다 위면 캐릭터 아래로 내린다)
 
 ## 마지막 합산 결과 (테스트 · 디버그 확인용)
@@ -118,19 +119,23 @@ func _spawn(n: int, at: Vector2) -> void:
 
 	# 숫자: 살짝 확대 → 상승 + 페이드아웃, 0.8초
 	root.scale = Vector2(0.6, 0.6)
-	var tween := root.create_tween()
-	tween.tween_property(root, "scale", Vector2(1.12, 1.12), 0.12).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(root, "scale", Vector2.ONE, 0.08)
-	tween.parallel().tween_property(root, "position:y", at.y - rise, NUMBER_SEC)
-	tween.parallel().tween_property(root, "modulate:a", 0.0, 0.35).set_delay(NUMBER_SEC - 0.35)
-	tween.tween_callback(_finish.bind(root))
+	# 숫자: 모든 축을 같은 시작 시각에 병렬로 건다 (전체 0.8초)
+	var scale_tw := root.create_tween()
+	scale_tw.tween_property(root, "scale", Vector2(1.12, 1.12), 0.12).set_trans(Tween.TRANS_BACK)
+	scale_tw.tween_property(root, "scale", Vector2.ONE, 0.08)
+	var move_tw := root.create_tween()
+	move_tw.tween_property(root, "position:y", at.y - rise, NUMBER_SEC)
+	move_tw.tween_callback(_finish.bind(root))
+	var fade_tw := root.create_tween()
+	fade_tw.tween_property(root, "modulate:a", 0.0, 0.35).set_delay(NUMBER_SEC - 0.35)
 
 	# 별빛: 0.65초 동안 커졌다가 사라지고 회전 (반복 없음)
 	for star in stars:
 		var st := star.create_tween()
 		st.tween_property(star, "scale", Vector2.ONE, STAR_SEC * 0.3)
-		st.parallel().tween_property(star, "rotation", TAU, STAR_SEC)
 		st.tween_property(star, "scale", Vector2.ZERO, STAR_SEC * 0.7)
+		var rot := star.create_tween()
+		rot.tween_property(star, "rotation", TAU, STAR_SEC)
 
 
 func _finish(root: Node2D) -> void:

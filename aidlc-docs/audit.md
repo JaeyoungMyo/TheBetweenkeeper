@@ -7220,3 +7220,9 @@ git diff --check 실행.
 **User Input**: "UI-FEEDBACK-01-STEP-04-R02 최종 수치 반영 지시" (대표 재영 승인)
 **AI Response**: sp_gain_fx.gd RISE 40px → 20px. 테스트 기대값 갱신. 나머지 디자인 · 동작 변경 없음. master 병합 안 함.
 **Context**: 수치 변경, patch 버전 0.19.52
+
+## SP 연출 Codex QA 결함 수정 (UI-FEEDBACK-01-STEP-04-R02 D1~D3)
+**Timestamp**: 2026-12-19T15:00:00+09:00
+**User Input**: Codex 독립 QA 결과 (종합 수정 필요, D1 게임오버 잔류, D2 좌우 별빛 잘림, D3 지속 시간 초과)
+**AI Response**: D1 게임오버 시 sp_fx.clear(). D2 좌우 여백 70→90px 및 경계 테스트. D3 숫자·별빛 Tween 을 병렬 시작으로 바꿔 0.8초·0.65초 정합. 상승 거리 20px · 지급량 유지. master 병합 안 함.
+**Context**: 결함 수정, patch 버전 0.19.53

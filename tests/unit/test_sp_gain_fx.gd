@@ -55,6 +55,16 @@ func test_default_rise_is_product_value() -> void:
 	f.free()
 
 
+func test_clamp_keeps_star_extent_inside_left_and_right_edges() -> void:
+	var f = _fx()
+	# 별 최외곽 약 ±75px (확대 1.12 포함)
+	var left: Vector2 = f._place(Vector2(0, 300))
+	var right: Vector2 = f._place(Vector2(1280, 300))
+	expect(left.x - 75.0 >= 0.0, "left star extent stays on screen")
+	expect(right.x + 75.0 <= 1280.0, "right star extent stays on screen")
+	f.free()
+
+
 func test_clear_drops_pending_without_display() -> void:
 	var f = _fx()
 	f.grant(4, Vector2.ZERO)
