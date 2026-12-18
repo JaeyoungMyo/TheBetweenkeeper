@@ -740,6 +740,15 @@ func find_same() -> void:
 			on_floor += 1
 			v.set_find_outline(true)
 			_find_views.append(v)
+	# 선반 안 같은 종류도 칸 아이템 둘레에 외곽선 (보자기 · 전달 중인 것은 제외)
+	for sh in shelves:
+		var ids: Array = []
+		for slot in sh.state.slot_count:
+			for id in sh.state.slot_items[slot]:
+				var it: ItemInstance = ItemManager.items.get(id)
+				if it != null and it.data.item_id == kind and not ItemManager.carried_ids.has(id):
+					ids.append(id)
+		sh.set_find_ids(ids)
 	_find_left = FIND_SECONDS
 	show_message("같은 아이템: 바닥 %d (잠시 밝게 표시)" % on_floor)
 
@@ -753,6 +762,8 @@ func _update_find_highlight(delta: float) -> void:
 
 
 func _clear_find_highlight() -> void:
+	for sh in shelves:
+		sh.set_find_ids([])
 	for v in _find_views:
 		if is_instance_valid(v):
 			v.set_find_outline(false)
