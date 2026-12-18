@@ -17,7 +17,7 @@ const SCROLL_DESC := {
 	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
 }
 const AUGMENT_ICON_DIR := "res://art/ui/augment_v22/icons/"
-## P14 R03 도감 프롤로그 · 엔딩 그림 (art/ui/codex_ending/<키>.png). 프롤로그 키는 PRO. T00 은 승인 전이라 파일을 두지 않는다 (이름만 보인다)
+## P14 R03 도감 프롤로그 · 엔딩 그림 (art/ui/codex_ending/<키>.png). 프롤로그 키는 PRO. 엔딩 9종 (G00 · N00 · H01~H05 · T00) 적용, 얻은 항목만 그림
 const CODEX_ENDING_ICON_DIR := "res://art/ui/codex_ending/"
 const CELL := 64.0
 const COLUMNS := 9
@@ -309,7 +309,8 @@ func _build_entries() -> Array:
 				var desc := str(x["hint"])
 				if got and is_frag:
 					desc = str(x["monologue"])
-				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "", "name": shown,
+				# R04: 엔딩 8종과 아공간 조각 5종을 카테고리 제목으로 나눠 배치한다 (아이템 도감과 같은 방식)
+				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "아공간 조각" if is_frag else "엔딩", "name": shown,
 					"tag": "기억 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
 					"cell": "기억" if is_frag else shown, "tex": null if is_frag else _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
