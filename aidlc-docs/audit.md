@@ -7196,3 +7196,9 @@ git diff --check 실행.
 **User Input**: "마을 판매 시간보내기는 엔터로 되는데 용사 휴식에 시간보내기는 엔터가 안됨"
 **AI Response**: 원인: 마을 판매는 dungeon_ui.gd 의 _process 에서 village_skip (Enter) 을 처리하지만, 용사 휴식 (SLEEP) 상태에는 Enter 처리가 없었다 (버튼 클릭만 wake_up 을 부른다). 수정: SLEEP 상태에서 village_skip 이 눌리면 DungeonUi._unhandled_input 에서 flow.wake_up() 을 호출 (버튼과 같은 동작, 증강 선택 등이 먼저 쓴 Enter 는 무시됨).
 **Context**: 결함 수정, 버전 0.19.42 patch
+
+## 불필요한 안내 메시지 제거 (UI-FEEDBACK-01-STEP-01)
+**Timestamp**: 2026-12-18T14:00:00+09:00
+**User Input**: "UI-FEEDBACK-01-STEP-01 불필요한 안내 메시지 제거 개발 지시서 구현" (구현 착수 승인, master 병합 별도 승인)
+**AI Response**: R01 칸 가득 참 (store_rejected 와 놓기 사유) · R02 보자기 가득 참 · R03 내려놓지 못함 · R04 전달구역 닫힘 안내를 storage_room 의 놓기 안내 출력 (_on_inventory_reason) 에서 막음. R05 같은 아이템 찾기 · R06 자동 줍기 · R07 자동 정리 · R08 시간 정지 · R09 전달 영역 회수 · R10 정리 주문서 성공 안내 출력 제거. 사유 반환값 · 판정 · 강조 · 동작은 그대로 둠. master 병합 안 함.
+**Context**: 기능 변경 (안내 문구 제거), patch 버전 0.19.49

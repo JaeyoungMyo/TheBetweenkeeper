@@ -414,7 +414,7 @@ func _take_from_zone() -> bool:
 	ItemManager.item_state_changed.emit(item.instance_id, item.state)
 	_layout_delivery()
 	room.refresh()
-	room.show_message("전달 영역에서 꺼냈어요")
+	# R09: 전달 영역 회수 성공 안내 제거
 	return true
 
 

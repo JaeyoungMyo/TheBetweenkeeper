@@ -378,7 +378,7 @@ func _build_ui() -> void:
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
 	inventory.drop_handler = Callable(self, "_inventory_drop")
-	inventory.message_handler = Callable(self, "show_message")
+	inventory.message_handler = Callable(self, "_on_inventory_reason")
 	inventory.land_handler = Callable(self, "_on_spit_landed")
 	inventory.close_requested.connect(close_inventory)  # 보자기 아래 닫기 버튼 (마우스)
 	layer.add_child(inventory)
@@ -586,7 +586,7 @@ func _cast_active_skill(id: String) -> bool:
 				return true
 		"time_stop":
 			if DungeonManager.use_time_stop():
-				show_message("시간 정지 (%d초)" % ceili(MetaService.value("time_stop")))
+				# R08: 시간 정지 성공 안내 제거 (효과는 use_time_stop 이 그대로 적용)
 				return true
 			show_message("시간 정지 준비 중 (%d초)" % ceili(DungeonManager.stop_cd))
 	return false
@@ -671,8 +671,7 @@ func _auto_pick_impl() -> int:
 		if ItemManager.try_pick_up(it, it.world_position):  # 거리 판정 없이 (아이템 자리에서 줍는 것으로)
 			_fly_icon(it, from_world, player.bag_world_position())
 			got += 1
-	if got > 0:
-		show_message("자동 줍기: %d개" % got)
+	# R06: 자동 줍기 성공 안내 제거
 	return got
 
 
@@ -705,10 +704,9 @@ func _auto_sort_impl() -> int:
 			if s.state.facility_id == it.facility_id:
 				_fly_icon(it, from_world, s.bounds().get_center())
 	_refresh()
+	# R07: 자동 정리 성공 안내 제거. 자리가 없을 때 실패 안내는 유지
 	if moved.is_empty():
 		show_message("정리할 자리가 없습니다 (같은 종류 칸 · 빈 칸이 없어요)")
-	else:
-		show_message("자동 정리: %d개" % moved.size())
 	return moved.size()
 
 
@@ -746,7 +744,7 @@ func find_same() -> void:
 					ids.append(id)
 		sh.set_find_ids(ids)
 	_find_left = FIND_SECONDS
-	show_message("같은 아이템: 바닥 %d (잠시 밝게 표시)" % on_floor)
+	# R05: 같은 아이템 찾기 성공 안내 제거 (초록색 강조는 그대로)
 
 
 func _update_find_highlight(delta: float) -> void:
@@ -1706,7 +1704,9 @@ func _use_scroll(item: ItemInstance) -> void:
 			var moved := ItemManager.floor_to_shelves(states)
 			EconomyManager.ending_source_override = ""
 			_refresh()
-			show_message("정리: 바닥 아이템 %d개를 선반에 넣었어요" % moved if moved > 0 else "정리: 선반에 넣을 바닥 아이템이 없어요")
+			# R10: 정리 주문서 성공 안내 제거. 대상 없음 안내만 유지
+			if moved <= 0:
+				show_message("정리: 선반에 넣을 바닥 아이템이 없어요")
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			show_message("지혜: SP +%d" % int(e["sp"]))
@@ -1720,7 +1720,19 @@ func _use_scroll(item: ItemInstance) -> void:
 			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])
 
 
-func _on_store_rejected(_facility_id: String, text: String) -> void:
+## R01: 칸이 가득 찼어요 안내 제거. 적재 실패 판정 (place_carried 의 slot_full) 은 그대로 둔다
+func _on_store_rejected(_facility_id: String, _text: String) -> void:
+	pass
+
+
+## 보자기 · 선반 · 전달구역에서 놓기가 못 끝났을 때 나오는 사유 (drop 반환값의 reason 은 그대로 두고, 안내만 막는다)
+## R01 칸 가득 참 · R02 보자기 가득 참 · R03 내려놓지 못함 · R04 전달구역 닫힘
+const SUPPRESSED_DROP_REASONS := ["칸이 가득 찼어요", "보자기가 가득 찼어요", "내려놓지 못한 아이템이 있어요", "전달구역이 닫혀 있어요"]
+
+
+func _on_inventory_reason(text: String) -> void:
+	if text in SUPPRESSED_DROP_REASONS:
+		return
 	show_message(text)
 
 
