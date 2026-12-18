@@ -7190,3 +7190,9 @@ git diff --check 실행.
 **User Input**: "PLAY-FIX-01-P01-R01 화면 전환 툴팁 잔류 수정 지시서 (스크롤 효과 툴팁이 증강 선택 화면으로 전환 후 남는 결함)"
 **AI Response**: 원인: 창고의 주문서 아이콘 위에 마우스를 둔 채 증강 제안 화면이 열리면 Godot 툴팁이 닫히지 않고 화면 위에 남는다 (증강 화면은 창고 자식으로 유지되어 아이콘이 해제되지 않음). 수정: GrowthUi 에 opened · closed 신호 추가, 창고가 열림 · 닫힘에 맞춰 주문서 아이콘 툴팁을 끄고 켬. MagicIcon.set_tip_enabled 는 끌 때 툴팁 문구를 비우고 마우스를 받지 않게 하며, 열린 툴팁은 숨김 후 같은 프레임에 다시 보여 닫는다. 바꾼 파일: scripts/magic/magic_icon.gd, scripts/storage/storage_room.gd, scripts/ui/growth_ui.gd, tests/integration/test_magic_icon_hud.gd, 버전 0.19.29. 검증: 질풍 · 가벼운 짐 호버 후 증강 화면 전환 시 툴팁 잔류 없음, 닫은 뒤 호버 시 재표시 (1536x864, 1280x720 확인). 전체 회귀 tests=708 failed=0. master 병합 안 함.
 **Context**: PLAY-FIX-01-P01-R01 (결함 수정), 버전 0.19.29 patch
+
+## 용사 휴식 Enter 시간 보내기 수정
+**Timestamp**: 2026-12-18T12:00:00+09:00
+**User Input**: "마을 판매 시간보내기는 엔터로 되는데 용사 휴식에 시간보내기는 엔터가 안됨"
+**AI Response**: 원인: 마을 판매는 dungeon_ui.gd 의 _process 에서 village_skip (Enter) 을 처리하지만, 용사 휴식 (SLEEP) 상태에는 Enter 처리가 없었다 (버튼 클릭만 wake_up 을 부른다). 수정: SLEEP 상태에서 village_skip 이 눌리면 flow.wake_up() 을 호출 (버튼과 같은 동작, GrowthUi 가 열려 있으면 무시).
+**Context**: 결함 수정, 버전 0.19.41 patch
