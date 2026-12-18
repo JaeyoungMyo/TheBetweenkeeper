@@ -1,0 +1,49 @@
+# SP 획득 공통 연출 합산 (UI-FEEDBACK-01-STEP-04): 0.3초 창 합산, 0 이하 무시, 개방 시 대기 합산 폐기
+extends TestBase
+
+const SCRIPT := "res://scripts/ui/sp_gain_fx.gd"
+
+
+func _fx():
+	return load(SCRIPT).new()
+
+
+func test_zero_and_negative_are_ignored() -> void:
+	var f = _fx()
+	f.grant(0, Vector2.ZERO)
+	f.grant(-3, Vector2.ZERO)
+	expect(f.pending_amount() == 0, "zero or negative grant leaves nothing pending")
+	f.free()
+
+
+func test_grants_within_window_merge_into_real_total() -> void:
+	var f = _fx()
+	f.grant(1, Vector2(100, 200))
+	f._process(0.2)
+	f.grant(2, Vector2(100, 200))  # 0.3초 창 안 (슬라이딩: 마지막 획득 기준)
+	f._process(0.2)
+	f.grant(1, Vector2(100, 200))
+	expect(f.pending_amount() == 4, "merged pending equals sum of real grants")
+	f._process(0.31)
+	expect(f.last_batch == 4 and f.pending_amount() == 0, "one batch with the exact total after the window")
+	f.free()
+
+
+func test_gap_longer_than_window_starts_new_batch() -> void:
+	var f = _fx()
+	f.grant(1, Vector2.ZERO)
+	f._process(0.31)
+	expect(f.last_batch == 1, "first batch flushed after window")
+	f.grant(5, Vector2.ZERO)
+	f._process(0.31)
+	expect(f.last_batch == 5, "later grant forms its own batch")
+	f.free()
+
+
+func test_discard_pending_drops_unshown_amount() -> void:
+	var f = _fx()
+	f.grant(3, Vector2.ZERO)
+	f.discard_pending()
+	f._process(1.0)
+	expect(f.last_batch == 0, "discarded pending is never shown")
+	f.free()

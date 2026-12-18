@@ -26,6 +26,7 @@ var shelves: Array[StorageFacility] = []
 var views: Dictionary = {}
 ## E 창 (보자기 창, INV-03). 열려 있는 동안 inventory_mode 를 따른다
 var inventory: InventoryWindow
+var sp_fx: SpGainFx  # SP 획득 공통 연출 (STEP-04)
 ## 플레이어가 전달구역 위에 서 있는지 · 전달구역이 열렸는지 (던전 UI 가 채운다)
 var zone_check: Callable
 var zone_open_check: Callable
@@ -374,6 +375,9 @@ func _build_ui() -> void:
 	_skill_layer = skill_layer
 	skill_layer.add_child(skill_bar)
 	_make_bag_button(layer)
+	sp_fx = SpGainFx.new()
+	sp_fx.name = "SpGainFx"
+	add_child(sp_fx)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
@@ -962,11 +966,19 @@ func toggle_shelf() -> void:
 		open_inventory()
 
 
+## SP 획득 연출 (실제 지급 직후 호출). 보자기가 열려 있으면 표시하지 않는다 (지급은 이미 끝난 상태)
+func sp_grant(n: int) -> void:
+	if n <= 0 or sp_fx == null or player == null or inventory_open():
+		return
+	sp_fx.grant(n, player.position + Vector2(0, -62))
+
+
 func inventory_open() -> bool:
 	return inventory != null and inventory.visible
 
 
 func open_inventory() -> void:
+	sp_fx.discard_pending()  # 보자기 개방 중에는 SP 연출을 내지 않는다. 대기 중 합산은 버린다
 	inventory.visible = true
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())
@@ -1637,53 +1649,6 @@ func _set_magic_tips(on: bool) -> void:
 var _magic_rng := RandomNumberGenerator.new()
 
 
-## 영감: 플레이어 머리 위에서 반짝이 별이 튀고 "SP +N" 이 떠올라 사라진다
-func _spawn_sp_popup(n: int) -> void:
-	var root := Node2D.new()
-	root.position = player.position + Vector2(0, -62)
-	root.z_index = 22
-	add_child(root)
-	var star := _make_sparkle(Color(1.0, 0.92, 0.45), 12.0)
-	star.position = Vector2(-30, -8)
-	root.add_child(star)
-	var star2 := _make_sparkle(Color(1.0, 1.0, 0.85), 7.0)
-	star2.position = Vector2(30, -16)
-	root.add_child(star2)
-	var label := Label.new()
-	label.text = "SP +%d" % n
-	label.position = Vector2(-30, -10)
-	label.size = Vector2(60, 24)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 5)
-	root.add_child(label)
-	root.scale = Vector2(0.4, 0.4)
-	var tween := create_tween()
-	tween.tween_property(root, "scale", Vector2(1.15, 1.15), 0.15).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(root, "scale", Vector2.ONE, 0.1)
-	tween.parallel().tween_property(root, "position:y", root.position.y - 26.0, 1.0).set_delay(0.25)
-	tween.parallel().tween_property(root, "modulate:a", 0.0, 0.35).set_delay(0.85)
-	tween.tween_callback(root.queue_free)
-	var spin := create_tween().set_loops()
-	spin.tween_property(star, "rotation", TAU, 1.2)
-	spin.parallel().tween_property(star2, "rotation", -TAU, 1.2)
-
-
-## 4점 별 모양 (반짝이)
-func _make_sparkle(color: Color, radius: float) -> Polygon2D:
-	var poly := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 8:
-		var a := TAU * i / 8.0
-		var rr := radius if i % 2 == 0 else radius * 0.3
-		pts.append(Vector2(cos(a), sin(a)) * rr)
-	poly.polygon = pts
-	poly.color = color
-	return poly
-
-
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
 	EconomyManager.stat_add("scroll")  # 크레딧: 주문서 먹은 횟수
@@ -1709,12 +1674,11 @@ func _use_scroll(item: ItemInstance) -> void:
 				show_message("정리: 선반에 넣을 바닥 아이템이 없어요")
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
-			show_message("지혜: SP +%d" % int(e["sp"]))
+			sp_grant(int(e["sp"]))  # STEP-04: 지혜는 SP 연출만 (별도 문구 없음)
 		"sp_random":
 			var n := _magic_rng.randi_range(int(e["sp_min"]), int(e["sp_max"]))
 			EconomyManager.add_run_sp(n)
-			show_message("영감: SP +%d" % n)
-			_spawn_sp_popup(n)
+			sp_grant(n)  # STEP-04: 영감 공통 연출 (기존 팝업 대체, 문구 제거)
 		_:
 			var secs := int(e.get("seconds", 0))
 			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])

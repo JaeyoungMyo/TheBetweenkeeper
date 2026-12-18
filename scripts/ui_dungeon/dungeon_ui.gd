@@ -555,7 +555,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		_delivery_success_count += 1
-		room.show_message("퀘스트 성공! SP +%d" % r["sp"])
+		room.sp_grant(int(r["sp"]))  # STEP-04: 퀘스트 성공 SP 는 공통 연출 (기존 문구 대체)
 	elif r.get("short", false):
 		room.show_message("요청할 물건이 모자라 용사가 쓰러졌다!")
 	else:
@@ -1005,6 +1005,7 @@ func _open_village() -> void:
 	if village == null:
 		village = VillageFlow.new(DungeonManager.delivery, Callable(self, "_place_floor"))
 		village.sell_finished.connect(_on_sell_finished)
+		village.sp_granted.connect(func(n: int) -> void: room.sp_grant(n))  # STEP-04: 판매 SP 실제 지급마다 공통 연출
 		village.rejected.connect(_on_sell_rejected)
 	_village_active = true
 	_village_close_timer = 0.0

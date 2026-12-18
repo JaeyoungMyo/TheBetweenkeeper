@@ -5,6 +5,7 @@ class_name VillageFlow
 extends RefCounted
 
 signal sell_finished(result: Dictionary)
+signal sp_granted(amount: int)  # 판매로 SP 가 실제 지급될 때마다 (STEP-04 연출용, 지급 로직 아님)
 ## 목록에 없는 아이템을 맵으로 던졌을 때
 signal rejected(item: ItemInstance)
 
@@ -111,6 +112,7 @@ func _sell_ready() -> void:
 		if sold % int(config["sell_items_per_sp"]) == 0:
 			sp += 1
 			EconomyManager.add_run_sp(1)
+			sp_granted.emit(1)
 	if state == State.SELL and sell_list.is_empty():
 		_end()
 

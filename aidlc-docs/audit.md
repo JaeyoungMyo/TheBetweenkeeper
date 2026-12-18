@@ -7202,3 +7202,9 @@ git diff --check 실행.
 **User Input**: "UI-FEEDBACK-01-STEP-01 불필요한 안내 메시지 제거 개발 지시서 구현" (구현 착수 승인, master 병합 별도 승인)
 **AI Response**: R01 칸 가득 참 (store_rejected 와 놓기 사유) · R02 보자기 가득 참 · R03 내려놓지 못함 · R04 전달구역 닫힘 안내를 storage_room 의 놓기 안내 출력 (_on_inventory_reason) 에서 막음. R05 같은 아이템 찾기 · R06 자동 줍기 · R07 자동 정리 · R08 시간 정지 · R09 전달 영역 회수 · R10 정리 주문서 성공 안내 출력 제거. 사유 반환값 · 판정 · 강조 · 동작은 그대로 둠. master 병합 안 함.
 **Context**: 기능 변경 (안내 문구 제거), patch 버전 0.19.49
+
+## SP 획득 연출 공통화 (UI-FEEDBACK-01-STEP-04)
+**Timestamp**: 2026-12-18T16:00:00+09:00
+**User Input**: "UI-FEEDBACK-01-STEP-04 SP 획득 연출 공통화 개발 지시서" (개발 착수 승인, master 병합 별도 승인)
+**AI Response**: scripts/ui/sp_gain_fx.gd 신설 (B안 별빛형, 0.3초 합산, 보자기 개방 시 미출력). 지혜 · 영감 · 퀘스트 성공 · 마을 판매(+1 실제 지급마다) 에 연결, 기존 영감 팝업과 지혜 · 퀘스트 성공 문구 제거. 전투 종료 +1 · 던전 클리어 +5 는 변경 없음 (팀장 확인 대기). 지급 로직 변경 없음. master 병합 안 함.
+**Context**: 기능 변경 (연출), patch 버전 0.19.50
