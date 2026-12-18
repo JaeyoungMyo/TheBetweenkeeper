@@ -469,6 +469,7 @@ func _show_village() -> void:
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
 	# 제목 · 숫자만 있는 시간 (안내 문구 없음) · 판매 목록 · 시간 보내기 버튼
 	_show_head("마을 판매", "%d초" % ceili(village.time_left), TITLE_GREEN)
+	_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
 	_set_gauge(_timer_gauge, village.time_left, _village_total)
 	if list != _shown_quest_text:
 		_shown_quest_text = list
@@ -481,6 +482,7 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	_quest_box.visible = active
 	_village_end_btn.visible = false
 	_hide_head()  # 긴급 요청 제목 · 시간은 아래에서 필요할 때만 다시 보인다
+	_quest_text.remove_theme_constant_override("line_separation")  # 일반 요청은 기존 줄간격
 	# 판매 글꼴 해제: 요청 패널은 기존 글꼴 (튜토리얼 skin 의 bold 는 그대로 둔다)
 	_quest_text.remove_theme_font_override("normal_font")
 	if not tutorial_mode:
@@ -507,6 +509,7 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	if urgent:
 		# 긴급 요청: 제목 · 가운데 숫자 시간 · 품목 줄 (안내 문구 없음)
 		_show_head(title, "%d초" % ceili(q.remaining), TITLE_RED)
+		_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
 		_set_gauge(_timer_gauge, q.remaining, q.time_limit)
 		var rows := "\n".join(lines)
 		if rows != _shown_quest_text:
@@ -1506,6 +1509,7 @@ func _hide_head() -> void:
 const TITLE_BLUE := Color("#3E506A")  # 수면 · 휴식
 const TITLE_RED := Color("#733B32")  # 긴급 요청
 const TITLE_GREEN := Color("#4D5C36")  # 마을 판매
+const ITEM_LINE_SEP := 3  # 긴급 요청 · 마을 판매 품목 줄간격 (px, 설백 의견 +2~3px)
 
 
 ## 제목 전용 배경 영역 (패널 외곽은 그대로). 높이 32 로 세 패널이 같다
