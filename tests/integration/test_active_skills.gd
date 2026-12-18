@@ -43,7 +43,8 @@ func test_find_same_highlights_floor_items_of_carried_kind() -> void:
 	room.find_same()
 	expect(room._find_views.size() == 1, "one matching item on the floor is highlighted (got %d)" % room._find_views.size())
 	expect(room._find_views[0].item == twin, "the highlighted item is the matching one")
-	expect(room._find_views[0].modulate != Color.WHITE, "highlight color applied")
+	expect(room._find_views[0].find_outline, "green outline applied")
+	expect(room._find_views[0].modulate == Color.WHITE, "item color is not tinted")
 	room._clear_find_highlight()
 	expect(twin != null and room._find_views.is_empty(), "highlight clears")
 	room.free()
@@ -302,5 +303,30 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	expect(MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort_cd")[0]["requires"] == "auto_sort", "cooldown skill requires auto sort")
 	for id in ["auto_sort", "auto_sort_cd"]:
 		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
+	room.free()
+	MetaService.reset_all()
+
+
+func test_find_same_outlines_matching_shelf_items() -> void:
+	var room = _room()
+	await tree.process_frame
+	MetaService.upgrade("dash")
+	MetaService.upgrade("find_same")
+	var im = tree.root.get_node("ItemManager")
+	room._intake_first_item()
+	var held = room.tutorial_items[0]
+	im.try_pick_up(held, held.world_position)
+	var stock = room.add_item(load("res://data/items/%s.tres" % held.data.item_id), Vector2(560, 420))
+	var sh = room.shelves[0]
+	sh.state.store(0, stock)
+	stock.state = ItemInstance.State.STORED
+	stock.facility_id = sh.facility_id
+	stock.slot_index = 0
+	sh.refresh_look()
+	room.find_same()
+	expect(sh._find_ids.has(stock.instance_id), "matching shelf item gets an outline")
+	expect(not sh._find_ids.has(held.instance_id), "carried item is not outlined")
+	room._clear_find_highlight()
+	expect(sh._find_ids.is_empty(), "shelf outline clears")
 	room.free()
 	MetaService.reset_all()

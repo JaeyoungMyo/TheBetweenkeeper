@@ -7,6 +7,25 @@ var _box: ColorRect
 
 const SIZE := Vector2(20, 20)
 const BOX_COLOR := Color(0.95, 0.8, 0.35)  # 아이콘이 없을 때 임시 상자 색
+const FIND_OUTLINE_COLOR := Color(0.3, 1.0, 0.35)  # 같은 아이템 찾기 (마법 1번) 외곽선 색 (초록)
+const FIND_OUTLINE_WIDTH := 2.0
+
+## 같은 아이템 찾기 (마법 1번) 로 강조 중이면 외곽선을 그린다. 아이템 그림 색은 건드리지 않는다
+var find_outline := false
+
+
+func set_find_outline(on: bool) -> void:
+	if find_outline == on:
+		return
+	find_outline = on
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not find_outline:
+		return
+	var pad := Vector2(2, 2)
+	draw_rect(Rect2(-SIZE / 2 - pad, SIZE + pad * 2), FIND_OUTLINE_COLOR, false, FIND_OUTLINE_WIDTH)
 
 
 func setup(instance: ItemInstance) -> void:
