@@ -1,4 +1,8 @@
 {
+ "labels": {
+  "fragment": "조각",
+  "fragment_locked": "조각 잠김"
+ },
  "endings": {
   "G00": {
    "name": "살려줘냥!",

@@ -79,7 +79,11 @@ static func entries(owned_endings: Array, owned_frags: Array) -> Array:
 	return out
 
 
-## 요약 문구: "엔딩 n / 8" 과 (N00 후) "기억 n / 5". 기억은 N00 전에는 잠김 표시
+## 요약 문구: "엔딩 n / 8" 과 (N00 후) "조각 n / 5". 조각은 N00 전에는 잠김 표시 (문구는 texts.json labels)
+static func frag_label() -> String:
+	return str(texts().get("labels", {}).get("fragment", "조각"))
+
+
 static func summary(owned_endings: Array, owned_frags: Array) -> String:
 	var got := 0
 	for id: String in ENDING_ORDER:
@@ -91,9 +95,9 @@ static func summary(owned_endings: Array, owned_frags: Array) -> String:
 		for id: String in FRAGMENT_ORDER:
 			if id in owned_frags:
 				fg += 1
-		text += "  ·  기억 %d / %d" % [fg, FRAGMENT_ORDER.size()]
+		text += "  ·  %s %d / %d" % [frag_label(), fg, FRAGMENT_ORDER.size()]
 	else:
-		text += "  ·  기억 잠김"
+		text += "  ·  " + str(texts().get("labels", {}).get("fragment_locked", "조각 잠김"))
 	return text
 
 

@@ -4,11 +4,11 @@ extends TestBase
 
 func test_summary_counts_and_fragment_lock() -> void:
 	# END-TEST-17: 0/8 · 부분 · 8/8 과 N00 전 조각 잠김 · 후 n/5
-	expect(EndingCodex.summary([], []) == "엔딩 0 / 8  ·  기억 잠김", "empty codex: 0/8 and locked")
+	expect(EndingCodex.summary([], []) == "엔딩 0 / 8  ·  조각 잠김", "empty codex: 0/8 and locked")
 	expect(EndingCodex.summary(["N00", "H01"], []).begins_with("엔딩 2 / 8"), "partial 2/8")
 	var all_e := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
-	expect(EndingCodex.summary(all_e, ["F01", "F02", "F03", "F04", "F05"]) == "엔딩 8 / 8  ·  기억 5 / 5", "full 8/8 and 5/5")
-	expect(EndingCodex.summary(["N00"], ["F01"]).ends_with("기억 1 / 5"), "after N00 shows n/5")
+	expect(EndingCodex.summary(all_e, ["F01", "F02", "F03", "F04", "F05"]) == "엔딩 8 / 8  ·  조각 5 / 5", "full 8/8 and 5/5")
+	expect(EndingCodex.summary(["N00"], ["F01"]).ends_with("조각 1 / 5"), "after N00 shows n/5")
 
 
 func test_fragments_hidden_before_n00_and_read_only() -> void:
