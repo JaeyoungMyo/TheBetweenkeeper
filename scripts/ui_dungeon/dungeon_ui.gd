@@ -59,6 +59,13 @@ var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 
 var _flash_t := 0.0
 var _sleep_label: Label  # 정리 시간 숫자 (가운데 정렬)
 var _sleep_title: Label  # 수면 제목 (구분선 위)
+var _head_box: PanelContainer  # 제목 배경 (긴급 요청 적색 · 마을 판매 녹색)
+var _sleep_head: PanelContainer  # 수면 제목 배경 (청색)
+var _timer_gauge: ProgressBar  # 공통 시간 게이지 (긴급 요청 · 마을 판매), 숫자 아래
+var _sleep_gauge: ProgressBar  # 수면 정리 시간 게이지
+var _village_total := 1.0  # 마을 판매 시작 시 시간 (게이지 최대)
+var _sleep_total := 1.0  # 수면 시작 시 시간 (게이지 최대)
+var _sleep_was_visible := false
 var _game_over: ColorRect
 var _game_over_label: Label
 var _battle_timer := 0.0
@@ -211,6 +218,10 @@ func _refresh_hud() -> void:
 	_sleep_panel.visible = _sleep.visible
 	if _sleep.visible:
 		_sleep_label.text = "%d초" % ceili(flow.sleep_left)
+		if not _sleep_was_visible:
+			_sleep_total = maxf(flow.sleep_left, 0.001)  # 수면 시작 시간 = 게이지 최대
+		_set_gauge(_sleep_gauge, flow.sleep_left, _sleep_total)
+	_sleep_was_visible = _sleep.visible
 	_refresh_progress(flow)
 	_refresh_quest()
 
@@ -459,7 +470,8 @@ func _show_village() -> void:
 	var list := "
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
 	# 제목 · 구분선 · 숫자만 있는 시간 (안내 문구 없음) · 판매 목록 · 시간 보내기 버튼
-	_show_head("마을 판매", "%d초" % ceili(village.time_left))
+	_show_head("마을 판매", "%d초" % ceili(village.time_left), TITLE_GREEN)
+	_set_gauge(_timer_gauge, village.time_left, _village_total)
 	if list != _shown_quest_text:
 		_shown_quest_text = list
 		_quest_text.text = list
@@ -496,7 +508,8 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 		_quest_text.visible = true
 	if urgent:
 		# 긴급 요청: 제목 · 구분선 · 가운데 숫자 시간 · 품목 줄 (안내 문구 없음)
-		_show_head(title, "%d초" % ceili(q.remaining))
+		_show_head(title, "%d초" % ceili(q.remaining), TITLE_RED)
+		_set_gauge(_timer_gauge, q.remaining, q.time_limit)
 		var rows := "\n".join(lines)
 		if rows != _shown_quest_text:
 			_shown_quest_text = rows
@@ -1076,6 +1089,7 @@ func _open_village() -> void:
 	# 튜토리얼은 고정 시간 (sell_override), 실제 판은 던전 번호에 맞춘 시간
 	var override: Dictionary = room.sell_override() if (tutorial_mode and room.has_method("sell_override")) else {}
 	village.open(override, DungeonManager.flow.dungeon_no)
+	_village_total = maxf(village.time_left, 0.001)
 	if village.state != VillageFlow.State.SELL:
 		return  # 팔 것이 없어 바로 끝났다
 	_auto_sell(MetaService.sell_auto_count())
@@ -1360,10 +1374,12 @@ func _build_hud() -> void:
 	_head_label.custom_minimum_size = Vector2(168, 0)
 	_head_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_head_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
-	_head_label.add_theme_font_size_override("font_size", 20)
+	_head_label.add_theme_font_size_override("font_size", 22)  # R02: 기존 20px 대비 +10%
 	if FontService.bold != null:
 		_head_label.add_theme_font_override("font", FontService.bold)
-	column.add_child(_head_label)
+	_head_box = _title_box(_head_label, TITLE_RED)
+	_head_box.visible = false
+	column.add_child(_head_box)
 	_head_div = _make_divider()
 	_head_div.visible = false
 	column.add_child(_head_div)
@@ -1373,6 +1389,9 @@ func _build_hud() -> void:
 	_timer_label.custom_minimum_size = Vector2(168, 0)
 	_timer_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_timer_label)
+	_timer_gauge = _make_gauge()
+	_timer_gauge.visible = false
+	column.add_child(_timer_gauge)
 	column.add_child(_quest_text)
 	_village_end_btn = Button.new()
 	_village_end_btn.text = "시간 보내기"
@@ -1429,17 +1448,20 @@ func _build_sleep() -> void:
 	_sleep_title = Label.new()
 	_sleep_title.text = "용사 휴식"
 	_sleep_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
-	_sleep_title.add_theme_font_size_override("font_size", 20)
+	_sleep_title.add_theme_font_size_override("font_size", 22)  # R02: 기존 20px 대비 +10%
 	_sleep_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sleep_title.custom_minimum_size = Vector2(168, 0)
 	_sleep_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_sleep_title)
+	_sleep_head = _title_box(_sleep_title, TITLE_BLUE)
+	column.add_child(_sleep_head)
 	column.add_child(_make_divider())  # 제목 하단 구분선
 	_sleep_label = Label.new()  # 정리 시간 숫자만 가운데 정렬 (안내 문구 없음)
 	_sleep_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sleep_label.custom_minimum_size = Vector2(168, 0)
 	_sleep_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_sleep_label)
+	_sleep_gauge = _make_gauge()
+	column.add_child(_sleep_gauge)
 	# 정리할 게 없으면 바로 깨워서 마을 방문으로 넘어간다 (판매 끝내기 버튼과 같은 스타일)
 	var wake := Button.new()
 	wake.name = "sleep-wake-button"
@@ -1480,18 +1502,65 @@ func _use_plain_quest_look(plain: bool) -> void:
 
 
 ## 패널 제목 줄 (마을 판매 · 긴급 요청): 제목 · 구분선 · 가운데 시간. timer_text 가 비면 시간 줄을 숨긴다
-func _show_head(title: String, timer_text: String) -> void:
+func _show_head(title: String, timer_text: String, bg: Color) -> void:
 	_head_label.text = title
 	_head_label.visible = true
+	_head_box.visible = true
+	(_head_box.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = bg
 	_head_div.visible = true
 	_timer_label.text = timer_text
 	_timer_label.visible = timer_text != ""
+	_timer_gauge.visible = timer_text != ""
 
 
 func _hide_head() -> void:
 	_head_label.visible = false
+	_head_box.visible = false
 	_head_div.visible = false
 	_timer_label.visible = false
+	_timer_gauge.visible = false
+
+
+## R02 제목 배경색 (대표 승인 후보색, 실제 화면 검증 전 확정값 아님)
+const TITLE_BLUE := Color("#3E506A")  # 수면 · 휴식
+const TITLE_RED := Color("#733B32")  # 긴급 요청
+const TITLE_GREEN := Color("#4D5C36")  # 마을 판매
+
+
+## 제목 전용 배경 영역 (패널 외곽은 그대로). 높이 32 로 세 패널이 같다
+func _title_box(label: Label, bg: Color) -> PanelContainer:
+	var box := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(4)
+	box.add_theme_stylebox_override("panel", sb)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.custom_minimum_size = Vector2(160, 24)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return box
+
+
+## 공통 시간 게이지 (R01): 168×8, 숫자 아래. 색은 남은 비율로 (>50% 금색, 20~50% 주황, <20% 적색)
+func _make_gauge() -> ProgressBar:
+	var g := ProgressBar.new()
+	g.show_percentage = false
+	g.custom_minimum_size = Vector2(168, 8)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return g
+
+
+func _set_gauge(g: ProgressBar, remaining: float, total: float) -> void:
+	var t := maxf(total, 0.001)
+	g.max_value = t
+	g.value = clampf(remaining, 0.0, t)
+	var ratio := g.value / t
+	var col := Color("#D9AE65") if ratio > 0.5 else (Color("#E89A50") if ratio >= 0.2 else Color("#EF7770"))
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = col
+	fill.set_corner_radius_all(2)
+	g.add_theme_stylebox_override("fill", fill)
 
 
 ## 1px 구분선 (좌우 16px · 상하 6px 여백, 기존 금색 테두리 계열 저대비). 마우스는 통과시킨다
