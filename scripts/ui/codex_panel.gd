@@ -305,14 +305,14 @@ func _build_entries() -> Array:
 			for x: Dictionary in EndingCodex.entries(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments):
 				var is_frag := str(x["kind"]) == "fragment"
 				var got := bool(x["got"])
-				var shown := str(x["name"]) if (got or (is_frag and not bool(x["locked"]))) else "???"
+				var shown := str(x["name"]) if got else "???"  # R05: 미획득 조각 이름도 가린다
 				var desc := str(x["hint"])
 				if got and is_frag:
 					desc = str(x["monologue"])
 				# R04: 엔딩 8종과 아공간 조각 5종을 카테고리 제목으로 나눠 배치한다 (아이템 도감과 같은 방식)
 				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "아공간 조각" if is_frag else "엔딩", "name": shown,
 					"tag": "기억 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
-					"cell": "기억" if is_frag else shown, "tex": null if is_frag else _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
+					"cell": shown, "tex": _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
 	return out
 
 
