@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.19.38)
+# 테스트 목록 (버전 0.19.41)
 
 ## 수동 테스트 대시보드
 
@@ -1322,6 +1322,20 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - [ ] END-TEST-95-P8 (HUMAN) 판 진행 중 도감 다시 보기 비활성 (기존 정책)
 - [ ] END-TEST-95-P9 (HUMAN) 출시 빌드에서 F1 메뉴와 버튼이 없음
 - [ ] END-TEST-95-P10 (HUMAN) 임시 해금 후 정상 판 클리어의 엔딩 판정 · 정산 결과가 해금 없이 한 것과 같음
+
+## PLAY-FIX-01-P18 마법 3번 자동 정리 카테고리 · 빈칸 적재 (0.19.39 · 0.19.40, 2026-12-18)
+
+| ID | 검증 | 결과 | 근거 |
+|---|---|---|---|
+| P18-01 | 이름이 다른 같은 카테고리 (검 → 단검 칸) 가 같은 칸에 들어간다 | AUTO_PASS | `test_active_skills.gd::test_auto_sort_same_category_slot_when_kind_differs` |
+| P18-02 | 같은 종류 칸이 뒤에 있어도 같은 카테고리 칸보다 먼저 고른다 | AUTO_PASS | `test_auto_sort_same_kind_beats_same_category` |
+| P18-03 | 카테고리 칸이 없으면 빈칸 (빈 선반 포함) 에 넣고, 칸이 모자라면 보자기에 남는다 | AUTO_PASS | `test_auto_sort_items_without_category_match_go_to_empty_slots` |
+| P18-04 | 같은 카테고리 칸과 상하좌우 인접한 빈칸이 앞 빈칸보다 먼저다 (R01 3순위) | AUTO_PASS | `test_auto_sort_adjacent_empty_slot_before_other_empty_slots` |
+| P18-05 | 정리 전후 UID 집합 보존, 칸 용량 준수 | AUTO_PASS | 위 인접 테스트 내 `_all_ids` 비교 |
+| P18-06 | A07 경로는 빈칸을 쓰지 않는다 (same_kind_only) | AUTO_PASS | `test_auto_sort_a07_path_never_uses_empty_slots` |
+| P18-07 | 기존 자동 정리 · 쿨타임 · 긴급 요청 보존, 전체 회귀 | AUTO_PASS | `test_active_skills.gd` 19건, 전체 734건 실패 0 |
+| P18-09 | A07 은 같은 카테고리의 다른 종류 칸에도 넣지 않는다 (P18-QA-01 수정, 0.19.40) | AUTO_PASS | `test_auto_sort_a07_rejects_same_category_different_kind` |
+| P18-08 | 실제 GUI 에서 정리 전후 배치 결과 (선반 · 보자기 캡처) | NOT_TESTED | 이 환경 DISPLAY 없음. 대표 PC 실기 확인 필요 (HUMAN_REQUIRED) |
 
 ## PLAY-FIX-01-P15 아이템 클릭 고르기 (0.19.37, 2026-12-18)
 

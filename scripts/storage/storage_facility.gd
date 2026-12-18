@@ -92,6 +92,16 @@ static func body_origin() -> Vector2:
 	return Vector2(-BODY_SIZE.x / 2, FOOT - BODY_SIZE.y)
 
 
+## 두 칸이 같은 선반에서 상하좌우로 맞닿는지. 칸 번호: 왼쪽 열 0~2, 오른쪽 열 3~5 (위 → 아래, SLOT_RECTS 순서)
+## 같은 열은 위아래 (차이 1), 같은 행은 좌우 (차이 3) 가 인접이다
+static func slots_adjacent(a: int, b: int) -> bool:
+	if a == b or a < 0 or b < 0 or a >= MAX_SLOTS or b >= MAX_SLOTS:
+		return false
+	if a / 3 == b / 3:
+		return absi(a % 3 - b % 3) == 1
+	return a % 3 == b % 3
+
+
 ## 칸 번호 → 칸 사각형 (노드 로컬 좌표)
 static func slot_rect(slot: int) -> Rect2:
 	var r: Rect2 = SLOT_RECTS[slot]
