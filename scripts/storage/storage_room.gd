@@ -739,7 +739,7 @@ func find_same() -> void:
 			continue
 		if v.item.state == ItemInstance.State.INCOMING:
 			on_floor += 1
-			v.modulate = Color(1, 0.95, 0.35)
+			v.set_find_outline(true)
 			_find_views.append(v)
 		elif v.item.state == ItemInstance.State.STORED:
 			on_shelf += 1
@@ -755,15 +755,10 @@ func _update_find_highlight(delta: float) -> void:
 		_clear_find_highlight()
 
 
-## 같은 아이템 찾기 (마법 1번) 가 지금 노랗게 칠한 아이템인지 (요청 물건 표시가 이 칠을 지우지 않게 한다)
-func is_find_highlighted(v: Node2D) -> bool:
-	return _find_views.has(v)
-
-
 func _clear_find_highlight() -> void:
 	for v in _find_views:
 		if is_instance_valid(v):
-			v.modulate = Color.WHITE
+			v.set_find_outline(false)
 	_find_views.clear()
 	_find_left = 0.0
 

@@ -427,7 +427,7 @@ func _mark_quest_items() -> void:
 		if item.state == ItemInstance.State.INCOMING and hit != "":
 			v.modulate = Color(1, 0.95, 0.35)
 			need[hit] -= 1
-		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active() and not room.is_find_highlighted(v):
+		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active():
 			v.modulate = Color.WHITE
 
 
