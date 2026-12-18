@@ -44,6 +44,12 @@ const SCALE := 1.0
 
 var _shape: RectangleShape2D
 var _icons: Array = []
+## 같은 아이템 찾기 (마법 1번) 로 외곽선을 그릴 아이템 id 집합
+var _find_ids: Dictionary = {}
+## 아이템 id → 본체 좌표 그림 사각형 (외곽선 계산용, _draw_contents 가 채운다)
+var _item_rects: Dictionary = {}
+const FIND_OUTLINE_COLOR := Color(0.3, 1.0, 0.35)
+const FIND_OUTLINE_WIDTH := 2.0
 
 
 func _ready() -> void:
@@ -126,6 +132,7 @@ func refresh_look() -> void:
 	body.add_child(sprite)
 	_draw_clutter()
 	_draw_contents()
+	_add_find_layer()
 
 
 ## 아직 못 쓰는 칸 (slot_count 이상) 은 잡동사니 오버레이로 덮는다. 칸 확장을 하면 그 칸만 치워진다
@@ -201,14 +208,17 @@ static func icon_opaque_rect(tex: Texture2D) -> Rect2:
 
 ## 찬 칸: 들어 있는 아이템 그림을 맵 바닥에 놓는다 (floor_layout)
 func _draw_contents() -> void:
+	_item_rects.clear()
 	for slot in state.slot_count:
 		var ids: Array = state.slot_items[slot]
 		var textures: Array = []
+		var tex_ids: Array = []
 		for id in ids:
 			var item: ItemInstance = ItemManager.items.get(id)
 			var tex: Texture2D = item.data.icon() if item != null else null
 			if tex != null:
 				textures.append(tex)
+				tex_ids.append(id)
 		var rects := floor_layout(slot, textures)
 		for k in rects.size():
 			var icon := Sprite2D.new()
@@ -219,3 +229,31 @@ func _draw_contents() -> void:
 			icon.position = body_origin() + rects[k].position  # 칸 좌표는 본체 그림 기준 (clutter 와 같은 기준)
 			icon.modulate = Color(1, 1, 1) / body.modulate  # 아이콘은 선반 색에 물들지 않게
 			body.add_child(icon)
+			_item_rects[tex_ids[k]] = Rect2(body_origin() + rects[k].position, rects[k].size)
+
+
+## 같은 아이템 찾기: 지금 외곽선을 그릴 선반 안 아이템 id 목록을 정한다 (빈 목록이면 끈다)
+func set_find_ids(ids: Array) -> void:
+	_find_ids.clear()
+	for id in ids:
+		_find_ids[id] = true
+	if _find_layer != null:
+		_find_layer.queue_redraw()
+
+
+var _find_layer: Node2D
+
+
+## 외곽선 레이어 (본체 자식). 아이콘 위에 그려 아이템 둘레에 선을 보인다
+func _add_find_layer() -> void:
+	_find_layer = Node2D.new()
+	_find_layer.z_index = 1
+	_find_layer.draw.connect(_draw_find_outlines)
+	body.add_child(_find_layer)
+
+
+func _draw_find_outlines() -> void:
+	for id in _find_ids.keys():
+		if _item_rects.has(id):
+			var r: Rect2 = _item_rects[id]
+			_find_layer.draw_rect(r.grow(2.0), FIND_OUTLINE_COLOR, false, FIND_OUTLINE_WIDTH)

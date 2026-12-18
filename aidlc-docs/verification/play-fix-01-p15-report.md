@@ -4,7 +4,7 @@
 |---|---|
 | 착수 기준 SHA | d7050e8 (origin/master) |
 | 작업 브랜치 | claude/affectionate-thompson-ebx5kb |
-| 버전 | 0.19.32 → 0.19.33 (패치) |
+| 버전 | 0.19.32 → 0.19.36 (패치) |
 | master 병합 | 하지 않음 (중앙 승인 후 진행) |
 
 ## 바꾼 것
@@ -18,7 +18,7 @@
 | `tests/integration/test_inventory_window.gd` | 클릭 헬퍼를 누름+뗌으로 변경, 신규 테스트 4개 |
 | `tests/integration/test_tutorial_slice.gd` | 튜토리얼 문구 기대값 변경 |
 | `tools/tutorial_playthrough.gd` | 선반 클릭 호출에서 Ctrl 인자 제거 (키 Ctrl 전달은 그대로) |
-| `project.godot`, `TEST.md`, `aidlc-state.md`, 기획서 | 버전 0.19.33 (bump_version.py) |
+| `project.godot`, `TEST.md`, `aidlc-state.md`, 기획서 | 버전 0.19.36 (bump_version.py) |
 | `aidlc-docs/construction/inventory-mouse/requirements.md` | INV-24 문구 갱신 |
 
 ## 테스트 결과

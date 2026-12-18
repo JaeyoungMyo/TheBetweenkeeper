@@ -733,18 +733,24 @@ func find_same() -> void:
 	var kind: String = ItemManager.items[ItemManager.carried_ids[0]].data.item_id
 	_clear_find_highlight()
 	var on_floor := 0
-	var on_shelf := 0
 	for v: ItemView in views.values():
 		if v.item.data.item_id != kind or ItemManager.carried_ids.has(v.item.instance_id):
 			continue
 		if v.item.state == ItemInstance.State.INCOMING:
 			on_floor += 1
-			v.modulate = Color(1, 0.95, 0.35)
+			v.set_find_outline(true)
 			_find_views.append(v)
-		elif v.item.state == ItemInstance.State.STORED:
-			on_shelf += 1
+	# 선반 안 같은 종류도 칸 아이템 둘레에 외곽선 (보자기 · 전달 중인 것은 제외)
+	for sh in shelves:
+		var ids: Array = []
+		for slot in sh.state.slot_count:
+			for id in sh.state.slot_items[slot]:
+				var it: ItemInstance = ItemManager.items.get(id)
+				if it != null and it.data.item_id == kind and not ItemManager.carried_ids.has(id):
+					ids.append(id)
+		sh.set_find_ids(ids)
 	_find_left = FIND_SECONDS
-	show_message("같은 아이템: 바닥 %d · 선반 %d (잠시 밝게 표시)" % [on_floor, on_shelf])
+	show_message("같은 아이템: 바닥 %d (잠시 밝게 표시)" % on_floor)
 
 
 func _update_find_highlight(delta: float) -> void:
@@ -756,9 +762,11 @@ func _update_find_highlight(delta: float) -> void:
 
 
 func _clear_find_highlight() -> void:
+	for sh in shelves:
+		sh.set_find_ids([])
 	for v in _find_views:
 		if is_instance_valid(v):
-			v.modulate = Color.WHITE
+			v.set_find_outline(false)
 	_find_views.clear()
 	_find_left = 0.0
 
