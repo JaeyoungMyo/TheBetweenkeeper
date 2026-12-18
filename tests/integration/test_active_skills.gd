@@ -248,9 +248,9 @@ func test_auto_sort_same_kind_then_empty_slot() -> void:
 	var sword = _carry(room, "res://data/items/sword.tres")
 	var bread = _carry(room, "res://data/items/bread.tres")
 	room.use_active_skill("auto_sort")
-	expect(im.carried_ids.size() == 1 and im.carried_ids.has(bread.instance_id), "only the sword moved; bread has no same-kind slot (%d left)" % im.carried_ids.size())
+	expect(im.carried_ids.size() == 0, "sword and bread both moved (R01: bread goes to an empty slot) (%d left)" % im.carried_ids.size())
 	expect(st.slot_items[1].has(sword.instance_id), "sword joined the sword slot")
-	expect(not st.slot_items[0].has(bread.instance_id), "bread not sent to an empty slot (v2)")
+	expect(st.slot_items[0].has(bread.instance_id), "bread went to the first empty slot (priority 4)")
 	expect(room._sort_cd > 39.0, "cooldown 40s started (%.1f)" % room._sort_cd)
 	var again = _carry(room, "res://data/items/bread.tres")
 	room.use_active_skill("auto_sort")
@@ -274,8 +274,8 @@ func test_auto_sort_same_category_slot_when_kind_differs() -> void:
 	var before: int = im.carried_ids.size()
 	room.use_active_skill("auto_sort")
 	expect(st.slot_items[1].has(sword.instance_id), "sword (무기) joined the dagger (무기) slot")
-	expect(im.carried_ids.has(bread.instance_id), "bread (재료) stays in the bag: no 재료 slot, no empty slot")
-	expect(im.carried_ids.size() == before - 1, "exactly one moved (%d -> %d)" % [before, im.carried_ids.size()])
+	expect(st.slot_items[0].has(bread.instance_id), "bread (재료) goes to the first empty slot (R01 priority 4)")
+	expect(im.carried_ids.size() == before - 2, "sword and bread moved (%d -> %d)" % [before, im.carried_ids.size()])
 	expect(st.slot_items[1].size() == 2 and st.slot_items[1].has(stored_dagger.instance_id), "uid of the stored dagger kept")
 	room.free()
 	MetaService.reset_all()
@@ -301,8 +301,8 @@ func test_auto_sort_same_kind_beats_same_category() -> void:
 	MetaService.reset_all()
 
 
-func test_auto_sort_skips_items_without_category_match() -> void:
-	# 카테고리가 같은 칸이 전혀 없는 아이템 (재료 · 물약 등) 은 모두 보자기에 남는다. 빈 선반에는 가지 않는다
+func test_auto_sort_items_without_category_match_go_to_empty_slots() -> void:
+	# R01: 같은 카테고리 칸이 없어도 빈칸 (빈 선반 포함) 에 넣는다. 칸이 모자라면 보자기에 남는다
 	var room = await _sort_room()
 	MetaService.levels["auto_sort"] = 1
 	var im = tree.root.get_node("ItemManager")
@@ -313,10 +313,59 @@ func test_auto_sort_skips_items_without_category_match() -> void:
 	var potion = _carry(room, "res://data/items/potion_hp.tres")
 	var n: int = im.carried_ids.size()
 	var moved: int = room.auto_sort()
-	expect(moved == 0 and im.carried_ids.size() == n, "nothing moved into an empty shelf (moved %d)" % moved)
-	expect(im.carried_ids.has(bread.instance_id) and im.carried_ids.has(potion.instance_id), "both kept in the bag")
+	expect(moved == 2 and im.carried_ids.size() == n - 2, "both moved into empty slots (moved %d)" % moved)
+	expect(st.slot_items[0].has(bread.instance_id) and st.slot_items[1].has(potion.instance_id), "first two empty slots in order")
 	room.free()
 	MetaService.reset_all()
+
+
+func test_auto_sort_adjacent_empty_slot_before_other_empty_slots() -> void:
+	# R01 3순위: 같은 카테고리 칸 (4번, 가운데 오른쪽) 과 상하좌우로 맞닿은 빈칸 (1번) 이 앞 빈칸 (0번) 보다 먼저다
+	var room = await _sort_room()
+	MetaService.levels["auto_sort"] = 1
+	var im = tree.root.get_node("ItemManager")
+	var st: FacilityState = room.shelves[0].state
+	while st.slot_count < 6:
+		st.add_slot()
+	for slot in st.slot_count:
+		st.slot_items[slot].clear()
+	for i in st.slot_limit:
+		var d = _carry(room, "res://data/items/dagger.tres")
+		im.place_carried(d.instance_id, st, 4)
+	var sword = _carry(room, "res://data/items/sword.tres")
+	var before_ids := _all_ids(im, room.shelves)
+	room.use_active_skill("auto_sort")
+	expect(st.slot_items[1].has(sword.instance_id), "sword (무기) went to the empty slot adjacent to the weapon slot (1), not slot 0")
+	expect(st.slot_items[4].size() == st.slot_limit and not st.slot_items[4].has(sword.instance_id), "full slot untouched")
+	expect(_all_ids(im, room.shelves) == before_ids, "UID set preserved after sort")
+	for slot in st.slot_count:
+		expect(st.slot_items[slot].size() <= st.slot_limit, "slot %d within limit" % slot)
+	room.free()
+	MetaService.reset_all()
+
+
+func test_auto_sort_a07_path_never_uses_empty_slots() -> void:
+	# A07 (증강 동일 종류 적재) 는 빈칸 배정 금지 정책 유지: same_kind_only 는 빈 선반에 [] 를 돌려준다
+	var room = await _sort_room()
+	var im = tree.root.get_node("ItemManager")
+	var st: FacilityState = room.shelves[0].state
+	for slot in st.slot_count:
+		st.slot_items[slot].clear()
+	var bread = _carry(room, "res://data/items/bread.tres")
+	var states: Array = [st]
+	expect(im._sort_target(states, im.items[bread.instance_id].data, true).is_empty(), "A07 path: no empty slot for bread")
+	expect(not im._sort_target(states, im.items[bread.instance_id].data).is_empty(), "magic 3 path: empty slot for bread")
+	room.free()
+	MetaService.reset_all()
+
+
+func _all_ids(im, shelves) -> Array:
+	var ids: Array = im.carried_ids.duplicate()
+	for s in shelves:
+		for slot in s.state.slot_count:
+			ids.append_array(s.state.slot_items[slot])
+	ids.sort()
+	return ids
 
 
 func test_auto_sort_keeps_quest_items_and_no_cooldown_when_nothing_moved() -> void:
