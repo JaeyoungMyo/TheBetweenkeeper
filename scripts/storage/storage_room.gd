@@ -684,7 +684,7 @@ func _auto_pick_impl() -> int:
 var _sort_cd := 0.0
 
 
-## 자동 정리 (키 3): 보자기 아이템을 거리와 상관없이 같은 종류가 있는 선반 칸 → 빈 칸에 넣는다 (ItemManager.bag_to_shelves).
+## 자동 정리 (키 3): 보자기 아이템을 거리와 상관없이 같은 종류 칸 → 같은 상위 카테고리 칸 순서로 넣는다 (ItemManager.bag_to_shelves). 새 빈칸은 배정하지 않는다.
 ## 전달 선반에는 넣지 않고, 긴급 요청에 필요한 아이템은 보자기에 남긴다. 넣은 개수를 돌려준다
 func auto_sort() -> int:
 	# V2.2: 자동 정리는 직접 행동으로 세지 않는다
@@ -1340,7 +1340,7 @@ func _v22_bag_to_matching(limit: int) -> int:
 	for id in ItemManager.carried_ids.duplicate():
 		if n >= limit:
 			break
-		var target: Array = ItemManager._sort_target(states, str(ItemManager.items[id].data.item_id))
+		var target: Array = ItemManager._sort_target(states, ItemManager.items[id].data, true)
 		if not target.is_empty() and ItemManager.place_carried(id, target[0], target[1]).get("ok", false):
 			n += 1
 	_v22_aux_end(prev)

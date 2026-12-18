@@ -97,8 +97,11 @@ func floor_to_shelves(facilities: Array) -> int:
 	return moved
 
 
-## 자동 정리 (액티브 스킬, 키 3): 보자기 아이템을 같은 종류가 있는 칸 → 빈 칸 순서로 넣는다.
-## 섞인 칸을 새로 만들지 않으므로 넣을 곳이 없는 아이템은 보자기에 남는다. keep(item) 이 true 인 아이템 (긴급 요청에 필요한 것) 도 남긴다.
+## 자동 정리 (액티브 스킬, 키 3): 보자기 아이템을 넣는다. 칸 고르기 순서:
+##   1순위 같은 종류 (item_id) 가 들어 있고 자리가 남은 칸, 2순위 같은 상위 카테고리 (ItemData.category) 가 들어 있고 자리가 남은 칸.
+## 두 경우 모두 앞쪽 선반 · 칸부터 찾는다. 새 빈칸은 배정하지 않는다 (v2). 넣을 곳이 없는 아이템은 보자기에 남는다.
+## 카테고리는 공식 필드만 쓴다 (표시 이름 · 번역 문자열 아님). 빈 카테고리 끼리는 같다고 보지 않는다.
+## 보자기 순서 (줍은 순서) 와 선반 · 칸 순서는 기존 정책을 그대로 따른다. keep(item) 이 true 인 아이템 (긴급 요청에 필요한 것) 도 남긴다.
 ## 넣은 아이템 목록을 돌려준다
 func bag_to_shelves(facilities: Array, keep: Callable = Callable()) -> Array:
 	var moved: Array = []
@@ -106,7 +109,7 @@ func bag_to_shelves(facilities: Array, keep: Callable = Callable()) -> Array:
 		var item: ItemInstance = items[id]
 		if keep.is_valid() and keep.call(item):
 			continue
-		var target := _sort_target(facilities, item.data.item_id)
+		var target := _sort_target(facilities, item.data)
 		if target.is_empty():
 			continue
 		if place_carried(id, target[0], target[1])["ok"]:
@@ -114,13 +117,27 @@ func bag_to_shelves(facilities: Array, keep: Callable = Callable()) -> Array:
 	return moved
 
 
-## [선반, 칸]: 같은 종류가 이미 들어 있고 자리가 남은 일반 칸만 (v2: 새 빈칸 배정 금지). 없으면 []
-func _sort_target(facilities: Array, item_id: String) -> Array:
-	for facility: FacilityState in facilities:
-		for slot in facility.slot_count:
-			if facility.slot_items[slot].size() < facility.slot_limit and _slot_has_item_kind(facility, slot, item_id):
-				return [facility, slot]
+## [선반, 칸]: 자리가 남은 일반 칸 중 같은 종류 칸을 먼저, 없으면 같은 카테고리 칸을 찾는다 (v2: 새 빈칸 배정 금지). same_kind_only 면 같은 종류만 (증강 A07 경로). 없으면 []
+func _sort_target(facilities: Array, data: ItemData, same_kind_only := false) -> Array:
+	for same_kind in ([true] if same_kind_only else [true, false]):
+		for facility: FacilityState in facilities:
+			for slot in facility.slot_count:
+				if facility.slot_items[slot].size() >= facility.slot_limit:
+					continue
+				var hit := _slot_has_item_kind(facility, slot, data.item_id) if same_kind else _slot_has_category(facility, slot, data.category)
+				if hit:
+					return [facility, slot]
 	return []
+
+
+## 칸에 같은 상위 카테고리 아이템이 있는지. 카테고리가 비어 있으면 항상 false
+func _slot_has_category(facility: FacilityState, slot: int, category: String) -> bool:
+	if category == "":
+		return false
+	for other_id in facility.slot_items[slot]:
+		if items.has(other_id) and items[other_id].data.category == category:
+			return true
+	return false
 
 
 func _slot_has_item_kind(facility: FacilityState, slot: int, item_id: String) -> bool:
