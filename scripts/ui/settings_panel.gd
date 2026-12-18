@@ -553,6 +553,8 @@ func _close() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	# Ctrl+Tab · Ctrl+Shift+Tab: 탭 전환 (UX 높음 2)
@@ -562,6 +564,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):

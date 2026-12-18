@@ -98,6 +98,8 @@ func _on_ok() -> void:
 
 ## 열려 있는 동안의 키 입력: 포커스 이동은 확인창 버튼 사이에서만 한다. 배경 메뉴는 받지 못하게 먼저 처리한다
 func _input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):

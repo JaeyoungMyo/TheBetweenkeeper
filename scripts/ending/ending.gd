@@ -34,6 +34,7 @@ var _hint: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # 화면 위 빈 컨트롤이 클릭을 먹지 않게 (E-06)
 	var req := EndingPlayback.take_request()
 	_source = str(req.get("source", "clear"))
 	_id = str(req.get("id", EconomyManager.final_ending if EconomyManager.final_ending != "" else "N00"))
@@ -86,6 +87,7 @@ func _ready() -> void:
 	_hint.offset_left = -360
 	_hint.offset_top = -48
 	add_child(_hint)
+	_ignore_mouse(self)
 	_started_ms = Time.get_ticks_msec()
 	if _cuts.is_empty():
 		# 재생할 컷이 없는 엔딩 (T00 등): 안전하게 메뉴로 돌아간다
@@ -95,6 +97,13 @@ func _ready() -> void:
 		_start_credits()
 	_show_cut(0)
 
+
+## 자식 컨트롤이 마우스 클릭을 가로채지 않도록 모두 무시 상태로 (재생 입력은 _unhandled_input 이 받는다)
+func _ignore_mouse(node: Node) -> void:
+	for c in node.get_children():
+		if c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_mouse(c)
 
 func _build_credits() -> void:
 	_panel = ColorRect.new()

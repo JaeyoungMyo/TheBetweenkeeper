@@ -109,6 +109,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_ending_playback.gd",
 	"res://tests/unit/test_ending_debug_unlock.gd",
 	"res://tests/unit/test_debug_ending_entry.gd",
+	"res://tests/unit/test_debug_menu_block.gd",
 	"res://tests/integration/test_ending_playback_flow.gd",
 	"res://tests/integration/test_ending_scene_flow.gd",
 	"res://tests/unit/test_true_ending.gd",
@@ -184,6 +185,13 @@ func _run() -> void:
 			root.get_node("ItemManager").reset_run()
 			root.get_node("EconomyManager").reset_run()
 			root.get_node("DungeonManager").reset_run()
+			# 전역 F1 메뉴가 앞 테스트에서 열린 채 남으면 입력과 일시정지를 막는다. 각 테스트는 닫힌 상태로 시작
+			var dbg_hub := root.get_node_or_null("DebugHub")
+			if dbg_hub != null and dbg_hub.menu != null:
+				dbg_hub.menu.panel.hide()
+				dbg_hub.menu._v22_panel.hide()
+				dbg_hub.menu._reset_dialog.hide()
+				dbg_hub.menu._sync_pause()
 			await obj.call(method_name)
 			if obj.failures.size() > 0:
 				failed += 1

@@ -535,6 +535,8 @@ func _close() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	# 프롤로그 재생 중에는 도감 입력을 받지 않는다 (ESC 는 재생기가 스킵으로 처리)
 	if not visible or _playing:
 		return

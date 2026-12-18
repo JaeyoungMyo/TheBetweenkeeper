@@ -94,6 +94,8 @@ func first_affordable() -> int:
 
 ## 제안이 열려 있을 때만 키를 받는다 (←→ · A D 고르기, Enter · Space 구매, R 리롤, Esc 넘기기)
 func _input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not _open or not _run_end:
 		return
 	if _showing_v22 and (event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev")):

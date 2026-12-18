@@ -116,6 +116,8 @@ func go_to_menu(save_sleep := true) -> void:
 
 
 func _process(_delta: float) -> void:
+	if DebugMenu.blocking():
+		return  # 디버그 메뉴가 열려 있으면 ESC 로 일시정지 메뉴를 열지 않는다
 	# 도감이 열려 있으면 도감이 입력을 받는다
 	if _codex != null and _codex.visible:
 		return

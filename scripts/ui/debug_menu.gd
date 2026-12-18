@@ -4,6 +4,9 @@ class_name DebugMenu
 extends CanvasLayer
 
 static var handled_escape_frame := -1
+## 지금 열려 있는 전역 메뉴 (없으면 null). 다른 화면의 입력 처리는 blocking() 으로 물러난다
+static var current: DebugMenu
+var _paused_by_us := false
 
 ## 현재 장면이 창고 (StorageRoom, 던전 포함) 일 때만 설정된다. 아니면 null
 var room: StorageRoom
@@ -20,7 +23,18 @@ const T00_DISABLED_REASON := "T00: 원화 · 구현 준비 전까지 비활성"
 const COL_W := 250.0
 
 
+## 메뉴 (패널 · V2.2 창 · 확인 창) 가 하나라도 열려 있으면 true. 다른 화면은 입력을 넘기지 않는다
+static func blocking() -> bool:
+	return current != null and is_instance_valid(current) and (current.panel.visible or current._v22_panel.visible or current._reset_dialog.visible)
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
 func _ready() -> void:
+	current = self
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel.position = Vector2(12, 40)
@@ -65,7 +79,9 @@ func on_scene_changed(scene: Node) -> void:
 	room = scene as StorageRoom
 	panel.hide()
 	_v22_panel.hide()
+	_reset_dialog.hide()
 	_status.text = ""
+	_sync_pause()
 
 
 ## 기능 목록 (정리 확정안, 25개 = 비활성 T00 포함)
@@ -116,6 +132,7 @@ func _add(text: String, action: Callable, tip := "") -> Button:
 	b.tooltip_text = tip if tip != "" else text
 	b.pressed.connect(func() -> void:
 		action.call()
+		_sync_pause()
 		if room != null and is_instance_valid(room):
 			room.refresh())
 	_grid.add_child(b)
@@ -286,6 +303,7 @@ func fill_codex_all() -> void:
 func _confirm_reset() -> void:
 	_reset_dialog.popup_centered()
 	_reset_dialog.get_cancel_button().grab_focus()
+	_sync_pause()
 
 
 ## 완전 초기화: 영구 진행 (포인트 · 스킬 · 환생 · 도감 · 적립), 저장, 튜토리얼 완료 · 프롤로그 시청 표시를 모두 지우고 메인 메뉴로 간다
@@ -354,7 +372,21 @@ func _shortcut_input(event: InputEvent) -> void:
 		pass  # 메뉴가 열린 동안 나머지 키는 아래 화면 (Enter · 이동 등) 으로 넘기지 않는다
 	else:
 		return
+	_sync_pause()
 	get_viewport().set_input_as_handled()
+
+
+## 메뉴가 열리면 게임을 멈춘다 (이동 · 타이머 · 입력 폴링 차단). 닫히면 우리가 멈춘 경우에만 풀어 준다.
+## 이미 일시정지 상태 (일시정지 메뉴 등) 였다면 건드리지 않는다
+func _sync_pause() -> void:
+	var tree := get_tree()
+	if blocking():
+		if not tree.paused:
+			tree.paused = true
+			_paused_by_us = true
+	elif _paused_by_us:
+		tree.paused = false
+		_paused_by_us = false
 
 
 func _open_base() -> void:

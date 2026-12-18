@@ -153,6 +153,8 @@ func _refresh() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DebugMenu.blocking():
+		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	# 선택 화면이 열려 있는 동안 ESC · 메뉴 키가 정산 없이 다른 화면을 열지 못하게 막는다
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
