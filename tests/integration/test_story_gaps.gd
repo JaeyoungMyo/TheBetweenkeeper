@@ -139,7 +139,7 @@ func test_ac_13_sleep_shows_time_and_allows_storing() -> void:
 	DungeonManager.flow.sleep_left = 30.0
 	await _frames(3)
 	var ui = room.find_child("DungeonUi", true, false)
-	expect(ui._sleep_label.text.contains("정리 시간"), "sleep time shown: %s" % ui._sleep_label.text)
+	expect(ui._sleep_label.text.ends_with("초"), "sleep time shown: %s" % ui._sleep_label.text)
 	room._intake_first_item()  # CH00: 첫 회복약은 0.8초 뒤 입고 (테스트는 즉시 맞춤)
 	var target = room.tutorial_items[0]
 	ItemManager.try_pick_up(target, target.world_position)
