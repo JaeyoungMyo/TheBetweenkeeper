@@ -230,7 +230,13 @@ func deliver_all() -> void:
 	var guard := 0
 	while step() == delivery_step and not IM().carried_ids.is_empty() and guard < 10:
 		guard += 1
-		var slot = inv._slot_of(IM().carried_ids[0])
+		# 요청에 필요한 회복약을 먼저 넣는다 (대안 경로는 회복약을 따로 꺼내므로 순서가 다르다)
+		var pick_id: int = IM().carried_ids[0]
+		for cid in IM().carried_ids:
+			if IM().items[cid].data.item_id == "potion_hp":
+				pick_id = cid
+				break
+		var slot = inv._slot_of(pick_id)
 		if slot == null:
 			break
 		await drag(center(slot), center(inv._zone_drop))
@@ -275,7 +281,7 @@ func _run() -> void:
 		log_("STEP %d %s" % [s, step_text()])
 		shot("s%02d" % s)
 		await act(s)
-		var ok := await wait_step_change(s, 900)
+		var ok := await wait_step_change(s, 4000 if s == 10 else 900)  # 10단계는 수면 30초 (게임 시간) 를 기다린다
 		if not ok:
 			log_("STUCK at step %d %s | %s" % [s, step_text(), room._state()])
 			shot("stuck%02d" % s)
@@ -304,7 +310,13 @@ func act(s: int) -> void:
 	var inv = room.inventory
 	match s:
 		0:
-			await walk_to(room.tutorial_items[0].world_position + Vector2(0, 10), 8.0)
+			# 첫 아이템은 화면 준비 뒤에 생긴다 (비어 있으면 잠깐 기다린다)
+			var guard0 := 0
+			while room.tutorial_items.is_empty() and guard0 < 300:
+				guard0 += 1
+				await process_frame
+			if not room.tutorial_items.is_empty():
+				await walk_to(room.tutorial_items[0].world_position + Vector2(0, 10), 8.0)
 		1:
 			await key(KEY_SPACE)
 		2:
@@ -359,4 +371,12 @@ func act(s: int) -> void:
 			else:
 				await key(KEY_ENTER)
 		_:
-			await frames(30)
+			# 12단계 뒤의 마무리 말풍선들은 모두 같은 버튼 (시작 · 다음) 으로 넘긴다
+			if s >= 13:
+				await frames(10)
+				if alternate:
+					await click(center(room._guide_button))
+				else:
+					await key(KEY_ENTER)
+			else:
+				await frames(30)
