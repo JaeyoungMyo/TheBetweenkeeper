@@ -117,6 +117,7 @@ func test_save_failure_grants_nothing_and_reports_nothing() -> void:
 	MetaService.path = "user://no_such_dir_fragment_grant/meta.cfg"  # 저장 불가 경로로 실패 유도
 	var ok := SaveService.settle_complete(10, 9805, 0, false, _payload(["F01", "F05"]))
 	expect(not ok, "settlement fails when meta cannot be saved")
+	expect(MetaService.save_error, "failure reached the meta save-error branch (not an earlier stop)")
 	expect(SaveService.last_granted_fragments.is_empty(), "failed save reports no grant")
 	expect(MetaService.ending_fragments.is_empty(), "failed save rolls back fragments in memory")
 	_restore()
