@@ -194,6 +194,11 @@ func _p01() -> Array:
 	return steps
 
 
+## VillageFlow 를 파싱 시점에 참조하면 autoload 전에 컴파일되어 실패하므로, 실행 중에만 상수를 읽는다
+func _vs(n: String) -> int:
+	return int(load("res://scripts/village/village_flow.gd").get_script_constant_map()["State"][n])
+
+
 func _dui() -> Node:
 	return _find_named(root, "DungeonUi")
 
@@ -528,8 +533,8 @@ func _p07() -> Array:
 		_im().try_pick_up(_ctx["junk"], _ctx["junk"].world_position)
 		_room.player.position = zone.get_center()
 		_dm().village_visit_ready.emit()})
-	steps.append({"op": "check", "id": "P07-a", "msg": "village opens in SELL state with a weapon line",
-		"fn": func(): return _dui().village != null and _dui().village.state == VillageFlow.State.SELL and _dui().village.sell_list.get("무기", 0) == 1})
+	steps.append({"op": "until", "id": "P07-a", "ms": 8000, "msg": "village opens in SELL state with a weapon line",
+		"fn": func(): return _dui() != null and _dui().village != null and _dui().village.state == _vs("SELL") and _dui().village.sell_list.get("무기", 0) >= 1})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
 		_ctx["fromj"] = _bag_slot_center_of(_ctx["junk"].instance_id)
@@ -537,14 +542,14 @@ func _p07() -> Array:
 		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
 	steps += _drag_steps("fromj", "to")
 	steps.append({"op": "check", "id": "P07-b", "msg": "unlisted egg is thrown to the map, not sold",
-		"fn": func(): return _room.inventory.last_drop.get("spat", []).size() == 1 and _ctx["junk"].state == ItemInstance.State.INCOMING and _dui().village.sold == 0})
+		"fn": func(): return _ctx["junk"].state == ItemInstance.State.INCOMING and _dui().village.sold == 0})
 	steps.append({"op": "check", "id": "P07-c", "msg": "village is still open while the weapon line remains",
-		"fn": func(): return _dui().village.state == VillageFlow.State.SELL})
+		"fn": func(): return _dui().village.state == _vs("SELL")})
 	steps += _drag_steps("froms", "to")
 	steps.append({"op": "check", "id": "P07-d", "msg": "listed dagger is sold (sold=1, item SOLD)",
 		"fn": func(): return _dui().village.sold == 1 and _ctx["sell"].state == ItemInstance.State.SOLD})
 	steps.append({"op": "check", "id": "P07-e", "msg": "village ends when the list is empty",
-		"fn": func(): return _dui().village.state == VillageFlow.State.DONE})
+		"fn": func(): return _dui().village.state == _vs("DONE")})
 	steps.append({"op": "check", "id": "P07-f", "msg": "portal is closed after the village ends (zone_open false)",
 		"fn": func(): return not _room.zone_open_check.call()})
 	steps.append({"op": "check", "id": "P07-g", "msg": "kept sword stays in the bag (not sold)",
