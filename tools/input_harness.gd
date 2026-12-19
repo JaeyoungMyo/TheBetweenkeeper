@@ -160,6 +160,8 @@ func _build_steps() -> Array:
 		return _p07()
 	if _case == "p08":
 		return _p08()
+	if _case == "p09":
+		return _p09()
 	return []
 
 
@@ -266,8 +268,8 @@ func _motion(vp: Vector2) -> void:
 	var vpt := root.get_viewport()
 	vpt.warp_mouse(vp - _off)
 	var mm := InputEventMouseMotion.new()
-	mm.position = vp
-	mm.global_position = vp
+	mm.position = vp * _k()
+	mm.global_position = vp * _k()
 	mm.relative = vp - _last_vp  # 끌기 거리 판정은 상대 이동량을 쓴다
 	_last_vp = vp
 	mm.button_mask = MOUSE_BUTTON_MASK_LEFT
@@ -338,6 +340,11 @@ func _dm():
 
 
 ## 끌기용 버튼 입력: Input 싱글턴으로 보내 버튼 상태도 함께 갱신한다 (드래그 시작 판정)
+## 창 픽셀 축척: Input.parse_input_event 의 마우스 좌표는 창 픽셀이라, 뷰포트 좌표에 창/뷰포트 비율을 곱한다
+func _k() -> Vector2:
+	return Vector2(DisplayServer.window_get_size()) / root.get_visible_rect().size
+
+
 func _press(vp: Vector2, down: bool) -> void:
 	var vpt := root.get_viewport()
 	vpt.warp_mouse(vp - _off)
@@ -345,8 +352,8 @@ func _press(vp: Vector2, down: bool) -> void:
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 	ev.pressed = down
-	ev.position = vp
-	ev.global_position = vp
+	ev.position = vp * _k()
+	ev.global_position = vp * _k()
 	_last_vp = vp
 	Input.parse_input_event(ev)
 
@@ -622,4 +629,34 @@ func _p08() -> Array:
 	steps += _drag_steps("from", "to")
 	steps.append({"op": "until", "id": "P08-c", "ms": 6000, "msg": "sword delivered after the six-shelf setup: result success",
 		"fn": func(): return _ctx["results"].any(func(r): return r.get("result", "") == "success")})
+	return steps
+
+
+## 해상도 일치 (P09): 마을 끝내기 버튼을 실제 포인터로 누른다. 포인터 아래 Control 이 버튼인지, 눌린 뒤 마을이 끝나는지 본다
+func _p09() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	steps.append({"op": "setup", "fn": func():
+		_room.player.position = zone.get_center()
+		_dm().village_visit_ready.emit()})
+	steps.append({"op": "until", "id": "P09-a", "ms": 8000, "msg": "village opens (SELL)",
+		"fn": func():
+			if _dui() == null or _dui().village == null:
+				return false
+			_dui().village.time_left = 9999.0
+			return _dui().village.state == _vs("SELL")})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["fin"] = false
+		_dui().village.sell_finished.connect(func(_r): _ctx["fin"] = true)
+		_ctx["endbtn"] = _dui()._village_end_btn.get_global_rect().get_center()
+		_ctx["btnpress"] = 0
+		_dui()._village_end_btn.pressed.connect(func(): _ctx["btnpress"] += 1)})
+	steps.append({"op": "mmove", "key": "endbtn"})
+	steps.append({"op": "check", "id": "P09-b", "msg": "pointer over the end button hits the button (hovered control)",
+		"fn": func(): return root.get_viewport().gui_get_hovered_control() == _dui()._village_end_btn})
+	steps.append({"op": "click", "key": "endbtn"})
+	steps.append({"op": "until", "id": "P09-c", "ms": 4000, "msg": "real press on the end button ends the village",
+		"fn": func(): return _ctx["fin"]})
 	return steps
