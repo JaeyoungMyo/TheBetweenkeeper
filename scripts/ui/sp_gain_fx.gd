@@ -22,6 +22,8 @@ const TOP_MARGIN := 40.0  # 상단 HUD 아래 여유 (이보다 위면 캐릭터
 var last_batch := 0
 ## 상승 거리 (px). 제품은 RISE 기본값을 쓴다. 비교 검수 임시 환경에서만 바꾼다
 var rise := RISE
+## 겹치면 피할 영역 (관리인 말풍선 occupied_rect). 빈 사각형이면 피하지 않는다
+var avoid_rect := Rect2()
 var _pending := 0
 var _pending_pos := Vector2.ZERO
 var _merge_left := 0.0
@@ -74,11 +76,16 @@ func _flush() -> void:
 
 
 ## 머리 위 중앙. 위쪽 공간이 부족하면 캐릭터 아래, 좌우는 화면 안으로 클램프한다
+## avoid_rect (관리인 말풍선 영역, STEP-02): 겹치면 말풍선 오른쪽 옆으로 비킨다. 비어 있으면 기존 위치 그대로
 func _place(head: Vector2) -> Vector2:
 	var x := clampf(head.x, EDGE_MARGIN, VIEW.x - EDGE_MARGIN)
 	var y := head.y
 	if y < TOP_MARGIN + 30.0:
 		y = head.y + 110.0
+	if avoid_rect.size != Vector2.ZERO:
+		var area := Rect2(Vector2(x - 75.0, y - 40.0), Vector2(150.0, 60.0))
+		if area.intersects(avoid_rect):
+			x = minf(avoid_rect.end.x + 80.0, VIEW.x - EDGE_MARGIN)
 	return Vector2(x, y)
 
 

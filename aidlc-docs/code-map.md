@@ -85,6 +85,7 @@
 | 마지막 요청 HUD 숨김 · 메뉴 보존 (5-2 C) | `storage_room.gd` `_hide_hud_for_last_request` (`_last_request_hidden`) | 없음 | 일시정지 · 증강 · 디버그 · 저장 오류 안내는 유지, 스킬 바 · 던전 UI · 가방 창은 숨김 |
 | 진엔딩 D10 분기 · INTRO / REQUEST 저장 (5-3a) | `TrueEnding.route_clear`, `begin_intro_save`, `advance_to_request_save`, `resume_kind` | 판 저장 point `true_intro` / `true_request`, 키 `true_ending` | `dungeon_ui.gd` `_on_run_cleared` · `_begin_true_intro` · `resume_true_intro` · `resume_true_request`, `ending.gd` `_finish_true_intro`, `game_room.gd` `_continue_game` |
 | 진엔딩 고정 정산 · CONFIRMED · 영구 정산 (5-3b) | `TrueEnding.build_plan`, `plan_valid`, `begin_confirm_save`, `settle_confirmed`, `finish_done_save`, `sanitize_plan` | 판 저장 키 `true_plan`, point `true_confirmed` / `true_done` | `dungeon_ui.gd` `_begin_true_intro` · `_arm_true_request` · `_on_pod_completed` · `_on_confirm_faded` · `resume_true_confirmed`, `game_room.gd` `_continue_game`, `save_data.gd` capture/restore |
+| 관리인 공통 말풍선 (STEP-02, 기존 메시지 미연결) | `KeeperBubble.say` `follow` `set_suppressed` `clear` `occupied_rect` | `art/ui/tutorial/dialogue_panel.png`, `dialogue_tail.png` | `scripts/ui/keeper_bubble.gd` |
 | 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
 | 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |
 

@@ -7232,3 +7232,9 @@ git diff --check 실행.
 **User Input**: Codex 독립 재검 (R-D3 FAIL: 별 노드가 0.65초 뒤에도 남음)
 **AI Response**: 별 노드를 별빛 축소 Tween 끝(0.65초)에 queue_free. 숫자 0.8초 유지. 승인 디자인 · 상승 20px 유지. master 병합 안 함.
 **Context**: 결함 수정, patch 버전 0.19.54
+
+## 관리인 말풍선 공통 컴포넌트 (UI-FEEDBACK-01-STEP-02)
+**Timestamp**: 2026-12-19
+**User Input**: UI-FEEDBACK-01-STEP-02 관리인 말풍선 공통 구현 지시 (팀장 김진우, 기준 master a436479 / 0.19.54)
+**AI Response**: `scripts/ui/keeper_bubble.gd` 신규 (튜토리얼 대화창 자산 재사용, 16px 메이플 Bold, 최대 너비 240, 1.5초 전체 수명: 페이드인 0.15 · 페이드아웃 0.25, 같은 대사 중복 무시, 다른 대사 즉시 교체, 보자기 개방 시 즉시 제거 및 신규 차단, 상단 부족 시 캐릭터 아래, 좌우 화면 보정). SP 연출은 `avoid_rect` 로 말풍선 옆으로 비킴 (지급 · 디자인 유지). 기존 메시지 연결 없음 (STEP-03). 단위 테스트 `test_keeper_bubble.gd` 13건 추가.
+**Context**: 신규 컴포넌트, patch 버전 0.19.55. master 병합 안 함 (작업 브랜치 push, 승인 대기).
