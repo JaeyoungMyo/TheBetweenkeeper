@@ -15,6 +15,7 @@ var _press_left := 0
 var _room: Node = null
 var _fails := 0
 var _ctx := {}
+var _last_vp := Vector2.ZERO
 var _off := Vector2.ZERO  # 워프 보정 오프셋 (보정 단계에서 측정)
 
 
@@ -67,6 +68,18 @@ func _process(_delta: float) -> bool:
 		"call":
 			step["fn"].call()
 			_wait = 1
+		"mdown":
+			_press(_resolve(step), true)
+			_wait = 2
+		"mmove":
+			_motion(_resolve(step))
+			_wait = 1
+		"mup":
+			_press(_resolve(step), false)
+			_wait = SETTLE
+		"setup":
+			step["fn"].call()
+			_wait = 3
 		"warp":
 			root.get_viewport().warp_mouse(step["pos"])
 			_wait = 2
@@ -75,7 +88,7 @@ func _process(_delta: float) -> bool:
 			print("HARNESS %s CALIB offset=%s" % [_case, _off])
 			_wait = 1
 		"blockers":
-			var pt: Vector2 = step["screen"]
+			var pt: Vector2 = _resolve(step)
 			for n in _all(root):
 				if n is Control and n.is_visible_in_tree() and n.mouse_filter != Control.MOUSE_FILTER_IGNORE and n.get_global_rect().has_point(pt):
 					print("HARNESS %s BLOCK %s filter=%s rect=%s" % [_case, n.get_path(), n.mouse_filter, n.get_global_rect()])
@@ -84,8 +97,8 @@ func _process(_delta: float) -> bool:
 			print("HARNESS %s k=%s DUMP %s open=%s mode=%s player=%s vp_mouse=%s global_mouse=%s" % [_case, root.get_window().size, step["id"], _room.inventory_open(), (_room.inventory.mode if _room.inventory != null else -9), _room.player.position, root.get_viewport().get_mouse_position(), _room.get_global_mouse_position()])
 			_wait = 1
 		"click":
-			_mouse(step["screen"], true)
-			_mouse(step["screen"], false)
+			_mouse(_resolve(step), true)
+			_mouse(_resolve(step), false)
 			_wait = SETTLE
 	return false
 
@@ -117,6 +130,10 @@ func _build_steps() -> Array:
 		return _p01()
 	if _case == "p02":
 		return _p02()
+	if _case == "p02d":
+		return _p02_drag()
+	if _case == "p02m":
+		return _p02_multi()
 	return []
 
 
@@ -197,3 +214,133 @@ func _all(n: Node) -> Array:
 	for c in n.get_children():
 		out.append_array(_all(c))
 	return out
+
+
+## 끌기 동작 (움직임 이벤트에 왼쪽 버튼 마스크를 실어 보낸다). 워프 보정은 _mouse 와 같다
+func _motion(vp: Vector2) -> void:
+	var vpt := root.get_viewport()
+	vpt.warp_mouse(vp - _off)
+	var mm := InputEventMouseMotion.new()
+	mm.position = vp
+	mm.global_position = vp
+	mm.relative = vp - _last_vp  # 끌기 거리 판정은 상대 이동량을 쓴다
+	_last_vp = vp
+	mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(mm)
+
+
+func _p02_drag() -> Array:
+	# P02 드래그: 보자기 칸 → 포탈 (전달 영역) 끌어 놓기. 실제 게임 드래그 경로 (_get_drag_data → 포탈 _drop_data)
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)  # 방 안 빈자리 (포탈 · 선반과 떨어짐)
+	steps.append({"op": "setup", "fn": func():
+		_ctx["it"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_im().try_pick_up(_ctx["it"], _ctx["it"].world_position)
+		_room.player.position = spot})
+	steps.append({"op": "check", "id": "P02-d0", "msg": "sword is carried in the bag before the drag",
+		"fn": func(): return _im().carried_ids.has(_ctx["it"].instance_id)})
+	steps.append({"op": "setup", "fn": func():
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+	steps.append({"op": "setup", "fn": func(): _room.player.position = zone.get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func(): pass})
+	steps.append({"op": "check", "id": "P02-d1", "msg": "ZONE window is open for the drag",
+		"fn": func(): return _room.inventory_open() and _room.inventory.mode == InventoryMode.Mode.ZONE})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from"] = _room.inventory.bag_slot(0).get_global_rect().get_center()
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()
+		print("HARNESS p02d FROM=%s TO=%s" % [_ctx["from"], _ctx["to"]])})
+	steps.append({"op": "blockers", "key": "from"})
+	steps.append({"op": "mdown", "key": "from"})
+	steps.append({"op": "call", "fn": func(): print("HARNESS p02d PRESS slot_pending=%s slot_id=%s" % [_room.inventory.bag_slot(0)._press_pending, _room.inventory.bag_slot(0).item_id])})
+	for i in range(1, 9):
+		steps.append({"op": "mmove", "key": "from", "to": "to", "t": i / 8.0})
+		if i == 2 or i == 8:
+			steps.append({"op": "call", "fn": func(): print("HARNESS p02d DRAG i=%d dragging=%s" % [i, root.get_viewport().gui_is_dragging()])})
+	steps.append({"op": "blockers", "key": "to"})
+	steps.append({"op": "call", "fn": func(): print("HARNESS p02d CANDROP zone=%s map=%s" % [_room.inventory.can_drop("zone", _room.inventory.bag_slot(0).make_drag_data()), _room.inventory.can_drop("map", _room.inventory.bag_slot(0).make_drag_data())])})
+	steps.append({"op": "mup", "key": "to"})
+	steps.append({"op": "call", "fn": func(): print("HARNESS p02d RELEASE last_drop=%s carried=%s delivery=%s dragging=%s" % [_room.inventory.last_drop, _im().carried_ids, _dm().delivery.items.size(), root.get_viewport().gui_is_dragging()])})
+	steps.append({"op": "check", "id": "P02-d2", "msg": "dragged sword left the bag",
+		"fn": func(): return not _im().carried_ids.has(_ctx["it"].instance_id)})
+	steps.append({"op": "check", "id": "P02-d3", "msg": "portal absorbed the dragged sword (moved=1, sucked contains it)",
+		"fn": func(): return int(_room.inventory.last_drop.get("moved", 0)) == 1 and _room.inventory.last_drop.get("sucked", []).has(_ctx["it"].instance_id)})
+	return steps
+
+
+
+
+## 끌기 좌표: key (ctx 의 점) 또는 from→to 보간 (t). 실행 시점에 풀어서 쓴다
+func _resolve(step: Dictionary) -> Vector2:
+	if step.has("t"):
+		return _ctx[step["key"]].lerp(_ctx[step["to"]], step["t"])
+	if step.has("key"):
+		return _ctx[step["key"]]
+	if step.has("screen"):
+		return step["screen"]
+	return step["pos"]
+
+
+func _im():
+	return root.get_node("ItemManager")
+
+
+func _dm():
+	return root.get_node("DungeonManager")
+
+
+## 끌기용 버튼 입력: Input 싱글턴으로 보내 버튼 상태도 함께 갱신한다 (드래그 시작 판정)
+func _press(vp: Vector2, down: bool) -> void:
+	var vpt := root.get_viewport()
+	vpt.warp_mouse(vp - _off)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	ev.pressed = down
+	ev.position = vp
+	ev.global_position = vp
+	_last_vp = vp
+	Input.parse_input_event(ev)
+
+
+func _p02_multi() -> Array:
+	# P02 다중 전달: 칸 두 개를 클릭으로 고르고, 고른 칸 하나를 끌면 고른 것 전부가 포탈로 간다
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)
+	steps.append({"op": "setup", "fn": func():
+		var a = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_im().try_pick_up(a, a.world_position)
+		var b = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_im().try_pick_up(b, b.world_position)
+		_ctx["a"] = a
+		_ctx["b"] = b
+		_room.player.position = spot})
+	steps.append({"op": "check", "id": "P02-m0", "msg": "two swords carried before the multi drag",
+		"fn": func(): return _im().carried_ids.size() == 2})
+	steps.append({"op": "setup", "fn": func():
+		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "sword", "required": 2}]})
+		_room.player.position = zone.get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["s0"] = _room.inventory.bag_slot(0).get_global_rect().get_center()
+		_ctx["s1"] = _room.inventory.bag_slot(1).get_global_rect().get_center()
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	steps.append({"op": "click", "key": "s0"})
+	steps.append({"op": "click", "key": "s1"})
+	steps.append({"op": "check", "id": "P02-m1", "msg": "both bag slots are selected",
+		"fn": func(): return _room.inventory.selected_ids().size() == 2})
+	steps.append({"op": "mdown", "key": "s0"})
+	for i in range(1, 9):
+		steps.append({"op": "mmove", "key": "s0", "to": "to", "t": i / 8.0})
+	steps.append({"op": "mup", "key": "to"})
+	steps.append({"op": "check", "id": "P02-m2", "msg": "multi drag moved both swords into the portal",
+		"fn": func(): return int(_room.inventory.last_drop.get("moved", 0)) == 2 and _room.inventory.last_drop.get("sucked", []).size() == 2})
+	steps.append({"op": "check", "id": "P02-m3", "msg": "bag is empty after the multi drag",
+		"fn": func(): return _im().carried_ids.is_empty()})
+	return steps
