@@ -109,7 +109,7 @@ func _spawn(n: int, at: Vector2) -> void:
 
 	# 별빛 3개 (코드 도형)
 	var stars: Array[Polygon2D] = []
-	var star_spec := [[Vector2(-58, -20), 9.0, TEXT_COLOR], [Vector2(58, -14), 7.0, Color("#FFF6C8")], [Vector2(0, -36), 6.0, TEXT_COLOR]]
+	var star_spec := [[Vector2(-56, -20), 9.0, TEXT_COLOR], [Vector2(56, -14), 7.0, Color("#FFF6C8")], [Vector2(0, -36), 6.0, TEXT_COLOR]]
 	for spec in star_spec:
 		var star := _sparkle(spec[2], spec[1])
 		star.position = spec[0]

@@ -1020,7 +1020,7 @@ func toggle_shelf() -> void:
 
 ## SP 획득 연출 (실제 지급 직후 호출). 보자기가 열려 있으면 표시하지 않는다 (지급은 이미 끝난 상태)
 ## SP 획득 연출 기준 높이 (원점 기준). 숫자 하단 = 기준 + 3px, 머리 최상단 = 원점 -58px
-const SP_ANCHOR_Y := -54.0
+const SP_ANCHOR_Y := -57.0
 
 
 func sp_grant(n: int) -> void:
