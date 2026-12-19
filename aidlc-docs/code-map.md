@@ -73,6 +73,7 @@
 | 히든 선택 화면 | `EndingCodex.CHOICE_TEXT`, `choice_order` | 선택 · 확정은 화면에서만 (정산 전) | `scripts/ui/ending_choice.gd` (`EndingChoice`) |
 | 도감 엔딩 탭 · 기억 조각 | `EndingCodex` (`entries`, `summary`) | 읽기 전용 (`MetaService.codex_endings`, `ending_fragments`) | `codex_panel.gd` 5번째 탭 "엔딩" |
 | 정산 · 영구 기록 | `SaveService.settle_complete` (payload), `MetaService.bank` | 정산 저널 `settlement.cfg` (jv=2) | `dungeon_ui._bank_run` |
+| 정산 조각 획득 표시 (FRAGMENT-01-02) | `SaveService.last_granted_fragments` (`settle_run`: 지급 전후 차이로 실제 신규 지급만 기록) | — (표시 전용, 지급 · 저장 변경 없음) | `scripts/ui_dungeon/fragment_grant_panel.gd` (`FragmentGrantPanel`, `show_grants`, `clear`), `dungeon_ui.gd`: `_show_fragment_grants` (클리어 `_finish_clear`, 게임오버 `_show_game_over`), `_bank_run` 이 `_granted_fragments` 보관 |
 | 새 게임 포기 안내 | — | — | `main_menu.gd` `_open_new_game_confirm` (선택 대기 판이면 손실 문구 추가) |
 | 엔딩 진입 ID | — | `EconomyManager.final_ending` (4단계에서 소비) | `scripts/ending/ending.gd` (아직 변경 없음) |
 | 엔딩 재생 (4단계) | `EndingPlayback` (`cuts_for`, `can_view`, `playable`, `request_replay`, `take_request`), `data/endings/playback.json` | 정적 요청 `EndingPlayback.request` (한 번 읽고 비움), 복귀 칸 `return_to` | `scripts/ending/ending.gd` (상태 기계: 자동 · 수동 다음 · 건너뛰기, 완료 1회) ← `dungeon_ui` (`_finish_clear`, `_play_game_over_ending`), `codex_panel.gd` (`_on_replay`, `_update_replay`), `main_menu.gd` (`_restore_codex_return`) |

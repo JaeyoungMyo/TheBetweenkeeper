@@ -377,7 +377,12 @@ func settle_complete(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: b
 	return settle_run(run_sp, run_id, rebirth_pts, rebirth_flag, payload) and settlement_state()["state"] == "none"
 
 
+## 마지막 정산에서 실제로 새로 지급된 조각 ID (저장 성공 · 신규 지급 확정 후에만 채운다). 표시 전용
+var last_granted_fragments: Array = []
+
+
 func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, payload: Dictionary = {}) -> bool:
+	last_granted_fragments = []
 	if DebugPlay.active:
 		MetaService.save_error = false
 		MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag)  # 디버그: 엔딩 · 조각 지급 없음
@@ -404,9 +409,14 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, 
 	if not recorded:
 		return false
 	MetaService.save_error = false
+	var frags_before: Array = MetaService.ending_fragments.duplicate()
 	MetaService.bank(run_sp, run_id, rebirth_pts, rebirth_flag, {"endings": endings, "fragments": fragments})
 	if MetaService.save_error:
 		return false  # 지급되지 않았다: 정산 기록과 판을 그대로 둔다
+	# 실제 신규 지급 = 지급 전에 없던 조각 중 지금 보유가 된 것 (이미 지급된 판의 재호출은 빈 목록)
+	for f in fragments:
+		if not (f in frags_before) and (f in MetaService.ending_fragments):
+			last_granted_fragments.append(f)
 	_finish_settlement(run_id)
 	return true
 

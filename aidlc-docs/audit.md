@@ -7312,3 +7312,10 @@ git diff --check 실행.
 **User Input**: 미검증 내용을 직접 검증하라
 **AI Response**: Xvfb 가상 화면에서 실제 키 입력 이벤트로 검증. P22 빈손 시나리오 (T04~T07), 이동 비교 (IQA-01-01), 영구 스킬·설정·새 게임 확인 경로 (IQA-01-02·05·06), 설정 키 표시 (IQA-01-09), 강조 재진입 (P21-V4) 을 합성 입력 PASS 로 기록. 증강·일시정지·엔딩·도감 다시 보기 (IQA-01-03·04·07·08) 는 게임 상태가 필요해 미실행 유지. 합성 입력은 실플레이 PASS 로 기록하지 않음. 임시 검증 스크립트는 삭제. 전체 회귀 789건 실패 0.
 **Context**: 기록 aidlc-docs/verification/PLAY-FIX-01-P22_미검증항목_자체검증.md. 작업 브랜치 claude/p22-empty-hand-cooldown, master 병합 승인 대기.
+
+
+## 아공간 조각 획득 연출 (0.20.3, FRAGMENT-01-02)
+**Timestamp**: 2026-12-19
+**User Input**: FRAGMENT-01-02 구현 지시서 (발신 2팀 김진우, 승인 대표 재영 · 착수 승인 확인 후 구현)
+**AI Response**: 정산 저장 성공 후 실제 신규 지급 조각만 `SaveService.last_granted_fragments` 로 기록 (지급 전후 차이). 정산 화면 `_game_over` 가운데 열에 `FragmentGrantPanel` 추가 (1~5종, 기억·신뢰·열정·비밀·자유 순, 가운데 정렬). 클리어 · 게임오버 공통 표시, 판당 1회, success 효과음 1회. 조각 1종 이상일 때만 영역 표시 시 버튼 열을 위로 올림 (offset 260 → 96). 조건 · 확률 · 저장 구조 · H05 · 도감 잠금은 변경 없음. 신규 테스트 7건. 전체 회귀 796건 실패 0. 합성 캡처 3종 (1280×720).
+**Context**: 기준 master e4ae15e (0.20.2) → 0.20.3 패치 1회. 작업 브랜치 claude/nifty-ptolemy-vxumr2. 중앙 병합 승인 전 master 병합 금지. 실제 플레이 항목은 TEST.md FRAGMENT-TEST-03 (INTEGRATED-QA-01 이관).

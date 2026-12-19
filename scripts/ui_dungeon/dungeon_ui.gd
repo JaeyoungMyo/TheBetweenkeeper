@@ -67,6 +67,9 @@ var _sleep_total := 1.0  # 수면 시작 시 시간 (게이지 최대)
 var _sleep_was_visible := false
 var _game_over: ColorRect
 var _game_over_label: Label
+## 정산 화면 가운데 열 (조각 획득 영역이 보이면 위로 올려 버튼이 화면 밖으로 나가지 않게 한다)
+var _game_over_column: VBoxContainer
+var _grant_panel: FragmentGrantPanel
 var _battle_timer := 0.0
 var _gap_timer := 0.0
 var _running := false
@@ -673,6 +676,7 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 	_last_payload = payload
 	if not SaveService.settle_complete(earned, EconomyManager.run_id, rebirth_earned, false, payload):
 		return [earned, rebirth_earned, false]
+	_granted_fragments = SaveService.last_granted_fragments.duplicate()  # 저장 성공 후 실제 신규 지급분만 (표시 전용)
 	_settled = true
 	EconomyManager.stat_add("earned_sp", earned)
 	EconomyManager.set_run_sp(0)
@@ -682,6 +686,10 @@ func _bank_run(plan: Dictionary = {}) -> Array:
 
 ## 이 판의 정산이 끝났는지 (게임오버 · 클리어 뒤 새 게임은 끝난 뒤에만 허용)
 var _settled := false
+## 이번 판 정산에서 새로 지급된 조각 (FRAGMENT-01-02, 정산 화면 표시용)
+var _granted_fragments: Array = []
+## 획득 표시를 이미 보여 준 판 번호 (재진입 · 중복 호출에서 표시와 효과음이 반복되지 않게)
+var _grant_shown_run := -1
 
 
 ## 판 완료 후 메인 메뉴로 돌아가기까지 기다리는 시간 (초)
@@ -923,6 +931,7 @@ func _finish_clear(got: Array) -> void:
 	# 클리어 뒤 엔딩 재생 요청 (정산이 끝난 뒤에만 연다)
 	EndingPlayback.request = {"id": EconomyManager.final_ending, "source": "clear", "full": true}
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
+	_show_fragment_grants()
 	_game_over.visible = true
 	get_tree().paused = true
 	if room != null:
@@ -970,6 +979,7 @@ func _show_game_over(reason: String) -> void:
 		get_tree().paused = true
 		return
 	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
+	_show_fragment_grants()
 	# 정상 게임오버 (바닥 한도 · R06 포함) 는 G00. 디버그 판은 재생하지 않는다. 반복 게임오버도 엔딩 보기는 열린다 (재생 컷 수만 다르다)
 	EconomyManager.final_ending = "G00"
 	_ending_btn.visible = not DebugPlay.active
@@ -1498,9 +1508,13 @@ func _build_game_over() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_BEGIN
 	column.add_theme_constant_override("separation", 24)
 	_game_over.add_child(column)
+	_game_over_column = column
 	_game_over_label = Label.new()
 	_game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_game_over_label)
+	# 아공간 조각 획득 영역 (정산 화면 전용, 신규 지급이 있을 때만 보인다)
+	_grant_panel = FragmentGrantPanel.new()
+	column.add_child(_grant_panel)
 	var again := Button.new()
 	again.text = "새 게임"
 	again.custom_minimum_size = Vector2(160, 48)
@@ -1521,6 +1535,23 @@ func _build_game_over() -> void:
 	_ending_btn.visible = false
 	_ending_btn.pressed.connect(_play_game_over_ending)
 	column.add_child(_ending_btn)
+
+
+## 정산 화면 "아공간 조각 획득!" 표시 (FRAGMENT-01-02). 정산 저장 성공 후 실제 신규 지급분만, 판당 한 번만 보여 주고 효과음도 한 번만 낸다
+func _show_fragment_grants() -> void:
+	var run_id := EconomyManager.run_id
+	if run_id == _grant_shown_run:
+		return  # 같은 판 재호출: 이미 보여 준 영역 · 효과음을 그대로 둔다
+	if not _settled or _granted_fragments.is_empty():
+		_grant_panel.clear()
+		_game_over_column.offset_top = 260  # 기존 위치 (조각 영역 없음)
+		return
+	_grant_shown_run = run_id
+	if _grant_panel.show_grants(_granted_fragments) == 0:
+		_game_over_column.offset_top = 260
+		return
+	_game_over_column.offset_top = 96  # 조각 영역 높이만큼 위로 올려 버튼이 화면 밖으로 나가지 않게 한다
+	BgmService.play_sfx("success")  # 기존 성공 효과음 1회 (묶음당)
 
 
 ## 게임오버 G00 재생: 최초 획득은 4컷, 이후 반복은 마지막 1컷 (EndingPlayback 이 판단한다). 재생은 판정 · 지급을 다시 하지 않는다
