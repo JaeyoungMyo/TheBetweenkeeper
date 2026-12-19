@@ -134,6 +134,7 @@ func _spawn(n: int, at: Vector2) -> void:
 		var st := star.create_tween()
 		st.tween_property(star, "scale", Vector2.ONE, STAR_SEC * 0.3)
 		st.tween_property(star, "scale", Vector2.ZERO, STAR_SEC * 0.7)
+		st.tween_callback(star.queue_free)  # 별빛 노드는 0.65초에 바로 해제 (숫자보다 먼저 사라져도 된다)
 		var rot := star.create_tween()
 		rot.tween_property(star, "rotation", TAU, STAR_SEC)
 

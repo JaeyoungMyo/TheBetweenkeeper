@@ -7226,3 +7226,9 @@ git diff --check 실행.
 **User Input**: Codex 독립 QA 결과 (종합 수정 필요, D1 게임오버 잔류, D2 좌우 별빛 잘림, D3 지속 시간 초과)
 **AI Response**: D1 게임오버 시 sp_fx.clear(). D2 좌우 여백 70→90px 및 경계 테스트. D3 숫자·별빛 Tween 을 병렬 시작으로 바꿔 0.8초·0.65초 정합. 상승 거리 20px · 지급량 유지. master 병합 안 함.
 **Context**: 결함 수정, patch 버전 0.19.53
+
+## SP 별빛 노드 수명 정리 (UI-FEEDBACK-01-STEP-04-R02 재검 R-D3)
+**Timestamp**: 2026-12-19T17:00:00+09:00
+**User Input**: Codex 독립 재검 (R-D3 FAIL: 별 노드가 0.65초 뒤에도 남음)
+**AI Response**: 별 노드를 별빛 축소 Tween 끝(0.65초)에 queue_free. 숫자 0.8초 유지. 승인 디자인 · 상승 20px 유지. master 병합 안 함.
+**Context**: 결함 수정, patch 버전 0.19.54
