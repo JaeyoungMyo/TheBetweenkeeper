@@ -104,3 +104,9 @@
 | 실제 scene 체인 검증 | `tests/scene/chain_probe.gd` (실행기) · `tests/scene/chain_probe_body.gd` (본문), verify_all `scene_chain` |
 | 5-4-R3 후보별 판별 · 대기 저널 보호 | `autoload/save_service.gd` `_finish_settlement`, `_peek_path`, `settle_run` |
 | 5-4-R3 잠금 · 정수 검사 | `autoload/economy_manager.gd` `true_locked`; `scripts/ending/true_ending.gd` `integral`, `plan_valid` |
+
+## MAP-LAYOUT-01 STEP 03·04 (0.21.0)
+| 기능 | 파일 · 함수 |
+|---|---|
+| 월드 축소 · 화면 확대 기반 (배율 단일 설정 `ZOOM`, 기본 1.0, 논리 ↔ 화면 변환) | `scripts/storage/world_view.gd` (`WorldView`: `logical_size`, `to_screen`, `to_world`, `scale_vec`), `tests/unit/test_world_view.gd` |
+| 150% · 125% 좌표 산정 보고서 | `MAP-LAYOUT-01_STEP03-04_보고서.md` |
