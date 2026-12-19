@@ -94,10 +94,56 @@ static func rebind(binds: Dictionary, action: String, key: int) -> Dictionary:
 	return {"ok": true, "binds": out, "swapped": swapped, "reason": ""}
 
 
-## 실제 입력 맵에 반영한다
+## 방향 입력 (PLAY-FIX-01-P20): 메뉴 · 팝업 · 도감 등 모든 UI 방향 액션 (ui_*) 은 WASD 와 방향키를 둘 다 받는다.
+## 이 표는 고정이다 (메뉴 조작 키는 재지정 대상이 아님)
+const UI_DIRECTION_KEYS := {
+	"ui_up": [KEY_W, KEY_UP],
+	"ui_down": [KEY_S, KEY_DOWN],
+	"ui_left": [KEY_A, KEY_LEFT],
+	"ui_right": [KEY_D, KEY_RIGHT],
+}
+
+## 인게임 이동 (move_*) 의 방향키 보조 키. 재지정한 주 키 (WASD 기본) 는 그대로 두고 방향키를 덧붙인다.
+## 방향키가 다른 동작의 주 키로 쓰이면 덧붙이지 않는다 (키 하나가 두 동작을 움직이지 않게)
+const MOVE_ARROW_KEYS := {
+	"move_up": KEY_UP,
+	"move_down": KEY_DOWN,
+	"move_left": KEY_LEFT,
+	"move_right": KEY_RIGHT,
+}
+
+
+## 실제 입력 맵에 반영한다 (주 키 + 방향 입력 보조 키)
 static func apply_to_input_map(binds: Dictionary) -> void:
 	for action in binds:
 		_set_key(action, int(binds[action]))
+	apply_direction_aliases(binds)
+
+
+## WASD · 방향키 동등 입력을 입력 맵에 채운다. 이미 있는 키는 다시 넣지 않는다 (여러 번 불러도 안전)
+static func apply_direction_aliases(binds: Dictionary) -> void:
+	for action in UI_DIRECTION_KEYS:
+		for key in UI_DIRECTION_KEYS[action]:
+			_add_key_if_missing(action, key)
+	var taken := {}
+	for action in binds:
+		taken[int(binds[action])] = true
+	for action in MOVE_ARROW_KEYS:
+		var arrow: int = MOVE_ARROW_KEYS[action]
+		if taken.has(arrow) and int(binds.get(action, 0)) != arrow:
+			continue
+		_add_key_if_missing(action, arrow)
+
+
+static func _add_key_if_missing(action: String, key: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey and (ev.physical_keycode == key or ev.keycode == key):
+			return
+	var added := InputEventKey.new()
+	added.physical_keycode = key
+	InputMap.action_add_event(action, added)
 
 
 static func _set_key(action: String, key: int) -> void:

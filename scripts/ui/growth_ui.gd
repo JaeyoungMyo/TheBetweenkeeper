@@ -104,10 +104,10 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("reroll"):
 		_reroll()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_right") or is_key(event, KEY_D):
+	elif event.is_action_pressed("ui_right"):
 		_move_sel(1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_left") or is_key(event, KEY_A):
+	elif event.is_action_pressed("ui_left"):
 		_move_sel(-1)
 		get_viewport().set_input_as_handled()
 	elif is_confirm_key(event) or is_key(event, KEY_SPACE):

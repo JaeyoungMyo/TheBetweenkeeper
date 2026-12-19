@@ -33,6 +33,7 @@ func _ready() -> void:
 	ensure_buses()
 	load_settings()
 	apply_all()
+	KeyBindings.apply_direction_aliases(keys)
 
 
 static func defaults() -> Dictionary:

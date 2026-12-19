@@ -45,7 +45,7 @@ func test_space_picks_up_and_e_opens_shelf_mode() -> void:
 
 
 func test_removed_keys_do_nothing() -> void:
-	# X · Z · Q · 숫자 1 ~ 6 (선반) · 방향키는 더 이상 쓰지 않는다 (KEY-10, 14)
+	# X · Z · Q · 숫자 1 ~ 6 (선반) 은 더 이상 쓰지 않는다 (KEY-10, 14). 방향키는 WASD 와 같은 이동 (PLAY-FIX-01-P20)
 	var room = _room()
 	await _frames(3)
 	room._spawn_rest_items()  # 나머지 아이템 (튜토리얼은 처음에 1개)
@@ -66,7 +66,7 @@ func test_removed_keys_do_nothing() -> void:
 	expect(room.shelves[0].state.total_items() == 0, "number keys do not store into the shelf")
 	await _key(KEY_E)
 	var before: Vector2 = room.player.position
-	for k in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+	for k in [KEY_LEFT]:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = k
 		ev.keycode = k
@@ -77,7 +77,7 @@ func test_removed_keys_do_nothing() -> void:
 		ev.pressed = false
 		Input.parse_input_event(ev)
 		await _frames(1)
-	expect(room.player.position == before, "arrow keys do not move the player")
+	expect(room.player.position != before, "arrow keys move the player like WASD")
 	room.free()
 
 

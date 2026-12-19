@@ -67,3 +67,44 @@ func test_apply_sets_move_key() -> void:
 	ev.physical_keycode = KEY_I
 	expect(InputMap.action_has_event("move_up", ev), "move_up uses I")
 	KeyBindings.apply_to_input_map(KeyBindings.defaults())
+
+
+# PLAY-FIX-01-P20: WASD 와 방향키는 같은 방향 입력 (메뉴 ui_* 는 고정, 이동 move_* 는 방향키 보조)
+func _key_event(key: int) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = key
+	ev.physical_keycode = key
+	ev.pressed = true
+	return ev
+
+
+func test_ui_directions_accept_wasd_and_arrows() -> void:
+	KeyBindings.apply_to_input_map(KeyBindings.defaults())
+	var pairs := {"ui_up": [KEY_W, KEY_UP], "ui_down": [KEY_S, KEY_DOWN], "ui_left": [KEY_A, KEY_LEFT], "ui_right": [KEY_D, KEY_RIGHT]}
+	for action in pairs:
+		for key in pairs[action]:
+			expect(InputMap.event_is_action(_key_event(key), action), "%s responds to key %d" % [action, key])
+
+
+func test_move_actions_accept_arrows_as_alias() -> void:
+	KeyBindings.apply_to_input_map(KeyBindings.defaults())
+	expect(InputMap.event_is_action(_key_event(KEY_LEFT), "move_left"), "arrow left moves left")
+	expect(InputMap.event_is_action(_key_event(KEY_A), "move_left"), "A still moves left")
+	expect(not InputMap.event_is_action(_key_event(KEY_LEFT), "move_right"), "arrow left is not move_right")
+
+
+func test_rebound_move_key_keeps_arrow_alias_without_duplicates() -> void:
+	var binds := KeyBindings.defaults()
+	binds["move_up"] = KEY_I
+	KeyBindings.apply_to_input_map(binds)
+	expect(InputMap.event_is_action(_key_event(KEY_I), "move_up"), "rebound key works")
+	expect(not InputMap.event_is_action(_key_event(KEY_W), "move_up"), "old key removed after rebind")
+	expect(InputMap.event_is_action(_key_event(KEY_UP), "move_up"), "arrow alias kept after rebind")
+
+
+func test_arrow_not_added_when_used_by_other_action() -> void:
+	var binds := KeyBindings.defaults()
+	binds["move_left"] = KEY_UP
+	KeyBindings.apply_to_input_map(binds)
+	expect(not InputMap.event_is_action(_key_event(KEY_UP), "move_up"), "UP used by move_left is not also move_up")
+	expect(InputMap.event_is_action(_key_event(KEY_UP), "move_left"), "UP is move_left primary")
