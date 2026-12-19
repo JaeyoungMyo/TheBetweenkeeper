@@ -1019,10 +1019,15 @@ func toggle_shelf() -> void:
 
 
 ## SP 획득 연출 (실제 지급 직후 호출). 보자기가 열려 있으면 표시하지 않는다 (지급은 이미 끝난 상태)
+## SP 획득 연출 기준 높이 (원점 기준). 숫자 하단 = 기준 + 3px, 머리 최상단 = 원점 -58px
+const SP_ANCHOR_Y := -54.0
+
+
 func sp_grant(n: int) -> void:
 	if n <= 0 or sp_fx == null or player == null or inventory_open():
 		return
-	sp_fx.grant(n, player.position + Vector2(0, -62))
+	# STEP-05-R01: 뚱냥이 머리 최상단 (원점 -58) 에 숫자 하단이 약 7px 겹치도록 기준점 조정 (기존 -62)
+	sp_fx.grant(n, player.position + Vector2(0, SP_ANCHOR_Y))
 
 
 func inventory_open() -> bool:
