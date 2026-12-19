@@ -102,9 +102,54 @@ func test_rebound_move_key_keeps_arrow_alias_without_duplicates() -> void:
 	expect(InputMap.event_is_action(_key_event(KEY_UP), "move_up"), "arrow alias kept after rebind")
 
 
-func test_arrow_not_added_when_used_by_other_action() -> void:
-	var binds := KeyBindings.defaults()
-	binds["move_left"] = KEY_UP
+func test_invalid_saved_arrow_is_not_applied_to_input_map() -> void:
+	# 저장값의 잘못된 방향키 (move_left = UP) 는 정리 후 입력 맵에 들어가지 않는다
+	var binds := KeyBindings.sanitize({"move_left": KEY_UP})
 	KeyBindings.apply_to_input_map(binds)
-	expect(not InputMap.event_is_action(_key_event(KEY_UP), "move_up"), "UP used by move_left is not also move_up")
-	expect(InputMap.event_is_action(_key_event(KEY_UP), "move_left"), "UP is move_left primary")
+	expect(not InputMap.event_is_action(_key_event(KEY_UP), "move_left"), "UP is not move_left")
+	expect(InputMap.event_is_action(_key_event(KEY_UP), "move_up"), "UP stays the move_up arrow")
+	expect(InputMap.event_is_action(_key_event(KEY_A), "move_left"), "move_left stays on A")
+
+
+# PLAY-FIX-01-P20-R01: 방향 키 충돌 방지 정책 · 표시와 입력 일치 · 저장값 정리
+func test_direction_keys_rejected_for_non_move_actions() -> void:
+	for key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		var r := KeyBindings.rebind(KeyBindings.defaults(), "dash", key)
+		expect(not r["ok"] and r["reason"] == "direction_reserved", "dash cannot take direction key %d" % key)
+		expect(r["binds"]["dash"] == KEY_SHIFT, "dash unchanged after direction key reject")
+
+
+func test_arrow_only_accepted_for_its_own_move_action() -> void:
+	var r := KeyBindings.rebind(KeyBindings.defaults(), "move_up", KEY_LEFT)
+	expect(not r["ok"] and r["reason"] == "arrow_reserved", "move_up cannot take the left arrow")
+	var ok := KeyBindings.rebind(KeyBindings.defaults(), "move_up", KEY_UP)
+	expect(ok["ok"] and ok["binds"]["move_up"] == KEY_UP, "move_up may use its own up arrow")
+
+
+func test_move_swap_that_breaks_policy_is_rejected_not_silently_applied() -> void:
+	# move_up 을 Space 로 바꾸면 Space 를 쓰던 줍기 (interact) 가 W 를 받게 된다 → 거부
+	var r := KeyBindings.rebind(KeyBindings.defaults(), "move_up", KEY_SPACE)
+	expect(not r["ok"] and r["reason"] == "swap_conflict", "swap that puts a direction key on interact is refused")
+	expect(r["binds"]["move_up"] == KEY_W and r["binds"]["interact"] == KEY_SPACE, "bindings unchanged on refuse")
+
+
+func test_move_keys_swap_between_wasd_stays_valid() -> void:
+	var r := KeyBindings.rebind(KeyBindings.defaults(), "move_up", KEY_S)
+	expect(r["ok"] and r["swapped"] == "move_down", "W/S swap between two move actions is allowed")
+	expect(r["binds"]["move_down"] == KEY_W, "move_down takes W")
+
+
+func test_move_keys_always_include_arrow_alias() -> void:
+	var binds := KeyBindings.defaults()
+	binds["move_up"] = KEY_I
+	var keys := KeyBindings.move_keys(binds, "move_up")
+	expect(keys.has(KEY_I) and keys.has(KEY_UP), "rebound move_up keeps the up arrow")
+	expect(KeyBindings.direction_label(KeyBindings.defaults(), "move_left") == "A / ←", "label shows WASD key and arrow")
+	expect(KeyBindings.direction_label(binds, "move_up") == "I / ↑", "label follows the effective keys")
+
+
+func test_sanitize_drops_direction_conflicts_from_saved_values() -> void:
+	var s := KeyBindings.sanitize({"dash": KEY_W, "move_up": KEY_LEFT, "move_left": KEY_A})
+	expect(s["dash"] == KEY_SHIFT, "saved direction key on dash falls back to default")
+	expect(s["move_up"] == KEY_W, "saved arrow on the wrong move action falls back to default")
+	expect(s["move_left"] == KEY_A, "valid move key kept")

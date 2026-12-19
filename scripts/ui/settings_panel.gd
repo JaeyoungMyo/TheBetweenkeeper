@@ -402,7 +402,11 @@ func _refresh() -> void:
 		_sliders[key].set_value_no_signal(float(_draft[key]) * 100.0)
 		_slider_labels[key].text = "%d%%" % int(round(float(_draft[key]) * 100.0))
 	for action in _key_values:
-		_key_values[action].text = KeyBindings.key_name(int(_draft["keys"][action]))
+		# 이동은 실제 입력과 같은 키 (주 키 / 방향키) 를 보인다 (P20-R01)
+		if KeyBindings.is_move_action(action):
+			_key_values[action].text = KeyBindings.direction_label(_draft["keys"], action)
+		else:
+			_key_values[action].text = KeyBindings.key_name(int(_draft["keys"][action]))
 	_language.select(SettingsService.LANGUAGES.find(_draft["language"]))
 	for i in TABS.size():
 		_tabs.set_tab_title(i, tr(TABS[i]))

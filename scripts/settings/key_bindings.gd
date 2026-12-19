@@ -1,4 +1,5 @@
 # 키 재지정 규칙 (순수 함수). 다시 정할 수 있는 동작 · 고정 키 · 겹치면 교환 (KEY-01~05)
+# PLAY-FIX-01-P20-R01: 방향 키 (WASD · 방향키) 충돌 방지 정책 · 표시와 입력을 같은 함수로 맞춤
 class_name KeyBindings
 extends RefCounted
 
@@ -48,12 +49,60 @@ const FIXED_KEYS := [
 	KEY_ESCAPE, KEY_R, KEY_ENTER, KEY_KP_ENTER, KEY_F1,
 ]
 
+## 방향 입력 (PLAY-FIX-01-P20): 메뉴 · 팝업 · 도감 등 모든 UI 방향 액션 (ui_*) 은 WASD 와 방향키를 둘 다 받는다.
+## 이 표는 고정이다 (메뉴 조작 키는 재지정 대상이 아님)
+const UI_DIRECTION_KEYS := {
+	"ui_up": [KEY_W, KEY_UP],
+	"ui_down": [KEY_S, KEY_DOWN],
+	"ui_left": [KEY_A, KEY_LEFT],
+	"ui_right": [KEY_D, KEY_RIGHT],
+}
+
+## 인게임 이동 (move_*) 과 방향키 보조 키. 방향키는 항상 해당 방향 이동에 묶여 있다 (누락 방지)
+const MOVE_ARROW_KEYS := {
+	"move_up": KEY_UP,
+	"move_down": KEY_DOWN,
+	"move_left": KEY_LEFT,
+	"move_right": KEY_RIGHT,
+}
+
+## 방향 키 (WASD · 방향키). 이동 동작만 쓸 수 있다 (충돌 방지 정책 R01)
+const WASD_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
+const ARROW_KEYS := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+
+## 방향키 기호 (설정창 표시용)
+const ARROW_SYMBOLS := {
+	KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→",
+}
+
 
 static func defaults() -> Dictionary:
 	return DEFAULTS.duplicate()
 
 
-## 저장값을 읽을 때: 모르는 동작 · 고정 키 · 중복은 버리고 기본값으로 채운다
+static func is_move_action(action: String) -> bool:
+	return MOVE_ARROW_KEYS.has(action)
+
+
+static func is_direction_key(key: int) -> bool:
+	return WASD_KEYS.has(key) or ARROW_KEYS.has(key)
+
+
+## action 이 key 를 쓸 수 없는 이유 ("" = 가능). 방향 키 충돌 방지 정책 (R01):
+## - 고정 키는 거부 (fixed_key)
+## - 방향 키 (WASD · 방향키) 는 이동 동작만 쓴다 (direction_reserved)
+## - 방향키는 그 방향의 이동 동작만 쓴다 (arrow_reserved)
+static func conflict_reason(action: String, key: int) -> String:
+	if FIXED_KEYS.has(key):
+		return "fixed_key"
+	if not is_move_action(action) and is_direction_key(key):
+		return "direction_reserved"
+	if is_move_action(action) and ARROW_KEYS.has(key) and int(MOVE_ARROW_KEYS[action]) != key:
+		return "arrow_reserved"
+	return ""
+
+
+## 저장값을 읽을 때: 모르는 동작 · 고정 키 · 중복 · 방향 키 충돌은 버리고 기본값으로 채운다
 static func sanitize(binds: Dictionary) -> Dictionary:
 	var out := defaults()
 	var used := {}
@@ -62,7 +111,7 @@ static func sanitize(binds: Dictionary) -> Dictionary:
 			continue
 		var v: Variant = binds[action]
 		var key := int(v) if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT else 0
-		if key <= 0 or FIXED_KEYS.has(key) or used.has(key):
+		if key <= 0 or used.has(key) or conflict_reason(action, key) != "":
 			continue
 		out[action] = key
 		used[key] = true
@@ -76,17 +125,21 @@ static func sanitize(binds: Dictionary) -> Dictionary:
 
 
 ## action 에 key 를 정한다. 결과: {ok, binds, swapped (교환한 동작 또는 ""), reason}
-## 고정 키는 거부, 다른 동작이 쓰던 키면 두 동작의 키를 맞바꾼다 (KEY-04)
+## 고정 키 · 방향 키 충돌은 거부 (reason 을 돌려준다, 묵시적 비활성화 없음). 다른 동작이 쓰던 키면 맞바꾼다 (KEY-04).
+## 맞바꾼 결과가 상대 동작의 정책을 어기면 거부한다 (swap_conflict)
 static func rebind(binds: Dictionary, action: String, key: int) -> Dictionary:
 	var out := binds.duplicate()
 	if not DEFAULTS.has(action):
 		return {"ok": false, "binds": out, "swapped": "", "reason": "unknown_action"}
-	if FIXED_KEYS.has(key):
-		return {"ok": false, "binds": out, "swapped": "", "reason": "fixed_key"}
+	var reason := conflict_reason(action, key)
+	if reason != "":
+		return {"ok": false, "binds": out, "swapped": "", "reason": reason}
 	var old := int(out[action])
 	var swapped := ""
 	for other in out:
 		if other != action and int(out[other]) == key:
+			if conflict_reason(other, old) != "":
+				return {"ok": false, "binds": binds.duplicate(), "swapped": "", "reason": "swap_conflict"}
 			out[other] = old
 			swapped = other
 			break
@@ -94,23 +147,20 @@ static func rebind(binds: Dictionary, action: String, key: int) -> Dictionary:
 	return {"ok": true, "binds": out, "swapped": swapped, "reason": ""}
 
 
-## 방향 입력 (PLAY-FIX-01-P20): 메뉴 · 팝업 · 도감 등 모든 UI 방향 액션 (ui_*) 은 WASD 와 방향키를 둘 다 받는다.
-## 이 표는 고정이다 (메뉴 조작 키는 재지정 대상이 아님)
-const UI_DIRECTION_KEYS := {
-	"ui_up": [KEY_W, KEY_UP],
-	"ui_down": [KEY_S, KEY_DOWN],
-	"ui_left": [KEY_A, KEY_LEFT],
-	"ui_right": [KEY_D, KEY_RIGHT],
-}
+## 방향 키 표시 문자열 (설정창 키캡). 실제 입력과 같은 키를 보인다: 주 키 / 방향키. 예: "W / ↑"
+static func direction_label(binds: Dictionary, action: String) -> String:
+	var parts: Array[String] = []
+	for key in move_keys(binds, action):
+		parts.append(ARROW_SYMBOLS[key] if ARROW_SYMBOLS.has(key) else key_name(key))
+	return " / ".join(parts)
 
-## 인게임 이동 (move_*) 의 방향키 보조 키. 재지정한 주 키 (WASD 기본) 는 그대로 두고 방향키를 덧붙인다.
-## 방향키가 다른 동작의 주 키로 쓰이면 덧붙이지 않는다 (키 하나가 두 동작을 움직이지 않게)
-const MOVE_ARROW_KEYS := {
-	"move_up": KEY_UP,
-	"move_down": KEY_DOWN,
-	"move_left": KEY_LEFT,
-	"move_right": KEY_RIGHT,
-}
+
+## 이동 동작이 실제로 받는 키 목록 (주 키 + 방향키). 표시와 입력이 이 목록을 함께 쓴다
+static func move_keys(binds: Dictionary, action: String) -> Array:
+	var keys: Array = [int(binds[action])]
+	if is_move_action(action) and not keys.has(int(MOVE_ARROW_KEYS[action])):
+		keys.append(int(MOVE_ARROW_KEYS[action]))
+	return keys
 
 
 ## 실제 입력 맵에 반영한다 (주 키 + 방향 입력 보조 키)
@@ -125,14 +175,8 @@ static func apply_direction_aliases(binds: Dictionary) -> void:
 	for action in UI_DIRECTION_KEYS:
 		for key in UI_DIRECTION_KEYS[action]:
 			_add_key_if_missing(action, key)
-	var taken := {}
-	for action in binds:
-		taken[int(binds[action])] = true
 	for action in MOVE_ARROW_KEYS:
-		var arrow: int = MOVE_ARROW_KEYS[action]
-		if taken.has(arrow) and int(binds.get(action, 0)) != arrow:
-			continue
-		_add_key_if_missing(action, arrow)
+		_add_key_if_missing(action, int(MOVE_ARROW_KEYS[action]))
 
 
 static func _add_key_if_missing(action: String, key: int) -> void:

@@ -1381,3 +1381,30 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | P15-04 | 빈 칸 클릭 시 선택 해제 | AUTO_PASS | `test_click_on_empty_space_clears_plain_selection` |
 | P15-05 | 선반 개별 항목 클릭 고르기 · 보자기 · 튜토리얼 문구 | AUTO_PASS | `test_shelf_each_item_click_selects_only_that_item`, `test_tutorial_texts_use_new_controls` |
 | P15-06 | 실제 마우스 클릭 · 드래그 (GUI) | NOT_TESTED | 이 환경 DISPLAY 없음. 대표 PC 실기 확인 필요 (HUMAN_REQUIRED) |
+
+## PLAY-FIX-01-P20-R01 WASD · 방향키 보완 (0.20.1 유지, 2026-12-19)
+
+| ID | 검증 | 결과 | 근거 |
+|---|---|---|---|
+| P20R1-01 | 설정창 이동 키 "주 키 / 방향키" 표시 | AUTO_PASS (문자열) / HUMAN_REQUIRED (모양) | `test_key_bindings.gd` label 검증 |
+| P20R1-02 | 방향키는 해당 이동 동작에만 묶임 (누락 없음) | AUTO_PASS | `test_key_bindings.gd` move_keys 검증 |
+| P20R1-03 | 방향 키 충돌은 거부 (사유 표시), 묵시적 비활성화 없음 | AUTO_PASS | 정책 단위 테스트 |
+| P20R1-04 | 저장값 충돌은 기본값으로 정리 | AUTO_PASS | sanitize 테스트 |
+| P20R1-05 | 메인 메뉴 포커스: WASD 와 방향키 경로 일치 | AUTO_PASS | `test_direction_parity_p20r01.gd` |
+| P20R1-06 | 도감 칸 커서: WASD 와 방향키 경로 일치 | AUTO_PASS | `test_direction_parity_p20r01.gd` |
+| P20R1-07 | 인게임 이동: WASD · 방향키 | AUTO_PASS | `test_behavior_input.gd` |
+| P20R1-08 | 영구 스킬 · 증강 · 일시정지 · 설정 하위 · 새 게임 확인 · 엔딩 선택 · 도감 엔딩 탭 | PARTIAL / NOT_TESTED | 완료 보고 2절 (INTEGRATED-QA-01 이관) |
+| P20R1-09 | 전체 자동 테스트 | AUTO_PASS | 780건 실패 0 |
+
+### INTEGRATED-QA-01 이관 (실제 플레이)
+
+- [ ] **IQA-01-01 · P0** 인게임 WASD · 방향키 이동 조작감 (연속 · 동시 입력 포함)
+- [ ] **IQA-01-02 · P0** 영구 스킬 화면 WASD · 방향키 동작
+- [ ] **IQA-01-03 · P0** 증강 선택 화면 WASD · 방향키 동작
+- [ ] **IQA-01-04 · P1** 일시정지 메뉴 WASD · 방향키 포커스
+- [ ] **IQA-01-05 · P1** 설정 하위 메뉴 · 탭 WASD · 방향키
+- [ ] **IQA-01-06 · P1** 새 게임 확인 팝업 WASD · 방향키
+- [ ] **IQA-01-07 · P1** 엔딩 선택 WASD · 방향키
+- [ ] **IQA-01-08 · P1** 도감 엔딩 탭 다시 보기 WASD 경로
+- [ ] **IQA-01-09 · P1** 설정창 이동 키 표시 모양 (WASD · 방향키 함께)
+- [ ] **IQA-01-10 · P0** 화면 전환 후 Enter · ESC · 마우스 기존 조작 회귀
