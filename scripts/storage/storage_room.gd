@@ -1027,7 +1027,8 @@ func sp_grant(n: int) -> void:
 	if n <= 0 or sp_fx == null or player == null or inventory_open():
 		return
 	# STEP-05-R01: 뚱냥이 머리 최상단 (원점 -58) 에 숫자 하단이 약 7px 겹치도록 기준점 조정 (기존 -62)
-	sp_fx.grant(n, player.position + Vector2(0, SP_ANCHOR_Y))
+	# STEP-05-R02: 뚱냥이(player)를 매 프레임 추적 (A안 고정 폐기)
+	sp_fx.grant(n, player.position + Vector2(0, SP_ANCHOR_Y), player)
 
 
 func inventory_open() -> bool:

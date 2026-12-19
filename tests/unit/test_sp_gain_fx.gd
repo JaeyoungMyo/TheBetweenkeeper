@@ -72,3 +72,44 @@ func test_clear_drops_pending_without_display() -> void:
 	f._process(1.0)
 	expect(f.pending_amount() == 0 and f.last_batch == 0, "clear removes pending batch and shows nothing")
 	f.free()
+
+
+func test_tracked_effect_follows_target_without_accumulating() -> void:
+	# STEP-05-R02: 대상(뚱냥이) 이 움직이면 연출도 따라가고, 이동량이 누적되지 않는다
+	var root: Node = Engine.get_main_loop().root
+	var f = _fx()
+	root.add_child(f)
+	var cat := Node2D.new()
+	cat.position = Vector2(300, 324)
+	root.add_child(cat)
+	f.grant(5, cat.position + Vector2(0, -57), cat)
+	f._process(0.31)  # 합산 창 종료 → 연출 생성
+	expect(f._tracks.size() == 1, "tracked effect created for a follow target")
+	cat.position = Vector2(500, 324)
+	f._process(0.1)
+	var tr: Dictionary = f._tracks[0]
+	var r: Node2D = tr["root"]
+	expect(absf(r.position.x - 500.0) < 0.01, "effect x follows target x")
+	cat.position = Vector2(500, 324)
+	f._process(0.1)
+	expect(absf(r.position.x - 500.0) < 0.01, "no drift when target is stationary")
+	f.clear()
+	cat.free()
+	f.free()
+
+
+func test_tracked_rise_is_independent_of_movement() -> void:
+	var root: Node = Engine.get_main_loop().root
+	var f = _fx()
+	root.add_child(f)
+	var cat := Node2D.new()
+	cat.position = Vector2(300, 324)
+	root.add_child(cat)
+	f.grant(1, cat.position + Vector2(0, -57), cat)
+	f._process(0.31)
+	cat.position = Vector2(700, 300)
+	f._process(f.NUMBER_SEC)  # 경과 전체 → 상승 20px 만큼만 올라가야 한다
+	expect(f._tracks.size() == 0, "tracked effect released after its duration")
+	f.clear()
+	cat.free()
+	f.free()

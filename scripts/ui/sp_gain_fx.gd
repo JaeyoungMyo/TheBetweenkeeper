@@ -24,11 +24,21 @@ var last_batch := 0
 var rise := RISE
 var _pending := 0
 var _pending_pos := Vector2.ZERO
+var _pending_off := Vector2.ZERO  # STEP-05-R02: 추적 대상 기준 오프셋 (절대 좌표 누적 없이 매 프레임 계산)
+var _pending_target: Node2D = null
 var _merge_left := 0.0
 var _live: Array[Node2D] = []
+## STEP-05-R02: 추적 중인 연출 상태. 상승은 경과 시간으로 따로 계산해 캐릭터 이동과 독립시킨다
+var _tracks: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	# 캐릭터 이동(플레이어 _process) 이 끝난 뒤 위치를 맞춰 떨림 · 1프레임 지연을 막는다
+	process_priority = 1000
 
 
 func _process(delta: float) -> void:
+	_update_tracks(delta)
 	if _pending <= 0:
 		return
 	_merge_left -= delta
@@ -36,12 +46,37 @@ func _process(delta: float) -> void:
 		_flush()
 
 
-## 획득 1회. n 이 0 이하면 아무것도 하지 않는다. pos 는 뚱냥이 머리 위 기준 점 (이 노드의 좌표계)
-func grant(n: int, pos: Vector2) -> void:
+## 추적 연출의 위치를 대상(뚱냥이) 기준으로 매 프레임 다시 계산한다. 누적 이동 없이 대상 좌표 + 기준 오프셋 + 경과 상승량
+func _update_tracks(delta: float) -> void:
+	var done: Array[Dictionary] = []
+	for tr in _tracks:
+		var root: Node2D = tr["root"]
+		if not is_instance_valid(root):
+			done.append(tr)
+			continue
+		tr["t"] = float(tr["t"]) + delta
+		var t := clampf(float(tr["t"]) / NUMBER_SEC, 0.0, 1.0)
+		var target: Node2D = tr["target"]
+		var head: Vector2 = (target.position if is_instance_valid(target) else Vector2(tr["last"])) + tr["off"]
+		tr["last"] = head
+		var x := clampf(head.x, EDGE_MARGIN, VIEW.x - EDGE_MARGIN)
+		root.position = Vector2(x, head.y - rise * t)
+		if t >= 1.0:
+			done.append(tr)
+	for tr in done:
+		_tracks.erase(tr)
+		_finish(tr["root"])
+
+
+## 획득 1회. n 이 0 이하면 아무것도 하지 않는다. pos 는 뚱냥이 머리 위 기준 점 (이 노드의 좌표계).
+## follow 가 있으면 그 노드를 매 프레임 추적한다 (STEP-05-R02). 없으면 기준 점에 고정한다 (A안, 이전 방식)
+func grant(n: int, pos: Vector2, follow: Node2D = null) -> void:
 	if n <= 0:
 		return
 	_pending += n
 	_pending_pos = pos
+	_pending_target = follow
+	_pending_off = pos - follow.position if follow != null else Vector2.ZERO
 	_merge_left = MERGE_SEC
 
 
@@ -58,6 +93,7 @@ func clear() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_live.clear()
+	_tracks.clear()
 
 
 func pending_amount() -> int:
@@ -70,7 +106,13 @@ func _flush() -> void:
 	_merge_left = 0.0
 	last_batch = total
 	if is_inside_tree():
-		_spawn(total, _place(_pending_pos))
+		if _pending_target != null and is_instance_valid(_pending_target):
+			var head := _pending_target.position + _pending_off
+			var placed := _place(head)
+			_spawn(total, placed, _pending_target, placed - _pending_target.position)
+		else:
+			_spawn(total, _place(_pending_pos), null, Vector2.ZERO)
+	_pending_target = null
 
 
 ## 머리 위 중앙. 위쪽 공간이 부족하면 캐릭터 아래, 좌우는 화면 안으로 클램프한다
@@ -82,9 +124,10 @@ func _place(head: Vector2) -> Vector2:
 	return Vector2(x, y)
 
 
-func _spawn(n: int, at: Vector2) -> void:
+func _spawn(n: int, at: Vector2, target: Node2D, off: Vector2) -> void:
 	while _live.size() >= MAX_LIVE:
 		var old: Node2D = _live.pop_front()
+		_drop_track(old)
 		if is_instance_valid(old):
 			old.queue_free()
 	var root := Node2D.new()
@@ -92,6 +135,8 @@ func _spawn(n: int, at: Vector2) -> void:
 	root.z_index = 22
 	add_child(root)
 	_live.append(root)
+	if target != null:
+		_tracks.append({"root": root, "target": target, "off": off, "last": at, "t": 0.0})
 
 	var label := Label.new()
 	label.text = "+%d SP" % n
@@ -123,9 +168,12 @@ func _spawn(n: int, at: Vector2) -> void:
 	var scale_tw := root.create_tween()
 	scale_tw.tween_property(root, "scale", Vector2(1.12, 1.12), 0.12).set_trans(Tween.TRANS_BACK)
 	scale_tw.tween_property(root, "scale", Vector2.ONE, 0.08)
-	var move_tw := root.create_tween()
-	move_tw.tween_property(root, "position:y", at.y - rise, NUMBER_SEC)
-	move_tw.tween_callback(_finish.bind(root))
+	if target == null:
+		# 고정 기준 (A안 방식): 상승 Tween 후 해제
+		var move_tw := root.create_tween()
+		move_tw.tween_property(root, "position:y", at.y - rise, NUMBER_SEC)
+		move_tw.tween_callback(_finish.bind(root))
+	# 추적 연출은 _update_tracks 가 위치 · 상승 · 해제를 맡는다 (STEP-05-R02)
 	var fade_tw := root.create_tween()
 	fade_tw.tween_property(root, "modulate:a", 0.0, 0.35).set_delay(NUMBER_SEC - 0.35)
 
@@ -139,7 +187,15 @@ func _spawn(n: int, at: Vector2) -> void:
 		rot.tween_property(star, "rotation", TAU, STAR_SEC)
 
 
+func _drop_track(root: Node2D) -> void:
+	for tr in _tracks:
+		if tr["root"] == root:
+			_tracks.erase(tr)
+			return
+
+
 func _finish(root: Node2D) -> void:
+	_drop_track(root)
 	_live.erase(root)
 	if is_instance_valid(root):
 		root.queue_free()
