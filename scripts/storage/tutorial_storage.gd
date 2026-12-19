@@ -296,7 +296,7 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "반짝이는 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 반짝이는[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
@@ -337,6 +337,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()
 	_apply_hud()
+	_update_first_item_highlight()
 	_tick_sleep_progress()
 	if _pose == "G07" and DungeonManager.flow.state != DungeonFlow.State.SLEEP:
 		_set_pose("G01")  # 수면이 끝나면 졸림 연출을 멈춘다
@@ -647,6 +648,7 @@ func _on_tutorial_village_done() -> void:
 
 ## 실습 종료 (자동 · 수동 · 건너뛰기 모두): 실습 모드 해제, 실습 중 쓰러짐 횟수는 정식 게임으로 넘기지 않는다
 func _exit_tree() -> void:
+	_set_first_item_highlight(null)
 	if _pose_tween != null and _pose_tween.is_valid():
 		_pose_tween.kill()
 	if _guide_img != null and is_instance_valid(_guide_img):
@@ -782,6 +784,31 @@ func _reset_practice_state() -> void:
 	EconomyManager.reset_run()
 	ItemManager.reset_run()
 	DungeonManager.reset_run()
+
+
+## P21: 1단계 (아이템 찾기) 동안 첫 아이템을 초록 외곽선으로 강조한다. 획득 · 단계 종료 · 화면 나가기 때 해제.
+## 상태 기반이라 재진입 · 재시작에서도 잔류하지 않는다. 다른 기능의 외곽선 (찾기 스킬) 은 건드리지 않는다
+const FIRST_ITEM_HIGHLIGHT_STEP := 0
+var _hl_view: ItemView = null
+
+
+func _update_first_item_highlight() -> void:
+	var target: ItemView = null
+	if _step == FIRST_ITEM_HIGHLIGHT_STEP and not tutorial_items.is_empty():
+		var first: ItemInstance = tutorial_items[0]
+		if first.state == ItemInstance.State.INCOMING and views.has(first.instance_id):
+			var v = views[first.instance_id]
+			if is_instance_valid(v):
+				target = v
+	_set_first_item_highlight(target)
+
+
+func _set_first_item_highlight(view: ItemView) -> void:
+	if _hl_view != null and _hl_view != view and is_instance_valid(_hl_view):
+		_hl_view.set_find_outline(false)
+	_hl_view = view
+	if _hl_view != null:
+		_hl_view.set_find_outline(true)
 
 
 func _near_any_item() -> bool:

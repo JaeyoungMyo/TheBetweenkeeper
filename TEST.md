@@ -1414,4 +1414,9 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | ID | 검증 | 결과 | 근거 |
 |---|---|---|---|
 | P21-R0 | 원인 조사 | AUTO_PASS (조사 기록) | `aidlc-docs/reports/PLAY-FIX-01-P21_조사_및_승인요청.md` |
-| P21-V1~V5 | 강조 표시 · 해제 · 단계 진행 · 재시작 · 일반 아이템 영향 | BLOCKED (중앙 승인 대기) | 강조 방식 승인 후 구현 · 검증 |
+| P21-V1 | 신규 튜토리얼 진입 시 첫 아이템 초록 강조 | AUTO_PASS (구조) / HUMAN_REQUIRED (화면 확인) | `test_tutorial_first_item_highlight_p21.gd` |
+| P21-V2 | 획득 후 강조 해제 | AUTO_PASS | 같은 테스트 (획득 시 해제) |
+| P21-V3 | 정상 단계 진행 | AUTO_PASS | 기존 `test_tutorial_slice.gd` · 전체 회귀 783건 |
+| P21-V4 | 재시작 · 종료 시 잔류 · 중복 없음 | AUTO_PASS (종료 해제) / HUMAN_REQUIRED (재시작 체감) | 같은 테스트 (나가기 · 단계 종료 해제) |
+| P21-V5 | 일반 아이템 영향 없음 | AUTO_PASS | 같은 테스트 (나머지 아이템 강조 없음) |
+| P21-V6 | 문구 초록색 표시 | HUMAN_REQUIRED | 말풍선 BBCode 색 `#4dff59` 적용 (화면 확인) |

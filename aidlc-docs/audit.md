@@ -7284,3 +7284,10 @@ git diff --check 실행.
 **User Input**: P20·P21 결정 회신 (담당 비니 · Claude · 김진우, 중앙 승인 후 병합)
 **AI Response**: INTEGRATED-QA-01 이관 목록 15건 (원본 ID, 담당, 버전, 조건, 절차, 기대 결과, 기존 검증 수준, 위험도, 상태) 을 통합 보고서에 기록. 버전 0.20.1 유지, 작업 브랜치 유지, master 병합 금지.
 **Context**: 승인 대기 항목 P21-V1~V5 포함.
+
+
+## PLAY-FIX-01-P21 튜토리얼 첫 아이템 초록 강조 구현 (승인 A안, 0.20.1 유지)
+**Timestamp**: 2026-12-19
+**User Input**: P21 승인 A안 구현, 튜토리얼 문구에 초록색 명시
+**AI Response**: 1단계 동안 첫 아이템 (potion_hp) 에 기존 찾기 외곽선 (초록) 을 상태 기반으로 표시. 획득 · 단계 종료 · 화면 나가기 시 해제. 다른 기능의 외곽선은 건드리지 않음. 문구 "초록색으로 반짝이는 아이템 쪽으로 WASD 로 …" (BBCode 초록 #4dff59). 테스트 3건 추가 (강조 · 해제 · 단계 종료 · 나가기 · 일반 아이템 무강조). 전체 회귀 783건 실패 0.
+**Context**: 파일 scripts/storage/tutorial_storage.gd, tests/integration/test_tutorial_first_item_highlight_p21.gd. 버전 0.20.1 유지. 실제 화면 확인은 INTEGRATED-QA-01 (P21-V1, V4, V6). 작업 브랜치 claude/blissful-hawking-xqav5f, master 병합 승인 대기.
