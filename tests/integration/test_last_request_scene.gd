@@ -134,8 +134,8 @@ func test_pod_is_the_existing_delivery_zone() -> void:
 	var room = _room()
 	await _frames(2)
 	var lr = room.enter_last_request()
-	expect(lr.pod_rect() == Rect2(580, 470, 120, 120), "golden pod uses the existing delivery zone rect")
-	expect(lr.pod_rect().get_center() == Vector2(640, 530), "pod center matches existing delivery center")
+	expect(lr.pod_rect() == WorldView.delivery_zone(), "golden pod uses the existing delivery zone rect")
+	expect(lr.pod_rect().get_center() == WorldView.delivery_zone().get_center(), "pod center matches existing delivery center")
 	room.exit_last_request()
 	room.queue_free()
 

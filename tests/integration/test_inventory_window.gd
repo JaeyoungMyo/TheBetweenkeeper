@@ -595,7 +595,7 @@ func test_layout_without_side_columns() -> void:
 	await _frames(3)
 	expect(room.find_child("ItemListPanel", true, false) == null, "no item list column")
 	expect(not ("list_panel" in room), "room has no list panel")
-	var map: Rect2 = WorldView.room()
+	var map: Rect2 = WorldView.MAP_SCREEN
 	expect(map.size.x >= 1200 and map.size.y >= 540, "map fills the screen: %s" % map)
 	expect(map.encloses(InventoryWindow.SHELF_RECT) and map.intersects(InventoryWindow.PANEL_RECT), "windows float over the map")
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
@@ -617,7 +617,7 @@ func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
 	expect(is_equal_approx(640.0 - bag.end.x, right.position.x - 640.0) and is_equal_approx(bag.position.y, right.position.y), "mirrored around the screen centre")
 	var room = _room()
 	await _frames(3)
-	expect(InventoryWindow.MAP_AREA == WorldView.room(), "blur covers exactly the map area")
+	expect(InventoryWindow.MAP_AREA == WorldView.MAP_SCREEN, "blur covers exactly the map area")
 	room.open_inventory()
 	await _frames(2)
 	expect(room.inventory.mode == InventoryMode.Mode.BAG and not room.inventory.map_blurred(), "bag mode: no blur")

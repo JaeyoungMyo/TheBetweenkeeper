@@ -1,7 +1,5 @@
 # 월드 축소 · 화면 확대 기반 (MAP-LAYOUT-01 STEP 04-R01 · STEP 05)
-# 기본 실행 (옵션 없음) 은 기존 100% 방 좌표를 그대로 쓴다.
-# 실행 옵션 `-- --dlayout` 을 주면 D안 150% 시험 화면 (카메라 배율 1.5, 축소 월드 821.33 x 400) 을 쓴다.
-# 시험 저장은 tools/isolated_run.sh 로 격리해서 돌린다.
+# 대표 승인 (2026-12-19): 150% D안을 기본 게임 경로로 적용. 옵션 없음.
 class_name WorldView
 extends RefCounted
 
@@ -26,12 +24,12 @@ const D_INTAKE := [Rect2(130, 125, 200, 135), Rect2(491, 125, 200, 135)]
 
 ## 실행 옵션으로 D안 시험 화면을 켠다
 static func d_layout() -> bool:
-	return "--dlayout" in OS.get_cmdline_user_args()
+	return true  # 대표 승인 (2026-12-19): 옵션 없이 150% D안을 기본으로 적용
 
 
 ## 카메라 배율 (기본 1.0, D안 시험 1.5)
 static func zoom() -> float:
-	return TRIAL_ZOOM if d_layout() else 1.0
+	return TRIAL_ZOOM
 
 
 ## 월드 논리 크기 (화면 맵 영역을 zoom 으로 나눈 값)

@@ -1,14 +1,19 @@
-# MAP-LAYOUT-01 STEP 04-R01 · STEP 05: 월드 · 화면 좌표 변환 및 D안 좌표 (기본 실행은 배율 1.0, 100% 좌표)
+# MAP-LAYOUT-01 STEP 04-R01 · STEP 05: 월드 · 화면 좌표 변환 및 150% D안 좌표 (대표 승인, 기본 적용)
 extends TestBase
 
 
-func test_default_run_uses_the_classic_layout() -> void:
-	expect(not WorldView.d_layout(), "tests run without --dlayout")
-	expect(WorldView.zoom() == 1.0, "default zoom is 1.0")
-	expect(WorldView.room() == Rect2(24, 24, 1232, 600), "default room equals the classic map")
-	expect(WorldView.delivery_zone() == Rect2(580, 470, 120, 120), "default delivery zone unchanged")
-	expect(WorldView.player_start() == Vector2(640, 324), "default player start is the classic centre")
-	expect(WorldView.shelf_positions().size() == 6, "six classic shelf slots")
+func test_d_layout_is_the_default() -> void:
+	expect(WorldView.d_layout(), "150% D layout is the default")
+	expect(WorldView.zoom() == 1.5, "zoom is 1.5")
+	expect(WorldView.room() == WorldView.D_WORLD, "room is the 821 x 400 trial world")
+	expect(WorldView.delivery_zone() == WorldView.D_DELIVERY, "portal uses the D layout")
+	expect(WorldView.player_start() == WorldView.D_PLAYER, "player starts at the D layout point")
+	expect(WorldView.shelf_positions().size() == 6, "six shelf slots")
+
+
+func test_classic_reference_values_are_kept() -> void:
+	expect(WorldView.CLASSIC_ROOM == Rect2(24, 24, 1232, 600), "classic room kept for reference")
+	expect(WorldView.CLASSIC_DELIVERY == Rect2(580, 470, 120, 120), "classic portal kept for reference")
 
 
 func test_logical_size_for_trial_zoom() -> void:
@@ -36,11 +41,9 @@ func test_world_corners_map_onto_the_screen_map_area() -> void:
 func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 	var world := WorldView.D_WORLD
 	for c: Vector2 in WorldView.D_SHELVES:
-		# 선반 점유 = [x-48, x+48] x [y-43, y+42]
 		var body := Rect2(c.x - 48, c.y - 43, 96, 85)
 		expect(world.encloses(body), "shelf body inside trial world: %s" % body)
 		expect(not body.intersects(WorldView.D_DELIVERY), "shelf does not overlap portal: %s" % body)
-	expect(WorldView.D_SHELVES.size() == 6, "six D shelf slots")
 	expect(WorldView.D_DELIVERY.size == Vector2(120, 120), "portal stays 120 x 120")
 	expect(world.encloses(WorldView.D_DELIVERY), "portal inside trial world")
 	for r: Rect2 in WorldView.D_INTAKE:
