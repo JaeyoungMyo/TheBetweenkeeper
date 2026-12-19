@@ -16,7 +16,7 @@ func test_tutorial_pieces() -> void:
 	expect(room.tutorial_items.size() == 5, "tutorial has 5 items after the rest drop")
 	var shelf_center: Vector2 = room.shelves[0].position
 	for it in room.tutorial_items:
-		expect(it.world_position.distance_to(shelf_center) < 260.0, "item placed near the shelf")
+		expect(it.world_position.distance_to(shelf_center) < 260.0, "item placed near the shelf (item %s shelf %s d=%.1f)" % [it.world_position, shelf_center, it.world_position.distance_to(shelf_center)])
 	var im = room.get_node("/root/ItemManager")
 	var slots := [0, 0, 0, 1, 1]
 	for i in room.tutorial_items.size():

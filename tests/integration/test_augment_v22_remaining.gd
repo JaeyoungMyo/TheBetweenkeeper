@@ -111,9 +111,9 @@ func test_m03_movement_pickup_stop_and_wall() -> void:
 	for i in 128:
 		await tree.physics_frame
 	Input.action_release("move_left")
-	var wall := _spawn(AXE, WorldView.room().position + Vector2(0, 40))
+	var wall := _spawn(AXE, room.player.position + Vector2(40, 0))
 	room._click_pick(wall)
-	expect(wall.state == ItemInstance.State.INCOMING, "holding movement against a wall does not build walking time")
+	expect(wall.state == ItemInstance.State.INCOMING, "holding movement against a wall does not build walking time (player %s wall item %s)" % [room.player.position, wall.world_position])
 	MetaService.levels = base_levels
 	_teardown()
 

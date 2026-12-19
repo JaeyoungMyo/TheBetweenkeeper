@@ -2,7 +2,6 @@
 extends StorageRoom
 
 const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
-const ITEM_SPOT_Y := 280.0
 const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
@@ -142,7 +141,7 @@ func _intake_first_item() -> void:
 
 
 func _spawn_tutorial_item(i: int) -> void:
-	var pos := Vector2(440 + i * 40, ITEM_SPOT_Y)  # 첫 선반(가운데) 왼쪽 아래, 시작 위치와 겹치지 않게
+	var pos := Vector2(150 + i * 40, 180.0)  # D안 150%: 첫 선반 (상단 ②) 왼쪽 빈자리. 포탈 · 시작 위치와 겹치지 않게
 	if i == 0:
 		_say("앗! 벌써 왔다냥?!", "G03")  # 첫 입고: 짧은 움찔과 대사를 한 단위로
 		BgmService.play_sfx("arrival")
