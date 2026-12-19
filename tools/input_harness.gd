@@ -158,6 +158,8 @@ func _build_steps() -> Array:
 		return _p06()
 	if _case == "p07":
 		return _p07()
+	if _case == "p08":
+		return _p08()
 	return []
 
 
@@ -579,4 +581,45 @@ func _p07() -> Array:
 		"fn": func(): return not _dui().zone_open()})
 	steps.append({"op": "check", "id": "P07-g", "msg": "village sold exactly the listed count (no more)",
 		"fn": func(): return _dui().village.sold == _ctx["want"]})
+	return steps
+
+
+## 최대 선반 6개 (P08): 6개까지 늘어나고, 선반마다 앞에서 E 로 그 선반이 열리며, 바닥 검 1개를 가방에 넣어 포탈에 전달한다
+func _p08() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	steps.append({"op": "setup", "fn": func():
+		while _room.shelves.size() < 6:
+			_room.add_shelf()})
+	steps.append({"op": "check", "id": "P08-a", "msg": "six shelves exist (maximum)",
+		"fn": func(): return _room.shelves.size() == 6})
+	for i in range(6):
+		var pos: Vector2 = WorldView.shelf_positions()[i] + Vector2(0, 70)
+		steps.append({"op": "place", "pos": pos})
+		steps.append({"op": "press", "action": "open_shelf"})
+		steps.append({"op": "check", "id": "P08-s%d" % (i + 1), "msg": "E at shelf %d opens that shelf" % (i + 1),
+			"fn": func(): return _room.inventory_open() and _room.shelf == _room.shelves[i]})
+		steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "check", "id": "P08-b", "msg": "all six shelves are distinct objects",
+		"fn": func():
+			var uniq := {}
+			for sh in _room.shelves:
+				uniq[sh.get_instance_id()] = true
+			return uniq.size() == 6})
+	# 전달: 검 요청을 열고 가방의 검을 포탈로 끌어 놓는다
+	steps.append({"op": "setup", "fn": func():
+		_ctx["results"] = []
+		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["results"].append(r))
+		_ctx["sw"] = _room.add_item(load("res://data/items/sword.tres"), Vector2(600, 330))
+		_im().try_pick_up(_ctx["sw"], _ctx["sw"].world_position)
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 60.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_room.player.position = WorldView.delivery_zone().get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from"] = _bag_slot_center_of(_ctx["sw"].instance_id)
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	steps += _drag_steps("from", "to")
+	steps.append({"op": "until", "id": "P08-c", "ms": 6000, "msg": "sword delivered after the six-shelf setup: result success",
+		"fn": func(): return _ctx["results"].any(func(r): return r.get("result", "") == "success")})
 	return steps
