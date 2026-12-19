@@ -218,7 +218,7 @@ func take_from_shelf(match_fn: Callable) -> bool:
 
 
 func zone_center() -> Vector2:
-	return room._ui.DELIVERY_SHELF.get_center()
+	return WorldView.delivery_zone().get_center()
 
 
 func deliver_all() -> void:

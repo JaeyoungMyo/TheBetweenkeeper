@@ -60,7 +60,7 @@ func _quest(data: ItemData = AXE, limit := 20.0) -> void:
 
 
 func _deliver(item: ItemInstance) -> int:
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	room.open_inventory()
 	return int(room._inventory_drop("zone", {"from": "bag", "ids": [item.instance_id]})["moved"])
 

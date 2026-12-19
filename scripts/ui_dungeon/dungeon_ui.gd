@@ -3,25 +3,23 @@ class_name DungeonUi
 extends CanvasLayer
 
 ## 전달 선반: 창고 방 오른쪽 아래 고정 위치 (U3-CG-1 = A). 플레이어가 가까이 가서 아이템을 넣는다
-const DELIVERY_SHELF := Rect2(580, 470, 120, 120)  # 전달 영역: 방 안 가운데 아래 (가운데 x 640)
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
 ## 긴급 요청 · 판매 오버레이의 왼쪽 x (오른쪽 끝 1248 에 맞춘 폭 184 + 여백 16)
 const QUEST_OVERLAY_X := 1048.0
 ## 입고 · 쓰러짐 · 섞기로 아이템이 떨어지는 바닥 자리: 가운데 아래 전달 영역의 왼쪽과 오른쪽 (넓이 비례로 고른다)
-const INTAKE_AREAS := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 
 
-## 아이템이 떨어질 바닥 자리 하나 (INTAKE_AREAS 중 넓이 비례로 고른 사각형 안 무작위)
+## 아이템이 떨어질 바닥 자리 하나 (WorldView.intake_areas() 중 넓이 비례로 고른 사각형 안 무작위)
 static func intake_spot() -> Vector2:
 	var total := 0.0
-	for r: Rect2 in INTAKE_AREAS:
+	for r: Rect2 in WorldView.intake_areas():
 		total += r.get_area()
 	var pick := randf() * total
-	for r: Rect2 in INTAKE_AREAS:
+	for r: Rect2 in WorldView.intake_areas():
 		pick -= r.get_area()
 		if pick <= 0.0:
 			return Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y))
-	var last: Rect2 = INTAKE_AREAS[-1]
+	var last: Rect2 = WorldView.intake_areas()[-1]
 	return Vector2(randf_range(last.position.x, last.end.x), randf_range(last.position.y, last.end.y))
 ## 전투 길이와 전투 사이 간격 (초기값, 연출 조정 대상)
 const BATTLE_SEC := DungeonFlow.BATTLE_SECONDS
@@ -115,7 +113,7 @@ func _ready() -> void:
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
 	room.zone_open_check = Callable(self, "zone_open")
-	room.zone_click_rect = DELIVERY_SHELF  # 전달 영역 클릭 (마우스)
+	room.zone_click_rect = WorldView.delivery_zone()  # 전달 영역 클릭 (마우스)
 	room.keep_for_quest = Callable(self, "wants_for_quest")
 	room.zone_deliver = Callable(self, "deliver_ids")
 	room.express_deliver = Callable(self, "_express_deliver")
@@ -289,7 +287,7 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 
 ## 전달 영역 위에 서 있을 때만 넣기 · 꺼내기를 할 수 있다 (근처가 아니라 영역 안)
 func _near_shelf() -> bool:
-	return DELIVERY_SHELF.has_point(room.player.position)
+	return WorldView.delivery_zone().has_point(room.player.position)
 
 
 ## 아이템 1개를 전달구역에 넣는다 (E 창 전달 모드가 쓴다)
@@ -400,7 +398,7 @@ func _layout_delivery() -> void:
 			continue
 		var col := k % 3
 		var row := mini(k / 3, 2)
-		item.world_position = DELIVERY_SHELF.position + Vector2(12 + col * 24, 16 + row * 24)
+		item.world_position = WorldView.delivery_zone().position + Vector2(12 + col * 24, 16 + row * 24)
 		room.views[item.instance_id].sync()
 
 
@@ -540,7 +538,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 			ids.append(kinds[i] if i < kinds.size() else pool.pick_random())
 	# 입고 중 그 던전의 회복약 (소 · 중 · 대) 을 입고 비율 (던전마다 늘어남) 과 다음 입고 전까지 나올 요청 수 중 큰 만큼 넣는다 (0.12.2 · 0.12.5)
 	# 입고품은 전달 영역이 잠깐 열리면서 그 안에서 쏟아져 나와 방 안으로 흩어진다
-	var from := DELIVERY_SHELF.get_center()
+	var from := WorldView.delivery_zone().get_center()
 	var new_items: Array = []
 	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(DungeonManager.flow.dungeon_no), DungeonManager.flow.intake_potions(ids.size()))
 	EconomyManager.stat_add("intake", intake_ids.size())
@@ -1186,12 +1184,12 @@ func _set_zone_floor(open: bool) -> void:
 	var tex: Texture2D = ZONE_OPEN_TEX if open else ZONE_CLOSED_TEX
 	_zone_floor.texture = tex
 	_zone_floor.size = tex.get_size() / 2.0
-	_zone_floor.position = DELIVERY_SHELF.get_center() - _zone_floor.size / 2.0
+	_zone_floor.position = WorldView.delivery_zone().get_center() - _zone_floor.size / 2.0
 
 
 func _build_zone() -> void:
 	# 바닥에 내려놓는 아이템이 전달 영역 안으로 떨어지지 않게 막는다
-	var blocked := DELIVERY_SHELF.grow(6)
+	var blocked := WorldView.delivery_zone().grow(6)
 	room.extra_blocked.append(blocked)
 	ItemManager.floor_blocked.append(blocked)
 	# 전달 영역 바닥: 열림 (보라 소용돌이 러그) / 닫힘 (보라 러그) 두 장을 상태에 따라 바꾼다 (art/floor/delivery_zone)
@@ -1206,8 +1204,8 @@ func _build_zone() -> void:
 	_set_zone_floor(_guard_open)
 	_zone_glow = Panel.new()
 	_zone_glow.name = "delivery-glow"
-	_zone_glow.position = DELIVERY_SHELF.position - Vector2(4, 4)
-	_zone_glow.size = DELIVERY_SHELF.size + Vector2(8, 8)
+	_zone_glow.position = WorldView.delivery_zone().position - Vector2(4, 4)
+	_zone_glow.size = WorldView.delivery_zone().size + Vector2(8, 8)
 	var glow_style := StyleBoxFlat.new()
 	glow_style.bg_color = Color(0, 0, 0, 0)
 	glow_style.border_color = Color(1.0, 0.9, 0.3)

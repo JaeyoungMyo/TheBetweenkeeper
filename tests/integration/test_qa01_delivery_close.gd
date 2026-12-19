@@ -27,13 +27,13 @@ func _carry(room, path: String) -> ItemInstance:
 func _open_zone_with(room, required: int, paths: Array) -> Array:
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1,
 		"fixed_lines": [{"item_kind": "sword", "required": required}]})
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	ItemManager.bag_size = 6
 	var out := []
 	for p in paths:
 		out.append(_carry(room, p))
 	await _frames(1)
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	room.open_inventory()
 	await _frames(1)
 	return out
@@ -98,7 +98,7 @@ func test_full_sale_closes_bag_and_keeps_leftovers() -> void:
 		elif leftover == null:
 			leftover = it
 	expect(not sale_ids.is_empty() and leftover != null, "fixture: one sale item and one leftover (%s)" % str(village.sell_list))
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	room.open_inventory()
 	await _frames(1)
 	ui.deliver_ids(sale_ids)

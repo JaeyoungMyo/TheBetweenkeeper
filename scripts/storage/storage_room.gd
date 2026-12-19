@@ -11,12 +11,10 @@ const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", 
 	"sand_bag", "sausage", "scorpion", "scroll", "shield", "short_blade", "sickle", "skull", "snowball", "spear", "spellbook", "spider", "staff",
 	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
-const ROOM := Rect2(24, 24, 1232, 600)  # 위쪽 상단 띠를 없애고 방을 위로 키운다 (아래 벽 위치는 그대로)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
-const SHELF_POSITIONS := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180), Vector2(470, 330), Vector2(640, 330), Vector2(810, 330)]  # 맵 가운데로 모음 (가로 170 · 세로 150 간격)
 
 var player: PlayerController
 var growth: GrowthUi
@@ -57,7 +55,8 @@ func _ready() -> void:
 	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
-	ItemManager.floor_bounds = ROOM
+	_setup_trial_camera()
+	ItemManager.floor_bounds = WorldView.room()
 	_build_ui()
 	ItemManager.item_state_changed.connect(_on_state_changed)
 	ItemManager.store_rejected.connect(_on_store_rejected)
@@ -68,7 +67,6 @@ func _ready() -> void:
 
 ## 용사의 마지막 요청 모드 (진엔딩 5-2). null 이면 일반 창고다.
 ## 기존 전달 영역 (dungeon_ui.gd DELIVERY_SHELF 와 같은 값). 마지막 요청 포탈 위치로 재사용한다
-const DELIVERY_ZONE := Rect2(580, 470, 120, 120)
 
 var last_request: LastRequestMode = null
 var _last_request_layer: CanvasLayer = null
@@ -86,7 +84,7 @@ func enter_last_request() -> LastRequestMode:
 		last_request = LastRequestMode.new()
 		add_child(last_request)
 	# 황금빛 포탈 = 기존 전달 영역 (새 출구 아님). 던전 UI 가 채운 zone_click_rect 를 우선 쓰고, 없으면 같은 값을 쓴다
-	var pod := zone_click_rect if zone_click_rect.size != Vector2.ZERO else DELIVERY_ZONE
+	var pod := zone_click_rect if zone_click_rect.size != Vector2.ZERO else WorldView.delivery_zone()
 	last_request.enter(pod, player.feet_position())
 	if player.has_method("set_dash_disabled"):
 		player.set_dash_disabled(true)
@@ -184,29 +182,29 @@ func _build_room() -> void:
 	floor_rect.texture = load("res://art/floor/room/floor.png")  # 나무 마루 (art/floor/room, 원본 시트에서 잘라 이음매 처리)
 	floor_rect.stretch_mode = TextureRect.STRETCH_TILE
 	floor_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	floor_rect.position = ROOM.position
-	floor_rect.size = ROOM.size
+	floor_rect.position = WorldView.room().position
+	floor_rect.size = WorldView.room().size
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(floor_rect)
 	var t := 20.0
 	var wall_h := load("res://art/floor/room/wall_h.png") as Texture2D
 	var wall_v := load("res://art/floor/room/wall_v.png") as Texture2D
 	var wall_corner := load("res://art/floor/room/wall_corner.png") as Texture2D
-	_wall(Rect2(ROOM.position.x - t, ROOM.position.y - t, ROOM.size.x + t * 2, t), wall_h)
-	_wall(Rect2(ROOM.position.x - t, ROOM.end.y, ROOM.size.x + t * 2, t), wall_h)
-	_wall(Rect2(ROOM.position.x - t, ROOM.position.y, t, ROOM.size.y), wall_v)
-	_wall(Rect2(ROOM.end.x, ROOM.position.y, t, ROOM.size.y), wall_v)
+	_wall(Rect2(WorldView.room().position.x - t, WorldView.room().position.y - t, WorldView.room().size.x + t * 2, t), wall_h)
+	_wall(Rect2(WorldView.room().position.x - t, WorldView.room().end.y, WorldView.room().size.x + t * 2, t), wall_h)
+	_wall(Rect2(WorldView.room().position.x - t, WorldView.room().position.y, t, WorldView.room().size.y), wall_v)
+	_wall(Rect2(WorldView.room().end.x, WorldView.room().position.y, t, WorldView.room().size.y), wall_v)
 	# 모서리 4개: 좌우 반전으로 방향 맞춤 (충돌은 위·아래 벽이 담당)
-	_corner(Vector2(ROOM.position.x - t, ROOM.position.y - t), wall_corner, false, false)
-	_corner(Vector2(ROOM.end.x, ROOM.position.y - t), wall_corner, true, false)
-	_corner(Vector2(ROOM.position.x - t, ROOM.end.y), wall_corner, false, true)
-	_corner(Vector2(ROOM.end.x, ROOM.end.y), wall_corner, true, true)
+	_corner(Vector2(WorldView.room().position.x - t, WorldView.room().position.y - t), wall_corner, false, false)
+	_corner(Vector2(WorldView.room().end.x, WorldView.room().position.y - t), wall_corner, true, false)
+	_corner(Vector2(WorldView.room().position.x - t, WorldView.room().end.y), wall_corner, false, true)
+	_corner(Vector2(WorldView.room().end.x, WorldView.room().end.y), wall_corner, true, true)
 	# 초기 선반: 본 게임 3개 (선반당 3칸 x 6개). 튜토리얼은 1개 (_initial_shelf_count 재정의)
 	for i in _initial_shelf_count():
 		add_shelf()
 	shelf = shelves[0]
 	player = preload("res://scenes/storage/player.tscn").instantiate()
-	player.position = ROOM.get_center()
+	player.position = WorldView.player_start()
 	player.z_index = 1
 	add_child(player)
 
@@ -273,7 +271,7 @@ func add_shelf() -> void:
 	var s: StorageFacility = preload("res://scenes/storage/storage_facility.tscn").instantiate()
 	s.data = load("res://data/facilities/shelf_basic.tres")
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)
-	s.position = SHELF_POSITIONS[shelves.size()]
+	s.position = WorldView.shelf_positions()[shelves.size()]
 	add_child(s)
 	# 칸 스킬: 선반당 시작 칸을 늘린다 (최대 6칸)
 	for k in mini(skill_slots(), 6 - s.state.slot_count):
@@ -422,7 +420,7 @@ func add_item(data: ItemData, pos: Vector2, drop_in := false) -> ItemInstance:
 	var item: ItemInstance = ItemManager.create_item(data, 0)
 	item.world_position = ItemManager.floor_position(pos)
 	# drop_in: 맵 위 가운데에서 떨어져 내려온다 (입고 연출)
-	attach_item(item, Vector2(ROOM.get_center().x, ROOM.position.y - 40) if drop_in else Vector2.INF)
+	attach_item(item, Vector2(WorldView.room().get_center().x, WorldView.room().position.y - 40) if drop_in else Vector2.INF)
 	return item
 
 
@@ -1782,3 +1780,18 @@ func _on_capacity_changed(_capacity: int) -> void:
 	_refresh()
 
 
+
+
+## D안 시험 카메라 (--dlayout 일 때만). 축소 월드 (821.33 x 400) 를 배율 1.5 로 화면 맵 영역 (24,24 · 1232 x 600) 에 맞춘다.
+## top_level 이라 방 흔들림 (position 변경) 은 카메라에 전달되지 않는다. HUD 는 CanvasLayer 라 카메라 영향을 받지 않는다.
+func _setup_trial_camera() -> void:
+	var z := WorldView.zoom()
+	if z == 1.0:
+		return
+	var cam := Camera2D.new()
+	cam.top_level = true
+	cam.zoom = Vector2(z, z)
+	# 화면 중심 (640,360) 이 월드 (cx,cy) 가 되도록 해서 월드 (0,0) 이 화면 (24,24) 에 온다
+	cam.position = (Vector2(640, 360) - WorldView.MAP_SCREEN.position) / z
+	add_child(cam)
+	cam.make_current()

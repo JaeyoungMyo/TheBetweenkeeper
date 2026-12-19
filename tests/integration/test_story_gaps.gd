@@ -114,9 +114,9 @@ func test_ac_05_1_hover_name_only_when_near() -> void:
 func test_ac_08_1_player_stays_inside_walls() -> void:
 	var room = _room()
 	await _frames(3)
-	room.player.position = room.ROOM.get_center() + Vector2(0, 120)
+	room.player.position = WorldView.room().get_center() + Vector2(0, 120)
 	await _hold("move_down", 180)
-	expect(room.ROOM.grow(4).has_point(room.player.position), "inside room after pushing down: %s" % str(room.player.position))
+	expect(WorldView.room().grow(4).has_point(room.player.position), "inside room after pushing down: %s" % str(room.player.position))
 	room.free()
 
 

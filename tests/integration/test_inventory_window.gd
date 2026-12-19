@@ -144,7 +144,7 @@ func test_zone_mode_on_delivery_zone() -> void:
 	await _frames(3)
 	var ui = room.get_node("DungeonUi")
 	ui.set_zone_guide(true)  # 전달구역을 연다
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	await _frames(2)
 	await _key(KEY_E)
 	expect(room.inventory.mode == InventoryMode.Mode.ZONE, "zone mode on delivery zone")
@@ -495,13 +495,13 @@ func _open_zone_with(room, paths: Array, open := true) -> Array:
 	if open:
 		DungeonManager.spawn_quest_now({"quantity": 6, "line_max": 3, "time_limit": 99.0, "sp": 1, "fixed_lines": [
 			{"item_kind": "sword", "required": 2}, {"item_kind": "egg", "required": 2}, {"item_kind": "axe", "required": 2}]})
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	ItemManager.bag_size = 6
 	var out := []
 	for p in paths:
 		out.append(_carry(room, p))
 	await _frames(1)
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	room.open_inventory()
 	await _frames(1)
 	return out
@@ -582,7 +582,7 @@ func test_closed_portal_rejects() -> void:
 	await _frames(3)
 	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres"], false)
 	var win = room.inventory
-	room.player.position = DungeonUi.DELIVERY_SHELF.get_center()  # 닫히면 밀려나므로 다시 세운다
+	room.player.position = WorldView.delivery_zone().get_center()  # 닫히면 밀려나므로 다시 세운다
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
 	expect(not win.can_drop("zone", data), "closed portal does not accept")
 	expect(its[0].instance_id in ItemManager.carried_ids, "item stays in bag")
@@ -595,7 +595,7 @@ func test_layout_without_side_columns() -> void:
 	await _frames(3)
 	expect(room.find_child("ItemListPanel", true, false) == null, "no item list column")
 	expect(not ("list_panel" in room), "room has no list panel")
-	var map: Rect2 = room.ROOM
+	var map: Rect2 = WorldView.room()
 	expect(map.size.x >= 1200 and map.size.y >= 540, "map fills the screen: %s" % map)
 	expect(map.encloses(InventoryWindow.SHELF_RECT) and map.intersects(InventoryWindow.PANEL_RECT), "windows float over the map")
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
@@ -617,7 +617,7 @@ func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
 	expect(is_equal_approx(640.0 - bag.end.x, right.position.x - 640.0) and is_equal_approx(bag.position.y, right.position.y), "mirrored around the screen centre")
 	var room = _room()
 	await _frames(3)
-	expect(InventoryWindow.MAP_AREA == room.ROOM, "blur covers exactly the map area")
+	expect(InventoryWindow.MAP_AREA == WorldView.room(), "blur covers exactly the map area")
 	room.open_inventory()
 	await _frames(2)
 	expect(room.inventory.mode == InventoryMode.Mode.BAG and not room.inventory.map_blurred(), "bag mode: no blur")
@@ -634,7 +634,7 @@ func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
 	expect(not room.inventory.map_blurred(), "closed: no blur")
 	var ui = room.get_node("DungeonUi")
 	ui.set_zone_guide(true)  # 전달구역을 연다 (닫혀 있으면 밖으로 밀려난다)
-	room.player.position = ui.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	await _frames(3)
 	room.open_inventory()
 	await _frames(2)

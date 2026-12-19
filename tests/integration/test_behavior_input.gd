@@ -171,7 +171,7 @@ func test_delivery_zone_has_no_wall_when_closed() -> void:
 	var ui = room.find_child("DungeonUi", true, false)
 	var walls := 0
 	for c in room.get_children():
-		if c is StaticBody2D and c.position.distance_to(ui.DELIVERY_SHELF.get_center()) < 1.0:
+		if c is StaticBody2D and c.position.distance_to(WorldView.delivery_zone().get_center()) < 1.0:
 			walls += 1
 	expect(walls == 0, "no body blocks the delivery zone (got %d)" % walls)
 	room.free()

@@ -200,7 +200,7 @@ func test_tutorial_quest_steps_with_the_window() -> void:
 		room.inventory.drop("bag", {"kind": "items", "from": "shelf:%d" % potion.slot_index, "ids": [potion.instance_id]})
 	expect(potion.instance_id in ItemManager.carried_ids, "potion dragged to the bag")
 	room.close_inventory()
-	room.player.position = ui.DELIVERY_SHELF.get_center()
+	room.player.position = WorldView.delivery_zone().get_center()
 	await tree.process_frame
 	room.open_inventory()
 	expect(room.inventory.mode == InventoryMode.Mode.ZONE, "zone window on the portal")

@@ -92,7 +92,7 @@ func test_outside_start_completes_once_on_real_entry() -> void:
 func test_start_inside_pod_needs_leave_and_reenter() -> void:
 	var room = _room()
 	await _frames(2)
-	var center: Vector2 = room.DELIVERY_ZONE.get_center()
+	var center: Vector2 = WorldView.delivery_zone().get_center()
 	_put_feet(room, center)
 	var lr = room.enter_last_request()
 	_completions = 0
@@ -144,7 +144,7 @@ func test_pod_reachable_from_corners() -> void:
 	var room = _room()
 	await _frames(2)
 	var lr = room.enter_last_request()
-	for corner in [room.ROOM.position + Vector2(30, 30), room.ROOM.end - Vector2(30, 30)]:
+	for corner in [WorldView.room().position + Vector2(30, 30), WorldView.room().end - Vector2(30, 30)]:
 		expect(corner.distance_to(lr.pod_rect().get_center()) > 0.0, "corner distinct from pod")
 		_put_feet(room, corner)
 		await _frames(1)
