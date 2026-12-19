@@ -7251,3 +7251,9 @@ git diff --check 실행.
 **AI Response**: SP 좌우 회피 로직 폐기. sp_gain_fx.gd 와 테스트를 a436479 (STEP-04) 기준으로 복원. 말풍선 z_index 40 으로 SP 연출 (z 22) 위 레이어. 말풍선의 occupied_rect 제거. 단위 테스트: 말풍선 레이어 위 · 말풍선 등장 · 종료에 따른 SP 위치 불변 확인. 실제 창고 씬에서 SP 단독 · 말풍선 단독 · 동시 출력 · SP 재생 중 말풍선 등장 · 이동 중 동시 출력 촬영 (실시간, 약 20fps).
 **Context**: patch 버전 0.19.57. 작업 브랜치 push. master 병합 안 함. Codex 독립 QA 별도 지시 대기.
 
+## 기존 조작 안내 메시지 말풍선 연결 (UI-FEEDBACK-01-STEP-03)
+**Timestamp**: 2026-12-19
+**User Input**: UI-FEEDBACK-01-STEP-03 메시지 연결 지시서 (팀장 김진우, 기준 master 353e47e, 0.19.57)
+**AI Response**: 조작 안내 9종을 KeeperBubble 로 연결 (storage_room.gd keeper_say, dungeon_ui.gd 2곳). 쿨타임 5종은 잔여 초를 빼고 "아직 준비 중이다냥!". 긍정 · 부정 지속형 주문서 대사는 "뭔가 달라졌다냥!" 으로 통일. 보자기 개방 시 말풍선 제거 · 개방 중 출력 금지, 게임오버 · 화면 전환 시 정리. 실제 경로 검증: 빈손 · 정리할 게 없음 · 교체 · 개방 제거 · 전환 정리. 나머지 대사 6종은 직접 호출 검증. 튜토리얼 안내 중 출력 제한은 대표 결정 대기 (미구현, 기록만).
+**Context**: patch 버전 0.19.58. 작업 브랜치 claude/step03-message-link-busy-albattani-... 에서 push. master 병합 승인 대기.
+

@@ -406,7 +406,7 @@ func _take_from_zone() -> bool:
 	if DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not _near_shelf() or DungeonManager.delivery.items.is_empty():
 		return false
 	if not ItemManager.has_room():
-		room.show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		room.keeper_say("pick_limit")
 		return true
 	var item: ItemInstance = DungeonManager.delivery.items.back()
 	DungeonManager.take_from_delivery(item)
@@ -569,7 +569,7 @@ func _on_quest_result(r: Dictionary) -> void:
 		_delivery_success_count += 1
 		room.sp_grant(int(r["sp"]))  # STEP-04: 퀘스트 성공 SP 는 공통 연출 (기존 문구 대체)
 	elif r.get("short", false):
-		room.show_message("요청할 물건이 모자라 용사가 쓰러졌다!")
+		room.keeper_say("hero_down")
 	else:
 		room.show_message("퀘스트 실패 (쓰러짐 %d회)" % DungeonManager.failures.count)
 
@@ -958,6 +958,7 @@ var _choice: EndingChoice
 func _show_game_over(reason: String) -> void:
 	_running = false
 	_run_outcome = "gameover"
+	room.keeper_clear()  # STEP-03: 게임오버에는 말풍선을 남기지 않는다
 	room.sp_fx.clear()  # STEP-04-R02 D1: 게임오버에는 SP 연출 · 대기 합산을 남기지 않는다 (정산 실패 경로 포함)
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
 	var got := _bank_run()

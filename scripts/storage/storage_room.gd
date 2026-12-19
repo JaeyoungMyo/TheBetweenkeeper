@@ -378,6 +378,9 @@ func _build_ui() -> void:
 	sp_fx = SpGainFx.new()
 	sp_fx.name = "SpGainFx"
 	add_child(sp_fx)
+	keeper = KeeperBubble.new()  # STEP-03: 뚱냥이 말풍선 (SP 연출 위 레이어)
+	keeper.name = "KeeperBubble"
+	add_child(keeper)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
@@ -439,6 +442,54 @@ var _message_tween: Tween
 
 func show_message(text: String) -> void:
 	_show_message_at(text, Vector2(560, message_y()), HORIZONTAL_ALIGNMENT_LEFT)
+
+
+## 뚱냥이 말풍선 (STEP-03): 기존 조작 안내 9종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
+## 보자기 개방 중에는 출력하지 않고, 같은 대사가 떠 있으면 중복 생성하지 않는다. SP 연출보다 위 레이어 (KeeperBubble.BUBBLE_Z).
+const KEEPER_TEXT := {
+	"cooldown": "아직 준비 중이다냥!",
+	"pick_limit": "더는 못 들겠다냥!",
+	"too_far": "너무 멀다냥!",
+	"nothing_to_pick": "주울 게 없다냥!",
+	"nothing_to_sort": "정리할 게 없다냥!",
+	"no_room": "넣을 곳이 없다냥!",
+	"empty_hand": "빈손이다냥!",
+	"scroll_effect": "뭔가 달라졌다냥!",
+	"hero_down": "앗! 용사가 쓰러졌다냥!",
+}
+var keeper: KeeperBubble
+
+
+func keeper_say(key: String) -> void:
+	if keeper == null or player == null or inventory_open():
+		return
+	var a := _keeper_anchor()
+	keeper.say(KEEPER_TEXT[key], a[0], a[1])
+
+
+func keeper_clear() -> void:
+	if keeper != null:
+		keeper.clear()
+
+
+## 뚱냥이 (player) 의 화면 위치를 이 방의 좌표로 바꾼다. [머리 최상단 기준점, 발밑 y]
+func _keeper_anchor() -> Array:
+	var screen := player.get_global_transform_with_canvas().origin
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	var head := inv * Vector2(screen.x, screen.y - 58.0)
+	var feet := inv * Vector2(screen.x, screen.y + 3.0)
+	return [head, feet.y]
+
+
+func _keeper_tick() -> void:
+	if keeper == null or not keeper.visible or player == null:
+		return
+	var a := _keeper_anchor()
+	keeper.follow(a[0], a[1])
+
+
+func _exit_tree() -> void:
+	keeper_clear()
 
 
 ## 큰 알림 (DungeonUi._announce, 화면 위 y 44 ~ 94) 이 떠 있는 동안에는 알림 줄을 그 아래로 내린다 (겹침 방지)
@@ -504,6 +555,7 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	_keeper_tick()
 	if last_request != null and last_request.active:
 		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
 		_last_request_tick()
@@ -568,23 +620,23 @@ func _cast_active_skill(id: String) -> bool:
 			if player.try_dash():
 				return true
 			if player.dash_wait() > 0.0:
-				show_message("대시 준비 중 (%d초)" % ceili(player.dash_wait()))
+				keeper_say("cooldown")
 		"find_same":
 			if _find_cd > 0.0:
-				show_message("같은 아이템 찾기 준비 중 (%d초)" % ceili(_find_cd))
+				keeper_say("cooldown")
 			else:
 				find_same()
 				_find_cd = MetaService.find_same_cooldown()
 				return true
 		"auto_pick":
 			if _auto_cd > 0.0:
-				show_message("자동 줍기 준비 중 (%d초)" % ceili(_auto_cd))
+				keeper_say("cooldown")
 			elif auto_pick() > 0:
 				_auto_cd = MetaService.auto_pick_cooldown()
 				return true
 		"auto_sort":
 			if _sort_cd > 0.0:
-				show_message("자동 정리 준비 중 (%d초)" % ceili(_sort_cd))
+				keeper_say("cooldown")
 			elif auto_sort() > 0:
 				_sort_cd = MetaService.auto_sort_cooldown()
 				return true
@@ -592,7 +644,7 @@ func _cast_active_skill(id: String) -> bool:
 			if DungeonManager.use_time_stop():
 				# R08: 시간 정지 성공 안내 제거 (효과는 use_time_stop 이 그대로 적용)
 				return true
-			show_message("시간 정지 준비 중 (%d초)" % ceili(DungeonManager.stop_cd))
+			keeper_say("cooldown")
 	return false
 
 
@@ -661,10 +713,10 @@ func _auto_pick_impl() -> int:
 		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it):
 			cands.append(it)
 	if cands.is_empty():
-		show_message("바닥에 주울 아이템이 없습니다")
+		keeper_say("nothing_to_pick")
 		return 0
 	if not ItemManager.has_room():
-		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		keeper_say("pick_limit")
 		return 0
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
 	var got := 0
@@ -696,7 +748,7 @@ func auto_sort() -> int:
 
 func _auto_sort_impl() -> int:
 	if ItemManager.carried_ids.is_empty():
-		show_message("보자기에 정리할 아이템이 없습니다")
+		keeper_say("nothing_to_sort")
 		return 0
 	var states: Array = []
 	for s in shelves:
@@ -710,7 +762,7 @@ func _auto_sort_impl() -> int:
 	_refresh()
 	# R07: 자동 정리 성공 안내 제거. 자리가 없을 때 실패 안내는 유지
 	if moved.is_empty():
-		show_message("정리할 자리가 없습니다 (같은 종류 칸 · 빈 칸이 없어요)")
+		keeper_say("no_room")
 	return moved.size()
 
 
@@ -726,7 +778,7 @@ var _find_cd := 0.0
 
 func find_same() -> void:
 	if ItemManager.carried_ids.is_empty():
-		show_message("들고 있는 아이템이 없습니다")
+		keeper_say("empty_hand")
 		return
 	var kind: String = ItemManager.items[ItemManager.carried_ids[0]].data.item_id
 	_clear_find_highlight()
@@ -923,9 +975,9 @@ func _click_pick(item: ItemInstance) -> void:
 			_after_direct_pick(item, tag)
 			return
 	if not ItemManager.has_room():
-		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		keeper_say("pick_limit")
 	else:
-		show_message("아이템에 더 가까이 가서 누르세요")
+		keeper_say("too_far")
 
 
 ## 왼쪽 아래 보자기 버튼: 누르면 E 와 같이 보자기 창을 연다
@@ -950,7 +1002,7 @@ func interact() -> void:
 	if pickup_override.is_valid() and pickup_override.call():
 		return
 	if not ItemManager.has_room() and _has_pickable_nearby():
-		show_message("더 들 수 없습니다 (손이 가득 찼습니다)")
+		keeper_say("pick_limit")
 
 
 ## E 로 닫았는지 기록 (튜토리얼의 선반 닫기 단계가 본다. 멀어져서 닫힌 것과 구분)
@@ -979,6 +1031,7 @@ func inventory_open() -> bool:
 
 func open_inventory() -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
+	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
 	inventory.visible = true
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())
@@ -1671,7 +1724,7 @@ func _use_scroll(item: ItemInstance) -> void:
 			_refresh()
 			# R10: 정리 주문서 성공 안내 제거. 대상 없음 안내만 유지
 			if moved <= 0:
-				show_message("정리: 선반에 넣을 바닥 아이템이 없어요")
+				keeper_say("nothing_to_sort")
 		"sp_gain":
 			EconomyManager.add_run_sp(int(e["sp"]))
 			sp_grant(int(e["sp"]))  # STEP-04: 지혜는 SP 연출만 (별도 문구 없음)
@@ -1680,8 +1733,7 @@ func _use_scroll(item: ItemInstance) -> void:
 			EconomyManager.add_run_sp(n)
 			sp_grant(n)  # STEP-04: 영감 공통 연출 (기존 팝업 대체, 문구 제거)
 		_:
-			var secs := int(e.get("seconds", 0))
-			show_message("%s %d초%s" % [e["name"], secs, "" if e["good"] else " (나쁜 효과)"])
+			keeper_say("scroll_effect")  # STEP-03: 긍정 · 부정 지속형 주문서 대사 통일 (이름 · 초 표시 제거)
 
 
 ## R01: 칸이 가득 찼어요 안내 제거. 적재 실패 판정 (place_carried 의 slot_full) 은 그대로 둔다
