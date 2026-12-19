@@ -13,7 +13,8 @@ const PAD_X := 18.0  # 내용 좌우 여백 (튜토리얼 대화창과 동일)
 const PAD_Y := 12.0
 const NINE_MARGIN := 16  # 9-slice 원화 여백
 const TAIL_SIZE := Vector2(50, 22)
-const GAP := 6.0  # 머리 위 기준점과 꼬리 끝 사이 간격
+const GAP := 6.0  # 캐릭터 가시 영역과 꼬리 끝 사이 간격 (목표 4~8px, 실측 7px)
+const FALLBACK_FEET_OFFSET := 190.0  # feet 를 넘기지 않았을 때 머리 기준점 아래 캐릭터 높이 근사
 const VIEW := Vector2(1280, 720)
 const SCREEN_MARGIN := 8.0
 const TOP_MARGIN := 40.0  # 이보다 위로 올라가면 캐릭터 아래에 배치
@@ -22,6 +23,7 @@ var current_text := ""
 var suppressed := false  # 보자기 개방 등 말풍선을 막아야 하는 상태
 var _age := 0.0
 var _head := Vector2.ZERO
+var _feet_y := 0.0  # 캐릭터 발밑 (하단 배치 기준)
 var _below := false  # 캐릭터 아래 배치 여부 (꼬리는 위를 향한다)
 var _panel: Panel
 var _label: Label
@@ -68,11 +70,12 @@ func _init() -> void:
 
 ## 대사를 띄운다. head 는 뚱냥이 보이는 머리 최상단의 기준점 (이 노드의 좌표계). 말풍선은 이 점 위에 놓인다.
 ## 막힌 상태 · 빈 문구면 아무것도 하지 않고 false. 같은 대사가 떠 있는 중이면 수명을 늘리지 않고 무시한다.
-func say(text: String, head: Vector2) -> bool:
+func say(text: String, head: Vector2, feet_y := NAN) -> bool:
 	var clean := text.strip_edges()
 	if suppressed or clean == "":
 		return false
 	_head = head
+	_feet_y = feet_y if not is_nan(feet_y) else head.y + FALLBACK_FEET_OFFSET
 	if visible and clean == current_text:
 		return false
 	current_text = clean
@@ -85,8 +88,12 @@ func say(text: String, head: Vector2) -> bool:
 
 
 ## 캐릭터가 움직이면 매 프레임 기준점을 갱신한다. 말풍선이 떠 있을 때만 의미가 있다.
-func follow(head: Vector2) -> void:
+func follow(head: Vector2, feet_y := NAN) -> void:
 	_head = head
+	if not is_nan(feet_y):
+		_feet_y = feet_y
+	elif _feet_y == 0.0:
+		_feet_y = head.y + FALLBACK_FEET_OFFSET
 	if visible:
 		_layout()
 
@@ -152,8 +159,10 @@ func _layout() -> void:
 	_below = _head.y - GAP - panel_size.y < TOP_MARGIN
 	var panel_y: float
 	if _below:
-		panel_y = _head.y + GAP + TAIL_SIZE.y - 2.0
+		# 하단: 발밑 아래에 두고 꼬리는 위를 향해 발밑 (캐릭터 아래) 을 가리킨다
+		panel_y = _feet_y + GAP + TAIL_SIZE.y - 2.0
 	else:
+		# 상단: 머리 최상단 위에 두고 꼬리는 아래를 향해 머리를 가리킨다
 		panel_y = _head.y - GAP - TAIL_SIZE.y - panel_size.y + 2.0
 	# 좌우는 화면 안으로 보정. 꼬리는 캐릭터 쪽을 가리키도록 패널 안쪽 범위로 제한한다
 	var panel_x := clampf(_head.x - panel_size.x * 0.5, SCREEN_MARGIN, VIEW.x - SCREEN_MARGIN - panel_size.x)

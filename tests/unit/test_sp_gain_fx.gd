@@ -72,3 +72,38 @@ func test_clear_drops_pending_without_display() -> void:
 	f._process(1.0)
 	expect(f.pending_amount() == 0 and f.last_batch == 0, "clear removes pending batch and shows nothing")
 	f.free()
+
+
+func test_sp_moves_right_of_bubble_when_space_allows() -> void:
+	var f = _fx()
+	f.avoid_rect = Rect2(500, 340, 150, 50)
+	var at: Vector2 = f._place(Vector2(575, 420))
+	expect(at.x - 75.0 >= f.avoid_rect.end.x, "SP starts right of the bubble when there is room")
+	f.free()
+
+
+func test_sp_moves_left_when_right_side_is_blocked() -> void:
+	var f = _fx()
+	f.avoid_rect = Rect2(1000, 340, 200, 50)  # 오른쪽 공간 부족
+	var at: Vector2 = f._place(Vector2(1100, 420))
+	expect(at.x + 75.0 <= f.avoid_rect.position.x, "SP moves left when the right side has no room")
+	f.free()
+
+
+func test_sp_fallback_avoids_overlap_when_both_sides_blocked() -> void:
+	var f = _fx()
+	f.avoid_rect = Rect2(0, 340, 1280, 50)  # 좌우 모두 막힘
+	var at: Vector2 = f._place(Vector2(640, 420))
+	var area := Rect2(Vector2(at.x - 75.0, at.y - 40.0), Vector2(150, 60))
+	expect(not area.intersects(f.avoid_rect), "fallback position does not overlap the bubble")
+	expect(area.position.x >= 8.0 and area.end.x <= 1272.0, "fallback keeps the number inside the screen")
+	f.free()
+
+
+func test_sp_position_is_stable_for_same_inputs() -> void:
+	var f = _fx()
+	f.avoid_rect = Rect2(500, 340, 150, 50)
+	var a: Vector2 = f._place(Vector2(575, 420))
+	var b: Vector2 = f._place(Vector2(575, 420))
+	expect(a == b, "same inputs give the same side (no left-right flicker)")
+	f.free()

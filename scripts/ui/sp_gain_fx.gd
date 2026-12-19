@@ -24,6 +24,11 @@ var last_batch := 0
 var rise := RISE
 ## 겹치면 피할 영역 (관리인 말풍선 occupied_rect). 빈 사각형이면 피하지 않는다
 var avoid_rect := Rect2()
+const SPOT_HALF_W := 75.0  # 숫자 + 별빛 최외곽 절반 폭
+const SIDE_GAP := 8.0  # 말풍선과 SP 사이 최소 여백
+const SPOT_BELOW_GAP := 70.0
+const SPOT_ABOVE_GAP := 70.0
+const SCREEN_PAD := 8.0  # 화면 가장자리 여백
 var _pending := 0
 var _pending_pos := Vector2.ZERO
 var _merge_left := 0.0
@@ -76,17 +81,44 @@ func _flush() -> void:
 
 
 ## 머리 위 중앙. 위쪽 공간이 부족하면 캐릭터 아래, 좌우는 화면 안으로 클램프한다
-## avoid_rect (관리인 말풍선 영역, STEP-02): 겹치면 말풍선 오른쪽 옆으로 비킨다. 비어 있으면 기존 위치 그대로
+## 기본 위치: 머리 위 중앙. 위쪽 공간이 부족하면 캐릭터 아래, 좌우는 화면 안으로 클램프한다.
+## avoid_rect (관리인 말풍선 영역, STEP-02) 와 겹치면 _free_spot 으로 대체 위치를 고른다. 비어 있으면 기존 위치 그대로.
 func _place(head: Vector2) -> Vector2:
 	var x := clampf(head.x, EDGE_MARGIN, VIEW.x - EDGE_MARGIN)
 	var y := head.y
 	if y < TOP_MARGIN + 30.0:
 		y = head.y + 110.0
-	if avoid_rect.size != Vector2.ZERO:
-		var area := Rect2(Vector2(x - 75.0, y - 40.0), Vector2(150.0, 60.0))
-		if area.intersects(avoid_rect):
-			x = minf(avoid_rect.end.x + 80.0, VIEW.x - EDGE_MARGIN)
-	return Vector2(x, y)
+	if avoid_rect.size == Vector2.ZERO:
+		return Vector2(x, y)
+	return _free_spot(Vector2(x, y))
+
+
+## 우선순위: 기본 위치 → 오른쪽 → 왼쪽 → 말풍선 아래 → 말풍선 위.
+## 각 후보는 화면 (숫자 · 별빛 최외곽 기준 여백) 안이어야 하고 avoid_rect 와 겹치지 않아야 한다.
+## 위치는 연출 시작 시 한 번만 정하므로 재생 중 좌우로 다시 바뀌지 않는다 (이동 중 흔들림 방지).
+func _free_spot(base: Vector2) -> Vector2:
+	var half := SPOT_HALF_W
+	var candidates: Array[Vector2] = [
+		base,
+		Vector2(avoid_rect.end.x + SIDE_GAP + half, base.y),
+		Vector2(avoid_rect.position.x - SIDE_GAP - half, base.y),
+		Vector2(clampf(base.x, half + SCREEN_PAD, VIEW.x - half - SCREEN_PAD), avoid_rect.end.y + SPOT_BELOW_GAP),
+		Vector2(clampf(base.x, half + SCREEN_PAD, VIEW.x - half - SCREEN_PAD), avoid_rect.position.y - SPOT_ABOVE_GAP),
+	]
+	for c in candidates:
+		if _spot_ok(c):
+			return c
+	# 어디도 맞지 않으면 화면 안으로 클램프한 기본 위치 (말풍선 침범은 감수하고 숫자 가독성을 우선)
+	return Vector2(clampf(base.x, half + SCREEN_PAD, VIEW.x - half - SCREEN_PAD), base.y)
+
+
+func _spot_ok(at: Vector2) -> bool:
+	var area := Rect2(Vector2(at.x - SPOT_HALF_W, at.y - 40.0), Vector2(SPOT_HALF_W * 2.0, 60.0))
+	if area.position.x < SCREEN_PAD or area.end.x > VIEW.x - SCREEN_PAD:
+		return false
+	if area.position.y < TOP_MARGIN or area.end.y > VIEW.y - SCREEN_PAD:
+		return false
+	return not area.intersects(avoid_rect)
 
 
 func _spawn(n: int, at: Vector2) -> void:

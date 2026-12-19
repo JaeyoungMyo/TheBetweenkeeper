@@ -125,3 +125,22 @@ func test_tail_follows_head_direction_when_clamped() -> void:
 	var tail_center: float = b._tail.position.x + b.TAIL_SIZE.x * 0.5
 	expect(tail_center >= b._panel.position.x, "tail stays attached to the panel when the head is near the edge")
 	b.free()
+
+
+func test_bottom_placement_uses_feet_not_head() -> void:
+	var b = _bubble()
+	b.say("주울 게 없다냥!", Vector2(640, 60), 250.0)
+	expect(b._below, "near top the bubble goes under the character")
+	expect(b._panel.position.y >= 250.0, "bottom bubble starts below the feet point, not over the body")
+	var tail_tip: float = b._tail.position.y
+	expect(absf(tail_tip - 250.0 - b.GAP) <= 3.0, "flipped tail tip sits GAP below the feet")
+	b.free()
+
+
+func test_top_placement_gap_is_within_target() -> void:
+	var b = _bubble()
+	b.say("아직 준비 중이다냥!", Vector2(640, 420))
+	var tip: float = b._tail.position.y + b.TAIL_SIZE.y
+	var gap: float = 420.0 - tip
+	expect(gap >= 4.0 and gap <= 8.0, "tail tip to head top gap is 4-8px")
+	b.free()
