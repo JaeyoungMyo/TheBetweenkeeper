@@ -66,6 +66,8 @@ func test_failed_cast_leaves_augment_state_untouched() -> void:
 	var levels := MetaService.levels
 	MetaService.levels = {"find_same": 1, "auto_pick": 1}
 	EconomyManager.augments = {"A02": 1, "A04": 1}
+	var held = room.add_item(ITEM, room.player.position)  # P22: 빈손 발동은 금지되므로 아이템을 든 상태에서 쓴다
+	room.get_tree().root.get_node("ItemManager").try_pick_up(held, held.world_position)
 	room.use_active_skill("find_same")
 	var cooldown: float = room._find_cd
 	expect(cooldown > 0 and EconomyManager.v22_a02_pending() == 3, "successful cast arms A02")

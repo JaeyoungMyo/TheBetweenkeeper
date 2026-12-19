@@ -34,6 +34,8 @@ func test_successful_cast_shows_front_pose() -> void:
 	var room = _room()
 	await tree.process_frame
 	_learn_find_same()
+	room._intake_first_item()  # P22: 빈손 발동은 금지되므로 아이템을 든 상태에서 쓴다
+	room.get_tree().root.get_node("ItemManager").try_pick_up(room.tutorial_items[0], room.tutorial_items[0].world_position)
 	room.use_active_skill("find_same")
 	expect(room.player._sprite.animation == "cast_find_same", "success shows front pose (got %s)" % room.player._sprite.animation)
 	room.free()

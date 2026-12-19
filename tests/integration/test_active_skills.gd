@@ -102,6 +102,9 @@ func test_active_skill_bar_bottom_right_with_keys_and_cooldown() -> void:
 	expect(d.get_global_rect().end.x < fr.position.x, "dash left of find_same")
 	expect(d.key_text() == "Shift" and f.key_text() == "1", "key labels: %s / %s" % [d.key_text(), f.key_text()])
 	expect(f.ready_to_use(), "ready before use")
+	room._intake_first_item()  # P22: 빈손 발동은 금지되므로 아이템을 든 상태에서 쓴다
+	var _im = room.get_tree().root.get_node("ItemManager")
+	_im.try_pick_up(room.tutorial_items[0], room.tutorial_items[0].world_position)
 	room.use_active_skill("find_same")
 	bar.refresh()
 	expect(not f.ready_to_use() and f.left > 0.0, "cooldown shown after use (%.1f)" % f.left)
@@ -118,6 +121,9 @@ func test_click_on_skill_slot_uses_skill_and_passes_keyboard_only() -> void:
 	var bar: ActiveSkillBar = room.skill_bar
 	bar.refresh()
 	var f: ActiveSkillSlot = bar.slot_of("find_same")
+	room._intake_first_item()  # P22: 빈손 발동은 금지되므로 아이템을 든 상태에서 쓴다
+	var _im = room.get_tree().root.get_node("ItemManager")
+	_im.try_pick_up(room.tutorial_items[0], room.tutorial_items[0].world_position)
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true

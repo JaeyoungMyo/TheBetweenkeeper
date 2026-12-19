@@ -624,6 +624,9 @@ func _cast_active_skill(id: String) -> bool:
 		"find_same":
 			if _find_cd > 0.0:
 				keeper_say("cooldown")
+			elif ItemManager.carried_ids.is_empty():
+				# P22: 빈손이면 발동하지 않는다 (쿨타임 · 시전 포즈 · 효과 없음). 기존 빈손 안내만 유지
+				keeper_say("empty_hand")
 			else:
 				find_same()
 				_find_cd = MetaService.find_same_cooldown()
