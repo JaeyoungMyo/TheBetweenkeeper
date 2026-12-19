@@ -80,6 +80,18 @@ func _process(_delta: float) -> bool:
 		"setup":
 			step["fn"].call()
 			_wait = 3
+		"until":
+			if not step.has("_t0"):
+				step["_t0"] = Time.get_ticks_msec()
+			var ok: bool = step["fn"].call()
+			var timed_out: bool = Time.get_ticks_msec() - int(step["_t0"]) > int(step.get("ms", 8000))
+			if not ok and not timed_out:
+				_i -= 1  # 조건이 참이 될 때까지 같은 단계를 다시 본다
+			else:
+				if not ok:
+					_fails += 1
+				print("HARNESS %s %s %s %s" % [_case, step["id"], "PASS" if ok else "FAIL", step.get("msg", "")])
+			_wait = 1
 		"warp":
 			root.get_viewport().warp_mouse(step["pos"])
 			_wait = 2
@@ -134,6 +146,14 @@ func _build_steps() -> Array:
 		return _p02_drag()
 	if _case == "p02m":
 		return _p02_multi()
+	if _case == "p03":
+		return _quest_case("p03", false, 99.0, true)
+	if _case == "p04":
+		return _quest_case("p04", true, 99.0, true)
+	if _case == "p04f":
+		return _quest_case("p04f", true, 2.0, false)
+	if _case == "p05":
+		return _p05()
 	return []
 
 
@@ -343,4 +363,89 @@ func _p02_multi() -> Array:
 		"fn": func(): return int(_room.inventory.last_drop.get("moved", 0)) == 2 and _room.inventory.last_drop.get("sucked", []).size() == 2})
 	steps.append({"op": "check", "id": "P02-m3", "msg": "bag is empty after the multi drag",
 		"fn": func(): return _im().carried_ids.is_empty()})
+	return steps
+
+
+## 칸 · 아이템 헬퍼 -------------------------------------------------------
+func _bag_slot_center_of(id: int) -> Vector2:
+	var inv = _room.inventory
+	for i in range(6):
+		var s = inv.bag_slot(i)
+		if s != null and s.item_id == id:
+			return s.get_global_rect().get_center()
+	return Vector2(-1, -1)
+
+
+func _drag_steps(from_key: String, to_key: String) -> Array:
+	var out := [{"op": "mdown", "key": from_key}]
+	for i in range(1, 9):
+		out.append({"op": "mmove", "key": from_key, "to": to_key, "t": i / 8.0})
+	out.append({"op": "mup", "key": to_key})
+	return out
+
+
+## 요청 하나를 열고 (일반 · 긴급), 검을 보자기에서 포탈로 끌어 요청을 끝낸다
+func _quest_case(prefix: String, alarm: bool, limit: float, deliver: bool) -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)
+	steps.append({"op": "setup", "fn": func():
+		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["res"] = r)
+		_ctx["sword"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_im().try_pick_up(_ctx["sword"], _ctx["sword"].world_position)
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": limit, "sp": 1, "alarm": alarm, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_room.player.position = zone.get_center()})
+	steps.append({"op": "check", "id": prefix + "-a", "msg": "request opened (alarm=%s, limit=%s)" % [alarm, limit],
+		"fn": func(): return _dm().quests.is_active() and _dm().quests.alarm_active() == alarm})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from"] = _bag_slot_center_of(_ctx["sword"].instance_id)
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	if deliver:
+		steps.append({"op": "setup", "fn": func(): pass})
+		steps.append({"op": "setup", "fn": func(): pass})
+		steps += _drag_steps("from", "to")
+		steps.append({"op": "until", "id": prefix + "-b", "ms": 4000, "msg": "request completes with success",
+			"fn": func(): return _ctx.has("res") and _ctx["res"].get("result", "") == "success"})
+		steps.append({"op": "check", "id": prefix + "-c", "msg": "request is closed after success",
+			"fn": func(): return not _dm().quests.is_active()})
+	else:
+		# 전달하지 않고 시간이 다 갈 때까지 기다린다 (긴급 요청 실패)
+		steps.append({"op": "until", "id": prefix + "-b", "ms": 15000, "msg": "urgent request fails when time runs out",
+			"fn": func(): return _ctx.has("res") and _ctx["res"].get("result", "") == "failed"})
+	return steps
+
+
+## P05 거부 · 반환: 요청에 필요 없는 달걀을 포탈에 놓으면 포탈이 뱉어내고, 요청은 그대로 진행된다
+func _p05() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)
+	steps.append({"op": "setup", "fn": func():
+		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["res"] = r)
+		_ctx["egg"] = _room.add_item(load("res://data/items/egg.tres"), spot)
+		_im().try_pick_up(_ctx["egg"], _ctx["egg"].world_position)
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_room.player.position = zone.get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from"] = _bag_slot_center_of(_ctx["egg"].instance_id)
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	steps += _drag_steps("from", "to")
+	steps.append({"op": "check", "id": "P05-a", "msg": "egg (not needed) is spat back, not absorbed",
+		"fn": func(): return _room.inventory.last_drop.get("spat", []).size() == 1 and not _room.inventory.last_drop.get("sucked", []).has(_ctx["egg"].instance_id)})
+	steps.append({"op": "check", "id": "P05-b", "msg": "egg left the bag and is on the floor (INCOMING)",
+		"fn": func(): return not _im().carried_ids.has(_ctx["egg"].instance_id) and _ctx["egg"].state == ItemInstance.State.INCOMING})
+	steps.append({"op": "check", "id": "P05-c", "msg": "egg is not counted in the portal",
+		"fn": func(): return not _dm().delivery.items.has(_ctx["egg"])})
+	steps.append({"op": "check", "id": "P05-d", "msg": "spat egg lands inside the floor and outside the portal (%s)" % "bounds check",
+		"fn": func():
+			var p: Vector2 = _ctx["egg"].world_position
+			return WorldView.room().has_point(p) and not WorldView.delivery_zone().has_point(p)})
+	steps.append({"op": "check", "id": "P05-e", "msg": "request is still active (rejection does not fail it)",
+		"fn": func(): return _dm().quests.is_active()})
 	return steps
