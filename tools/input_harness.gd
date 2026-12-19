@@ -154,6 +154,10 @@ func _build_steps() -> Array:
 		return _quest_case("p04f", true, 2.0, false)
 	if _case == "p05":
 		return _p05()
+	if _case == "p06":
+		return _p06()
+	if _case == "p07":
+		return _p07()
 	return []
 
 
@@ -188,6 +192,20 @@ func _p01() -> Array:
 		"fn": func(): return _room.inventory_open() and _room.inventory.mode == InventoryMode.Mode.ZONE})
 	steps.append({"op": "press", "action": "open_shelf"})
 	return steps
+
+
+func _dui() -> Node:
+	return _find_named(root, "DungeonUi")
+
+
+func _find_named(n: Node, nm: String) -> Node:
+	if n.name == nm:
+		return n
+	for c in n.get_children():
+		var f := _find_named(c, nm)
+		if f != null:
+			return f
+	return null
 
 
 func _find_room(n: Node) -> Node:
@@ -448,4 +466,87 @@ func _p05() -> Array:
 			return WorldView.room().has_point(p) and not WorldView.delivery_zone().has_point(p)})
 	steps.append({"op": "check", "id": "P05-e", "msg": "request is still active (rejection does not fail it)",
 		"fn": func(): return _dm().quests.is_active()})
+	return steps
+
+
+## 요청 전환 (P06): 검 2개 요청에 1개만 넣고 시간이 다 가면, 포탈에 남은 검은 바닥으로 흩어지고 다음 요청이 정상으로 열린다
+func _p06() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)
+	steps.append({"op": "setup", "fn": func():
+		_ctx["results"] = []
+		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["results"].append(r))
+		_ctx["s1"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_ctx["s2"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_im().try_pick_up(_ctx["s1"], _ctx["s1"].world_position)
+		_im().try_pick_up(_ctx["s2"], _ctx["s2"].world_position)
+		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 12.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "sword", "required": 2}]})
+		_room.player.position = zone.get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from1"] = _bag_slot_center_of(_ctx["s1"].instance_id)
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	steps += _drag_steps("from1", "to")
+	steps.append({"op": "check", "id": "P06-a", "msg": "first sword waits in the portal (partial delivery)",
+		"fn": func(): return _dm().delivery.items.has(_ctx["s1"])})
+	steps.append({"op": "until", "id": "P06-b", "ms": 15000, "msg": "unfinished request ends with failure (time up)",
+		"fn": func(): return _ctx["results"].any(func(r): return r.get("result", "") == "failed")})
+	steps.append({"op": "check", "id": "P06-d", "msg": "request is closed after failure",
+		"fn": func(): return not _dm().quests.is_active()})
+	# 다음 요청: 검 1개 요청을 새로 열고, 남은 검 (s2) 을 끌어 성공시킨다
+	steps.append({"op": "setup", "fn": func():
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_room.player.position = zone.get_center()})
+	steps.append({"op": "check", "id": "P06-e", "msg": "next request opens after the failed one",
+		"fn": func(): return _dm().quests.is_active()})
+	steps.append({"op": "check", "id": "P06-c", "msg": "at the next request start the portal sword is scattered to the floor",
+		"fn": func(): return not _dm().delivery.items.has(_ctx["s1"]) and _ctx["s1"].state == ItemInstance.State.INCOMING})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["from2"] = _bag_slot_center_of(_ctx["s2"].instance_id)})
+	steps += _drag_steps("from2", "to")
+	steps.append({"op": "until", "id": "P06-f", "ms": 4000, "msg": "next request completes with success",
+		"fn": func(): return _ctx["results"].any(func(r): return r.get("result", "") == "success")})
+	return steps
+
+
+## 마을 판매 (P07): 마을이 열리면 목록 (무기 1 초과분) 만 팔리고, 목록에 없는 것은 맵으로 던져지며, 목록이 비면 마을이 끝나 포탈이 닫힌다
+func _p07() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	var zone := WorldView.delivery_zone()
+	var spot := Vector2(600, 330)
+	steps.append({"op": "setup", "fn": func():
+		_ctx["keep"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_ctx["sell"] = _room.add_item(load("res://data/items/dagger.tres"), spot)
+		_ctx["junk"] = _room.add_item(load("res://data/items/egg.tres"), spot)
+		_im().try_pick_up(_ctx["keep"], _ctx["keep"].world_position)
+		_im().try_pick_up(_ctx["sell"], _ctx["sell"].world_position)
+		_im().try_pick_up(_ctx["junk"], _ctx["junk"].world_position)
+		_room.player.position = zone.get_center()
+		_dm().village_visit_ready.emit()})
+	steps.append({"op": "check", "id": "P07-a", "msg": "village opens in SELL state with a weapon line",
+		"fn": func(): return _dui().village != null and _dui().village.state == VillageFlow.State.SELL and _dui().village.sell_list.get("무기", 0) == 1})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["fromj"] = _bag_slot_center_of(_ctx["junk"].instance_id)
+		_ctx["froms"] = _bag_slot_center_of(_ctx["sell"].instance_id)
+		_ctx["to"] = _room.inventory._zone_drop.get_global_rect().get_center()})
+	steps += _drag_steps("fromj", "to")
+	steps.append({"op": "check", "id": "P07-b", "msg": "unlisted egg is thrown to the map, not sold",
+		"fn": func(): return _room.inventory.last_drop.get("spat", []).size() == 1 and _ctx["junk"].state == ItemInstance.State.INCOMING and _dui().village.sold == 0})
+	steps.append({"op": "check", "id": "P07-c", "msg": "village is still open while the weapon line remains",
+		"fn": func(): return _dui().village.state == VillageFlow.State.SELL})
+	steps += _drag_steps("froms", "to")
+	steps.append({"op": "check", "id": "P07-d", "msg": "listed dagger is sold (sold=1, item SOLD)",
+		"fn": func(): return _dui().village.sold == 1 and _ctx["sell"].state == ItemInstance.State.SOLD})
+	steps.append({"op": "check", "id": "P07-e", "msg": "village ends when the list is empty",
+		"fn": func(): return _dui().village.state == VillageFlow.State.DONE})
+	steps.append({"op": "check", "id": "P07-f", "msg": "portal is closed after the village ends (zone_open false)",
+		"fn": func(): return not _room.zone_open_check.call()})
+	steps.append({"op": "check", "id": "P07-g", "msg": "kept sword stays in the bag (not sold)",
+		"fn": func(): return _im().carried_ids.has(_ctx["keep"].instance_id)})
 	return steps
