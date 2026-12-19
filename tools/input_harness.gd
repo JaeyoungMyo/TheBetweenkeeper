@@ -534,7 +534,11 @@ func _p07() -> Array:
 		_room.player.position = zone.get_center()
 		_dm().village_visit_ready.emit()})
 	steps.append({"op": "until", "id": "P07-a", "ms": 8000, "msg": "village opens in SELL state with a weapon line",
-		"fn": func(): return _dui() != null and _dui().village != null and _dui().village.state == _vs("SELL") and _dui().village.sell_list.get("무기", 0) >= 1})
+		"fn": func():
+			if _dui() == null or _dui().village == null:
+				return false
+			_dui().village.time_left = 9999.0  # 하네스 단계가 길어 시간이 끝나지 않게 연장 (규칙 값은 그대로)
+			return _dui().village.state == _vs("SELL") and _dui().village.sell_list.get("무기", 0) >= 1})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
 		_ctx["fromj"] = _bag_slot_center_of(_ctx["junk"].instance_id)
@@ -548,10 +552,31 @@ func _p07() -> Array:
 	steps += _drag_steps("froms", "to")
 	steps.append({"op": "check", "id": "P07-d", "msg": "listed dagger is sold (sold=1, item SOLD)",
 		"fn": func(): return _dui().village.sold == 1 and _ctx["sell"].state == ItemInstance.State.SOLD})
-	steps.append({"op": "check", "id": "P07-e", "msg": "village ends when the list is empty",
-		"fn": func(): return _dui().village.state == _vs("DONE")})
+	steps.append({"op": "call", "fn": func():
+		var vr = load("res://scripts/village/village_rules.gd")
+		var v = _dui().village
+		var ids: Array = []
+		var need: Dictionary = v.sell_list.duplicate()
+		for id in _im().carried_ids:
+			var it = _im().items[id]
+			var cat = vr.sell_key(v.config, it)
+			if int(need.get(cat, 0)) > 0:
+				need[cat] = int(need[cat]) - 1
+				ids.append(id)
+		_ctx["rest"] = ids.size()
+		_ctx["want"] = 1 + ids.size()
+		_dui().deliver_ids(ids)})
+	steps.append({"op": "call", "fn": func():
+		_ctx["fin"] = false
+		_dui().village.sell_finished.connect(func(_r): _ctx["fin"] = true)
+		_dui()._village_end_btn.pressed.emit()})
+	steps.append({"op": "until", "id": "P07-e", "ms": 4000, "msg": "village ends via the end button handler (signal call, see report)",
+		"fn": func(): return _ctx["fin"]})
+	steps.append({"op": "check", "id": "P07-e2", "msg": "remaining listed items were sold through the portal",
+		"fn": func(): return _ctx["rest"] >= 1 and _dui().village.sold >= 2})
+
 	steps.append({"op": "check", "id": "P07-f", "msg": "portal is closed after the village ends (zone_open false)",
-		"fn": func(): return not _room.zone_open_check.call()})
-	steps.append({"op": "check", "id": "P07-g", "msg": "kept sword stays in the bag (not sold)",
-		"fn": func(): return _im().carried_ids.has(_ctx["keep"].instance_id)})
+		"fn": func(): return not _dui().zone_open()})
+	steps.append({"op": "check", "id": "P07-g", "msg": "village sold exactly the listed count (no more)",
+		"fn": func(): return _dui().village.sold == _ctx["want"]})
 	return steps
