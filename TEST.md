@@ -1419,4 +1419,5 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | P21-V3 | 정상 단계 진행 | AUTO_PASS | 기존 `test_tutorial_slice.gd` · 전체 회귀 783건 |
 | P21-V4 | 재시작 · 종료 시 잔류 · 중복 없음 | AUTO_PASS (종료 해제) / HUMAN_REQUIRED (재시작 체감) | 같은 테스트 (나가기 · 단계 종료 해제) |
 | P21-V5 | 일반 아이템 영향 없음 | AUTO_PASS | 같은 테스트 (나머지 아이템 강조 없음) |
-| P21-V6 | 문구 초록색 표시 | HUMAN_REQUIRED | 말풍선 BBCode 색 `#4dff59` 적용 (화면 확인) |
+| P21-V6 | 문구 "초록색으로 강조된 아이템" 표시 (색 `#4dff59`) | AUTO_PASS (문구 포함 확인) / HUMAN_REQUIRED (화면 확인) | 문구 · 색 태그 검사, INTEGRATED-QA-01 이관 |
+| P21-R1 | 강조 방식 고정 외곽선 유지 (점멸·반짝임 미구현, 향후 TUT-V3 검토) | AUTO_PASS (코드 경로: 트윈·타이머 없음) | `item_view.gd` `_draw` 고정 그리기 |

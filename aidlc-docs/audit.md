@@ -7291,3 +7291,10 @@ git diff --check 실행.
 **User Input**: P21 승인 A안 구현, 튜토리얼 문구에 초록색 명시
 **AI Response**: 1단계 동안 첫 아이템 (potion_hp) 에 기존 찾기 외곽선 (초록) 을 상태 기반으로 표시. 획득 · 단계 종료 · 화면 나가기 시 해제. 다른 기능의 외곽선은 건드리지 않음. 문구 "초록색으로 반짝이는 아이템 쪽으로 WASD 로 …" (BBCode 초록 #4dff59). 테스트 3건 추가 (강조 · 해제 · 단계 종료 · 나가기 · 일반 아이템 무강조). 전체 회귀 783건 실패 0.
 **Context**: 파일 scripts/storage/tutorial_storage.gd, tests/integration/test_tutorial_first_item_highlight_p21.gd. 버전 0.20.1 유지. 실제 화면 확인은 INTEGRATED-QA-01 (P21-V1, V4, V6). 작업 브랜치 claude/blissful-hawking-xqav5f, master 병합 승인 대기.
+
+
+## PLAY-FIX-01-P21 최종 마무리 (간소화된 강조 방식 유지, 0.20.1 유지)
+**Timestamp**: 2026-12-19
+**User Input**: P21 최종 마무리 지시 (대표 승인: 고정 초록 외곽선 유지, 점멸 · 반짝임 신규 구현 금지, 문구 "초록색으로 강조된 아이템", 상세 연출은 TUT-V3 검토)
+**AI Response**: 1단계 문구를 "초록색으로 강조된 아이템" 으로 변경 (색 #4dff59 유지). 외곽선 고정 표시와 해제 · 잔류 방지 로직은 그대로 둠. 문구 테스트 추가 (test_tutorial_text_p21.gd). 전체 회귀 784건 실패 0. 실화면 확인 항목은 INTEGRATED-QA-01 (P21-V1, V4, V6) 로 이관.
+**Context**: 버전 0.20.1 유지. 중앙 승인 전 master 병합 금지.

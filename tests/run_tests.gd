@@ -96,6 +96,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_codex_screen.gd",
 	"res://tests/integration/test_direction_parity_p20r01.gd",
 	"res://tests/integration/test_tutorial_first_item_highlight_p21.gd",
+	"res://tests/integration/test_tutorial_text_p21.gd",
 	"res://tests/integration/test_magic_icon_hud.gd",
 	"res://tests/unit/test_ending_stats.gd",
 	"res://tests/unit/test_ending_rules.gd",
