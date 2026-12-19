@@ -7305,3 +7305,10 @@ git diff --check 실행.
 **User Input**: PLAY-FIX-01-P22 개발 지시서 (발신 비니, 수신 앵보 / 실무 Claude, 승인 대표 재영)
 **AI Response**: 원인: `_cast_active_skill("find_same")` 가 빈손 여부와 무관하게 쿨타임 · 포즈 · A02 · A04 를 시작함. 수정: 빈손이면 발동 전에 기존 "빈손" 안내만 하고 false 반환 (3줄). 쿨타임 진행 중 값은 건드리지 않음. 신규 테스트 5건 (수정 전 3건 실패 확인). 기존 테스트 4건은 빈손 발동을 전제로 했으므로 아이템을 든 상태로 설정만 변경. 전체 회귀 789건 실패 0. 실플레이 · 연출 항목은 INTEGRATED-QA-01 이관.
 **Context**: 기준 origin/master 1f803ef (0.20.1) → 0.20.2 패치 1회. 작업 브랜치 claude/p22-empty-hand-cooldown. 중앙 승인 전 master 병합 금지, 강제 push 금지.
+
+
+## 미검증 항목 자체 검증 (P20 · P21 · P22, 0.20.2 유지)
+**Timestamp**: 2026-12-19
+**User Input**: 미검증 내용을 직접 검증하라
+**AI Response**: Xvfb 가상 화면에서 실제 키 입력 이벤트로 검증. P22 빈손 시나리오 (T04~T07), 이동 비교 (IQA-01-01), 영구 스킬·설정·새 게임 확인 경로 (IQA-01-02·05·06), 설정 키 표시 (IQA-01-09), 강조 재진입 (P21-V4) 을 합성 입력 PASS 로 기록. 증강·일시정지·엔딩·도감 다시 보기 (IQA-01-03·04·07·08) 는 게임 상태가 필요해 미실행 유지. 합성 입력은 실플레이 PASS 로 기록하지 않음. 임시 검증 스크립트는 삭제. 전체 회귀 789건 실패 0.
+**Context**: 기록 aidlc-docs/verification/PLAY-FIX-01-P22_미검증항목_자체검증.md. 작업 브랜치 claude/p22-empty-hand-cooldown, master 병합 승인 대기.
