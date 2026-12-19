@@ -144,3 +144,24 @@ func test_top_placement_gap_is_within_target() -> void:
 	var gap: float = 420.0 - tip
 	expect(gap >= 4.0 and gap <= 8.0, "tail tip to head top gap is 4-8px")
 	b.free()
+
+
+func test_bubble_layer_is_above_sp_effect() -> void:
+	# SP 연출 루트는 z_index 22 (sp_gain_fx.gd _spawn). 말풍선은 항상 그 위 레이어 (STEP-02-R02)
+	var b = _bubble()
+	expect(b.z_index > 22, "bubble z_index is above the SP effect layer")
+	b.free()
+
+
+func test_bubble_does_not_move_sp_position() -> void:
+	# 말풍선 등장 · 종료와 무관하게 SP 기본 위치는 같다 (좌우 회피 폐기)
+	var fx = load("res://scripts/ui/sp_gain_fx.gd").new()
+	var before: Vector2 = fx._place(Vector2(640, 420))
+	var b = _bubble()
+	b.say("정리할 게 없다냥!", Vector2(640, 420), 510.0)
+	var during: Vector2 = fx._place(Vector2(640, 420))
+	b.clear()
+	var after: Vector2 = fx._place(Vector2(640, 420))
+	expect(before == during and during == after, "SP position is unchanged by bubble show and hide")
+	b.free()
+	fx.free()

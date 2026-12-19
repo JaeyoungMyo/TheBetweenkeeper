@@ -16,6 +16,8 @@ const TAIL_SIZE := Vector2(50, 22)
 const GAP := 6.0  # 캐릭터 가시 영역과 꼬리 끝 사이 간격 (목표 4~8px, 실측 7px)
 const FALLBACK_FEET_OFFSET := 190.0  # feet 를 넘기지 않았을 때 머리 기준점 아래 캐릭터 높이 근사
 const VIEW := Vector2(1280, 720)
+## 레이어: SP 획득 연출 (z 22) 보다 항상 위. 동시 출력 시 SP 는 말풍선 뒤에 가려져도 위치를 바꾸지 않는다 (STEP-02-R02)
+const BUBBLE_Z := 40
 const SCREEN_MARGIN := 8.0
 const TOP_MARGIN := 40.0  # 이보다 위로 올라가면 캐릭터 아래에 배치
 
@@ -32,6 +34,7 @@ var _tail: TextureRect
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	z_index = BUBBLE_Z
 	visible = false
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	size = VIEW
@@ -114,13 +117,6 @@ func set_suppressed(on: bool) -> void:
 
 func is_showing() -> bool:
 	return visible and current_text != ""
-
-
-## 현재 말풍선이 차지한 영역 (SP 연출이 겹치지 않도록 피할 때 사용). 숨김이면 빈 사각형.
-func occupied_rect() -> Rect2:
-	if not is_showing():
-		return Rect2()
-	return Rect2(_panel.position, _panel.size).merge(Rect2(_tail.position, _tail.size))
 
 
 func _process(delta: float) -> void:
