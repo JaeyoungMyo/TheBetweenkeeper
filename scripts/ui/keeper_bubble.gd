@@ -66,7 +66,7 @@ func _init() -> void:
 	add_child(_tail)
 
 
-## 대사를 띄운다. head 는 뚱냥이 머리 위 기준점 (이 노드의 좌표계).
+## 대사를 띄운다. head 는 뚱냥이 보이는 머리 최상단의 기준점 (이 노드의 좌표계). 말풍선은 이 점 위에 놓인다.
 ## 막힌 상태 · 빈 문구면 아무것도 하지 않고 false. 같은 대사가 떠 있는 중이면 수명을 늘리지 않고 무시한다.
 func say(text: String, head: Vector2) -> bool:
 	var clean := text.strip_edges()
