@@ -7319,3 +7319,9 @@ git diff --check 실행.
 **User Input**: FRAGMENT-01-02 구현 지시서 (발신 2팀 김진우, 승인 대표 재영 · 착수 승인 확인 후 구현)
 **AI Response**: 정산 저장 성공 후 실제 신규 지급 조각만 `SaveService.last_granted_fragments` 로 기록 (지급 전후 차이). 정산 화면 `_game_over` 가운데 열에 `FragmentGrantPanel` 추가 (1~5종, 기억·신뢰·열정·비밀·자유 순, 가운데 정렬). 클리어 · 게임오버 공통 표시, 판당 1회, success 효과음 1회. 조각 1종 이상일 때만 영역 표시 시 버튼 열을 위로 올림 (offset 260 → 96). 조건 · 확률 · 저장 구조 · H05 · 도감 잠금은 변경 없음. 신규 테스트 7건. 전체 회귀 796건 실패 0. 합성 캡처 3종 (1280×720).
 **Context**: 기준 master e4ae15e (0.20.2) → 0.20.3 패치 1회. 작업 브랜치 claude/nifty-ptolemy-vxumr2. 중앙 병합 승인 전 master 병합 금지. 실제 플레이 항목은 TEST.md FRAGMENT-TEST-03 (INTEGRATED-QA-01 이관).
+
+## FRAGMENT-01-02 보완 (0.20.3, 중앙 지시 반영)
+**Timestamp**: 2026-12-19
+**User Input**: 중앙 지시: 클리어 4초 유지, 복구 시 획득 연출 생략, 게임오버 규칙 현행 유지, 전체 회귀 및 저장 실패 경로 검증, 잔여 항목 INTEGRATED-QA-01 이관, 결과보고서 제출 및 병합 승인 요청
+**AI Response**: `recover_settlement` 진입 시 획득 목록 초기화 (복구는 연출 생략). 자동 테스트 2건 추가 (메타 저장 불가 경로로 정산 실패 시 지급 · 목록 없음, 복구 시 목록 없음). 전체 회귀 798건 실패 0. 클리어 4초 · 게임오버 규칙 · 관련 파일 변경 없음. 실제 플레이 항목은 INTEGRATED-QA-01 이관. master 병합은 중앙 승인 대기.
+**Context**: 작업 브랜치 claude/nifty-ptolemy-vxumr2. 결과보고서 aidlc-docs/reports/FRAGMENT-01-02_결과보고서.md.

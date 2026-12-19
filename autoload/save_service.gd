@@ -423,6 +423,7 @@ func settle_run(run_sp: int, run_id: int, rebirth_pts: int, rebirth_flag: bool, 
 
 ## 중단된 정산 복구 (메뉴 · 이어하기 · 신규 진입 전에 부른다). 기록이 깨졌거나 정리가 끝나지 않으면 false (진입 차단)
 func recover_settlement() -> bool:
+	last_granted_fragments = []  # 앱 재시작 후 복구는 획득 연출을 생략한다 (정산 화면을 거치지 않음)
 	var s := settlement_state()
 	if s["state"] == "none":
 		return true

@@ -109,3 +109,23 @@ func test_panel_ignores_unknown_and_duplicate_ids() -> void:
 	var n := panel.show_grants(["F01", "F01", "X99"])
 	expect(n == 1, "duplicate and unknown ids are not shown twice")
 	panel.free()
+
+
+func test_save_failure_grants_nothing_and_reports_nothing() -> void:
+	# F02-C: 메타 저장이 실패하면 지급 · 롤백되고, 획득 목록도 비어 있어야 한다
+	_snap()
+	MetaService.path = "user://no_such_dir_fragment_grant/meta.cfg"  # 저장 불가 경로로 실패 유도
+	var ok := SaveService.settle_complete(10, 9805, 0, false, _payload(["F01", "F05"]))
+	expect(not ok, "settlement fails when meta cannot be saved")
+	expect(SaveService.last_granted_fragments.is_empty(), "failed save reports no grant")
+	expect(MetaService.ending_fragments.is_empty(), "failed save rolls back fragments in memory")
+	_restore()
+
+
+func test_recovery_path_reports_no_acquisition_effect() -> void:
+	# 복구 (앱 재시작 후 미완료 정산) 는 지급 목록을 남기지 않는다: 획득 연출 생략
+	_snap()
+	SaveService.last_granted_fragments = ["F02"]
+	expect(SaveService.recover_settlement(), "recovery with no pending record succeeds")
+	expect(SaveService.last_granted_fragments.is_empty(), "no pending record leaves no grant to show")
+	_restore()
