@@ -190,6 +190,10 @@ func _build_steps() -> Array:
 		return _hud5()
 	if _case == "r04":
 		return _r04()
+	if _case == "r02":
+		return _r02()
+	if _case == "r02a":
+		return _r02a()
 	if _case == "size":
 		return [{"op": "call", "fn": func(): print("SIZE window=", DisplayServer.window_get_size(), " vp=", root.get_visible_rect().size, " k=", _k())}]
 	return []
@@ -512,6 +516,227 @@ func _r04_item_wall(room: Rect2, m: float) -> Array:
 	s.append({"op": "until", "id": "R04-I1", "ms": 3000, "msg": "벽 쪽 아이템을 E 로 줍는다",
 		"fn": func(): return _im().carried_ids.has(_ctx["it"].instance_id)})
 	return s
+
+
+## 자동 줍기 확인 (R02 진단): 바닥 아이템 3개, 자동 줍기 키 한 번
+func _r02a() -> Array:
+	var steps := []
+	steps.append({"op": "setup", "fn": func():
+		root.get_node("MetaService").levels["auto_pick"] = 1
+		_ctx["ids"] = []
+		for i in range(3):
+			var it = _room.add_item(load("res://data/items/sword.tres"), Vector2(200 + 30 * i, 200))
+			_ctx["ids"].append(it)
+		_room.player.position = Vector2(230, 260)})
+	steps.append({"op": "setup", "fn": func(): print("R02A-PRE carried=%d floor=%d states=%s room=%s" % [_im().carried_ids.size(), _dm().floor_count(), str(_ctx["ids"].map(func(x): return x.state)), str(_im().has_room())])})
+	steps.append({"op": "press", "action": "auto_pick", "frames": 2})
+	steps.append({"op": "setup", "fn": func(): print("R02A-POST carried=%d floor=%d states=%s cd=%s" % [_im().carried_ids.size(), _dm().floor_count(), str(_ctx["ids"].map(func(x): return x.state)), str(_room._auto_cd)])})
+	steps.append({"op": "check", "id": "R02A-1", "msg": "auto_pick picks floor items", "fn": func(): return _im().carried_ids.size() > 0})
+	return steps
+
+
+## R02 본편 진행: 던전 1 시작 → 전투 (시간 진행) · 입고 · 자동 줍기 · 자동 정리 · 요청 전달 (드래그) → 던전 끝 → 수면 → 마을 판매 → 던전 2 시작
+## 입력: 이동 · 자동 줍기 · 자동 정리 · 가방 열기 · 마을 판매 끝내기 (Enter) 는 키, 요청 전달은 마우스 드래그 (실제 입력 이벤트)
+## 상태 강제: 자동 줍기 · 자동 정리 스킬 해금 (MetaService.levels). 그 밖의 진행 (전투 · 입고 · 수면 · 판매) 은 게임 자체 흐름
+func _r02() -> Array:
+	var steps := []
+	steps.append({"op": "setup", "fn": func():
+		var ms = root.get_node("MetaService")
+		ms.levels["auto_pick"] = 1
+		ms.levels["auto_sort"] = 1
+		var b := {"f": 0, "rel": [], "rel_at": 0, "last": -1, "states": [], "intake": 0, "results": [],
+			"village_seen": false, "village_f": 0, "village_key": false, "drag": null, "drag_n": 0, "delivered": 0, "log": []}
+		_ctx["b"] = b
+		_dm().quest_result.connect(func(r: Dictionary) -> void: b["results"].append(str(r.get("result", ""))))
+		_dm().intake_ready.connect(func(c: int, _k: Array) -> void: b["intake"] += c)})
+	steps.append({"op": "until", "id": "R02-RUN", "ms": 1500000, "msg": "던전 1 전투 → 요청 → 수면 → 마을 판매 → 던전 2 전투 진입 (실제 입력)",
+		"fn": func(): return _r02_tick(_ctx["b"])})
+	steps.append({"op": "check", "id": "R02-1", "msg": "전투로 입고가 발생했다",
+		"fn": func(): return int(_ctx["b"]["intake"]) >= 1})
+	steps.append({"op": "check", "id": "R02-2", "msg": "요청이 실제 전달로 성공했다",
+		"fn": func(): return _ctx["b"]["results"].has("success")})
+	steps.append({"op": "check", "id": "R02-3", "msg": "수면 (휴식) 상태에 들어갔다",
+		"fn": func(): return _ctx["b"]["states"].has(_ds("SLEEP"))})
+	steps.append({"op": "check", "id": "R02-4", "msg": "마을 판매가 열렸다",
+		"fn": func(): return bool(_ctx["b"]["village_seen"])})
+	steps.append({"op": "check", "id": "R02-5", "msg": "마을 판매 후 던전 2 가 시작됐다 (진행 불능 없음)",
+		"fn": func(): return _dm().flow.dungeon_no >= 2 and _dm().flow.state == _ds("IN_BATTLE")})
+	steps.append({"op": "check", "id": "R02-6", "msg": "게임오버 없이 진행",
+		"fn": func(): return _dm().flow.state != _ds("GAME_OVER")})
+	return steps
+
+
+## 한 프레임 진행. true 를 돌려주면 R02 종료 (정상 완료)
+## 사람 플레이 흉내: 바닥 아이템으로 걸어가 E 로 줍고, 자동 정리로 가방을 비우고, 요청에 필요한 물건만 포탈로 끌어 넣는다
+func _r02_tick(b: Dictionary) -> bool:
+	b["f"] += 1
+	if not b["rel"].is_empty() and b["f"] >= b["rel_at"]:
+		for a in b["rel"]:
+			Input.action_release(a)
+		b["rel"] = []
+	var ui = _dui()
+	if ui == null:
+		return false
+	var flow = _dm().flow
+	var st: int = flow.state
+	if st != b["last"]:
+		b["last"] = st
+		b["states"].append(st)
+		print("R02-EV f=%d state=%d dungeon=%d battles=%d/%d" % [b["f"], st, flow.dungeon_no, flow.battle_index, flow.battle_total])
+	# 던전 끝 증강 제안: 창이 열리면 게임 트리가 멈춰 수면이 흐르지 않는다. 실제 Enter 키로 선택
+	if load("res://scripts/ui/growth_ui.gd").any_open and b["f"] % 60 == 0:
+		_r02_enter(b)
+	if b["f"] % 240 == 0:
+		var cnt := {}
+		for it in _im().items.values():
+			cnt[it.state] = int(cnt.get(it.state, 0)) + 1
+		var kinds := []
+		for id in _im().carried_ids:
+			kinds.append("%s/want=%s" % [_im().items[id].data.item_id, _dui().wants_for_quest(_im().items[id])])
+		print("R02-FLOOR f=%d state=%d floor=%d carried=%d kinds=%s quest=%s results=%s delivered=%d states=%s sort_cd=%.1f cap=%d open=%s" % [b["f"], st, _dm().floor_count(), _im().carried_ids.size(), kinds, _dm().quests.is_active(), b["results"], b["delivered"], cnt, _room._sort_cd, _im().capacity(), _room.inventory_open()])
+	if ui._village_active:
+		_r02_move(b, [])
+		if not b["village_seen"]:
+			b["village_seen"] = true
+			b["village_f"] = b["f"]
+		if not b["village_key"] and b["f"] - b["village_f"] > 120:
+			_r02_key(b, "village_skip")  # Enter: 지금까지 넣은 것만 팔고 마을 판매 끝내기
+			b["village_key"] = true
+		return false
+	var room = _room
+	var zone := WorldView.delivery_zone()
+	# 요청에 필요한 물건이 가방에 있으면 포탈 구역으로 가서 가방을 열고 끌어 넣는다 (P03 과 같은 순서: 구역에서 가방 열기)
+	var need_ids: Array = []
+	if _dm().quests.is_active():
+		for id in _im().carried_ids:
+			if ui.wants_for_quest(_im().items[id]):
+				need_ids.append(id)
+	if not need_ids.is_empty():
+		var goal: Vector2 = zone.get_center()
+		var to: Vector2 = goal - room.player.position
+		if room.inventory_open():
+			_r02_move(b, [])
+			if b["drag"] == null:
+				var id = need_ids[0]
+				var from: Vector2 = _bag_slot_center_of(id)
+				if from.x >= 0:
+					b["drag"] = {"from": from, "to": room.inventory._zone_drop.get_global_rect().get_center(), "i": 0}
+		elif to.length() > 14.0:
+			_r02_move(b, _r02_dirs(to))
+		else:
+			_r02_move(b, [])
+			if b["f"] % 30 == 0:
+				_r02_key(b, "open_shelf")
+	elif room.inventory_open():
+		_r02_move(b, [])
+		# 선반 창 (E 로 연 것): 가방 물건을 선반 칸으로 끌어 넣는다. 칸이 없으면 닫는다
+		var drops: Array = room.inventory._shelf_drops()
+		if not _im().carried_ids.is_empty() and not drops.is_empty() and b["drag"] == null:
+			var from: Vector2 = _bag_slot_center_of(_im().carried_ids[0])
+			if from.x >= 0:
+				b["drag"] = {"from": from, "to": drops[0].get_global_rect().get_center(), "i": 0, "store": true}
+		elif b["f"] % 30 == 0:
+			_r02_key(b, "open_shelf")  # 할 일이 없으면 창을 닫는다 (열려 있으면 이동이 잠긴다)
+	elif not _im().carried_ids.is_empty() and not _im().has_room():
+		# 가방이 가득 찼다: 가장 가까운 선반 앞으로 가서 E 로 선반 창을 연다 (사람이 선반에 넣는 순서)
+		var shelf = null
+		var sbest := 1e9
+		for sh in room.shelves:
+			var dd: float = room.player.position.distance_to(sh.bounds().get_center())
+			if dd < sbest:
+				sbest = dd
+				shelf = sh
+		var sb: Rect2 = shelf.bounds()
+		var stand := Vector2(sb.get_center().x, sb.end.y + 14.0)
+		var to3: Vector2 = stand - room.player.position
+		if to3.length() > 10.0:
+			_r02_move(b, _r02_dirs(to3))
+		else:
+			_r02_move(b, [])
+			if b["f"] % 30 == 0:
+				_r02_key(b, "open_shelf")  # 선반 앞에서 E (창 토글): 가까우면 선반 모드로 연다
+	else:
+		# 바닥 줍기: 가장 가까운 바닥 아이템으로 걸어가 E
+		var target = null
+		var best := 1e9
+		for it in _im().items.values():
+			if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+				var d: float = room.player.position.distance_to(it.world_position)
+				if d < best:
+					best = d
+					target = it
+		if target != null and _im().has_room():
+			var to2: Vector2 = target.world_position - room.player.position
+			if to2.length() <= 14.0:
+				_r02_move(b, [])
+				if b["f"] % 12 == 0:
+					_r02_key(b, "interact")
+			else:
+				_r02_move(b, _r02_dirs(to2))
+		else:
+			_r02_move(b, [])
+	# 자동 정리: 가방을 선반으로 (쿨다운이 있어 주기적으로 누른다). 요청 물건은 가방에 남는다
+	if not _im().carried_ids.is_empty() and b["f"] % 30 == 0 and not room.inventory_open():
+		_r02_key(b, "auto_sort")
+	if b["drag"] != null:
+		var d: Dictionary = b["drag"]
+		if d["i"] == 0:
+			_press(d["from"], true)
+		elif d["i"] <= 8:
+			_motion(d["from"].lerp(d["to"], float(d["i"]) / 8.0))
+		else:
+			_press(d["to"], false)
+			b["drag"] = null
+			b["delivered"] += 1
+			return false
+		d["i"] += 1
+	return false
+
+
+func _r02_dirs(to: Vector2) -> Array:
+	var want: Array = []
+	if to.x > 3.0:
+		want.append("move_right")
+	elif to.x < -3.0:
+		want.append("move_left")
+	if to.y > 3.0:
+		want.append("move_down")
+	elif to.y < -3.0:
+		want.append("move_up")
+	return want
+
+
+## 이동 키를 원하는 조합으로 맞춘다 (바뀐 키만 누르고 뗀다)
+func _r02_move(b: Dictionary, want: Array) -> void:
+	var held: Array = b.get("held", [])
+	for a in held:
+		if not want.has(a):
+			Input.action_release(a)
+	for a in want:
+		if not held.has(a):
+			Input.action_press(a)
+	b["held"] = want
+
+
+## 증강 창 키 입력: Enter (선택) 를 실제 키 이벤트로 보낸다
+func _r02_enter(b: Dictionary) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ENTER
+	ev.physical_keycode = KEY_ENTER
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	var up := InputEventKey.new()
+	up.keycode = KEY_ENTER
+	up.physical_keycode = KEY_ENTER
+	up.pressed = false
+	Input.parse_input_event(up)
+	b["enter"] = int(b.get("enter", 0)) + 1
+
+
+func _r02_key(b: Dictionary, action: String) -> void:
+	Input.action_press(action)
+	b["rel"].append(action)
+	b["rel_at"] = b["f"] + 2
 
 
 func _p02_multi() -> Array:
