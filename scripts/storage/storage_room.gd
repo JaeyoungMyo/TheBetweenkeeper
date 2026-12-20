@@ -12,7 +12,7 @@ const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", 
 	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
 const START_SHELVES := 3
-## 선반 최대 6개 (기본 3개 + 선반 추가 증강 최대 3회)
+## 선반 최대 6개 (기본 3개 + 선반 추가 영구 스킬 최대 3단계, MAP-LAYOUT-01-R04-R01)
 ## 선반 그림은 최대 96 x 85 (6칸). 위치는 선반 바닥선 중심보다 42 위. 줄 사이에 서서 지나갈 공간을 둔다
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 	ItemManager.floor_blocked = extra_blocked.duplicate()
 	_build_room()
 	_setup_trial_camera()
-	ItemManager.floor_bounds = WorldView.room()
+	ItemManager.floor_bounds = WorldView.play_floor()
 	_build_ui()
 	ItemManager.item_state_changed.connect(_on_state_changed)
 	ItemManager.store_rejected.connect(_on_store_rejected)
@@ -183,10 +183,12 @@ func _build_room() -> void:
 	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
 	var t := WorldView.wall_t()
 	var r := WorldView.room()
-	_wall(Rect2(r.position.x - t, r.position.y - t, r.size.x + t * 2, t))
+	# 상단 벽은 머리가 화면 안에 머무는 한계 (WorldView.wall_bottom_y) 에 맞춘다 (MAP-LAYOUT-01-R04-R01)
+	var wb := WorldView.wall_bottom_y()
+	_wall(Rect2(r.position.x - t, wb - t, r.size.x + t * 2, t))
 	_wall(Rect2(r.position.x - t, r.end.y, r.size.x + t * 2, t))
-	_wall(Rect2(r.position.x - t, r.position.y, t, r.size.y))
-	_wall(Rect2(r.end.x, r.position.y, t, r.size.y))
+	_wall(Rect2(r.position.x - t, wb, t, r.end.y - wb))
+	_wall(Rect2(r.end.x, wb, t, r.end.y - wb))
 	# 초기 선반: 본 게임 3개 (선반당 3칸 x 6개). 튜토리얼은 1개 (_initial_shelf_count 재정의)
 	for i in _initial_shelf_count():
 		add_shelf()
