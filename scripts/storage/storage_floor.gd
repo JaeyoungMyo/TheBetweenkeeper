@@ -22,7 +22,7 @@ static func build(area: Rect2, texture: Texture2D = null, fade_screen_px: float 
 	mat.set_shader_parameter("floor_tex", tex)
 	mat.set_shader_parameter("tile_size", tex.get_size())
 	mat.set_shader_parameter("area_size", area.size)
-	mat.set_shader_parameter("fade_w", fade_screen_px / WorldView.TRIAL_ZOOM)
+	mat.set_shader_parameter("fade_w", fade_screen_px / WorldView.zoom())
 	mat.set_shader_parameter("intensity", intensity)
 	rect.material = mat
 	return rect

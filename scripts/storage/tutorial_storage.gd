@@ -141,7 +141,7 @@ func _intake_first_item() -> void:
 
 
 func _spawn_tutorial_item(i: int) -> void:
-	var pos := Vector2(480 + (i % 2) * 40, 200 + (i / 2) * 40)  # FLOOR-WALL-01 B06: 안내 캐릭터 (말풍선 아래) 가 가리지 않도록 캐릭터 오른쪽으로 이동
+	var pos := Vector2(480 + (i % 2) * 40, 200 + (i / 2) * 40) * WorldView.k()  # FLOOR-WALL-01 B06: 안내 캐릭터 (말풍선 아래) 가 가리지 않도록 캐릭터 오른쪽으로 이동
 	if i == 0:
 		_say("앗! 벌써 왔다냥?!", "G03")  # 첫 입고: 짧은 움찔과 대사를 한 단위로
 		BgmService.play_sfx("arrival")
@@ -560,7 +560,7 @@ func _ensure_on_shelf_impl(kind: String) -> void:
 			item = it
 			break
 	if item == null:
-		item = add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
+		item = add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60) * WorldView.k())
 	if not ItemManager.try_pick_up(item, item.world_position):
 		return
 	for s in shelves:
@@ -580,7 +580,7 @@ func _store_new(kind: String) -> void:
 
 
 func _store_new_impl(kind: String) -> void:
-	var item := add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
+	var item := add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60) * WorldView.k())
 	if not ItemManager.try_pick_up(item, item.world_position):
 		return
 	for s in shelves:
@@ -719,7 +719,7 @@ func _ensure_exists(kind: String) -> void:
 	for id in ItemManager.items:
 		if ItemManager.items[id].data.item_id == kind:
 			return
-	add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60))
+	add_item(load("res://data/items/%s.tres" % kind), shelves[0].position + Vector2(0, 60) * WorldView.k())
 
 
 ## 아무 것에도 포커스가 없을 때 Tab 을 처음 누르면 건너뛰기 버튼으로 간다 (기본 포커스는 두지 않는다. Enter 는 포커스가 있을 때만 작동)

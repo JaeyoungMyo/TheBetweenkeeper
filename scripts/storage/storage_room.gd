@@ -181,7 +181,7 @@ func _build_room() -> void:
 	# 바닥 레이어 (창고 전체 영역). 텍스처 반복 + 외곽 검은 페이드 (셰이더는 이 노드에만 붙는다)
 	add_child(StorageFloor.build(WorldView.floor_area()))
 	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
-	var t := 20.0
+	var t := WorldView.wall_t()
 	var r := WorldView.room()
 	_wall(Rect2(r.position.x - t, r.position.y - t, r.size.x + t * 2, t))
 	_wall(Rect2(r.position.x - t, r.end.y, r.size.x + t * 2, t))
@@ -274,7 +274,7 @@ func grant_shelf() -> bool:
 		return false
 	add_shelf()
 	var area := shelves[-1].bounds().grow(12)
-	var front := Vector2(area.get_center().x, area.end.y + 14)
+	var front := Vector2(area.get_center().x, area.end.y + WorldView.portal_front())
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.INCOMING and area.has_point(v.item.world_position):
 			v.item.world_position = ItemManager.floor_position(front)
@@ -389,7 +389,7 @@ func add_item(data: ItemData, pos: Vector2, drop_in := false) -> ItemInstance:
 	var item: ItemInstance = ItemManager.create_item(data, 0)
 	item.world_position = ItemManager.floor_position(pos)
 	# drop_in: 맵 위 가운데에서 떨어져 내려온다 (입고 연출)
-	attach_item(item, Vector2(WorldView.room().get_center().x, WorldView.room().position.y - 40) if drop_in else Vector2.INF)
+	attach_item(item, Vector2(WorldView.room().get_center().x, WorldView.room().position.y - WorldView.drop_above()) if drop_in else Vector2.INF)
 	return item
 
 
@@ -1751,7 +1751,7 @@ func _on_capacity_changed(_capacity: int) -> void:
 
 
 
-## D안 시험 카메라 (--dlayout 일 때만). 축소 월드 (821.33 x 400) 를 배율 1.5 로 화면 맵 영역 (24,24 · 1232 x 600) 에 맞춘다.
+## D안 카메라. 월드 논리 크기는 맵 영역 ÷ 배율 (WorldView.room) 이고, 카메라 배율로 화면 맵 영역 (24,24 · 1232 x 488) 에 맞춘다.
 ## top_level 이라 방 흔들림 (position 변경) 은 카메라에 전달되지 않는다. HUD 는 CanvasLayer 라 카메라 영향을 받지 않는다.
 func _setup_trial_camera() -> void:
 	var z := WorldView.zoom()

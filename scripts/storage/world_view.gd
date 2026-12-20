@@ -1,38 +1,52 @@
 # 월드 축소 · 화면 확대 기반 (MAP-LAYOUT-01 STEP 04-R01 · STEP 05)
 # 대표 승인 (2026-12-19): 150% D안을 기본 게임 경로로 적용. 옵션 없음.
+# MAP-LAYOUT-01-R03 (2026-12-20): 기본 배율 150% → 135%. 배율 의존 고정값은 전부 zoom() 으로 환산한다.
 class_name WorldView
 extends RefCounted
 
-## D안 시험 배율 (단일 설정 지점). 125% 는 아직 배치가 없어 옵션으로 열지 않는다
-const TRIAL_ZOOM := 1.5
+## 기본 배율 (단일 설정 지점). 125% 는 아직 배치가 없어 옵션으로 열지 않는다
+const TRIAL_ZOOM := 1.35
+## D안 좌표 원본을 산정한 배율 (아래 D_* 값은 이 배율의 논리 좌표 = 화면 기준 px / REF_ZOOM)
+const REF_ZOOM := 1.5
 ## 창고 전체 화면 영역 (0~1280 x 0~560). 용사 영역은 제외
 const STORAGE_SCREEN := Rect2(0, 0, 1280, 560)
 ## 화면(1280x720 논리 뷰포트) 위의 맵 영역. 기존 방 ROOM 과 같은 값
 const MAP_SCREEN := Rect2(24, 48, 1232, 488)
-## D안 축소 월드 논리 크기 (1232 / 1.5 x 600 / 1.5)
-const D_WORLD := Rect2(0, 0, 821.3333, 325.3333)
 ## 기존 100% 방 (선반 · 포탈 · 입고 좌표 원본)
 const CLASSIC_ROOM := Rect2(24, 24, 1232, 600)
 const CLASSIC_SHELVES := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180), Vector2(470, 330), Vector2(640, 330), Vector2(810, 330)]
 const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
-## D안 150% 초안 (보고서 2-3 과 같은 값). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
+## D안 기준 좌표 (REF_ZOOM 1.5 의 논리 좌표). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
 const D_SHELVES := [Vector2(345.67, 60), Vector2(475.67, 60), Vector2(215.67, 60), Vector2(605.67, 60), Vector2(60, 200), Vector2(761, 200)]
-## 전달 영역 120 x 120 (150% 기준 원래 크기로 복구)
+## 전달 영역 120 x 120 (기준 배율 150% 의 원래 크기)
 const D_DELIVERY := Rect2(350.67, 190, 120, 120)
 const D_PLAYER := Vector2(410.67, 160)
-## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽 (선반 · 포탈 · 벽과 겹치지 않게 임시 산정)
+## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽
 const D_INTAKE := [Rect2(120, 118, 210, 60), Rect2(491, 118, 210, 60)]
+## 벽 두께 · 전달 앞쪽 여백 · 입고 낙하 위쪽 여백 (기준 배율 기준 논리 값)
+const D_WALL_T := 20.0
+const D_PORTAL_FRONT := 14.0
+const D_DROP_ABOVE := 40.0
 
 
 ## 실행 옵션으로 D안 시험 화면을 켠다
 static func d_layout() -> bool:
-	return true  # 대표 승인 (2026-12-19): 옵션 없이 150% D안을 기본으로 적용
+	return true  # 대표 승인 (2026-12-19): 옵션 없이 D안을 기본으로 적용
 
 
-## 카메라 배율 (기본 1.0, D안 시험 1.5)
+## 카메라 배율 (기본 1.0, D안 기본 1.35)
 static func zoom() -> float:
 	return TRIAL_ZOOM
+
+
+## 기준 배율 대비 환산 계수: 기준 px 를 현재 배율의 논리 좌표로 바꾼다
+static func k() -> float:
+	return REF_ZOOM / zoom()
+
+
+static func _sc(r: Rect2) -> Rect2:
+	return Rect2(r.position * k(), r.size * k())
 
 
 ## 월드 논리 크기 (화면 맵 영역을 zoom 으로 나눈 값)
@@ -52,31 +66,55 @@ static func to_world(p: Vector2, z: float = 1.0) -> Vector2:
 
 ## 창고 전체 영역을 논리 좌표로 (바닥 레이어 · 외곽 페이드 기준)
 static func storage_area() -> Rect2:
-	return Rect2(to_world(STORAGE_SCREEN.position, TRIAL_ZOOM), STORAGE_SCREEN.size / TRIAL_ZOOM)
+	return Rect2(to_world(STORAGE_SCREEN.position, zoom()), STORAGE_SCREEN.size / zoom())
 
 
-## 바닥 표시 영역: 창고 영역에서 하단을 충돌 경계 (room) 에 맞춘다 (STEP05-R02, 이동 불가 띠 제거). 외곽 페이드도 이 영역 기준
+## 바닥 표시 영역: 창고 영역에서 하단을 충돌 경계 (room) 에 맞춘다. 외곽 페이드도 이 영역 기준
 static func floor_area() -> Rect2:
 	var a := storage_area()
 	var bottom := minf(a.end.y, room().end.y)
 	return Rect2(a.position, Vector2(a.size.x, bottom - a.position.y))
 
 
+## 방 (충돌 경계): 맵 영역 전체. 배율이 바뀌면 논리 크기가 함께 바뀐다
 static func room() -> Rect2:
-	return D_WORLD if d_layout() else CLASSIC_ROOM
+	return Rect2(Vector2.ZERO, logical_size(zoom())) if d_layout() else CLASSIC_ROOM
+
+
+## 벽 두께 (화면상 두께를 배율과 무관하게 유지)
+static func wall_t() -> float:
+	return D_WALL_T * k() if d_layout() else D_WALL_T
+
+
+static func portal_front() -> float:
+	return D_PORTAL_FRONT * k() if d_layout() else D_PORTAL_FRONT
+
+
+static func drop_above() -> float:
+	return D_DROP_ABOVE * k() if d_layout() else D_DROP_ABOVE
 
 
 static func shelf_positions() -> Array:
-	return D_SHELVES if d_layout() else CLASSIC_SHELVES
+	if not d_layout():
+		return CLASSIC_SHELVES
+	var out: Array = []
+	for c: Vector2 in D_SHELVES:
+		out.append(c * k())
+	return out
 
 
 static func delivery_zone() -> Rect2:
-	return D_DELIVERY if d_layout() else CLASSIC_DELIVERY
+	return _sc(D_DELIVERY) if d_layout() else CLASSIC_DELIVERY
 
 
 static func player_start() -> Vector2:
-	return D_PLAYER if d_layout() else CLASSIC_ROOM.get_center()
+	return D_PLAYER * k() if d_layout() else CLASSIC_ROOM.get_center()
 
 
 static func intake_areas() -> Array:
-	return D_INTAKE if d_layout() else CLASSIC_INTAKE
+	if not d_layout():
+		return CLASSIC_INTAKE
+	var out: Array = []
+	for r: Rect2 in D_INTAKE:
+		out.append(_sc(r))
+	return out

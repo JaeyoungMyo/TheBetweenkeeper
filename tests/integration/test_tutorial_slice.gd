@@ -16,7 +16,8 @@ func test_tutorial_pieces() -> void:
 	expect(room.tutorial_items.size() == 5, "tutorial has 5 items after the rest drop")
 	var shelf_center: Vector2 = room.shelves[0].position
 	for it in room.tutorial_items:
-		expect(it.world_position.distance_to(shelf_center) < 260.0, "item placed near the shelf (item %s shelf %s d=%.1f)" % [it.world_position, shelf_center, it.world_position.distance_to(shelf_center)])
+		var screen_d: float = it.world_position.distance_to(shelf_center) * WorldView.zoom()  # 화면 px 기준 (150% 260 논리 = 390 px)
+		expect(screen_d < 260.0 * WorldView.REF_ZOOM, "item placed near the shelf (item %s shelf %s d=%.1f px)" % [it.world_position, shelf_center, screen_d])
 	var im = room.get_node("/root/ItemManager")
 	var slots := [0, 0, 0, 1, 1]
 	for i in room.tutorial_items.size():
