@@ -119,3 +119,50 @@ func test_t10_normal_dungeon_clock_runs_and_no_debug_control() -> void:
 	_run_frames(10, 0.1)
 	expect(ui._battle_timer < 5.0, "normal dungeon battle clock runs (%.2f)" % ui._battle_timer)
 	_stop_debug_room()
+
+
+func test_d01_player_cooldowns_run_while_debug_clock_held() -> void:
+	_start_debug_room()
+	expect(DungeonManager.time_stopped(), "debug hold stops the dungeon clock")
+	expect(not DungeonManager.player_cooldown_frozen(), "debug hold does not freeze player cooldowns (D01)")
+	_stop_debug_room()
+
+
+func test_d06_request_clock_runs_alone_while_dungeon_held() -> void:
+	_start_debug_room()
+	DungeonManager.flow.state = DungeonFlow.State.IN_BATTLE
+	DungeonManager.debug_spawn_quest()
+	var q := DungeonManager.quests.quest
+	ui._battle_len = 30.0
+	ui._battle_timer = 30.0
+	var left: float = q.remaining
+	_run_frames(10, 0.1)
+	expect(is_equal_approx(q.remaining, left), "request frozen when only dungeon is held")
+	DebugClock.quest_clock = true
+	_run_frames(10, 0.1)
+	expect(q.remaining < left, "request timer runs with quest clock on (%.2f -> %.2f)" % [left, q.remaining])
+	expect(is_equal_approx(ui._battle_timer, 30.0), "dungeon battle clock still frozen with quest clock on")
+	_stop_debug_room()
+
+
+func test_d03_direct_entry_boss_and_rest() -> void:
+	_start_debug_room()
+	DungeonManager.flow.state = DungeonFlow.State.READY
+	var r := ui.debug_enter("boss")
+	expect(r == "", "boss direct entry accepted (%s)" % r)
+	expect(DungeonManager.flow.state == DungeonFlow.State.IN_BATTLE and DungeonManager.flow.is_boss_battle(), "direct entry starts the boss battle")
+	DungeonManager.flow.state = DungeonFlow.State.READY  # 보스전 뒤 완료 상태를 대기로 맞춘다 (휴식 진입 전제)
+	var rest := ui.debug_enter("rest")
+	expect(rest == "" and DungeonManager.flow.state == DungeonFlow.State.SLEEP, "rest direct entry starts sleep (ret=%s state=%s)" % [rest, str(DungeonManager.flow.state)])
+	DungeonManager.flow.wake_up()
+	_run_frames(1, 0.1)
+	expect(DungeonManager.flow.state == DungeonFlow.State.VILLAGE_HANDOFF, "manual wake leaves sleep even while held")
+	_stop_debug_room()
+
+
+func test_d05_gameover_path_sets_run_state() -> void:
+	_start_debug_room()
+	DungeonManager.flow.state = DungeonFlow.State.IN_BATTLE
+	var r := ui.debug_end("gameover")
+	expect(r == "" and DungeonManager.flow.state == DungeonFlow.State.GAME_OVER, "gameover goes through the real game-over state")
+	_stop_debug_room()

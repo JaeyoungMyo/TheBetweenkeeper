@@ -17,8 +17,11 @@ func _ready() -> void:
 
 
 ## 주문서를 발동한다. 지속 효과는 여기서 등록하고, 즉시 효과는 호출한 쪽이 처리한다
-func cast(rng: RandomNumberGenerator) -> Dictionary:
-	var e := ScrollEffects.roll(rng)
+func cast(rng: RandomNumberGenerator, forced_id: String = "") -> Dictionary:
+	# forced_id: F1 디버그 전용 (특정 효과 직접 적용). 비어 있으면 실제 추첨
+	var e := ScrollEffects.find(forced_id) if forced_id != "" else ScrollEffects.roll(rng)
+	if e.is_empty():
+		e = ScrollEffects.roll(rng)
 	MetaService.record_scroll(str(e["id"]))  # 도감: 처음 발동한 효과 기록
 	if e["kind"] == "timed":
 		_apply_timed(e)
@@ -50,6 +53,23 @@ func _process(delta: float) -> void:
 		if float(cur["left"]) <= 0.0:
 			_active.erase(group)
 			changed.emit()
+
+
+## 지속 효과 하나를 해제한다 (F1 디버그). 해제했으면 true. 즉시 효과는 해제 대상이 아니다 (기록에서 역산하지 않는다)
+func remove_effect(id: String) -> bool:
+	for group in _active.keys():
+		if str(_active[group]["id"]) == id:
+			_active.erase(group)
+			changed.emit()
+			return true
+	return false
+
+
+func is_active_effect(id: String) -> bool:
+	for group in _active.keys():
+		if str(_active[group]["id"]) == id:
+			return true
+	return false
 
 
 ## 던전 종료 · 마을 방문 · 런 종료: 지속 효과를 모두 끊는다 (SCR-11, SCR-13)

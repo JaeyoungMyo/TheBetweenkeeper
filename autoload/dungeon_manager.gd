@@ -281,14 +281,20 @@ func _process(delta: float) -> void:
 			else:
 				flow.game_over()
 				floor_overflow_reached.emit(floor_count())
-	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다
+	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다. 디버그 던전은 요청 제한시간만 따로 흐르게 할 수 있다 (D06)
 	if time_stopped():
+		if DebugClock.quest_running() and flow.is_ticking_quests() and quests.is_active():
+			_handle(quests.tick(delta))
+		# 수면 중 Enter 로 깨운 것 (sleep_left 0) 은 수동 동작이라 정지 중에도 마을로 넘어간다
+		if flow.state == DungeonFlow.State.SLEEP and flow.sleep_left <= 0.0 and flow.tick_sleep(0.0):
+			_on_sleep_finished()
+			village_visit_ready.emit()
 		return
 	if EconomyManager.v22_r06_active:
 		return  # 최후의 야근 동안 요청 시간 · 수면을 멈춘다
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
-	if not DebugClock.auto_blocked() and flow.tick_sleep(delta):  # 디버그 던전: 쉬는 시간 자동 종료도 자동 이벤트로 막는다
+	if (not DebugClock.auto_blocked() or flow.sleep_left <= 0.0) and flow.tick_sleep(delta):  # 디버그 던전: 쉬는 시간 자동 종료도 자동 이벤트로 막는다
 		_on_sleep_finished()
 		village_visit_ready.emit()
 
@@ -345,6 +351,11 @@ var temp_cd := 0.0
 
 func time_stopped() -> bool:
 	return stop_left > 0.0 or DebugClock.frozen()  # 디버그 던전 정지 (F1 시간 정지) 도 같은 경로로 시계를 멈춘다
+
+
+## 플레이어 쿨타임 (대시 · 스킬) 이 멈추는가: 시간 정지 스킬 (실제 게임 규칙) 중에만. 디버그 던전 정지는 쿨타임을 멈추지 않는다 (D01)
+func player_cooldown_frozen() -> bool:
+	return stop_left > 0.0
 
 
 func time_stop_cooldown() -> float:

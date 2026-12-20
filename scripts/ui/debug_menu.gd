@@ -25,7 +25,7 @@ const COL_W := 250.0
 
 ## 메뉴 (패널 · V2.2 창 · 확인 창) 가 하나라도 열려 있으면 true. 다른 화면은 입력을 넘기지 않는다
 static func blocking() -> bool:
-	return current != null and is_instance_valid(current) and (current.panel.visible or current._v22_panel.visible or current._reset_dialog.visible)
+	return current != null and is_instance_valid(current) and (current.panel.visible or current._v22_panel.visible or current._scroll_panel.visible or current._reset_dialog.visible)
 
 
 func _exit_tree() -> void:
@@ -53,6 +53,7 @@ func _ready() -> void:
 	panel.hide()
 	add_child(panel)
 	_v22_init()
+	_scroll_init()
 	_banner.text = "DEBUG PLAY"
 	_banner.modulate = Color(1, 0.8, 0.3, 0.8)
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -78,12 +79,15 @@ func _process(_delta: float) -> void:
 ## ---- 디버그 던전 시간 · 입고 · 요청 ----
 var _time_btn: Button
 var _auto_btn: Button
+var _quest_btn: Button
 
 
 ## 시간 · 자동 이벤트 버튼에 지금 상태를 적는다 (디버그 던전이 아니면 안내만)
 func _refresh_time_buttons() -> void:
 	if _time_btn == null:
 		return
+	if _quest_btn != null:
+		_quest_btn.text = "요청 시간: 흐름 → 정지하기" if DebugClock.quest_clock else "요청 시간: 정지 → 흐르게 하기"
 	if not DebugClock.active:
 		_time_btn.text = "시간 (디버그 던전에서만)"
 		_auto_btn.text = "자동 이벤트 (디버그 던전에서만)"
@@ -98,6 +102,41 @@ func _toggle_time() -> void:
 		return
 	DebugClock.set_held(not DebugClock.held)
 	_show_time()
+
+
+func _toggle_quest_clock() -> void:
+	if not DebugClock.active:
+		_notice("디버그 던전에서만 쓸 수 있습니다")
+		return
+	DebugClock.quest_clock = not DebugClock.quest_clock
+	_notice("요청 제한시간: %s (던전 시계는 %s)" % ["흐름" if DebugClock.quest_clock else "정지", "정지" if DebugClock.held else "재개"])
+
+
+## 단계 직접 진입 (전투 사이). 실제 전투 · 수면 시작 경로를 쓴다
+func _enter_stage(stage: String) -> void:
+	if not _need_room():
+		return
+	var ui := room.find_child("DungeonUi", true, false) as DungeonUi
+	if ui == null:
+		_notice("이 장면에서는 단계를 넘길 수 없습니다")
+		return
+	var reason := ui.debug_enter(stage)
+	_notice(reason if reason != "" else "직접 진입했습니다: %s" % stage)
+
+
+## 판 끝내기. final 은 마지막 던전으로 맞춘 뒤 클리어 (정산 · 엔딩 판정까지 실제 경로)
+func _end_run(kind: String) -> void:
+	if not _need_room():
+		return
+	var ui := room.find_child("DungeonUi", true, false) as DungeonUi
+	if ui == null:
+		_notice("이 장면에서는 판을 끝낼 수 없습니다")
+		return
+	if kind == "final":
+		DungeonManager.flow.dungeon_no = DungeonManager.LAST_DUNGEON
+		kind = "clear"
+	var reason := ui.debug_end(kind)
+	_notice(reason if reason != "" else "판 끝내기: %s" % kind)
 
 
 func _toggle_auto() -> void:
@@ -142,6 +181,81 @@ func _intake_normal(boss: bool) -> void:
 	_notice("입고 %d개 (%s)" % [n, "보스 보상" if boss else "일반"])
 
 
+## ---- 주문서 8종 패널 (02 아이템 및 요청 하위 메뉴) ----
+var _scroll_panel := PanelContainer.new()
+var _scroll_box := VBoxContainer.new()
+var _scroll_status := Label.new()
+
+
+func _scroll_init() -> void:
+	_scroll_panel.position = Vector2(20, 40)
+	var wrap := VBoxContainer.new()
+	var close_btn := Button.new()
+	close_btn.text = "닫기 (ESC)"
+	close_btn.pressed.connect(_scroll_close)
+	wrap.add_child(close_btn)
+	wrap.add_child(_scroll_status)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(560, 480)
+	_scroll_box.custom_minimum_size.x = 540
+	scroll.add_child(_scroll_box)
+	wrap.add_child(scroll)
+	_scroll_panel.add_child(wrap)
+	_scroll_panel.hide()
+	add_child(_scroll_panel)
+
+
+func _scroll_toggle() -> void:
+	panel.hide()
+	_scroll_panel.show()
+	_scroll_rebuild()
+
+
+func _scroll_close() -> void:
+	_scroll_panel.hide()
+	panel.show()
+
+
+func _scroll_rebuild() -> void:
+	for c in _scroll_box.get_children():
+		c.queue_free()
+	for e: Dictionary in ScrollEffects.EFFECTS:
+		var id := str(e["id"])
+		var row := HBoxContainer.new()
+		var info := Label.new()
+		var kind := "지속" if e["kind"] == "timed" else "즉시"
+		var on := MagicService.is_active_effect(id)
+		info.text = "[%s] %s (%s)%s" % [kind, e["name"], id, "  · 적용 중" if on else ""]
+		info.custom_minimum_size.x = 300
+		info.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6) if on else Color(0.95, 0.95, 0.95))
+		var apply_btn := Button.new()
+		apply_btn.text = "적용"
+		apply_btn.pressed.connect(_scroll_apply.bind(id))
+		var off_btn := Button.new()
+		off_btn.text = "해제"
+		off_btn.disabled = e["kind"] != "timed" or not on
+		off_btn.tooltip_text = "즉시 효과는 해제 대상이 아님" if e["kind"] != "timed" else "지속 효과 해제"
+		off_btn.pressed.connect(_scroll_remove.bind(id))
+		row.add_child(info)
+		row.add_child(apply_btn)
+		row.add_child(off_btn)
+		_scroll_box.add_child(row)
+
+
+func _scroll_apply(id: String) -> void:
+	if not _need_room():
+		return
+	room.debug_apply_scroll(id)
+	_scroll_status.text = "적용: %s" % id
+	_scroll_rebuild()
+
+
+func _scroll_remove(id: String) -> void:
+	var ok := MagicService.remove_effect(id)
+	_scroll_status.text = ("해제: %s" % id) if ok else ("해제할 지속 효과 없음: %s" % id)
+	_scroll_rebuild()
+
+
 func _urgent_request() -> void:
 	if not _need_room():
 		return
@@ -161,6 +275,7 @@ func on_scene_changed(scene: Node) -> void:
 	room = scene as StorageRoom
 	panel.hide()
 	_v22_panel.hide()
+	_scroll_panel.hide()
 	_reset_dialog.hide()
 	_status.text = ""
 	_sync_pause()
@@ -173,6 +288,13 @@ func _build_menu() -> void:
 	_add("테스트 종료 (메인 메뉴)", _end_debug_play, "일반 데이터로 메인 메뉴")
 	_add("마을 방문 열기", village_visit, "창고 · 던전 장면에서만")
 	_add("쓰러짐 발생 (낙하 테스트)", collapse_test, "창고 · 던전 장면에서만")
+	_quest_btn = _add("요청 시간", _toggle_quest_clock, "디버그 던전 전용. 던전 시계는 정지한 채 요청 제한시간만 흐르게 한다 (D06)")
+	_add("일반 전투 직접 진입", func() -> void: _enter_stage("battle"), "전투 사이에서만. 다음 일반 전투를 바로 시작")
+	_add("보스전 직접 진입", func() -> void: _enter_stage("boss"), "전투 사이에서만. 던전의 마지막 전투 (보스전) 를 바로 시작")
+	_add("휴식 직접 진입", func() -> void: _enter_stage("rest"), "전투 사이에서만. 수면 (휴식) 을 시작 (Enter 로 깨움)")
+	_add("던전 클리어 (다음 던전)", func() -> void: _end_run("clear"), "현재 전투를 마지막 전투로 끝냄 (실제 전투 종료 · 완료 경로)")
+	_add("최종 클리어 (정산)", func() -> void: _end_run("final"), "마지막 던전 클리어로 처리 → 실제 엔딩 판정 · 정산 화면")
+	_add("게임오버 (정산)", func() -> void: _end_run("gameover"), "바닥 한도 초과와 같은 실제 게임오버 경로 → 정산 화면")
 	_time_btn = _add("시간", _toggle_time, "디버그 던전 전용. 정지 중에는 전투 · 쉬는 시간 · 요청 제한시간 · 수면이 멈춘다 (이동 · 조작은 가능)")
 	_auto_btn = _add("자동 이벤트", _toggle_auto, "재개했을 때 입고 · 자동 요청 · 단계 자동 전환을 다시 허용할지")
 	_add("시간 상태 표시", _show_time, "정지 · 재개, 자동 이벤트, 던전 단계")
@@ -184,6 +306,7 @@ func _build_menu() -> void:
 	_add("퀘스트 발생", quest_test, "창고 · 던전 장면에서만")
 	_add("바닥 아이템 모두 제거", clear_floor, "창고 · 던전 장면에서만")
 	_add("바닥 기준 직전까지 채우기", fill_floor_to_limit, "창고 · 던전 장면에서만")
+	_add("주문서 8종 테스트 ▸", _scroll_toggle, "주문서 8종을 골라 적용하거나 지속 효과를 해제 (실제 발동 경로)")
 	_add("일반 입고 (던전 기준 개수)", func() -> void: _intake_normal(false), "전투 종료 입고와 같은 경로 (DungeonManager.intake_ready)")
 	_add("보스 보상 입고 (보스 배율)", func() -> void: _intake_normal(true), "보스 전투 종료 입고 배율을 적용")
 	_add("긴급 요청 발생 (중복 차단)", _urgent_request, "전투 중에만. 이미 진행 중이면 발생하지 않고 사유를 표시")
@@ -443,18 +566,21 @@ func _shortcut_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	var open := panel.visible or _v22_panel.visible
+	var open := panel.visible or _v22_panel.visible or _scroll_panel.visible
 	# 실제 키 (physical) 를 먼저 본다. 키 코드가 없는 입력은 keycode 로 본다
 	var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
 	if code == KEY_F1:
 		_v22_panel.hide()
+		_scroll_panel.hide()
 		if open:
 			panel.hide()
 		else:
 			_open_base()
 	elif code == KEY_ESCAPE and open:
 		handled_escape_frame = Engine.get_process_frames()
-		if _v22_panel.visible:
+		if _scroll_panel.visible:
+			_scroll_close()
+		elif _v22_panel.visible:
 			_close_v22()
 		else:
 			panel.hide()

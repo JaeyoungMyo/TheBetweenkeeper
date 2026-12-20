@@ -107,6 +107,19 @@ func _process(_delta: float) -> bool:
 		_shot("gui_05_request_active")
 		_press_button("요청 성공 연출 확인")
 		_check("G10", not _dm().quests.is_active(), "'요청 성공 연출 확인' 버튼 → 요청 종료")
+		# R01 D04: 주문서 패널에서 실제 버튼으로 적용 · 해제
+		_press_button("주문서 8종 테스트")
+		_check("G14", _menu()._scroll_panel.visible, "'주문서 8종 테스트' 버튼 → 주문서 패널 열림")
+		_press_first_in_panel("적용")
+		_check("G11", root.get_node("MagicService").is_active_effect("speed_x2"), "주문서 패널 '적용' (질풍) → 지속 효과 적용")
+		_press_first_in_panel("해제")
+		_check("G12", not root.get_node("MagicService").is_active_effect("speed_x2"), "주문서 패널 '해제' → 지속 효과 해제")
+		_key(KEY_ESCAPE)
+		# R01 D06: 요청 시간만 흐르게 (던전 시계는 정지 유지)
+		_press_button("요청 시간")
+		_check("G13", DebugClock.quest_clock, "'요청 시간' 버튼 → 요청 제한시간 흐름 켬 (던전 시계 설정은 그대로)")
+		_press_button("요청 시간")
+		_shot("gui_07_menu_final")
 		return _finish()
 	return false
 
@@ -120,6 +133,17 @@ func _finish() -> bool:
 
 func _dm() -> Node:
 	return root.get_node("DungeonManager")
+
+
+func _press_first_in_panel(text: String) -> void:
+	# 주문서 패널 (스크롤 안) 에서 첫 번째로 보이는 해당 텍스트 버튼
+	var box: Node = _menu()._scroll_box
+	for row in box.get_children():
+		for c in row.get_children():
+			if c is Button and (c as Button).text == text and not (c as Button).disabled:
+				(c as Button).pressed.emit()
+				return
+	_check("G98", false, "패널 버튼 없음: %s" % text)
 
 
 func _press_button(text: String) -> void:

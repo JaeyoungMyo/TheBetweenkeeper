@@ -143,6 +143,46 @@ func _begin_battle() -> void:
 	_battle_timer = _battle_len
 
 
+## F1 디버그: 단계 직접 진입 (전투 사이에서만). stage: "battle" (다음 일반 전투) · "boss" (마지막 전투 = 보스전) · "rest" (휴식)
+## 마을 판매는 F1 의 기존 '마을 방문 열기' 를 쓴다. 실제 전투 시작 · 수면 시작 함수를 그대로 쓴다
+func debug_enter(stage: String) -> String:
+	var flow := DungeonManager.flow
+	if not _running:
+		return "던전이 진행 중일 때만 쓸 수 있습니다"
+	if flow.state != DungeonFlow.State.READY:
+		return "전투 사이 (대기) 에서만 직접 진입할 수 있습니다"
+	match stage:
+		"battle":
+			if flow.battle_index + 1 >= flow.battle_total:
+				return "다음 전투는 보스전입니다 (보스전 진입을 사용)"
+			_begin_battle()
+		"boss":
+			flow.battle_index = flow.battle_total - 1  # 다음 begin_battle 이 마지막 전투 (보스전) 가 된다
+			_begin_battle()
+		"rest":
+			flow.config = DungeonTable.get_config(flow.dungeon_no)
+			flow.begin_sleep()
+			_running = true
+	return ""
+
+
+## F1 디버그: 판 끝내기 (실제 종료 경로). kind: "gameover" (바닥 한도 초과 게임오버) · "clear" (현재 전투를 마지막 전투로 끝냄)
+## 마지막 던전의 클리어는 DungeonManager 가 run_cleared 로 보내 정산 화면까지 간다. 그 전 던전은 마을로 넘어간다
+func debug_end(kind: String) -> String:
+	var flow := DungeonManager.flow
+	if kind == "gameover":
+		flow.game_over()
+		DungeonManager.floor_overflow_reached.emit(DungeonManager.floor_count())
+		return ""
+	if not _running or (flow.state != DungeonFlow.State.READY and flow.state != DungeonFlow.State.IN_BATTLE):
+		return "전투 중이거나 전투 사이에서만 판을 끝낼 수 있습니다"
+	flow.state = DungeonFlow.State.IN_BATTLE
+	flow.battle_index = flow.battle_total
+	DungeonManager.finish_battle()
+	_gap_timer = BATTLE_GAP_SEC
+	return ""
+
+
 ## F1 디버그: 단계를 수동으로 넘긴다 (자동 타이머와 같은 경로). 전투 중이면 전투 종료 (입고 단계), 전투 사이면 다음 전투 시작.
 ## 그 밖의 단계 (쉬는 시간 · 게임오버 등) 는 사유를 돌려준다 (빈 문자열 = 넘김)
 func debug_advance() -> String:

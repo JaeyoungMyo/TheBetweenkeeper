@@ -550,16 +550,16 @@ func _process(_d: float) -> void:
 	player.locked = inventory_open() and InventoryMode.locks_player(inventory.mode)
 	if Input.is_action_just_pressed("dash"):
 		use_active_skill("dash")
-	if not DungeonManager.time_stopped():  # 시간 정지 중에는 다른 스킬 쿨타임이 멈춘다
+	if not DungeonManager.player_cooldown_frozen():  # 시간 정지 스킬 중에만 다른 스킬 쿨타임이 멈춘다
 		_find_cd = maxf(0.0, _find_cd - _d)
 	_v22_a01_apply()
 	if Input.is_action_just_pressed("find_same"):
 		use_active_skill("find_same")
-	if not DungeonManager.time_stopped():
+	if not DungeonManager.player_cooldown_frozen():
 		_auto_cd = maxf(0.0, _auto_cd - _d)
 	if Input.is_action_just_pressed("auto_pick"):
 		use_active_skill("auto_pick")
-	if not DungeonManager.time_stopped():
+	if not DungeonManager.player_cooldown_frozen():
 		_sort_cd = maxf(0.0, _sort_cd - _d)
 	if Input.is_action_just_pressed("auto_sort"):
 		use_active_skill("auto_sort")
@@ -1681,7 +1681,15 @@ var _magic_rng := RandomNumberGenerator.new()
 func _use_scroll(item: ItemInstance) -> void:
 	ItemManager.consume_scroll(item)
 	EconomyManager.stat_add("scroll")  # 크레딧: 주문서 먹은 횟수
-	var e := MagicService.cast(_magic_rng)
+	_apply_scroll(MagicService.cast(_magic_rng))
+
+
+## F1 디버그: 지정한 주문서 효과를 실제 발동 경로 (지속 · 즉시 처리) 로 적용한다. 주문서 아이템은 쓰지 않는다
+func debug_apply_scroll(id: String) -> void:
+	_apply_scroll(MagicService.cast(_magic_rng, id))
+
+
+func _apply_scroll(e: Dictionary) -> void:
 	_magic_text_left = MAGIC_TEXT_SECONDS  # 먹은 직후 2초 동안 이름과 남은 초를 보인다
 	_refresh()  # 가벼운 짐이면 가방 칸 표시가 바로 바뀐다 (QA M-2)
 	if not e["good"]:

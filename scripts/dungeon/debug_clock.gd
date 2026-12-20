@@ -9,6 +9,8 @@ extends RefCounted
 static var active := false
 static var held := false
 static var auto_events := false
+## 요청 제한시간만 흐르게 한다 (던전 시계는 정지 유지). D06
+static var quest_clock := false
 
 
 ## 디버그 던전 시작 시 호출: 정지 상태, 자동 이벤트 끔
@@ -16,6 +18,7 @@ static func enter() -> void:
 	active = OS.is_debug_build()
 	held = true
 	auto_events = false
+	quest_clock = false
 
 
 ## 디버그 테스트 모드 종료 시 호출: 모든 상태를 일반 값으로 되돌린다
@@ -23,6 +26,7 @@ static func exit() -> void:
 	active = false
 	held = false
 	auto_events = false
+	quest_clock = false
 
 
 static func set_held(on: bool) -> void:
@@ -44,3 +48,8 @@ static func time_text() -> String:
 	if not active:
 		return "디버그 던전이 아님 (시간 제어 없음)"
 	return "시간: %s · 재개 시 자동 이벤트: %s" % ["정지" if held else "재개", "켬" if auto_events else "끔"]
+
+
+## 요청 제한시간만 흐르는가 (던전 시계는 정지 중이어도). 디버그 던전 전용
+static func quest_running() -> bool:
+	return active and quest_clock

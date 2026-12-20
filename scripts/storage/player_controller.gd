@@ -162,7 +162,7 @@ func _physics_process(delta: float) -> void:
 		_cast_left = 0.0  # 잠금 (선반 · 전달 창) 이면 시전 포즈도 즉시 취소
 		_update_anim(Vector2.ZERO)
 		return
-	if not DungeonManager.time_stopped():  # 시간 정지 중에는 대시 쿨타임이 멈춘다 (이동은 허용)
+	if not DungeonManager.player_cooldown_frozen():  # 시간 정지 스킬 중에만 대시 쿨타임이 멈춘다 (디버그 정지는 쿨타임 정상)
 		_dash_cd = maxf(0.0, _dash_cd - delta)
 	_clock += delta
 	_light_left = maxf(0.0, _light_left - delta)
