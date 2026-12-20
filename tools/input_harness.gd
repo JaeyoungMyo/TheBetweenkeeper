@@ -12,6 +12,7 @@ var _steps: Array = []
 var _i := 0
 var _wait := 0
 var _pressing := ""
+var _pressing_list: Array = []  # R04: 여러 키를 동시에 누를 때 전부 떼기 위한 목록
 var _press_left := 0
 var _room: Node = null
 var _fails := 0
@@ -50,7 +51,9 @@ func _process(_delta: float) -> bool:
 	if _pressing != "":
 		_press_left -= 1
 		if _press_left <= 0:
-			Input.action_release(_pressing)
+			for a in _pressing_list:
+				Input.action_release(a)
+			_pressing_list = []
 			_pressing = ""
 			_wait = SETTLE
 		return false
@@ -65,9 +68,13 @@ func _process(_delta: float) -> bool:
 			_room.player.position = step["pos"]
 			_wait = SETTLE
 		"press":
-			Input.action_press(step["action"])
-			_pressing = step["action"]
-			_press_left = PRESS_FRAMES
+			# action 하나 또는 actions 목록 (동시에 누름). frames 로 누르는 프레임 수를 정한다
+			var acts: Array = step["actions"] if step.has("actions") else [step["action"]]
+			for a in acts:
+				Input.action_press(a)
+			_pressing_list = acts
+			_pressing = str(acts[0])
+			_press_left = int(step.get("frames", PRESS_FRAMES))
 		"check":
 			var ok: bool = step["fn"].call()
 			if not ok:
@@ -181,6 +188,8 @@ func _build_steps() -> Array:
 		return _hud7()
 	if _case == "hud5":
 		return _hud5()
+	if _case == "r04":
+		return _r04()
 	if _case == "size":
 		return [{"op": "call", "fn": func(): print("SIZE window=", DisplayServer.window_get_size(), " vp=", root.get_visible_rect().size, " k=", _k())}]
 	return []
@@ -401,6 +410,108 @@ func _press(vp: Vector2, down: bool) -> void:
 	ev.global_position = vp * _k()
 	_last_vp = vp
 	Input.parse_input_event(ev)
+
+
+## R04 이동 · 대시 · 충돌 (150% 맵, 실제 이동 키 · 대시 키 · E 줍기 입력)
+## 판정: 경계 밖으로 나가지 않음 (벽 여유 m), 벽에 막힌 뒤 반대로 즉시 빠져나옴 (고착 없음)
+func _r04() -> Array:
+	var steps := []
+	var room := WorldView.room()
+	var m := 4.0
+	steps += _r04_wall("R04-L", Vector2(60, 200), ["move_left"], 180, ["move_right"], room, m)
+	steps += _r04_wall("R04-R", Vector2(760, 200), ["move_right"], 180, ["move_left"], room, m)
+	steps += _r04_wall("R04-T", Vector2(400, 40), ["move_up"], 180, ["move_down"], room, m)
+	steps += _r04_wall("R04-B", Vector2(400, 360), ["move_down"], 180, ["move_up"], room, m)
+	steps += _r04_wall("R04-TL", Vector2(60, 60), ["move_left", "move_up"], 180, ["move_right", "move_down"], room, m)
+	steps += _r04_wall("R04-BR", Vector2(760, 340), ["move_right", "move_down"], 180, ["move_left", "move_up"], room, m)
+	steps += _r04_shelf(room, m)
+	steps += _r04_dash(room, m)
+	steps += _r04_portal(m)
+	steps += _r04_item_wall(room, m)
+	return steps
+
+
+func _r04_wall(id: String, start: Vector2, acts: Array, frames: int, rev: Array, room: Rect2, m: float) -> Array:
+	var s := []
+	s.append({"op": "place", "pos": start})
+	s.append({"op": "press", "actions": acts, "frames": frames})
+	s.append({"op": "call", "fn": func(): _ctx[id + "e"] = _room.player.position})
+	s.append({"op": "check", "id": id + "-a", "msg": "벽 방향으로 계속 밀어도 경계 밖으로 나가지 않음",
+		"fn": func(): return room.grow(m).has_point(_ctx[id + "e"]) and _ctx[id + "e"].distance_to(start) >= 20.0})
+	s.append({"op": "press", "actions": rev, "frames": 40})
+	s.append({"op": "call", "fn": func(): _ctx[id + "r"] = _room.player.position})
+	s.append({"op": "check", "id": id + "-b", "msg": "반대 방향으로 즉시 빠져나옴 (고착 없음)",
+		"fn": func(): return _ctx[id + "e"].distance_to(_ctx[id + "r"]) >= 10.0})
+	return s
+
+
+func _r04_shelf(room: Rect2, m: float) -> Array:
+	var s := []
+	s.append({"op": "setup", "fn": func():
+		var b: Rect2 = _room.shelves[0].bounds()
+		_ctx["sb"] = b
+		_room.player.position = Vector2(b.get_center().x, b.end.y + 24)})
+	s.append({"op": "press", "actions": ["move_up"], "frames": 120})
+	s.append({"op": "call", "fn": func(): _ctx["se"] = _room.player.position})
+	s.append({"op": "check", "id": "R04-S1", "msg": "선반 아래에서 위로 밀어도 선반 안으로 들어가지 않음",
+		"fn": func(): return not _ctx["sb"].has_point(_ctx["se"]) and _ctx["se"].y >= _ctx["sb"].end.y - 2.0})
+	s.append({"op": "press", "actions": ["move_down"], "frames": 40})
+	s.append({"op": "call", "fn": func(): _ctx["sr"] = _room.player.position})
+	s.append({"op": "check", "id": "R04-S2", "msg": "선반에서 떨어져 나올 수 있음 (고착 없음)",
+		"fn": func(): return _ctx["se"].distance_to(_ctx["sr"]) >= 10.0})
+	return s
+
+
+func _r04_dash(room: Rect2, m: float) -> Array:
+	var s := []
+	# 대시 스킬 해금은 상태 강제 (MetaService.levels). 실제 입력은 이동 · 대시 키
+	s.append({"op": "setup", "fn": func():
+		root.get_node("MetaService").levels["dash"] = 1  # 자동 로드는 파싱 시점에 이름으로 쓰지 않는다
+		_room.player.position = Vector2(200, 250)})
+	s.append({"op": "press", "actions": ["move_right"], "frames": 10})
+	s.append({"op": "call", "fn": func(): _ctx["d0"] = _room.player.position})
+	s.append({"op": "press", "action": "dash", "frames": 2})
+	s.append({"op": "until", "id": "R04-D0", "ms": 3000, "msg": "대시가 끝날 때까지 대기 (대시 쿨다운 시작 후 대시 상태 해제)",
+		"fn": func(): return _room.player.dash_wait() > 0.0 and _room.player._dash_left <= 0.0})
+	s.append({"op": "call", "fn": func(): _ctx["d1"] = _room.player.position})
+	s.append({"op": "check", "id": "R04-D1", "msg": "대시가 실제로 이동시킴 (30px 이상)",
+		"fn": func(): return _ctx["d1"].x - _ctx["d0"].x >= 30.0})
+	s.append({"op": "setup", "fn": func(): _room.player.position = Vector2(700, 200)})
+	s.append({"op": "press", "actions": ["move_right"], "frames": 10})
+	s.append({"op": "press", "action": "dash", "frames": 2})
+	s.append({"op": "until", "id": "R04-D2w", "ms": 3000, "msg": "대시 대기",
+		"fn": func(): return _room.player.dash_wait() > 0.0 and _room.player._dash_left <= 0.0})
+	s.append({"op": "call", "fn": func(): _ctx["d2"] = _room.player.position})
+	s.append({"op": "check", "id": "R04-D2", "msg": "벽 쪽으로 대시해도 경계 밖으로 나가지 않음",
+		"fn": func(): return room.grow(m).has_point(_ctx["d2"])})
+	return s
+
+
+func _r04_portal(m: float) -> Array:
+	var z := WorldView.delivery_zone()
+	var s := []
+	s.append({"op": "place", "pos": Vector2(z.position.x - 40, z.get_center().y)})
+	s.append({"op": "press", "actions": ["move_right"], "frames": 90})
+	s.append({"op": "call", "fn": func(): _ctx["pz"] = _room.player.position})
+	s.append({"op": "check", "id": "R04-P1", "msg": "포탈 구역 (전달 구역) 을 통과해 들어감 (막힘 · 고착 없음)",
+		"fn": func(): return _ctx["pz"].x > z.position.x + 20.0})
+	return s
+
+
+func _r04_item_wall(room: Rect2, m: float) -> Array:
+	var s := []
+	s.append({"op": "setup", "fn": func():
+		var it = _room.add_item(load("res://data/items/sword.tres"), Vector2(room.position.x + 20, 200))
+		_ctx["it"] = it
+		_room.player.position = Vector2(room.position.x + 70, 200)})
+	s.append({"op": "press", "actions": ["move_left"], "frames": 40})
+	s.append({"op": "check", "id": "R04-I0", "msg": "벽 쪽 아이템 위치가 바닥 안에 있음",
+		"fn": func(): return room.grow(m).has_point(_ctx["it"].world_position)})
+	s.append({"op": "call", "fn": func(): print("R04-DIAG player=%s item=%s dist=%s" % [_room.player.position, _ctx["it"].world_position, _room.player.position.distance_to(_ctx["it"].world_position)])})
+	s.append({"op": "press", "action": "interact", "frames": 2})
+	s.append({"op": "until", "id": "R04-I1", "ms": 3000, "msg": "벽 쪽 아이템을 E 로 줍는다",
+		"fn": func(): return _im().carried_ids.has(_ctx["it"].instance_id)})
+	return s
 
 
 func _p02_multi() -> Array:
