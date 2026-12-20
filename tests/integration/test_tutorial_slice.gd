@@ -156,6 +156,14 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 	for i in 4:
 		await tree.process_frame
 	expect(ui._quest_box.get_global_rect().encloses(ui._quest_text.get_global_rect()), "tutorial quest background covers the item row after repeated HUD refreshes")
+	var request_rect: Rect2 = ui._quest_box.get_global_rect()
+	ui._open_village()
+	for i in 4:
+		await tree.process_frame
+	var sale_rect: Rect2 = ui._quest_box.get_global_rect()
+	expect(ui._village_end_btn.is_visible_in_tree() and sale_rect.encloses(ui._village_end_btn.get_global_rect()), "sale panel covers the time skip button")
+	expect(sale_rect.position == request_rect.position and sale_rect.size.x == request_rect.size.x, "sale and request use the same HUD position and width")
+	expect(sale_rect.position == ui._sleep_panel.position and sale_rect.size.x == ui._sleep_panel.custom_minimum_size.x, "sale matches the rest panel")
 	DungeonManager.quests.quest = null
 	room.free()
 
