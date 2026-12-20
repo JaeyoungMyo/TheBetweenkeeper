@@ -21,7 +21,11 @@ func _initialize() -> void:
 			_quest = a.substr(8)
 		elif a.begins_with("--extra-shelves="):
 			_extra = int(a.substr(16))
-	var game: Node = load("res://scenes/game/game.tscn").instantiate()
+	var scene_path := "res://scenes/game/game.tscn"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--scene="):
+			scene_path = a.substr(8)
+	var game: Node = load(scene_path).instantiate()
 	root.add_child(game)
 
 
