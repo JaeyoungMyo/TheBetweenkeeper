@@ -16,7 +16,7 @@ const FRAMES := {
 	"up": ["player_up_idle.png", "player_up_walk_a.png", "player_up_idle.png", "player_up_walk_b.png"],
 }
 ## 공통 배율 (세 방향 그림 높이의 평균이 기존 시트 표시 높이와 맞도록 정함). 프레임별 크기 정규화는 하지 않는다
-const WALK_SCALE := 0.043125  # FLOOR-WALL-01 B06: 0.0575 의 0.75배 (고양이 크기)
+const WALK_SCALE := 0.0575
 ## 걷기 프레임 속도 (초기 제안, 화면 검증 후 확정)
 const WALK_FPS := 8.0
 ## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
