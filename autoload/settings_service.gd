@@ -212,10 +212,22 @@ func _apply_display() -> void:
 		DisplayServer.window_set_position(Vector2i.ZERO)
 		return
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
-	var size: Vector2i = WINDOW_SIZES[window_size]
-	DisplayServer.window_set_size(size)
 	var screen := DisplayServer.screen_get_usable_rect()
+	var size := fitted_window_size(WINDOW_SIZES[window_size], screen.size)
+	DisplayServer.window_set_size(size)
 	DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
+
+
+## 저장된 창 크기가 화면보다 크면 (다른 모니터에서 저장한 값) 화면에 들어가는 가장 큰 16:9 크기로 낮춘다.
+## 저장값은 바꾸지 않는다 (화면이 바뀌면 다시 원래 크기를 쓴다)
+static func fitted_window_size(wanted: Vector2i, screen: Vector2i) -> Vector2i:
+	if screen.x <= 0 or screen.y <= 0 or (wanted.x <= screen.x and wanted.y <= screen.y):
+		return wanted
+	var best := WINDOW_SIZES[0]
+	for s in WINDOW_SIZES:
+		if s.x <= screen.x and s.y <= screen.y and s.x > best.x:
+			best = s
+	return best
 
 
 ## Master · BGM · SFX 버스 (BGM · SFX 는 Master 로 보낸다)

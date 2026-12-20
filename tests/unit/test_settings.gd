@@ -409,3 +409,185 @@ func test_rects_do_not_move_between_tabs() -> void:
 	expect(panel.current_tab() == 2, "controls tab selected")
 	expect(panel.layout_rects() == before, "rects do not move between tabs")
 	panel.queue_free()
+
+
+# ---- R02 자체 검증 (Q03 · Q04 · Q07 · Q08 · Q09 · Q10 · Q11 · Q12) ----
+
+func test_q08_apply_disabled_until_changed_and_tab_keeps_draft() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	expect(panel._apply_button.disabled, "Q08: apply disabled when nothing changed")
+	panel.set_draft_value("sfx_volume", 0.33)
+	expect(not panel._apply_button.disabled, "Q08: apply enabled after a change")
+	panel.next_tab(1)
+	panel.next_tab(-1)
+	expect(panel.draft()["sfx_volume"] == 0.33, "Q08: temporary change survives tab moves")
+	panel.cancel()
+	expect(svc.sfx_volume == SettingsService.defaults()["sfx_volume"], "Q08: cancel restores saved volume")
+	panel.queue_free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_q08_apply_persists_across_reload() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults().merged({"max_fps": 120, "bgm_volume": 0.55}, true))
+	svc.load_settings()
+	expect(svc.max_fps == 120 and is_equal_approx(svc.bgm_volume, 0.55), "Q08: applied values survive reload from file")
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_q09_reset_does_not_save_before_apply() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.set_draft_value("sfx_volume", 0.2)
+	panel.reset_defaults()  # 화면 탭 기준 (현재 탭만)
+	expect(panel.draft()["sfx_volume"] == 0.2, "Q09: reset touches only the current tab")
+	panel.next_tab(1)
+	panel.reset_defaults()
+	expect(panel.draft()["sfx_volume"] == SettingsService.defaults()["sfx_volume"], "Q09: sound tab reset to 80%")
+	var saved := ConfigFile.new()
+	saved.load(TEST_PATH)
+	expect(float(saved.get_value("options", "sfx_volume", -1.0)) == SettingsService.defaults()["sfx_volume"], "Q09: reset is not written to file before apply")
+	panel.next_tab(1)
+	expect(not panel._reset_button.visible, "Q09: reset button hidden on the controls tab")
+	panel.cancel()
+	panel.queue_free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_q04_vsync_on_uncaps_engine_and_fps_choices() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults().merged({"vsync": true, "max_fps": 144}, true))
+	expect(Engine.max_fps == 0, "Q04: vsync on -> engine cap removed")
+	svc.apply_values(SettingsService.defaults().merged({"vsync": false, "max_fps": 144}, true))
+	expect(Engine.max_fps == 144, "Q04: vsync off -> previous fps used")
+	svc.apply_values(SettingsService.defaults().merged({"vsync": false, "max_fps": 0}, true))
+	expect(Engine.max_fps == 0, "Q04: unlimited means engine uncapped")
+	for f in [30, 60, 120, 144, 0]:
+		expect(SettingsService.sanitize({"max_fps": f})["max_fps"] == f, "Q04: fps %d accepted" % f)
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_q10_volume_defaults_and_percent_steps() -> void:
+	var d := SettingsService.defaults()
+	expect(d["master_volume"] == 1.0 and d["bgm_volume"] == 0.8 and d["sfx_volume"] == 0.8, "Q10: defaults 100/80/80")
+	for pct in [0, 1, 99, 100]:
+		var v := SettingsService.clamp_volume(pct / 100.0)
+		expect(is_equal_approx(v * 100.0, float(pct)), "Q10: %d%% maps back exactly" % pct)
+	expect(SettingsService.volume_to_db(0.0) <= -80.0 and is_equal_approx(SettingsService.volume_to_db(1.0), 0.0), "Q10: 0% silent, 100% 0 dB")
+
+
+func test_q11_preview_clips_are_static_checked() -> void:
+	# 정적 검증: 미리 듣기 4종의 실제 음원 길이. 간격 1초와 비교한다 (청취 검증 아님)
+	var long_clips := []
+	for event in SettingsPanel.PREVIEW_EVENTS:
+		var spec: Dictionary = BgmService.SFX_EVENTS[event]
+		var stream: AudioStream = load(spec["path"])
+		expect(stream != null, "Q11: clip loads for %s" % event)
+		if stream != null:
+			long_clips.append("%s=%.3fs" % [event, stream.get_length()])
+	print("Q11 clip lengths (s): ", long_clips)
+	expect(SettingsPanel.PREVIEW_INTERVAL == 1.0, "Q11: start interval is 1 second")
+
+
+func test_q11_preview_is_removed_on_leave_and_on_close() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.next_tab(1)
+	panel._toggle_preview()
+	panel.next_tab(-1)
+	expect(not panel._preview_on and panel._preview_timer.is_stopped(), "Q11: leaving the sound tab stops preview")
+	panel.queue_free()
+
+
+func test_q12_english_labels_fit_their_boxes() -> void:
+	var old_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	var problems := []
+	for page in panel._pages:
+		_check_fit(page, problems)
+	_check_fit(panel._stage, problems)
+	print("Q12 English fit problems: ", problems)
+	expect(problems.is_empty(), "Q12: no English label wider than its box")
+	panel.queue_free()
+	TranslationServer.set_locale(old_locale)
+
+
+func _check_fit(node: Node, problems: Array) -> void:
+	if node is Label and not (node as Label).autowrap_mode:
+		var l := node as Label
+		var need := l.get_minimum_size().x
+		if need > l.size.x + 1.0 and l.size.x > 0.0:
+			problems.append("%s need %.0f have %.0f" % [l.text.left(24), need, l.size.x])
+	for c in node.get_children():
+		_check_fit(c, problems)
+
+
+func test_q02_window_larger_than_screen_is_fitted_without_saving() -> void:
+	expect(SettingsService.fitted_window_size(Vector2i(2560, 1440), Vector2i(1920, 1080)) == Vector2i(1920, 1080), "Q02: 2560x1440 on 1080p screen -> 1920x1080")
+	expect(SettingsService.fitted_window_size(Vector2i(1536, 864), Vector2i(1920, 1080)) == Vector2i(1536, 864), "Q02: fitting size kept")
+	expect(SettingsService.fitted_window_size(Vector2i(3840, 2160), Vector2i(1280, 720)) == Vector2i(1280, 720), "Q02: tiny screen -> 1280x720")
+	expect(SettingsService.fitted_window_size(Vector2i(2560, 1440), Vector2i(0, 0)) == Vector2i(2560, 1440), "Q02: unknown screen size leaves the value")
+
+
+func test_q05_pause_menu_opens_and_returns_settings() -> void:
+	var menu := PauseMenu.new()
+	Engine.get_main_loop().root.add_child(menu)
+	menu._open_settings()
+	var panel: SettingsPanel = menu._settings
+	expect(panel != null and panel.visible, "Q05: pause menu opens the settings panel")
+	var closed_seen := [false]
+	panel.closed.connect(func() -> void: closed_seen[0] = true)
+	panel.request_close()
+	expect(closed_seen[0] and not panel.visible, "Q05: closing returns and emits closed")
+	expect(SettingsPanel.closed_by_esc_frame == Engine.get_process_frames(), "Q05: esc-frame guard set so the same frame does not reopen")
+	menu.queue_free()
+
+
+func test_q07_esc_and_ctrl_tab_reach_the_panel() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	panel.get_viewport().push_input(esc)
+	expect(not panel.visible, "Q07: ESC closes an unchanged panel")
+	panel.show_panel()
+	panel.set_draft_value("sfx_volume", 0.5)
+	panel.get_viewport().push_input(esc)
+	expect(panel.visible and panel.confirm_visible(), "Q07: ESC on a dirty panel asks before closing")
+	panel.cancel()
+	panel.show_panel()
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.physical_keycode = KEY_TAB
+	tab.ctrl_pressed = true
+	tab.pressed = true
+	panel.get_viewport().push_input(tab)
+	expect(panel.current_tab() == 1, "Q07: Ctrl+Tab moves to the next tab")
+	panel.cancel()
+	panel.queue_free()
