@@ -7339,3 +7339,7 @@ git diff --check 실행.
 - 전체 테스트 823 tests, failed=0
 - Q01~Q12 판정: TEST.md "SETTINGS-UI-01-R02-R01 자체 검증" 절 참고. 독립 QA(Codex)는 미수행
 - 임시 프로브 도구 (zz_*) 는 커밋 전 삭제
+
+## 설정창 해상도 확인 버튼 버그 수정 (0.22.1, 2026-12-20)
+**User Input**: 설정에서 해상도 변경이후 적용 후 닫기를 누르고 확인버튼을 눌러도 동작하지 않고 원래대로 돌아감.
+**AI Response**: 하단 버튼 3개가 글자만 바뀌고 처음 동작에 연결돼 있던 것이 원인. 상태별 분기 추가, pressed 신호 테스트 추가. 전체 831 · 저장 안전 91 통과 (run_tests.cmd). `test_debug_entry_grant_records_each_ending_once` 는 1회 실패 후 재실행에서 통과 (간헐 실패). 재실행 검증 · scene 체인 (verify_all.sh) 은 Windows 에서 미실행.
