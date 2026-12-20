@@ -398,7 +398,7 @@ func _layout_delivery() -> void:
 			continue
 		var col := k % 3
 		var row := mini(k / 3, 2)
-		item.world_position = WorldView.delivery_zone().position + Vector2(12 + col * 24, 16 + row * 24)
+		item.world_position = WorldView.delivery_zone().position + Vector2(9 + col * 18, 12 + row * 18)  # 전달 영역 0.75 에 맞춘 격자
 		room.views[item.instance_id].sync()
 
 
@@ -1183,7 +1183,7 @@ func _update_guard() -> void:
 func _set_zone_floor(open: bool) -> void:
 	var tex: Texture2D = ZONE_OPEN_TEX if open else ZONE_CLOSED_TEX
 	_zone_floor.texture = tex
-	_zone_floor.size = tex.get_size() / 2.0
+	_zone_floor.size = WorldView.delivery_zone().size  # 전달 영역 0.5 축소: 그림 크기도 영역 크기에 맞춘다 (이전: tex/2 = 영역 120)
 	_zone_floor.position = WorldView.delivery_zone().get_center() - _zone_floor.size / 2.0
 
 

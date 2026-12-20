@@ -18,7 +18,8 @@ const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 ## D안 150% 초안 (보고서 2-3 과 같은 값). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
 const D_SHELVES := [Vector2(345.67, 60), Vector2(475.67, 60), Vector2(215.67, 60), Vector2(605.67, 60), Vector2(60, 200), Vector2(761, 200)]
-const D_DELIVERY := Rect2(350.67, 190, 120, 120)
+## 전달 영역 0.75 (기존 120 → 90, 2026-12-20 요청): 중심 유지 (410.67, 250)
+const D_DELIVERY := Rect2(365.67, 205, 90, 90)
 const D_PLAYER := Vector2(410.67, 160)
 ## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽 (선반 · 포탈 · 벽과 겹치지 않게 임시 산정)
 const D_INTAKE := [Rect2(120, 118, 210, 60), Rect2(491, 118, 210, 60)]

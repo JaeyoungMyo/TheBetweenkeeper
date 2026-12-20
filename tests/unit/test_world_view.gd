@@ -44,7 +44,7 @@ func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 		var body := Rect2(c.x - 48, c.y - 43, 96, 85)
 		expect(world.encloses(body), "shelf body inside trial world: %s" % body)
 		expect(not body.intersects(WorldView.D_DELIVERY), "shelf does not overlap portal: %s" % body)
-	expect(WorldView.D_DELIVERY.size == Vector2(120, 120), "portal stays 120 x 120")
+	expect(WorldView.D_DELIVERY.size == Vector2(90, 90), "portal is 90 x 90 (0.75 of 120)")
 	expect(world.encloses(WorldView.D_DELIVERY), "portal inside trial world")
 	for r: Rect2 in WorldView.D_INTAKE:
 		expect(world.encloses(r), "intake area inside trial world: %s" % r)
