@@ -6,16 +6,25 @@ const PATH := "user://settings.cfg"
 const SECTION := "options"
 const KEY_SECTION := "keys"
 
-## 창 크기 선택지 (GFX-02), 최대 FPS 선택지 (GFX-04)
-const WINDOW_SIZES := [Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080)]
-const FPS_CHOICES := [30, 60, 144]
+## 창 크기 선택지 (GFX-02, 16:9 만). 앞 3개는 옛 저장값 (window_size 0~2) 과 맞추려고 그대로 둔다
+const WINDOW_SIZES := [
+	Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080),
+	Vector2i(1600, 900), Vector2i(2560, 1440), Vector2i(3840, 2160),
+]
+## 화면 모드 (0 창 모드, 1 전체 화면, 2 테두리 없는 창). 옛 fullscreen 값은 1 / 0 으로 옮긴다
+const MODE_WINDOWED := 0
+const MODE_FULLSCREEN := 1
+const MODE_BORDERLESS := 2
+## 최대 FPS 선택지 (GFX-04). 0 은 무제한 (Engine.max_fps = 0)
+const FPS_CHOICES := [30, 60, 120, 144, 0]
+const UNLIMITED_FPS := 0
 const LANGUAGES := ["ko", "en"]
 const BUSES := ["BGM", "SFX"]
 
 signal changed
 
 ## 현재 값 (기본값은 defaults())
-var fullscreen := false
+var display_mode := MODE_WINDOWED
 var window_size := 1
 var vsync := true
 var max_fps := 60
@@ -26,6 +35,8 @@ var language := "ko"
 var keys := {}
 ## 테스트가 실제 사용자 설정을 덮어쓰지 않도록 저장 경로를 바꿀 수 있다
 var path := PATH
+## 마지막으로 저장된 값 (load · save 때 갱신)
+var _saved := {}
 
 
 func _ready() -> void:
@@ -38,7 +49,7 @@ func _ready() -> void:
 
 static func defaults() -> Dictionary:
 	return {
-		"fullscreen": false, "window_size": 1, "vsync": true, "max_fps": 60,
+		"display_mode": MODE_WINDOWED, "window_size": 1, "vsync": true, "max_fps": 60,
 		"master_volume": 1.0, "bgm_volume": 0.8, "sfx_volume": 0.8,
 		"language": "ko", "keys": KeyBindings.defaults(),
 	}
@@ -74,13 +85,46 @@ static func _as_volume(v: Variant, fallback: float) -> float:
 	return fallback  # NaN · 문자열 (QA S-3)
 
 
+## 옛 저장값 (fullscreen 불리언) 을 화면 모드로 옮긴다. display_mode 가 있으면 그 값을 쓴다
+static func mode_from_saved(d: Dictionary) -> int:
+	if d.has("display_mode"):
+		return clampi(_as_int(d["display_mode"], MODE_WINDOWED), MODE_WINDOWED, MODE_BORDERLESS)
+	return MODE_FULLSCREEN if _as_bool(d.get("fullscreen"), false) else MODE_WINDOWED
+
+
+## 화면 (screen) 안에 들어가는 16:9 해상도 선택지의 번호 목록 (실제 디스플레이 기준)
+static func window_sizes_fitting(screen: Vector2i) -> Array[int]:
+	var out: Array[int] = []
+	for i in WINDOW_SIZES.size():
+		var s: Vector2i = WINDOW_SIZES[i]
+		if s.x <= screen.x and s.y <= screen.y:
+			out.append(i)
+	return out
+
+
+## 해상도 (창 크기) 를 바꿔야 하는 화면 모드인가. 전체 화면 · 테두리 없는 창은 창 크기를 쓰지 않는다
+static func uses_window_size(mode: int) -> bool:
+	return mode == MODE_WINDOWED
+
+
+## 화면 모드 · 해상도가 바뀌었는가. 이때만 15초 확인창을 띄운다 (FPS · VSync · 언어 · 음량은 제외)
+static func is_screen_change(before: Dictionary, after: Dictionary) -> bool:
+	return int(before.get("display_mode", MODE_WINDOWED)) != int(after.get("display_mode", MODE_WINDOWED)) \
+		or int(before.get("window_size", 1)) != int(after.get("window_size", 1))
+
+
+## 실제 엔진에 넘기는 FPS. VSync 가 켜져 있으면 엔진 FPS 제한을 끄고 수직 동기화에 맡긴다 (사용자 선택은 max_fps 에 그대로 둔다)
+static func effective_max_fps(vsync_on: bool, user_fps: int) -> int:
+	return UNLIMITED_FPS if vsync_on else user_fps
+
+
 static func sanitize(d: Dictionary) -> Dictionary:
 	var out := defaults()
-	out["fullscreen"] = _as_bool(d.get("fullscreen"), out["fullscreen"])
+	out["display_mode"] = mode_from_saved(d)
 	out["window_size"] = clampi(_as_int(d.get("window_size"), out["window_size"]), 0, WINDOW_SIZES.size() - 1)
 	out["vsync"] = _as_bool(d.get("vsync"), out["vsync"])
 	var fps := _as_int(d.get("max_fps"), out["max_fps"])
-	out["max_fps"] = fps if FPS_CHOICES.has(fps) else 60
+	out["max_fps"] = fps if FPS_CHOICES.has(fps) else 60  # 0 = 무제한
 	for k in ["master_volume", "bgm_volume", "sfx_volume"]:
 		out[k] = _as_volume(d.get(k), out[k])
 	var lang := str(d.get("language", "ko"))
@@ -93,7 +137,7 @@ static func sanitize(d: Dictionary) -> Dictionary:
 ## 현재 값의 사본 (설정창 편집용)
 func values() -> Dictionary:
 	return {
-		"fullscreen": fullscreen, "window_size": window_size, "vsync": vsync, "max_fps": max_fps,
+		"display_mode": display_mode, "window_size": window_size, "vsync": vsync, "max_fps": max_fps,
 		"master_volume": master_volume, "bgm_volume": bgm_volume, "sfx_volume": sfx_volume,
 		"language": language, "keys": keys.duplicate(),
 	}
@@ -101,7 +145,7 @@ func values() -> Dictionary:
 
 func _set_values(d: Dictionary) -> void:
 	var s := sanitize(d)
-	fullscreen = s["fullscreen"]
+	display_mode = s["display_mode"]
 	window_size = s["window_size"]
 	vsync = s["vsync"]
 	max_fps = s["max_fps"]
@@ -114,9 +158,32 @@ func _set_values(d: Dictionary) -> void:
 
 ## 설정창의 "적용": 값 반영 + 저장
 func apply_values(d: Dictionary) -> void:
+	apply_temp(d)
+	save_settings()
+
+
+## 저장 없이 반영만 한다 (화면 변경 확인창 중, 또는 되돌릴 때). 저장 파일은 건드리지 않는다
+func apply_temp(d: Dictionary) -> void:
 	_set_values(d)
 	apply_all()
-	save_settings()
+
+
+## 마지막으로 저장된 값 (설정창의 변경 여부 · 되돌리기 기준)
+func saved_values() -> Dictionary:
+	return _saved.duplicate(true)
+
+
+## 마지막 저장값으로 되돌린다 (취소 · 미저장 닫기). 저장 파일은 읽지 않는다
+func revert_to_saved() -> void:
+	apply_temp(_saved)
+
+
+## 음량만 임시 반영 (슬라이더를 끌 때 즉시 들리게). 저장하지 않는다
+func preview_volumes(master: float, bgm: float, sfx: float) -> void:
+	master_volume = clamp_volume(master)
+	bgm_volume = clamp_volume(bgm)
+	sfx_volume = clamp_volume(sfx)
+	_apply_audio()
 
 
 func apply_all() -> void:
@@ -128,14 +195,23 @@ func apply_all() -> void:
 
 
 func _apply_display() -> void:
-	Engine.max_fps = max_fps
+	Engine.max_fps = effective_max_fps(vsync, max_fps)
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
-	if fullscreen:
+	if display_mode == MODE_FULLSCREEN:
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	if display_mode == MODE_BORDERLESS:
+		# 테두리 없는 창: 화면 크기 그대로 (해상도 선택 안 씀)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		var screen_size := DisplayServer.screen_get_size()
+		DisplayServer.window_set_size(screen_size)
+		DisplayServer.window_set_position(Vector2i.ZERO)
+		return
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 	var size: Vector2i = WINDOW_SIZES[window_size]
 	DisplayServer.window_set_size(size)
 	var screen := DisplayServer.screen_get_usable_rect()
@@ -164,11 +240,15 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		_set_values(defaults())
+		_saved = values()
 		return
 	var d := {}
 	for k in defaults():
 		if k != "keys" and cfg.has_section_key(SECTION, k):
 			d[k] = cfg.get_value(SECTION, k)
+	# 옛 파일: fullscreen 불리언만 있다 (화면 모드 도입 전) → 화면 모드로 옮긴다
+	if not d.has("display_mode") and cfg.has_section_key(SECTION, "fullscreen"):
+		d["display_mode"] = mode_from_saved({"fullscreen": cfg.get_value(SECTION, "fullscreen")})
 	var k_binds := {}
 	# 옛 키 배치 (방향키 · X · Z · Q) 로 저장된 키는 버리고 새 기본값으로 시작한다 (보자기 창 6단계)
 	if cfg.has_section(KEY_SECTION) and int(cfg.get_value(SECTION, "keys_version", 1)) >= KeyBindings.VERSION:
@@ -176,6 +256,7 @@ func load_settings() -> void:
 			k_binds[action] = cfg.get_value(KEY_SECTION, action)
 	d["keys"] = k_binds
 	_set_values(d)
+	_saved = values()
 
 
 func save_settings() -> void:
@@ -185,6 +266,7 @@ func save_settings() -> void:
 	for k in d:
 		if k != "keys":
 			cfg.set_value(SECTION, k, d[k])
+	cfg.set_value(SECTION, "fullscreen", display_mode == MODE_FULLSCREEN)  # 옛 빌드 호환용 (화면 모드의 전체 화면 여부)
 	if cfg.has_section_key(SECTION, "bgm_on"):
 		cfg.erase_section_key(SECTION, "bgm_on")  # v1 값 (SND-04 로 없앰)
 	if cfg.has_section(KEY_SECTION):
@@ -193,3 +275,4 @@ func save_settings() -> void:
 		cfg.set_value(KEY_SECTION, action, keys[action])
 	cfg.set_value(SECTION, "keys_version", KeyBindings.VERSION)
 	cfg.save(path)
+	_saved = values()

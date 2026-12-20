@@ -21,11 +21,11 @@ func test_zero_volume_is_silent_and_full_is_zero_db() -> void:
 
 func test_sanitize_fixes_out_of_range_values() -> void:
 	var s := SettingsService.sanitize({"window_size": 9, "max_fps": 75, "bgm_volume": 3.0, "language": "fr"})
-	expect(s["window_size"] == 2, "window size index clamped")
+	expect(s["window_size"] == 5, "window size index clamped to the last 16:9 choice")
 	expect(s["max_fps"] == 60, "unknown fps falls back to 60")
 	expect(s["bgm_volume"] == 1.0, "volume clamped")
 	expect(s["language"] == "ko", "unknown language falls back to ko")
-	expect(SettingsService.FPS_CHOICES == [30, 60, 144], "fps choices 30 / 60 / 144")
+	expect(SettingsService.FPS_CHOICES == [30, 60, 120, 144, 0], "fps choices 30 / 60 / 120 / 144 / unlimited(0)")
 
 
 func test_buses_exist() -> void:
@@ -54,14 +54,15 @@ func test_apply_save_load_roundtrip_and_panel_draft() -> void:
 	panel.set_draft_value("language", "en")
 	panel._draft["keys"]["interact"] = KEY_C  # 키는 화면에서 못 바꾼다. 저장 경로만 확인
 	panel.apply()
-	expect(svc.max_fps == 144 and Engine.max_fps == 144, "applied fps")
+	expect(svc.max_fps == 144 and Engine.max_fps == SettingsService.effective_max_fps(svc.vsync, 144), "applied fps (vsync on: engine uncapped)")
 	expect(TranslationServer.get_locale().begins_with("en"), "locale switched")
 	expect(TranslationServer.translate("설정") == "Settings", "english text for menu")
 	svc.load_settings()
 	expect(svc.max_fps == 144 and svc.keys["interact"] == KEY_C, "values survive save and reload")
-	# 기본값으로: 사본만 기본값, 적용해야 반영
+	# 기본값으로: 현재 탭 (화면) 의 사본만 기본값, 적용해야 반영. 키 설정은 이 탭이 건드리지 않는다
 	panel.reset_defaults()
-	expect(panel.draft()["keys"] == KeyBindings.defaults(), "defaults reset keys in draft")
+	expect(panel.draft()["max_fps"] == SettingsService.defaults()["max_fps"], "screen tab reset in draft")
+	expect(panel.draft()["keys"]["interact"] == KEY_C, "keys untouched by a per-tab reset")
 	expect(svc.max_fps == 144, "defaults not applied until apply")
 	panel.queue_free()
 	svc.apply_values(before)
@@ -158,7 +159,7 @@ func test_fail_sound_only_on_failed_quest() -> void:
 
 func test_wrong_types_in_file_fall_back_to_defaults() -> void:
 	var s := SettingsService.sanitize({"fullscreen": "false", "vsync": 3, "max_fps": "144", "bgm_volume": NAN, "sfx_volume": "x", "keys": "bad"})
-	expect(s["fullscreen"] == false and s["vsync"] == true, "non-bool values fall back")
+	expect(s["display_mode"] == SettingsService.MODE_WINDOWED and s["vsync"] == true, "non-bool values fall back")
 	expect(s["max_fps"] == 60, "string fps falls back")
 	expect(s["bgm_volume"] == 0.8 and s["sfx_volume"] == 0.8, "NaN and string volume fall back")
 	expect(s["keys"] == KeyBindings.defaults(), "non-dict keys fall back")
@@ -217,7 +218,7 @@ func test_ctrl_tab_switches_tabs() -> void:
 	expect(panel.current_tab() == 1, "next tab")
 	panel.next_tab(-1)
 	panel.next_tab(-1)
-	expect(panel.current_tab() == 3, "wraps backwards")
+	expect(panel.current_tab() == 2, "wraps backwards to the controls tab")
 	panel.cancel()
 	panel.queue_free()
 
@@ -235,3 +236,137 @@ func test_going_to_main_menu_clears_quest() -> void:
 	expect(not root.get_node("BgmService").quest_active(), "siren stops when the quest is cleared")
 	expect(FileAccess.get_file_as_string("res://scripts/ui/pause_menu.gd").contains("DungeonManager.quests.quest = null"), "go_to_menu clears the quest")
 	menu.free()
+
+
+func test_unlimited_and_120_fps_are_kept() -> void:
+	expect(SettingsService.sanitize({"max_fps": 0})["max_fps"] == 0, "unlimited (0) is kept")
+	expect(SettingsService.sanitize({"max_fps": 120})["max_fps"] == 120, "120 fps is kept")
+	expect(SettingsService.sanitize({"max_fps": 75})["max_fps"] == 60, "other values fall back to 60")
+
+
+func test_legacy_fullscreen_flag_migrates_to_display_mode() -> void:
+	expect(SettingsService.mode_from_saved({"fullscreen": true}) == SettingsService.MODE_FULLSCREEN, "old fullscreen=true -> fullscreen")
+	expect(SettingsService.mode_from_saved({"fullscreen": false}) == SettingsService.MODE_WINDOWED, "old fullscreen=false -> windowed")
+	expect(SettingsService.mode_from_saved({}) == SettingsService.MODE_WINDOWED, "missing value -> windowed")
+	expect(SettingsService.mode_from_saved({"display_mode": 2, "fullscreen": true}) == SettingsService.MODE_BORDERLESS, "display_mode wins over the old flag")
+	expect(SettingsService.mode_from_saved({"display_mode": "x"}) == SettingsService.MODE_WINDOWED, "wrong type falls back to windowed")
+
+
+func test_resolution_candidates_fit_the_screen() -> void:
+	expect(SettingsService.window_sizes_fitting(Vector2i(1920, 1080)) == [0, 1, 2, 3], "1080p screen shows up to 1600x900")
+	expect(SettingsService.window_sizes_fitting(Vector2i(1280, 720)) == [0], "720p screen shows only 1280x720")
+	expect(SettingsService.window_sizes_fitting(Vector2i(3840, 2160)).size() == 6, "4K screen shows every choice")
+	for s in SettingsService.WINDOW_SIZES:
+		expect(is_equal_approx(float(s.x) / float(s.y), 16.0 / 9.0) or s == Vector2i(1536, 864), "choice %s is 16:9" % s)
+
+
+func test_screen_change_is_only_mode_or_resolution() -> void:
+	var base := {"display_mode": 0, "window_size": 1, "max_fps": 60, "vsync": true}
+	expect(not SettingsService.is_screen_change(base, base.merged({"max_fps": 144, "vsync": false}, true)), "fps / vsync alone needs no confirm")
+	expect(SettingsService.is_screen_change(base, base.merged({"display_mode": 1}, true)), "mode change needs confirm")
+	expect(SettingsService.is_screen_change(base, base.merged({"window_size": 2}, true)), "resolution change needs confirm")
+
+
+func test_vsync_on_lets_vsync_govern_and_keeps_user_fps() -> void:
+	expect(SettingsService.effective_max_fps(true, 30) == 0, "vsync on: engine cap is off")
+	expect(SettingsService.effective_max_fps(false, 30) == 30, "vsync off: user fps is used")
+	expect(SettingsService.effective_max_fps(false, 0) == 0, "vsync off + unlimited is unlimited")
+
+
+func test_volume_edges_map_to_db() -> void:
+	expect(SettingsService.volume_to_db(0.0) <= -80.0, "0% is silent")
+	expect(is_equal_approx(SettingsService.volume_to_db(1.0), 0.0), "100% is 0 dB")
+	expect(SettingsService.volume_to_db(0.01) > -80.0, "1% is audible")
+	expect(SettingsService.volume_to_db(0.99) < 0.0, "99% is slightly below 0 dB")
+
+
+func test_screen_change_waits_for_confirm_and_rejects_back() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.set_draft_value("display_mode", SettingsService.MODE_FULLSCREEN)
+	panel.apply()
+	expect(panel.screen_confirm_pending(), "screen change waits for confirmation")
+	expect(svc.display_mode == SettingsService.MODE_FULLSCREEN, "change is applied temporarily")
+	expect(svc.saved_values()["display_mode"] == SettingsService.MODE_WINDOWED, "but not saved yet")
+	panel._reject_screen(false)
+	expect(not panel.screen_confirm_pending(), "reject ends the wait")
+	expect(svc.display_mode == SettingsService.MODE_WINDOWED, "reject restores the previous mode")
+	expect(panel.is_dirty(), "draft is kept so it can be applied again")
+	panel.queue_free()
+	svc.path = old_path
+
+
+func test_screen_confirm_saves_and_timeout_restores() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.set_draft_value("window_size", 4)
+	panel.apply()
+	panel._confirm_screen()
+	expect(svc.saved_values()["window_size"] == 4, "confirm saves the resolution")
+	expect(not panel.is_dirty(), "after confirm nothing is pending")
+	panel.set_draft_value("window_size", 2)
+	panel.apply()
+	for i in SettingsPanel.CONFIRM_SECONDS:
+		panel._on_screen_tick()
+	expect(not panel.screen_confirm_pending(), "15 seconds without confirm ends the wait")
+	expect(svc.window_size == 4, "timeout restores the saved resolution")
+	expect(svc.saved_values()["window_size"] == 4, "timeout does not save")
+	panel.queue_free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_fps_only_change_needs_no_confirm() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.set_draft_value("max_fps", 120)
+	panel.apply()
+	expect(not panel.screen_confirm_pending(), "fps change applies at once")
+	expect(svc.saved_values()["max_fps"] == 120, "fps change is saved")
+	panel.queue_free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+
+
+func test_tab_reset_touches_only_current_tab() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.set_draft_value("max_fps", 144)
+	panel.set_draft_value("sfx_volume", 0.25)
+	panel.next_tab(1)
+	panel.reset_defaults()
+	expect(panel.draft()["sfx_volume"] == SettingsService.defaults()["sfx_volume"], "sound tab resets sound")
+	expect(panel.draft()["max_fps"] == 144, "other tabs keep their draft")
+	panel.cancel()
+	panel.queue_free()
+
+
+func test_preview_stops_when_panel_closes() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	panel.next_tab(1)
+	panel._toggle_preview()
+	expect(panel._preview_on, "preview starts")
+	panel._toggle_preview()
+	expect(not panel._preview_on and panel._preview_timer.is_stopped(), "second press stops it at once")
+	panel._toggle_preview()
+	panel.cancel()
+	expect(not panel._preview_on and panel._preview_timer.is_stopped(), "closing stops the preview")
+	panel.queue_free()
