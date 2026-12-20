@@ -168,15 +168,21 @@ func test_d05_gameover_path_sets_run_state() -> void:
 	_stop_debug_room()
 
 
-func test_qa01_village_sale_timer_frozen_only_while_held() -> void:
+func test_qa01_village_sale_timer_follows_auto_events() -> void:
 	_start_debug_room()
 	ui._open_village()
 	var v = ui.village
 	expect(v.state == VillageFlow.State.SELL, "village sale is open (state %s)" % str(v.state))
 	v.time_left = 10.0
-	_run_frames(20, 0.5)  # 정지 중 10초: 차감 없음
-	expect(v.state == VillageFlow.State.SELL and is_equal_approx(v.time_left, 10.0), "held: sale timer frozen (left %.2f)" % v.time_left)
+	_run_frames(20, 0.5)  # 정지 · 자동 끔: 차감 없음
+	expect(v.state == VillageFlow.State.SELL and is_equal_approx(v.time_left, 10.0), "held + auto off: sale timer frozen (left %.2f)" % v.time_left)
 	DebugClock.set_held(false)
-	_run_frames(4, 0.5)  # 재개: 정상 차감
-	expect(v.time_left < 10.0, "resumed: sale timer counts down (left %.2f)" % v.time_left)
+	_run_frames(4, 0.5)  # 재개 + 자동 끔: 여전히 차감 없음
+	expect(v.state == VillageFlow.State.SELL and is_equal_approx(v.time_left, 10.0), "resumed + auto off: sale timer still frozen (left %.2f)" % v.time_left)
+	DebugClock.auto_events = true
+	_run_frames(4, 0.5)  # 재개 + 자동 켬: 정상 차감
+	expect(v.time_left < 10.0, "resumed + auto on: sale timer counts down (left %.2f)" % v.time_left)
+	v.time_left = 0.5
+	_run_frames(2, 0.5)  # 자동 켬: 시간이 다 되면 자동 종료 허용
+	expect(v.state != VillageFlow.State.SELL, "resumed + auto on: sale ends automatically at zero")
 	_stop_debug_room()
