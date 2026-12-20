@@ -567,6 +567,8 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	if rows != _shown_quest_text:
 		_shown_quest_text = rows
 		_quest_text.text = rows
+	if tutorial_mode:
+		_quest_box.reset_size()  # 제목과 게이지를 다시 표시한 뒤 전체 내용에 맞춘다
 
 
 func _name(kind: String) -> String:
@@ -1461,7 +1463,6 @@ func _use_plain_quest_look(plain: bool) -> void:
 		_quest_text.custom_minimum_size = Vector2(168, 0)
 		_quest_text.remove_theme_font_size_override("normal_font_size")
 		_quest_text.remove_theme_font_size_override("bold_font_size")
-		_quest_box.reset_size()  # 폭 254 → 184 로 줄 때 창 크기도 다시 맞춘다
 	else:
 		_quest_box.position = Vector2(1008, 76)
 		_quest_box.custom_minimum_size = Vector2(254, 142)
