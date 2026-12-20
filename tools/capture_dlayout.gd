@@ -36,7 +36,7 @@ func _process(_delta: float) -> bool:
 				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 			elif _quest == "urgent":
 				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
-	if _frames == WAIT_FRAMES - 5 and _bg_only and _room != null:
+	if _bg_only and _room != null and _frames >= WAIT_FRAMES - 5:
 		_hide_objects(_room)
 	if _frames == WAIT_FRAMES:
 		var img := root.get_texture().get_image()
@@ -46,18 +46,24 @@ func _process(_delta: float) -> bool:
 	return false
 
 
-## 배경만 남긴다: 바닥 · 벽 (TextureRect · StaticBody2D · Sprite2D) 외 자식과 UI 레이어를 숨긴다
+## 배경만 남긴다: 이름 없는 바닥 · 벽 · 모서리 (@ 로 시작하는 TextureRect · StaticBody2D · Sprite2D) 만 남기고 나머지 자식과 UI 레이어를 숨긴다
 func _hide_objects(room: Node) -> void:
-	for c in room.get_children():
+	for sh in room.shelves:
+		sh.visible = false
+	# 바닥 · 벽 · 모서리 (room 의 직계 자식 중 @ 이름의 TextureRect · StaticBody2D · Sprite2D) 만 남기고 모든 것을 숨긴다
+	for c in room.find_children("*", "", true, false):
 		if c is CanvasLayer:
 			c.visible = false
-		elif c is CanvasItem and not (c is TextureRect or c is StaticBody2D or c is Sprite2D):
-			c.visible = false
-	for c in root.find_children("*", "CanvasLayer", true, false):
-		c.visible = false
+		elif c is CanvasItem:
+			var keep: bool = c.get_parent() == room and c.name.begins_with("@") and (c is TextureRect or c is StaticBody2D or c is Sprite2D)
+			c.visible = keep
+	# 벽 충돌 자식의 그림은 벽 본체에 붙어 있으므로 다시 켠다
 	for c in room.get_children():
-		if c.name.begins_with("DungeonUi") or c.name.begins_with("Inventory"):
-			c.visible = false
+		if c.name.begins_with("@") and c is StaticBody2D:
+			c.visible = true
+			for k in c.get_children():
+				if k is CanvasItem:
+					k.visible = true
 
 
 func _find_room(n: Node) -> Node:
