@@ -22,7 +22,7 @@ func _setup() -> void:
 	ItemManager.reset_run()
 	ItemManager.floor_blocked = blocked
 	ItemManager.bag_size = 24
-	room.player.position = Vector2(260, 380)
+	room.player.position = Vector2(260, 300)
 
 
 func _resume() -> void:
@@ -89,7 +89,7 @@ func test_m03_movement_pickup_stop_and_wall() -> void:
 	_setup()
 	var base_levels := MetaService.levels
 	MetaService.levels = {"pickup_skill": 1}
-	room.player.position = Vector2(240, 380)
+	room.player.position = Vector2(240, 300)
 	Input.action_press("move_right")
 	var start := room.player.position
 	for i in 128:
@@ -106,7 +106,7 @@ func test_m03_movement_pickup_stop_and_wall() -> void:
 	var stopped := _spawn(AXE, Vector2(40, 0))
 	room._click_pick(stopped)
 	expect(stopped.state == ItemInstance.State.INCOMING, "stopping resets extended range")
-	room.player.position = Vector2(25, 380)
+	room.player.position = Vector2(25, 300)
 	Input.action_press("move_left")
 	for i in 128:
 		await tree.physics_frame
@@ -158,7 +158,7 @@ func test_d02_d03_real_deliveries_consumption_and_failure() -> void:
 	_quest()
 	var sp := EconomyManager.run_sp
 	expect(_deliver(delivered) == 1 and delivered.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 3, "real delivery succeeds and pays once")
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	var far := _spawn(AXE, Vector2(38, 0))
 	for index in 3:
 		_spawn(AXE, Vector2(0, 35))
@@ -170,7 +170,7 @@ func test_d02_d03_real_deliveries_consumption_and_failure() -> void:
 	_quest()
 	delivered = _carry()
 	_deliver(delivered)
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	expect(_pick_batch(3, false) == 1, "carrying after the request starts does not give D02")
 	_tick_player(4.99)
 	far = _spawn(AXE, Vector2(38, 0))
@@ -206,7 +206,7 @@ func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
 	_quest()
 	DungeonManager._process(10.0)
 	expect(_deliver(delivery) == 1, "delivery at exact half time")
-	room.player.position = Vector2(260, 380)
+	room.player.position = Vector2(260, 300)
 	var ores: Array[ItemInstance] = []
 	for index in 7:
 		ores.append(_carry(ORE))
@@ -226,23 +226,23 @@ func test_d07_streak_break_save_restore_and_independent_rewards() -> void:
 	var delivered := _carry()
 	_quest()
 	_deliver(delivered)
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	expect(_pick_batch(7) == 1, "one delivery gives no D07 bonus")
 	_quest()
 	DungeonManager._process(20.1)
 	var sp := EconomyManager.run_sp
 	for index in 2:
-		room.player.position = Vector2(255, 380)
+		room.player.position = Vector2(255, 300)
 		delivered = _carry()
 		_quest()
 		expect(_deliver(delivered) == 1, "consecutive actual deliveries")
 		if index == 0:
-			room.player.position = Vector2(255, 380)
+			room.player.position = Vector2(255, 300)
 			expect(_pick_batch(7) == 1, "timeout breaks the previous streak")
 	expect(EconomyManager.run_sp == sp + 6, "delivery SP paid exactly twice")
 	SaveService.save_point("village_clear")
 	_resume()
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	expect(_pick_batch(7, false) == 7, "saved D07 pickup charge is restored and gives exactly six extra")
 	var fresh_id: int = ItemManager.carried_ids.back()
 	expect(_pick_batch(7) == 1, "D07 pickup only fires once")
@@ -313,7 +313,7 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	_deliver(sword)
 	_deliver(armor)
 	expect(sword.state == ItemInstance.State.SOLD and armor.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 2, "fixed-ID request settles once")
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	expect(_pick_batch(5, false) == 4, "pre-carried fixed-ID items give D02 via real next Space pickup")
 	_quest()
 	DungeonManager.spawn_quest_now({"quantity": 99, "time_limit": 20, "sp": 3, "potion": "potion_hp"})
@@ -322,7 +322,7 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	expect(DungeonManager.quests.is_active(), "queued request activates after timeout and unavailable request")
 	var item: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
 	expect(_deliver(item) == 1, "queued request actually completes")
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	expect(_pick_batch(6) == 4, "previous failed requests neither erase the new D02 qualification nor count toward D07")
 	_teardown()
 
@@ -340,7 +340,7 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 	var sp := EconomyManager.run_sp
 	for battle in [flow.midboss_battles[0], flow.battle_total]:
 		flow.state = DungeonFlow.State.READY
-		room.player.position = Vector2(255, 380)
+		room.player.position = Vector2(255, 300)
 		for index in 8:
 			_carry(potion)
 		flow.battle_index = int(battle) - 1
@@ -357,7 +357,7 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 		expect(quest.status == Quest.Status.SUCCESS, "actual boss-class request is fulfilled using the portal")
 		sp += quest.reward_sp
 		expect(EconomyManager.run_sp == sp, "one SP settlement per boss request")
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	for id in ItemManager.carried_ids.duplicate():
 		ItemManager.mark_sold(ItemManager.items[id])
 	var before_pick: int = EconomyManager.v22_counts["pick"]
@@ -380,7 +380,7 @@ func test_d03_persists_only_remaining_duration_through_sleep_resume() -> void:
 	room.growth._request_skip()
 	_resume()
 	expect(DungeonManager.flow.state == DungeonFlow.State.SLEEP, "actual sleep checkpoint restored")
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	var far := _spawn(AXE, Vector2(38, 0))
 	room._click_pick(far)
 	expect(far.state == ItemInstance.State.CARRIED, "earned D03 range is usable after sleep checkpoint restore")
@@ -402,7 +402,7 @@ func test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap() -> void:
 	_deliver(delivered)
 	SaveService.save_point("village_clear")
 	_resume()
-	room.player.position = Vector2(255, 380)
+	room.player.position = Vector2(255, 300)
 	var other_shelf: StorageFacility = room.shelves[1]
 	ItemManager.floor_into(_spawn(ORE), other_shelf.state, 0)
 	ItemManager.floor_into(_spawn(ORE), other_shelf.state, 1)

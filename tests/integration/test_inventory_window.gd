@@ -50,7 +50,7 @@ func test_pick_mode_rules() -> void:
 func test_e_opens_bag_mode_away_from_shelf_and_closes() -> void:
 	var room = _room()
 	await _frames(3)
-	room.player.position = Vector2(600, 330)  # 선반 · 전달구역에서 먼 곳
+	room.player.position = Vector2(600, 300)  # 선반 · 전달구역에서 먼 곳
 	await _frames(2)
 	await _key(KEY_E)
 	expect(room.inventory_open(), "E opens the window")
@@ -66,7 +66,7 @@ func test_esc_opens_menu_and_e_closes_window() -> void:
 	# ESC 는 메뉴 (창을 닫지 않는다). 창을 닫는 키는 E 뿐
 	var room = _room()
 	await _frames(3)
-	room.player.position = Vector2(600, 330)
+	room.player.position = Vector2(600, 300)
 	await _frames(2)
 	await _key(KEY_E)
 	await _key(KEY_ESCAPE)
@@ -83,7 +83,7 @@ func test_esc_opens_menu_and_e_closes_window() -> void:
 func test_bag_slots_show_carried_icons_in_pick_order() -> void:
 	var room = _room()
 	await _frames(3)
-	room.player.position = Vector2(600, 330)
+	room.player.position = Vector2(600, 300)
 	ItemManager.bag_size = 4
 	var a := _carry(room, "res://data/items/sword.tres")
 	var b := _carry(room, "res://data/items/potion_hp.tres")
@@ -113,7 +113,7 @@ func test_e_at_shelf_opens_shelf_mode_and_locks() -> void:
 func test_bag_mode_switches_to_shelf_when_arriving() -> void:
 	var room = _room()
 	await _frames(3)
-	room.player.position = Vector2(600, 330)
+	room.player.position = Vector2(600, 300)
 	await _frames(2)
 	await _key(KEY_E)
 	expect(room.inventory.mode == InventoryMode.Mode.BAG, "starts in bag mode")
@@ -127,7 +127,7 @@ func test_bag_mode_switches_to_shelf_when_arriving() -> void:
 func test_bag_mode_can_pick_up() -> void:
 	var room = _room()
 	await _frames(3)
-	room.player.position = Vector2(600, 330)
+	room.player.position = Vector2(600, 300)
 	var it = room.add_item(load("res://data/items/egg.tres"), Vector2(560, 505))
 	await _frames(2)
 	await _key(KEY_E)
@@ -248,7 +248,7 @@ func test_click_on_empty_space_clears_plain_selection() -> void:
 
 
 func _open_bag_with(room, paths: Array) -> Array:
-	room.player.position = Vector2(600, 330)
+	room.player.position = Vector2(600, 300)
 	ItemManager.bag_size = 5
 	var out := []
 	for p in paths:
@@ -596,7 +596,7 @@ func test_layout_without_side_columns() -> void:
 	expect(room.find_child("ItemListPanel", true, false) == null, "no item list column")
 	expect(not ("list_panel" in room), "room has no list panel")
 	var map: Rect2 = WorldView.MAP_SCREEN
-	expect(map.size.x >= 1200 and map.size.y >= 540, "map fills the screen: %s" % map)
+	expect(map.size.x >= 1200 and map.size.y >= 480, "map fills the screen: %s" % map)
 	expect(map.encloses(InventoryWindow.SHELF_RECT) and map.intersects(InventoryWindow.PANEL_RECT), "windows float over the map")
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 	await _frames(3)

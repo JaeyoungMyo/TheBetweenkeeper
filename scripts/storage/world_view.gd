@@ -6,20 +6,20 @@ extends RefCounted
 ## D안 시험 배율 (단일 설정 지점). 125% 는 아직 배치가 없어 옵션으로 열지 않는다
 const TRIAL_ZOOM := 1.5
 ## 화면(1280x720 논리 뷰포트) 위의 맵 영역. 기존 방 ROOM 과 같은 값
-const MAP_SCREEN := Rect2(24, 24, 1232, 600)
+const MAP_SCREEN := Rect2(24, 48, 1232, 488)
 ## D안 축소 월드 논리 크기 (1232 / 1.5 x 600 / 1.5)
-const D_WORLD := Rect2(0, 0, 821.3333, 400.0)
+const D_WORLD := Rect2(0, 0, 821.3333, 325.3333)
 ## 기존 100% 방 (선반 · 포탈 · 입고 좌표 원본)
 const CLASSIC_ROOM := Rect2(24, 24, 1232, 600)
 const CLASSIC_SHELVES := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180), Vector2(470, 330), Vector2(640, 330), Vector2(810, 330)]
 const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 ## D안 150% 초안 (보고서 2-3 과 같은 값). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
-const D_SHELVES := [Vector2(318, 67), Vector2(501, 67), Vector2(135, 67), Vector2(684, 67), Vector2(60, 220), Vector2(761, 220)]
-const D_DELIVERY := Rect2(350.67, 268, 120, 120)
-const D_PLAYER := Vector2(410.67, 190)
+const D_SHELVES := [Vector2(318, 60), Vector2(501, 60), Vector2(135, 60), Vector2(684, 60), Vector2(60, 200), Vector2(761, 200)]
+const D_DELIVERY := Rect2(350.67, 190, 120, 120)
+const D_PLAYER := Vector2(410.67, 160)
 ## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽 (선반 · 포탈 · 벽과 겹치지 않게 임시 산정)
-const D_INTAKE := [Rect2(130, 125, 200, 135), Rect2(491, 125, 200, 135)]
+const D_INTAKE := [Rect2(120, 118, 210, 60), Rect2(491, 118, 210, 60)]
 
 
 ## 실행 옵션으로 D안 시험 화면을 켠다

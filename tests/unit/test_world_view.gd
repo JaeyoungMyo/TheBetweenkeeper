@@ -5,7 +5,7 @@ extends TestBase
 func test_d_layout_is_the_default() -> void:
 	expect(WorldView.d_layout(), "150% D layout is the default")
 	expect(WorldView.zoom() == 1.5, "zoom is 1.5")
-	expect(WorldView.room() == WorldView.D_WORLD, "room is the 821 x 400 trial world")
+	expect(WorldView.room() == WorldView.D_WORLD, "room is the 821 x 325 trial world")
 	expect(WorldView.delivery_zone() == WorldView.D_DELIVERY, "portal uses the D layout")
 	expect(WorldView.player_start() == WorldView.D_PLAYER, "player starts at the D layout point")
 	expect(WorldView.shelf_positions().size() == 6, "six shelf slots")
@@ -18,9 +18,9 @@ func test_classic_reference_values_are_kept() -> void:
 
 func test_logical_size_for_trial_zoom() -> void:
 	var s := WorldView.logical_size(1.5)
-	expect(absf(s.x - 821.333) < 0.01 and absf(s.y - 400.0) < 0.01, "150%% world is about 821 x 400: %s" % s)
+	expect(absf(s.x - 821.333) < 0.01 and absf(s.y - 325.333) < 0.01, "150%% world is about 821 x 325: %s" % s)
 	var s125 := WorldView.logical_size(1.25)
-	expect(absf(s125.x - 985.6) < 0.01 and absf(s125.y - 480.0) < 0.01, "125%% world is 985.6 x 480: %s" % s125)
+	expect(absf(s125.x - 985.6) < 0.01 and absf(s125.y - 390.4) < 0.01, "125%% world is 985.6 x 390.4: %s" % s125)
 
 
 func test_round_trip_is_exact_for_each_zoom() -> void:

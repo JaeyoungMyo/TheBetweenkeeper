@@ -15,7 +15,7 @@ func _room() -> void:
 	var blocked := ItemManager.floor_blocked.duplicate()
 	ItemManager.reset_run()
 	ItemManager.floor_blocked = blocked
-	room.player.position = Vector2(260, 380)
+	room.player.position = Vector2(260, 300)
 
 
 func _key(code: Key, type := true) -> void:
