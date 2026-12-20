@@ -370,3 +370,42 @@ func test_preview_stops_when_panel_closes() -> void:
 	panel.cancel()
 	expect(not panel._preview_on and panel._preview_timer.is_stopped(), "closing stops the preview")
 	panel.queue_free()
+
+
+func test_fixed_layout_coordinates_match_brief() -> void:
+	var panel := SettingsPanel.new()
+	var r: Dictionary = panel.layout_rects()
+	expect(r["title"] == Rect2(60, 25, 145, 52), "title rect (R01 § 2)")
+	expect(r["tab_0"] == Rect2(220, 30, 180, 48) and r["tab_1"] == Rect2(418, 30, 180, 48) and r["tab_2"] == Rect2(615, 30, 180, 48), "tab rects x=220/418/615")
+	expect(r["panel"] == Rect2(38, 96, 888, 476), "left content panel rect")
+	expect(r["side"] == Rect2(941, 96, 307, 476), "right description panel rect")
+	expect(r["reset"] == Rect2(40, 614, 210, 58), "reset button rect")
+	expect(r["cancel"] == Rect2(854, 614, 188, 58), "cancel button rect")
+	expect(r["apply"] == Rect2(1060, 614, 188, 58), "apply button rect")
+	panel.free()
+
+
+func test_key_roles_follow_default_bindings() -> void:
+	var roles := {}
+	for k in SettingsVisuals.key_roles(KeyBindings.defaults()):
+		roles[int(k["code"])] = k["role"]
+	for code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		expect(roles[code] == "move", "move key %s" % code)
+	expect(roles[KEY_SPACE] == "action" and roles[KEY_E] == "action" and roles[KEY_SHIFT] == "action", "space / E / shift are actions")
+	for code in [KEY_1, KEY_2, KEY_3, KEY_4]:
+		expect(roles[code] == "skill", "magic key %s" % code)
+	for code in [KEY_ESCAPE, KEY_R, KEY_ENTER]:
+		expect(roles[code] == "menu", "menu key %s" % code)
+	expect(roles[KEY_TAB] == "ui", "tab is ui focus")
+	expect(roles[KEY_T] == "" and roles[KEY_F1] == "", "unused keys have no role")
+
+
+func test_rects_do_not_move_between_tabs() -> void:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	var before: Dictionary = panel.layout_rects()
+	panel.next_tab(2)
+	expect(panel.current_tab() == 2, "controls tab selected")
+	expect(panel.layout_rects() == before, "rects do not move between tabs")
+	panel.queue_free()

@@ -33,7 +33,7 @@
 | 저장 안전 쓰기 · 복구 (TECH-001) | `SafeStore` (`commit`, `resolve`, `retire`, `preserve_unsupported`, `writing_of`, `copying_of`, `_claim` (빈 작업 슬롯 선택, 기존 파일 보존), `is_work_slot`, 판 정리 (`abandon_run`, `_finish_settlement`) 는 작업 슬롯을 읽지도 지우지도 않음: 새 쓰기 작업 파일 · 복사 작업 파일은 복구 후보가 아님) | `SaveService` (`settle_run`, `settle_complete`, `recover_settlement`, `abandon_run`, `main_blocked`), `MetaService` (`save_meta`, `load_meta`) | `dungeon_ui.gd` (`_bank_run`), `pause_menu.gd` (`can_resume`: 정산 기록 상태가 none 일 때만 계속하기 허용), `main_menu.gd` |
 | 새 게임 확인 (UX-001) | `NewGameConfirm` | `main_menu.gd` (`_new_game`, `_start_new_game`) | — |
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
-| 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `pause_menu.gd` |
+| 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `settings_visuals.gd` (아이콘 · 키보드 · 마우스 그림), `pause_menu.gd` |
 
 ## 신호 (DungeonManager → 화면)
 

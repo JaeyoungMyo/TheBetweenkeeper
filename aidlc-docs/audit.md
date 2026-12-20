@@ -7325,3 +7325,9 @@ git diff --check 실행.
 **User Input**: 중앙 지시: 클리어 4초 유지, 복구 시 획득 연출 생략, 게임오버 규칙 현행 유지, 전체 회귀 및 저장 실패 경로 검증, 잔여 항목 INTEGRATED-QA-01 이관, 결과보고서 제출 및 병합 승인 요청
 **AI Response**: `recover_settlement` 진입 시 획득 목록 초기화 (복구는 연출 생략). 자동 테스트 2건 추가 (메타 저장 불가 경로로 정산 실패 시 지급 · 목록 없음, 복구 시 목록 없음). 전체 회귀 798건 실패 0. 클리어 4초 · 게임오버 규칙 · 관련 파일 변경 없음. 실제 플레이 항목은 INTEGRATED-QA-01 이관. master 병합은 중앙 승인 대기.
 **Context**: 작업 브랜치 claude/nifty-ptolemy-vxumr2. 결과보고서 aidlc-docs/reports/FRAGMENT-01-02_결과보고서.md.
+
+## SETTINGS-UI-01-R01 설정 UI 재작업 (0.21.0 유지, 2026-12-20)
+**Timestamp**: 2026-12-20
+**User Input**: 중앙 지시 R01: 기존 납품 FAIL. 공통 좌표 고정 레이아웃, 우측 설명 패널, 화면 탭 5행, 사운드 탭 3행 + 미리 듣기, 조작 탭 키보드 · 마우스 시각화 및 키-기능 매핑, 캡처 · 비교 자료, audit 보완
+**AI Response**: 설정창을 1280×720 고정 무대로 재구성 (제목 · 탭 · 좌측 패널 · 우측 패널 · 하단 버튼 좌표는 시안 표 그대로). 조작 탭은 실제 기본 키 (`KeyBindings.DEFAULTS`) 에서 역할을 계산해 키캡 배열 · 범례를 그리고, 마우스 좌클릭 · 드래그는 코드 (`storage_room.gd`, `item_slot.gd`) 를 확인해 표시. 우클릭은 코드에 처리가 없어 표시하지 않음. 벡터 아이콘은 `scripts/ui/settings_visuals.gd` 에 그림. 설정 테스트 30건 (좌표 · 키 역할 · 탭 간 자리 불변 신규).
+**Context**: 작업 브랜치 claude/focused-ptolemy-25vybo. 결과보고서 SETTINGS-UI-01-R01 보고서 (zip). 16:9 비율 검은 여백은 캡처 환경 문제로 검증 실패 → 미검증.
