@@ -3,8 +3,12 @@
 class_name WorldView
 extends RefCounted
 
-## D안 시험 배율 (단일 설정 지점). 125% 는 아직 배치가 없어 옵션으로 열지 않는다
+## 기준 배율 (배치 좌표 D_* 가 계산된 배율). 실제 배율은 current_zoom (125 / 135 / 150)
 const TRIAL_ZOOM := 1.5
+## 현재 배율. 기본은 150%. 캡처 · 비교용으로만 바꾼다 (FLOOR-WALL-01 B06 줌 비교)
+static var current_zoom: float = TRIAL_ZOOM
+## 배치 기준 원점 보정 (기준 배율에서 옛 맵 원점 24,48 과 같은 화면 위치를 유지하도록 논리 좌표로 환산)
+const REF_OFFSET := Vector2(16, 32)
 ## 창고 전체 화면 영역 (0~1280 x 0~560). 용사 영역은 제외
 const STORAGE_SCREEN := Rect2(0, 0, 1280, 560)
 ## 화면(1280x720 논리 뷰포트) 위의 맵 영역. 기존 방 ROOM 과 같은 값
@@ -30,46 +34,65 @@ static func d_layout() -> bool:
 	return true  # 대표 승인 (2026-12-19): 옵션 없이 150% D안을 기본으로 적용
 
 
-## 카메라 배율 (기본 1.0, D안 시험 1.5)
+## 현재 배율 (기본 1.5)
 static func zoom() -> float:
-	return TRIAL_ZOOM
+	return current_zoom
 
 
-## 월드 논리 크기 (화면 맵 영역을 zoom 으로 나눈 값)
+## 기준 배율 좌표 → 현재 배율 논리 좌표. 화면 위치는 배율과 무관하게 같다 (여백 없이 화면 전체를 쓴다)
+static func _ref(p: Vector2) -> Vector2:
+	return (p + REF_OFFSET) * (TRIAL_ZOOM / current_zoom)
+
+
+static func _ref_rect(r: Rect2) -> Rect2:
+	return Rect2(_ref(r.position), r.size * (TRIAL_ZOOM / current_zoom))
+
+
+## 월드 논리 크기 (화면 전체 창고 영역을 zoom 으로 나눈 값)
 static func logical_size(z: float = 1.0) -> Vector2:
-	return MAP_SCREEN.size / z
+	return STORAGE_SCREEN.size / z
 
 
-## 월드 논리 좌표 → 화면 좌표 (맵 원점 24,24 기준)
+## 월드 논리 좌표 → 화면 좌표 (화면 원점 0,0)
 static func to_screen(p: Vector2, z: float = 1.0) -> Vector2:
-	return MAP_SCREEN.position + p * z
+	return p * z
 
 
 ## 화면 좌표 → 월드 논리 좌표
 static func to_world(p: Vector2, z: float = 1.0) -> Vector2:
-	return (p - MAP_SCREEN.position) / z
+	return p / z
 
 
-## 창고 전체 영역을 논리 좌표로 (바닥 레이어 · 외곽 페이드 기준)
+## 창고 전체 영역 (논리). 화면 0~1280 x 0~560 을 그대로 덮는다 (바닥 레이어 · 방 경계)
 static func storage_area() -> Rect2:
-	return Rect2(to_world(STORAGE_SCREEN.position, TRIAL_ZOOM), STORAGE_SCREEN.size / TRIAL_ZOOM)
+	return Rect2(Vector2.ZERO, STORAGE_SCREEN.size / current_zoom)
 
 
 static func room() -> Rect2:
-	return D_WORLD if d_layout() else CLASSIC_ROOM
+	return storage_area() if d_layout() else CLASSIC_ROOM
 
 
 static func shelf_positions() -> Array:
-	return D_SHELVES if d_layout() else CLASSIC_SHELVES
+	if not d_layout():
+		return CLASSIC_SHELVES
+	var out: Array = []
+	for v: Vector2 in D_SHELVES:
+		out.append(_ref(v))
+	return out
 
 
 static func delivery_zone() -> Rect2:
-	return D_DELIVERY if d_layout() else CLASSIC_DELIVERY
+	return _ref_rect(D_DELIVERY) if d_layout() else CLASSIC_DELIVERY
 
 
 static func player_start() -> Vector2:
-	return D_PLAYER if d_layout() else CLASSIC_ROOM.get_center()
+	return _ref(D_PLAYER) if d_layout() else CLASSIC_ROOM.get_center()
 
 
 static func intake_areas() -> Array:
-	return D_INTAKE if d_layout() else CLASSIC_INTAKE
+	if not d_layout():
+		return CLASSIC_INTAKE
+	var out: Array = []
+	for r: Rect2 in D_INTAKE:
+		out.append(_ref_rect(r))
+	return out

@@ -29,6 +29,9 @@ func _initialize() -> void:
 			_extra = int(a.substr(16))
 	var scene_path := "res://scenes/game/game.tscn"
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zoom="):
+			WorldView.current_zoom = float(a.substr(7))
+	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--scene="):
 			scene_path = a.substr(8)
 	var game: Node = load(scene_path).instantiate()
@@ -42,10 +45,6 @@ func _process(_delta: float) -> bool:
 		if _room != null:
 			for i in _extra:
 				_room.add_shelf()
-			if _zoom > 0.0:
-				for cam in root.find_children("*", "Camera2D", true, false):
-					cam.zoom = Vector2(_zoom, _zoom)
-					cam.position = (Vector2(640, 360) - Vector2(24, 48)) / _zoom
 			if _floor_tex != "":
 				var img := Image.load_from_file(_floor_tex)
 				for c in _room.get_children():

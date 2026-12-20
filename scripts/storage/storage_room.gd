@@ -1761,6 +1761,6 @@ func _setup_trial_camera() -> void:
 	cam.top_level = true
 	cam.zoom = Vector2(z, z)
 	# 화면 중심 (640,360) 이 월드 (cx,cy) 가 되도록 해서 월드 (0,0) 이 화면 (24,24) 에 온다
-	cam.position = (Vector2(640, 360) - WorldView.MAP_SCREEN.position) / z
+	cam.position = Vector2(640, 360) / z  # 월드 (0,0) 이 화면 (0,0) 에 온다 (여백 없음)
 	add_child(cam)
 	cam.make_current()
