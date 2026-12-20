@@ -175,6 +175,12 @@ func _build_steps() -> Array:
 		return _p09()
 	if _case == "p09x":
 		return _p09x()
+	if _case == "hud":
+		return _hud()
+	if _case == "hud7":
+		return _hud7()
+	if _case == "hud5":
+		return _hud5()
 	if _case == "size":
 		return [{"op": "call", "fn": func(): print("SIZE window=", DisplayServer.window_get_size(), " vp=", root.get_visible_rect().size, " k=", _k())}]
 	return []
@@ -216,6 +222,11 @@ func _p01() -> Array:
 ## VillageFlow 를 파싱 시점에 참조하면 autoload 전에 컴파일되어 실패하므로, 실행 중에만 상수를 읽는다
 func _vs(n: String) -> int:
 	return int(load("res://scripts/village/village_flow.gd").get_script_constant_map()["State"][n])
+
+
+## DungeonFlow 상수도 실행 중에만 읽는다 (파싱 시점 참조는 autoload 전 컴파일 실패를 부른다)
+func _ds(n: String) -> int:
+	return int(load("res://scripts/dungeon/dungeon_flow.gd").get_script_constant_map()["State"][n])
 
 
 func _dui() -> Node:
@@ -340,7 +351,12 @@ func _p02_drag() -> Array:
 const CAP_IDS := {
 	"p03-b": "cap_normal_delivery", "p04-b": "cap_urgent_success", "p04f-b": "cap_urgent_fail",
 	"P05-a": "cap_reject_spit", "P06-c": "cap_portal_scatter", "P07-d": "cap_village_sale",
-	"P08-b": "cap_six_shelves", "P09-c": "cap_village_end"}
+	"P08-b": "cap_six_shelves", "P09-c": "cap_village_end",
+	"H01": "h01_default", "H02": "h02_normal_request", "H03": "h03_urgent_request", "H05": "h05_village",
+	"H07-floor": "h07_drop_under_skillbar", "I06-drop": "i06_drop_in_hud_area", "H10": "h10_portal_open_with_request",
+	"H09-s1": "h09_shelf1_top", "H09-s2": "h09_shelf2_top", "H09-s3": "h09_shelf3_top",
+	"H13": "h13_urgent_portal_combo", "H08": "h08_bag_open", "H07": "h07_all_skills_unlocked",
+	"I06-icon": "i06_drop_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
 
 
 func _maybe_cap(id: String, ok: bool) -> void:
@@ -713,4 +729,88 @@ func _p09x() -> Array:
 			var h = root.get_viewport().gui_get_hovered_control()
 			print("PTHOVER at ", pt, " hovered=", h)
 			return true})
+	return steps
+
+
+## HUD · 입고 조사 (STEP 07): 실제 입력으로 상태를 만들고, 상태마다 캡처 단계 (H··) 를 통과시켜 화면을 저장한다
+func _hud() -> Array:
+	var steps := []
+	steps.append({"op": "setup", "fn": func():
+		while _room.shelves.size() < 3:
+			_room.add_shelf()})
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	steps.append({"op": "check", "id": "H01", "msg": "일반 플레이 (기본 HUD, 선반 3개)", "fn": func(): return _room.shelves.size() == 3})
+	steps.append({"op": "setup", "fn": func():
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+	steps.append({"op": "check", "id": "H02", "msg": "일반 요청 패널 표시", "fn": func(): return _dm().quests.is_active()})
+	steps.append({"op": "setup", "fn": func():
+		_dm().quests.fail_active()  # 일반 요청을 닫고 긴급 요청을 연다 (상태 전환)
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+	steps.append({"op": "check", "id": "H03", "msg": "긴급 요청 (제목 · 게이지 · 경보)", "fn": func(): return _dm().quests.is_active()})
+	# 바닥 입고 · HUD 간섭: 우하단 액티브 스킬 바 아래 바닥에 떨어뜨린다 (월드 (700,380)).
+	steps.append({"op": "setup", "fn": func():
+		_ctx["floor"] = _room.add_item(load("res://data/items/egg.tres"), Vector2(700, 380))
+		_ctx["floor_pos0"] = Vector2(700, 380)})
+	steps.append({"op": "check", "id": "I06-drop", "msg": "월드 (700,380) 바닥 아이템 (스킬 바 화면 영역 안) 이 입고 금지로 밀리지 않는다 (금지 영역 실제 적용 여부)", "fn": func(): return _ctx["floor"].world_position.distance_to(_ctx["floor_pos0"]) < 1.0})
+	steps.append({"op": "check", "id": "H07-floor", "msg": "우하단 HUD 가 바닥 아이템을 가리는지 화면으로 확인", "fn": func(): return true})
+	# 보자기 · 선반 · 포탈 팝업
+	for i in range(3):
+		var pos: Vector2 = WorldView.shelf_positions()[i] + Vector2(0, 70)
+		steps.append({"op": "place", "pos": pos})
+		steps.append({"op": "press", "action": "open_shelf"})
+		steps.append({"op": "check", "id": "H09-s%d" % (i + 1), "msg": "선반 %d 팝업 표시" % (i + 1), "fn": func(): return _room.inventory_open()})
+		steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func(): _room.player.position = WorldView.delivery_zone().get_center()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "check", "id": "H10", "msg": "포탈 열기 (요청 패널과 동시 표시)", "fn": func(): return _dui().zone_open() and _room.inventory_open()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "check", "id": "H13", "msg": "긴급 요청 + 포탈 동시 (복합)", "fn": func(): return _dm().quests.is_active() and _dm().quests.quest.alarm})
+	return steps
+
+
+## 액티브 스킬 전체 해금 (H07) · 보자기 · 마을 · 휴식 (STEP 07). 해금은 MetaService.levels 를 직접 세팅하는 상태 강제이며 보고서에 그렇게 적는다
+func _hud7() -> Array:
+	var steps := []
+	steps.append({"op": "setup", "fn": func():
+		while _room.shelves.size() < 3:
+			_room.add_shelf()
+		var ms = root.get_node("MetaService")
+		for k in ["dash", "auto_pick", "auto_sort", "time_stop", "find_same"]:
+			ms.levels[k] = 1})
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	steps.append({"op": "check", "id": "H07", "msg": "액티브 스킬 전체 해금 (상태 강제) 시 우하단 HUD 가 보이고 5개 스킬이 해금됨", "fn": func(): return _room.skill_bar.visible and _room._has_active_skill("dash") and _room._has_active_skill("time_stop") and _room._has_active_skill("find_same")})
+	steps.append({"op": "setup", "fn": func():
+		_ctx["icon"] = _room.add_item(load("res://data/items/egg.tres"), Vector2(700, 380))
+		_ctx["icon0"] = Vector2(700, 380)})
+	steps.append({"op": "check", "id": "I06-icon", "msg": "스킬 바 화면 영역 (x984-1268,y542-634) 에 해당하는 월드 (700,380) 바닥 아이템이 밀리지 않음", "fn": func(): return _ctx["icon"].world_position.distance_to(_ctx["icon0"]) < 1.0})
+	# 휴식 (수면) 상태 강제 후 확인
+	steps.append({"op": "setup", "fn": func(): _dm().flow.begin_sleep()})
+	steps.append({"op": "check", "id": "H04", "msg": "용사 휴식 (수면 상태 강제) 패널", "fn": func(): return _dm().flow.state == _ds("SLEEP")})
+	steps.append({"op": "setup", "fn": func(): _dm().flow.wake_up()})
+	return steps
+
+
+## 마을 판매 (H05) · 보자기 열기 (H08) 화면 검수 (STEP 07)
+func _hud5() -> Array:
+	var steps := []
+	steps.append({"op": "setup", "fn": func():
+		while _room.shelves.size() < 3:
+			_room.add_shelf()
+		_room.player.position = Vector2(300, 300)
+		_ctx["bagitem"] = _room.add_item(load("res://data/items/sword.tres"), Vector2(330, 330))
+		_im().try_pick_up(_ctx["bagitem"], _ctx["bagitem"].world_position)})
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "check", "id": "H08", "msg": "보자기 열기 (E, 선반 밖) 화면", "fn": func(): return _room.inventory_open()})
+	steps.append({"op": "press", "action": "open_shelf"})
+	steps.append({"op": "setup", "fn": func():
+		_dm().village_visit_ready.emit()})
+	steps.append({"op": "until", "id": "H05v", "ms": 8000, "msg": "마을 판매 화면 (판매 목록 · 버튼 · 포탈)", "fn": func():
+		if _dui() == null or _dui().village == null:
+			return false
+		_dui().village.time_left = 9999.0
+		return _dui().village.state == _vs("SELL")})
 	return steps
