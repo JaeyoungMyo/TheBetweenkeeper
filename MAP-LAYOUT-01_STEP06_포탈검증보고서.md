@@ -111,6 +111,21 @@
 - 대안 경로에서 긴급 요청이 실패했을 때의 재정비 분기 (`_insert_retry_steps`) 는 봇이 아직 처리하지 않는다. 이번 판정은 실패 없이 완주한 경로만 본다.
 - 1536×864 튜토리얼 실행은 하지 않았다.
 
+## 2e. 캡처 (1280×720 창)
+
+캡처는 저장소에 넣지 않고 ZIP 으로 따로 전달한다. 같은 실행에서 확인 단계가 통과한 순간을 저장했다 (`CAP_DIR`, 검증 도구 기능).
+
+| 파일 | 장면 | 확인 단계 |
+|---|---|---|
+| cap_normal_delivery.png | 일반 요청 전달 성공 | p03-b |
+| cap_urgent_success.png | 긴급 요청 성공 | p04-b |
+| cap_urgent_fail.png | 긴급 요청 실패 (시간 초과) | p04f-b |
+| cap_reject_spit.png | 필요 없는 달걀 거부 · 바닥으로 뱉음 | P05-a |
+| cap_portal_scatter.png | 요청 전환 시 포탈 검이 바닥으로 흩어짐 | P06-c |
+| cap_village_sale.png | 마을 판매 (목록 무기 ×1 · 재료 ×3, 포탈 열림) | P07-d |
+| cap_village_end.png | 마을 끝내기 버튼 누름 → 종료 | P09-c |
+| cap_six_shelves.png | 선반 6개 | P08-b |
+
 ## 3. 해석과 주의
 
 | 항목 | 내용 |

@@ -73,6 +73,7 @@ func _process(_delta: float) -> bool:
 			if not ok:
 				_fails += 1
 			print("HARNESS %s %s %s %s" % [_case, step["id"], "PASS" if ok else "FAIL", step.get("msg", "")])
+			_maybe_cap(step["id"], ok)
 			_wait = 1
 		"call":
 			step["fn"].call()
@@ -100,6 +101,7 @@ func _process(_delta: float) -> bool:
 				if not ok:
 					_fails += 1
 				print("HARNESS %s %s %s %s" % [_case, step["id"], "PASS" if ok else "FAIL", step.get("msg", "")])
+				_maybe_cap(step["id"], ok)
 			_wait = 1
 		"warp":
 			root.get_viewport().warp_mouse(step["pos"])
@@ -334,6 +336,20 @@ func _p02_drag() -> Array:
 
 
 ## 끌기 좌표: key (ctx 의 점) 또는 from→to 보간 (t). 실행 시점에 풀어서 쓴다
+## 캡처 (CAP_DIR 가 있을 때만): 지정한 확인 단계가 통과한 순간의 화면을 저장한다
+const CAP_IDS := {
+	"p03-b": "cap_normal_delivery", "p04-b": "cap_urgent_success", "p04f-b": "cap_urgent_fail",
+	"P05-a": "cap_reject_spit", "P06-c": "cap_portal_scatter", "P07-d": "cap_village_sale",
+	"P08-b": "cap_six_shelves", "P09-c": "cap_village_end"}
+
+
+func _maybe_cap(id: String, ok: bool) -> void:
+	var dir := OS.get_environment("CAP_DIR")
+	if dir == "" or not ok or not CAP_IDS.has(id):
+		return
+	root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, CAP_IDS[id]])
+
+
 func _resolve(step: Dictionary) -> Vector2:
 	if step.has("t"):
 		return _ctx[step["key"]].lerp(_ctx[step["to"]], step["t"])
