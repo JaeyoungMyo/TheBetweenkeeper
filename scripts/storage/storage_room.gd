@@ -1009,6 +1009,7 @@ func open_inventory() -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
 	inventory.visible = true
+	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_inventory_mode())
 
@@ -1657,7 +1658,7 @@ func _update_magic_label() -> void:
 		var icon: MagicIcon = line.get_node("Icon")
 		var label: Label = line.get_node("Text")
 		icon.set_state(float(r["frac"]), bool(r["good"]), String(r["id"]))
-		icon.set_tip_enabled(not GrowthUi.any_open)
+		icon.set_tip_enabled(not GrowthUi.any_open and not inventory_open())  # R02: 보자기 창이 열린 동안에는 툴팁 끔
 		label.text = "%s %d초" % [r["name"], ceili(float(r["left"]))]
 		label.visible = _magic_text_left > 0.0  # 글은 2초만, 아이콘은 계속 보인다
 		label.add_theme_color_override("font_color", MagicIcon.GOOD_COLOR if r["good"] else MagicIcon.BAD_COLOR)
