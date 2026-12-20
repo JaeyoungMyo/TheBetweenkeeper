@@ -591,3 +591,45 @@ func test_q07_esc_and_ctrl_tab_reach_the_panel() -> void:
 	expect(panel.current_tab() == 1, "Q07: Ctrl+Tab moves to the next tab")
 	panel.cancel()
 	panel.queue_free()
+
+
+## 하단 버튼은 글자가 바뀐 상태 (닫기 확인 · 화면 확인) 의 동작을 해야 한다 (실제 pressed 신호로 확인)
+func test_bottom_buttons_follow_their_labels() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+
+	# 적용 후 닫기 → 확인: 저장하고 닫는다
+	panel.show_panel()
+	panel.set_draft_value("window_size", 0)
+	panel._cancel_button.pressed.emit()  # 취소
+	panel._apply_button.pressed.emit()  # 적용 후 닫기
+	expect(panel.screen_confirm_pending(), "apply-then-close waits for confirmation")
+	panel._apply_button.pressed.emit()  # 확인
+	expect(not panel.screen_confirm_pending() and not panel.visible, "confirm closes the panel")
+	expect(svc.saved_values()["window_size"] == 0, "confirm button saves the resolution")
+
+	# 되돌리기: 이전 값으로 돌아가고 닫기 확인은 뜨지 않는다
+	panel.show_panel()
+	panel.set_draft_value("window_size", 2)
+	panel._apply_button.pressed.emit()  # 적용
+	panel._cancel_button.pressed.emit()  # 되돌리기
+	expect(panel.visible and not panel.screen_confirm_pending() and not panel.confirm_visible(), "revert button only reverts")
+	expect(svc.window_size == 0, "revert restores the resolution")
+
+	# 돌아가기: 편집 값을 둔 채 확인만 닫는다
+	panel._cancel_button.pressed.emit()  # 취소
+	panel._reset_button.pressed.emit()  # 돌아가기
+	expect(panel.visible and not panel.confirm_visible() and panel.draft()["window_size"] == 2, "back keeps the draft")
+
+	# 버리고 닫기
+	panel._cancel_button.pressed.emit()  # 취소
+	panel._cancel_button.pressed.emit()  # 버리고 닫기
+	expect(not panel.visible and svc.window_size == 0, "discard closes and keeps the saved value")
+
+	panel.queue_free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path

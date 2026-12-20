@@ -235,9 +235,9 @@ func _build_bottom() -> void:
 	_dirty_dot.visible = false
 	_dirty_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_dirty_dot)
-	_reset_button = _bottom_button("기본값 복원", RESET_RECT, reset_defaults)
-	_cancel_button = _bottom_button("취소", CANCEL_RECT, request_close)
-	_apply_button = _bottom_button("적용", APPLY_RECT, apply)
+	_reset_button = _bottom_button("기본값 복원", RESET_RECT, _on_reset_pressed)
+	_cancel_button = _bottom_button("취소", CANCEL_RECT, _on_cancel_pressed)
+	_apply_button = _bottom_button("적용", APPLY_RECT, _on_apply_pressed)
 
 
 func _bottom_button(text: String, rect: Rect2, action: Callable) -> Button:
@@ -250,6 +250,32 @@ func _bottom_button(text: String, rect: Rect2, action: Callable) -> Button:
 	b.pressed.connect(action)
 	_stage.add_child(b)
 	return b
+
+
+## 하단 버튼 3개는 상태에 따라 글자만 바뀐다 (_refresh). 누르면 지금 보이는 글자의 동작을 한다
+func _on_reset_pressed() -> void:
+	if _asking_close:
+		_hide_confirm()  # 돌아가기
+	else:
+		reset_defaults()  # 기본값 복원
+
+
+func _on_cancel_pressed() -> void:
+	if _screen_pending:
+		_reject_screen(false)  # 되돌리기
+	elif _asking_close:
+		discard_and_close()  # 버리고 닫기
+	else:
+		request_close()  # 취소
+
+
+func _on_apply_pressed() -> void:
+	if _screen_pending:
+		_confirm_screen()  # 확인
+	elif _asking_close:
+		_apply_then_close()  # 적용 후 닫기
+	else:
+		apply()
 
 
 # ---------- 화면 탭 ----------
