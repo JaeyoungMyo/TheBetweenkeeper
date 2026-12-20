@@ -51,14 +51,15 @@ var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복
 const REACT_HOLD_SEC := 2.4
 const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
 const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
-const IDLE_PULSE_SEC := 5.0
-const IDLE_HINT_SEC := 10.0
+# 유효 진행 정체 힌트 (승인 08): 3초 조작법 (말풍선 강조), 6초 대상 강조 (링), 9초 해결법 (화살표)
+const IDLE_HINT_1_SEC := 3.0
+const IDLE_HINT_2_SEC := 6.0
+const IDLE_HINT_3_SEC := 9.0
 var _goal_layer: CanvasLayer
 var _goal_label: Label
 var _idle_sig := ""
 var _idle := 0.0
-var _idle_pulsed := false
-var _hint_shown := false
+var _hint_stage := 0  # 0 없음, 1 조작법 (3초), 2 대상 강조 (6초), 3 해결법 (9초). 단계당 한 번씩만 올라간다
 var _target_ring: Panel
 var _target_arrow: Label
 var _target_kind := ""  # 현재 단계가 필요로 하는 물품 종류 (단계의 "target" 값)
@@ -928,26 +929,33 @@ func _update_goal_and_idle(delta: float) -> void:
 		_hide_target()
 		return
 	var step: Dictionary = _steps[_step]
-	var sig := "%d|%s" % [_step, _state()]
+	# 유효 진행: 단계 · 들고 있는 수 · 선반 적재 수 · 판매 · 긴급 요청 상태가 바뀔 때만 리셋한다.
+	# 창 열림 · 가이드 상태 · 단순 키 입력은 진행으로 보지 않는다 (선반 안 드래그 · 선택 중에도 정체를 센다)
+	var sig := "%d|%d|%d|%s|%s" % [_step, ItemManager.carried_ids.size(), _stored_count(), str(_sell_ok), _quest_kind]
 	if sig != _idle_sig:
 		_idle_sig = sig
 		_idle = 0.0
-		_idle_pulsed = false
-		_hint_shown = false
-	elif not get_tree().paused and not room_panel_visible():
+		_hint_stage = 0
+	elif not get_tree().paused:
 		_idle += delta
 	# 상단 명판: 총괄 확정 목표 문구 (대사는 대화창에만 표시)
 	_goal_label.text = str(step.get("goal", ""))
 	_target_kind = str(step.get("target", ""))
-	# 두 번째 이후 긴급 도전은 대상을 바로 강조한다 (처음 도전은 무진행 5초 뒤)
+	# 두 번째 이후 긴급 도전은 대상을 바로 강조한다 (처음 도전은 무진행 6초 뒤)
 	var instant := _target_kind == "potion_hp" and _attempt >= 2 and _quest_kind == "potion_hp"
-	if _idle >= IDLE_HINT_SEC and not _hint_shown:
-		_hint_shown = true
-	elif _idle >= IDLE_PULSE_SEC and not _idle_pulsed:
-		_idle_pulsed = true
-		_pulse_guide()
-	if _target_kind != "" and (instant or _idle >= IDLE_PULSE_SEC):
-		_show_target(_target_kind, instant or _idle >= IDLE_HINT_SEC)
+	var stage := 0
+	if _idle >= IDLE_HINT_3_SEC:
+		stage = 3
+	elif _idle >= IDLE_HINT_2_SEC:
+		stage = 2
+	elif _idle >= IDLE_HINT_1_SEC:
+		stage = 1
+	if stage > _hint_stage:
+		_hint_stage = stage
+		if stage == 1:
+			_pulse_guide()  # 3초: 조작법 (현재 대화창 문구를 강조)
+	if _target_kind != "" and (instant or stage >= 2):
+		_show_target(_target_kind, instant or stage >= 3)  # 6초: 링, 9초: 화살표 추가
 	else:
 		_hide_target()
 

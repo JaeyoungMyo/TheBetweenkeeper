@@ -34,16 +34,17 @@ func test_idle_pulse_at_5s_and_hint_at_10s_then_reset_on_progress() -> void:
 	room._steps = room._build_steps()
 	room._step = 0
 	room._update_goal_and_idle(0.0)
-	room._update_goal_and_idle(4.0)
-	expect(not room._idle_pulsed, "no pulse before 5 seconds")
-	room._update_goal_and_idle(1.5)
-	expect(room._idle_pulsed, "pulse after 5 seconds without progress")
-	expect(not room._hint_shown, "no hint before 10 seconds")
-	room._update_goal_and_idle(5.0)
-	expect(room._hint_shown, "hint after 10 seconds without progress")
+	room._update_goal_and_idle(2.9)
+	expect(room._hint_stage == 0, "no hint before 3 seconds")
+	room._update_goal_and_idle(0.2)
+	expect(room._hint_stage == 1, "stage 1 (guide pulse) after 3 seconds without progress")
+	room._update_goal_and_idle(3.0)
+	expect(room._hint_stage == 2, "stage 2 (target ring) after 6 seconds without progress")
+	room._update_goal_and_idle(3.0)
+	expect(room._hint_stage == 3, "stage 3 (solution arrow) after 9 seconds without progress")
 	room._step = 1  # 진행 (단계 전환)
 	room._update_goal_and_idle(0.0)
-	expect(room._idle == 0.0 and not room._hint_shown and not room._idle_pulsed, "progress resets the idle timers")
+	expect(room._idle == 0.0 and room._hint_stage == 0, "progress resets the hint stage")
 	room.free()
 
 
@@ -58,7 +59,7 @@ func test_idle_does_not_count_while_paused() -> void:
 	tree.paused = true
 	room._update_goal_and_idle(30.0)
 	tree.paused = false
-	expect(room._idle == 0.0 and not room._hint_shown, "paused time is not counted as idle")
+	expect(room._idle == 0.0 and room._hint_stage == 0, "paused time is not counted as idle")
 	room.free()
 
 

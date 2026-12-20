@@ -41,12 +41,12 @@ func test_ring_after_5s_arrow_after_10s_and_instant_on_second_retry() -> void:
 	room._step = 0
 	room._ensure_exists("jam")
 	room._update_goal_and_idle(0.0)
-	room._update_goal_and_idle(4.9)
-	expect(not room._target_ring.visible, "no ring before 5 seconds")
+	room._update_goal_and_idle(5.9)
+	expect(not room._target_ring.visible, "no ring before 6 seconds")
 	room._update_goal_and_idle(0.2)
-	expect(room._target_ring.visible and not room._target_arrow.visible, "ring after 5 seconds, no arrow yet")
-	room._update_goal_and_idle(5.0)
-	expect(room._target_arrow.visible, "arrow after 10 seconds")
+	expect(room._target_ring.visible and not room._target_arrow.visible, "ring after 6 seconds, no arrow yet")
+	room._update_goal_and_idle(3.0)
+	expect(room._target_arrow.visible, "arrow after 9 seconds")
 	room._step = 0
 	room._steps[0]["text"] = "테스트 목표 2"
 	room._update_goal_and_idle(0.0)
