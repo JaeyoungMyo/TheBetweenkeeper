@@ -297,8 +297,8 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
-	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
+	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
+	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "potion_hp"})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
@@ -790,12 +790,14 @@ func _reset_practice_state() -> void:
 ## P21: 1단계 (아이템 찾기) 동안 첫 아이템을 초록 외곽선으로 강조한다. 획득 · 단계 종료 · 화면 나가기 때 해제.
 ## 상태 기반이라 재진입 · 재시작에서도 잔류하지 않는다. 다른 기능의 외곽선 (찾기 스킬) 은 건드리지 않는다
 const FIRST_ITEM_HIGHLIGHT_STEP := 0
+# 팀장 지시: 첫 아이템의 고정 초록 외곽선 제거 (힌트 링과 이중 테두리 방지). 힌트 링 (3/6/9초) 만 대상을 표시한다
+const FIRST_ITEM_OUTLINE := false
 var _hl_view: ItemView = null
 
 
 func _update_first_item_highlight() -> void:
 	var target: ItemView = null
-	if _step == FIRST_ITEM_HIGHLIGHT_STEP and not tutorial_items.is_empty():
+	if FIRST_ITEM_OUTLINE and _step == FIRST_ITEM_HIGHLIGHT_STEP and not tutorial_items.is_empty():
 		var first: ItemInstance = tutorial_items[0]
 		if first.state == ItemInstance.State.INCOMING and views.has(first.instance_id):
 			var v = views[first.instance_id]
