@@ -13,6 +13,8 @@ const TABS := ["화면", "사운드", "조작"]
 const TAB_DISPLAY := 0
 const TAB_SOUND := 1
 const TAB_CONTROLS := 2
+## PLAY-FIX-02-P02: 설정창 안에서 막는 방향 키 (WASD · 방향키). Tab · Shift+Tab 은 막지 않는다
+const NAV_BLOCK_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 ## 시안 좌표 (1280×720 논리 px). 지시서 R01 § 2 표 그대로
 const STAGE_SIZE := Vector2(1280, 720)
 const TITLE_RECT := Rect2(60, 25, 145, 52)
@@ -974,7 +976,14 @@ func layout_rects() -> Dictionary:
 func _input(event: InputEvent) -> void:
 	if DebugMenu.blocking():
 		return
-	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
+	if not visible or not (event is InputEventKey) or not event.pressed:
+		return
+	# PLAY-FIX-02-P02: 설정창 활성 중 WASD · 방향키는 포커스 이동 · 슬라이더 · 선택 목록 값 변경 · 뒤쪽 게임 이동 어디에도 전달하지 않는다.
+	# GUI 포커스 처리보다 먼저 소비하므로 전역 InputMap (P20) 은 건드리지 않는다. 키 반복 (echo) 도 막는다
+	if NAV_BLOCK_KEYS.has(event.keycode):
+		get_viewport().set_input_as_handled()
+		return
+	if event.echo:
 		return
 	# Ctrl+Tab · Ctrl+Shift+Tab: 탭 전환. 확인 중에는 막는다
 	if event.keycode == KEY_TAB and event.ctrl_pressed and not _asking_close and not _screen_pending:

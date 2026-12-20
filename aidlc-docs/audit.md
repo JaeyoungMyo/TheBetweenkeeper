@@ -7343,3 +7343,11 @@ git diff --check 실행.
 ## 설정창 해상도 확인 버튼 버그 수정 (0.22.1, 2026-12-20)
 **User Input**: 설정에서 해상도 변경이후 적용 후 닫기를 누르고 확인버튼을 눌러도 동작하지 않고 원래대로 돌아감.
 **AI Response**: 하단 버튼 3개가 글자만 바뀌고 처음 동작에 연결돼 있던 것이 원인. 상태별 분기 추가, pressed 신호 테스트 추가. 전체 831 · 저장 안전 91 통과 (run_tests.cmd). `test_debug_entry_grant_records_each_ending_once` 는 1회 실패 후 재실행에서 통과 (간헐 실패). 재실행 검증 · scene 체인 (verify_all.sh) 은 Windows 에서 미실행.
+
+## 설정창 키보드 포커스 수정 (PLAY-FIX-02-P02, 0.22.2, 2026-12-20)
+**User Input**: 지시서 PLAY-FIX-02-P02: 설정창에서 WASD · 방향키로 항목 · 탭 포커스가 이동하고 값이 바뀌는 결함 수정. 전역 InputMap · P20 정책 제거 금지.
+**AI Response**: 원인: `key_bindings.gd` 의 UI_DIRECTION_KEYS (P20) 가 ui_up/down/left/right 에 WASD · 방향키를 함께 묶어, Godot GUI 포커스 이동과 슬라이더 · OptionButton 값 변경이 그대로 받음. 수정: `settings_panel.gd` `_input` 에서 설정창 표시 중 WASD · 방향키 press 를 소비 (NAV_BLOCK_KEYS). Tab · Shift+Tab · 마우스 · ESC 는 그대로.
+- 자동: `tests/unit/test_settings_focus.gd` 7개 신규 (재현 시 실패 확인). 전체 838 tests, failed=0
+- GUI (Xvfb 실창, 실제 입력 이벤트, 스크래치패드 스크립트): 메인 메뉴 설정창 금지 키 8개 포커스 불변 · Tab 이동 · ESC 닫기 PASS. 같은 스크립트를 수정 전 코드에 돌리면 6건 FAIL (재현 확인)
+- 미검증 (GUI 미수행): 인게임 일시정지 설정창 (Q02), 화면 확인 모달 실입력 (Q06), 마우스 · 드래그 (Q05), 종료 후 인게임 이동 (Q07)
+- 별도 기록: P01 긴급 요청 백패널, P03 적용 · 취소 미동작 은 이번 범위 밖 (미수정)
