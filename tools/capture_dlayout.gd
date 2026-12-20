@@ -8,7 +8,6 @@ var _out := "user://capture.png"
 var _extra := 0
 var _room: Node = null
 var _bg_only := false  # --bg-only : 오브젝트 · UI 를 숨긴 바닥 · 벽 배경만 캡처 (최종 아트 입력용)
-var _zoom := 0.0  # --zoom=<배율> : 줌 비교 캡처용 (카메라만 바꿔 보여 준다. 논리 배치는 1.5 기준)
 var _floor_tex := ""  # --floor-tex=<png> : 바닥 테마 텍스처 교체 검증용 (STEP04-R01)
 var _quest := ""  # --quest=normal|urgent : 캡처 전에 요청을 발생시킨다 (FLOOR-WALL-01 B06)
 
@@ -17,8 +16,6 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
-		elif a.begins_with("--zoom="):
-			_zoom = float(a.substr(7))
 		elif a.begins_with("--floor-tex="):
 			_floor_tex = a.substr(12)
 		elif a == "--bg-only":
@@ -28,9 +25,7 @@ func _initialize() -> void:
 		elif a.begins_with("--extra-shelves="):
 			_extra = int(a.substr(16))
 	var scene_path := "res://scenes/game/game.tscn"
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--zoom="):
-			WorldView.current_zoom = float(a.substr(7))
+
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--scene="):
 			scene_path = a.substr(8)

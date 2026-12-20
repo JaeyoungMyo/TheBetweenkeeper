@@ -5,10 +5,9 @@ extends TestBase
 func test_d_layout_is_the_default() -> void:
 	expect(WorldView.d_layout(), "150% D layout is the default")
 	expect(WorldView.zoom() == 1.5, "zoom is 1.5")
-	expect(WorldView.room() == WorldView.storage_area(), "room is the whole storage area (no margins)")
-	expect(WorldView.room().size == Vector2(1280.0 / 1.5, 560.0 / 1.5), "room is 1280x560 screen at 150%%: %s" % WorldView.room().size)
-	expect(WorldView.delivery_zone().size == WorldView.D_DELIVERY.size, "portal keeps its size at 150%%")
-	expect(WorldView.player_start() != Vector2.ZERO, "player starts inside the room")
+	expect(WorldView.room() == WorldView.D_WORLD, "room is the 821 x 325 trial world")
+	expect(WorldView.delivery_zone() == WorldView.D_DELIVERY, "portal uses the D layout")
+	expect(WorldView.player_start() == WorldView.D_PLAYER, "player starts at the D layout point")
 	expect(WorldView.shelf_positions().size() == 6, "six shelf slots")
 
 
@@ -19,9 +18,9 @@ func test_classic_reference_values_are_kept() -> void:
 
 func test_logical_size_for_trial_zoom() -> void:
 	var s := WorldView.logical_size(1.5)
-	expect(absf(s.x - 853.333) < 0.01 and absf(s.y - 373.333) < 0.01, "150%% world is 1280 x 560 screen: %s" % s)
+	expect(absf(s.x - 821.333) < 0.01 and absf(s.y - 325.333) < 0.01, "150%% world is about 821 x 325: %s" % s)
 	var s125 := WorldView.logical_size(1.25)
-	expect(absf(s125.x - 1024.0) < 0.01 and absf(s125.y - 448.0) < 0.01, "125%% world is 1024 x 448: %s" % s125)
+	expect(absf(s125.x - 985.6) < 0.01 and absf(s125.y - 390.4) < 0.01, "125%% world is 985.6 x 390.4: %s" % s125)
 
 
 func test_round_trip_is_exact_for_each_zoom() -> void:
@@ -34,9 +33,9 @@ func test_round_trip_is_exact_for_each_zoom() -> void:
 
 func test_world_corners_map_onto_the_screen_map_area() -> void:
 	var z := 1.5
-	expect(WorldView.to_screen(Vector2.ZERO, z) == Vector2.ZERO, "world origin lands on screen top-left")
+	expect(WorldView.to_screen(Vector2.ZERO, z) == WorldView.MAP_SCREEN.position, "world origin lands on map top-left")
 	var far := WorldView.to_screen(WorldView.logical_size(z), z)
-	expect(far.distance_to(WorldView.STORAGE_SCREEN.end) < 0.001, "world far corner lands on storage bottom-right: %s" % far)
+	expect(far.distance_to(WorldView.MAP_SCREEN.end) < 0.001, "world far corner lands on map bottom-right: %s" % far)
 
 
 func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
@@ -45,7 +44,7 @@ func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 		var body := Rect2(c.x - 48, c.y - 43, 96, 85)
 		expect(world.encloses(body), "shelf body inside trial world: %s" % body)
 		expect(not body.intersects(WorldView.D_DELIVERY), "shelf does not overlap portal: %s" % body)
-	expect(WorldView.D_DELIVERY.size == Vector2(90, 90), "portal is 90 x 90 (0.75 of 120)")
+	expect(WorldView.D_DELIVERY.size == Vector2(120, 120), "portal is 120 x 120 at 150%")
 	expect(world.encloses(WorldView.D_DELIVERY), "portal inside trial world")
 	for r: Rect2 in WorldView.D_INTAKE:
 		expect(world.encloses(r), "intake area inside trial world: %s" % r)
