@@ -8,6 +8,7 @@ var _out := "user://capture.png"
 var _extra := 0
 var _room: Node = null
 var _bg_only := false  # --bg-only : 오브젝트 · UI 를 숨긴 바닥 · 벽 배경만 캡처 (최종 아트 입력용)
+var _floor_tex := ""  # --floor-tex=<png> : 바닥 테마 텍스처 교체 검증용 (STEP04-R01)
 var _quest := ""  # --quest=normal|urgent : 캡처 전에 요청을 발생시킨다 (FLOOR-WALL-01 B06)
 
 
@@ -15,6 +16,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a.begins_with("--floor-tex="):
+			_floor_tex = a.substr(12)
 		elif a == "--bg-only":
 			_bg_only = true
 		elif a.begins_with("--quest="):
@@ -36,6 +39,11 @@ func _process(_delta: float) -> bool:
 		if _room != null:
 			for i in _extra:
 				_room.add_shelf()
+			if _floor_tex != "":
+				var img := Image.load_from_file(_floor_tex)
+				for c in _room.get_children():
+					if c is ColorRect and c.material is ShaderMaterial:
+						c.material.set_shader_parameter("floor_tex", ImageTexture.create_from_image(img))
 			if _quest == "normal":
 				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 			elif _quest == "urgent":
@@ -59,7 +67,7 @@ func _hide_objects(room: Node) -> void:
 		if c is CanvasLayer:
 			c.visible = false
 		elif c is CanvasItem:
-			var keep: bool = c.get_parent() == room and c.name.begins_with("@") and (c is TextureRect or c is StaticBody2D or c is Sprite2D)
+			var keep: bool = c.get_parent() == room and c.name.begins_with("@") and (c is TextureRect or c is StaticBody2D or c is Sprite2D or c is ColorRect)
 			c.visible = keep
 	# 벽 충돌 자식의 그림은 벽 본체에 붙어 있으므로 다시 켠다
 	for c in room.get_children():

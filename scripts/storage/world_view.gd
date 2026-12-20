@@ -5,6 +5,8 @@ extends RefCounted
 
 ## D안 시험 배율 (단일 설정 지점). 125% 는 아직 배치가 없어 옵션으로 열지 않는다
 const TRIAL_ZOOM := 1.5
+## 창고 전체 화면 영역 (0~1280 x 0~560). 용사 영역은 제외
+const STORAGE_SCREEN := Rect2(0, 0, 1280, 560)
 ## 화면(1280x720 논리 뷰포트) 위의 맵 영역. 기존 방 ROOM 과 같은 값
 const MAP_SCREEN := Rect2(24, 48, 1232, 488)
 ## D안 축소 월드 논리 크기 (1232 / 1.5 x 600 / 1.5)
@@ -45,6 +47,11 @@ static func to_screen(p: Vector2, z: float = 1.0) -> Vector2:
 ## 화면 좌표 → 월드 논리 좌표
 static func to_world(p: Vector2, z: float = 1.0) -> Vector2:
 	return (p - MAP_SCREEN.position) / z
+
+
+## 창고 전체 영역을 논리 좌표로 (바닥 레이어 · 외곽 페이드 기준)
+static func storage_area() -> Rect2:
+	return Rect2(to_world(STORAGE_SCREEN.position, TRIAL_ZOOM), STORAGE_SCREEN.size / TRIAL_ZOOM)
 
 
 static func room() -> Rect2:

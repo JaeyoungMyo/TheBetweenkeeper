@@ -178,33 +178,15 @@ func _build_last_request_layer() -> void:
 
 
 func _build_room() -> void:
-	var floor_rect := TextureRect.new()
-	floor_rect.texture = load("res://art/floor/room/floor.png")  # 나무 마루 (art/floor/room, 원본 시트에서 잘라 이음매 처리)
-	floor_rect.stretch_mode = TextureRect.STRETCH_TILE
-	floor_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	floor_rect.position = WorldView.room().position
-	floor_rect.size = WorldView.room().size
-	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(floor_rect)
-	# 충돌 벽 두께 (기존 값 유지, 논리 px)
+	# 바닥 레이어 (창고 전체 영역). 텍스처 반복 + 외곽 검은 페이드 (셰이더는 이 노드에만 붙는다)
+	add_child(StorageFloor.build(WorldView.storage_area()))
+	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
 	var t := 20.0
-	# 화면 벽 두께 (FLOOR-WALL-01 B06): 상단 48px, 좌우 · 하단 24px 화면 기준 → 확대 1.5 로 나눈 논리 값. 충돌과 독립
-	var vt := 48.0 / WorldView.TRIAL_ZOOM
-	var vs := 24.0 / WorldView.TRIAL_ZOOM
-	var wall_h := load("res://art/floor/room/wall_h.png") as Texture2D
-	var wall_v := load("res://art/floor/room/wall_v.png") as Texture2D
-	var wall_corner := load("res://art/floor/room/wall_corner.png") as Texture2D
 	var r := WorldView.room()
-	# 충돌 판 (t) 과 그림 판 (vt, vs) 을 따로 준다
-	_wall(Rect2(r.position.x - t, r.position.y - t, r.size.x + t * 2, t), wall_h, Rect2(r.position.x - vs, r.position.y - vt, r.size.x + vs * 2, vt))
-	_wall(Rect2(r.position.x - t, r.end.y, r.size.x + t * 2, t), wall_h, Rect2(r.position.x - vs, r.end.y, r.size.x + vs * 2, vs))
-	_wall(Rect2(r.position.x - t, r.position.y, t, r.size.y), wall_v, Rect2(r.position.x - vs, r.position.y, vs, r.size.y))
-	_wall(Rect2(r.end.x, r.position.y, t, r.size.y), wall_v, Rect2(r.end.x, r.position.y, vs, r.size.y))
-	# 모서리 4개 (그림 전용, 충돌 없음)
-	_corner(Vector2(r.position.x - vs, r.position.y - vt), wall_corner, false, false)
-	_corner(Vector2(r.end.x, r.position.y - vt), wall_corner, true, false)
-	_corner(Vector2(r.position.x - vs, r.end.y), wall_corner, false, true)
-	_corner(Vector2(r.end.x, r.end.y), wall_corner, true, true)
+	_wall(Rect2(r.position.x - t, r.position.y - t, r.size.x + t * 2, t))
+	_wall(Rect2(r.position.x - t, r.end.y, r.size.x + t * 2, t))
+	_wall(Rect2(r.position.x - t, r.position.y, t, r.size.y))
+	_wall(Rect2(r.end.x, r.position.y, t, r.size.y))
 	# 초기 선반: 본 게임 3개 (선반당 3칸 x 6개). 튜토리얼은 1개 (_initial_shelf_count 재정의)
 	for i in _initial_shelf_count():
 		add_shelf()
@@ -325,7 +307,7 @@ func shelf_of(item: ItemInstance) -> FacilityState:
 
 
 ## 벽: 충돌 사각형 + 타일 그림 (art/floor/room/wall_*.png, 이음매 없이 반복)
-func _wall(r: Rect2, tex: Texture2D, visual: Rect2) -> void:
+func _wall(r: Rect2) -> void:
 	var body := StaticBody2D.new()
 	body.position = r.get_center()
 	var shape := CollisionShape2D.new()
@@ -333,29 +315,10 @@ func _wall(r: Rect2, tex: Texture2D, visual: Rect2) -> void:
 	box.size = r.size
 	shape.shape = box
 	body.add_child(shape)
-	var art := TextureRect.new()
-	art.texture = tex
-	art.stretch_mode = TextureRect.STRETCH_TILE
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.position = visual.position - r.get_center()
-	art.size = visual.size
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(art)
 	add_child(body)
 
 
 ## 모서리 그림 (충돌 없음). flip_h/flip_v 로 방향을 맞춘다.
-func _corner(pos: Vector2, tex: Texture2D, flip_h: bool, flip_v: bool) -> void:
-	var s := Sprite2D.new()
-	s.texture = tex
-	s.centered = false
-	s.position = pos
-	s.flip_h = flip_h
-	s.flip_v = flip_v
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(s)
-
-
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
