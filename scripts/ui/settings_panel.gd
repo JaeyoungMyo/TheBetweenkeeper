@@ -57,7 +57,7 @@ var _reset_button: Button
 var _confirm_row: HBoxContainer
 var _confirm_first: Button
 var _close_after_confirm := false
-var _screen_row: HBoxContainer
+var _screen_row: VBoxContainer
 var _screen_label: Label
 var _screen_first: Button
 var _screen_timer: Timer
@@ -142,14 +142,22 @@ func _ready() -> void:
 	_apply_button.add_theme_color_override("font_color", Color(1, 0.85, 0.35))  # 주 버튼 (UI C1)
 	_buttons_row.add_child(_apply_button)
 	# 화면 확인 (화면 모드 · 해상도를 바꿔 적용했을 때만 보인다)
-	_screen_row = _row_of_buttons(column)
+	# 안내 문장은 버튼 위 한 줄 (가로로 나란히 두면 판 밖으로 넘친다)
+	_screen_row = VBoxContainer.new()
+	_screen_row.add_theme_constant_override("separation", 8)
+	column.add_child(_screen_row)
 	_screen_label = Label.new()
 	_screen_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_screen_label.add_theme_font_size_override("font_size", 18)
 	_screen_label.add_theme_color_override("font_color", WARN)
 	_screen_row.add_child(_screen_label)
+	var screen_buttons := HBoxContainer.new()
+	screen_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	screen_buttons.add_theme_constant_override("separation", 16)
+	_screen_row.add_child(screen_buttons)
 	_screen_first = _bottom_button("확인", _confirm_screen)
-	_screen_row.add_child(_screen_first)
-	_screen_row.add_child(_bottom_button("되돌리기", func() -> void: _reject_screen(false)))
+	screen_buttons.add_child(_screen_first)
+	screen_buttons.add_child(_bottom_button("되돌리기", func() -> void: _reject_screen(false)))
 	_screen_row.visible = false
 	# 닫기 확인 (적용하지 않은 변경이 있을 때만 보인다)
 	_confirm_row = _row_of_buttons(column)
