@@ -14,6 +14,13 @@ var _last_mouse := Vector2.ZERO
 
 
 func _initialize() -> void:
+	# BK_WINDOW=1280x720 이면 실행 중에 창을 그 크기로 바꾼다 (프로젝트 창 덮어쓰기 1536x864 보다 우선, 검증용)
+	var w := OS.get_environment("BK_WINDOW")
+	if w != "":
+		var parts := w.split("x")
+		var sz := Vector2i(int(parts[0]), int(parts[1]))
+		DisplayServer.window_set_size(sz)
+		root.size = sz
 	_run.call_deferred()
 
 

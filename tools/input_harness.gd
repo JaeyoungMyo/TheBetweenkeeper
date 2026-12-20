@@ -7,6 +7,7 @@ const SETTLE := 3       # 위치 변경 뒤 기다리는 프레임
 const PRESS_FRAMES := 2 # 키를 누르고 있는 프레임 수
 
 var _case := "p01"
+var _want := Vector2i.ZERO
 var _steps: Array = []
 var _i := 0
 var _wait := 0
@@ -20,12 +21,20 @@ var _off := Vector2.ZERO  # 워프 보정 오프셋 (보정 단계에서 측정)
 
 
 func _initialize() -> void:
+	var want := Vector2i.ZERO
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--case="):
 			_case = a.substr(7)
+		if a.begins_with("--window="):  # 예: --window=1280x720 (검증용: 프로젝트 창 덮어쓰기 1536x864 를 실행 중에 바꾼다)
+			var parts := a.substr(9).split("x")
+			want = Vector2i(int(parts[0]), int(parts[1]))
+	_want = want
 	var game: Node = load("res://scenes/game/game.tscn").instantiate()
 	root.add_child(game)
 	_steps = _build_steps()
+	if _want != Vector2i.ZERO:  # 창 크기는 모든 케이스의 첫 단계에서 바꾼다 (창이 생긴 뒤여야 적용됨)
+		var pre: Array = [{"op": "call", "fn": func(): DisplayServer.window_set_size(_want); root.get_window().size = _want}, {"op": "call", "fn": func(): pass}, {"op": "call", "fn": func(): pass}, {"op": "call", "fn": func(): print("SIZE2 display=", DisplayServer.window_get_size(), " window=", root.get_window().size, " vp=", root.get_visible_rect().size)}]
+		_steps = pre + _steps
 
 
 func _process(_delta: float) -> bool:
@@ -164,6 +173,8 @@ func _build_steps() -> Array:
 		return _p09()
 	if _case == "p09x":
 		return _p09x()
+	if _case == "size":
+		return [{"op": "call", "fn": func(): print("SIZE window=", DisplayServer.window_get_size(), " vp=", root.get_visible_rect().size, " k=", _k())}]
 	return []
 
 
