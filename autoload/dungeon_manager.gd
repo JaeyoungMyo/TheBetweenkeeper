@@ -73,10 +73,27 @@ func spawn_quest_now(spec: Dictionary) -> void:
 	_handle(_outcome(r))
 
 
-## F1 디버그: 전투 중이면 퀘스트를 바로 발생시킨다
-func debug_spawn_quest() -> void:
-	if flow.state == DungeonFlow.State.IN_BATTLE:
-		spawn_quest_now(flow.quest_spec())
+## F1 디버그: 전투 중이면 긴급 요청을 바로 발생시킨다. 불가능하면 사유를 돌려준다 (빈 문자열 = 발생)
+func debug_spawn_quest() -> String:
+	if flow.state != DungeonFlow.State.IN_BATTLE:
+		return "전투 중에만 요청을 발생시킬 수 있습니다"
+	if quests.is_active():
+		return "긴급 요청이 이미 진행 중입니다 (중복 발생 차단)"
+	spawn_quest_now(flow.quest_spec())
+	return ""
+
+
+## F1 디버그: 진행 중 요청의 결과 연출만 확인한다 (실제 전달 판정 · 물건 이동은 하지 않는다). kind: "success" | "failed"
+func debug_force_quest(kind: String) -> String:
+	if not quests.is_active():
+		return "진행 중인 요청이 없습니다"
+	if kind == "failed":
+		_handle(quests.fail_active())
+	else:
+		var q := quests.quest
+		q.status = Quest.Status.SUCCESS
+		_handle({"result": "success", "sp": q.reward_sp})
+	return ""
 
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
@@ -123,6 +140,8 @@ func start_battle() -> void:
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
 	var due := flow.begin_battle()
+	if DebugClock.auto_blocked():
+		due = 0  # 디버그 던전: 자동 요청은 막는다 (수동 요청만 발생)
 	boss_queue = []
 	if flow.is_any_boss_battle():
 		quests.clear_pending()  # 보스전 · 중간 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
@@ -139,7 +158,7 @@ func start_battle() -> void:
 			_begin_quest()
 		_handle(_outcome(r))
 	# 물건이 모자라 미뤄 둔 요청은 전투가 시작될 때 다시 본다 (QuestController.activate_pending)
-	if flow.can_start_regular_quest():
+	if flow.can_start_regular_quest() and not DebugClock.auto_blocked():
 		_try_pending()
 
 
@@ -158,6 +177,8 @@ func _try_pending() -> void:
 func boss_tick(elapsed: float) -> void:
 	if flow.state != DungeonFlow.State.IN_BATTLE or not flow.is_any_boss_battle():
 		return
+	if DebugClock.auto_blocked():
+		return  # 디버그 던전: 보스 요청 시각 (자동) 은 자동 이벤트를 켜기 전까지 멈춘다
 	_try_pending()  # 물건이 모자라 미뤄 둔 보스 요청
 	while not quests.is_active() and not boss_queue.is_empty() and elapsed >= float(boss_queue[0]):
 		boss_queue.pop_front()
@@ -267,7 +288,7 @@ func _process(delta: float) -> void:
 		return  # 최후의 야근 동안 요청 시간 · 수면을 멈춘다
 	if flow.is_ticking_quests() and quests.is_active():
 		_handle(quests.tick(delta))
-	if flow.tick_sleep(delta):
+	if not DebugClock.auto_blocked() and flow.tick_sleep(delta):  # 디버그 던전: 쉬는 시간 자동 종료도 자동 이벤트로 막는다
 		_on_sleep_finished()
 		village_visit_ready.emit()
 
@@ -323,7 +344,7 @@ var temp_cd := 0.0
 
 
 func time_stopped() -> bool:
-	return stop_left > 0.0
+	return stop_left > 0.0 or DebugClock.frozen()  # 디버그 던전 정지 (F1 시간 정지) 도 같은 경로로 시계를 멈춘다
 
 
 func time_stop_cooldown() -> float:

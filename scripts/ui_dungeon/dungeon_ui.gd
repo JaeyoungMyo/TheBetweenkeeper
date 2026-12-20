@@ -143,6 +143,20 @@ func _begin_battle() -> void:
 	_battle_timer = _battle_len
 
 
+## F1 디버그: 단계를 수동으로 넘긴다 (자동 타이머와 같은 경로). 전투 중이면 전투 종료 (입고 단계), 전투 사이면 다음 전투 시작.
+## 그 밖의 단계 (쉬는 시간 · 게임오버 등) 는 사유를 돌려준다 (빈 문자열 = 넘김)
+func debug_advance() -> String:
+	match DungeonManager.flow.state:
+		DungeonFlow.State.IN_BATTLE:
+			DungeonManager.finish_battle()
+			_gap_timer = BATTLE_GAP_SEC
+			return ""
+		DungeonFlow.State.READY:
+			_begin_battle()
+			return ""
+	return "이 단계에서는 수동으로 넘길 수 없습니다 (전투 중 또는 전투 사이에서 사용)"
+
+
 ## 긴급 요청 중 화면 가장자리에서 은은하게 붉게 깜빡인다 (눈이 편하도록 약하게, 약 0.8초 주기)
 func _build_flash() -> void:
 	_flash = ColorRect.new()
@@ -197,12 +211,18 @@ func _process(delta: float) -> void:
 			_battle_timer -= delta
 			DungeonManager.boss_tick(_battle_len - _battle_timer)
 			if _battle_timer <= 0.0:
-				DungeonManager.finish_battle()
-				_gap_timer = BATTLE_GAP_SEC
+				if DebugClock.auto_blocked():
+					_battle_timer = 0.0  # 디버그 던전: 전투 종료 (자동) 는 자동 이벤트를 켜기 전까지 기다린다 (F1 단계 진행으로 수동 종료)
+				else:
+					DungeonManager.finish_battle()
+					_gap_timer = BATTLE_GAP_SEC
 		DungeonFlow.State.READY:
 			_gap_timer -= delta
 			if _gap_timer <= 0.0:
-				_begin_battle()
+				if DebugClock.auto_blocked():
+					_gap_timer = 0.0  # 디버그 던전: 다음 전투 자동 시작도 같은 방식으로 막는다
+				else:
+					_begin_battle()
 
 
 ## 용사 휴식 중 Enter: 시간 보내기 버튼과 같게 바로 깨운다. 증강 선택 등이 먼저 쓴 입력은 여기 오지 않는다
@@ -1069,7 +1089,7 @@ func _float_text(pos: Vector2, text: String, color: Color) -> void:
 func _process_village(delta: float) -> void:
 	village.tick(delta)
 	_refresh_quest()
-	if village.state == VillageFlow.State.DONE:
+	if village.state == VillageFlow.State.DONE and not DebugClock.auto_blocked():  # 디버그 던전: 판매 끝난 뒤 자동 닫힘도 자동 이벤트
 		_village_close_timer -= delta
 		if _village_close_timer <= 0.0:
 			_finish_village()

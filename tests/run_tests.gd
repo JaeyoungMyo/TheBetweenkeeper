@@ -64,6 +64,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_quest_timing.gd",
 	"res://tests/unit/test_settings.gd",
 	"res://tests/unit/test_settings_focus.gd",
+	"res://tests/unit/test_debug_clock.gd",
 	"res://tests/unit/test_key_bindings.gd",
 	"res://tests/unit/test_junk_policy.gd",
 	"res://tests/unit/test_urgent_category_delivery.gd",

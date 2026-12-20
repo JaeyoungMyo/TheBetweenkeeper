@@ -39,6 +39,7 @@ static func end() -> void:
 	var meta := _meta()
 	for v in META_VARS:
 		meta.set(v, _meta_snapshot.get(v, meta.get(v)))
+	DebugClock.exit()  # 디버그 시간 제어 (정지 · 자동 이벤트) 도 일반 값으로 되돌린다
 	_meta_snapshot = {}
 	save_text = ""
 	save_present = false

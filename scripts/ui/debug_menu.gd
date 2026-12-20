@@ -72,6 +72,128 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_banner.visible = DebugPlay.active
+	_refresh_time_buttons()
+
+
+## ---- 디버그 던전 시간 · 입고 · 요청 ----
+var _time_btn: Button
+var _auto_btn: Button
+
+
+## 시간 · 자동 이벤트 버튼에 지금 상태를 적는다 (디버그 던전이 아니면 안내만)
+func _refresh_time_buttons() -> void:
+	if _time_btn == null:
+		return
+	if not DebugClock.active:
+		_time_btn.text = "시간 (디버그 던전에서만)"
+		_auto_btn.text = "자동 이벤트 (디버그 던전에서만)"
+		return
+	_time_btn.text = "시간: 정지 중 → 재개하기" if DebugClock.held else "시간: 재개 중 → 정지하기"
+	_auto_btn.text = "재개 시 자동 이벤트: 켬 → 끄기" if DebugClock.auto_events else "재개 시 자동 이벤트: 끔 → 켜기"
+
+
+func _toggle_time() -> void:
+	if not DebugClock.active:
+		_notice("디버그 던전에서만 쓸 수 있습니다")
+		return
+	DebugClock.set_held(not DebugClock.held)
+	_show_time()
+
+
+func _toggle_auto() -> void:
+	if not DebugClock.active:
+		_notice("디버그 던전에서만 쓸 수 있습니다")
+		return
+	DebugClock.auto_events = not DebugClock.auto_events
+	_show_time()
+
+
+func _show_time() -> void:
+	var state := "던전 없음"
+	if DebugClock.active:
+		state = DungeonFlow.State.keys()[DungeonManager.flow.state]
+	_notice("%s · 단계: %s" % [DebugClock.time_text(), state])
+
+
+## 단계 수동 진행 (전투 종료 · 다음 전투 시작)
+func _advance() -> void:
+	if not _need_room():
+		return
+	var ui := room.find_child("DungeonUi", true, false) as DungeonUi
+	if ui == null:
+		_notice("이 장면에서는 단계를 넘길 수 없습니다")
+		return
+	var reason := ui.debug_advance()
+	_notice(reason if reason != "" else "단계를 넘겼습니다")
+
+
+## 일반 · 보스 보상 입고: 전투 종료 입고와 같은 신호 (DungeonManager.intake_ready) 를 보낸다
+func _intake_normal(boss: bool) -> void:
+	if not _need_room():
+		return
+	var cfg: Dictionary = DungeonManager.flow.config
+	if cfg.is_empty():
+		_notice("던전이 아직 시작되지 않았습니다")
+		return
+	var n := DungeonRules.roll_intake(DungeonManager.rng, int(cfg["intake_min"]), int(cfg["intake_max"]))
+	if boss:
+		n = int(round(n * float(cfg.get("boss_intake_mul", 1.0))))
+	DungeonManager.intake_ready.emit(n, [])
+	_notice("입고 %d개 (%s)" % [n, "보스 보상" if boss else "일반"])
+
+
+var _intake_item: OptionButton
+var _intake_qty: SpinBox
+
+
+## 지정 아이템 · 수량 입고 한 줄 (선택한 아이템을 지정 자리에 넣어 같은 입고 신호를 보낸다)
+func _add_intake_row() -> void:
+	var cell := HBoxContainer.new()
+	_intake_item = OptionButton.new()
+	_intake_item.custom_minimum_size = Vector2(150, 0)
+	for id in StorageRoom.ITEM_IDS:
+		_intake_item.add_item(id)
+	_intake_qty = SpinBox.new()
+	_intake_qty.min_value = 1
+	_intake_qty.max_value = 30
+	_intake_qty.value = 3
+	var go := Button.new()
+	go.text = "지정 입고"
+	go.tooltip_text = "선택한 아이템을 지정 수량만큼 입고 (실제 입고 경로)"
+	go.pressed.connect(_intake_fixed)
+	cell.add_child(_intake_item)
+	cell.add_child(_intake_qty)
+	cell.add_child(go)
+	_grid.add_child(cell)
+
+
+func _intake_fixed() -> void:
+	if not _need_room():
+		return
+	if DungeonManager.flow.config.is_empty():
+		_notice("던전이 아직 시작되지 않았습니다")
+		return
+	var id := _intake_item.get_item_text(_intake_item.selected)
+	var n := int(_intake_qty.value)
+	var kinds: Array = []
+	for i in n:
+		kinds.append(id)
+	DungeonManager.intake_ready.emit(n, kinds)
+	_notice("지정 입고: %s × %d" % [id, n])
+
+
+func _urgent_request() -> void:
+	if not _need_room():
+		return
+	var reason := DungeonManager.debug_spawn_quest()
+	_notice(reason if reason != "" else "긴급 요청을 발생시켰습니다")
+
+
+func _force_quest(kind: String) -> void:
+	if not _need_room():
+		return
+	var reason := DungeonManager.debug_force_quest(kind)
+	_notice(reason if reason != "" else "요청 %s 연출을 확인했습니다 (실제 판정 아님)" % ("실패" if kind == "failed" else "성공"))
 
 
 ## 장면이 바뀌면 호출 (DebugHub). 창고 · 던전이면 room 을 잡고, 메뉴 · 보조 창은 닫는다
@@ -86,6 +208,17 @@ func on_scene_changed(scene: Node) -> void:
 
 ## 기능 목록 (정리 확정안, 25개 = 비활성 T00 포함)
 func _build_menu() -> void:
+	_group("00 디버그 던전 시간 · 입고 · 요청")
+	_time_btn = _add("시간", _toggle_time, "디버그 던전 전용. 정지 중에는 전투 · 쉬는 시간 · 요청 제한시간 · 수면이 멈춘다 (이동 · 조작은 가능)")
+	_auto_btn = _add("자동 이벤트", _toggle_auto, "재개했을 때 입고 · 자동 요청 · 단계 자동 전환을 다시 허용할지")
+	_add("시간 상태 표시", _show_time, "정지 · 재개, 자동 이벤트, 던전 단계")
+	_add("단계 진행 (전투 종료 · 다음 전투)", _advance, "전투 중이면 종료해 입고 단계로, 전투 사이면 다음 전투를 시작 (자동과 같은 경로)")
+	_add("일반 입고 (던전 기준 개수)", func() -> void: _intake_normal(false), "전투 종료 입고와 같은 경로 (DungeonManager.intake_ready)")
+	_add("보스 보상 입고 (보스 배율)", func() -> void: _intake_normal(true), "보스 전투 종료 입고 배율을 적용")
+	_add_intake_row()
+	_add("긴급 요청 발생 (중복 차단)", _urgent_request, "전투 중에만. 이미 진행 중이면 발생하지 않고 사유를 표시")
+	_add("요청 성공 연출 확인", func() -> void: _force_quest("success"), "결과 연출 검증용. 실제 전달 판정이 아님")
+	_add("요청 실패 연출 확인", func() -> void: _force_quest("failed"), "쓰러짐 실패 처리 경로를 그대로 탄다 (결과 연출 검증용)")
 	_group("01 게임 진행")
 	_add("디버그 던전 시작 (새 판)", start_debug_dungeon, "SP 300, 바닥 아이템 8개로 새 판")
 	_add("테스트 종료 (메인 메뉴)", _end_debug_play, "일반 데이터로 메인 메뉴")
@@ -226,9 +359,7 @@ func collapse_test() -> void:
 
 
 func quest_test() -> void:
-	if not _need_room():
-		return
-	DungeonManager.debug_spawn_quest()
+	_urgent_request()
 
 
 func spawn(count: int) -> void:
@@ -327,6 +458,7 @@ func full_reset() -> void:
 ## 디버그 던전: 새 판을 시작한다 (세이브를 지우고 진행 값을 처음으로)
 func start_debug_dungeon() -> void:
 	DebugPlay.enter()  # 실제 세이브 · 영구 데이터는 건드리지 않는다 (메모리 테스트 모드)
+	DebugClock.enter()  # 디버그 던전은 시간 정지 (기본) · 자동 이벤트 끔으로 시작한다
 	DungeonManager.reset_run()
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
