@@ -1117,7 +1117,8 @@ func _float_text(pos: Vector2, text: String, color: Color) -> void:
 
 
 func _process_village(delta: float) -> void:
-	village.tick(delta)
+	# 디버그 던전 정지 중에는 판매 제한시간 차감만 멈춘다 (판매 조작 · Enter 수동 종료는 그대로). 재개하면 정상 차감
+	village.tick(0.0 if DebugClock.frozen() else delta)
 	_refresh_quest()
 	if village.state == VillageFlow.State.DONE and not DebugClock.auto_blocked():  # 디버그 던전: 판매 끝난 뒤 자동 닫힘도 자동 이벤트
 		_village_close_timer -= delta
