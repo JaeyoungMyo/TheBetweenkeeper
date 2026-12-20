@@ -88,7 +88,7 @@ func _ready() -> void:
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
 	_ui.tutorial_mode = true
-	inventory.set_tutorial_shift(114.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 오른쪽으로 (튜토리얼 전용)
+	inventory.set_tutorial_shift(318.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 (x 28~346) 오른쪽으로 (튜토리얼 전용). R03: 보자기 좌측 고정 (x 40) 이 대화창에 가려지지 않도록 318 (x 358)
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)
