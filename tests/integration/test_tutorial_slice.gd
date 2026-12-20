@@ -152,6 +152,10 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 	var ui = room.find_child("DungeonUi", true, false)
 	ui._process(0.1)
 	expect(ui._quest_box.visible, "quest panel visible during the tutorial")
+	room._hud_level = room.HUD_ORDER.find("request")
+	for i in 4:
+		await tree.process_frame
+	expect(ui._quest_box.get_global_rect().encloses(ui._quest_text.get_global_rect()), "tutorial quest background covers the item row after repeated HUD refreshes")
 	DungeonManager.quests.quest = null
 	room.free()
 
