@@ -132,15 +132,15 @@ func _mouse(vp: Vector2, down: bool) -> void:
 	var vpt := root.get_viewport()
 	vpt.warp_mouse(sp - _off)  # Xvfb 에서 워프는 상수 오프셋이 있다 (측정값 _off 로 보정)
 	var mm := InputEventMouseMotion.new()
-	mm.position = sp
-	mm.global_position = sp
+	mm.position = sp * _k()
+	mm.global_position = sp * _k()
 	vpt.push_input(mm)
 	# 실제 마우스와 같은 순서: 먼저 움직임 (위치 갱신), 그다음 버튼
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = down
-	ev.position = sp
-	ev.global_position = sp
+	ev.position = sp * _k()
+	ev.global_position = sp * _k()
 	vpt.push_input(ev)
 
 
@@ -356,7 +356,7 @@ const CAP_IDS := {
 	"H07-floor": "h07_drop_under_skillbar", "I06-drop": "i06_drop_in_hud_area", "H10": "h10_portal_open_with_request",
 	"H09-s1": "h09_shelf1_top", "H09-s2": "h09_shelf2_top", "H09-s3": "h09_shelf3_top",
 	"H13": "h13_urgent_portal_combo", "H08": "h08_bag_open", "H07": "h07_all_skills_unlocked",
-	"I06-icon": "i06_drop_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
+	"I06-icon": "i06_drop_under_skill_icons", "I06-pick": "i06_picked_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
 
 
 func _maybe_cap(id: String, ok: bool) -> void:
@@ -785,6 +785,10 @@ func _hud7() -> Array:
 		_ctx["icon"] = _room.add_item(load("res://data/items/egg.tres"), Vector2(700, 380))
 		_ctx["icon0"] = Vector2(700, 380)})
 	steps.append({"op": "check", "id": "I06-icon", "msg": "스킬 바 화면 영역 (x984-1268,y542-634) 에 해당하는 월드 (700,380) 바닥 아이템이 밀리지 않음", "fn": func(): return _ctx["icon"].world_position.distance_to(_ctx["icon0"]) < 1.0})
+	# HUD 아래 아이템 획득 (실제 입력): 플레이어를 아이템 옆에 세우고 Space 로 줍는다
+	steps.append({"op": "place", "pos": Vector2(700, 372)})
+	steps.append({"op": "press", "action": "interact"})
+	steps.append({"op": "until", "id": "I06-pick", "ms": 3000, "msg": "스킬 바 아래 (700,380) 아이템을 Space 로 주워 보자기에 들어감 (실제 입력)", "fn": func(): return _im().carried_ids.has(_ctx["icon"].instance_id)})
 	# 휴식 (수면) 상태 강제 후 확인
 	steps.append({"op": "setup", "fn": func(): _dm().flow.begin_sleep()})
 	steps.append({"op": "check", "id": "H04", "msg": "용사 휴식 (수면 상태 강제) 패널", "fn": func(): return _dm().flow.state == _ds("SLEEP")})
