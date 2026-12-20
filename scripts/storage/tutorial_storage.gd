@@ -37,7 +37,7 @@ var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
 var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
-var _guide_base := Vector2(71.25, 334.75)  # 안내 캐릭터 기준 위치 (FLOOR-WALL-01 B06: 창고 영역 y 560 안으로 20px 올림. 이전 y282)
+var _guide_base := Vector2(40, 282)  # 안내 캐릭터 기준 위치 (TUT-UI-03 원복)  # 안내 캐릭터 기준 위치 (FLOOR-WALL-01 B06: 창고 영역 y 560 안으로 20px 올림. 이전 y282)
 var _pose := ""  # 지금 표정 (G01~G08)
 var _pose_tween: Tween
 var _react_label: Label  # 감정 대사 줄 (행동 안내 말풍선과 분리: 서로 덮어쓰지 않는다)
@@ -124,8 +124,8 @@ const TUT_GOAL_TEXTS := [
 	"첫 출근 준비 완료",
 ]  # TUT-GOAL-BANNER 확정 문구 (일반 빵 요청 · 추가 물품 정리 제거 후 15단계)
 const TUT_DIALOGUE_X := 28.0
-const TUT_DIALOGUE_Y := 66.0
-const TUT_DIALOGUE_BOTTOM := 386.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
+const TUT_DIALOGUE_Y := 86.0
+const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준) (원복)  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
 const TUT_DIALOGUE_W := 318.0
 var _hud_level := 0
 
@@ -226,7 +226,7 @@ func _build_guide() -> void:
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	guide_img.position = _guide_base
 	guide_img.flip_h = true  # 오른쪽 (말풍선) 을 본다
-	guide_img.size = Vector2(187.5, 254.25)  # FLOOR-WALL-01 B06: 캐릭터 0.75배 (250x339 → 187.5x254.25)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
+	guide_img.size = Vector2(250, 339)  # TUT-UI-03: 가이드 영역 250×339 (원복)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
 	_guide_img = guide_img
