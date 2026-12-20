@@ -610,11 +610,11 @@ func test_layout_without_side_columns() -> void:
 
 
 func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
-	# 보자기 판과 선반 · 포탈 판은 화면 가운데 (x 640) 기준 좌우 대칭, 같은 크기. 보자기 모드는 맵을 흐리지 않고 선반 · 전달 모드는 흐린다
+	# R01 B-1안: 보자기는 창고 좌측 (40,74) 고정, 선반 · 포탈 판은 그 오른쪽 간격 24px 에 같은 위쪽 (y 74). 같은 크기. 보자기 모드는 맵을 흐리지 않고 선반 · 전달 모드는 흐린다
 	var bag := InventoryWindow.PANEL_RECT
 	var right := InventoryWindow.SHELF_RECT
 	expect(bag.size == right.size and InventoryWindow.ZONE_RECT == right, "same size panels")
-	expect(is_equal_approx(640.0 - bag.end.x, right.position.x - 640.0) and is_equal_approx(bag.position.y, right.position.y), "mirrored around the screen centre")
+	expect(bag.position.is_equal_approx(Vector2(40, 74)) and is_equal_approx(right.position.x, bag.end.x + InventoryWindow.PANEL_GAP) and is_equal_approx(bag.position.y, right.position.y), "B-1: bag left, shelf/zone right of it, same top")
 	var room = _room()
 	await _frames(3)
 	expect(InventoryWindow.MAP_AREA == WorldView.MAP_SCREEN, "blur covers exactly the map area")

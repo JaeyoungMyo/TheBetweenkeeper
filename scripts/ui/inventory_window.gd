@@ -10,9 +10,9 @@ extends Control
 ## 세로는 맵 가운데. 오른쪽 판은 긴급 요청 오버레이 (x 1048 부터) 에 닿지 않는다 (설계 해상도 1280 x 720)
 const PANEL_SIZE := Vector2(384, 384)
 const PANEL_GAP := 24.0
-const PANEL_RECT := Rect2(640 - PANEL_GAP / 2 - 384, 148, 384, 384)
-const SHELF_RECT := Rect2(640 + PANEL_GAP / 2, 148, 384, 384)
-const ZONE_RECT := Rect2(640 + PANEL_GAP / 2, 148, 384, 384)
+const PANEL_RECT := Rect2(40, 74, 384, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
+const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 보자기 바로 오른쪽, 같은 위쪽 정렬
+const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 선반과 같은 자리
 ## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
 const MAP_AREA := Rect2(24, 48, 1232, 488)
 const BLUR_SHADER := """
