@@ -83,3 +83,15 @@ func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 	for r: Rect2 in WorldView.intake_areas():
 		expect(world.encloses(r), "intake area inside world: %s" % r)
 		expect(not r.intersects(WorldView.delivery_zone()), "intake area keeps clear of portal: %s" % r)
+
+
+func test_zone_floor_matches_judgment_rect_for_closed_and_open() -> void:
+	# D-01 (MAP-LAYOUT-01-R04): 닫힘 그림 (220px, 불투명 전체) 은 판정 사각형과 정확히 같아야 한다
+	var closed := WorldView.zone_floor_rect(Vector2(220, 220))
+	expect(closed.is_equal_approx(WorldView.delivery_zone()), "closed rug equals judgment rect: %s vs %s" % [closed, WorldView.delivery_zone()])
+	var screen := closed.size * WorldView.zoom()
+	expect(absf(screen.x - 180.0) < 0.01 and absf(screen.y - 180.0) < 0.01, "closed rug is 180 px on screen: %s" % screen)
+	# 열림 그림은 같은 축척 (중심 동일, 조금 큼)
+	var open := WorldView.zone_floor_rect(Vector2(275, 276))
+	expect(open.get_center().distance_to(closed.get_center()) < 0.01, "open rug shares the judgment center")
+	expect(open.size.x > closed.size.x, "open rug is slightly larger than the judgment rect")

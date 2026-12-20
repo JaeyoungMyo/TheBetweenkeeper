@@ -118,3 +118,13 @@ static func intake_areas() -> Array:
 	for r: Rect2 in D_INTAKE:
 		out.append(_sc(r))
 	return out
+
+
+## 전달 영역 그림 (닫힘 · 열림) 의 논리 크기 · 위치. 판정 사각형 (delivery_zone) 을 기준으로 정한다.
+## ref_px: 판정과 1:1 인 그림의 원본 픽셀 크기 (닫힘 그림 220 x 220, 불투명 전체). 열림 그림도 같은 축척을 쓴다
+static func zone_floor_rect(tex_size: Vector2, ref_px: float = 220.0) -> Rect2:
+	var r := delivery_zone()
+	var s := r.size / ref_px
+	var size := tex_size * s
+	return Rect2(r.get_center() - size / 2.0, size)
+

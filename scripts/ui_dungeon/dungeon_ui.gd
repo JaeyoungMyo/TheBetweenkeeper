@@ -1235,8 +1235,10 @@ func _update_guard() -> void:
 func _set_zone_floor(open: bool) -> void:
 	var tex: Texture2D = ZONE_OPEN_TEX if open else ZONE_CLOSED_TEX
 	_zone_floor.texture = tex
-	_zone_floor.size = tex.get_size() / 2.0
-	_zone_floor.position = WorldView.delivery_zone().get_center() - _zone_floor.size / 2.0
+	# 그림 크기는 판정 사각형 (배율 반영) 에서 정한다. 닫힘 그림 (220px) 이 판정과 정확히 같은 크기가 된다
+	var r := WorldView.zone_floor_rect(tex.get_size())
+	_zone_floor.size = r.size
+	_zone_floor.position = r.position
 
 
 func _build_zone() -> void:
@@ -1245,7 +1247,7 @@ func _build_zone() -> void:
 	room.extra_blocked.append(blocked)
 	ItemManager.floor_blocked.append(blocked)
 	# 전달 영역 바닥: 열림 (보라 소용돌이 러그) / 닫힘 (보라 러그) 두 장을 상태에 따라 바꾼다 (art/floor/delivery_zone)
-	# 그림은 2배 해상도로 저장돼 있어 절반 크기로 보여 준다. 열림 그림은 러그 밖으로 퍼지는 기운까지 담아 영역보다 조금 크다
+	# 그림 크기는 판정 사각형 기준 (WorldView.zone_floor_rect). 열림 그림은 러그 밖으로 퍼지는 기운까지 담아 영역보다 조금 크다
 	_zone_floor = TextureRect.new()
 	_zone_floor.name = "delivery-floor"
 	_zone_floor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
