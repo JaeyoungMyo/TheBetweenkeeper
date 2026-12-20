@@ -142,46 +142,6 @@ func _intake_normal(boss: bool) -> void:
 	_notice("입고 %d개 (%s)" % [n, "보스 보상" if boss else "일반"])
 
 
-var _intake_item: OptionButton
-var _intake_qty: SpinBox
-
-
-## 지정 아이템 · 수량 입고 한 줄 (선택한 아이템을 지정 자리에 넣어 같은 입고 신호를 보낸다)
-func _add_intake_row() -> void:
-	var cell := HBoxContainer.new()
-	_intake_item = OptionButton.new()
-	_intake_item.custom_minimum_size = Vector2(150, 0)
-	for id in StorageRoom.ITEM_IDS:
-		_intake_item.add_item(id)
-	_intake_qty = SpinBox.new()
-	_intake_qty.min_value = 1
-	_intake_qty.max_value = 30
-	_intake_qty.value = 3
-	var go := Button.new()
-	go.text = "지정 입고"
-	go.tooltip_text = "선택한 아이템을 지정 수량만큼 입고 (실제 입고 경로)"
-	go.pressed.connect(_intake_fixed)
-	cell.add_child(_intake_item)
-	cell.add_child(_intake_qty)
-	cell.add_child(go)
-	_grid.add_child(cell)
-
-
-func _intake_fixed() -> void:
-	if not _need_room():
-		return
-	if DungeonManager.flow.config.is_empty():
-		_notice("던전이 아직 시작되지 않았습니다")
-		return
-	var id := _intake_item.get_item_text(_intake_item.selected)
-	var n := int(_intake_qty.value)
-	var kinds: Array = []
-	for i in n:
-		kinds.append(id)
-	DungeonManager.intake_ready.emit(n, kinds)
-	_notice("지정 입고: %s × %d" % [id, n])
-
-
 func _urgent_request() -> void:
 	if not _need_room():
 		return
@@ -226,7 +186,6 @@ func _build_menu() -> void:
 	_add("바닥 기준 직전까지 채우기", fill_floor_to_limit, "창고 · 던전 장면에서만")
 	_add("일반 입고 (던전 기준 개수)", func() -> void: _intake_normal(false), "전투 종료 입고와 같은 경로 (DungeonManager.intake_ready)")
 	_add("보스 보상 입고 (보스 배율)", func() -> void: _intake_normal(true), "보스 전투 종료 입고 배율을 적용")
-	_add_intake_row()
 	_add("긴급 요청 발생 (중복 차단)", _urgent_request, "전투 중에만. 이미 진행 중이면 발생하지 않고 사유를 표시")
 	_add("요청 성공 연출 확인", func() -> void: _force_quest("success"), "결과 연출 검증용. 실제 전달 판정이 아님")
 	_add("요청 실패 연출 확인", func() -> void: _force_quest("failed"), "쓰러짐 실패 처리 경로를 그대로 탄다 (결과 연출 검증용)")

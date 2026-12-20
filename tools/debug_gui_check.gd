@@ -102,7 +102,6 @@ func _process(_delta: float) -> bool:
 		_press_button("일반 입고")
 		var items_after: int = root.get_node("ItemManager").items.size()
 		_check("G08", items_after > items_before, "'일반 입고' 버튼 → 실제 입고 경로로 아이템 증가 (%d -> %d)" % [items_before, items_after])
-		_press_button("지정 입고")
 		_press_button("긴급 요청 발생")
 		_check("G09", _dm().quests.is_active(), "'긴급 요청 발생' 버튼 → 요청 진행 (전투 중일 때)")
 		_shot("gui_05_request_active")
