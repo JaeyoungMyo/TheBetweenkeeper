@@ -179,7 +179,7 @@ func _build_last_request_layer() -> void:
 
 func _build_room() -> void:
 	# 바닥 레이어 (창고 전체 영역). 텍스처 반복 + 외곽 검은 페이드 (셰이더는 이 노드에만 붙는다)
-	add_child(StorageFloor.build(WorldView.storage_area()))
+	add_child(StorageFloor.build(WorldView.floor_area()))
 	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
 	var t := 20.0
 	var r := WorldView.room()

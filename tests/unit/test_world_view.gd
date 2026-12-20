@@ -11,6 +11,14 @@ func test_d_layout_is_the_default() -> void:
 	expect(WorldView.shelf_positions().size() == 6, "six shelf slots")
 
 
+func test_floor_bottom_matches_collision_bottom() -> void:
+	# STEP05-R02: 바닥 표시 하단 = 충돌 경계 하단 (이동 불가 띠 없음)
+	var f := WorldView.floor_area()
+	expect(absf(f.end.y - WorldView.room().end.y) < 0.001, "floor bottom equals room bottom: %s vs %s" % [f.end.y, WorldView.room().end.y])
+	expect(absf(WorldView.to_screen(f.end, WorldView.zoom()).y - 536.0) < 0.01, "floor bottom is at screen y 536")
+	expect(f.position == WorldView.storage_area().position, "floor keeps the storage top-left")
+
+
 func test_classic_reference_values_are_kept() -> void:
 	expect(WorldView.CLASSIC_ROOM == Rect2(24, 24, 1232, 600), "classic room kept for reference")
 	expect(WorldView.CLASSIC_DELIVERY == Rect2(580, 470, 120, 120), "classic portal kept for reference")

@@ -55,6 +55,13 @@ static func storage_area() -> Rect2:
 	return Rect2(to_world(STORAGE_SCREEN.position, TRIAL_ZOOM), STORAGE_SCREEN.size / TRIAL_ZOOM)
 
 
+## 바닥 표시 영역: 창고 영역에서 하단을 충돌 경계 (room) 에 맞춘다 (STEP05-R02, 이동 불가 띠 제거). 외곽 페이드도 이 영역 기준
+static func floor_area() -> Rect2:
+	var a := storage_area()
+	var bottom := minf(a.end.y, room().end.y)
+	return Rect2(a.position, Vector2(a.size.x, bottom - a.position.y))
+
+
 static func room() -> Rect2:
 	return D_WORLD if d_layout() else CLASSIC_ROOM
 
