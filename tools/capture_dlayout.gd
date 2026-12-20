@@ -7,12 +7,18 @@ var _frames := 0
 var _out := "user://capture.png"
 var _extra := 0
 var _room: Node = null
+var _bg_only := false  # --bg-only : 오브젝트 · UI 를 숨긴 바닥 · 벽 배경만 캡처 (최종 아트 입력용)
+var _quest := ""  # --quest=normal|urgent : 캡처 전에 요청을 발생시킨다 (FLOOR-WALL-01 B06)
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a == "--bg-only":
+			_bg_only = true
+		elif a.begins_with("--quest="):
+			_quest = a.substr(8)
 		elif a.begins_with("--extra-shelves="):
 			_extra = int(a.substr(16))
 	var game: Node = load("res://scenes/game/game.tscn").instantiate()
@@ -26,12 +32,32 @@ func _process(_delta: float) -> bool:
 		if _room != null:
 			for i in _extra:
 				_room.add_shelf()
+			if _quest == "normal":
+				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+			elif _quest == "urgent":
+				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
+	if _frames == WAIT_FRAMES - 5 and _bg_only and _room != null:
+		_hide_objects(_room)
 	if _frames == WAIT_FRAMES:
 		var img := root.get_texture().get_image()
 		var err := img.save_png(_out)
 		print("CAPTURE %s size=%s err=%s" % [_out, img.get_size(), err])
 		quit(0)
 	return false
+
+
+## 배경만 남긴다: 바닥 · 벽 (TextureRect · StaticBody2D · Sprite2D) 외 자식과 UI 레이어를 숨긴다
+func _hide_objects(room: Node) -> void:
+	for c in room.get_children():
+		if c is CanvasLayer:
+			c.visible = false
+		elif c is CanvasItem and not (c is TextureRect or c is StaticBody2D or c is Sprite2D):
+			c.visible = false
+	for c in root.find_children("*", "CanvasLayer", true, false):
+		c.visible = false
+	for c in room.get_children():
+		if c.name.begins_with("DungeonUi") or c.name.begins_with("Inventory"):
+			c.visible = false
 
 
 func _find_room(n: Node) -> Node:

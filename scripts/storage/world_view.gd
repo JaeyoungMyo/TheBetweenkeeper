@@ -15,7 +15,7 @@ const CLASSIC_SHELVES := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180
 const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 ## D안 150% 초안 (보고서 2-3 과 같은 값). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
-const D_SHELVES := [Vector2(318, 60), Vector2(501, 60), Vector2(135, 60), Vector2(684, 60), Vector2(60, 200), Vector2(761, 200)]
+const D_SHELVES := [Vector2(355, 60), Vector2(465, 60), Vector2(245, 60), Vector2(575, 60), Vector2(60, 200), Vector2(761, 200)]
 const D_DELIVERY := Rect2(350.67, 190, 120, 120)
 const D_PLAYER := Vector2(410.67, 160)
 ## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽 (선반 · 포탈 · 벽과 겹치지 않게 임시 산정)
