@@ -341,7 +341,7 @@ func _build_ui() -> void:
 	add_child(skill_layer)
 	_skill_layer = skill_layer
 	skill_layer.add_child(skill_bar)
-	_make_bag_button(layer)
+	# P04: 왼쪽 아래 보자기 아이콘은 제거했다. 열기는 E 키 · 마우스 우클릭 (P05), 닫기는 창의 닫기 버튼 · E · 우클릭
 	sp_fx = SpGainFx.new()
 	sp_fx.name = "SpGainFx"
 	add_child(sp_fx)
@@ -902,6 +902,10 @@ var zone_click_rect := Rect2()
 func _unhandled_input(event: InputEvent) -> void:
 	if last_request != null and last_request.active:
 		return  # 마지막 요청 모드: 마우스 줍기 · 선반 · 전달 클릭 없음
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		_right_click_bag()
+		get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if inventory_open() and InventoryMode.locks_player(inventory.mode):
@@ -926,6 +930,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## P05 · P05-R01: 우클릭으로 보자기를 연다 · 닫는다. 창이 열려 있으면 (선반 · 전달구역 연동 포함) 한 번에 모두 닫는다.
+## 드래그 중이거나 다른 모달 (일시정지 · 증강 선택) 이 떠 있으면 무시한다
+func _right_click_bag() -> void:
+	if get_viewport().gui_is_dragging() or get_tree().paused:
+		return
+	if inventory_open():
+		close_inventory()
+		shelf_closed_by_key = true
+	else:
+		open_inventory()
+
+
 func _click_pick(item: ItemInstance) -> void:
 	if item.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
 		_use_scroll(item)
@@ -948,22 +964,6 @@ func _click_pick(item: ItemInstance) -> void:
 		keeper_say("pick_limit")
 	else:
 		keeper_say("too_far")
-
-
-## 왼쪽 아래 보자기 버튼: 누르면 E 와 같이 보자기 창을 연다
-func _make_bag_button(layer: CanvasLayer) -> void:
-	var bag := TextureButton.new()
-	bag.name = "BagButton"
-	bag.texture_normal = load("res://art/ui/magic_icon/icon_bag_light.png")
-	bag.ignore_texture_size = true
-	bag.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	bag.custom_minimum_size = Vector2(56, 56)
-	bag.size = Vector2(56, 56)
-	bag.position = Vector2(16, 720 - 72)
-	bag.focus_mode = Control.FOCUS_NONE
-	bag.tooltip_text = "보자기 (E)"
-	bag.pressed.connect(toggle_shelf)
-	layer.add_child(bag)
 
 
 func interact() -> void:
