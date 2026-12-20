@@ -27,7 +27,7 @@ func _with_levels(pairs: Dictionary, fn: Callable) -> void:
 ## shelf_skill: 시작 선반 = 기본 3 + 레벨 (표 값 1 / 2). storage_room.gd 의 _initial_shelf_count 경로
 func test_shelf_skill_applies_to_initial_shelf_count() -> void:
 	var room_script = load("res://scripts/storage/storage_room.gd")
-	for lv in [0, 1, 2]:
+	for lv in [0, 1, 2, 3]:
 		_with_levels({"shelf_skill": lv}, func() -> void:
 			var room = room_script.new()
 			expect(room._initial_shelf_count() == 3 + lv, "shelf_skill lv%d -> %d shelves" % [lv, 3 + lv])

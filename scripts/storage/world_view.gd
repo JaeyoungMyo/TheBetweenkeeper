@@ -81,6 +81,30 @@ static func room() -> Rect2:
 	return Rect2(Vector2.ZERO, logical_size(zoom())) if d_layout() else CLASSIC_ROOM
 
 
+## 플레이어 스프라이트 최대 외곽 (원점 기준 논리 y, 모든 프레임 중 최상단 = player_down_dash_jump, 측정값).
+## 스프라이트 위치 y -25.5, 배율 0.0575 기준. 머리가 화면 상단 (y 0) 에 닿는 원점 y 를 상단 이동 한계로 쓴다 (MAP-LAYOUT-01-R04-R01)
+const HEAD_TOP_LOCAL := -59.34
+## 플레이어 충돌체 반 높이 (20 x 20)
+const PLAYER_HALF := 10.0
+
+
+## 원점 y 의 최소값: 머리 상단이 화면 y 0 에 닿는다 (맵 상단 48px 기준 논리 환산)
+static func player_top_y() -> float:
+	return -HEAD_TOP_LOCAL - MAP_SCREEN.position.y / zoom()
+
+
+## 상단 벽의 아래 모서리 (논리 y): 플레이어 충돌체 윗변이 여기에 닿는다
+static func wall_bottom_y() -> float:
+	return player_top_y() - PLAYER_HALF
+
+
+## 아이템이 놓일 수 있는 바닥 영역: 플레이어가 닿을 수 있는 영역과 같게 (위쪽 한계 아래)
+static func play_floor() -> Rect2:
+	var r := room()
+	var top := player_top_y()
+	return Rect2(r.position.x, top, r.size.x, r.end.y - top)
+
+
 ## 벽 두께 (화면상 두께를 배율과 무관하게 유지)
 static func wall_t() -> float:
 	return D_WALL_T * k() if d_layout() else D_WALL_T
@@ -118,3 +142,13 @@ static func intake_areas() -> Array:
 	for r: Rect2 in D_INTAKE:
 		out.append(_sc(r))
 	return out
+
+
+## 전달 영역 그림 (닫힘 · 열림) 의 논리 크기 · 위치. 판정 사각형 (delivery_zone) 을 기준으로 정한다.
+## ref_px: 판정과 1:1 인 그림의 원본 픽셀 크기 (닫힘 그림 220 x 220, 불투명 전체). 열림 그림도 같은 축척을 쓴다
+static func zone_floor_rect(tex_size: Vector2, ref_px: float = 220.0) -> Rect2:
+	var r := delivery_zone()
+	var s := r.size / ref_px
+	var size := tex_size * s
+	return Rect2(r.get_center() - size / 2.0, size)
+

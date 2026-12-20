@@ -83,3 +83,35 @@ func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 	for r: Rect2 in WorldView.intake_areas():
 		expect(world.encloses(r), "intake area inside world: %s" % r)
 		expect(not r.intersects(WorldView.delivery_zone()), "intake area keeps clear of portal: %s" % r)
+
+
+func test_zone_floor_matches_judgment_rect_for_closed_and_open() -> void:
+	# D-01 (MAP-LAYOUT-01-R04): 닫힘 그림 (220px, 불투명 전체) 은 판정 사각형과 정확히 같아야 한다
+	var closed := WorldView.zone_floor_rect(Vector2(220, 220))
+	expect(closed.is_equal_approx(WorldView.delivery_zone()), "closed rug equals judgment rect: %s vs %s" % [closed, WorldView.delivery_zone()])
+	var screen := closed.size * WorldView.zoom()
+	expect(absf(screen.x - 180.0) < 0.01 and absf(screen.y - 180.0) < 0.01, "closed rug is 180 px on screen: %s" % screen)
+	# 열림 그림은 같은 축척 (중심 동일, 조금 큼)
+	var open := WorldView.zone_floor_rect(Vector2(275, 276))
+	expect(open.get_center().distance_to(closed.get_center()) < 0.01, "open rug shares the judgment center")
+	expect(open.size.x > closed.size.x, "open rug is slightly larger than the judgment rect")
+
+
+func test_top_limit_keeps_the_head_inside_the_window() -> void:
+	# MAP-LAYOUT-01-R04-R01: 원점이 상단 한계에 있을 때 머리 최상단이 화면 y 0 에 닿는다 (그 위로 넘지 않음)
+	var z := WorldView.zoom()
+	var origin_y := WorldView.player_top_y()
+	var head_screen := WorldView.to_screen(Vector2(0, origin_y + WorldView.HEAD_TOP_LOCAL), z).y
+	expect(absf(head_screen) < 0.01, "head top at the window top at the limit: %s" % head_screen)
+	expect(absf(origin_y - 23.78) < 0.01, "top limit origin y is 23.78 at 135%%: %s" % origin_y)
+
+
+func test_wall_bottom_is_one_collision_half_above_the_limit() -> void:
+	expect(absf(WorldView.wall_bottom_y() + WorldView.PLAYER_HALF - WorldView.player_top_y()) < 0.001, "player top edge rests on the wall bottom")
+
+
+func test_play_floor_starts_at_the_top_limit() -> void:
+	var pf := WorldView.play_floor()
+	expect(absf(pf.position.y - WorldView.player_top_y()) < 0.001, "item floor starts where the player can reach")
+	expect(absf(pf.end.y - WorldView.room().end.y) < 0.001, "item floor keeps the bottom edge")
+
