@@ -89,7 +89,6 @@ func _ready() -> void:
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
 	_ui.tutorial_mode = true
 	inventory.set_tutorial_shift(114.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 오른쪽으로 (튜토리얼 전용)
-	_ui.apply_tutorial_skin()  # TUT-UI-03: 튜토리얼 요청 패널 배치 · 승인 원화
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)

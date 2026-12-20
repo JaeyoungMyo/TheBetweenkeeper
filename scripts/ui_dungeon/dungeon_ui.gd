@@ -38,8 +38,6 @@ static func _make_rng() -> RandomNumberGenerator:
 	return r
 var _quest_box: PanelContainer
 var _quest_text: RichTextLabel
-var _plain_box_style: StyleBoxFlat  # 실제 던전 요청 패널 배경 (튜토리얼 긴급 요청도 이것을 쓴다)
-var _tut_skin: StyleBoxTexture  # 튜토리얼 요청 패널 skin
 var _head_label: Label  # 패널 제목 (마을 판매 · 긴급 요청).
 var _timer_label: Label  # 가운데 정렬 남은 시간 숫자 (안내 문구 없음)
 var _village_end_btn: Button
@@ -518,13 +516,8 @@ func _on_village_end_pressed() -> void:
 
 
 func _show_village() -> void:
-	_use_plain_quest_look(false)  # 튜토리얼 판매 창은 튜토리얼 skin 을 쓴다
 	_quest_box.visible = true
 	_quest_text.visible = true
-	# 마을 판매 문구: 수면 패널과 같은 글꼴 (FontService Bold). 요청 패널은 이 설정을 받지 않는다
-	if FontService.bold != null:
-		_quest_text.add_theme_font_override("normal_font", FontService.bold)
-		_quest_text.add_theme_font_override("bold_font", FontService.bold)
 	_village_end_btn.visible = true
 	var lines := village.list_lines()
 	var list := "
@@ -544,10 +537,6 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	_quest_box.visible = active
 	_village_end_btn.visible = false
 	_hide_head()  # 긴급 요청 제목 · 시간은 아래에서 필요할 때만 다시 보인다
-	# 판매 글꼴 해제: 요청 패널은 기존 글꼴 (튜토리얼 skin 의 bold 는 그대로 둔다)
-	_quest_text.remove_theme_font_override("normal_font")
-	if not tutorial_mode:
-		_quest_text.remove_theme_font_override("bold_font")
 	if not active:
 		return
 	var q := ctrl.quest
@@ -559,7 +548,6 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 		else:
 			lines.append("· " + text)
 	# 모든 요청은 같은 긴급 요청 모양 (실제 던전 · 튜토리얼 공통): 제목 · 가운데 숫자 시간 · 게이지 · 품목 줄
-	_use_plain_quest_look(true)
 	_show_head(title, "%d초" % ceili(q.remaining), TITLE_RED)
 	_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
 	_set_gauge(_timer_gauge, q.remaining, q.time_limit)
@@ -1308,41 +1296,23 @@ func _announce(text: String, color: Color) -> void:
 	tween.tween_callback(banner.queue_free)
 
 
-## TUT-UI-03: 튜토리얼 전용 요청 패널 배치 · 승인 원화 (1280×720 기준 x1008 y76, 254×142, 9-slice 16px).
-## 일반 플레이 HUD 는 바꾸지 않는다 (튜토리얼 씬에서만 호출). 수량 · 긴급 시간의 개별 글자 크기는 이 함수에서 바꾸지 않는다
-func apply_tutorial_skin() -> void:
-	_quest_box.position = Vector2(1008, 76)
-	_quest_box.custom_minimum_size = Vector2(254, 142)
-	var skin := StyleBoxTexture.new()
-	skin.texture = load("res://art/ui/tutorial/request_panel.png")
-	skin.texture_margin_left = 16
-	skin.texture_margin_right = 16
-	skin.texture_margin_top = 16
-	skin.texture_margin_bottom = 16
-	skin.set_content_margin_all(16)
-	_quest_box.add_theme_stylebox_override("panel", skin)
-	_tut_skin = skin
-	_quest_text.custom_minimum_size = Vector2(222, 0)
-	_quest_text.add_theme_font_size_override("normal_font_size", 20)
-	_quest_text.add_theme_font_size_override("bold_font_size", 20)
-	if FontService.bold != null:  # TUT-PLAY-01-02 T05: 판매 제목 [b] 를 메이플 Bold 로 (테마 기본 bold_font 대신). 공유 텍스트라 요청 제목도 같이 바뀐다
-		_quest_text.add_theme_font_override("bold_font", FontService.bold)
+## 긴급 요청 · 마을 판매 · 용사 휴식 공통 패널. 높이는 내용에 맞춘다.
+func _hud_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(QUEST_OVERLAY_X, 84)
+	panel.custom_minimum_size = Vector2(184, 0)
+	panel.visible = false
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.45)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
 
 
 func _build_hud() -> void:
-	_quest_box = PanelContainer.new()
-	# 맵 안 오른쪽 위 구석의 작은 반투명 오버레이 (INV-02). 요청 · 판매 중에만 보인다.
-	# E 창의 보자기 (왼쪽 위) · 선반 · 포탈 (오른쪽, 이 오버레이 아래) 과 겹치지 않는다
-	_quest_box.position = Vector2(QUEST_OVERLAY_X, 84)
-	_quest_box.custom_minimum_size = Vector2(184, 0)
-	_quest_box.visible = false
-	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box_style := StyleBoxFlat.new()
-	box_style.bg_color = Color(0, 0, 0, 0.45)
-	box_style.set_corner_radius_all(4)
-	box_style.set_content_margin_all(8)
-	_quest_box.add_theme_stylebox_override("panel", box_style)
-	_plain_box_style = box_style
+	_quest_box = _hud_panel()
 	_quest_text = RichTextLabel.new()
 	_quest_text.bbcode_enabled = true
 	_quest_text.fit_content = true
@@ -1356,10 +1326,6 @@ func _build_hud() -> void:
 	_head_label.visible = false
 	_head_label.custom_minimum_size = Vector2(168, 0)
 	_head_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_head_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
-	_head_label.add_theme_font_size_override("font_size", 22)  # R02: 기존 20px 대비 +10%
-	if FontService.bold != null:
-		_head_label.add_theme_font_override("font", FontService.bold)
 	_head_box = _title_box(_head_label, TITLE_RED)
 	_head_box.visible = false
 	column.add_child(_head_box)
@@ -1405,17 +1371,8 @@ func _build_sleep() -> void:
 	_sleep.visible = false
 	add_child(_sleep)
 	# 수면 패널: 우측 상단 (1048, 84), 마을 판매 패널과 같은 위치 · 폭 · 배경 · 여백 · 글꼴 (P03-02)
-	_sleep_panel = PanelContainer.new()
+	_sleep_panel = _hud_panel()
 	_sleep_panel.name = "sleep-panel"
-	_sleep_panel.position = Vector2(QUEST_OVERLAY_X, 84)
-	_sleep_panel.custom_minimum_size = Vector2(184, 0)
-	_sleep_panel.visible = false
-	_sleep_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box_style := StyleBoxFlat.new()
-	box_style.bg_color = Color(0, 0, 0, 0.45)
-	box_style.set_corner_radius_all(4)
-	box_style.set_content_margin_all(8)
-	_sleep_panel.add_theme_stylebox_override("panel", box_style)
 	add_child(_sleep_panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)  # 정보 · 버튼 사이 12px
@@ -1423,9 +1380,6 @@ func _build_sleep() -> void:
 	_sleep_panel.add_child(column)
 	_sleep_title = Label.new()
 	_sleep_title.text = "용사 휴식"
-	_sleep_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # 패널 제목: 가운데 정렬 · 키운 글자
-	_sleep_title.add_theme_font_size_override("font_size", 22)  # R02: 기존 20px 대비 +10%
-	_sleep_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sleep_title.custom_minimum_size = Vector2(168, 0)
 	_sleep_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep_head = _title_box(_sleep_title, TITLE_BLUE)
@@ -1452,27 +1406,6 @@ func _build_sleep() -> void:
 	column.add_child(wake)
 
 
-## 튜토리얼 요청 패널의 모양 전환. plain = 실제 던전 패널 (배경 · 자리 1048,84 · 폭 184 · 기본 글꼴 크기), 아니면 튜토리얼 skin
-func _use_plain_quest_look(plain: bool) -> void:
-	if not tutorial_mode or _tut_skin == null or _plain_box_style == null:
-		return
-	if plain:
-		_quest_box.position = Vector2(QUEST_OVERLAY_X, 84)
-		_quest_box.custom_minimum_size = Vector2(184, 0)
-		_quest_box.add_theme_stylebox_override("panel", _plain_box_style)
-		_quest_text.custom_minimum_size = Vector2(168, 0)
-		_quest_text.remove_theme_font_size_override("normal_font_size")
-		_quest_text.remove_theme_font_size_override("bold_font_size")
-	else:
-		_quest_box.position = Vector2(1008, 76)
-		_quest_box.custom_minimum_size = Vector2(254, 142)
-		_quest_box.add_theme_stylebox_override("panel", _tut_skin)
-		_quest_text.custom_minimum_size = Vector2(222, 0)
-		_quest_text.add_theme_font_size_override("normal_font_size", 20)
-		_quest_text.add_theme_font_size_override("bold_font_size", 20)
-
-
-## 패널 제목 줄 (마을 판매 · 긴급 요청): 제목 · 가운데 시간. timer_text 가 비면 시간 줄을 숨긴다
 func _show_head(title: String, timer_text: String, bg: Color) -> void:
 	_head_label.text = title
 	_head_label.visible = true
@@ -1499,6 +1432,10 @@ const ITEM_LINE_SEP := 3  # 긴급 요청 · 마을 판매 품목 줄간격 (px,
 
 ## 제목 전용 배경 영역 (패널 외곽은 그대로). 높이 32 로 세 패널이 같다
 func _title_box(label: Label, bg: Color) -> PanelContainer:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 22)
+	if FontService.bold != null:
+		label.add_theme_font_override("font", FontService.bold)
 	var box := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
