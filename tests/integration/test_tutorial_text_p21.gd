@@ -10,7 +10,7 @@ func test_step_one_text_mentions_green_highlight() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var text: String = room._steps[0]["text"]
-	expect(text.find("초록색으로 강조된") >= 0, "step 1 says 초록색으로 강조된 아이템")
+	expect(text.find("노란 표시로 강조된") >= 0, "step 1 says 노란 표시로 강조된 아이템")
 	expect(text.find("반짝") < 0, "step 1 no longer uses 반짝이는 wording")
-	expect(text.find("[color=#4dff59]") >= 0, "green color tag is the outline color")
+	expect(text.find("[color=#ffd933]") >= 0, "yellow color tag matches the hint ring color")
 	room.free()
