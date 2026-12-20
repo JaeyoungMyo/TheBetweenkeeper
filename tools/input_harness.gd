@@ -162,6 +162,8 @@ func _build_steps() -> Array:
 		return _p08()
 	if _case == "p09":
 		return _p09()
+	if _case == "p09x":
+		return _p09x()
 	return []
 
 
@@ -654,9 +656,34 @@ func _p09() -> Array:
 		_ctx["btnpress"] = 0
 		_dui()._village_end_btn.pressed.connect(func(): _ctx["btnpress"] += 1)})
 	steps.append({"op": "mmove", "key": "endbtn"})
+	for _i in range(6):
+		steps.append({"op": "call", "fn": func(): pass})
 	steps.append({"op": "check", "id": "P09-b", "msg": "pointer over the end button hits the button (hovered control)",
-		"fn": func(): return root.get_viewport().gui_get_hovered_control() == _dui()._village_end_btn})
-	steps.append({"op": "click", "key": "endbtn"})
+		"fn": func():
+			var h = root.get_viewport().gui_get_hovered_control()
+			print("P09MAP want=", _ctx["endbtn"], " mouse=", root.get_viewport().get_mouse_position(), " rect=", _dui()._village_end_btn.get_global_rect(), " hovered=", h, " vis=", _dui()._village_end_btn.is_visible_in_tree(), " stop=", _dui()._village_end_btn.mouse_filter)
+			return h == _dui()._village_end_btn})
+	steps.append({"op": "mmove", "key": "endbtn"})
+	for _i in range(6):
+		steps.append({"op": "call", "fn": func(): pass})
+	steps.append({"op": "mdown", "key": "endbtn"})
+	steps.append({"op": "mup", "key": "endbtn"})
 	steps.append({"op": "until", "id": "P09-c", "ms": 4000, "msg": "real press on the end button ends the village",
 		"fn": func(): return _ctx["fin"]})
+	return steps
+
+
+## 포인터 사상 진단 (P09 원인 찾기): 여러 점에 워프한 뒤 실제 포인터 위치와 아래 Control 을 기록한다
+func _p09x() -> Array:
+	var steps := []
+	steps.append({"op": "warp", "pos": Vector2(500, 400)})
+	steps.append({"op": "calib", "pos": Vector2(500, 400)})
+	for pt in [Vector2(200, 150), Vector2(640, 360), Vector2(1000, 600), Vector2(1140, 245)]:
+		steps.append({"op": "setup", "fn": func():
+			_motion(pt)
+			print("PTMAP want=", pt, " mouse=", root.get_viewport().get_mouse_position(), " k=", _k(), " off=", _off)})
+		steps.append({"op": "check", "id": "PT-%d-%d" % [pt.x, pt.y], "msg": "pointer at %s" % pt, "fn": func():
+			var h = root.get_viewport().gui_get_hovered_control()
+			print("PTHOVER at ", pt, " hovered=", h)
+			return true})
 	return steps
