@@ -365,7 +365,7 @@ const CAP_IDS := {
 	"p03-b": "cap_normal_delivery", "p04-b": "cap_urgent_success", "p04f-b": "cap_urgent_fail",
 	"P05-a": "cap_reject_spit", "P06-c": "cap_portal_scatter", "P07-d": "cap_village_sale",
 	"P08-b": "cap_six_shelves", "P09-c": "cap_village_end",
-	"H01": "h01_default", "H02": "h02_normal_request", "H03": "h03_urgent_request", "H05": "h05_village",
+	"H01": "h01_default", "H02": "h02_request_panel", "H03": "h03_urgent_request", "H05": "h05_village",
 	"H07-floor": "h07_drop_under_skillbar", "I06-drop": "i06_drop_in_hud_area", "H10": "h10_portal_open_with_request",
 	"H09-s1": "h09_shelf1_top", "H09-s2": "h09_shelf2_top", "H09-s3": "h09_shelf3_top",
 	"H13": "h13_urgent_portal_combo", "H08": "h08_bag_open", "H07": "h07_all_skills_unlocked",
@@ -1079,9 +1079,9 @@ func _hud() -> Array:
 	steps.append({"op": "check", "id": "H01", "msg": "일반 플레이 (기본 HUD, 선반 3개)", "fn": func(): return _room.shelves.size() == 3})
 	steps.append({"op": "setup", "fn": func():
 		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
-	steps.append({"op": "check", "id": "H02", "msg": "일반 요청 패널 표시", "fn": func(): return _dm().quests.is_active()})
+	steps.append({"op": "check", "id": "H02", "msg": "긴급 요청 패널 표시", "fn": func(): return _dm().quests.is_active()})
 	steps.append({"op": "setup", "fn": func():
-		_dm().quests.fail_active()  # 일반 요청을 닫고 긴급 요청을 연다 (상태 전환)
+		_dm().quests.fail_active()  # 현재 요청을 닫고 긴급 요청 상태로 전환
 		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
 	steps.append({"op": "check", "id": "H03", "msg": "긴급 요청 (제목 · 게이지 · 경보)", "fn": func(): return _dm().quests.is_active()})
 	# 바닥 입고 · HUD 간섭: 우하단 액티브 스킬 바 아래 바닥에 떨어뜨린다 (월드 (700,380)).

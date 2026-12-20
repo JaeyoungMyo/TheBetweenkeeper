@@ -35,7 +35,8 @@ static func meta_is_progress(points: int, rebirths: int, codex_items: Array, cod
 		return true
 	if not codex_skills.is_empty() or not codex_augments.is_empty() or not codex_scrolls.is_empty():
 		return true
-	var tutorial_ids: Array = load("res://scripts/storage/tutorial_storage.gd").TUTORIAL_IDS
+	var tut_script = load("res://scripts/storage/tutorial_storage.gd")
+	var tutorial_ids: Array = tut_script.TUTORIAL_IDS + tut_script.TUTORIAL_LEGACY_IDS  # 저장 호환: 빵 제거 전 기록도 튜토리얼 기록으로 본다
 	for id in codex_items:
 		if not (str(id) in tutorial_ids):
 			return true

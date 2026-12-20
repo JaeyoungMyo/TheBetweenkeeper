@@ -1465,7 +1465,7 @@ func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
 	return point.distance_to(point.clamp(bounds.position, bounds.end))
 
 
-## D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (보스 · 중간보스 제외). 불가하면 그냥 가방에 둔다
+## D06 아공간 택배망: 선반에서 꺼낸 긴급 요청 물건을 바로 전달 (보스 · 중간보스 제외). 불가하면 그냥 가방에 둔다
 func _v22_express(item: ItemInstance) -> bool:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("D06")) or not express_deliver.is_valid():
 		return false

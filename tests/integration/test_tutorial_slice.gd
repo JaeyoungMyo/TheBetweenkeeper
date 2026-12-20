@@ -13,7 +13,7 @@ func test_tutorial_pieces() -> void:
 	await tree.create_timer(0.9).timeout
 	expect(room.tutorial_items.size() == 1, "tutorial first potion lands about 0.8s in (got %d)" % room.tutorial_items.size())
 	room._spawn_rest_items()
-	expect(room.tutorial_items.size() == 5, "tutorial has 5 items after the rest drop")
+	expect(room.tutorial_items.size() == 4, "tutorial has 4 items after the rest drop (bread removed from practice)")
 	var shelf_center: Vector2 = room.shelves[0].position
 	for it in room.tutorial_items:
 		var screen_d: float = it.world_position.distance_to(shelf_center) * WorldView.zoom()  # 화면 px 기준 (150% 260 논리 = 390 px)
@@ -229,7 +229,7 @@ func test_tutorial_has_only_core_lessons() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var steps: Array = room._build_steps()
-	expect(steps.size() == 15, "15 steps after removing the normal bread request and extra-bread step (got %d)" % steps.size())
+	expect(steps.size() == 15, "15 steps after removing the practice bread step (got %d)" % steps.size())
 	expect(steps.size() == room.TUT_GOAL_TEXTS.size(), "every step has a goal text")
 	var goal_ok := true
 	for gi in steps.size():

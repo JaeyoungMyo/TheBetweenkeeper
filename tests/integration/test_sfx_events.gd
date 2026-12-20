@@ -100,7 +100,7 @@ func test_quest_alarm_defaults_to_on_for_formal_requests() -> void:
 
 func test_non_alarm_quest_does_not_drive_siren_or_urgent_bgm() -> void:
 	var dm = _dm()
-	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "bread", "required": 1}], "time_limit": 30.0, "sp": 2, "alarm": false})
+	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "potion_hp", "required": 1}], "time_limit": 30.0, "sp": 2, "alarm": false})
 	expect(dm.quests.is_active(), "non-alarm quest is active")
 	expect(not _bgm().quest_active(), "non-alarm quest does not count as an alarm")
 	_reset(dm)
@@ -114,11 +114,11 @@ func test_alarm_quest_drives_siren() -> void:
 	expect(not _bgm().quest_active(), "siren condition ends with the quest")
 
 
-func test_tutorial_has_no_alarm_bread_request_in_source() -> void:
+func test_tutorial_has_no_alarm_urgent_request_in_source() -> void:
 	# 튜토리얼 씬을 띄우면 뒤 테스트의 던전 상태가 남아, 소스 문자열로 확인한다 (test_settings 와 같은 방식)
 	var src := FileAccess.get_file_as_string("res://scripts/storage/tutorial_storage.gd")
 	# TUT-FINAL-R01: 튜토리얼 일반 빵 요청 제거 (무경보 요청 경로 삭제). 튜토리얼이 경보 요청을 켜지 않는지만 확인한다
-	expect(not src.contains("_spawn_bread_quest"), "tutorial no longer spawns the normal bread request")
+	expect(not src.contains("_spawn_bread_quest"), "tutorial no longer spawns the practice urgent request")
 	expect(not src.contains('spec["alarm"] = true'), "tutorial never forces alarm on")
 
 

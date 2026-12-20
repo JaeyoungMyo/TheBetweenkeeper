@@ -1,19 +1,19 @@
-# 요청 시작 판정 (BR-R03, 0.9.0): 요청 중에는 전투 · 쉬는 시간이 멈추므로, 일반 요청은 보스전 앞 전투면 언제든 낼 수 있다
+# 요청 시작 판정 (BR-R03, 0.9.0): 요청 중에는 전투 · 쉬는 시간이 멈추므로, 긴급 요청은 보스전 앞 전투면 언제든 낼 수 있다
 extends TestBase
 
 
-func test_regular_quests_any_battle_before_the_boss() -> void:
+func test_urgent_quests_any_battle_before_the_boss() -> void:
 	var flow := DungeonFlow.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	flow.start(10, rng)
 	var total := flow.battle_total
-	expect(flow.quest_last_battle() == total - 1, "last regular quest battle = the one before the boss")
+	expect(flow.quest_last_battle() == total - 1, "last urgent quest battle = the one before the boss")
 	for i in range(1, total):
 		flow.battle_index = i
-		expect(flow.can_start_regular_quest() == not flow.midboss_battles.has(i), "battle %d: regular quest unless a mid-boss (%s)" % [i, str(flow.midboss_battles)])
+		expect(flow.can_start_urgent_quest() == not flow.midboss_battles.has(i), "battle %d: urgent quest unless a mid-boss (%s)" % [i, str(flow.midboss_battles)])
 	flow.battle_index = total
-	expect(not flow.can_start_regular_quest(), "no regular quest in the boss battle")
+	expect(not flow.can_start_urgent_quest(), "no urgent quest in the boss battle")
 
 
 func test_long_time_limit_does_not_drop_quests() -> void:
@@ -29,7 +29,7 @@ func test_long_time_limit_does_not_drop_quests() -> void:
 	MetaService.levels = saved
 
 
-func test_boss_start_drops_waiting_regular_quests() -> void:
+func test_boss_start_drops_waiting_urgent_quests() -> void:
 	ItemManager.reset_run()
 	DungeonManager.reset_run()
 	DungeonManager.start_dungeon(5)
@@ -40,7 +40,7 @@ func test_boss_start_drops_waiting_regular_quests() -> void:
 		if DungeonManager.flow.is_boss_battle():
 			break
 		DungeonManager.flow.finish_battle()
-	expect(DungeonManager.quests.pending.is_empty(), "waiting regular quests are dropped when the boss starts")
+	expect(DungeonManager.quests.pending.is_empty(), "waiting urgent quests are dropped when the boss starts")
 	DungeonManager.quests.quest = null
 	DungeonManager.reset_run()
 	ItemManager.reset_run()

@@ -47,13 +47,13 @@ const BOSS_TIME_CAP := 35.0
 const BATTLE_GAP_SECONDS := 4.0
 
 
-## 일반 요청을 낼 수 있는가: 보스전 (마지막 전투) 이 아니면 된다.
+## 긴급 요청을 낼 수 있는가: 보스전 (마지막 전투) 이 아니면 된다.
 ## 요청 중에는 전투 · 쉬는 시간이 멈추므로 (0.9.0), 요청이 전투 끝 · 보스전 시작과 겹치지 않는다
-func can_start_regular_quest() -> bool:
+func can_start_urgent_quest() -> bool:
 	return battle_index < battle_total and not is_midboss_battle()
 
 
-## 일반 요청을 낼 수 있는 마지막 전투 = 보스전 바로 앞 전투
+## 긴급 요청을 낼 수 있는 마지막 전투 = 보스전 바로 앞 전투
 func quest_last_battle() -> int:
 	return battle_total - 1
 
@@ -68,7 +68,7 @@ func is_midboss_battle() -> bool:
 	return midboss_battles.has(battle_index)
 
 
-## 보스전 또는 중간 보스전 (보스 요청이 나오고, 일반 요청은 나오지 않는 전투)
+## 보스전 또는 중간 보스전 (보스 요청이 나오고, 긴급 요청은 나오지 않는 전투)
 func is_any_boss_battle() -> bool:
 	return is_boss_battle() or is_midboss_battle()
 
@@ -177,7 +177,7 @@ func intake_pool() -> Array:
 
 
 ## 지금 입고 (battle_index 전투가 끝난 입고, 던전 시작 때는 0) 뒤 다음 입고 전까지 나올 수 있는 요청 수 = 회복약이 필요한 수 (0.12.2).
-## 다음 전투의 일반 요청 수 + 다음 전투가 보스 · 중간 보스면 그 보스 요청 최대 수
+## 다음 전투의 긴급 요청 수 + 다음 전투가 보스 · 중간 보스면 그 보스 요청 최대 수
 func potions_needed_next() -> int:
 	var next := battle_index + 1
 	if next > battle_total:

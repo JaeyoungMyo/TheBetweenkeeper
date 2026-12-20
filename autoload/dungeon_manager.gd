@@ -144,7 +144,7 @@ func start_battle() -> void:
 		due = 0  # 디버그 던전: 자동 요청은 막는다 (수동 요청만 발생)
 	boss_queue = []
 	if flow.is_any_boss_battle():
-		quests.clear_pending()  # 보스전 · 중간 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
+		quests.clear_pending()  # 보스전 · 중간 보스전에는 긴급 요청을 내지 않는다: 미뤄 둔 긴급 요청은 버린다
 		boss_queue = flow.boss_quest_times()
 		if flow.is_boss_battle():
 			boss_started.emit()
@@ -158,7 +158,7 @@ func start_battle() -> void:
 			_begin_quest()
 		_handle(_outcome(r))
 	# 물건이 모자라 미뤄 둔 요청은 전투가 시작될 때 다시 본다 (QuestController.activate_pending)
-	if flow.can_start_regular_quest() and not DebugClock.auto_blocked():
+	if flow.can_start_urgent_quest() and not DebugClock.auto_blocked():
 		_try_pending()
 
 

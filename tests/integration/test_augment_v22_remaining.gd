@@ -299,7 +299,7 @@ func test_r03_inventory_entry_and_taking_at_real_range() -> void:
 	_teardown()
 
 
-func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
+func test_fixed_urgent_request_and_queued_timeout_with_delivery_cards() -> void:
 	_setup()
 	EconomyManager.augments = {"D01": 1, "D02": 1, "D03": 1, "D04": 1, "D07": 1}
 	var potion := _carry(load("res://data/items/potion_hp.tres"))

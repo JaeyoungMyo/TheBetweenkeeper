@@ -157,7 +157,7 @@ func test_boss_battle_is_the_last_battle() -> void:
 		var flow := DungeonFlow.new()
 		flow.start(no, rng)
 		for b in flow.quest_battles:
-			expect(b < flow.battle_total, "dungeon %d: regular quests never in the boss battle (%s)" % [no, str(flow.quest_battles)])
+			expect(b < flow.battle_total, "dungeon %d: urgent quests never in the boss battle (%s)" % [no, str(flow.quest_battles)])
 		for i in flow.battle_total:
 			flow.begin_battle()
 			var boss := i == flow.battle_total - 1
@@ -218,7 +218,7 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 	for lv in range(0, 6):
 		MetaService.levels["boss_time"] = lv
 		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 11.0 + 2.0 * lv), "level %d: boss limit +%d s" % [lv, 2 * lv])
-		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), normal), "regular quest limit unchanged")
+		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), normal), "urgent quest limit unchanged")
 	while flow.battle_index < flow.battle_total - 1:
 		flow.begin_battle()
 		flow.finish_battle()
@@ -230,7 +230,7 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 
 
 func test_midbosses_by_battle_count() -> void:
-	# 0.10.0 중간 보스: 전투 6회 이상 1번, 9회 이상 2번. 일반 요청은 중간 보스전에 안 나온다. 중간 보스가 있으면 마지막 보스 요청 수량 + 중간 보스 수
+	# 0.10.0 중간 보스: 전투 6회 이상 1번, 9회 이상 2번. 긴급 요청은 중간 보스전에 안 나온다. 중간 보스가 있으면 마지막 보스 요청 수량 + 중간 보스 수
 	expect(DungeonRules.midboss_battles(5) == [], "5 battles: none")
 	expect(DungeonRules.midboss_battles(6) == [3], "6 battles: battle 3")
 	expect(DungeonRules.midboss_battles(7) == [4] and DungeonRules.midboss_battles(8) == [4], "7 · 8 battles: battle 4")
@@ -244,7 +244,7 @@ func test_midbosses_by_battle_count() -> void:
 			flow.start(no, rng)
 			expect(flow.midboss_battles.size() == expect_mids[no - 1], "dungeon %d: %d mid-bosses (%s)" % [no, expect_mids[no - 1], str(flow.midboss_battles)])
 			for b in flow.quest_battles:
-				expect(not flow.midboss_battles.has(b) and b < flow.battle_total, "dungeon %d: regular quest at battle %d is not a boss battle" % [no, b])
+				expect(not flow.midboss_battles.has(b) and b < flow.battle_total, "dungeon %d: urgent quest at battle %d is not a boss battle" % [no, b])
 			if no > 1:
 				expect(flow.quest_battles.size() == int(flow.config["quest_count"]), "dungeon %d: all %d quests placed (%s)" % [no, int(flow.config["quest_count"]), str(flow.quest_battles)])
 			for i in flow.battle_total:
@@ -252,7 +252,7 @@ func test_midbosses_by_battle_count() -> void:
 				var mid := flow.is_midboss_battle()
 				expect(mid == flow.midboss_battles.has(i + 1), "mid-boss flag")
 				if mid:
-					expect(is_equal_approx(flow.battle_seconds(), 26.0) and not flow.can_start_regular_quest(), "mid-boss: 26 s clock, no regular quests")
+					expect(is_equal_approx(flow.battle_seconds(), 26.0) and not flow.can_start_urgent_quest(), "mid-boss: 26 s clock, no urgent quests")
 					var q := int(flow.boss_quest_spec()["quantity"])
 					expect(q >= 1 and q <= 2, "mid-boss quest 1-2 items")
 					var n := flow.boss_quest_times().size()

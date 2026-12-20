@@ -103,7 +103,7 @@ func test_quest_keeps_potions_for_the_next_quests() -> void:
 
 
 func test_battle_quests_pass_how_many_follow() -> void:
-	# 같은 전투의 일반 요청 · 보스 요청은 뒤에 남은 요청 수를 keep_potions 로 넘긴다
+	# 같은 전투의 긴급 요청 · 보스 요청은 뒤에 남은 요청 수를 keep_potions 로 넘긴다
 	var src := FileAccess.get_file_as_string("res://autoload/dungeon_manager.gd")
 	expect(src.contains("spec[\"keep_potions\"] = due - 1 - i") and src.contains("spec[\"keep_potions\"] = boss_queue.size()"), "start_battle and boss_tick set keep_potions")
 

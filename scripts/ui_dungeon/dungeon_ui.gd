@@ -363,7 +363,7 @@ func _deliver_item(id: int) -> void:
 ## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
 ## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
 ## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
-## V2.2 D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
+## V2.2 D06 아공간 택배망: 선반에서 꺼낸 긴급 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
 func _express_deliver(id: int) -> bool:
 	if not ItemManager.carried_ids.has(id) or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER:
 		return false

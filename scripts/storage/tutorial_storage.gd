@@ -1,7 +1,9 @@
 # 튜토리얼 (13단계: 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매. 쓰러짐 · 증강 · 메뉴 등은 모험하면서 알아간다): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
 extends StorageRoom
 
-const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
+const TUTORIAL_IDS := ["potion_hp", "sword", "dagger", "helmet"]
+# 과거 튜토리얼 실습 물품 (빵 제거 전). 도감 기록 판정 (튜토리얼 전용 기록 여부) 에서만 쓴다. 저장 호환용
+const TUTORIAL_LEGACY_IDS := ["bread"]
 const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"

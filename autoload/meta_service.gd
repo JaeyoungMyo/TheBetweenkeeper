@@ -216,7 +216,7 @@ func pickup_bonus() -> float:
 	return value("pickup_skill") / 100.0
 
 
-## 긴급 요청 제한 시간 보너스 (초, 일반 요청): 표 값 (3/6/9초). 누적이 아니다
+## 긴급 요청 제한 시간 보너스 (초, 긴급 요청 공통): 표 값 (3/6/9초). 누적이 아니다
 func quest_time_bonus() -> float:
 	return value("time_bonus")
 

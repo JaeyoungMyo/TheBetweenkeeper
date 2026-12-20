@@ -17,17 +17,17 @@ func test_locate_reports_floor_then_shelf_then_carried() -> void:
 	var room = _room()
 	await tree.process_frame
 	var im = room.get_node("/root/ItemManager")
-	room._ensure_exists("bread")
-	var loc: Dictionary = room.locate("bread")
-	expect(loc["where"] == "floor" or loc["where"] == "shelf", "bread located (got %s)" % loc["where"])
-	room._store_new("bread")
-	expect(room.locate("bread")["where"] == "shelf", "stored bread reports the shelf")
+	room._ensure_exists("jam")
+	var loc: Dictionary = room.locate("jam")
+	expect(loc["where"] == "floor" or loc["where"] == "shelf", "jam located (got %s)" % loc["where"])
+	room._store_new("jam")
+	expect(room.locate("jam")["where"] == "shelf", "stored jam reports the shelf")
 	var item = null
 	for id in im.items:
-		if im.items[id].data.item_id == "bread":
+		if im.items[id].data.item_id == "jam":
 			item = im.items[id]
 	im.carried_ids.append(item.instance_id)
-	expect(room.locate("bread")["where"] == "carried", "carried bread reports carried (no stale ring)")
+	expect(room.locate("jam")["where"] == "carried", "carried jam reports carried (no stale ring)")
 	im.carried_ids.erase(item.instance_id)
 	room.free()
 
@@ -37,9 +37,9 @@ func test_ring_after_5s_arrow_after_10s_and_instant_on_second_retry() -> void:
 	var room = _room()
 	await tree.process_frame
 	room._guide_running = true
-	room._steps = [{"text": "테스트 목표", "target": "bread", "check": func() -> bool: return false}]
+	room._steps = [{"text": "테스트 목표", "target": "jam", "check": func() -> bool: return false}]
 	room._step = 0
-	room._ensure_exists("bread")
+	room._ensure_exists("jam")
 	room._update_goal_and_idle(0.0)
 	room._update_goal_and_idle(4.9)
 	expect(not room._target_ring.visible, "no ring before 5 seconds")
@@ -68,9 +68,9 @@ func test_hints_pause_while_paused() -> void:
 	var room = _room()
 	await tree.process_frame
 	room._guide_running = true
-	room._steps = [{"text": "테스트 목표", "target": "bread", "check": func() -> bool: return false}]
+	room._steps = [{"text": "테스트 목표", "target": "jam", "check": func() -> bool: return false}]
 	room._step = 0
-	room._ensure_exists("bread")
+	room._ensure_exists("jam")
 	room._update_goal_and_idle(0.0)
 	tree.paused = true
 	room._update_goal_and_idle(30.0)

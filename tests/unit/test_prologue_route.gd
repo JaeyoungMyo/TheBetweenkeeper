@@ -85,6 +85,13 @@ func test_clear_prologue_seen_makes_prologue_play_again() -> void:
 	save.settings_path = original
 
 
+## 저장 호환: 빵 제거 전 튜토리얼이 남긴 빵 도감 기록만 있어도 튜토리얼 전용 기록으로 본다
+func test_legacy_tutorial_bread_codex_is_not_progress() -> void:
+	var route = load(ROUTE)
+	expect(route.meta_is_progress(0, 0, ["bread"], [], [], []) == false, "legacy tutorial bread codex is not play history")
+	expect(route.meta_is_progress(0, 0, ["bread", "jam"], [], [], []) == true, "a non-tutorial codex item is play history")
+
+
 ## TUT-PLAY-01-02-R03: 튜토리얼만 완료한 신규 사용자. 튜토리얼 실습이 실제로 남기는 도감 기록 (MetaService.record_item) 을 그대로 만든다.
 func test_tutorial_only_codex_records_keep_new_user_prologue() -> void:
 	var meta = Engine.get_main_loop().root.get_node("MetaService")
