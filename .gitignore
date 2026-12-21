@@ -18,3 +18,7 @@ credentials.json
 
 # 밸런스 시뮬 실행 중 생기는 Godot 번역 바이너리 (커밋 대상 아님)
 *.translation
+
+# 커버리지 측정 도구 · 결과 (TEST-RENEW-STEP01: 도구는 고정 버전으로 받고, 결과는 추적하지 않는다)
+.coverage-tools/
+coverage-out/
