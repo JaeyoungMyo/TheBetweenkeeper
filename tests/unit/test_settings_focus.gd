@@ -92,16 +92,12 @@ func test_arrows_do_not_change_option_selection() -> void:
 	panel.queue_free()
 
 
-func test_modal_confirm_keeps_focus_and_blocks_keys() -> void:
+# SETTINGS-UI-01-R03-R01: 취소 버튼은 변경이 있어도 확인 팝업 없이 바로 닫는다 (Q03 · Q04)
+func test_cancel_with_changes_closes_without_popup() -> void:
 	var panel := _panel(0)
-	var vp := panel.get_viewport()
 	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel.confirm_visible(), "dirty close shows the confirm modal")
-	var start := vp.gui_get_focus_owner()
-	_press_all(vp, BLOCKED_KEYS)
-	expect(vp.gui_get_focus_owner() == start, "modal keeps focus under WASD/arrows")
-	panel.discard_and_close()
+	panel._cancel_button.pressed.emit()
+	expect(not panel.visible, "cancel with changes closes at once without a popup")
 	panel.queue_free()
 
 
@@ -170,61 +166,6 @@ func test_vsync_toggle_moves_focus_off_locked_fps() -> void:
 	panel.queue_free()
 
 
-func test_modal_tab_stays_inside_bottom_buttons() -> void:
-	# Q04: 확인 모달 중 순 · 역방향 Tab 은 하단 버튼 밖 (배경 설정창) 으로 나가지 않는다
-	var panel := _panel(0)
-	var vp := panel.get_viewport()
-	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel.confirm_visible(), "confirm modal is shown")
-	var bottom: Array = [panel._reset_button, panel._cancel_button, panel._apply_button]
-	var escaped := 0
-	for i in 12:
-		_press_all(vp, [KEY_TAB])
-		if not bottom.has(vp.gui_get_focus_owner()):
-			escaped += 1
-	for i in 12:
-		vp.push_input(_key(KEY_TAB, true))
-		if not bottom.has(vp.gui_get_focus_owner()):
-			escaped += 1
-	expect(escaped == 0, "Tab and Shift+Tab stay on modal buttons (escaped=%d)" % escaped)
-	expect(panel.confirm_visible(), "modal still shown after Tab presses")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_modal_restores_focus_after_dismiss() -> void:
-	# Q05 · P03: 확인 모달을 돌아가기로 닫으면 모달 진입 전 포커스 대상으로 돌아간다
-	var panel := _panel(0)
-	var vp := panel.get_viewport()
-	panel._display_mode.grab_focus()
-	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel._is_bottom_button(vp.gui_get_focus_owner()), "focus moved into the modal on entry")
-	panel.request_close()
-	expect(not panel.confirm_visible(), "second close dismisses the modal")
-	expect(vp.gui_get_focus_owner() == panel._display_mode, "focus restored to the pre-modal control")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_modal_restore_falls_back_when_target_locked() -> void:
-	# P03 대체: 모달 진입 전 포커스 대상이 잠긴 FPS 버튼이면 유효한 탭 첫 항목으로 복구한다
-	var panel := _panel(0)
-	var vp := panel.get_viewport()
-	panel.set_draft_value("vsync", false)
-	panel._fps_buttons[0].grab_focus()
-	panel.set_draft_value("max_fps", 60)
-	panel.request_close()
-	panel._fps_buttons[0].disabled = true
-	panel._fps_buttons[0].focus_mode = Control.FOCUS_NONE
-	panel.request_close()
-	expect(vp.gui_get_focus_owner() == panel.focused_tab_first(), "invalid pre-modal target falls back to the tab's first control")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-# PLAY-SETTINGS-R03 P01: 음량 조절 항목 포커스 중 A·D·좌우 방향키로 5씩 조절 (0~100)
 func test_volume_keys_step_five_on_focused_slider() -> void:
 	var panel := _panel(1)
 	var vp := panel.get_viewport()

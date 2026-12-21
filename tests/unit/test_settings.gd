@@ -194,19 +194,18 @@ func test_tests_do_not_use_real_settings_file() -> void:
 	expect(root.get_node("SettingsService").path != "user://settings.cfg", "settings service uses a test path")
 
 
-func test_unapplied_change_asks_before_closing() -> void:
+func test_unapplied_change_closes_without_asking() -> void:
+	# SETTINGS-UI-01-R03-R01: 닫기 확인 팝업 없음. 변경이 있어도 취소는 바로 버리고 닫는다
 	var panel := SettingsPanel.new()
 	Engine.get_main_loop().root.add_child(panel)
 	panel.show_panel()
-	panel.request_close()
+	panel._cancel_button.pressed.emit()
 	expect(not panel.visible, "no change -> closes at once")
 	panel.show_panel()
 	panel.set_draft_value("max_fps", 30)
 	expect(panel.is_dirty(), "change marks dirty")
-	panel.request_close()
-	expect(panel.visible and panel.confirm_visible(), "dirty close asks to confirm")
-	panel.discard_and_close()
-	expect(not panel.visible and _svc().max_fps != 30, "discard closes without applying")
+	panel._cancel_button.pressed.emit()
+	expect(not panel.visible and _svc().max_fps != 30, "cancel closes without asking and without applying")
 	panel.queue_free()
 
 
@@ -560,7 +559,7 @@ func test_q05_pause_menu_opens_and_returns_settings() -> void:
 	expect(panel != null and panel.visible, "Q05: pause menu opens the settings panel")
 	var closed_seen := [false]
 	panel.closed.connect(func() -> void: closed_seen[0] = true)
-	panel.request_close()
+	panel.cancel()
 	expect(closed_seen[0] and not panel.visible, "Q05: closing returns and emits closed")
 	expect(SettingsPanel.closed_by_esc_frame == Engine.get_process_frames(), "Q05: esc-frame guard set so the same frame does not reopen")
 	menu.queue_free()
@@ -579,7 +578,7 @@ func test_q07_esc_and_ctrl_tab_reach_the_panel() -> void:
 	panel.show_panel()
 	panel.set_draft_value("sfx_volume", 0.5)
 	panel.get_viewport().push_input(esc)
-	expect(panel.visible and not panel.confirm_visible() and not panel.is_dirty(), "Q07: first ESC on a dirty panel cancels the changes and keeps the panel open")
+	expect(panel.visible and not panel.is_dirty(), "Q07: first ESC on a dirty panel cancels the changes and keeps the panel open")
 	panel.cancel()
 	panel.show_panel()
 	var tab := InputEventKey.new()
@@ -593,7 +592,8 @@ func test_q07_esc_and_ctrl_tab_reach_the_panel() -> void:
 	panel.queue_free()
 
 
-## 하단 버튼은 글자가 바뀐 상태 (닫기 확인 · 화면 확인) 의 동작을 해야 한다 (실제 pressed 신호로 확인)
+## 하단 버튼은 화면 확인 대기 중에는 되돌리기 · 확인, 평소에는 취소 · 적용 동작을 한다 (실제 pressed 신호로 확인)
+## SETTINGS-UI-01-R03-R01: 닫기 확인 팝업 (적용 후 닫기 · 버리고 닫기 · 돌아가기) 은 제거되었다
 func test_bottom_buttons_follow_their_labels() -> void:
 	var svc = _svc()
 	var old_path: String = svc.path
@@ -602,34 +602,28 @@ func test_bottom_buttons_follow_their_labels() -> void:
 	var panel := SettingsPanel.new()
 	Engine.get_main_loop().root.add_child(panel)
 
-	# 적용 후 닫기 → 확인: 저장하고 닫는다
+	# 적용 → 화면 확인 대기 → 확인: 저장하고 창은 연다
 	panel.show_panel()
 	panel.set_draft_value("window_size", 0)
-	panel._cancel_button.pressed.emit()  # 취소
-	panel._apply_button.pressed.emit()  # 적용 후 닫기
-	expect(panel.screen_confirm_pending(), "apply-then-close waits for confirmation")
+	panel._apply_button.pressed.emit()  # 적용
+	expect(panel.screen_confirm_pending(), "apply waits for screen confirmation")
 	panel._apply_button.pressed.emit()  # 확인
-	expect(not panel.screen_confirm_pending() and not panel.visible, "confirm closes the panel")
+	expect(not panel.screen_confirm_pending() and panel.visible, "confirm saves and keeps the panel open")
 	expect(svc.saved_values()["window_size"] == 0, "confirm button saves the resolution")
 
-	# 되돌리기: 이전 값으로 돌아가고 닫기 확인은 뜨지 않는다
+	# 되돌리기: 이전 값으로 돌아가고 창은 연다
 	panel.show_panel()
 	panel.set_draft_value("window_size", 2)
 	panel._apply_button.pressed.emit()  # 적용
 	panel._cancel_button.pressed.emit()  # 되돌리기
-	expect(panel.visible and not panel.screen_confirm_pending() and not panel.confirm_visible(), "revert button only reverts")
+	expect(panel.visible and not panel.screen_confirm_pending(), "revert button only reverts")
 	expect(svc.window_size == 0, "revert restores the resolution")
 
-	# 돌아가기: 편집 값을 둔 채 확인만 닫는다
+	# 취소: 변경을 버리고 바로 닫는다 (확인 팝업 없음)
+	panel.show_panel()
+	panel.set_draft_value("window_size", 2)
 	panel._cancel_button.pressed.emit()  # 취소
-	panel._reset_button.pressed.emit()  # 돌아가기
-	expect(panel.visible and not panel.confirm_visible() and panel.draft()["window_size"] == 2, "back keeps the draft")
-
-	# 버리고 닫기
-	panel._cancel_button.pressed.emit()  # 취소
-	panel._cancel_button.pressed.emit()  # 버리고 닫기
-	expect(not panel.visible and svc.window_size == 0, "discard closes and keeps the saved value")
-
+	expect(not panel.visible and svc.window_size == 0, "cancel discards and closes without a popup")
 	panel.queue_free()
 	svc.apply_values(SettingsService.defaults())
 	svc.path = old_path
