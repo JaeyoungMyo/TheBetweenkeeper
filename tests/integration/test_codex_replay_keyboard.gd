@@ -50,7 +50,13 @@ func test_locked_ending_has_no_keyboard_replay() -> void:
 	var panel: Control = load("res://scripts/ui/codex_panel.gd").new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(panel)
 	panel.allow_replay = true
+	# Story 탭의 첫 칸은 프롤로그 (항상 다시 볼 수 있음). 목록을 먼저 만든 뒤 미보유 엔딩 칸 (G00) 을 고른다
 	panel.open_at(4, 0)
+	var idx := 0
+	for i in panel._entries.size():
+		if str(panel._entries[i].get("id", "")) == "G00":
+			idx = i
+	panel.open_at(4, idx)
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	panel._input(_action("ui_accept"))
 	expect(panel.get_viewport().gui_get_focus_owner() == null, "no replay focus for an unowned ending")

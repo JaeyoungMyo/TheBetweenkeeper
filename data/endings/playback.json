@@ -185,8 +185,7 @@
   "replay_card_after": "a"
  },
  "_epilogue": {
-  "_note": "T00 진엔딩 후반부 종료 (정상 · 건너뛰기) 뒤 1회 표시하는 승인 원화 1컷. hold 는 임시값(8.0초, 대표 승인 전). 엔딩 ID 가 아니므로 도감 · 다시 보기 목록에 들어가지 않는다.",
-  "img": "res://art/ending/epilogue/cut_01.png",
-  "hold": 8.0
+  "_note": "에필로그 승인 1컷 (EPILOGUE-01-P03). 최초 진엔딩 달성 때만 T00 후반부 뒤 1회 자동 재생 (표시 시간 무제한, 새 입력으로 종료). 도감 이야기 탭에서 해금 후 다시 보기. 엔딩 ID 가 아니므로 재생 목록에 들어가지 않는다.",
+  "img": "res://art/ending/epilogue/cut_01.png"
  }
 }

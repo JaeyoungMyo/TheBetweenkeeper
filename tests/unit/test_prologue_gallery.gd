@@ -14,7 +14,7 @@ func _panel():
 	tree.root.add_child(p)
 	await tree.process_frame
 	p.show_panel()
-	p._set_tab(p.PROLOGUE_TAB)
+	p._set_tab(p.STORY_TAB)
 	return p
 
 
@@ -39,8 +39,8 @@ func test_gallery_entry_is_always_open_and_read_only() -> void:
 	save.settings_path = "user://test_gallery_settings.cfg"
 	save.clear_tutorial_done()
 	var p = await _panel()
-	expect(p.TABS.size() == 6 and p.TABS[p.PROLOGUE_TAB] == "프롤로그", "prologue tab is appended as tab 5")
-	expect(p._entries.size() == 1 and p._entries[0]["kind"] == "prologue", "prologue tab holds one square cell")
+	expect(p.TABS.size() == 5 and p.TABS[p.STORY_TAB] == "이야기", "tabs merged: 이야기 (Story in English) is tab 4 (EPILOGUE-01-P03)")
+	expect(p._entries.size() >= 1 and p._entries[0]["kind"] == "prologue", "prologue is the first Story cell")
 	expect(not save.prologue_seen_saved(), "unseen player can open the entry")
 	expect(not save.tutorial_done_saved(), "opening the entry does not touch tutorial progress")
 	p.free()
@@ -62,7 +62,7 @@ func test_each_exit_returns_to_gallery_once_without_marking_seen() -> void:
 		player._finish(reason)  # 두 번째 종료 신호는 무시
 		expect(not p._playing, "%s: playback flag cleared" % reason)
 		expect(_count_players(p) == 0, "%s: player removed" % reason)
-		expect(p.visible and p._tab == p.PROLOGUE_TAB, "%s: back on the gallery prologue tab" % reason)
+		expect(p.visible and p._tab == p.STORY_TAB, "%s: back on the Story tab" % reason)
 		expect(not save.prologue_seen_saved(), "%s: replay does not change seen flag" % reason)
 		p.free()
 	save.clear_tutorial_done()

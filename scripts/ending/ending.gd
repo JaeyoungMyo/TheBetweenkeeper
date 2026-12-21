@@ -7,6 +7,8 @@ const GAME_SCENE := "res://scenes/game/game.tscn"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 ## 씬이 열린 직후 이 시간 동안 입력을 받지 않는다 (직전 버튼 입력이 첫 컷을 넘기지 않게)
 const ENTRY_GUARD_MSEC := 400
+## 에필로그 진입 후 이 시간 동안은 입력을 무시한다 (직전 Esc · Enter 가 에필로그를 바로 닫지 않게)
+const EPI_GUARD_MSEC := 500
 const PANEL_X := 880.0
 const PANEL_W := 360.0
 
@@ -36,6 +38,8 @@ var _epi_tween: Tween
 var _epi_active := false
 var _epi_shown := false
 var _epi_started_ms := 0
+## 에필로그 자동 재생 조건: 이번 진엔딩 정산에서 T00 을 처음 받았는지 (재생 요청의 first). 다시 보기 (source epilogue) 와 무관
+var _epi_first := false
 
 
 func _ready() -> void:
@@ -44,6 +48,7 @@ func _ready() -> void:
 	var req := EndingPlayback.take_request()
 	_source = str(req.get("source", "clear"))
 	_id = str(req.get("id", EconomyManager.final_ending if EconomyManager.final_ending != "" else "N00"))
+	_epi_first = bool(req.get("first", false))
 	_cuts = EndingPlayback.cuts_for(_id, bool(req.get("special", false)), bool(req.get("full", true)), str(req.get("part", "")))
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
@@ -95,6 +100,11 @@ func _ready() -> void:
 	add_child(_hint)
 	_ignore_mouse(self)
 	_started_ms = Time.get_ticks_msec()
+	if _source == "epilogue":
+		# 도감 이야기 탭의 에필로그 다시 보기: 컷 없이 에필로그만 보여 주고 끝나면 도감으로 돌아간다
+		if not _start_epilogue():
+			_go_menu()
+		return
 	if _cuts.is_empty():
 		# 재생할 컷이 없는 엔딩 (T00 등): 안전하게 메뉴로 돌아간다
 		call_deferred("_leave")
@@ -227,7 +237,7 @@ func _leave() -> void:
 			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 			return
 		# 완료 저장 뒤에 에필로그를 한 번 띄운다 (저장 실패 재시도 때도 저장이 끝난 뒤에만 나온다)
-		if not _epi_shown and _start_epilogue():
+		if _epi_first and not _epi_shown and _start_epilogue():
 			return
 	_go_menu()
 
@@ -236,8 +246,7 @@ func _go_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
-## 에필로그 1컷 (승인 원화). 설정이 없거나 파일이 없으면 false 를 돌려 바로 메뉴로 간다.
-## 표시 시간 · 종료 입력은 임시값 (대표 승인 전): 시간이 지나거나 Enter · Space · 클릭 · Esc 로 끝난다.
+## 에필로그 1컷 (승인 원화). 표시 시간 없음: 새 키 입력 · 클릭으로만 끝난다 (P03). 설정이 없거나 파일이 없으면 false
 func _start_epilogue() -> bool:
 	var cfg := EndingPlayback.epilogue()
 	if cfg.is_empty():
@@ -265,8 +274,6 @@ func _start_epilogue() -> bool:
 	_epi_started_ms = Time.get_ticks_msec()
 	_epi_tween = create_tween()
 	_epi_tween.tween_property(_epi, "modulate:a", 1.0, EndingPlayback.CUT_FADE_SEC)
-	_epi_tween.tween_interval(float(cfg["hold"]))
-	_epi_tween.tween_callback(_end_epilogue)
 	return true
 
 
@@ -307,7 +314,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var eclick: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 		if ekey or eclick:
 			get_viewport().set_input_as_handled()
-			if Time.get_ticks_msec() - _epi_started_ms >= ENTRY_GUARD_MSEC:
+			if Time.get_ticks_msec() - _epi_started_ms >= EPI_GUARD_MSEC:
 				_end_epilogue()
 		return
 	if _finished:

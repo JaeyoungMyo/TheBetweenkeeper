@@ -23,6 +23,8 @@ const EN := {
 	"  ✔ 완료": "  ✔ Done",
 	"설정": "Settings",
 	"도감": "Codex",
+	# 도감 Story 탭 (이야기): 탭 버튼 · 묶음 제목 · 요약
+	"이야기": "Story",
 	"게임 종료": "Quit",
 	# 메뉴 (P · ESC)
 	"메뉴": "Menu",

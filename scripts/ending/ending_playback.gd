@@ -6,6 +6,8 @@ extends RefCounted
 const PLAYBACK_PATH := "res://data/endings/playback.json"
 const CUT_HOLD_SEC := 2.8
 const CUT_FADE_SEC := 0.5
+## 에필로그 도감 항목 ID (엔딩 ID 아님: 재생 목록 · 다시 보기 권한 대상이 아니다)
+const EPILOGUE_ID := "EPI"
 
 static var _data: Dictionary = {}
 ## 다음 엔딩 씬이 한 번 읽고 비우는 재생 요청 {id, source, special, full}. source: "clear" · "gameover" · "replay"
@@ -65,7 +67,7 @@ static func cuts_for(id: String, special := false, full := true, part := "") -> 
 	return out
 
 
-## T00 진엔딩 후반부 뒤 에필로그 1컷 설정 {img, hold}. 파일이 없거나 설정이 없으면 빈 Dictionary (표시 안 함)
+## 에필로그 1컷 설정 {img}. 파일이 없거나 설정이 없으면 빈 Dictionary (표시 안 함). 표시 시간은 없다 (새 입력으로만 종료)
 static func epilogue() -> Dictionary:
 	var e: Variant = data().get("_epilogue")
 	if not (e is Dictionary):
@@ -73,7 +75,13 @@ static func epilogue() -> Dictionary:
 	var img := str(e.get("img", ""))
 	if img == "" or not ResourceLoader.exists(img):
 		return {}
-	return {"img": img, "hold": float(e.get("hold", CUT_HOLD_SEC))}
+	return {"img": img}
+
+
+## 도감 이야기 탭의 에필로그 다시 보기 (해금 후에만 연다). 끝나면 메인 메뉴가 도감 이야기 탭의 같은 칸을 연다
+static func request_epilogue_replay(sel: int) -> void:
+	request = {"id": EPILOGUE_ID, "source": "epilogue", "special": false, "full": true}
+	return_to = {"tab": 4, "sel": sel}
 
 
 static func request_replay(id: String, special: bool, sel: int) -> void:

@@ -4,7 +4,8 @@
 class_name CodexPanel
 extends Control
 
-const TABS := ["아이템", "주문서", "스킬", "증강", "엔딩", "프롤로그"]
+## EPILOGUE-01-P03: 엔딩 · 프롤로그 탭을 Story 탭 하나로 통합 (탭 4). 항목: 프롤로그 1 + 엔딩 8 + 에필로그 1
+const TABS := ["아이템", "주문서", "스킬", "증강", "이야기"]  # 영어 설정에서는 UiText.EN 으로 Story 가 된다
 ## 주문서 탭: 효과 표 (효과 id, 이름, 설명). 발동하면 기록된다
 const SCROLL_DESC := {
 	"speed_x2": "30초 동안 이동 속도 2배",
@@ -24,6 +25,7 @@ const COLUMNS := 9
 const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)
 const DIM := Color(0.6, 0.57, 0.7)
+const LOCKED_DESC := "진엔딩을 처음 달성하면 열립니다."
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "재료", "주문서"]
 const RARITY := {"normal": ["노말", Color(0.75, 0.75, 0.8)], "rare": ["레어", Color(0.45, 0.7, 1.0)], "epic": ["에픽", Color(0.85, 0.5, 1.0)]}
@@ -55,9 +57,12 @@ var _replay_btn: Button
 var _replay_special_btn: Button
 var _replay_note: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
-const ENDING_TAB := 4
+const STORY_TAB := 4
+const STORY_GROUP := "이야기"
+const FRAGMENT_GROUP := "아공간 조각"
+const PROLOGUE_ID := "PRO"
+const EPILOGUE_ID := "EPI"
 ## 프롤로그 다시보기 (P-05): 읽기 전용. 시청 표시 · 진행과 무관하게 항상 연다. 재생기는 도감 위에 겹쳐 띄우고 끝나면 제거한다
-const PROLOGUE_TAB := 5
 const PROLOGUE_SCENE := "res://scenes/prologue/prologue.tscn"
 const PROLOGUE_TIMELINE := "res://scripts/prologue/prologue_player.gd"
 var _playing := false
@@ -230,14 +235,8 @@ func refresh() -> void:
 		_entries[k]["index"] = k
 	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
-	if _tab == 4:
-		_summary.text = EndingCodex.summary(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments)
-	if _tab == PROLOGUE_TAB:
-		_summary.text = "프롤로그  다시 보기"
-		# 엔딩 탭과 같은 정사각형 칸 1개. 상세 패널의 다시 보기 버튼이 재생을 연다
-		_entries = [{"key": "prologue", "kind": "prologue", "got": true, "group": "", "name": "프롤로그",
-			"tag": "언제든 다시 볼 수 있어요", "tag_color": LAVENDER, "desc": "", "tex": _codex_ending_tex("PRO"), "drawn": "",
-			"name_only": true, "cell": "프롤로그", "edge": Color(0.78, 0.6, 0.3), "index": 0}]
+	if _tab == STORY_TAB:
+		_summary.text = tr(STORY_GROUP) + "  " + EndingCodex.summary(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments)
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -300,20 +299,38 @@ func _build_entries() -> Array:
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
 					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
-		4:
-			# 엔딩 8종 + 기억 조각 5종. 조회만 한다 (지급 · 수집 없음). 미획득 엔딩 이름과 잠긴 조각 이름은 가린다
+		STORY_TAB:
+			# 프롤로그 1 → 엔딩 8종 → 에필로그 1 (이야기 묶음). 아공간 조각 5종은 뒤에 따로 묶는다. 조회만 한다 (지급 · 수집 없음)
+			out.append({"kind": "prologue", "id": PROLOGUE_ID, "key": PROLOGUE_ID, "got": true, "group": STORY_GROUP, "name": "프롤로그",
+				"tag": "언제든 다시 볼 수 있어요", "tag_color": LAVENDER, "desc": "", "tex": _codex_ending_tex(PROLOGUE_ID), "drawn": "",
+				"name_only": true, "cell": "프롤로그", "edge": Color(0.78, 0.6, 0.3)})
+			var epilogue_added := false
 			for x: Dictionary in EndingCodex.entries(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments):
 				var is_frag := str(x["kind"]) == "fragment"
+				if is_frag and not epilogue_added:
+					out.append(_epilogue_entry())
+					epilogue_added = true
 				var got := bool(x["got"])
 				var shown := str(x["name"]) if got else "???"  # R05: 미획득 조각 이름도 가린다
 				var desc := str(x["hint"])
 				if got and is_frag:
 					desc = str(x["monologue"])
 				# R04: 엔딩 8종과 아공간 조각 5종을 카테고리 제목으로 나눠 배치한다 (아이템 도감과 같은 방식)
-				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": "아공간 조각" if is_frag else "엔딩", "name": shown,
+				out.append({"kind": str(x["kind"]), "id": str(x["id"]), "key": str(x["id"]), "got": got, "group": FRAGMENT_GROUP if is_frag else STORY_GROUP, "name": shown,
 					"tag": "아공간 조각" if is_frag else "엔딩", "tag_color": LAVENDER, "desc": desc,
 					"cell": shown, "tex": _codex_ending_tex(str(x["id"])), "drawn": "", "name_only": true, "edge": Color(0.78, 0.6, 0.3)})
+			if not epilogue_added:
+				out.append(_epilogue_entry())
 	return out
+
+
+## 에필로그 항목: 진엔딩 (T00) 을 처음 달성하면 열린다. 미해금은 ??? (그림 · 이름 · 설명 없음, 재생 불가)
+func _epilogue_entry() -> Dictionary:
+	var got := "T00" in EndingCodex.view_owned(MetaService.codex_endings)
+	return {"kind": "epilogue", "id": EPILOGUE_ID, "key": EPILOGUE_ID, "got": got, "group": STORY_GROUP,
+		"name": "에필로그" if got else "???", "tag": "언제든 다시 볼 수 있어요" if got else "아직 발견하지 못했어요",
+		"tag_color": LAVENDER if got else DIM, "desc": "", "tex": _codex_ending_tex(EPILOGUE_ID) if got else null, "drawn": "",
+		"cell": "에필로그" if got else "???", "name_only": true, "edge": Color(0.78, 0.6, 0.3)}
 
 
 ## 아이템이 처음 들어오는 던전 번호 (없으면 99, 주문서 등)
@@ -446,11 +463,14 @@ func _scroll_to(cell: Control) -> void:
 
 
 func _show_detail(e: Dictionary) -> void:
-	if _tab == 4:
-		_show_ending_detail(e)
-		return
-	if _tab == PROLOGUE_TAB:
-		_show_prologue_detail()
+	if _tab == STORY_TAB:
+		match str(e.get("kind", "")):
+			"prologue":
+				_show_prologue_detail()
+			"epilogue":
+				_show_epilogue_detail(e)
+			_:
+				_show_ending_detail(e)
 		return
 	_update_replay({})
 	_d_prologue.visible = false
@@ -469,7 +489,7 @@ func _show_detail(e: Dictionary) -> void:
 		_d_desc.text = ""
 	elif got:
 		_d_desc.text = str(e.get("desc", ""))
-	elif _tab == 4:
+	elif _tab == STORY_TAB:
 		_d_desc.text = str(e.get("hint", ""))
 	else:
 		_d_desc.text = ["창고에 처음 들어온 아이템을 집으면 기록된다.", "주문서를 처음 집어 발동하면 그 효과가 기록된다.", "스킬 화면에서 처음 찍으면 기록된다.", "던전 끝 증강 제안에서 처음 고르면 기록된다.", ""][_tab]
@@ -550,7 +570,7 @@ func _input(event: InputEvent) -> void:
 	if not visible or _playing:
 		return
 	# 엔딩 탭 키보드 다시 보기 (I). 기존 방향키 · 확인 · 취소 키만 쓴다. 다른 탭 · 목록 조작은 그대로
-	if _tab == ENDING_TAB and _keyboard_replay(event):
+	if _tab == STORY_TAB and _keyboard_replay(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
@@ -618,9 +638,34 @@ func _show_ending_detail(e: Dictionary) -> void:
 	_update_replay(e)
 
 
+## 에필로그 카드: 해금 전에는 ??? (그림 · 설명 비공개). 해금 후 다시 보기 버튼 (게임 중 제한은 엔딩과 같다)
+func _show_epilogue_detail(e: Dictionary) -> void:
+	var got: bool = e.get("got", false)
+	_d_icon.texture = e.get("tex") if got else null
+	_d_drawn.visible = false
+	_d_q.visible = not got
+	_d_prologue.visible = false
+	_d_name.text = str(e.get("name", "???"))
+	_d_tag.text = str(e.get("tag", ""))
+	_d_tag.add_theme_color_override("font_color", LAVENDER if got else DIM)
+	_d_tag_box.add_theme_stylebox_override("panel", _flat(Color(0.18, 0.15, 0.26), Color(0, 0, 0, 0), 0, 10, 5))
+	_d_desc.text = "진엔딩을 처음 달성한 뒤의 이야기입니다. 다시 봐도 진행, 저장, 보상 상태는 바뀌지 않아요." if got else LOCKED_DESC
+	_replay_btn.visible = true
+	_replay_btn.disabled = not allow_replay or not got
+	_replay_special_btn.visible = false
+	_replay_special_btn.disabled = true
+	_replay_note.visible = true
+	if not allow_replay:
+		_replay_note.text = "게임 중에는 다시 볼 수 없어요"
+	elif not got:
+		_replay_note.text = "아직 열리지 않았어요"
+	else:
+		_replay_note.text = ""
+
+
 ## 프롤로그 탭 카드: 기록과 무관한 읽기 전용 안내
 func _show_prologue_detail() -> void:
-	var pro := _codex_ending_tex("PRO")
+	var pro := _codex_ending_tex(PROLOGUE_ID)
 	_d_icon.texture = pro
 	_d_drawn.visible = false
 	_d_q.visible = false
@@ -673,13 +718,17 @@ func _replay_button(label: String, special: bool) -> Button:
 
 
 func _on_replay(special: bool) -> void:
-	if _tab == PROLOGUE_TAB:
-		if allow_replay:
-			_play_prologue()
-		return
 	if not allow_replay or _sel < 0 or _sel >= _entries.size():
 		return
 	var e: Dictionary = _entries[_sel]
+	if str(e.get("kind", "")) == "prologue":
+		_play_prologue()
+		return
+	if str(e.get("kind", "")) == "epilogue":
+		if bool(e.get("got", false)):
+			EndingPlayback.request_epilogue_replay(_sel)
+			get_tree().change_scene_to_file(ENDING_SCENE)
+		return
 	var id := str(e.get("id", ""))
 	if not EndingPlayback.can_view(id, EndingCodex.view_owned(MetaService.codex_endings), special):
 		return
@@ -711,8 +760,10 @@ func _on_prologue_finished(reason: String, player: Control) -> void:
 	BgmService.set_suspended(false)
 	if reason != "completed" and reason != "skipped":
 		push_warning("프롤로그 다시 보기 오류: %s" % reason)
-	# 탭 · 칸 (프롤로그 탭은 한 칸) 을 그대로 두고 버튼에 포커스를 돌린다
-	_set_tab(PROLOGUE_TAB)
+	# 탭 · 칸 (프롤로그 칸) 을 그대로 두고 버튼에 포커스를 돌린다
+	var keep := _sel
+	_set_tab(STORY_TAB)
+	_select(clampi(keep, 0, maxi(0, _entries.size() - 1)))
 	if _replay_ready(_replay_btn):
 		_replay_btn.call_deferred("grab_focus")
 
