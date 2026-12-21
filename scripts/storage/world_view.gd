@@ -19,7 +19,7 @@ const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 ## D안 기준 좌표 (REF_ZOOM 1.5 의 논리 좌표). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
 ## 상단 선반을 화면 25px 위로 올린다 (MAP-LAYOUT-02). 35px 는 선반 윗변이 맵 윗변 (화면 48px) 을 넘어 HUD 를 침범하므로 25px 로 정했다
-const D_SHELF_UP := 25.0 / REF_ZOOM
+const D_SHELF_UP := 30.0 / REF_ZOOM
 const D_SHELF_TOP_Y := 60.0 - D_SHELF_UP
 const D_SHELVES := [Vector2(345.67, D_SHELF_TOP_Y), Vector2(475.67, D_SHELF_TOP_Y), Vector2(215.67, D_SHELF_TOP_Y), Vector2(605.67, D_SHELF_TOP_Y), Vector2(60, 200), Vector2(761, 200)]
 ## 전달 영역 120 x 120 (기준 배율 150% 의 원래 크기)
