@@ -7429,8 +7429,3 @@ git diff --check 실행.
 - T00 진엔딩 후반부 종료 (정상 · 건너뛰기) 뒤 승인 원화 1컷 (art/ending/epilogue/cut_01.png, 1671x941, 원본 SHA-256 일치) 을 완료 저장 뒤 1회 표시.
 - 표시 시간 · 종료 입력 · 다시 보기 · 반복 정책은 임시값 (대표 승인 대기). 보고: docs/reports/EPILOGUE-01-P02-R01_적용보고.md
 - 전체 자동 회귀 884건 통과 (격리 실행).
-
-## 2026-12-21 미사용 art 정리 (선반 · 가이드 · 뚱냥이 점검)
-- 점검: `art/shelf` (본체 원화 · r02 오버레이 6종 사용 중), `art/cat_player` (walk · dash · magic 전부 player_controller.gd 가 로드), `art/cat_guide/tutorial/g01~g08` 와 `guide.png` (tutorial_guide_pose.gd 사용) 는 참조 있음 → 유지.
-- 삭제: `art/cat_guide/source/guide_ref.png`, `art/cat_guide/source/guide_green_ref.png` (코드 · 씬 · 문서 참조 0, 가이드 그림 제작 원본). git 이력에 남음.
-- 유지: `art/shelf/License.txt` (라이선스 기록). 코드 변경 없음, 테스트 미실행.
