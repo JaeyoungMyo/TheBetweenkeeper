@@ -877,14 +877,9 @@ func _finish_tutorial(skipped := false) -> void:
 	DungeonManager.failures.reset()  # 실습 중 쓰러짐은 정식 저장에 남기지 않는다
 	SaveService.mark_tutorial_done()  # 완료 · 건너뛰기 모두 다음 새 게임의 자동 튜토리얼을 막는다
 	if auto_return:
-		if next_scene == GAME_SCENE:
-			show_message_centered("튜토리얼을 건너뛰었다냥! 던전 1 로 갑니다" if skipped else "튜토리얼 완료! 던전 1 로 갑니다")
-		else:
-			show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
-		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 다음 씬으로 가기 전에 멈춤을 푼다
-		get_tree().create_timer(1.0, true).timeout.connect(func() -> void:
-			get_tree().paused = false
-			_leave_tutorial())
+		# 완료 공지 없이 바로 다음 씬으로 (던전 1 또는 메인 메뉴). 멈춤은 풀고, 씬 전환은 프레임 끝에서 한다
+		get_tree().paused = false
+		_leave_tutorial.call_deferred()
 
 
 ## 던전 1 로 가는 경우: 튜토리얼이 남긴 판 저장이 있으면 지운 뒤 새 판을 연다 (정식 판에 튜토리얼 상태가 섞이지 않게)
