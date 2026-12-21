@@ -7444,3 +7444,12 @@ git diff --check 실행.
 - T00 해시 정정 반영: `END-01-05-05-IMPL-03_최종결과보고서.md` §1 3행 (intro 9f2822ddd9214831, wait e30a10a1311380d1, finale 2799ab50bbb14c55).
 - 이관: 실제 사용 버전 라이선스 최종 확인 · GPT 생성 콘텐츠 신고 · 잔여 권리 → 기존 Steam 출시 준비 업무. 미사용 `main_theme.ogg` 정리 → CLEAN 업무. 효과음 사용 정책 · 게임 내 크레딧 변경 없음.
 - 범위: 문서 변경만. 제품 코드 · 음원 · 버전 · 자동 회귀 테스트 없음.
+
+## 테스트 실패 분석: 장면 체인 postgame 메뉴 도착 (0.25.10)
+**Timestamp**: 2026-12-21
+**User Input**: "아트쪽 적용이후 테스트 failed case발생 분석필요"
+**AI Response**:
+- 재현: `tools/verify_all.sh` 의 scene_chain 단계 `PROBE_FAIL main menu after postgame` (17건 중 1건). 일반 894 · 저장 안전 91 은 통과.
+- 원인: 아트 정리가 아니라 0.25.4 (`5f4e1df0`, 에필로그 1컷 연결). 최초 진엔딩이면 후반부 뒤 에필로그가 먼저 떠서 메뉴로 바로 가지 않는다. 검사 기대값이 낡음. `5f4e1df0~1` 통과, `f6a81613` 실패로 확인.
+- 수정: `tests/scene/chain_probe_body.gd` 에 에필로그 표시 · 실제 키 입력 종료 · 감상 기록 · 메뉴 도착 확인 추가. 게임 코드 변경 없음.
+- 결과: verify_all 894 / 91 / 6 프로세스 / scene_chain 19 통과.
