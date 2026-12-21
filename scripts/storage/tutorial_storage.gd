@@ -310,11 +310,11 @@ func _build_steps() -> Array:
 	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 골라도 된다옹 (선택)\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 꺼낸다옹! (여러 개를 골라 한 번에 꺼내도 된다옹)", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "shelf", "hints": ["[b]E[/b] 로 선반 창을 열어 보자냥!", "[b]클릭[/b] 으로 꺼낼 아이템을 골라 보자냥! (여러 개는 선택)", "고른 것 하나를 보자기로 끌어 오면 꺼내진다냥!"]})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
-	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
+	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "portal", "hints": ["포탈 위에 서서 [b]E[/b] 를 눌러 보자냥!", "노란 링이 가리키는 포탈로 회복약을 끌어 넣어 보자냥!", "회복약을 포탈로 끌어 넣으면 전달된다냥!"]})
 	# 3. 수면
 	s.append({"pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 3 · 무기 2 · 방어구 2 (SALE_STOCK, 현행 유지)
-	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok, "target": "portal", "hints": ["포탈 쪽으로 가서 [b]E[/b] 를 눌러 보자냥!", "노란 링이 가리키는 포탈로 판매할 물건을 끌어 넣어 보자냥!", "판매 목록의 물건을 포탈로 끌어 넣으면 팔린다냥!"]})
 	# TUT-PLAY-01-02 T06: 추가 물품 정리 단계 제거. 판매 후 바로 정식 관리인 임명 → 작별
 	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
@@ -969,6 +969,9 @@ func _update_goal_and_idle(delta: float) -> void:
 func locate(kind: String) -> Dictionary:
 	# 우선순위: 손 (보자기) > 선반 > 바닥. 같은 종류가 여러 개면 손에 든 것부터 가리킨다
 	var vp := get_viewport()
+	if kind == "portal":
+		# 포탈 단계 힌트 (TUT-V3-01 구현): 전달 영역 (포탈) 중심
+		return {"where": "portal", "screen": vp.get_canvas_transform() * WorldView.delivery_zone().get_center()}
 	if kind == "shelf":
 		# 선반 단계 힌트 (TUT-V3-01 구현): 첫 선반 본체 중심
 		if shelves.is_empty():
