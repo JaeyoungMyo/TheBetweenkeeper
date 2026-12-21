@@ -1,0 +1,45 @@
+# TUT-V3-01-FIX-01 검증용 캡처: 긴급 알림 배치 (P02) · 일시정지 중 힌트 숨김 (P03).
+# 사용: tools/isolated_run.sh xvfb-run -a godot --path . --resolution 1280x720 -s res://tools/design/capture_fix01.gd -- --mode=banner|pause --out=<png>
+extends SceneTree
+
+var _frames := 0
+var _mode := "banner"
+var _out := "user://fix01.png"
+var _scene: Node = null
+var _report := ""
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mode="):
+			_mode = a.substr(7)
+		elif a.begins_with("--out="):
+			_out = a.substr(6)
+	var packed: PackedScene = load("res://scenes/storage/tutorial_storage.tscn")
+	_scene = packed.instantiate()
+	_scene.auto_return = false
+	root.add_child(_scene)
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _mode == "banner" and _frames == 60:
+		_scene._ui._announce("긴급 요청 발생!", Color(1, 0.85, 0.3))
+	if _mode == "pause":
+		if _frames == 100:
+			_scene._update_goal_and_idle(0.0)  # 단계 signature 기록
+			_scene._update_goal_and_idle(7.0)  # 6초 이상 무진행 상태 (실제 대기와 같은 힌트 단계)
+		if _frames == 130:
+			_report += "before_pause ring=%s\n" % str(_scene._target_ring.visible)
+			paused = true
+		if _frames == 142:
+			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
+			paused = false
+	var capture_at := 75 if _mode == "banner" else 150
+	if _frames == capture_at:
+		var img := root.get_texture().get_image()
+		img.save_png(_out)
+		print("CAPTURE %s" % _out)
+		print(_report)
+		quit(0)
+	return false
