@@ -50,6 +50,21 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
+	if _mode == "growth":
+		if _frames == 100:
+			_scene._update_goal_and_idle(0.0)
+			_scene._update_goal_and_idle(7.0)
+			_report += "t0 ring=%s offers_before=%d\n" % [str(_scene._target_ring.visible), 0]
+		if _frames == 110:
+			var growth = _scene._ui.room.growth
+			growth.open_run_end(Callable())  # 던전 클리어 때 여는 성장 선택 화면과 같은 경로
+			_report += "growth_open paused=%s ring=%s\n" % [str(paused), str(_scene._target_ring.visible)]
+		if _frames == 125:
+			_report += "growth_shown paused=%s ring=%s\n" % [str(paused), str(_scene._target_ring.visible)]
+		if _frames == 130:
+			_scene._ui.room.growth.close()
+		if _frames == 150:
+			_report += "growth_closed paused=%s ring=%s idle=%.2f\n" % [str(paused), str(_scene._target_ring.visible), _scene._idle]
 	if _mode == "esc":
 		if _frames == 100:
 			_scene._update_goal_and_idle(0.0)
@@ -105,7 +120,7 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
-	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume" and _mode != "arrow" and _mode != "esc") else (230 if _mode == "resume" else 125 if _mode == "esc" else 190 if _mode == "arrow" else 190)
+	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume" and _mode != "arrow" and _mode != "esc" and _mode != "growth") else (230 if _mode == "resume" else 125 if _mode == "esc" else 125 if _mode == "growth" else 190)
 	if _frames == capture_at:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
