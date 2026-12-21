@@ -9,6 +9,7 @@ const MENU_SCENE := "res://scenes/main_menu.tscn"
 const ENTRY_GUARD_MSEC := 400
 ## 에필로그 진입 후 이 시간 동안은 입력을 무시한다 (직전 Esc · Enter 가 에필로그를 바로 닫지 않게)
 const EPI_GUARD_MSEC := 500
+const EPI_SAVE_RETRY_LIMIT := 2
 const PANEL_X := 880.0
 const PANEL_W := 360.0
 
@@ -40,6 +41,8 @@ var _epi_shown := false
 var _epi_started_ms := 0
 ## 최초 자동 재생만 감상 기록을 남긴다 (source true_clear). 도감 다시 보기는 기록을 바꾸지 않는다
 var _epi_mark := false
+## 감상 기록 저장 연속 실패 횟수. EPI_SAVE_RETRY_LIMIT 번째 실패부터는 메뉴로 보낸다 (화면 갇힘 방지)
+var _epi_save_fails := 0
 
 
 func _ready() -> void:
@@ -284,9 +287,13 @@ func _end_epilogue() -> void:
 	if _epi_mark:
 		MetaService.epilogue_seen = true
 		if not MetaService.save_meta():
-			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
-			_hint.visible = true
-			return
+			_epi_save_fails += 1
+			# 연속 2회 저장 실패면 화면에 가두지 않는다. 감상 기록은 메모리에 남아 다음 성공 저장 때 함께 저장되고,
+			# 에필로그는 도감 이야기 탭에서 언제든 다시 볼 수 있으므로 내용은 잃지 않는다
+			if _epi_save_fails < EPI_SAVE_RETRY_LIMIT:
+				_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
+				_hint.visible = true
+				return
 	_epi_active = false
 	_go_menu()
 
