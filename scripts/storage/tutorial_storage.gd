@@ -363,7 +363,7 @@ func _build_steps() -> Array:
 	# TUT-PLAY-01-02 T06: 추가 물품 정리 단계 제거. 판매 후 바로 정식 관리인 임명 → 작별
 	s.append({"text_bottom": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "keys": "", "info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"text_bottom": "그럼 나는 이만 가보겠다냥!", "keys": "", "info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
-	s.append({"text_bottom": "아, 참고로 [b]월급은 없다냥![/b]", "keys": "", "info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})
+	s.append({"text_bottom": "아, 참고로 [b]월급은 없다냥![/b]", "keys": "", "auto_finish": 1.5, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})  # 마지막 장 (시작 버튼 없음): 월급 문구를 잠깐 보인 뒤 바로 다음 씬으로
 	# TUT-PLAY-01-02 T03: 명판 문구는 단계 인덱스가 아니라 단계에 붙은 goal 을 쓴다 (재도전 단계 삽입 뒤에도 어긋나지 않게)
 	for k in mini(s.size(), TUT_GOAL_TEXTS.size()):
 		s[k]["goal"] = TUT_GOAL_TEXTS[k]
@@ -447,6 +447,8 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
+	if step.has("auto_finish"):
+		get_tree().create_timer(float(step["auto_finish"]), true).timeout.connect(_finish_tutorial)  # 같은 단계 · 완료 뒤에는 _finish_tutorial 이 무시한다
 	_guide_label.text = _keep_words(_step_text(step))  # R03: 어절 중간 줄바꿈 방지
 	if bottom_guide:
 		_text_allowed = bool(step.get("info", false))  # 감정 문구는 조작 없는 정보 구간 · 실패 연출에서만 (교육 안내 우선)

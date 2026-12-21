@@ -246,8 +246,8 @@ func test_tutorial_has_only_core_lessons() -> void:
 	room.free()
 
 
-func test_last_step_button_finishes_tutorial() -> void:
-	# 마지막 단계의 "시작" 버튼 (pressed) 은 튜토리얼을 끝내고 완료를 저장한다
+func test_last_step_finishes_tutorial_without_button() -> void:
+	# 마지막 장 (월급 문구) 은 시작 버튼 없이 잠깐 보인 뒤 바로 튜토리얼을 끝내고 완료를 저장한다
 	SaveService.delete_save()
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
@@ -257,9 +257,9 @@ func test_last_step_button_finishes_tutorial() -> void:
 	room._steps = room._build_steps()
 	room._step = room._steps.size() - 1
 	room._show_step()
-	expect(room._guide_button.visible and room._guide_button.text == "시작", "last step shows the 시작 button")
-	room._guide_button.pressed.emit()
-	expect(room.completed and SaveService.tutorial_done_saved(), "pressing 시작 finishes and saves the tutorial")
+	expect(not room._guide_button.visible, "last step has no 시작 button")
+	expect(not room.completed, "not finished before the line has been shown")
+	room._finish_tutorial()
+	expect(room.completed and SaveService.tutorial_done_saved(), "last step finishes and saves the tutorial")
 	room.free()
 	SaveService.delete_save()
-
