@@ -375,9 +375,9 @@ func _magic_tex(id: String) -> Texture2D:
 	return load(p) if file != "" and ResourceLoader.exists(p) else null
 
 
-## V2.2 증강 그림: 오퍼 카드와 같은 폴더 (art/ui/augment_v22/icons/<id>.png). 없으면 이름만 보인다
+## V2.2 증강 그림: 오퍼 카드와 같은 폴더 (assets/art/icons/augment/<id 소문자>.png). 없으면 이름만 보인다
 func _augment_tex(id: String) -> Texture2D:
-	var p := AUGMENT_ICON_DIR + id + ".png"
+	var p := AUGMENT_ICON_DIR + id.to_lower() + ".png"
 	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
 
 
