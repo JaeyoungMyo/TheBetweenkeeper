@@ -183,5 +183,10 @@
    }
   ],
   "replay_card_after": "a"
+ },
+ "_epilogue": {
+  "_note": "T00 진엔딩 후반부 종료 (정상 · 건너뛰기) 뒤 1회 표시하는 승인 원화 1컷. hold 는 임시값(8.0초, 대표 승인 전). 엔딩 ID 가 아니므로 도감 · 다시 보기 목록에 들어가지 않는다.",
+  "img": "res://art/ending/epilogue/cut_01.png",
+  "hold": 8.0
  }
 }

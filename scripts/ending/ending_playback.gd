@@ -65,6 +65,17 @@ static func cuts_for(id: String, special := false, full := true, part := "") -> 
 	return out
 
 
+## T00 진엔딩 후반부 뒤 에필로그 1컷 설정 {img, hold}. 파일이 없거나 설정이 없으면 빈 Dictionary (표시 안 함)
+static func epilogue() -> Dictionary:
+	var e: Variant = data().get("_epilogue")
+	if not (e is Dictionary):
+		return {}
+	var img := str(e.get("img", ""))
+	if img == "" or not ResourceLoader.exists(img):
+		return {}
+	return {"img": img, "hold": float(e.get("hold", CUT_HOLD_SEC))}
+
+
 static func request_replay(id: String, special: bool, sel: int) -> void:
 	request = {"id": id, "source": "replay", "special": special, "full": true}
 	return_to = {"tab": 4, "sel": sel}

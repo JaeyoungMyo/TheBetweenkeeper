@@ -30,6 +30,12 @@ var _panel: ColorRect
 var _clip: Control
 var _credits: Label
 var _hint: Label
+## T00 후반부 뒤 에필로그 1컷 (정상 종료 · 건너뛰기 공통, 한 번만). 메뉴 복귀 직전에 띄운다
+var _epi: Control
+var _epi_tween: Tween
+var _epi_active := false
+var _epi_shown := false
+var _epi_started_ms := 0
 
 
 func _ready() -> void:
@@ -220,7 +226,55 @@ func _leave() -> void:
 			_retry_pending = true
 			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 			return
+		# 완료 저장 뒤에 에필로그를 한 번 띄운다 (저장 실패 재시도 때도 저장이 끝난 뒤에만 나온다)
+		if not _epi_shown and _start_epilogue():
+			return
+	_go_menu()
+
+
+func _go_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## 에필로그 1컷 (승인 원화). 설정이 없거나 파일이 없으면 false 를 돌려 바로 메뉴로 간다.
+## 표시 시간 · 종료 입력은 임시값 (대표 승인 전): 시간이 지나거나 Enter · Space · 클릭 · Esc 로 끝난다.
+func _start_epilogue() -> bool:
+	var cfg := EndingPlayback.epilogue()
+	if cfg.is_empty():
+		return false
+	_epi_shown = true
+	_epi_active = true
+	_finished = true
+	_stage.visible = false
+	_hint.visible = false
+	_epi = Control.new()
+	_epi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_epi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_epi.add_child(bg)
+	var view := TextureRect.new()
+	view.texture = load(str(cfg["img"])) as Texture2D
+	view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_epi.add_child(view)
+	_epi.modulate.a = 0.0
+	add_child(_epi)
+	_epi_started_ms = Time.get_ticks_msec()
+	_epi_tween = create_tween()
+	_epi_tween.tween_property(_epi, "modulate:a", 1.0, EndingPlayback.CUT_FADE_SEC)
+	_epi_tween.tween_interval(float(cfg["hold"]))
+	_epi_tween.tween_callback(_end_epilogue)
+	return true
+
+
+func _end_epilogue() -> void:
+	if not _epi_active:
+		return
+	_epi_active = false
+	_go_menu()
 
 
 ## 진엔딩 전반부 끝 (5-3a): 메인 메뉴로 가지 않고 REQUEST 를 저장한 뒤 판으로 돌아간다. 정산은 하지 않는다.
@@ -242,9 +296,20 @@ func _exit_tree() -> void:
 		_tween.kill()
 	if _scroll != null:
 		_scroll.kill()
+	if _epi_tween != null:
+		_epi_tween.kill()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _epi_active:
+		# 에필로그 중: 입력은 한 번만 메뉴 복귀로 이어진다 (컷 진행 · 재저장 없음)
+		var ekey: bool = event is InputEventKey and event.pressed and not event.echo
+		var eclick: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if ekey or eclick:
+			get_viewport().set_input_as_handled()
+			if Time.get_ticks_msec() - _epi_started_ms >= ENTRY_GUARD_MSEC:
+				_end_epilogue()
+		return
 	if _finished:
 		return
 	var key: bool = event is InputEventKey and event.pressed and not event.echo
