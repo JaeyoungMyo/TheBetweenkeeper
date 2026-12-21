@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl7417wyeyp1h"
-path="res://.godot/imported/shelf_body_master.png-e8ee97b1d062acb110c36346bb9157f0.ctex"
+uid="uid://bf1o173nqk3qp"
+path="res://.godot/imported/action.png-f69affd9f2574aa68ee78ba441c1db29.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/shelf/source/shelf_body_master.png"
-dest_files=["res://.godot/imported/shelf_body_master.png-e8ee97b1d062acb110c36346bb9157f0.ctex"]
+source_file="res://assets/art/ui/skill/buttons/action.png"
+dest_files=["res://.godot/imported/action.png-f69affd9f2574aa68ee78ba441c1db29.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

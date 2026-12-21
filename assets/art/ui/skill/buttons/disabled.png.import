@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5esdouwdn414"
-path="res://.godot/imported/overlay_A.png-d38a66c2e69d6199518e3e182f24c208.ctex"
+uid="uid://bhfu4y72etveu"
+path="res://.godot/imported/disabled.png-f63314c7feceea5e321d990fc600c717.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/shelf/source/r02/overlay_A.png"
-dest_files=["res://.godot/imported/overlay_A.png-d38a66c2e69d6199518e3e182f24c208.ctex"]
+source_file="res://assets/art/ui/skill/buttons/disabled.png"
+dest_files=["res://.godot/imported/disabled.png-f63314c7feceea5e321d990fc600c717.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

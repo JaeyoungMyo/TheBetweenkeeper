@@ -208,7 +208,7 @@ func _build_guide() -> void:
 		panel.custom_minimum_size = BOTTOM_DIALOGUE_SIZE
 	# 대화창: 승인 원화 9-slice (16px 여백). 좌우 내용 여백 18px
 	var bubble := StyleBoxTexture.new()
-	bubble.texture = load("res://art/ui/tutorial/dialogue_panel.png")
+	bubble.texture = load("res://assets/art/ui/tutorial/dialogue_panel.png")
 	bubble.texture_margin_left = 16
 	bubble.texture_margin_right = 16
 	bubble.texture_margin_top = 16
@@ -224,7 +224,7 @@ func _build_guide() -> void:
 	# 꼬리: 승인 원화 일반 텍스처 50×22, 대화창 아래쪽 (3px 겹침) 에서 캐릭터 쪽 (왼쪽 아래) 을 가리킨다
 	var tail := TextureRect.new()
 	tail.name = "guide-bubble-tail"
-	tail.texture = load("res://art/ui/tutorial/dialogue_tail.png")
+	tail.texture = load("res://assets/art/ui/tutorial/dialogue_tail.png")
 	tail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tail.stretch_mode = TextureRect.STRETCH_SCALE
 	tail.size = Vector2(50, 22)
@@ -1011,7 +1011,7 @@ func _build_goal_banner() -> void:
 	# TUT-UI-03: 목표 배너 승인 원화 (410×50, x435 y8). 9-slice 16px. 목표 문구는 중앙 정렬 23px
 	var plate := NinePatchRect.new()
 	plate.name = "goal-plate"
-	plate.texture = load("res://art/ui/tutorial/goal_plate.png")
+	plate.texture = load("res://assets/art/ui/tutorial/goal_plate.png")
 	plate.patch_margin_left = 16
 	plate.patch_margin_right = 16
 	plate.patch_margin_top = 16

@@ -21,7 +21,7 @@ static func menu_button(b: Button) -> Button:
 
 static func menu_button_style(kind: String) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
-	sb.texture = load("res://art/ui/menu_button/%s.png" % kind)
+	sb.texture = load("res://assets/art/ui/menu_button/%s.png" % kind)
 	sb.texture_margin_left = 22
 	sb.texture_margin_right = 22
 	sb.texture_margin_top = 12

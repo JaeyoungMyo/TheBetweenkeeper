@@ -17,9 +17,9 @@ const SCROLL_DESC := {
 	"speed_half": "30초 동안 이동 속도 절반 (나쁜 효과)",
 	"slow_pickup": "20초 동안 줍기 범위 절반 (나쁜 효과)",
 }
-const AUGMENT_ICON_DIR := "res://art/ui/augment_v22/icons/"
+const AUGMENT_ICON_DIR := "res://assets/art/icons/augment/"
 ## P14 R03 도감 프롤로그 · 엔딩 그림 (art/ui/codex_ending/<키>.png). 프롤로그 키는 PRO. 엔딩 9종 (G00 · N00 · H01~H05 · T00) 적용, 얻은 항목만 그림
-const CODEX_ENDING_ICON_DIR := "res://art/ui/codex_ending/"
+const CODEX_ENDING_ICON_DIR := "res://assets/art/ui/codex/"
 const CELL := 64.0
 const COLUMNS := 9
 const GOLD := Color(1, 0.92, 0.65)
@@ -383,7 +383,7 @@ func _augment_tex(id: String) -> Texture2D:
 
 ## 엔딩 · 프롤로그 그림 (없으면 null: 칸에 이름을 쓴다). 칸과 상세 패널은 얻은 항목에만 이 그림을 쓴다
 func _codex_ending_tex(key: String) -> Texture2D:
-	var p := CODEX_ENDING_ICON_DIR + key + ".png"
+	var p := CODEX_ENDING_ICON_DIR + key.to_lower() + ".png"
 	return load(p) if ResourceLoader.exists(p, "Texture2D") else null
 
 

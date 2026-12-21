@@ -12,15 +12,15 @@ var shelf_index := 0
 var body: Node2D
 
 ## 신규 선반 본체 원화 (912×817, 설백 원본). 맵 표시 크기 96×85 로 줄여 그린다 (밉맵 샘플링)
-const BODY_TEX: Texture2D = preload("res://art/shelf/source/shelf_body_master.png")
+const BODY_TEX: Texture2D = preload("res://assets/art/environment/shelf/source/shelf_body_master.png")
 ## 칸별 잡동사니 오버레이 원화 (R02 HD, 374 px 캔버스). 칸 번호 k → 같은 칸은 두 화면에서 항상 같은 그림
 const CLUTTER_TEX: Array[Texture2D] = [
-	preload("res://art/shelf/source/r02/overlay_A.png"),
-	preload("res://art/shelf/source/r02/overlay_B.png"),
-	preload("res://art/shelf/source/r02/overlay_C.png"),
-	preload("res://art/shelf/source/r02/overlay_D.png"),
-	preload("res://art/shelf/source/r02/overlay_E.png"),
-	preload("res://art/shelf/source/r02/overlay_F.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_A.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_B.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_C.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_D.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_E.png"),
+	preload("res://assets/art/environment/shelf/source/r02/overlay_F.png"),
 ]
 ## 오버레이 배치 (원화 912×817 좌표, R02 layout.json). 칸 k 의 오버레이 좌상단
 const CLUTTER_LAYOUT := [Vector2(60, 78), Vector2(60, 312), Vector2(60, 558), Vector2(478, 78), Vector2(478, 312), Vector2(478, 548)]

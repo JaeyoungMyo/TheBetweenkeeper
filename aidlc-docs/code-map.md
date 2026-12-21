@@ -46,7 +46,7 @@
 | `scenes/prologue/prologue.tscn` | 독립 실행 씬. 열면 자동 재생, 끝나면 검은 화면에 `PROLOGUE_END reason=...` 출력 |
 | `scripts/prologue/prologue_player.gd` | 재생기: `start(entries)` · `advance(delta)` · `finished(reason)` (completed · skipped · error, 재생당 1회). 자막 · 게시문 · 계약서 · 흰 전환 · 흔들림 · 전용 음향 채널 (BGM · SFX 버스) |
 | `data/prologue/timeline.json` | 구간별 시간 (0–28초), 원화 경로, 자막, 게시문 · 계약서 문구와 영역 (정규화 rect), 음향 · 효과 지정 |
-| `art/prologue/cut_01~06.png` | 승인 원화 7장 (cut_05a · 05b 포함) |
+| `assets/art/illustrations/prologue/cut_01~06.png` | 승인 원화 7장 (cut_05a · 05b 포함) |
 | `tests/unit/test_prologue_player.gd` | 타임라인 · 컷 경계 · 종료 신호 · 스킵 · 입력 방어 · 원화 누락 · 포커스 |
 
 게임 새 게임 경로와 메인 메뉴는 아직 연결하지 않았다 (P-04). 음원은 기존 `audio/bgm/theme_main.ogg`, `audio/sfx/quest_fail_spill.ogg`만 쓴다.
@@ -87,7 +87,7 @@
 | 마지막 요청 HUD 숨김 · 메뉴 보존 (5-2 C) | `storage_room.gd` `_hide_hud_for_last_request` (`_last_request_hidden`) | 없음 | 일시정지 · 증강 · 디버그 · 저장 오류 안내는 유지, 스킬 바 · 던전 UI · 가방 창은 숨김 |
 | 진엔딩 D10 분기 · INTRO / REQUEST 저장 (5-3a) | `TrueEnding.route_clear`, `begin_intro_save`, `advance_to_request_save`, `resume_kind` | 판 저장 point `true_intro` / `true_request`, 키 `true_ending` | `dungeon_ui.gd` `_on_run_cleared` · `_begin_true_intro` · `resume_true_intro` · `resume_true_request`, `ending.gd` `_finish_true_intro`, `game_room.gd` `_continue_game` |
 | 진엔딩 고정 정산 · CONFIRMED · 영구 정산 (5-3b) | `TrueEnding.build_plan`, `plan_valid`, `begin_confirm_save`, `settle_confirmed`, `finish_done_save`, `sanitize_plan` | 판 저장 키 `true_plan`, point `true_confirmed` / `true_done` | `dungeon_ui.gd` `_begin_true_intro` · `_arm_true_request` · `_on_pod_completed` · `_on_confirm_faded` · `resume_true_confirmed`, `game_room.gd` `_continue_game`, `save_data.gd` capture/restore |
-| 관리인 공통 말풍선 (STEP-02, 기존 메시지 미연결) | `KeeperBubble.say` `follow` `set_suppressed` `clear` `occupied_rect` | `art/ui/tutorial/dialogue_panel.png`, `dialogue_tail.png` | `scripts/ui/keeper_bubble.gd` |
+| 관리인 공통 말풍선 (STEP-02, 기존 메시지 미연결) | `KeeperBubble.say` `follow` `set_suppressed` `clear` `occupied_rect` | `assets/art/ui/tutorial/dialogue_panel.png`, `dialogue_tail.png` | `scripts/ui/keeper_bubble.gd` |
 | 엔딩 컷 이미지 누락 임시 연출 | `ending.gd` `_show_cut` (`_fallback`, `_dots`, `_pulse_dots`) | `data/endings/playback.json` | `scripts/ending/ending.gd` |
 | 엔딩 도감 키보드 다시 보기 | `codex_panel.gd` `_keyboard_replay`, `_replay_ready`, `open_at` | 없음 | `scripts/ui/codex_panel.gd` |
 

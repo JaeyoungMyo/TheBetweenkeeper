@@ -223,7 +223,7 @@ func test_echo_and_release_are_ignored() -> void:
 func test_missing_resource_reports_error_not_completion() -> void:
 	var p = _mount()
 	var got := _collect(p)
-	p.start([{"file": "res://art/prologue/missing_cut.png", "start": 0, "end": 28}])
+	p.start([{"file": "res://assets/art/illustrations/prologue/missing_cut.png", "start": 0, "end": 28}])
 	expect(got == ["error"], "missing resource -> error: %s" % str(got))
 	expect(p.last_reason == "error", "last reason is error")
 	expect(not p.is_running(), "not stuck in running state")

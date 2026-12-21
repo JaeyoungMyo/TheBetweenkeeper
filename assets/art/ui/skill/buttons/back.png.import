@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf1o173nqk3qp"
-path="res://.godot/imported/action.png-d6cbefd4e3302cdf7244cec6691d705c.ctex"
+uid="uid://dbxd1ngujdufa"
+path="res://.godot/imported/back.png-f9d1fcb602f7324d9a356d1c4e5593c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/skill/buttons/action.png"
-dest_files=["res://.godot/imported/action.png-d6cbefd4e3302cdf7244cec6691d705c.ctex"]
+source_file="res://assets/art/ui/skill/buttons/back.png"
+dest_files=["res://.godot/imported/back.png-f9d1fcb602f7324d9a356d1c4e5593c8.ctex"]
 
 [params]
 

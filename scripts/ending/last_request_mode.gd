@@ -14,7 +14,7 @@ signal fade_finished
 const POD_COLOR_PURPLE := Color(0.55, 0.36, 0.85)
 const POD_COLOR_GOLD := Color(1.0, 0.84, 0.35)
 const PULSE_SEC := 1.6
-const GOLD_PORTAL_PATH := "res://art/floor/delivery_zone/open_gold.png"
+const GOLD_PORTAL_PATH := "res://assets/art/environment/floor/delivery_zone/open_gold.png"
 
 ## 전역 차단 플래그: 켜진 동안 던전 진행 · 마법 효과 · 던전 UI 의 매 프레임 처리가 멈춘다 (autoload 는 씬과 무관하게 돈다)
 static var running := false

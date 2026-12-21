@@ -32,7 +32,7 @@ const TEXT := Color(1, 0.95, 0.85)
 const OK_COLOR := Color(0.6, 0.95, 0.65)
 const GOLD := Color(1, 0.86, 0.5)
 const LINE := Color(0.42, 0.34, 0.60)
-const ART := "res://art/ui/settings/"
+const ART := "res://assets/art/ui/settings/"
 
 ## 화면 변경 확인 시간 (초)
 const CONFIRM_SECONDS := 15

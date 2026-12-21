@@ -4,16 +4,16 @@
 class_name TutorialGuidePose
 extends RefCounted
 
-const FALLBACK := "res://art/cat_guide/guide.png"  # 표정 파일이 없을 때 쓰는 기존 가이드 그림
+const FALLBACK := "res://assets/art/characters/keeper/guide/guide.png"  # 표정 파일이 없을 때 쓰는 기존 가이드 그림
 const PATHS := {
-	"G01": "res://art/cat_guide/tutorial/g01.png",  # 일반 안내 · 실패 후 격려
-	"G02": "res://art/cat_guide/tutorial/g02.png",  # 첫 출근
-	"G03": "res://art/cat_guide/tutorial/g03.png",  # 첫 입고
-	"G04": "res://art/cat_guide/tutorial/g04.png",  # 첫 적재 성공
-	"G05": "res://art/cat_guide/tutorial/g05.png",  # 긴급 시작
-	"G06": "res://art/cat_guide/tutorial/g06.png",  # 긴급 실패
-	"G07": "res://art/cat_guide/tutorial/g07.png",  # 수면 진입
-	"G08": "res://art/cat_guide/tutorial/g08.png",  # 최종 임명
+	"G01": "res://assets/art/characters/keeper/guide/tutorial/g01.png",  # 일반 안내 · 실패 후 격려
+	"G02": "res://assets/art/characters/keeper/guide/tutorial/g02.png",  # 첫 출근
+	"G03": "res://assets/art/characters/keeper/guide/tutorial/g03.png",  # 첫 입고
+	"G04": "res://assets/art/characters/keeper/guide/tutorial/g04.png",  # 첫 적재 성공
+	"G05": "res://assets/art/characters/keeper/guide/tutorial/g05.png",  # 긴급 시작
+	"G06": "res://assets/art/characters/keeper/guide/tutorial/g06.png",  # 긴급 실패
+	"G07": "res://assets/art/characters/keeper/guide/tutorial/g07.png",  # 수면 진입
+	"G08": "res://assets/art/characters/keeper/guide/tutorial/g08.png",  # 최종 임명
 }
 # 우선순위: 긴급 시작 · 실패 (3) > 일반 (2) > 수면 (1). 더 높은 연출이 도는 동안 낮은 연출은 무시한다
 const PRIORITY := {"G05": 3, "G06": 3, "G01": 2, "G02": 2, "G03": 2, "G04": 2, "G08": 2, "G07": 1}

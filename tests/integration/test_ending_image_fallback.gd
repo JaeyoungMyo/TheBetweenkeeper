@@ -16,7 +16,7 @@ func test_t00_cuts_show_real_art_without_reveal() -> void:
 	expect(not scene._title.visible, "no title reveal in first half")
 	expect(scene._title.text == "" or scene._title.text.find("T00") == -1, "no entity name in title")
 	# 파일 경로가 있어도 파일이 없으면 같은 대체 연출 (로드 오류 없이)
-	scene._cuts[0]["img"] = "res://art/ending/does_not_exist.png"
+	scene._cuts[0]["img"] = "res://assets/art/illustrations/ending/does_not_exist.png"
 	scene._show_cut(0)
 	expect(scene._cut_view.texture == null, "missing file yields no texture")
 	expect(scene._fallback.visible, "missing file uses fallback")

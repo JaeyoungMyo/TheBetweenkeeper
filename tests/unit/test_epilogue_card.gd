@@ -18,9 +18,9 @@ func _story_entries(owned: Array) -> Array:
 func test_epilogue_config_points_to_approved_image() -> void:
 	# Q14: 승인 원화 경로 연결, 규격 1671x941 (재작화 · 크롭 없음). 표시 시간 설정은 없다 (무제한)
 	var cfg := EndingPlayback.epilogue()
-	expect(str(cfg.get("img", "")) == "res://art/ending/epilogue/cut_01.png", "epilogue image path")
+	expect(str(cfg.get("img", "")) == "res://assets/art/illustrations/ending/epilogue/cut_01.png", "epilogue image path")
 	expect(not cfg.has("hold"), "no display timer: epilogue ends only by new input")
-	var tex := load("res://art/ending/epilogue/cut_01.png") as Texture2D
+	var tex := load("res://assets/art/illustrations/ending/epilogue/cut_01.png") as Texture2D
 	expect(tex != null and tex.get_width() == 1671 and tex.get_height() == 941, "epilogue size 1671x941")
 
 
@@ -33,7 +33,7 @@ func test_epilogue_key_is_not_an_ending() -> void:
 func test_t00_cuts_unchanged_by_epilogue() -> void:
 	expect(EndingPlayback.cuts_for("T00", false, true, "b").size() == 6, "T00 part b still 6 cuts")
 	for c: Dictionary in EndingPlayback.cuts_for("T00", false, true, "b"):
-		expect(str(c["img"]) != "res://art/ending/epilogue/cut_01.png", "epilogue not inside T00 cuts")
+		expect(str(c["img"]) != "res://assets/art/illustrations/ending/epilogue/cut_01.png", "epilogue not inside T00 cuts")
 
 
 func test_story_order_is_prologue_endings_epilogue_then_fragments() -> void:
