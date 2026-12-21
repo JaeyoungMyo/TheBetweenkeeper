@@ -18,6 +18,8 @@ var next_scene := MENU_SCENE
 var tutorial_items: Array[ItemInstance] = []
 var completed := false
 var take_out_count := 0
+## TUT-V3-01-P05-R01 디자인 샘플: true 면 하단 통합 대화창 배치 (캐릭터 24,572 · 대화창 176,572 1080×136). 기본 false = 기존 좌측 말풍선
+var bottom_guide := false
 
 var _ui: DungeonUi
 var _guide: CanvasLayer
@@ -37,6 +39,12 @@ var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
 var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
+var _guide_keys: TutorialKeycaps  # 하단 배치 전용: 조작 안내 키캡 줄 (조작 없는 대사에서는 숨긴다)
+const BOTTOM_GUIDE_POS := Vector2(24, 572)  # 하단 배치: 가이드 캐릭터 영역 136×136
+const BOTTOM_GUIDE_SIZE := Vector2(136, 136)
+const BOTTOM_DIALOGUE_POS := Vector2(176, 572)  # 하단 배치: 통합 대화창 1080×136
+const BOTTOM_DIALOGUE_SIZE := Vector2(1080, 136)
+const BOTTOM_BAR_RECT := Rect2(0, 560, 1280, 160)  # 하단 교육 영역 (창고 바닥 아래, 게임 영역과 겹치지 않음)
 var _guide_base := Vector2(40, 282)  # 안내 캐릭터 기준 위치 (TUT-UI-03 원복)  # 안내 캐릭터 기준 위치 (FLOOR-WALL-01 B06: 창고 영역 y 560 안으로 20px 올림. 이전 y282)
 var _pose := ""  # 지금 표정 (G01~G08)
 var _pose_tween: Tween
@@ -88,7 +96,7 @@ func _ready() -> void:
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
 	_ui.tutorial_mode = true
-	inventory.set_tutorial_shift(318.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 (x 28~346) 오른쪽으로 (튜토리얼 전용). R03: 보자기 좌측 고정 (x 40) 이 대화창에 가려지지 않도록 318 (x 358)
+	inventory.set_tutorial_shift(0.0 if bottom_guide else 318.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 (x 28~346) 오른쪽으로 (튜토리얼 전용). R03: 보자기 좌측 고정 (x 40) 이 대화창에 가려지지 않도록 318 (x 358)
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)
@@ -188,9 +196,14 @@ func _build_guide() -> void:
 	_guide.layer = 6
 	add_child(_guide)
 	var panel := PanelContainer.new()
+	if bottom_guide:
+		_build_bottom_backdrop()
 	# TUT-UI-03: 승인 R02 좌측 가이드 배치. 대화창 x28 y86, 318 폭 (1280×720 기준)
 	panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - 100.0)
 	panel.custom_minimum_size = Vector2(TUT_DIALOGUE_W, 0)
+	if bottom_guide:
+		panel.position = BOTTOM_DIALOGUE_POS
+		panel.custom_minimum_size = BOTTOM_DIALOGUE_SIZE
 	# 대화창: 승인 원화 9-slice (16px 여백). 좌우 내용 여백 18px
 	var bubble := StyleBoxTexture.new()
 	bubble.texture = load("res://art/ui/tutorial/dialogue_panel.png")
@@ -202,6 +215,9 @@ func _build_guide() -> void:
 	bubble.content_margin_right = 18
 	bubble.content_margin_top = 12
 	bubble.content_margin_bottom = 12
+	if bottom_guide:
+		bubble.content_margin_top = 26  # 하단 배치: 본문 · 키캡 줄을 대화창 가운데에 맞춘다
+		bubble.content_margin_bottom = 14
 	panel.add_theme_stylebox_override("panel", bubble)
 	# 꼬리: 승인 원화 일반 텍스처 50×22, 대화창 아래쪽 (3px 겹침) 에서 캐릭터 쪽 (왼쪽 아래) 을 가리킨다
 	var tail := TextureRect.new()
@@ -216,7 +232,10 @@ func _build_guide() -> void:
 	_guide_tails = [tail]
 	_guide.add_child(panel)
 	_guide.add_child(tail)
-	panel.resized.connect(_place_panel)  # 말풍선은 캐릭터 위쪽에 고정된 하단에서 위로 자란다 (꼬리가 하단에 3px 겹침)
+	if bottom_guide:
+		tail.visible = false
+	else:
+		panel.resized.connect(_place_panel)  # 말풍선은 캐릭터 위쪽에 고정된 하단에서 위로 자란다 (꼬리가 하단에 3px 겹침)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
@@ -225,7 +244,11 @@ func _build_guide() -> void:
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	guide_img.position = _guide_base
 	guide_img.flip_h = true  # 오른쪽 (말풍선) 을 본다
-	guide_img.size = Vector2(250, 339)  # TUT-UI-03: 가이드 영역 250×339 (원복)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
+	guide_img.size = Vector2(250, 339)
+	if bottom_guide:
+		_guide_base = BOTTOM_GUIDE_POS  # 표정 연출이 돌아갈 기준 위치도 하단으로
+		guide_img.position = BOTTOM_GUIDE_POS
+		guide_img.size = BOTTOM_GUIDE_SIZE  # TUT-UI-03: 가이드 영역 250×339 (원복)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
 	_guide_img = guide_img
@@ -243,6 +266,8 @@ func _build_guide() -> void:
 	_react_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_react_label.visible = false
 	_guide.add_child(_react_label)
+	if bottom_guide:
+		_react_label.visible = false  # 하단 배치: 감정 대사 별도 줄 없음 (샘플 범위 밖, 통합은 후속 구현)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	_guide_label = RichTextLabel.new()
@@ -252,13 +277,18 @@ func _build_guide() -> void:
 	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT  # R02: 좌측 정렬, 단어 단위 줄바꿈
 	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guide_label.custom_minimum_size = Vector2(TUT_DIALOGUE_W - 36, 0)  # TUT-UI-03: 대화창 318 - 좌우 여백 36 = 282
-	_guide_label.add_theme_font_size_override("normal_font_size", 19)  # 본문 19px
-	_guide_label.add_theme_font_size_override("bold_font_size", 19)
+	var body_size := 25 if bottom_guide else 19  # 본문 19px (하단 통합 배치: 25px)
+	_guide_label.add_theme_font_size_override("normal_font_size", body_size)
+	_guide_label.add_theme_font_size_override("bold_font_size", body_size)
 	if FontService.bold != null:  # TUT-PLAY-01-02 T02: 강조 [b] 가 테마 기본 bold_font (Open Sans SemiBold) 로 나가지 않게 메이플 Bold 명시
 		_guide_label.add_theme_font_override("bold_font", FontService.bold)
 	_guide_label.add_theme_constant_override("line_separation", 7)  # R02: 줄 간격 7px (6~8px 권장)
 	_guide_label.add_theme_color_override("default_color", Color(0.98, 0.93, 0.80))  # 어두운 대화창 배경 위 밝은 글자
 	box.add_child(_guide_label)
+	if bottom_guide:
+		_guide_keys = TutorialKeycaps.new()
+		_guide_keys.visible = false
+		box.add_child(_guide_keys)
 	_guide_button = UiStyle.menu_button(Button.new())  # R01: 메인 메뉴와 같은 승인 버튼 그림 (활성 상태가 분명하게)
 	_guide_button.text = "다음"
 	_guide_button.visible = false
@@ -280,6 +310,22 @@ func _build_guide() -> void:
 	_guide.visible = false
 
 
+## 하단 배치 전용 배경: 하단 교육 영역 (0,560 1280×160) 을 어둡게 깐다. 가이드 · 대화창보다 먼저 그려 뒤에 놓는다
+func _build_bottom_backdrop() -> void:
+	var bar := Panel.new()
+	bar.name = "guide-bottom-bar"
+	bar.position = BOTTOM_BAR_RECT.position
+	bar.size = BOTTOM_BAR_RECT.size
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.07, 0.05, 0.12, 0.94)
+	box.border_color = Color(0.30, 0.25, 0.42)
+	box.set_border_width_all(0)
+	box.border_width_top = 2
+	bar.add_theme_stylebox_override("panel", box)
+	_guide.add_child(bar)
+
+
 func _start_guide() -> void:
 	_steps = _build_steps()
 	_step = 0
@@ -294,7 +340,7 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "text_bottom": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 걸어가 볼까냥?", "keys": true, "check": func() -> bool: return _near_any_item()})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
@@ -375,7 +421,12 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = _keep_words(str(step["text"]))  # R03: 어절 중간 줄바꿈 방지
+	var step_text: String = str(step.get("text_bottom", step["text"])) if bottom_guide else str(step["text"])
+	_guide_label.text = _keep_words(step_text)  # R03: 어절 중간 줄바꿈 방지
+	if _guide_keys != null:
+		_guide_keys.visible = bool(step.get("keys", false))
+		if _guide_keys.visible:
+			_guide_keys.show_move_keys()
 	_guide_panel.reset_size.call_deferred()  # R02: 텍스트에 맞춰 대화창 높이 다시 산정 (빈 공간 제거)
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
@@ -396,7 +447,7 @@ func _show_step() -> void:
 func _set_guide_centered(on: bool) -> void:
 	_guide_centered = on
 	for t in _guide_tails:
-		t.visible = not on
+		t.visible = not on and not bottom_guide
 	if on:
 		_center_guide_panel.call_deferred()
 	else:
@@ -424,14 +475,14 @@ static func _keep_words(text: String) -> String:
 
 ## 좌측 말풍선: 하단을 캐릭터 머리 위에 고정하고 글이 길어지면 위로 자란다. 꼬리는 하단에 3px 겹쳐 캐릭터를 가리킨다
 func _place_panel() -> void:
-	if _guide_panel == null or _guide_centered:
+	if _guide_panel == null or _guide_centered or bottom_guide:
 		return
 	_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - _guide_panel.size.y)
 	_place_tail()
 
 
 func _place_tail() -> void:
-	if _guide_panel == null or _guide_tails.is_empty():
+	if _guide_panel == null or _guide_tails.is_empty() or bottom_guide:
 		return
 	var tail: TextureRect = _guide_tails[0]
 	tail.position = Vector2(132, _guide_panel.position.y + _guide_panel.size.y - 1.0)
@@ -455,8 +506,8 @@ func _set_pose(pose: String) -> void:
 ## 감정 대사 한 단위 (표정 + 한 줄). 대기열에 들어간 단위는 차례가 되어 표시될 때 표정과 줄이 함께 바뀐다.
 ## 노출 2.4초는 표시 시작부터 잰다 (대기 시간은 노출 시간에 넣지 않는다). 긴급 · 실패 (우선순위 3) 는 대기 중인 낮은 단위를 버린다.
 func _say(text: String, pose := "", prio := -1) -> void:
-	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label):
-		return
+	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label) or bottom_guide:
+		return  # 하단 배치 샘플: 감정 대사 별도 줄을 쓰지 않는다 (통합 대화창 반영은 후속 구현)
 	var p := prio
 	if p < 0:
 		p = TutorialGuidePose.priority_of(pose) if pose != "" else 2
