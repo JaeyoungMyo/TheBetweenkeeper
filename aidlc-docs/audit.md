@@ -7359,3 +7359,12 @@ git diff --check 실행.
 - Linux 모의 검사에서 실패 코드 43 전달, 본 명령 미실행, 격리 루트 정리와 두 번째 실행의 import 생략을 확인했다. Windows 실기는 미확인이다.
 - Godot 4.7.2 Linux 새 작업 디렉터리의 첫 import는 PNG 사전 로드 관련 SCRIPT ERROR 19건을 출력했으나 종료 코드 0으로 캐시를 생성했다. 같은 디렉터리의 재import와 게임 시작 검사는 종료 코드 0, SCRIPT ERROR 0건이었다. 래퍼는 종료 코드로 실패 여부를 판단한다.
 - tools/verify_all.sh 전체 회귀에서 일반 869개, 저장 안전 91개, 장면 체인 17개 통과. 실패 및 SCRIPT ERROR 0건. 재시작 6개 프로세스 통과.
+
+## T00 승인 원화 연결 (END-01-05-05, 0.24.7, 2026-12-21)
+
+- 입력: END-01-05-05 T00 전달 ZIP (원화 10장, SHA256 10건 일치, 원본 PNG 무변환). 지시서 `END-01-05-05-IMPL-01` 범위 중 원화 적용 · 재생 설정 연결.
+- 변경: `art/ending/t00/cut_01~10.png` 추가, `data/endings/playback.json` T00 `img` 10건 연결. 전반 · 후반 구분 (`part`) · 제목 플래그는 기존 값 유지.
+- 테스트 갱신 2건: `test_ending_image_fallback.gd` (빈 img 전제 → 실제 원화 · 제목 비노출 · 파일 누락 시 대체 화면), `test_ending_debug_unlock.gd` (연결 항목 32 → 42).
+- 검증: 전체 `tests=869 failed=0`, SCRIPT ERROR 0건 (`tools/isolated_run.sh`).
+- 미수행: 실제 GUI 재생 검증 (1280×720 · 1536×864), 컷별 시간 최종 확정 (대표 승인 전), 음악 싱크, CUT01 · CUT03 대표 확인. 원화 교체 자체는 대표 개별 승인 완료 (ART_REPORT 기준).
+- 브랜치: 작업 브랜치에만 commit · push. master 병합 보류 (사용자 결정 및 IMPL 지시).

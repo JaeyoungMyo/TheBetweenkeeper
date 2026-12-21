@@ -132,52 +132,52 @@
   "playable": true,
   "cuts": [
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_01.png",
     "part": "a",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_02.png",
     "part": "a",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_03.png",
     "part": "a",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_04.png",
     "part": "a",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_05.png",
     "part": "b",
     "title": true
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_06.png",
     "part": "b",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_07.png",
     "part": "b",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_08.png",
     "part": "b",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_09.png",
     "part": "b",
     "title": false
    },
    {
-    "img": "",
+    "img": "res://art/ending/t00/cut_10.png",
     "part": "b",
     "title": false
    }
