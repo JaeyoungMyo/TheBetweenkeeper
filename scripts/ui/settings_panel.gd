@@ -96,6 +96,8 @@ var _close_after_confirm := false
 # PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 의 포커스 진입 · 복구
 var _modal_was_active := false
 var _focus_before_modal: Control = null
+# PLAY-FIX-02-P02-R02: 확인 상태 동안 배경 마우스 입력을 막는 투명 레이어 (하단 버튼은 위에 남는다)
+var _mouse_gate: Control
 
 
 func _ready() -> void:
@@ -121,6 +123,7 @@ func _ready() -> void:
 	_build_panel()
 	_build_side()
 	_build_bottom()
+	_build_mouse_gate()
 	_screen_timer = Timer.new()
 	_screen_timer.wait_time = 1.0
 	_screen_timer.timeout.connect(_on_screen_tick)
@@ -852,6 +855,42 @@ func _modal_active() -> bool:
 	return _asking_close or _screen_pending
 
 
+## PLAY-FIX-02-P02-R02: 배경 설정 입력 차단 레이어. 무대 전체를 덮되 하단 버튼은 그 위에 올려 계속 누를 수 있게 한다
+func _build_mouse_gate() -> void:
+	_mouse_gate = Control.new()
+	_mouse_gate.position = Vector2.ZERO
+	_mouse_gate.size = STAGE_SIZE
+	_mouse_gate.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mouse_gate.visible = false
+	_stage.add_child(_mouse_gate)
+	for b in [_reset_button, _cancel_button, _apply_button]:
+		b.move_to_front()
+
+
+## 확인 상태 진입 · 종료 때 배경 마우스 입력을 켜고 끈다. 진입 시 눌려 있던 버튼은 발화 없이 취소하고 열린 목록은 닫는다.
+## 슬라이더는 편집을 막아 드래그 중 값이 더 바뀌지 않게 하고, 종료 때 다시 연다
+func _set_modal_mouse(blocked: bool) -> void:
+	_mouse_gate.visible = blocked
+	var content: Array = []
+	_collect_content_buttons(_stage, content)
+	for b: BaseButton in content:
+		if blocked:
+			# Godot 4 에는 눌림 취소 함수가 없어, 비활성 토글로 눌린 상태를 풀고 발화 없이 되돌린다
+			b.disabled = true
+			b.disabled = false
+			if b is OptionButton:
+				(b as OptionButton).get_popup().hide()
+	for key in _sliders:
+		_sliders[key].editable = not blocked
+
+
+func _collect_content_buttons(node: Node, out: Array) -> void:
+	for c in node.get_children():
+		if c is BaseButton and not _is_bottom_button(c):
+			out.append(c)
+		_collect_content_buttons(c, out)
+
+
 func _is_bottom_button(c: Control) -> bool:
 	return c != null and (c == _reset_button or c == _cancel_button or c == _apply_button)
 
@@ -874,8 +913,10 @@ func _sync_modal_focus() -> void:
 		var owner := get_viewport().gui_get_focus_owner()
 		_focus_before_modal = null if _is_bottom_button(owner) else owner
 		var first: Button = _reset_button if _reset_button.visible else _cancel_button
+		_set_modal_mouse(true)
 		first.grab_focus()
 	elif not active and _modal_was_active:
+		_set_modal_mouse(false)
 		var target := _focus_before_modal
 		_focus_before_modal = null
 		if not _can_hold_focus(target):
@@ -1018,6 +1059,7 @@ func _close() -> void:
 	_asking_close = false
 	_modal_was_active = false
 	_focus_before_modal = null
+	_set_modal_mouse(false)
 	closed_frame = Engine.get_process_frames()
 	closed_by_esc_frame = closed_frame
 	hide()
