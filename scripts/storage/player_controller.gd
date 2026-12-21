@@ -41,6 +41,13 @@ const CAST_FRAMES := {
 }
 ## 정면 포즈 표시 시간 (초기 제안 0.3초). 실시간으로 센다. 시간 정지 중에도 흐른다 (플레이어는 시간 정지에 멈추지 않음)
 const CAST_SECONDS := 0.3
+## 시전 포즈의 몸체 맞춤 (PLAY-FIX-03-P05): 원화 캔버스 안에서 고양이 몸체가 작게 그려진 2 · 3번 포즈를 기본 자세 몸체 크기 · 발 위치에 맞춘다.
+## scale: 기본 자세 몸체 높이 대비 역수 (auto_pick 0.81, auto_sort 0.70). pos: 기본 자세 발 위치 (월드) 와 몸체 중심에 맞춘 SPRITE_POS 대체값.
+## 원화 자체는 다시 그리지 않는다. 이펙트도 같은 배율로 커진다. find_same · time_stop 은 기본 자세와 몸체가 맞아 맞춤하지 않는다.
+const CAST_FIT := {
+	"cast_auto_pick": {"scale": 1.23, "pos": Vector2(-0.14, -23.9)},
+	"cast_auto_sort": {"scale": 1.43, "pos": Vector2(4.6, -26.9)},
+}
 var _cast_left := 0.0
 var _cast_anim := ""
 var _sprite: AnimatedSprite2D
@@ -82,10 +89,19 @@ func _build_frames() -> SpriteFrames:
 	return frames
 
 
+## 시전 포즈 맞춤 (CAST_FIT) 을 적용한다. 맞춤이 없는 애니메이션은 기본 축척 · 위치
+func _apply_fit(anim: String) -> void:
+	var f: Dictionary = CAST_FIT.get(anim, {})
+	var sc: float = f.get("scale", 1.0)
+	_sprite.scale = Vector2(WALK_SCALE, WALK_SCALE) * sc
+	_sprite.position = f.get("pos", SPRITE_POS)
+
+
 ## 움직임 방향에 맞춰 걷기 애니메이션을 고른다. 멈추면 첫 프레임
 func _update_anim(v: Vector2) -> void:
 	if _sprite == null:
 		return
+	_apply_fit(_cast_anim if (_cast_left > 0.0 and _dash_left <= 0.0) else "")
 	if _cast_left > 0.0 and _dash_left <= 0.0:
 		# 시전 포즈: 정면 원화 한 장. 이동 · 판정은 그대로, 표시만 정면으로 바꾼다. 끝나면 현재 이동 · 정지 방향으로 돌아간다
 		_sprite.animation = _cast_anim
