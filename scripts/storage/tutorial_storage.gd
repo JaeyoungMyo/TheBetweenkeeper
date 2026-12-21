@@ -352,7 +352,7 @@ func _build_steps() -> Array:
 	s.append({"text_bottom": "[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "keys": "e", "text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
 	s.append({"text_bottom": "나머지도 같은 방법으로 넣어 보자냥!", "keys": "", "text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
-	s.append({"text_bottom": "[b]E[/b] 로 열고, 두 개 이상 클릭해 골라 보자냥!", "keys": "e", "text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	s.append({"text": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! 선택 사항이라 그냥 넘어가도 된다냥.", "info": true})  # TUT-V3-01-P05-R03 D2: 다중 선택은 선택 사항 (강제 아님, 회복약 확보는 긴급 단계가 보장)
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text_bottom": "긴급 요청 회복약을 보자기로 꺼내 보자냥!", "keys": "", "hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 창을 열고 끌어 넣자냥!", "keys": "e", "text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
@@ -380,14 +380,14 @@ const BOTTOM_COPY := [
 	{"text_bottom": "아이템을 주워 보자냥!", "keys": "space", "h3": "[b]Space[/b] 를 눌러 보자냥!", "h6": "노란색으로 표시된 아이템을 주워 보자냥!", "h9": "아이템 바로 앞에서 [b]Space[/b] 를 눌러 보자냥!", "target": "potion_hp"},
 	{"text_bottom": "선반 앞으로 이동해 보자냥!", "keys": "move", "h3": "이동 키를 눌러 보자냥!", "h6": "선반 쪽으로 가 보자냥!", "h9": "선반 바로 앞까지 가 보자냥!"},
 	{"text_bottom": "선반을 열어 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 앞에서 [b]E[/b] 로 열어 보자냥!", "h9": "선반 바로 앞에서 [b]E[/b] 를 눌러 보자냥!"},
-	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
+	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "drag", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
 	{"text_bottom": "선반 창을 닫아 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 창을 닫으면 다시 움직일 수 있다냥!", "h9": "[b]E[/b] 를 눌러 창을 닫자냥!"},
-	{"text_bottom": "나머지 아이템도 정리해 보자냥!", "keys": ""},
-	{"text_bottom": "여러 아이템을 골라 한 번에 옮길 수도 있다냥!", "keys": "e"},
-	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
-	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
-	{"text_bottom": "용사님이 잠들었다냥. 자유롭게 정리해도 된다냥!", "keys": ""},
-	{"text_bottom": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": "", "text_open": "판매할 물건을 포탈로 끌어 넣자냥!", "keys_open": "e", "h3": "판매 목록의 물건을 보자기로 꺼내 보자냥!", "h6": "포탈 쪽으로 가 보자냥!", "h9": "판매할 물건을 포탈로 끌어 넣자냥!", "target": "potion_hp"},
+	{"text_bottom": "나머지 아이템도 정리해 보자냥!", "keys": "", "dyn": "s07"},
+	{"text_bottom": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! (선택 사항)", "keys": ""},
+	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "drag", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "keys_open": "drag", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "용사님이 잠들었다냥. 준비되면 시간을 보내자냥!", "keys": "enter"},
+	{"text_bottom": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": "", "dyn": "s12", "h3": "판매 목록의 물건을 보자기로 꺼내 보자냥!", "h6": "포탈 쪽으로 가 보자냥!", "h9": "판매할 물건을 포탈로 끌어 넣자냥!", "target": "potion_hp"},
 	{"text_bottom": "축하한다냥! 이제 정식 관리인이다냥!"},
 	{"text_bottom": "그럼 나는 이만 가보겠다냥!"},
 	{"text_bottom": "아, 참고로 월급은 없다냥!"},
@@ -572,9 +572,27 @@ func _next_say() -> void:
 
 
 ## 단계 문구: 하단 배치는 짧은 문구 (text_bottom), 그 밖에는 기존 문구
+## 상태별 안내 (TUT-V3-01-P05-R03 복합 단계): S07 정리 · S12 판매
+func _dyn_copy(step: Dictionary) -> Dictionary:
+	var kind := str(step.get("dyn", ""))
+	var open := room_panel_visible()
+	var carrying := not ItemManager.carried_ids.is_empty()
+	if kind == "s07":
+		if open:
+			return {"text": "보자기 물건을 선반 칸에 끌어 놓자냥!", "keys": ""} if carrying else {"text": "E 를 눌러 선반 창을 닫아 보자냥!", "keys": "e"}
+		return {"text": "선반 앞에서 E 로 선반을 열어 보자냥!", "keys": "e"} if carrying else {"text": "아이템을 주워 보자냥!", "keys": "space"}
+	if kind == "s12":
+		if open:
+			return {"text": "판매할 물건을 포탈로 끌어 넣자냥!", "keys": "drag"} if carrying else {"text": "팔 물건을 보자기로 꺼내 보자냥!", "keys": ""}
+		return {"text": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": ""}
+	return {}
+
+
 func _step_text(step: Dictionary) -> String:
 	if not bottom_guide:
 		return str(step["text"])
+	if step.has("dyn"):
+		return str(_dyn_copy(step).get("text", step.get("text_bottom", step["text"])))
 	if step.has("text_open") and room_panel_visible():
 		return str(step["text_open"])
 	return str(step.get("text_bottom", step["text"]))
@@ -597,6 +615,8 @@ func _refresh_guide(step: Dictionary) -> void:
 	var keys := str(step.get("keys", ""))
 	if step.has("keys_open") and room_panel_visible():
 		keys = str(step["keys_open"])
+	if step.has("dyn"):
+		keys = str(_dyn_copy(step).get("keys", ""))
 	var sig := text + "|" + keys
 	if sig == _shown_guide:
 		return

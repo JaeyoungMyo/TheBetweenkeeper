@@ -175,10 +175,10 @@ func test_tutorial_texts_use_new_controls() -> void:
 	room.auto_return = false
 	tree.root.add_child(room)
 	await tree.process_frame
-	var all := "\n".join(room._build_steps().map(func(st: Dictionary) -> String: return st["text"]))
+	var all := "\n".join(room._build_steps().map(func(st: Dictionary) -> String: return str(st["text"]) + "\n" + str(st.get("text_bottom", "")) + "\n" + str(st.get("h3", "")) + "\n" + str(st.get("h6", "")) + "\n" + str(st.get("h9", "")) + "\n" + str(st.get("text_open", ""))))  # 하단 문구 · 3/6/9초 힌트 (R03) 도 포함
 	for old in ["[b]X[/b]", "[b]Z[/b]", "방향키", "숫자 키", "[b]1[/b] 을", "[b]Space[/b] 로 꺼낼", "✔"]:
 		expect(not (old in all), "old control text gone: %s" % old)
-	for new in ["WASD", "[b]Space[/b]", "끌어", "[b]클릭[/b]", "포탈", "오른쪽 위"]:
+	for new in ["WASD", "[b]Space[/b]", "끌어", "클릭", "포탈", "오른쪽 위"]:
 		expect(new in all, "new control text present: %s" % new)
 	room.free()
 
@@ -237,7 +237,7 @@ func test_tutorial_has_only_core_lessons() -> void:
 	expect(goal_ok, "each base step carries its goal text by position")
 	var all := ""
 	for st in steps:
-		all += String(st["text"]) + "\n"
+		all += String(st["text"]) + "\n" + String(st.get("text_bottom", "")) + "\n" + String(st.get("h3", "")) + "\n" + String(st.get("h6", "")) + "\n" + String(st.get("h9", "")) + "\n"  # 하단 문구 · 힌트 (R03) 도 포함
 	expect(not ("다시 선반 칸으로 끌어 넣어 보자냥" in all), "no put-back step after taking out several")
 	for gone in ["아이템 드랍", "증강 제안", "쓰러짐", "바닥 게임오버", "[b]메뉴[/b]", "던전 흐름"]:
 		expect(not (gone in all), "lesson removed: %s" % gone)

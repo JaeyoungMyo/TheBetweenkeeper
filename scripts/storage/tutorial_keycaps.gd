@@ -15,6 +15,7 @@ const OR_W := 52.0
 var _caption := ""
 var _groups: Array = []  # 묶음 (배열 of 라벨 배열). 묶음 사이는 '또는'
 var _font: Font
+var _mouse: SettingsVisuals.IconView  # 끌기 안내: 설정창 마우스 그림 재사용 (왼쪽 강조)
 
 
 func _init() -> void:
@@ -44,6 +45,19 @@ func show_keys(kind: String) -> void:
 		"e":
 			_caption = "선반"
 			_groups = [[_key_label(int(binds["open_shelf"]))]]
+		"enter":
+			_caption = "시간"  # 수면 중 Enter 는 바로 깨운다 (DungeonUi._unhandled_input)
+			_groups = [["Enter"]]
+		"drag":
+			_caption = "끌기"
+			_groups = []
+	if _mouse == null:
+		_mouse = SettingsVisuals.IconView.new("mouse", SettingsVisuals.C_MOVE.lightened(0.45))
+		_mouse.highlight = 0
+		_mouse.custom_minimum_size = Vector2(KEY_SIZE, KEY_SIZE)
+		_mouse.size = Vector2(KEY_SIZE, KEY_SIZE)
+		add_child(_mouse)
+	_mouse.visible = kind == "drag"
 	queue_redraw()
 
 
@@ -55,6 +69,10 @@ static func _key_label(code: int) -> String:
 
 func _draw() -> void:
 	if _groups.is_empty():
+		if _mouse != null and _mouse.visible:
+			var y0 := KEY_SIZE * 0.5 + CAPTION_SIZE * 0.36
+			draw_string(get_theme_default_font(), Vector2(0, y0), _caption, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, SettingsVisuals.C_MOVE.lightened(0.45))
+			_mouse.position = Vector2(CAPTION_W, 0)
 		return
 	_font = get_theme_default_font()
 	var y := KEY_SIZE * 0.5 + CAPTION_SIZE * 0.36

@@ -341,21 +341,12 @@ func act(s: int) -> void:
 					await pick(it)
 			await store_all_carried()
 		7:
-			await walk_to(shelf_front(), 6.0)
-			await open_window()
-			var st = room.shelf.state
-			var picked := 0
-			for k in st.slot_count:
-				var ids: Array = inv.shelf_row_ids(k)
-				for i in ids.size():
-					if alternate and IM().items[ids[i]].data.item_id == "potion_hp":
-						continue
-					if picked < 2:
-						await click(center(inv.shelf_cell(k, i)))
-						picked += 1
-			log_("selected %s" % [inv.selected_ids()])
-			var first = inv._slot_of(inv.selected_ids()[0])
-			await drag(center(first), center(inv._bag_drop))
+			# 다중 선택은 선택 사항 (R03 D2): 안내 뒤 다음으로 그냥 넘어간다
+			await frames(10)
+			if alternate:
+				await click(center(room._guide_button))
+			else:
+				await key(KEY_ENTER)
 		8:
 			await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
 		9:
