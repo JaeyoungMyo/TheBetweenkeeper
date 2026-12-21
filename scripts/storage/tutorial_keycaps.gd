@@ -1,5 +1,6 @@
-# 튜토리얼 안내 키캡 줄 (TUT-V3-01-P05-R01 샘플). 조작을 안내하는 단계에서만 보인다.
-# 키캡 그림은 설정창 키보드와 같은 SettingsVisuals.draw_keycap 을 쓰고, 키 이름은 현재 설정 (SettingsService.keys) 에서 읽는다.
+# 튜토리얼 안내 키캡 줄 (TUT-V3-01-P05-R02). 조작이 필요한 대사에서만 보인다. 조작 없는 대사는 숨긴다.
+# 키캡 그림은 설정창 키보드와 같은 SettingsVisuals.draw_keycap 을 쓴다. 키 이름은 현재 설정 (SettingsService.keys) 에서 읽는다.
+# 이동은 WASD 묶음과 방향키 묶음을 '또는' 으로 잇는다.
 class_name TutorialKeycaps
 extends Control
 
@@ -8,9 +9,11 @@ const GAP := 6.0
 const CAPTION_SIZE := 19
 const KEY_FONT_SIZE := 16
 const CAPTION_W := 64.0
+const OR_W := 52.0
 
+## 현재 그리는 묶음: [{"caption": 글, "groups": [[라벨, ...], [라벨, ...]]}] 는 한 단계 한 묶음
 var _caption := ""
-var _labels: Array[String] = []
+var _groups: Array = []  # 묶음 (배열 of 라벨 배열). 묶음 사이는 '또는'
 var _font: Font
 
 
@@ -19,18 +22,28 @@ func _init() -> void:
 	custom_minimum_size = Vector2(0, KEY_SIZE)
 
 
-## 이동 키 (주 키 + 방향키) 를 보여 준다. 설정이 바뀌면 현재 설정값을 따른다
-func show_move_keys() -> void:
-	_caption = "이동"
-	_labels.clear()
+## kind: "move" (이동), "space" (줍기), "e" (선반), "" (숨김)
+func show_keys(kind: String) -> void:
+	visible = kind != ""
+	_groups.clear()
 	var binds: Dictionary = SettingsService.keys
-	var actions := ["move_up", "move_left", "move_down", "move_right"]
-	# 순서: 주 키 W A S D 를 먼저, 방향키 ↑ ← ↓ → 를 그 뒤에 (action 순서 그대로)
-	for action in actions:
-		_labels.append(_key_label(int(binds[action])))
-	for action in actions:
-		for code in KeyBindings.move_keys(binds, action).slice(1):
-			_labels.append(_key_label(int(code)))
+	match kind:
+		"move":
+			_caption = "이동"
+			var wasd: Array = []
+			var arrows: Array = []
+			for action in ["move_up", "move_left", "move_down", "move_right"]:
+				wasd.append(_key_label(int(binds[action])))
+			for action in ["move_up", "move_left", "move_down", "move_right"]:
+				for code in KeyBindings.move_keys(binds, action).slice(1):
+					arrows.append(_key_label(int(code)))
+			_groups = [wasd, arrows]
+		"space":
+			_caption = "줍기"
+			_groups = [[_key_label(int(binds["interact"]))]]
+		"e":
+			_caption = "선반"
+			_groups = [[_key_label(int(binds["open_shelf"]))]]
 	queue_redraw()
 
 
@@ -41,6 +54,8 @@ static func _key_label(code: int) -> String:
 
 
 func _draw() -> void:
+	if _groups.is_empty():
+		return
 	_font = get_theme_default_font()
 	var y := KEY_SIZE * 0.5 + CAPTION_SIZE * 0.36
 	draw_string(_font, Vector2(0, y), _caption, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, SettingsVisuals.C_MOVE.lightened(0.45))
@@ -48,7 +63,11 @@ func _draw() -> void:
 	var bg := SettingsVisuals.C_MOVE.darkened(0.55)
 	var line := SettingsVisuals.C_MOVE
 	var text_color := SettingsVisuals.C_MOVE.lightened(0.45)
-	for label in _labels:
-		var rect := Rect2(x, 0, KEY_SIZE, KEY_SIZE)
-		SettingsVisuals.draw_keycap(self, _font, rect, label, bg, line, text_color, KEY_FONT_SIZE)
-		x += KEY_SIZE + GAP
+	for gi in _groups.size():
+		if gi > 0:
+			draw_string(_font, Vector2(x + 4, y), "또는", HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, SettingsVisuals.C_UI)
+			x += OR_W
+		for label in _groups[gi]:
+			var rect := Rect2(x, 0, KEY_SIZE, KEY_SIZE)
+			SettingsVisuals.draw_keycap(self, _font, rect, str(label), bg, line, text_color, KEY_FONT_SIZE)
+			x += KEY_SIZE + GAP
