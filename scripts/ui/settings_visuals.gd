@@ -196,10 +196,13 @@ class KeyboardView extends Control:
 				bg = col.darkened(0.55)
 				line = col
 				text_color = col.lightened(0.45)
-			draw_rect(rect, bg, true)
-			draw_rect(rect, line, false, 2.0)
-			var label := str(k["label"])
-			var fs := 15
-			var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-			var pos := Vector2(rect.position.x + (rect.size.x - tw) * 0.5, rect.position.y + KEY_H * 0.5 + fs * 0.36)
-			draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_color)
+			SettingsVisuals.draw_keycap(self, font, rect, str(k["label"]), bg, line, text_color, 15)
+
+
+## 키캡 한 개 그림 (설정창 키보드와 튜토리얼 안내 키캡이 같이 쓴다). rect 는 키 영역, 글자는 가운데 맞춤
+static func draw_keycap(ci: CanvasItem, font: Font, rect: Rect2, label: String, bg: Color, line: Color, text_color: Color, fs: int) -> void:
+	ci.draw_rect(rect, bg, true)
+	ci.draw_rect(rect, line, false, 2.0)
+	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+	var pos := Vector2(rect.position.x + (rect.size.x - tw) * 0.5, rect.position.y + rect.size.y * 0.5 + fs * 0.36)
+	ci.draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_color)

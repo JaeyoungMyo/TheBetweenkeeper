@@ -67,6 +67,41 @@ func test_cast_pose_ends_and_returns_to_direction() -> void:
 	MetaService.reset_all()
 
 
+func test_cast_pose_ends_to_idle_when_still() -> void:
+	# PLAY-FIX-03-P04: 무입력 상태에서 시전 종료 뒤 시전 자세가 남으면 안 된다 (기본 대기 자세로 복귀)
+	var room = _room()
+	await tree.process_frame
+	var p = room.player
+	p.show_cast_pose("find_same")
+	p._cast_left = 0.0
+	p._update_anim(Vector2.ZERO)
+	expect(not p._sprite.animation.begins_with("cast_"), "still after cast returns to idle (got %s)" % p._sprite.animation)
+	expect(p._sprite.animation == "down", "idle pose is the default front (got %s)" % p._sprite.animation)
+	room.free()
+	MetaService.reset_all()
+
+
+func test_cast_fit_applies_to_pose_2_and_3_only() -> void:
+	# PLAY-FIX-03-P05: 2(auto_pick) · 3(auto_sort) 몸체 맞춤은 시전 중에만 적용, 끝나면 기본 축척 · 위치로 돌아간다
+	var room = _room()
+	await tree.process_frame
+	var p = room.player
+	var base_scale: Vector2 = p._sprite.scale
+	var base_pos: Vector2 = p._sprite.position
+	p.show_cast_pose("auto_sort")
+	p._update_anim(Vector2.ZERO)
+	expect(p._sprite.scale.is_equal_approx(base_scale * PlayerController.CAST_FIT["cast_auto_sort"]["scale"]), "auto_sort scaled to body (got %s)" % p._sprite.scale)
+	expect(p._sprite.position.is_equal_approx(PlayerController.CAST_FIT["cast_auto_sort"]["pos"]), "auto_sort feet aligned (got %s)" % p._sprite.position)
+	p.show_cast_pose("find_same")
+	p._update_anim(Vector2.ZERO)
+	expect(p._sprite.scale.is_equal_approx(base_scale) and p._sprite.position.is_equal_approx(base_pos), "find_same keeps the default fit")
+	p._cast_left = 0.0
+	p._update_anim(Vector2.ZERO)
+	expect(p._sprite.scale.is_equal_approx(base_scale) and p._sprite.position.is_equal_approx(base_pos), "idle after cast restores the default fit")
+	room.free()
+	MetaService.reset_all()
+
+
 func test_same_skill_restarts_timer() -> void:
 	var room = _room()
 	await tree.process_frame

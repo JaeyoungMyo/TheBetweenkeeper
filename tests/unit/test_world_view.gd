@@ -77,9 +77,11 @@ func test_world_corners_map_onto_the_screen_map_area() -> void:
 
 func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 	var world := WorldView.room()
+	# PLAY-FIX-03-P01: 선반은 시각 창고 영역 (화면 y 0 까지) 안에 있으면 된다. 충돌 방 경계 (맵 윗변 48px) 는 선반 기준이 아니다
+	var visual := WorldView.storage_area()
 	for c: Vector2 in WorldView.shelf_positions():
 		var body := Rect2(c.x - 48 * WorldView.k(), c.y - 43 * WorldView.k(), 96 * WorldView.k(), 85 * WorldView.k())
-		expect(world.encloses(body), "shelf body inside world: %s" % body)
+		expect(visual.encloses(body), "shelf body inside visual storage area: %s" % body)
 		expect(not body.intersects(WorldView.delivery_zone()), "shelf does not overlap portal: %s" % body)
 	expect(world.encloses(WorldView.delivery_zone()), "portal inside world")
 	for r: Rect2 in WorldView.intake_areas():

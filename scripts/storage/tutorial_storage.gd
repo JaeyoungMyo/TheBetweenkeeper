@@ -18,6 +18,8 @@ var next_scene := MENU_SCENE
 var tutorial_items: Array[ItemInstance] = []
 var completed := false
 var take_out_count := 0
+## TUT-V3-01-P05-R01 디자인 샘플: true 면 하단 통합 대화창 배치 (캐릭터 24,572 · 대화창 176,572 1080×136). 기본 false = 기존 좌측 말풍선
+var bottom_guide := true
 
 var _ui: DungeonUi
 var _guide: CanvasLayer
@@ -37,6 +39,12 @@ var _quest_kind := ""
 var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트 단계 계산용)
 var _sell_ok := false
 var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
+var _guide_keys: TutorialKeycaps  # 하단 배치 전용: 조작 안내 키캡 줄 (조작 없는 대사에서는 숨긴다)
+const BOTTOM_GUIDE_POS := Vector2(16, 508)  # 하단 배치: 가이드 캐릭터 200×200 (바닥 밑선 708 에 맞춤, 대화창 위로 올라옴)
+const BOTTOM_GUIDE_SIZE := Vector2(200, 200)
+const BOTTOM_DIALOGUE_POS := Vector2(232, 560)  # 하단 배치: 통합 대화창 1024×136 (교육 영역 536~720 안에서 세로 가운데)
+const BOTTOM_DIALOGUE_SIZE := Vector2(1024, 136)
+const BOTTOM_BAR_RECT := Rect2(0, 536, 1280, 184)  # 하단 교육 영역 = 용사 영역 (536~720, 184px). 창고 바닥 하단 536 과 맞닿음
 var _guide_base := Vector2(40, 282)  # 안내 캐릭터 기준 위치 (TUT-UI-03 원복)  # 안내 캐릭터 기준 위치 (FLOOR-WALL-01 B06: 창고 영역 y 560 안으로 20px 올림. 이전 y282)
 var _pose := ""  # 지금 표정 (G01~G08)
 var _pose_tween: Tween
@@ -49,8 +57,9 @@ var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복
 const REACT_HOLD_SEC := 2.4
 const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
 const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
-const IDLE_PULSE_SEC := 5.0
-const IDLE_HINT_SEC := 10.0
+const IDLE_KEY_SEC := 3.0  # 3초 조작법 (하단 대화창 문구 · 키캡)
+const IDLE_PULSE_SEC := 6.0  # 6초 대상 강조 (노란 링)
+const IDLE_HINT_SEC := 9.0  # 9초 구체적 해결 (화살표)
 var _goal_layer: CanvasLayer
 var _goal_label: Label
 var _idle_sig := ""
@@ -88,7 +97,6 @@ func _ready() -> void:
 	DungeonManager.start_dungeon(1)
 	_ui = find_child("DungeonUi", true, false) as DungeonUi
 	_ui.tutorial_mode = true
-	inventory.set_tutorial_shift(318.0)  # 보자기 · 선반 · 전달 패널을 가이드 대화창 (x 28~346) 오른쪽으로 (튜토리얼 전용). R03: 보자기 좌측 고정 (x 40) 이 대화창에 가려지지 않도록 318 (x 358)
 	_ui.tutorial_village_done.connect(_on_tutorial_village_done)
 	_ui.tutorial_sell_result.connect(_on_tutorial_sell)
 	DungeonManager.quest_result.connect(_on_quest_result)
@@ -127,6 +135,8 @@ const TUT_DIALOGUE_Y := 86.0
 const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준) (원복)  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
 const TUT_DIALOGUE_W := 318.0
 var _hud_level := 0
+var _text_allowed := false  # 하단 배치: 감정 문구 허용 여부 (정보 구간 · 실패 연출)
+var _shown_guide := ""  # 하단 대화창에 지금 나가는 문구 · 키캡 (중복 갱신 방지)
 
 
 func _create_tutorial_items() -> void:
@@ -188,9 +198,14 @@ func _build_guide() -> void:
 	_guide.layer = 6
 	add_child(_guide)
 	var panel := PanelContainer.new()
+	if bottom_guide:
+		_build_bottom_backdrop()
 	# TUT-UI-03: 승인 R02 좌측 가이드 배치. 대화창 x28 y86, 318 폭 (1280×720 기준)
 	panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - 100.0)
 	panel.custom_minimum_size = Vector2(TUT_DIALOGUE_W, 0)
+	if bottom_guide:
+		panel.position = BOTTOM_DIALOGUE_POS
+		panel.custom_minimum_size = BOTTOM_DIALOGUE_SIZE
 	# 대화창: 승인 원화 9-slice (16px 여백). 좌우 내용 여백 18px
 	var bubble := StyleBoxTexture.new()
 	bubble.texture = load("res://art/ui/tutorial/dialogue_panel.png")
@@ -202,6 +217,9 @@ func _build_guide() -> void:
 	bubble.content_margin_right = 18
 	bubble.content_margin_top = 12
 	bubble.content_margin_bottom = 12
+	if bottom_guide:
+		bubble.content_margin_top = 26  # 하단 배치: 본문 · 키캡 줄을 대화창 가운데에 맞춘다
+		bubble.content_margin_bottom = 14
 	panel.add_theme_stylebox_override("panel", bubble)
 	# 꼬리: 승인 원화 일반 텍스처 50×22, 대화창 아래쪽 (3px 겹침) 에서 캐릭터 쪽 (왼쪽 아래) 을 가리킨다
 	var tail := TextureRect.new()
@@ -216,7 +234,10 @@ func _build_guide() -> void:
 	_guide_tails = [tail]
 	_guide.add_child(panel)
 	_guide.add_child(tail)
-	panel.resized.connect(_place_panel)  # 말풍선은 캐릭터 위쪽에 고정된 하단에서 위로 자란다 (꼬리가 하단에 3px 겹침)
+	if bottom_guide:
+		tail.visible = false
+	else:
+		panel.resized.connect(_place_panel)  # 말풍선은 캐릭터 위쪽에 고정된 하단에서 위로 자란다 (꼬리가 하단에 3px 겹침)
 	# 안내 캐릭터: 대화창 왼쪽에서 설명해 주는 느낌 (화면 밖으로 나가지 않도록 아래쪽에 맞춘다)
 	var guide_img := TextureRect.new()
 	guide_img.name = "guide-character"
@@ -225,7 +246,11 @@ func _build_guide() -> void:
 	guide_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	guide_img.position = _guide_base
 	guide_img.flip_h = true  # 오른쪽 (말풍선) 을 본다
-	guide_img.size = Vector2(250, 339)  # TUT-UI-03: 가이드 영역 250×339 (원복)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
+	guide_img.size = Vector2(250, 339)
+	if bottom_guide:
+		_guide_base = BOTTOM_GUIDE_POS  # 표정 연출이 돌아갈 기준 위치도 하단으로
+		guide_img.position = BOTTOM_GUIDE_POS
+		guide_img.size = BOTTOM_GUIDE_SIZE  # TUT-UI-03: 가이드 영역 250×339 (원복)  # TUT-UI-03: 가이드 영역 250×339 (승인 원화 비율은 KEEP_ASPECT 로 유지)
 	guide_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide.add_child(guide_img)
 	_guide_img = guide_img
@@ -243,6 +268,8 @@ func _build_guide() -> void:
 	_react_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_react_label.visible = false
 	_guide.add_child(_react_label)
+	if bottom_guide:
+		_react_label.visible = false  # 하단 배치: 감정 반응은 통합 대화창에 표시한다
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	_guide_label = RichTextLabel.new()
@@ -252,13 +279,18 @@ func _build_guide() -> void:
 	_guide_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT  # R02: 좌측 정렬, 단어 단위 줄바꿈
 	_guide_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guide_label.custom_minimum_size = Vector2(TUT_DIALOGUE_W - 36, 0)  # TUT-UI-03: 대화창 318 - 좌우 여백 36 = 282
-	_guide_label.add_theme_font_size_override("normal_font_size", 19)  # 본문 19px
-	_guide_label.add_theme_font_size_override("bold_font_size", 19)
+	var body_size := 25 if bottom_guide else 19  # 본문 19px (하단 통합 배치: 25px)
+	_guide_label.add_theme_font_size_override("normal_font_size", body_size)
+	_guide_label.add_theme_font_size_override("bold_font_size", body_size)
 	if FontService.bold != null:  # TUT-PLAY-01-02 T02: 강조 [b] 가 테마 기본 bold_font (Open Sans SemiBold) 로 나가지 않게 메이플 Bold 명시
 		_guide_label.add_theme_font_override("bold_font", FontService.bold)
 	_guide_label.add_theme_constant_override("line_separation", 7)  # R02: 줄 간격 7px (6~8px 권장)
 	_guide_label.add_theme_color_override("default_color", Color(0.98, 0.93, 0.80))  # 어두운 대화창 배경 위 밝은 글자
 	box.add_child(_guide_label)
+	if bottom_guide:
+		_guide_keys = TutorialKeycaps.new()
+		_guide_keys.visible = false
+		box.add_child(_guide_keys)
 	_guide_button = UiStyle.menu_button(Button.new())  # R01: 메인 메뉴와 같은 승인 버튼 그림 (활성 상태가 분명하게)
 	_guide_button.text = "다음"
 	_guide_button.visible = false
@@ -280,6 +312,22 @@ func _build_guide() -> void:
 	_guide.visible = false
 
 
+## 하단 배치 전용 배경: 하단 교육 영역 (0,560 1280×160) 을 어둡게 깐다. 가이드 · 대화창보다 먼저 그려 뒤에 놓는다
+func _build_bottom_backdrop() -> void:
+	var bar := Panel.new()
+	bar.name = "guide-bottom-bar"
+	bar.position = BOTTOM_BAR_RECT.position
+	bar.size = BOTTOM_BAR_RECT.size
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.07, 0.05, 0.12, 0.94)
+	box.border_color = Color(0.30, 0.25, 0.42)
+	box.set_border_width_all(0)
+	box.border_width_top = 2
+	bar.add_theme_stylebox_override("panel", box)
+	_guide.add_child(bar)
+
+
 func _start_guide() -> void:
 	_steps = _build_steps()
 	_step = 0
@@ -294,32 +342,56 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
-	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
-	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
-	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"text_bottom": "아이템 쪽으로 이동해 보자냥!", "keys": "move", "hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"text_bottom": "아이템 앞에서 [b]Space[/b] 로 주워 보자냥!", "keys": "space", "text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
+	s.append({"text_bottom": "선반 앞으로 이동해 보자냥!", "keys": "move", "text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
+	s.append({"text_bottom": "선반 앞에서 [b]E[/b] 로 선반을 열어 보자냥!", "keys": "e", "hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
-	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
+	s.append({"text_bottom": "보자기 물건을 [b]클릭해 끌어[/b] 선반 칸에 놓아 보자냥!", "keys": "", "text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
-	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
+	s.append({"text_bottom": "[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "keys": "e", "text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
+	s.append({"text_bottom": "나머지도 같은 방법으로 넣어 보자냥!", "keys": "", "text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	s.append({"text": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! 선택 사항이라 그냥 넘어가도 된다냥.", "info": true})  # TUT-V3-01-P05-R03 D2: 다중 선택은 선택 사항 (강제 아님, 회복약 확보는 긴급 단계가 보장)
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
-	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
-	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
+	s.append({"text_bottom": "긴급 요청 회복약을 보자기로 꺼내 보자냥!", "keys": "", "hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
+	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 창을 열고 끌어 넣자냥!", "keys": "e", "text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
 	# 3. 수면
-	s.append({"pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
+	s.append({"text_bottom": "용사님이 잠들었다냥. 정리해 보자옹!", "keys": "", "pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 팔 물건을 넣어 보자냥!", "keys": "e", "hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	# TUT-PLAY-01-02 T06: 추가 물품 정리 단계 제거. 판매 후 바로 정식 관리인 임명 → 작별
-	s.append({"info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
-	s.append({"info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
-	s.append({"info": true, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})
+	s.append({"text_bottom": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "keys": "", "info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
+	s.append({"text_bottom": "그럼 나는 이만 가보겠다냥!", "keys": "", "info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})
+	s.append({"text_bottom": "아, 참고로 [b]월급은 없다냥![/b]", "keys": "", "auto_finish": 1.5, "pose": "G01", "text": "아, 참고로 [b]월급은 없다냥![/b]", "enter": func() -> void: _close_leftover_panels()})  # 마지막 장 (시작 버튼 없음): 월급 문구를 잠깐 보인 뒤 바로 다음 씬으로
 	# TUT-PLAY-01-02 T03: 명판 문구는 단계 인덱스가 아니라 단계에 붙은 goal 을 쓴다 (재도전 단계 삽입 뒤에도 어긋나지 않게)
 	for k in mini(s.size(), TUT_GOAL_TEXTS.size()):
 		s[k]["goal"] = TUT_GOAL_TEXTS[k]
+	# TUT-V3-01-P05-R03: 단계별 하단 문구 · 3/6/9초 힌트 (지시서 확정표). 상태 복합 단계는 text_open · keys_open 으로 갱신
+	for k in mini(s.size(), BOTTOM_COPY.size()):
+		for key in BOTTOM_COPY[k]:
+			s[k][key] = BOTTOM_COPY[k][key]
 	return s
+
+
+## 단계별 하단 문구 (TUT-V3-01-P05-R03 확정표). 빈 항목은 해당 시점 힌트 없음
+const BOTTOM_COPY := [
+	{"text_bottom": "아이템 쪽으로 이동해 보자냥!", "keys": "move", "h3": "이동 키를 눌러 보자냥!", "h6": "노란색으로 표시된 아이템 쪽으로 가 보자냥!", "h9": "화살표가 가리키는 아이템 바로 앞까지 가 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "아이템을 주워 보자냥!", "keys": "space", "h3": "[b]Space[/b] 를 눌러 보자냥!", "h6": "노란색으로 표시된 아이템을 주워 보자냥!", "h9": "아이템 바로 앞에서 [b]Space[/b] 를 눌러 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "선반 앞으로 이동해 보자냥!", "keys": "move", "h3": "이동 키를 눌러 보자냥!", "h6": "선반 쪽으로 가 보자냥!", "h9": "선반 바로 앞까지 가 보자냥!"},
+	{"text_bottom": "선반을 열어 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 앞에서 [b]E[/b] 로 열어 보자냥!", "h9": "선반 바로 앞에서 [b]E[/b] 를 눌러 보자냥!"},
+	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "drag", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
+	{"text_bottom": "선반 창을 닫아 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 창을 닫으면 다시 움직일 수 있다냥!", "h9": "[b]E[/b] 를 눌러 창을 닫자냥!"},
+	{"text_bottom": "나머지 아이템도 정리해 보자냥!", "keys": "", "dyn": "s07"},
+	{"text_bottom": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! (선택 사항)", "keys": ""},
+	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "drag", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "keys_open": "drag", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "용사님이 잠들었다냥. 준비되면 시간을 보내자냥!", "keys": "enter"},
+	{"text_bottom": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": "", "dyn": "s12", "h3": "판매 목록의 물건을 보자기로 꺼내 보자냥!", "h6": "포탈 쪽으로 가 보자냥!", "h9": "판매할 물건을 포탈로 끌어 넣자냥!", "target": "potion_hp"},
+	{"text_bottom": "축하한다냥! 이제 정식 관리인이다냥!"},
+	{"text_bottom": "그럼 나는 이만 가보겠다냥!"},
+	{"text_bottom": "아, 참고로 월급은 없다냥!"},
+]
 
 
 ## 선반 모드 창이 열려 있는지 (튜토리얼 단계 확인용)
@@ -375,7 +447,14 @@ func _show_step() -> void:
 		step["entered"] = true
 		_tlog("ENTER step=%d run" % _step)
 		step["enter"].call()
-	_guide_label.text = _keep_words(str(step["text"]))  # R03: 어절 중간 줄바꿈 방지
+	if step.has("auto_finish"):
+		get_tree().create_timer(float(step["auto_finish"]), true).timeout.connect(_finish_tutorial)  # 같은 단계 · 완료 뒤에는 _finish_tutorial 이 무시한다
+	_guide_label.text = _keep_words(_step_text(step))  # R03: 어절 중간 줄바꿈 방지
+	if bottom_guide:
+		_text_allowed = bool(step.get("info", false))  # 감정 문구는 조작 없는 정보 구간 · 실패 연출에서만 (교육 안내 우선)
+		_react_label.visible = false
+	if _guide_keys != null:
+		_guide_keys.show_keys(str(step.get("keys", "")))
 	_guide_panel.reset_size.call_deferred()  # R02: 텍스트에 맞춰 대화창 높이 다시 산정 (빈 공간 제거)
 	if step.has("pose"):
 		_set_pose(str(step["pose"]))
@@ -396,7 +475,7 @@ func _show_step() -> void:
 func _set_guide_centered(on: bool) -> void:
 	_guide_centered = on
 	for t in _guide_tails:
-		t.visible = not on
+		t.visible = not on and not bottom_guide
 	if on:
 		_center_guide_panel.call_deferred()
 	else:
@@ -424,14 +503,14 @@ static func _keep_words(text: String) -> String:
 
 ## 좌측 말풍선: 하단을 캐릭터 머리 위에 고정하고 글이 길어지면 위로 자란다. 꼬리는 하단에 3px 겹쳐 캐릭터를 가리킨다
 func _place_panel() -> void:
-	if _guide_panel == null or _guide_centered:
+	if _guide_panel == null or _guide_centered or bottom_guide:
 		return
 	_guide_panel.position = Vector2(TUT_DIALOGUE_X, TUT_DIALOGUE_BOTTOM - _guide_panel.size.y)
 	_place_tail()
 
 
 func _place_tail() -> void:
-	if _guide_panel == null or _guide_tails.is_empty():
+	if _guide_panel == null or _guide_tails.is_empty() or bottom_guide:
 		return
 	var tail: TextureRect = _guide_tails[0]
 	tail.position = Vector2(132, _guide_panel.position.y + _guide_panel.size.y - 1.0)
@@ -457,6 +536,10 @@ func _set_pose(pose: String) -> void:
 func _say(text: String, pose := "", prio := -1) -> void:
 	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label):
 		return
+	if bottom_guide and not _text_allowed:
+		if pose != "":
+			_set_pose(pose)  # 교육 중에는 표정만 바꾼다 (지시서 R03 §1)
+		return
 	var p := prio
 	if p < 0:
 		p = TutorialGuidePose.priority_of(pose) if pose != "" else 2
@@ -473,14 +556,74 @@ func _next_say() -> void:
 		if _react_stale(int(u["prio"])):
 			continue  # 지금 더 높은 연출이 도는 중이면 오래된 칭찬은 버린다
 		_react_showing = true
-		_react_label.text = str(u["text"])
-		_react_label.visible = true
+		if bottom_guide:
+			_guide_label.text = _keep_words(str(u["text"]))  # 하단 배치: 감정 반응도 같은 대화창에 보인다
+		else:
+			_react_label.text = str(u["text"])
+			_react_label.visible = true
 		_react_left = REACT_HOLD_SEC
 		if str(u["pose"]) != "":
 			_play_pose(str(u["pose"]), TutorialGuidePose.anim_of(str(u["pose"])))
 		return
 	_react_showing = false
 	_react_label.visible = false
+	if bottom_guide and _guide_running and _step < _steps.size():
+		_guide_label.text = _keep_words(_step_text(_steps[_step]))  # 반응이 끝나면 교육 안내로 돌아간다
+
+
+## 단계 문구: 하단 배치는 짧은 문구 (text_bottom), 그 밖에는 기존 문구
+## 상태별 안내 (TUT-V3-01-P05-R03 복합 단계): S07 정리 · S12 판매
+func _dyn_copy(step: Dictionary) -> Dictionary:
+	var kind := str(step.get("dyn", ""))
+	var open := room_panel_visible()
+	var carrying := not ItemManager.carried_ids.is_empty()
+	if kind == "s07":
+		if open:
+			return {"text": "보자기 물건을 선반 칸에 끌어 놓자냥!", "keys": ""} if carrying else {"text": "E 를 눌러 선반 창을 닫아 보자냥!", "keys": "e"}
+		return {"text": "선반 앞에서 E 로 선반을 열어 보자냥!", "keys": "e"} if carrying else {"text": "아이템을 주워 보자냥!", "keys": "space"}
+	if kind == "s12":
+		if open:
+			return {"text": "판매할 물건을 포탈로 끌어 넣자냥!", "keys": "drag"} if carrying else {"text": "팔 물건을 보자기로 꺼내 보자냥!", "keys": ""}
+		return {"text": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": ""}
+	return {}
+
+
+func _step_text(step: Dictionary) -> String:
+	if not bottom_guide:
+		return str(step["text"])
+	if step.has("dyn"):
+		return str(_dyn_copy(step).get("text", step.get("text_bottom", step["text"])))
+	if step.has("text_open") and room_panel_visible():
+		return str(step["text_open"])
+	return str(step.get("text_bottom", step["text"]))
+
+
+## 하단 대화창 갱신: 무진행 3 · 6 · 9초 단계에 맞는 힌트 문구, 아니면 단계 문구. 바뀔 때만 다시 쓴다
+func _refresh_guide(step: Dictionary) -> void:
+	if not bottom_guide or _guide_label == null:
+		return
+	var stage := 0
+	if _idle >= IDLE_HINT_SEC:
+		stage = 9
+	elif _idle >= IDLE_PULSE_SEC:
+		stage = 6
+	elif _idle >= IDLE_KEY_SEC:
+		stage = 3
+	var text := _step_text(step)
+	if stage > 0 and step.has("h%d" % stage):
+		text = str(step["h%d" % stage])
+	var keys := str(step.get("keys", ""))
+	if step.has("keys_open") and room_panel_visible():
+		keys = str(step["keys_open"])
+	if step.has("dyn"):
+		keys = str(_dyn_copy(step).get("keys", ""))
+	var sig := text + "|" + keys
+	if sig == _shown_guide:
+		return
+	_shown_guide = sig
+	_guide_label.text = _keep_words(text)
+	if _guide_keys != null:
+		_guide_keys.show_keys(keys)
 
 
 ## 대기 단위가 지금 연출과 겹치는지: 더 높은 표정이 아직 움직이는 중이면 낮은 단위는 오래된 것으로 본다
@@ -692,6 +835,7 @@ func _tick_sleep_progress() -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		# 실패: 울음 표정과 울음 대사 (2.4초) 를 한 단위로, 끝나면 격려 표정과 격려 대사를 한 단위로 바꾼다
+		_text_allowed = true  # 실패는 감정 문구를 보여 준다 (지시서 R03 §3)
 		_say("으아아악! 내 창고가아아!!", "G06")
 		_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!", "G01")
 		_insert_retry_steps()
@@ -706,8 +850,10 @@ func _insert_retry_steps() -> void:
 	elif next_attempt == 2:
 		ready_text += "\n[b]힌트:[/b] 요청받은 물건을 찾아보자옹."
 	var goal := str(_steps[_step].get("goal", ""))  # TUT-PLAY-01-02 T03: 재도전 단계는 실패한 기준 단계의 목표 문구를 이어받는다
-	var ready := {"info": true, "text": ready_text, "goal": goal}
+	var ready := {"info": true, "text": ready_text, "goal": goal, "text_bottom": "용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!"}
 	var retry := {"text": "다시 요청이 들어왔다냥! 요청받은 물건을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _retry_spawn(), "check": func() -> bool: return _carrying(_quest_kind), "target": "potion_hp", "goal": goal}
+	retry.merge(BOTTOM_COPY[8].duplicate())  # 회복약 요청 단계와 같은 3/6/9초 힌트
+	retry["text_bottom"] = "다시 요청이 왔다냥! 회복약을 꺼내 보자냥!"
 	_steps.insert(_step, retry)
 	_steps.insert(_step, ready)
 	_show_step()
@@ -751,14 +897,9 @@ func _finish_tutorial(skipped := false) -> void:
 	DungeonManager.failures.reset()  # 실습 중 쓰러짐은 정식 저장에 남기지 않는다
 	SaveService.mark_tutorial_done()  # 완료 · 건너뛰기 모두 다음 새 게임의 자동 튜토리얼을 막는다
 	if auto_return:
-		if next_scene == GAME_SCENE:
-			show_message_centered("튜토리얼을 건너뛰었다냥! 던전 1 로 갑니다" if skipped else "튜토리얼 완료! 던전 1 로 갑니다")
-		else:
-			show_message_centered("튜토리얼 완료! 메인 메뉴로 돌아갑니다")
-		# 멈춘 트리에서도 시간이 가도록 (process_always) 하고, 다음 씬으로 가기 전에 멈춤을 푼다
-		get_tree().create_timer(1.0, true).timeout.connect(func() -> void:
-			get_tree().paused = false
-			_leave_tutorial())
+		# 완료 공지 없이 바로 다음 씬으로 (던전 1 또는 메인 메뉴). 멈춤은 풀고, 씬 전환은 프레임 끝에서 한다
+		get_tree().paused = false
+		_leave_tutorial.call_deferred()
 
 
 ## 던전 1 로 가는 경우: 튜토리얼이 남긴 판 저장이 있으면 지운 뒤 새 판을 연다 (정식 판에 튜토리얼 상태가 섞이지 않게)
@@ -786,7 +927,7 @@ func _reset_practice_state() -> void:
 
 ## P21: 1단계 (아이템 찾기) 동안 첫 아이템을 초록 외곽선으로 강조한다. 획득 · 단계 종료 · 화면 나가기 때 해제.
 ## 상태 기반이라 재진입 · 재시작에서도 잔류하지 않는다. 다른 기능의 외곽선 (찾기 스킬) 은 건드리지 않는다
-const FIRST_ITEM_HIGHLIGHT_STEP := 0
+const FIRST_ITEM_HIGHLIGHT_STEP := -1  # 최초 초록 강조 제거 (TUT-V3-01-P05-R02). 기능은 남겨 두고 단계를 끈다
 var _hl_view: ItemView = null
 
 
@@ -932,8 +1073,9 @@ func _update_goal_and_idle(delta: float) -> void:
 		_idle = 0.0
 		_idle_pulsed = false
 		_hint_shown = false
-	elif not get_tree().paused and not room_panel_visible():
-		_idle += delta
+	elif not get_tree().paused:
+		_idle += delta  # 보자기 · 선반 창이 열려 있어도 정체 시간은 흐른다 (지시서 R03 §2)
+	_refresh_guide(step)
 	# 상단 명판: 총괄 확정 목표 문구 (대사는 대화창에만 표시)
 	_goal_label.text = str(step.get("goal", ""))
 	_target_kind = str(step.get("target", ""))
