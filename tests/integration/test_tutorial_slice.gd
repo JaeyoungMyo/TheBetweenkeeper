@@ -176,7 +176,8 @@ func test_tutorial_texts_use_new_controls() -> void:
 	tree.root.add_child(room)
 	await tree.process_frame
 	var all := "\n".join(room._build_steps().map(func(st: Dictionary) -> String: return st["text"]))
-	for old in ["[b]X[/b]", "[b]Z[/b]", "방향키", "숫자 키", "[b]1[/b] 을", "[b]Space[/b] 로 꺼낼", "✔"]:
+	# TUT-V3-01 구현 (승인): 첫 안내는 WASD 또는 방향키 를 함께 말한다. 방향키 금지 항목은 제외
+	for old in ["[b]X[/b]", "[b]Z[/b]", "숫자 키", "[b]1[/b] 을", "[b]Space[/b] 로 꺼낼", "✔"]:
 		expect(not (old in all), "old control text gone: %s" % old)
 	for new in ["WASD", "[b]Space[/b]", "끌어", "[b]클릭[/b]", "포탈", "오른쪽 위"]:
 		expect(new in all, "new control text present: %s" % new)

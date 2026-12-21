@@ -297,8 +297,8 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "[color=#ffd933]노란 표시로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
-	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "potion_hp"})
+	s.append({"hud": "bag", "pose": "G02", "text": "바닥에 떨어진 [color=#ffd933]노란 표시[/color] 아이템 쪽으로 [b]WASD[/b] 또는 [b]방향키[/b]로 이동해 보자냥!", "hints": ["[b]WASD[/b] 또는 [b]방향키[/b]를 눌러 움직여 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 쪽으로 가 보자냥!", "화살표가 가리키는 아이템 바로 앞까지 이동해 보자냥!"], "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
+	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "hints": ["아이템 앞에서 [b]Space[/b] 를 눌러 주워 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 앞에서 Space 를 눌러 보자냥!", "화살표 아래 아이템 앞에 서서 [b]Space[/b] 를 눌러 보자냥!"], "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "potion_hp"})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
@@ -956,6 +956,8 @@ func _update_goal_and_idle(delta: float) -> void:
 		_hint_stage = stage
 		if stage == 1:
 			_pulse_guide()  # 3초: 조작법 (현재 대화창 문구를 강조)
+		if step.has("hints"):
+			_say(str(step["hints"][stage - 1]), "", 2)  # 3·6·9초 단계별 힌트 문구 (감정 대사 줄에 짧게)
 	if _target_kind != "" and (instant or stage >= 2):
 		_show_target(_target_kind, instant or stage >= 3)  # 6초: 링, 9초: 화살표 추가
 	else:
