@@ -299,15 +299,15 @@ func _build_steps() -> Array:
 	# 1. 아이템 적재
 	s.append({"hud": "bag", "pose": "G02", "text": "바닥에 떨어진 [color=#ffd933]노란 표시[/color] 아이템 쪽으로 [b]WASD[/b] 또는 [b]방향키[/b]로 이동해 보자냥!", "hints": ["[b]WASD[/b] 또는 [b]방향키[/b]를 눌러 움직여 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 쪽으로 가 보자냥!", "화살표가 가리키는 아이템 바로 앞까지 이동해 보자냥!"], "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "hints": ["아이템 앞에서 [b]Space[/b] 를 눌러 주워 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 앞에서 Space 를 눌러 보자냥!", "화살표 아래 아이템 앞에 서서 [b]Space[/b] 를 눌러 보자냥!"], "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "potion_hp"})
-	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
-	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})
+	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0(), "target": "shelf", "hints": ["선반 앞으로 WASD 로 걸어가 보자냥!", "노란 링이 가리키는 선반 쪽으로 가 보자냥!", "화살표가 가리키는 선반 바로 앞에 서 보자냥!"]})
+	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible(), "target": "shelf", "hints": ["선반 앞에서 [b]E[/b] 를 눌러 보자냥!", "[b]E[/b] 를 누르면 선반 창이 열린다냥!", "선반 앞에 선 채 [b]E[/b] 를 눌러 보자냥!"]})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
-	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
+	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1, "target": "shelf", "hints": ["보자기의 아이템을 마우스로 끌어 선반에 놓아 보자냥!", "노란 링이 가리키는 선반 칸에 끌어 놓아 보자냥!", "보자기 아이템을 선반의 빈 칸에 끌어 놓으면 들어간다냥!"]})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
-	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
+	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible(), "hints": ["[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "선반 창이 열려 있으면 [b]E[/b] 로 닫을 수 있다냥!", "선반 창을 닫으려면 [b]E[/b] 를 누르면 된다냥!"]})
+	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored(), "target": "shelf", "hints": ["아이템 앞에서 [b]Space[/b] 로 줍고 선반에 넣어 보자냥!", "노란 표시 아이템 쪽으로 가 보자냥!", "가까이 가서 [b]Space[/b] 로 줍고, 선반 앞 [b]E[/b] 로 넣어 보자냥!"]})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 두 개 이상 고른 뒤\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 한 번에 꺼낸다옹!", "check": func() -> bool: return ItemManager.carried_ids.size() >= 2})
+	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 골라도 된다옹 (선택)\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 꺼낸다옹! (여러 개를 골라 한 번에 꺼내도 된다옹)", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "shelf", "hints": ["[b]E[/b] 로 선반 창을 열어 보자냥!", "[b]클릭[/b] 으로 꺼낼 아이템을 골라 보자냥! (여러 개는 선택)", "고른 것 하나를 보자기로 끌어 오면 꺼내진다냥!"]})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
@@ -969,6 +969,11 @@ func _update_goal_and_idle(delta: float) -> void:
 func locate(kind: String) -> Dictionary:
 	# 우선순위: 손 (보자기) > 선반 > 바닥. 같은 종류가 여러 개면 손에 든 것부터 가리킨다
 	var vp := get_viewport()
+	if kind == "shelf":
+		# 선반 단계 힌트 (TUT-V3-01 구현): 첫 선반 본체 중심
+		if shelves.is_empty():
+			return {"where": "none", "screen": Vector2.INF}
+		return {"where": "shelf", "screen": vp.get_canvas_transform() * shelves[0].bounds().get_center()}
 	var best := {"where": "none", "screen": Vector2.INF}
 	var rank := 99
 	for id in ItemManager.items:
