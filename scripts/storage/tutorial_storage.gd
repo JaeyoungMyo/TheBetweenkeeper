@@ -40,10 +40,10 @@ var _attempt := 0  # 긴급 요청 도전 횟수 (실습 제한 시간 · 힌트
 var _sell_ok := false
 var _guide_img: TextureRect  # 안내 캐릭터 (표정 교체 · 연출 대상)
 var _guide_keys: TutorialKeycaps  # 하단 배치 전용: 조작 안내 키캡 줄 (조작 없는 대사에서는 숨긴다)
-const BOTTOM_GUIDE_POS := Vector2(24, 572)  # 하단 배치: 가이드 캐릭터 영역 136×136
-const BOTTOM_GUIDE_SIZE := Vector2(136, 136)
-const BOTTOM_DIALOGUE_POS := Vector2(176, 572)  # 하단 배치: 통합 대화창 1080×136
-const BOTTOM_DIALOGUE_SIZE := Vector2(1080, 136)
+const BOTTOM_GUIDE_POS := Vector2(16, 508)  # 하단 배치: 가이드 캐릭터 200×200 (바닥 밑선 708 에 맞춤, 대화창 위로 올라옴)
+const BOTTOM_GUIDE_SIZE := Vector2(200, 200)
+const BOTTOM_DIALOGUE_POS := Vector2(232, 572)  # 하단 배치: 통합 대화창 1024×136 (가이드 오른쪽)
+const BOTTOM_DIALOGUE_SIZE := Vector2(1024, 136)
 const BOTTOM_BAR_RECT := Rect2(0, 560, 1280, 160)  # 하단 교육 영역 (창고 바닥 아래, 게임 영역과 겹치지 않음)
 var _guide_base := Vector2(40, 282)  # 안내 캐릭터 기준 위치 (TUT-UI-03 원복)  # 안내 캐릭터 기준 위치 (FLOOR-WALL-01 B06: 창고 영역 y 560 안으로 20px 올림. 이전 y282)
 var _pose := ""  # 지금 표정 (G01~G08)
