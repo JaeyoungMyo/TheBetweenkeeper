@@ -11,7 +11,7 @@ const REF_ZOOM := 1.5
 ## 창고 전체 화면 영역 (0~1280 x 0~560). 용사 영역은 제외
 const STORAGE_SCREEN := Rect2(0, 0, 1280, 560)
 ## 화면(1280x720 논리 뷰포트) 위의 맵 영역. 기존 방 ROOM 과 같은 값
-const MAP_SCREEN := Rect2(24, 48, 1232, 512)
+const MAP_SCREEN := Rect2(24, 48, 1232, 488)
 ## 기존 100% 방 (선반 · 포탈 · 입고 좌표 원본)
 const CLASSIC_ROOM := Rect2(24, 24, 1232, 600)
 const CLASSIC_SHELVES := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180), Vector2(470, 330), Vector2(640, 330), Vector2(810, 330)]
