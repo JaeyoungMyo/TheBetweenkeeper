@@ -24,8 +24,12 @@ func show_move_keys() -> void:
 	_caption = "이동"
 	_labels.clear()
 	var binds: Dictionary = SettingsService.keys
-	for action in ["move_up", "move_left", "move_down", "move_right"]:
-		for code in KeyBindings.move_keys(binds, action):
+	var actions := ["move_up", "move_left", "move_down", "move_right"]
+	# 순서: 주 키 W A S D 를 먼저, 방향키 ↑ ← ↓ → 를 그 뒤에 (action 순서 그대로)
+	for action in actions:
+		_labels.append(_key_label(int(binds[action])))
+	for action in actions:
+		for code in KeyBindings.move_keys(binds, action).slice(1):
 			_labels.append(_key_label(int(code)))
 	queue_redraw()
 
