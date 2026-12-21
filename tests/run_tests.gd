@@ -139,6 +139,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_raw_types_journal_5_4r5.gd",
 	"res://tests/integration/test_post_write_failure_5_4r3.gd",
 	"res://tests/integration/test_done_write_failure_5_4r3.gd",
+	"res://tests/integration/test_settle_failure_flow.gd",
 	"res://tests/integration/test_save_protect_5_4r5.gd",
 	"res://tests/unit/test_true_ending_route.gd",
 	"res://tests/unit/test_epilogue_card.gd",

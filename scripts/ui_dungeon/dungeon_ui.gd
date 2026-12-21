@@ -1029,6 +1029,7 @@ var _choice: EndingChoice
 func _show_game_over(reason: String) -> void:
 	_running = false
 	_run_outcome = "gameover"
+	_game_over_reason = reason
 	room.keeper_clear()  # STEP-03: 게임오버에는 말풍선을 남기지 않는다
 	room.sp_fx.clear()  # STEP-04-R02 D1: 게임오버에는 SP 연출 · 대기 합산을 남기지 않는다 (정산 실패 경로 포함)
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
@@ -1052,9 +1053,14 @@ func _show_game_over(reason: String) -> void:
 		return
 	var first: bool = "G00" in _last_payload.get("endings", [])
 	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first, "settle": _settle_lines(reason, earned, rebirth_earned)}
+	_game_over.visible = false
 	get_tree().paused = false
 	if scene_transitions_enabled:
 		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 게임오버 정산 저장 실패 뒤 재시도에 쓰는 사유 (정산 실패 오버레이의 "새 게임" 재시도가 엔딩 흐름으로 돌아가게 한다)
+var _game_over_reason := ""
 
 
 ## 게임오버 엔딩 크레딧에 넣을 정산 줄 (표시 전용). 조각은 이번 저장에서 실제 신규 지급된 것만 적는다
@@ -1586,6 +1592,10 @@ func _new_game() -> void:
 	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
 		_game_over.visible = true
+		return
+	if not _settled and _run_outcome == "gameover":
+		# 게임오버 정산 재시도: 성공하면 새 게임이 아니라 G00 엔딩으로 간다 (실패하면 같은 안내)
+		_show_game_over(_game_over_reason)
 		return
 	if not _settled and not _bank_run()[2]:
 		# 정산을 끝내지 못했다: 판을 다시 열지 않는다 (미정산 SP 보호). 같은 버튼으로 정산을 다시 시도한다
