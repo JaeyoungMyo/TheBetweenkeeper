@@ -1,4 +1,4 @@
-# 엔딩 검수 진입 (F1 디버그 메뉴): 진입 시 실제 메타 지급 경로 (MetaService.bank · grants) 로 해당 엔딩이 도감에 반영되는지 확인.
+# 엔딩 검수 진입 (F1 디버그 메뉴): 검수 진입은 도감 · 기록을 바꾸지 않는다 (DEBUG-ENDING-01 후속). bank 자체의 중복 방지만 확인한다.
 # T00 은 bank 기록 경로 (도감 기록) 를 쓰지 않는다 (별도 진입). 테스트 후 메타 상태를 원래대로 되돌린다.
 extends TestBase
 
@@ -18,8 +18,8 @@ func _restore(s: Dictionary) -> void:
 	MetaService.save_meta()
 
 
-func test_debug_entry_grant_records_each_ending_once() -> void:
-	# 진입 기록은 실제 bank 경로를 쓴다. 같은 엔딩을 다시 넣어도 중복되지 않는다
+func test_bank_does_not_duplicate_codex_endings() -> void:
+	# MetaService.bank 자체의 중복 방지 확인 (검수 진입은 bank 를 부르지 않는다)
 	if not OS.is_debug_build():
 		return
 	var snap := _snapshot()

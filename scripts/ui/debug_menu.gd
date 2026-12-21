@@ -383,21 +383,14 @@ func _notice(text: String) -> void:
 func _build_ending_qa() -> void:
 	for id in ENDING_QA_IDS:
 		var label := "%s · %s" % [id, EndingCodex.ending_name(id)]
-		_add(label, enter_ending.bind(id), "실제 엔딩 연출로 진입 (도감 기록 반영)")
+		_add(label, enter_ending.bind(id), "엔딩 연출만 재생 (도감 · 기록 · 저장 변경 없음)")
 	_add("T00 · %s (전반부부터)" % EndingCodex.ending_name("T00"), start_true_debug, "해금 없이 T00 전반부부터. 창고 중간 → 배달구 → 후반부 (실제 흐름). 판 · 저장 · 도감 기록은 디버그 격리")
 	_add("에필로그 (검수)", open_epilogue_debug, "해금 · 감상 기록과 무관. ESC · 클릭으로 끝나면 메인 메뉴")
 
 
-## 엔딩 검수 진입. 판정 · 조건 · 우선순위는 건드리지 않는다.
-## 도감 기록은 실제 메타 지급 경로 (MetaService.bank 의 grants) 로 저장한다 (중복 기록 없음).
+## 엔딩 검수 진입. 재생만 한다: 도감 · 영구 기록 · 저장을 바꾸지 않는다 (T00 · 에필로그와 같은 정책).
 ## 재생 source: G00 은 정상 게임오버 (크레딧 없음), 그 밖의 엔딩은 정상 판 클리어 (source clear, 크레딧 표시)
 func enter_ending(id: String) -> void:
-	var meta: Node = get_tree().root.get_node("MetaService")
-	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
-	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
-	if not ok and not (id in meta.codex_endings):
-		_notice("엔딩 기록 저장에 실패했습니다: %s" % id)
-		return
 	var source := "gameover" if id == "G00" else "clear"
 	EndingPlayback.request = {"id": id, "source": source, "full": true}
 	get_tree().paused = false
