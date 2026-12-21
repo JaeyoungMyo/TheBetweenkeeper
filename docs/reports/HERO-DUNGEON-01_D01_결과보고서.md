@@ -1,6 +1,6 @@
 # HERO-DUNGEON-01 D01 — 용사 패널 시제품 결과 보고
 
-- 기준: `origin/master` `c04ffdc` (0.25.14) → 버전 **0.26.0**
+- 기준: `origin/master` `c04ffdc` (0.25.14) → 버전 **0.26.1**
 - 브랜치: `claude/tender-einstein-781ebm` (master 병합 안 함)
 
 ## 1. 바꾼 것
@@ -9,7 +9,7 @@
 |---|---|
 | 신규 | `scripts/ui_dungeon/hero_stage.gd`, `shaders/stage_gray.gdshader`, `tests/unit/test_hero_stage.gd` |
 | 수정 | `scripts/ui_dungeon/dungeon_ui.gd` (상태 전달 · 진행 바와 교대), `tests/run_tests.gd` |
-| 아트 (10개, 원본 바이트 그대로) | `assets/art/environment/dungeon/bg_01.png`, `characters/hero/` 5, `characters/monster/` 2, `characters/boss/` 2. 캐릭터는 임포트에서 밉맵 사용 |
+| 아트 (10개, 원본 바이트 그대로. 배경은 0.26.1 에서 R02 로 교체) | `assets/art/environment/dungeon/bg_01.png`, `characters/hero/` 5, `characters/monster/` 2, `characters/boss/` 2. 캐릭터는 임포트에서 밉맵 사용 |
 | 문서 | 기획서 변경 기록, `TEST.md`, `ART_INDEX.md`, `code-map.md`, `aidlc-state.md`, `audit.md` |
 
 게임 로직 · 전투 시간 · 횟수 · 보상 · 저장 · 창고 좌표는 바꾸지 않았다.
@@ -51,7 +51,7 @@
 | 휴식 · 판매 | 아트가 없어 기존 진행 바로 돌아감. 휴식 · 상인 연출은 **미완성** |
 | 좌표 | 발 y=164 (초기 제안 168 에서 조정), 용사 440, 일반 적 580, 보스 660 |
 | 일반 적 돌진 | 40px (60px 는 용사와 겹침이 컸음) |
-| **배경 이음새** | 딱 끊기는 선은 없으나, 반복 경계 부근 울타리 기둥 · 나무가 반투명하게 겹쳐 보인다. 원화는 수정하지 않음 |
+| 배경 이음새 (0.26.1) | R02 원화로 교체. 울타리 · 나무 겹침 해소. 경계 바로 오른쪽 흙길의 돌 한 개가 옅게 보임. 확인 캡처 `*_seam_center.png` (경계를 화면 x=640 에 둠) |
 
 ## 5. 후속
 
