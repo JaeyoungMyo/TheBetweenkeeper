@@ -57,7 +57,8 @@ var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복
 const REACT_HOLD_SEC := 2.4
 const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
 const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
-const IDLE_PULSE_SEC := 6.0  # 하단 배치 샘플 지시서: 6초 대상 강조
+const IDLE_KEY_SEC := 3.0  # 3초 조작법 (하단 대화창 문구 · 키캡)
+const IDLE_PULSE_SEC := 6.0  # 6초 대상 강조 (노란 링)
 const IDLE_HINT_SEC := 9.0  # 9초 구체적 해결 (화살표)
 var _goal_layer: CanvasLayer
 var _goal_label: Label
@@ -134,6 +135,8 @@ const TUT_DIALOGUE_Y := 86.0
 const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준) (원복)  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
 const TUT_DIALOGUE_W := 318.0
 var _hud_level := 0
+var _text_allowed := false  # 하단 배치: 감정 문구 허용 여부 (정보 구간 · 실패 연출)
+var _shown_guide := ""  # 하단 대화창에 지금 나가는 문구 · 키캡 (중복 갱신 방지)
 
 
 func _create_tutorial_items() -> void:
@@ -364,7 +367,31 @@ func _build_steps() -> Array:
 	# TUT-PLAY-01-02 T03: 명판 문구는 단계 인덱스가 아니라 단계에 붙은 goal 을 쓴다 (재도전 단계 삽입 뒤에도 어긋나지 않게)
 	for k in mini(s.size(), TUT_GOAL_TEXTS.size()):
 		s[k]["goal"] = TUT_GOAL_TEXTS[k]
+	# TUT-V3-01-P05-R03: 단계별 하단 문구 · 3/6/9초 힌트 (지시서 확정표). 상태 복합 단계는 text_open · keys_open 으로 갱신
+	for k in mini(s.size(), BOTTOM_COPY.size()):
+		for key in BOTTOM_COPY[k]:
+			s[k][key] = BOTTOM_COPY[k][key]
 	return s
+
+
+## 단계별 하단 문구 (TUT-V3-01-P05-R03 확정표). 빈 항목은 해당 시점 힌트 없음
+const BOTTOM_COPY := [
+	{"text_bottom": "아이템 쪽으로 이동해 보자냥!", "keys": "move", "h3": "이동 키를 눌러 보자냥!", "h6": "노란색으로 표시된 아이템 쪽으로 가 보자냥!", "h9": "화살표가 가리키는 아이템 바로 앞까지 가 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "아이템을 주워 보자냥!", "keys": "space", "h3": "[b]Space[/b] 를 눌러 보자냥!", "h6": "노란색으로 표시된 아이템을 주워 보자냥!", "h9": "아이템 바로 앞에서 [b]Space[/b] 를 눌러 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "선반 앞으로 이동해 보자냥!", "keys": "move", "h3": "이동 키를 눌러 보자냥!", "h6": "선반 쪽으로 가 보자냥!", "h9": "선반 바로 앞까지 가 보자냥!"},
+	{"text_bottom": "선반을 열어 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 앞에서 [b]E[/b] 로 열어 보자냥!", "h9": "선반 바로 앞에서 [b]E[/b] 를 눌러 보자냥!"},
+	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
+	{"text_bottom": "선반 창을 닫아 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 창을 닫으면 다시 움직일 수 있다냥!", "h9": "[b]E[/b] 를 눌러 창을 닫자냥!"},
+	{"text_bottom": "나머지 아이템도 정리해 보자냥!", "keys": ""},
+	{"text_bottom": "여러 아이템을 골라 한 번에 옮길 수도 있다냥!", "keys": "e"},
+	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
+	{"text_bottom": "용사님이 잠들었다냥. 자유롭게 정리해도 된다냥!", "keys": ""},
+	{"text_bottom": "오른쪽 위 판매 목록을 확인해 보자냥!", "keys": "", "text_open": "판매할 물건을 포탈로 끌어 넣자냥!", "keys_open": "e", "h3": "판매 목록의 물건을 보자기로 꺼내 보자냥!", "h6": "포탈 쪽으로 가 보자냥!", "h9": "판매할 물건을 포탈로 끌어 넣자냥!", "target": "potion_hp"},
+	{"text_bottom": "축하한다냥! 이제 정식 관리인이다냥!"},
+	{"text_bottom": "그럼 나는 이만 가보겠다냥!"},
+	{"text_bottom": "아, 참고로 월급은 없다냥!"},
+]
 
 
 ## 선반 모드 창이 열려 있는지 (튜토리얼 단계 확인용)
@@ -422,8 +449,7 @@ func _show_step() -> void:
 		step["enter"].call()
 	_guide_label.text = _keep_words(_step_text(step))  # R03: 어절 중간 줄바꿈 방지
 	if bottom_guide:
-		_react_queue.clear()  # 교육 안내 우선: 새 단계가 오면 감정 반응을 버린다
-		_react_showing = false
+		_text_allowed = bool(step.get("info", false))  # 감정 문구는 조작 없는 정보 구간 · 실패 연출에서만 (교육 안내 우선)
 		_react_label.visible = false
 	if _guide_keys != null:
 		_guide_keys.show_keys(str(step.get("keys", "")))
@@ -508,6 +534,10 @@ func _set_pose(pose: String) -> void:
 func _say(text: String, pose := "", prio := -1) -> void:
 	if completed or _guide_gone or _react_label == null or not is_instance_valid(_react_label):
 		return
+	if bottom_guide and not _text_allowed:
+		if pose != "":
+			_set_pose(pose)  # 교육 중에는 표정만 바꾼다 (지시서 R03 §1)
+		return
 	var p := prio
 	if p < 0:
 		p = TutorialGuidePose.priority_of(pose) if pose != "" else 2
@@ -541,7 +571,37 @@ func _next_say() -> void:
 
 ## 단계 문구: 하단 배치는 짧은 문구 (text_bottom), 그 밖에는 기존 문구
 func _step_text(step: Dictionary) -> String:
-	return str(step.get("text_bottom", step["text"])) if bottom_guide else str(step["text"])
+	if not bottom_guide:
+		return str(step["text"])
+	if step.has("text_open") and room_panel_visible():
+		return str(step["text_open"])
+	return str(step.get("text_bottom", step["text"]))
+
+
+## 하단 대화창 갱신: 무진행 3 · 6 · 9초 단계에 맞는 힌트 문구, 아니면 단계 문구. 바뀔 때만 다시 쓴다
+func _refresh_guide(step: Dictionary) -> void:
+	if not bottom_guide or _guide_label == null:
+		return
+	var stage := 0
+	if _idle >= IDLE_HINT_SEC:
+		stage = 9
+	elif _idle >= IDLE_PULSE_SEC:
+		stage = 6
+	elif _idle >= IDLE_KEY_SEC:
+		stage = 3
+	var text := _step_text(step)
+	if stage > 0 and step.has("h%d" % stage):
+		text = str(step["h%d" % stage])
+	var keys := str(step.get("keys", ""))
+	if step.has("keys_open") and room_panel_visible():
+		keys = str(step["keys_open"])
+	var sig := text + "|" + keys
+	if sig == _shown_guide:
+		return
+	_shown_guide = sig
+	_guide_label.text = _keep_words(text)
+	if _guide_keys != null:
+		_guide_keys.show_keys(keys)
 
 
 ## 대기 단위가 지금 연출과 겹치는지: 더 높은 표정이 아직 움직이는 중이면 낮은 단위는 오래된 것으로 본다
@@ -753,6 +813,7 @@ func _tick_sleep_progress() -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		# 실패: 울음 표정과 울음 대사 (2.4초) 를 한 단위로, 끝나면 격려 표정과 격려 대사를 한 단위로 바꾼다
+		_text_allowed = true  # 실패는 감정 문구를 보여 준다 (지시서 R03 §3)
 		_say("으아아악! 내 창고가아아!!", "G06")
 		_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!", "G01")
 		_insert_retry_steps()
@@ -767,8 +828,10 @@ func _insert_retry_steps() -> void:
 	elif next_attempt == 2:
 		ready_text += "\n[b]힌트:[/b] 요청받은 물건을 찾아보자옹."
 	var goal := str(_steps[_step].get("goal", ""))  # TUT-PLAY-01-02 T03: 재도전 단계는 실패한 기준 단계의 목표 문구를 이어받는다
-	var ready := {"info": true, "text": ready_text, "goal": goal}
+	var ready := {"info": true, "text": ready_text, "goal": goal, "text_bottom": "용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!"}
 	var retry := {"text": "다시 요청이 들어왔다냥! 요청받은 물건을 보자기로 꺼내 포탈로 전달해 보자옹.", "enter": func() -> void: _retry_spawn(), "check": func() -> bool: return _carrying(_quest_kind), "target": "potion_hp", "goal": goal}
+	retry.merge(BOTTOM_COPY[8].duplicate())  # 회복약 요청 단계와 같은 3/6/9초 힌트
+	retry["text_bottom"] = "다시 요청이 왔다냥! 회복약을 꺼내 보자냥!"
 	_steps.insert(_step, retry)
 	_steps.insert(_step, ready)
 	_show_step()
@@ -993,8 +1056,9 @@ func _update_goal_and_idle(delta: float) -> void:
 		_idle = 0.0
 		_idle_pulsed = false
 		_hint_shown = false
-	elif not get_tree().paused and not room_panel_visible():
-		_idle += delta
+	elif not get_tree().paused:
+		_idle += delta  # 보자기 · 선반 창이 열려 있어도 정체 시간은 흐른다 (지시서 R03 §2)
+	_refresh_guide(step)
 	# 상단 명판: 총괄 확정 목표 문구 (대사는 대화창에만 표시)
 	_goal_label.text = str(step.get("goal", ""))
 	_target_kind = str(step.get("target", ""))
