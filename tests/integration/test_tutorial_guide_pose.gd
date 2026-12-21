@@ -10,6 +10,7 @@ const HOLD := 2.4  # tutorial_storage.gd REACT_HOLD_SEC 와 같은 값
 func _room():
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
+	room.bottom_guide = false  # 반응 줄 타이밍 · 순서 검증은 기존 반응 줄 경로로 (하단 통합 표시는 샘플 · 플레이 캡처로 확인)
 	tree.root.add_child(room)
 	return room
 
