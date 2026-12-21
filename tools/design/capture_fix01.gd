@@ -21,6 +21,15 @@ func _initialize() -> void:
 	root.add_child(_scene)
 
 
+func _send_esc() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_ESCAPE
+		ev.physical_keycode = KEY_ESCAPE
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+
+
 func _process(_delta: float) -> bool:
 	_frames += 1
 	if _mode == "banner" and _frames == 60:
@@ -41,6 +50,19 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
+	if _mode == "esc":
+		if _frames == 100:
+			_scene._update_goal_and_idle(0.0)
+			_scene._update_goal_and_idle(7.0)
+			_report += "t0 ring=%s pausemenu=%s\n" % [str(_scene._target_ring.visible), str(_scene.find_child("PauseMenu", true, false) != null)]
+		if _frames == 110:
+			_send_esc()
+		if _frames == 130:
+			_report += "esc1 paused=%s ring=%s\n" % [str(paused), str(_scene._target_ring.visible)]
+		if _frames == 150:
+			_send_esc()
+		if _frames == 170:
+			_report += "esc2 paused=%s ring=%s\n" % [str(paused), str(_scene._target_ring.visible)]
 	if _mode == "arrow":
 		if _frames == 100:
 			_scene._update_goal_and_idle(0.0)
@@ -83,7 +105,7 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
-	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume" and _mode != "arrow") else (230 if _mode == "resume" else 190)
+	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume" and _mode != "arrow" and _mode != "esc") else (230 if _mode == "resume" else 125 if _mode == "esc" else 190 if _mode == "arrow" else 190)
 	if _frames == capture_at:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
