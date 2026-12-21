@@ -14,7 +14,8 @@ const PANEL_RECT := Rect2(40, 74, 384, 384)  # R01 B-1안: 보자기는 창고 �
 const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 보자기 바로 오른쪽, 같은 위쪽 정렬
 const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 선반과 같은 자리
 ## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
-const MAP_AREA := Rect2(24, 48, 1232, 488)
+## 블러 영역 (P02): 창고 맵 전체 = 화면 위 끝 · 좌우 가장자리 포함, 맵 아래 끝 536 까지. 용사 영역 (536 아래) 은 제외
+const BLUR_AREA := Rect2(0, 0, 1280, 536)
 const BLUR_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
@@ -95,8 +96,8 @@ func _ready() -> void:
 	add_child(_map_drop)
 	_blur = ColorRect.new()
 	_blur.name = "MapBlur"
-	_blur.position = MAP_AREA.position
-	_blur.size = MAP_AREA.size
+	_blur.position = BLUR_AREA.position
+	_blur.size = BLUR_AREA.size
 	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	var sh := Shader.new()
@@ -229,7 +230,7 @@ func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
 	mode = m
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
-	_blur.visible = m != InventoryMode.Mode.BAG  # 선반 · 전달 모드는 맵을 흐리게
+	_blur.visible = true  # 보자기 · 선반 · 전달 모두 창고 맵 전체를 흐리게 (P02)
 	_shelf_panel.visible = m == InventoryMode.Mode.SHELF
 	_set_zone_title(zone_open)
 	match m:

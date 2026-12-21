@@ -9,6 +9,10 @@ var _extra := 0
 var _room: Node = null
 var _bg_only := false  # --bg-only : 오브젝트 · UI 를 숨긴 바닥 · 벽 배경만 캡처 (최종 아트 입력용)
 var _floor_tex := ""  # --floor-tex=<png> : 바닥 테마 텍스처 교체 검증용 (STEP04-R01)
+var _open := ""  # --open=bag|shelf : 캡처 전에 보자기 · 선반 창을 연다 (P02·P03 검증)
+var _at := ""  # --player-at=x,y : 플레이어를 화면 좌표 (1280x720 기준) 에 세운다 (P05 겹침 검증)
+var _cast := ""  # --cast=<id> : 캡처 직전 시전 포즈를 건다 (P05 검증)
+var _skills := false  # --skills : 액티브 스킬 5종을 배운 상태로 만든다 (P03 검증용, 메모리 상태만)
 var _quest := ""  # --quest=normal|urgent : 캡처 전에 요청을 발생시킨다 (FLOOR-WALL-01 B06)
 
 
@@ -20,6 +24,14 @@ func _initialize() -> void:
 			_floor_tex = a.substr(12)
 		elif a == "--bg-only":
 			_bg_only = true
+		elif a.begins_with("--player-at="):
+			_at = a.substr(12)
+		elif a.begins_with("--cast="):
+			_cast = a.substr(7)
+		elif a == "--skills":
+			_skills = true
+		elif a.begins_with("--open="):
+			_open = a.substr(7)
 		elif a.begins_with("--quest="):
 			_quest = a.substr(8)
 		elif a.begins_with("--extra-shelves="):
@@ -35,6 +47,9 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
+	if _skills and _frames == 1:
+		for id in ["dash", "find_same", "auto_pick", "auto_sort", "time_stop"]:
+			root.get_node("/root/MetaService").levels[id] = 1
 	if _room == null:
 		_room = _find_room(root)
 		if _room != null:
@@ -51,6 +66,16 @@ func _process(_delta: float) -> bool:
 				root.get_node("/root/DungeonManager").spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 2, "fixed_lines": [{"item_kind": "potion_hp", "required": 1}]})
 	if _bg_only and _room != null and _frames >= WAIT_FRAMES - 5:
 		_hide_objects(_room)
+	if _room != null and _at != "" and _frames == WAIT_FRAMES - 30:
+		var xy := _at.split(",")
+		_room.player.global_position = WorldView.to_world(Vector2(float(xy[0]), float(xy[1])), WorldView.zoom())
+	if _room != null and _cast != "" and _frames == WAIT_FRAMES - 3:
+		_room.player.show_cast_pose(_cast)
+	if _room != null and _open != "" and _frames == WAIT_FRAMES - 20:
+		if _open == "bag":
+			_room.open_inventory()
+		elif _open == "shelf":
+			_room.toggle_shelf()
 	if _frames == WAIT_FRAMES:
 		var img := root.get_texture().get_image()
 		var err := img.save_png(_out)
