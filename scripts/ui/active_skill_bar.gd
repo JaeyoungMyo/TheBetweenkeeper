@@ -8,9 +8,8 @@ const SLOT := Vector2(44, 56)  # 칸 44px (아이콘 41px + 단축키)
 const GAP := 4.0  # 같은 그룹 안 칸 사이
 const GROUP_GAP := 16.0  # 대시 칸과 마법 그룹 사이
 const BACK_PAD := 8.0  # 낙하 금지 영역 여백 (화면에는 그리지 않는다)
-## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 방 (ROOM 24..1256 x 24..624) 안쪽 우측 하단.
-## 배경 판의 오른쪽 끝은 1248 (판매 오버레이 오른쪽 끝과 맞춘다), 아래 끝은 방 바닥 안쪽 8px
-const RIGHT_BOTTOM := Vector2(1250, 616)
+## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 창고 맵 (화면 y 536 까지) 안쪽 우측 하단 (P03: 용사 영역 침범 복원, 아래 끝 16px 여백)
+const RIGHT_BOTTOM := Vector2(1250, 520)
 const MAGIC_COUNT := 4
 ## 스킬 id -> 입력 액션 (단축키 표시용), 아이콘 종류
 const SKILLS := [

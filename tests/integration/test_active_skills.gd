@@ -98,7 +98,7 @@ func test_active_skill_bar_bottom_right_with_keys_and_cooldown() -> void:
 	var f: ActiveSkillSlot = bar.slot_of("find_same")
 	expect(d.visible and f.visible, "both learned skills shown")
 	var fr := f.get_global_rect()
-	expect(fr.end.x <= 1280.0 and fr.end.x > 1200.0 and fr.end.y <= 720.0 and fr.position.y > 540.0, "slots sit inside the map bottom right: %s" % fr)
+	expect(fr.end.x <= 1280.0 and fr.end.x > 1200.0 and fr.end.y <= 536.0 and fr.position.y > 440.0, "slots sit inside the storage map bottom right (P03, above the hero strip): %s" % fr)
 	expect(d.get_global_rect().end.x < fr.position.x, "dash left of find_same")
 	expect(d.key_text() == "Shift" and f.key_text() == "1", "key labels: %s / %s" % [d.key_text(), f.key_text()])
 	expect(f.ready_to_use(), "ready before use")
