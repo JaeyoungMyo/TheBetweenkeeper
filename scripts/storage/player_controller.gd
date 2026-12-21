@@ -94,6 +94,10 @@ func _update_anim(v: Vector2) -> void:
 		_sprite.pause()
 		return
 	if v == Vector2.ZERO:
+		# 무입력: 시전 포즈가 끝났으면 기본 대기 자세 (정면) 로 돌아간다 (PLAY-FIX-03-P04). 걷기 행은 그대로 둔다
+		if _sprite.animation.begins_with("cast_"):
+			_sprite.animation = "down"
+			_sprite.flip_h = false
 		_sprite.frame = 0
 		_sprite.pause()
 		return

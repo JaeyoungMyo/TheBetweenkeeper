@@ -67,6 +67,20 @@ func test_cast_pose_ends_and_returns_to_direction() -> void:
 	MetaService.reset_all()
 
 
+func test_cast_pose_ends_to_idle_when_still() -> void:
+	# PLAY-FIX-03-P04: 무입력 상태에서 시전 종료 뒤 시전 자세가 남으면 안 된다 (기본 대기 자세로 복귀)
+	var room = _room()
+	await tree.process_frame
+	var p = room.player
+	p.show_cast_pose("find_same")
+	p._cast_left = 0.0
+	p._update_anim(Vector2.ZERO)
+	expect(not p._sprite.animation.begins_with("cast_"), "still after cast returns to idle (got %s)" % p._sprite.animation)
+	expect(p._sprite.animation == "down", "idle pose is the default front (got %s)" % p._sprite.animation)
+	room.free()
+	MetaService.reset_all()
+
+
 func test_same_skill_restarts_timer() -> void:
 	var room = _room()
 	await tree.process_frame
