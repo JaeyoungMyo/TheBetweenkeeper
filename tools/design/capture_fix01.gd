@@ -41,6 +41,18 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
+	if _mode == "arrow":
+		if _frames == 100:
+			_scene._update_goal_and_idle(0.0)
+			_scene._update_goal_and_idle(10.0)
+			_report += "t0 ring=%s arrow=%s idle=%.2f\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible), _scene._idle]
+		if _frames == 120:
+			paused = true
+		if _frames == 160:
+			_report += "pause ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
+			paused = false
+		if _frames == 175:
+			_report += "resumed ring=%s arrow=%s idle=%.2f\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible), _scene._idle]
 	if _mode == "resume":
 		if _frames == 100:
 			_scene._update_goal_and_idle(0.0)
@@ -71,7 +83,7 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
-	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume") else (230 if _mode == "resume" else 150)
+	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause" and _mode != "resume" and _mode != "arrow") else (230 if _mode == "resume" else 190)
 	if _frames == capture_at:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
