@@ -38,8 +38,8 @@ var _epi_tween: Tween
 var _epi_active := false
 var _epi_shown := false
 var _epi_started_ms := 0
-## 에필로그 자동 재생 조건: 이번 진엔딩 정산에서 T00 을 처음 받았는지 (재생 요청의 first). 다시 보기 (source epilogue) 와 무관
-var _epi_first := false
+## 최초 자동 재생만 감상 기록을 남긴다 (source true_clear). 도감 다시 보기는 기록을 바꾸지 않는다
+var _epi_mark := false
 
 
 func _ready() -> void:
@@ -48,7 +48,6 @@ func _ready() -> void:
 	var req := EndingPlayback.take_request()
 	_source = str(req.get("source", "clear"))
 	_id = str(req.get("id", EconomyManager.final_ending if EconomyManager.final_ending != "" else "N00"))
-	_epi_first = bool(req.get("first", false))
 	_cuts = EndingPlayback.cuts_for(_id, bool(req.get("special", false)), bool(req.get("full", true)), str(req.get("part", "")))
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
@@ -237,7 +236,7 @@ func _leave() -> void:
 			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
 			return
 		# 완료 저장 뒤에 에필로그를 한 번 띄운다 (저장 실패 재시도 때도 저장이 끝난 뒤에만 나온다)
-		if _epi_first and not _epi_shown and _start_epilogue():
+		if not _epi_shown and EndingPlayback.epilogue_autoplay(MetaService.codex_endings, MetaService.epilogue_seen) and _start_epilogue():
 			return
 	_go_menu()
 
@@ -253,6 +252,7 @@ func _start_epilogue() -> bool:
 		return false
 	_epi_shown = true
 	_epi_active = true
+	_epi_mark = _source == "true_clear"
 	_finished = true
 	_stage.visible = false
 	_hint.visible = false
@@ -277,9 +277,16 @@ func _start_epilogue() -> bool:
 	return true
 
 
+## 에필로그 종료. 최초 자동 재생이면 감상 기록을 저장하고 나서 메뉴로 간다. 저장 실패는 완료로 보지 않고 재시도한다
 func _end_epilogue() -> void:
 	if not _epi_active:
 		return
+	if _epi_mark:
+		MetaService.epilogue_seen = true
+		if not MetaService.save_meta():
+			_hint.text = "저장하지 못했습니다. 아무 키나 누르면 다시 시도합니다"
+			_hint.visible = true
+			return
 	_epi_active = false
 	_go_menu()
 

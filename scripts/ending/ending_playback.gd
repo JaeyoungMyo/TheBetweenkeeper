@@ -78,6 +78,11 @@ static func epilogue() -> Dictionary:
 	return {"img": img}
 
 
+## 최초 자동 재생 판정 (EPILOGUE-01-P03-R01): T00 을 가졌고 아직 감상하지 않았을 때만. 상태로 판정하므로 이어하기 · 정산 재시도에서도 누락되지 않는다
+static func epilogue_autoplay(owned: Array, seen: bool) -> bool:
+	return "T00" in owned and not seen
+
+
 ## 도감 이야기 탭의 에필로그 다시 보기 (해금 후에만 연다). 끝나면 메인 메뉴가 도감 이야기 탭의 같은 칸을 연다
 static func request_epilogue_replay(sel: int) -> void:
 	request = {"id": EPILOGUE_ID, "source": "epilogue", "special": false, "full": true}

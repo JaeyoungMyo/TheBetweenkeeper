@@ -18,6 +18,8 @@ var codex_scrolls: Array = []
 ## 멀티 엔딩 (2단계): 영구 획득 엔딩 ID · 아공간 조각 ID. 정산 확정 때만 바뀐다 (스킬 초기화와 무관)
 var codex_endings: Array = []
 var ending_fragments: Array = []
+## 에필로그 감상 완료 (EPILOGUE-01-P03-R01). 최초 T00 후반부 뒤 자동 재생을 끝낸 뒤에만 true. 누락 키는 false
+var epilogue_seen := false
 
 ## 스킬 목록. kind: passive (항상 적용) / active (키로 사용). costs: 레벨마다 드는 포인트
 ## values: 레벨별 최종 효과 값 (누적 합산 아님). 값은 data/skills/skills.json 에서 읽는다
@@ -357,6 +359,7 @@ func save_meta() -> bool:
 	cfg.set_value("meta", "codex_scrolls", codex_scrolls)
 	cfg.set_value("meta", "codex_endings", codex_endings)
 	cfg.set_value("meta", "ending_fragments", ending_fragments)
+	cfg.set_value("meta", "epilogue_seen", epilogue_seen)
 	var ok := SafeStore.commit(path, func(p: String) -> bool: return cfg.save(p) == OK, func(p: String) -> int: return _meta_check(p))
 	save_error = not ok
 	return ok
@@ -383,6 +386,8 @@ func load_meta() -> void:
 	# 멀티 엔딩 (2단계): 옛 메타 파일에는 키가 없다 → 빈 배열
 	codex_endings = cfg.get_value("meta", "codex_endings", [])
 	ending_fragments = cfg.get_value("meta", "ending_fragments", [])
+	# 에필로그 감상 기록: 옛 메타 파일에는 키가 없다 → false (미감상)
+	epilogue_seen = bool(cfg.get_value("meta", "epilogue_seen", false))
 
 
 ## 도감 기록: 처음 얻을 때 한 번만 적고 저장한다

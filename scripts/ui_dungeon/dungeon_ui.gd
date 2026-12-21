@@ -845,8 +845,6 @@ func _on_confirm_faded() -> void:
 	var lr: LastRequestMode = room.last_request
 	if lr.fade_finished.is_connected(_on_confirm_faded):
 		lr.fade_finished.disconnect(_on_confirm_faded)
-	# EPILOGUE-01-P03: 최초 달성 판정 = 정산 전에 T00 을 아직 갖지 않았는지 (정산이 T00 을 처음 지급한다)
-	var first_clear := not (TrueEnding.TARGET in MetaService.codex_endings)
 	if not TrueEnding.settle_confirmed():
 		# 확정 기록은 남아 있다. 재접속 때 정산을 다시 시도한다 (배달구 재진입 요구 없음)
 		_true_notice("진엔딩 정산을 마치지 못했습니다. 판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
@@ -858,18 +856,17 @@ func _on_confirm_faded() -> void:
 		lr.end_fade()
 		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
 		return
-	_play_true_post(first_clear)
+	_play_true_post()
 
 
 ## END-QA-06: 정산 후 후반부 대기 저장에서 이어하기: 정산은 다시 하지 않고 후반부부터 본다.
-## 저장에 최초 달성 기록이 없으므로 이어하기에서는 에필로그를 자동 재생하지 않는다 (도감 이야기 탭에서 다시 볼 수 있다)
 func resume_true_post() -> void:
-	_play_true_post(false)
+	_play_true_post()
 
 
 ## 후반부 (CUT05~10, part b) 재생 후 메인 메뉴. 정산이 끝난 뒤에만 호출한다
-func _play_true_post(first_clear: bool = false) -> void:
-	EndingPlayback.request = {"id": "T00", "source": "true_clear", "special": false, "full": false, "part": "b", "first": first_clear}
+func _play_true_post() -> void:
+	EndingPlayback.request = {"id": "T00", "source": "true_clear", "special": false, "full": false, "part": "b"}
 	get_tree().paused = false
 	if scene_transitions_enabled:
 		get_tree().change_scene_to_file(ENDING_SCENE)
@@ -882,8 +879,6 @@ func _true_notice(text: String) -> void:
 
 ## 이어하기: 확정 저장 상태 → 같은 계획으로 정산을 이어서 하고 후반부로
 func resume_true_confirmed() -> void:
-	# 이어하기는 정산 전 상태를 다시 판정할 수 없을 수 있으므로 (저장에 최초 기록 없음) 자동 재생 대상에서 뺀다
-	var first_clear := not (TrueEnding.TARGET in MetaService.codex_endings)
 	if not TrueEnding.settle_confirmed():
 		_true_notice("진엔딩 정산을 마치지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
 		return
@@ -892,7 +887,7 @@ func resume_true_confirmed() -> void:
 	if not TrueEnding.begin_post_save():
 		_true_notice("진엔딩 정산은 끝났지만 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시작해 주세요")
 		return
-	_play_true_post(first_clear)
+	_play_true_post()
 
 
 var _true_retry_btn: Button

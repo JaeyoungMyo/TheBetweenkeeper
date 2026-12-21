@@ -142,6 +142,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_save_protect_5_4r5.gd",
 	"res://tests/unit/test_true_ending_route.gd",
 	"res://tests/unit/test_epilogue_card.gd",
+	"res://tests/unit/test_epilogue_seen.gd",
 	"res://tests/integration/test_epilogue_scene.gd",
 	"res://tests/integration/test_true_ending_flow.gd",
 	"res://tests/integration/test_true_ending_intro_flow.gd",
