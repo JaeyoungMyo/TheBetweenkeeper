@@ -16,10 +16,9 @@ var _grid: GridContainer
 var _status := Label.new()
 var _first_button: Button
 var _reset_dialog := ConfirmationDialog.new()
-## 엔딩 검수 진입 ID 순서 (데이터 기준 공식 제목은 EndingCodex.ending_name). T00 은 원화 전까지 비활성
-const ENDING_QA_IDS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05", "T00"]
+## 엔딩 검수 진입 ID 순서 (데이터 기준 공식 제목은 EndingCodex.ending_name). T00 은 별도 진입 (start_true_debug)
+const ENDING_QA_IDS := ["G00", "N00", "H01", "H02", "H03", "H04", "H05"]
 const ENDING_QA_SCENE := "res://scenes/ending/ending.tscn"
-const T00_DISABLED_REASON := "T00: 원화 · 구현 준비 전까지 비활성"
 const COL_W := 250.0
 
 
@@ -281,7 +280,7 @@ func on_scene_changed(scene: Node) -> void:
 	_sync_pause()
 
 
-## 기능 목록 (정리 확정안, 25개 = 비활성 T00 포함)
+## 기능 목록 (엔딩 검수 그룹에 T00 · 에필로그 포함)
 func _build_menu() -> void:
 	_group("01 게임 진행")
 	_add("디버그 던전 시작 (새 판)", start_debug_dungeon, "SP 300, 바닥 아이템 8개로 새 판")
@@ -355,22 +354,6 @@ func _add(text: String, action: Callable, tip := "") -> Button:
 	return b
 
 
-func _add_disabled(text: String, reason: String) -> void:
-	var cell := VBoxContainer.new()
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(COL_W, 0)
-	b.disabled = true
-	b.tooltip_text = reason
-	cell.add_child(b)
-	var why := Label.new()
-	why.text = "↳ " + reason
-	why.add_theme_font_size_override("font_size", 12)
-	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.add_child(why)
-	_grid.add_child(cell)
-
-
 ## 현재 장면에 창고 · 던전이 없으면 안내만 하고 false
 func _need_room() -> bool:
 	if room == null or not is_instance_valid(room):
@@ -400,10 +383,9 @@ func _notice(text: String) -> void:
 func _build_ending_qa() -> void:
 	for id in ENDING_QA_IDS:
 		var label := "%s · %s" % [id, EndingCodex.ending_name(id)]
-		if id == "T00":
-			_add_disabled(label, T00_DISABLED_REASON)
-		else:
-			_add(label, enter_ending.bind(id), "실제 엔딩 연출로 진입 (도감 기록 반영)")
+		_add(label, enter_ending.bind(id), "실제 엔딩 연출로 진입 (도감 기록 반영)")
+	_add("T00 · %s (전반부부터)" % EndingCodex.ending_name("T00"), start_true_debug, "해금 없이 T00 전반부부터. 창고 중간 → 배달구 → 후반부 (실제 흐름). 판 · 저장 · 도감 기록은 디버그 격리")
+	_add("에필로그 (검수)", open_epilogue_debug, "해금 · 감상 기록과 무관. ESC · 클릭으로 끝나면 메인 메뉴")
 
 
 ## 엔딩 검수 진입. 판정 · 조건 · 우선순위는 건드리지 않는다.
@@ -418,6 +400,36 @@ func enter_ending(id: String) -> void:
 		return
 	var source := "gameover" if id == "G00" else "clear"
 	EndingPlayback.request = {"id": id, "source": source, "full": true}
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_QA_SCENE)
+
+
+## T00 검수 진입: 실제 진엔딩 전반부 (INTRO 저장 → CUT01~04) 와 같은 함수를 쓴다. 디버그 격리 (메모리 저장) 안에서만 돈다
+## 전반부 뒤에는 기존 흐름 (REQUEST 저장 → 창고 요청 모드 → 배달구 → 확정 · 정산 → 후반부) 을 그대로 탄다.
+## 자격 · 지급 · 해금 기록은 만들지 않는다 (DebugPlay 가 지급을 막고 끝날 때 영구 데이터를 되돌린다)
+func start_true_debug() -> void:
+	DebugPlay.enter()
+	DebugClock.enter()
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+	EconomyManager.true_plan = TrueEnding.build_plan(EconomyManager.run_id, EconomyManager.run_sp, EconomyManager.run_rebirth, [])
+	EconomyManager.true_locked = false
+	if not TrueEnding.begin_intro_save():
+		_notice("T00 전반부 저장에 실패했습니다 (디버그)")
+		return
+	EndingPlayback.request = {"id": "T00", "source": "true_intro", "special": false, "full": false, "part": "a"}
+	GameSession.continue_requested = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_QA_SCENE)
+
+
+## 에필로그 검수: 재생 로직 (ending.gd _start_epilogue) 을 그대로 쓴다. 감상 기록 · 해금 · 저장을 바꾸지 않는다 (source epilogue)
+func open_epilogue_debug() -> void:
+	if EndingPlayback.epilogue().is_empty():
+		_notice("에필로그 컷 파일이 없어 재생할 수 없습니다")
+		return
+	EndingPlayback.request = {"id": EndingPlayback.EPILOGUE_ID, "source": "epilogue", "special": false, "full": true}
 	get_tree().paused = false
 	get_tree().change_scene_to_file(ENDING_QA_SCENE)
 

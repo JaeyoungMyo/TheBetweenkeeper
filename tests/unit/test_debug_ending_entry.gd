@@ -1,5 +1,5 @@
 # 엔딩 검수 진입 (F1 디버그 메뉴): 진입 시 실제 메타 지급 경로 (MetaService.bank · grants) 로 해당 엔딩이 도감에 반영되는지 확인.
-# T00 은 원화 전까지 진입 목록에서 빠져 있어야 한다. 테스트 후 메타 상태를 원래대로 되돌린다.
+# T00 은 bank 기록 경로 (도감 기록) 를 쓰지 않는다 (별도 진입). 테스트 후 메타 상태를 원래대로 되돌린다.
 extends TestBase
 
 
@@ -34,11 +34,11 @@ func test_debug_entry_grant_records_each_ending_once() -> void:
 	_restore(snap)
 
 
-func test_qa_list_has_all_endings_and_t00_has_disabled_reason() -> void:
-	# 검수 목록: G00 · N00 · H01~H05 + T00 칸 (T00 은 버튼이 비활성이고 사유가 있다: T00_DISABLED_REASON)
-	expect(DebugMenu.ENDING_QA_IDS.size() == 8, "QA list has eight slots")
+func test_qa_list_has_all_endings_and_t00_has_its_own_entry() -> void:
+	# 검수 목록: G00 · N00 · H01~H05 (T00 은 별도 진입 start_true_debug, 에필로그는 open_epilogue_debug)
+	expect(DebugMenu.ENDING_QA_IDS.size() == 7, "QA list has seven slots")
 	expect("G00" in DebugMenu.ENDING_QA_IDS and "H05" in DebugMenu.ENDING_QA_IDS, "QA list has G00 and H05")
-	expect(DebugMenu.T00_DISABLED_REASON != "", "T00 has a disabled reason")
+	expect(not ("T00" in DebugMenu.ENDING_QA_IDS), "T00 is not entered through the codex-recording path")
 
 
 func test_clear_source_shows_credits_and_gameover_does_not() -> void:

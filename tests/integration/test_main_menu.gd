@@ -47,8 +47,8 @@ func test_debug_menu_opens_from_main_menu() -> void:
 	dbg.on_scene_changed(menu)
 	expect(dbg.room == null, "main menu has no room (ability notices only)")
 	var buttons: Array = dbg.panel.find_children("*", "Button", true, false)
-	# 42 = 디버그 던전 추가 17 (01 게임 진행 12개 · 02 아이템 및 요청 6개) + 기존 25개 (01 4 · 02 6 · 03 4 · 04 2 · 05 8 · 06 1)
-	expect(buttons.size() == 42, "42 buttons in the unified menu (%d)" % buttons.size())
+	# 43 = 디버그 던전 추가 17 (01 게임 진행 12개 · 02 아이템 및 요청 6개) + 기존 24개 (01 4 · 02 6 · 03 4 · 04 2 · 05 7 · 06 1) + T00 · 에필로그 검수 2개 (DEBUG-ENDING-01)
+	expect(buttons.size() == 43, "43 buttons in the unified menu (%d)" % buttons.size())
 	menu.free()
 
 
