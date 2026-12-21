@@ -98,6 +98,7 @@ func _ready() -> void:
 	DungeonManager.no_failures = true
 	_build_guide()
 	_build_goal_banner()
+	_build_margin_backdrop()
 	_create_tutorial_items()
 	_start_guide()
 
@@ -125,6 +126,10 @@ const TUT_GOAL_TEXTS := [
 	"가이드와 작별 인사",
 	"첫 출근 준비 완료",
 ]  # TUT-GOAL-BANNER 확정 문구 (일반 빵 요청 · 추가 물품 정리 제거 후 15단계)
+## P01: 상단 목표 명판 (y 8~58) 바로 아래 y. 이보다 위로 올라가는 화살표는 대상 아래로 뺀다
+const BANNER_CLEAR_Y := 66.0
+## P02: 맵 아래 빈 여백 (창고 맵 y 536 아래) 배경색. 맵 배치는 건드리지 않는다
+const MARGIN_BG := Color(0.13, 0.10, 0.12)
 const TUT_DIALOGUE_X := 28.0
 const TUT_DIALOGUE_Y := 86.0
 const TUT_DIALOGUE_BOTTOM := 340.0  # 말풍선 하단 (캐릭터 머리 위, 1280 기준) (원복)  # 말풍선 하단 (캐릭터 머리 위, 1280 기준). 글이 길어지면 위로 자란다
@@ -297,17 +302,17 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"hud": "bag", "pose": "G02", "text": "바닥에 떨어진 [color=#ffd933]노란 표시[/color] 아이템 쪽으로 [b]WASD[/b] 또는 [b]방향키[/b]로 이동해 보자냥!", "hints": ["[b]WASD[/b] 또는 [b]방향키[/b]를 눌러 움직여 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 쪽으로 가 보자냥!", "화살표가 가리키는 아이템 바로 앞까지 이동해 보자냥!"], "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
+	s.append({"hud": "bag", "pose": "G02", "text": "바닥에 떨어진 아이템 쪽으로 [b]WASD[/b] 또는 [b]방향키[/b]로 이동해 보자냥!", "hints": ["[b]WASD[/b] 또는 [b]방향키[/b]를 눌러 움직여 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 쪽으로 가 보자냥!", "화살표가 가리키는 아이템 바로 앞까지 이동해 보자냥!"], "check": func() -> bool: return _near_any_item(), "target": "potion_hp"})
 	s.append({"text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "hints": ["아이템 앞에서 [b]Space[/b] 를 눌러 주워 보자냥!", "[color=#ffd933]노란색으로 표시된[/color] 아이템 앞에서 Space 를 눌러 보자냥!", "화살표 아래 아이템 앞에 서서 [b]Space[/b] 를 눌러 보자냥!"], "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "potion_hp"})
 	s.append({"text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0(), "target": "shelf", "hints": ["선반 앞으로 WASD 로 걸어가 보자냥!", "노란 링이 가리키는 선반 쪽으로 가 보자냥!", "화살표가 가리키는 선반 바로 앞에 서 보자냥!"]})
 	s.append({"hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible(), "target": "shelf", "hints": ["선반 앞에서 [b]E[/b] 를 눌러 보자냥!", "[b]E[/b] 를 누르면 선반 창이 열린다냥!", "선반 앞에 선 채 [b]E[/b] 를 눌러 보자냥!"]})
 	# 1-b. 선반 창에서 보자기 아이템을 마우스로 끌어 선반 칸에 넣기
-	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1, "target": "shelf", "hints": ["보자기의 아이템을 마우스로 끌어 선반에 놓아 보자냥!", "노란 링이 가리키는 선반 칸에 끌어 놓아 보자냥!", "보자기 아이템을 선반의 빈 칸에 끌어 놓으면 들어간다냥!"]})
+	s.append({"text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1, "target": "slot_empty", "hints": ["보자기의 아이템을 마우스로 끌어 선반에 놓아 보자냥!", "노란 링이 가리키는 선반 칸에 끌어 놓아 보자냥!", "보자기 아이템을 선반의 빈 칸에 끌어 놓으면 들어간다냥!"]})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
 	s.append({"text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible(), "hints": ["[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "선반 창이 열려 있으면 [b]E[/b] 로 닫을 수 있다냥!", "선반 창을 닫으려면 [b]E[/b] 를 누르면 된다냥!"]})
-	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored(), "target": "shelf", "hints": ["아이템 앞에서 [b]Space[/b] 로 줍고 선반에 넣어 보자냥!", "노란 표시 아이템 쪽으로 가 보자냥!", "가까이 가서 [b]Space[/b] 로 줍고, 선반 앞 [b]E[/b] 로 넣어 보자냥!"]})
+	s.append({"text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored(), "target": "slot_empty", "hints": ["아이템 앞에서 [b]Space[/b] 로 줍고 선반에 넣어 보자냥!", "노란 표시 아이템 쪽으로 가 보자냥!", "가까이 가서 [b]Space[/b] 로 줍고, 선반 앞 [b]E[/b] 로 넣어 보자냥!"]})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 골라도 된다옹 (선택)\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 꺼낸다옹! (여러 개를 골라 한 번에 꺼내도 된다옹)", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "shelf", "hints": ["[b]E[/b] 로 선반 창을 열어 보자냥!", "[b]클릭[/b] 으로 꺼낼 아이템을 골라 보자냥! (여러 개는 선택)", "고른 것 하나를 보자기로 끌어 오면 꺼내진다냥!"]})
+	s.append({"text": "[b]E[/b] 로 선반 창을 열고, [b]클릭[/b] 으로 꺼낼 아이템을 골라도 된다옹 (선택)\n고른 것 하나를 [b]보자기로 끌어[/b] 오면 꺼낸다옹! (여러 개를 골라 한 번에 꺼내도 된다옹)", "check": func() -> bool: return not ItemManager.carried_ids.is_empty(), "target": "slot_stored", "hints": ["[b]E[/b] 로 선반 창을 열어 보자냥!", "[b]클릭[/b] 으로 꺼낼 아이템을 골라 보자냥! (여러 개는 선택)", "고른 것 하나를 보자기로 끌어 오면 꺼내진다냥!"]})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "portal", "hints": ["포탈 위에 서서 [b]E[/b] 를 눌러 보자냥!", "노란 링이 가리키는 포탈로 회복약을 끌어 넣어 보자냥!", "회복약을 포탈로 끌어 넣으면 전달된다냥!"]})
@@ -868,6 +873,25 @@ func _state() -> String:
 # ----- V2 단계 B: 상단 목표 · 무진행 힌트 (입력을 막지 않는 표시 전용) -----
 
 ## 상단 현재 목표 (화면 가운데 위). 입력을 막지 않는다
+## P02: 맵 아래 빈 여백이 밝은 기본 배경색으로 보이던 것을 어두운 배경으로 덮는다 (맵 · 선반 · 포탈 배치는 그대로)
+## P05: 상단 목표 명판 (y 8~58) 아래로 큰 알림을 내린다
+func alert_top() -> float:
+	return 60.0  # 명판 (y 8~58) 바로 아래. 알림 줄 (y 104) 과 겹치지 않는 높이
+
+
+func _build_margin_backdrop() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -1
+	add_child(layer)
+	var bg := ColorRect.new()
+	bg.name = "margin-backdrop"
+	bg.color = MARGIN_BG
+	bg.position = Vector2.ZERO
+	bg.size = Vector2(1280, 720)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(bg)
+
+
 func _build_goal_banner() -> void:
 	_goal_layer = CanvasLayer.new()
 	_goal_layer.layer = 40
@@ -977,6 +1001,24 @@ func locate(kind: String) -> Dictionary:
 		if shelves.is_empty():
 			return {"where": "none", "screen": Vector2.INF}
 		return {"where": "shelf", "screen": vp.get_canvas_transform() * shelves[0].bounds().get_center()}
+	if kind == "slot_empty" or kind == "slot_stored":
+		# P03: 선반 칸 강조. 적재 단계는 빈 칸, 꺼내기 단계는 물건이 든 칸을 가리킨다
+		if shelves.is_empty():
+			return {"where": "none", "screen": Vector2.INF}
+		var sh: StorageFacility = shelves[0]
+		var pick := -1
+		for slot in range(sh.state.slot_count):
+			var has_item: bool = not sh.state.slot_items[slot].is_empty()
+			if kind == "slot_stored" and has_item:
+				pick = slot
+				break
+			if kind == "slot_empty" and not has_item and not sh.has_clutter(slot):
+				pick = slot
+				break
+		if pick < 0:
+			return {"where": "shelf", "screen": vp.get_canvas_transform() * sh.bounds().get_center()}
+		var cell := sh.global_position + StorageFacility.slot_rect(pick).get_center()
+		return {"where": "slot", "screen": vp.get_canvas_transform() * cell}
 	var best := {"where": "none", "screen": Vector2.INF}
 	var rank := 99
 	for id in ItemManager.items:
@@ -1007,7 +1049,14 @@ func _show_target(kind: String, arrow: bool) -> void:
 	var at: Vector2 = loc["screen"]
 	_target_ring.position = at - _target_ring.size * 0.5
 	_target_ring.visible = true
-	_target_arrow.position = at + Vector2(-14, -92)
+	# P01: 위쪽 화살표가 상단 목표 명판 (y 8~58) 과 겹치면 대상 아래쪽에 ▲ 로 단다
+	var above := at + Vector2(-14, -92)
+	if above.y < BANNER_CLEAR_Y:
+		_target_arrow.text = "▲"
+		_target_arrow.position = at + Vector2(-14, _target_ring.size.y * 0.5 + 6)
+	else:
+		_target_arrow.text = "▼"
+		_target_arrow.position = above
 	_target_arrow.visible = arrow
 
 

@@ -472,6 +472,11 @@ func message_y() -> float:
 
 
 ## 큰 알림이 뜰 때 부른다: sec 초 동안 알림 줄을 아래로 내리고, 이미 떠 있는 알림도 내린다
+## 가운데 위 큰 알림 (긴급 요청 발생 등) 의 y. 튜토리얼은 상단 목표 명판 아래로 내린다 (P05)
+func alert_top() -> float:
+	return 44.0
+
+
 func banner_shown(sec: float) -> void:
 	_banner_until = Time.get_ticks_msec() + int(sec * 1000.0)
 	if message != null and message.text != "" and message.position.y < MESSAGE_Y_UNDER_BANNER:

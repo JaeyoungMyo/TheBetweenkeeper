@@ -103,6 +103,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_direction_parity_p20r01.gd",
 	"res://tests/integration/test_tutorial_first_item_highlight_p21.gd",
 	"res://tests/integration/test_tutorial_text_p21.gd",
+	"res://tests/integration/test_tutorial_final_fix.gd",
 	"res://tests/integration/test_find_same_empty_hand_p22.gd",
 	"res://tests/integration/test_magic_icon_hud.gd",
 	"res://tests/unit/test_ending_stats.gd",

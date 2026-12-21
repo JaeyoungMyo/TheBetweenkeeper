@@ -1301,7 +1301,7 @@ func _announce(text: String, color: Color) -> void:
 	banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	banner.add_theme_constant_override("outline_size", 6)
 	# 방 위쪽 벽(y 90) 위, 화면 가로 가운데
-	banner.position = Vector2(0, 44)
+	banner.position = Vector2(0, room.alert_top() if room != null else 44.0)
 	banner.size = Vector2(1280, 0)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -12,7 +12,9 @@ func test_step_one_text_mentions_yellow_highlight() -> void:
 	var text: String = room._steps[0]["text"]
 	expect(text.find("바닥에 떨어진") >= 0 and text.find("WASD") >= 0 and text.find("방향키") >= 0, "step 1 first guidance (지시서 §1) with WASD and arrow keys")
 	expect(text.find("반짝") < 0, "step 1 no longer uses 반짝이는 wording")
-	expect(text.find("[color=#ffd933]") >= 0, "yellow color tag matches the hint ring color")
+	# P04: 힌트 발동 전 본문에는 노란 표시를 언급하지 않는다. 노란 언급은 6초 힌트 (hints) 에만 둔다
+	expect(text.find("노란") < 0 and text.find("#ffd933") < 0, "P04: step 1 body does not mention yellow before the hint")
+	expect(str(room._steps[0]["hints"][1]).find("[color=#ffd933]") >= 0, "P04: yellow wording lives in the 6s hint, matching the ring color")
 	room.free()
 
 
