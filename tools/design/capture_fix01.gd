@@ -27,6 +27,20 @@ func _process(_delta: float) -> bool:
 		_scene._ui._announce("긴급 요청 발생!", Color(1, 0.85, 0.3))
 	if _mode == "collapse" and _frames == 60:
 		_scene._ui._announce("용사가 쓰러졌다! (1번째)", Color(1, 0.6, 0.4))  # DungeonUi 쓰러짐 알림과 같은 경로
+	if _mode == "shelfpause":
+		if _frames == 100:
+			for it in _scene.tutorial_items:
+				pass  # 바닥 아이템은 그대로 둔다
+			_scene._store_new("potion_hp")  # 선반에 회복약을 둔다 (링 대상이 선반 위치가 되도록)
+			_scene._target_kind = "potion_hp"
+			_scene._update_goal_and_idle(0.0)
+			_scene._update_goal_and_idle(7.0)
+			_report += "locate=%s ring_before=%s\n" % [str(_scene.locate("potion_hp")["where"]), str(_scene._target_ring.visible)]
+		if _frames == 130:
+			paused = true
+		if _frames == 142:
+			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
+			paused = false
 	if _mode == "pause":
 		if _frames == 100:
 			_scene._update_goal_and_idle(0.0)  # 단계 signature 기록
@@ -37,7 +51,7 @@ func _process(_delta: float) -> bool:
 		if _frames == 142:
 			_report += "paused ring=%s arrow=%s\n" % [str(_scene._target_ring.visible), str(_scene._target_arrow.visible)]
 			paused = false
-	var capture_at := 75 if _mode != "pause" else 150
+	var capture_at := 75 if (_mode != "pause" and _mode != "shelfpause") else 150
 	if _frames == capture_at:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
