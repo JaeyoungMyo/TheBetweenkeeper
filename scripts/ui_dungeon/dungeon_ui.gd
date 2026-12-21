@@ -79,6 +79,7 @@ signal tutorial_village_done()
 var _village_active := false
 var _village_close_timer := 0.0
 var _village_pending := 0.0
+var _start_kit_pending := false  # 디버그 던전: 자동 이벤트가 꺼진 채 시작된 던전의 시작 입고 · 첫 전투 보류
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _zone_floor: TextureRect
 const ZONE_OPEN_TEX := preload("res://art/floor/delivery_zone/open.png")
@@ -128,10 +129,22 @@ func start_run() -> void:
 func _start_dungeon(no: int) -> void:
 	DungeonManager.start_dungeon(no)
 	_running = true
-	var kit: Array = DungeonFlow.start_drop(no)
-	var count := DungeonFlow.start_drop_count(no)
-	if count > 0:
-		_on_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
+	_start_kit_pending = true
+	# 디버그 던전: 자동 이벤트가 꺼져 있으면 시작 입고 · 첫 전투는 자동 이벤트를 켜기 전까지 보류한다 (마을 종료가 자동 진행을 강제하지 않는다)
+	if DebugClock.auto_blocked():
+		return
+	_enter_first_battle()
+
+
+## 던전 시작 입고 (고정 아이템) 와 첫 전투. 보류된 시작 입고는 한 번만 실행한다
+func _enter_first_battle() -> void:
+	if _start_kit_pending:
+		_start_kit_pending = false
+		var no := DungeonManager.flow.dungeon_no
+		var kit: Array = DungeonFlow.start_drop(no)
+		var count := DungeonFlow.start_drop_count(no)
+		if count > 0:
+			_on_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
 	_begin_battle()
 
 
@@ -260,7 +273,7 @@ func _process(delta: float) -> void:
 				if DebugClock.auto_blocked():
 					_gap_timer = 0.0  # 디버그 던전: 다음 전투 자동 시작도 같은 방식으로 막는다
 				else:
-					_begin_battle()
+					_enter_first_battle()
 
 
 ## 용사 휴식 중 Enter: 시간 보내기 버튼과 같게 바로 깨운다. 증강 선택 등이 먼저 쓴 입력은 여기 오지 않는다
@@ -1121,7 +1134,8 @@ func _process_village(delta: float) -> void:
 	# 시간 재개 + 자동 이벤트 켬일 때만 정상 차감 · 자동 종료. 판매 조작 · Enter 수동 종료는 그대로
 	village.tick(0.0 if DebugClock.auto_blocked() else delta)
 	_refresh_quest()
-	if village.state == VillageFlow.State.DONE and not DebugClock.auto_blocked():  # 디버그 던전: 판매 끝난 뒤 자동 닫힘도 자동 이벤트
+	# 판매가 끝난 (자동 · Enter · 버튼) 뒤 패널 정리는 시간 정지 · 자동 OFF 와 무관하게 진행한다. 다음 전투 · 입고는 _start_dungeon 이 막는다
+	if village.state == VillageFlow.State.DONE:
 		_village_close_timer -= delta
 		if _village_close_timer <= 0.0:
 			_finish_village()
