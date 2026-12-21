@@ -392,10 +392,7 @@ func _build_ending_qa() -> void:
 ## 도감 기록은 실제 메타 지급 경로 (MetaService.bank 의 grants) 로 저장한다 (중복 기록 없음).
 ## 재생 source: G00 은 정상 게임오버 (크레딧 없음), 그 밖의 엔딩은 정상 판 클리어 (source clear, 크레딧 표시)
 func enter_ending(id: String) -> void:
-	var meta: Node = get_tree().root.get_node("MetaService")
-	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
-	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
-	if not ok and not (id in meta.codex_endings):
+	if not _record_codex(id):
 		_notice("엔딩 기록 저장에 실패했습니다: %s" % id)
 		return
 	var source := "gameover" if id == "G00" else "clear"
@@ -404,10 +401,22 @@ func enter_ending(id: String) -> void:
 	get_tree().change_scene_to_file(ENDING_QA_SCENE)
 
 
+## 도감 기록 (검수 진입 공통): 실제 메타 지급 경로 (MetaService.bank) 로 엔딩 ID 를 한 번만 넣고 저장한다. 디버그 격리 밖에서 호출한다
+func _record_codex(id: String) -> bool:
+	var meta: Node = get_tree().root.get_node("MetaService")
+	var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
+	var ok: bool = meta.bank(0, run_id, 0, false, {"endings": [id]})
+	return ok or id in meta.codex_endings
+
+
 ## T00 검수 진입: 실제 진엔딩 전반부 (INTRO 저장 → CUT01~04) 와 같은 함수를 쓴다. 디버그 격리 (메모리 저장) 안에서만 돈다
+## 대표 승인: T00 을 보면 도감에 기록한다 (격리 시작 전에 기록해야 테스트 종료 때 되돌려지지 않는다)
 ## 전반부 뒤에는 기존 흐름 (REQUEST 저장 → 창고 요청 모드 → 배달구 → 확정 · 정산 → 후반부) 을 그대로 탄다.
-## 자격 · 지급 · 해금 기록은 만들지 않는다 (DebugPlay 가 지급을 막고 끝날 때 영구 데이터를 되돌린다)
+## 자격 · 정산 지급은 만들지 않는다 (DebugPlay 가 정산 지급을 막고 끝날 때 영구 데이터를 되돌린다). 도감 기록은 위 _record_codex 로만 남긴다
 func start_true_debug() -> void:
+	if not _record_codex("T00"):
+		_notice("T00 기록 저장에 실패했습니다")
+		return
 	DebugPlay.enter()
 	DebugClock.enter()
 	DungeonManager.reset_run()
@@ -424,11 +433,18 @@ func start_true_debug() -> void:
 	get_tree().change_scene_to_file(ENDING_QA_SCENE)
 
 
-## 에필로그 검수: 재생 로직 (ending.gd _start_epilogue) 을 그대로 쓴다. 감상 기록 · 해금 · 저장을 바꾸지 않는다 (source epilogue)
+## 에필로그 검수: 재생 로직 (ending.gd _start_epilogue) 을 그대로 쓴다 (source epilogue). 보면 감상 기록 (epilogue_seen) 을 남긴다
 func open_epilogue_debug() -> void:
 	if EndingPlayback.epilogue().is_empty():
 		_notice("에필로그 컷 파일이 없어 재생할 수 없습니다")
 		return
+	# 대표 승인: 에필로그를 보면 감상 기록을 남긴다 (에필로그 해금은 T00 기록으로 열린다)
+	var meta: Node = get_tree().root.get_node("MetaService")
+	if not _record_codex("T00"):
+		_notice("T00 기록 저장에 실패했습니다")
+		return
+	meta.epilogue_seen = true
+	meta.save_meta()
 	EndingPlayback.request = {"id": EndingPlayback.EPILOGUE_ID, "source": "epilogue", "special": false, "full": true}
 	get_tree().paused = false
 	get_tree().change_scene_to_file(ENDING_QA_SCENE)
