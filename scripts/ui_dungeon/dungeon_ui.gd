@@ -971,7 +971,6 @@ func _settle_clear(sel: String) -> void:
 ## 정산 전 지급 계획 (엔딩 재생 컷 수 판단용)
 var _last_payload: Dictionary = {}
 var _game_over_full := false
-var _ending_btn: Button
 
 
 func _show_clear_failure(text: String) -> void:
@@ -1041,16 +1040,32 @@ func _show_game_over(reason: String) -> void:
 		_game_over.visible = true
 		get_tree().paused = true
 		return
-	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
-	_show_fragment_grants()
-	# 정상 게임오버 (바닥 한도 · R06 포함) 는 G00. 디버그 판은 재생하지 않는다. 반복 게임오버도 엔딩 보기는 열린다 (재생 컷 수만 다르다)
+	# 정상 게임오버 (바닥 한도 · R06 포함) 는 별도 화면 없이 G00 엔딩으로 바로 넘어간다. 정산 결과는 엔딩 크레딧에 보여 준다
+	# 디버그 판은 엔딩을 재생하지 않으므로 이 자리에 짧은 안내만 남긴다 (정산 실패 안내와 같은 오버레이)
 	EconomyManager.final_ending = "G00"
-	_ending_btn.visible = not DebugPlay.active
-	_game_over.visible = true
-	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
-	get_tree().paused = true
 	room.close_inventory()
-	_focus_first_button(_game_over)
+	if DebugPlay.active:
+		_game_over_label.text = "%s\n게임오버 (디버그 판은 엔딩을 재생하지 않습니다)\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
+		_game_over.visible = true
+		get_tree().paused = true
+		_focus_first_button(_game_over)
+		return
+	var first: bool = "G00" in _last_payload.get("endings", [])
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first, "settle": _settle_lines(reason, earned, rebirth_earned)}
+	get_tree().paused = false
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 게임오버 엔딩 크레딧에 넣을 정산 줄 (표시 전용). 조각은 이번 저장에서 실제 신규 지급된 것만 적는다
+func _settle_lines(reason: String, earned: int, rebirth_earned: int) -> Array:
+	var lines: Array = [reason, "이번 판 스킬 포인트 +%d (환생 포인트 %d 포함)" % [earned + rebirth_earned, rebirth_earned], "보유 포인트 %d" % MetaService.points]
+	if not _granted_fragments.is_empty():
+		var names: PackedStringArray = []
+		for id in _granted_fragments:
+			names.append(EndingCodex.fragment_name(str(id)))
+		lines.append("아공간 조각 획득: %s" % ", ".join(names))
+	return lines
 
 
 ## 튜토리얼: 마을 판매를 잠들지 않고 다시 연다
@@ -1546,13 +1561,6 @@ func _build_game_over() -> void:
 	_true_retry_btn.visible = false
 	_true_retry_btn.pressed.connect(_on_true_retry)
 	column.add_child(_true_retry_btn)
-	_ending_btn = Button.new()
-	_ending_btn.text = "엔딩 보기"
-	_ending_btn.custom_minimum_size = Vector2(160, 48)
-	_ending_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_ending_btn.visible = false
-	_ending_btn.pressed.connect(_play_game_over_ending)
-	column.add_child(_ending_btn)
 
 
 ## 정산 화면 "아공간 조각 획득!" 표시 (FRAGMENT-01-02). 정산 저장 성공 후 실제 신규 지급분만, 판당 한 번만 보여 주고 효과음도 한 번만 낸다
@@ -1570,14 +1578,6 @@ func _show_fragment_grants() -> void:
 		return
 	_game_over_column.offset_top = 96  # 조각 영역 높이만큼 위로 올려 버튼이 화면 밖으로 나가지 않게 한다
 	BgmService.play_sfx("success")  # 기존 성공 효과음 1회 (묶음당)
-
-
-## 게임오버 G00 재생: 최초 획득은 4컷, 이후 반복은 마지막 1컷 (EndingPlayback 이 판단한다). 재생은 판정 · 지급을 다시 하지 않는다
-func _play_game_over_ending() -> void:
-	var first: bool = "G00" in _last_payload.get("endings", [])
-	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first}
-	get_tree().paused = false
-	get_tree().change_scene_to_file(ENDING_SCENE)
 
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다

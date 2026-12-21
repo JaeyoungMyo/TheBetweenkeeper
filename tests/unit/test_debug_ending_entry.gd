@@ -42,16 +42,17 @@ func test_qa_list_has_all_endings_and_t00_has_disabled_reason() -> void:
 
 
 func test_clear_source_shows_credits_and_gameover_does_not() -> void:
-	# R02 §5: 정상 판 클리어 출처 (clear) 는 크레딧을 만들고, 정상 게임오버 (gameover) 는 만들지 않는다
+	# R02 §5: 정상 판 클리어 (clear) 와 정상 게임오버 (gameover) 는 판 기록 크레딧을 만든다 (게임오버는 정산 줄 포함, 별도 화면 없이 엔딩으로 바로 간다)
 	var root: Node = Engine.get_main_loop().root
 	EndingPlayback.request = {"id": "N00", "source": "clear", "full": true}
 	var clear_scene: Node = load("res://scenes/ending/ending.tscn").instantiate()
 	root.add_child(clear_scene)
 	expect(clear_scene.get("_credits") != null, "clear source builds credits")
 	clear_scene.queue_free()
-	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": true}
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": true, "settle": ["테스트 정산"]}
 	var over_scene: Node = load("res://scenes/ending/ending.tscn").instantiate()
 	root.add_child(over_scene)
-	expect(over_scene.get("_credits") == null, "gameover source has no credits")
+	expect(over_scene.get("_credits") != null, "gameover source builds credits")
+	expect(str(over_scene.get("_credits").text).contains("테스트 정산"), "gameover credits include the settlement lines")
 	over_scene.queue_free()
 	EndingPlayback.request = {}

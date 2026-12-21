@@ -57,16 +57,23 @@ func test_restored_layout_points_shelf_at_a_live_shelf() -> void:
 	room.free()
 
 
-func test_game_over_pauses_the_game_but_keeps_its_buttons() -> void:
+func test_game_over_goes_straight_to_the_g00_ending_without_overlay() -> void:
+	# 게임오버는 별도 화면 없이 G00 엔딩으로 바로 넘어간다 (정산은 먼저 끝낸다)
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
 	tree.root.add_child(room)
 	await tree.process_frame
-	room.get_node_or_null("DungeonUi")
 	var ui = room.find_child("DungeonUi", true, false)
+	ui.scene_transitions_enabled = false
+	EndingPlayback.request = {}
 	ui._on_floor_overflow(36)
-	expect(tree.paused, "game over pauses the tree")
-	expect(ui._game_over.process_mode == Node.PROCESS_MODE_ALWAYS, "game over overlay still processes its buttons")
+	expect(EndingPlayback.request.get("id", "") == "G00", "game over requests the G00 ending")
+	expect(EndingPlayback.request.get("source", "") == "gameover", "game over ending source is gameover")
+	expect(not ui._game_over.visible, "no separate game over overlay is shown")
+	expect(not tree.paused, "tree is not left paused for the ending scene")
+	var settle: Array = EndingPlayback.request.get("settle", [])
+	expect(settle.size() >= 2 and str(settle[1]).begins_with("이번 판 스킬 포인트"), "settlement lines are passed to the ending credits")
+	EndingPlayback.request = {}
 	tree.paused = false
 	room.free()
 
