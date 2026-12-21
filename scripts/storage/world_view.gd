@@ -127,8 +127,21 @@ static func shelf_positions() -> Array:
 	return out
 
 
+## 포탈 (전달 영역) 크기 배율. 중심을 유지한 채 줄인다 (0.24.4: 75%)
+const DELIVERY_ZONE_SCALE := 0.75
+## 포탈 중심을 화면 12px 아래로 내린다 (MAP-LAYOUT-02)
+const D_PORTAL_DROP := 12.0 / REF_ZOOM
+
+
+## 포탈 기준 좌표 (REF_ZOOM 논리): 원본 120 → 75%, 중심 하향 이동
+static func delivery_d() -> Rect2:
+	var c := D_DELIVERY.get_center() + Vector2(0, D_PORTAL_DROP)
+	var size := D_DELIVERY.size * DELIVERY_ZONE_SCALE
+	return Rect2(c - size / 2.0, size)
+
+
 static func delivery_zone() -> Rect2:
-	return _sc(D_DELIVERY) if d_layout() else CLASSIC_DELIVERY
+	return _sc(delivery_d()) if d_layout() else CLASSIC_DELIVERY
 
 
 static func player_start() -> Vector2:
