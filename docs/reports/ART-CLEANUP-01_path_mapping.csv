@@ -1,0 +1,183 @@
+기존_경로,제안_경로,구분,분류,정적_참조_파일수(res 경로),영향,근거
+art/cat_guide/guide.png,art/characters/keeper/guide/guide.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g01.png,art/characters/keeper/guide/tutorial/g01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g02.png,art/characters/keeper/guide/tutorial/g02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g03.png,art/characters/keeper/guide/tutorial/g03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g04.png,art/characters/keeper/guide/tutorial/g04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g05.png,art/characters/keeper/guide/tutorial/g05.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g06.png,art/characters/keeper/guide/tutorial/g06.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g07.png,art/characters/keeper/guide/tutorial/g07.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_guide/tutorial/g08.png,art/characters/keeper/guide/tutorial/g08.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/tutorial_guide_pose.gd
+art/cat_player/dash/player_down_dash_jump.png,art/characters/keeper/player/dash/player_down_dash_jump.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/dash/player_side_dash_jump.png,art/characters/keeper/player/dash/player_side_dash_jump.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/dash/player_up_dash_jump.png,art/characters/keeper/player/dash/player_up_dash_jump.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/magic/player_down_auto_pick.png,art/characters/keeper/player/magic/player_down_auto_pick.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/magic/player_down_auto_sort.png,art/characters/keeper/player/magic/player_down_auto_sort.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/magic/player_down_find_same.png,art/characters/keeper/player/magic/player_down_find_same.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/magic/player_down_time_stop.png,art/characters/keeper/player/magic/player_down_time_stop.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_down_idle.png,art/characters/keeper/player/walk/player_down_idle.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_down_walk_a.png,art/characters/keeper/player/walk/player_down_walk_a.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_down_walk_b.png,art/characters/keeper/player/walk/player_down_walk_b.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_side_idle.png,art/characters/keeper/player/walk/player_side_idle.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_side_walk_a.png,art/characters/keeper/player/walk/player_side_walk_a.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_side_walk_b.png,art/characters/keeper/player/walk/player_side_walk_b.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_up_idle.png,art/characters/keeper/player/walk/player_up_idle.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_up_walk_a.png,art/characters/keeper/player/walk/player_up_walk_a.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/cat_player/walk/player_up_walk_b.png,art/characters/keeper/player/walk/player_up_walk_b.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"걷기·점프·마법 시퀀스 디렉터리 로드 (player_controller.gd) (정적 검색 0건, 직접 확인"
+art/ending/epilogue/cut_01.png,art/illustrations/ending/epilogue/cut_01.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_epilogue_"
+art/ending/g00/cut_01.png,art/illustrations/ending/g00/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/g00/cut_02.png,art/illustrations/ending/g00/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/g00/cut_03.png,art/illustrations/ending/g00/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/g00/cut_04.png,art/illustrations/ending/g00/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h01/cut_01.png,art/illustrations/ending/h01/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h01/cut_02.png,art/illustrations/ending/h01/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h01/cut_03.png,art/illustrations/ending/h01/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h01/cut_04.png,art/illustrations/ending/h01/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h02/cut_01.png,art/illustrations/ending/h02/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h02/cut_02.png,art/illustrations/ending/h02/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h02/cut_03.png,art/illustrations/ending/h02/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h02/cut_04.png,art/illustrations/ending/h02/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h03/cut_01.png,art/illustrations/ending/h03/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h03/cut_02.png,art/illustrations/ending/h03/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h03/cut_03.png,art/illustrations/ending/h03/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h03/cut_04.png,art/illustrations/ending/h03/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h04/cut_01.png,art/illustrations/ending/h04/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h04/cut_02.png,art/illustrations/ending/h04/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h04/cut_03.png,art/illustrations/ending/h04/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h04/cut_04.png,art/illustrations/ending/h04/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h05/cut_01.png,art/illustrations/ending/h05/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h05/cut_02.png,art/illustrations/ending/h05/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h05/cut_03.png,art/illustrations/ending/h05/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/h05/cut_04.png,art/illustrations/ending/h05/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/n00/cut_01.png,art/illustrations/ending/n00/cut_01.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/n00/cut_02_normal.png,art/illustrations/ending/n00/cut_02_normal.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/n00/cut_02_special.png,art/illustrations/ending/n00/cut_02_special.png,이동(폴더),KEEP,3,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/n00/cut_03.png,art/illustrations/ending/n00/cut_03.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/n00/cut_04_normal.png,art/illustrations/ending/n00/cut_04_normal.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/n00/cut_04_special.png,art/illustrations/ending/n00/cut_04_special.png,이동(폴더),KEEP,3,정적 참조 갱신 · 파일 수 1,"정적 참조: data/endings/playback.json, tests/unit/test_ending_de"
+art/ending/t00/cut_01.png,art/illustrations/ending/t00/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_02.png,art/illustrations/ending/t00/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_03.png,art/illustrations/ending/t00/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_04.png,art/illustrations/ending/t00/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_05.png,art/illustrations/ending/t00/cut_05.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_06.png,art/illustrations/ending/t00/cut_06.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_07.png,art/illustrations/ending/t00/cut_07.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_08.png,art/illustrations/ending/t00/cut_08.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_09.png,art/illustrations/ending/t00/cut_09.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/ending/t00/cut_10.png,art/illustrations/ending/t00/cut_10.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/endings/playback.json
+art/floor/delivery_zone/closed.png,art/environment/floor/delivery_zone/closed.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/ui/inventory_window.gd, scripts/ui_dungeon/du"
+art/floor/delivery_zone/open.png,art/environment/floor/delivery_zone/open.png,이동(폴더),KEEP,2,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/ui/inventory_window.gd, scripts/ui_dungeon/du"
+art/floor/delivery_zone/open_gold.png,art/environment/floor/delivery_zone/open_gold.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ending/last_request_mode.gd
+art/floor/room/floor_b02_wood.png,art/environment/floor/room/floor_b02_wood.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/storage/storage_floor.gd
+art/main_bg/source/main_bg_provided.png,art/illustrations/background/source/main_bg_provided.png,이동(폴더),ARCHIVE-CANDIDATE,0,정적 참조 갱신 · 파일 수 1,"원본 제공본, 런타임 참조 0"
+art/main_menu/background/main_bg.png,art/ui/main_menu/background/main_bg.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/buttons/disabled.png,art/ui/main_menu/buttons/disabled.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/buttons/focus.png,art/ui/main_menu/buttons/focus.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/buttons/normal.png,art/ui/main_menu/buttons/normal.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/buttons/pressed.png,art/ui/main_menu/buttons/pressed.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/collection.png,art/ui/main_menu/items/collection.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/continue.png,art/ui/main_menu/items/continue.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/exit.png,art/ui/main_menu/items/exit.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/new_game.png,art/ui/main_menu/items/new_game.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/settings.png,art/ui/main_menu/items/settings.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/skill.png,art/ui/main_menu/items/skill.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/items/tutorial.png,art/ui/main_menu/items/tutorial.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"메인 메뉴 _texture 동적 조합 (main_menu.gd ART + path) (정적 검색 0건, 직접"
+art/main_menu/logo/logo_ko.png,art/ui/main_menu/logo/logo_ko.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_01.png,art/illustrations/prologue/cut_01.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_02.png,art/illustrations/prologue/cut_02.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_03.png,art/illustrations/prologue/cut_03.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_04.png,art/illustrations/prologue/cut_04.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_05a.png,art/illustrations/prologue/cut_05a.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_05b.png,art/illustrations/prologue/cut_05b.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/prologue/cut_06.png,art/illustrations/prologue/cut_06.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: data/prologue/timeline.json
+art/shelf/source/r02/overlay_A.png,art/environment/shelf/source/r02/overlay_A.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/r02/overlay_B.png,art/environment/shelf/source/r02/overlay_B.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/r02/overlay_C.png,art/environment/shelf/source/r02/overlay_C.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/r02/overlay_D.png,art/environment/shelf/source/r02/overlay_D.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/r02/overlay_E.png,art/environment/shelf/source/r02/overlay_E.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/r02/overlay_F.png,art/environment/shelf/source/r02/overlay_F.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/shelf/source/shelf_body_master.png,art/environment/shelf/source/shelf_body_master.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,"정적 참조: scripts/storage/storage_facility.gd, art/shelf/source"
+art/ui/augment_v22/common/keys.png,art/ui/augment/common/keys.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/common/refresh.png,art/ui/augment/common/refresh.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/common/reroll.png,art/ui/augment/common/reroll.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/common/skip.png,art/ui/augment/common/skip.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/common/sp.png,art/ui/augment/common/sp.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/common/title.png,art/ui/augment/common/title.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/growth_ui.gd
+art/ui/augment_v22/epic.png,art/ui/augment/epic.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/augment_offer_card.gd
+art/ui/augment_v22/icons/A01.png,art/ui/augment/icons/A01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A02.png,art/ui/augment/icons/A02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A03.png,art/ui/augment/icons/A03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A04.png,art/ui/augment/icons/A04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A05.png,art/ui/augment/icons/A05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A06.png,art/ui/augment/icons/A06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/A07.png,art/ui/augment/icons/A07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C01.png,art/ui/augment/icons/C01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C02.png,art/ui/augment/icons/C02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C03.png,art/ui/augment/icons/C03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C04.png,art/ui/augment/icons/C04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C05.png,art/ui/augment/icons/C05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C06.png,art/ui/augment/icons/C06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/C07.png,art/ui/augment/icons/C07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D01.png,art/ui/augment/icons/D01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D02.png,art/ui/augment/icons/D02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D03.png,art/ui/augment/icons/D03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D04.png,art/ui/augment/icons/D04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D05.png,art/ui/augment/icons/D05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D06.png,art/ui/augment/icons/D06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/D07.png,art/ui/augment/icons/D07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M01.png,art/ui/augment/icons/M01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M02.png,art/ui/augment/icons/M02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M03.png,art/ui/augment/icons/M03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M04.png,art/ui/augment/icons/M04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M05.png,art/ui/augment/icons/M05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M06.png,art/ui/augment/icons/M06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/M07.png,art/ui/augment/icons/M07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O01.png,art/ui/augment/icons/O01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O02.png,art/ui/augment/icons/O02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O03.png,art/ui/augment/icons/O03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O04.png,art/ui/augment/icons/O04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O05.png,art/ui/augment/icons/O05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O06.png,art/ui/augment/icons/O06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/O07.png,art/ui/augment/icons/O07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R01.png,art/ui/augment/icons/R01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R02.png,art/ui/augment/icons/R02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R03.png,art/ui/augment/icons/R03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R04.png,art/ui/augment/icons/R04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R05.png,art/ui/augment/icons/R05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R06.png,art/ui/augment/icons/R06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/icons/R07.png,art/ui/augment/icons/R07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"증강 id 동적 로드 (augment_offer_card.gd ICON_DIR + id) (정적 검색 0건,"
+art/ui/augment_v22/normal.png,art/ui/augment/normal.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/augment_offer_card.gd
+art/ui/augment_v22/rare.png,art/ui/augment/rare.png,이동(폴더),KEEP,1,정적 참조 갱신 · 파일 수 1,정적 참조: scripts/ui/augment_offer_card.gd
+art/ui/codex_ending/EPI.png,art/ui/codex/EPI.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/F01.png,art/ui/codex/F01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/F02.png,art/ui/codex/F02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/F03.png,art/ui/codex/F03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/F04.png,art/ui/codex/F04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/F05.png,art/ui/codex/F05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/G00.png,art/ui/codex/G00.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/H01.png,art/ui/codex/H01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/H02.png,art/ui/codex/H02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/H03.png,art/ui/codex/H03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/H04.png,art/ui/codex/H04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/H05.png,art/ui/codex/H05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/N00.png,art/ui/codex/N00.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/PRO.png,art/ui/codex/PRO.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/codex_ending/T00.png,art/ui/codex/T00.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,도감 키 동적 로드 (codex_panel.gd CODEX_ENDING_ICON_DIR + key) (정적 
+art/ui/dungeon_bar/bar_01.png,art/ui/dungeon/bar_01.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_02.png,art/ui/dungeon/bar_02.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_03.png,art/ui/dungeon/bar_03.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_04.png,art/ui/dungeon/bar_04.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_05.png,art/ui/dungeon/bar_05.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_06.png,art/ui/dungeon/bar_06.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_07.png,art/ui/dungeon/bar_07.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_08.png,art/ui/dungeon/bar_08.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_09.png,art/ui/dungeon/bar_09.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/dungeon_bar/bar_10.png,art/ui/dungeon/bar_10.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"bar_%02d.png 동적 로드 (dungeon_progress_bar.gd, 던전 1~10) (정적 검색"
+art/ui/magic_icon/icon_bag_light.png,art/ui/magic/icon_bag_light.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_floor_clear.png,art/ui/magic/icon_floor_clear.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_pickup_down.png,art/ui/magic/icon_pickup_down.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_pickup_range.png,art/ui/magic/icon_pickup_range.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_sp_gain.png,art/ui/magic/icon_sp_gain.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_sp_random.png,art/ui/magic/icon_sp_random.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_speed_down.png,art/ui/magic/icon_speed_down.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
+art/ui/magic_icon/icon_speed_up.png,art/ui/magic/icon_speed_up.png,이동(폴더),KEEP-DYN,0,동적 로드 경로 갱신 필요 · 파일 수 1,"효과 id 매핑 (magic_icon.gd 맵) (정적 검색 0건, 직접 확인)"
