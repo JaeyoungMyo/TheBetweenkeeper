@@ -55,17 +55,7 @@ rm -rf "$RUN" && mkdir -p "$RUN"
 tar --exclude=./.git --exclude=./.coverage-tools --exclude=./coverage-out --exclude=./reports -cf - . | tar -xf - -C "$RUN" || fail "사본 생성"
 mkdir -p "$RUN/addons"
 cp -r "$TOOLS/gdUnit4/addons/gdUnit4" "$RUN/addons/" && cp -r "$TOOLS/gdunit4_coverage" "$RUN/addons/" || fail "애드온 배치"
-python3 - "$RUN/project.godot" <<'PY' || fail "사본 project.godot 설정"
-import sys
-p = sys.argv[1]
-s = open(p, encoding="utf-8").read()
-s += ('\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", '
-      '"res://addons/gdunit4_coverage/plugin.cfg")\n\n[gdunit4_coverage]\n\n'
-      'filter/include_paths=PackedStringArray("res://autoload/", "res://scripts/")\n'
-      'filter/exclude_paths=PackedStringArray("res://addons/gdUnit4/", "res://addons/gdunit4_coverage/", "res://tests/")\n'
-      'export/lcov_path="res://coverage-run.lcov"\n')
-open(p, "w", encoding="utf-8").write(s)
-PY
+python3 tools/coverage_prepare.py "$RUN/project.godot" || fail "사본 project.godot 설정"
 
 GODOT_ABS="$(pwd)/$GODOT"
 "$GODOT_ABS" --headless --path "$RUN" --import >/dev/null 2>&1 || true
