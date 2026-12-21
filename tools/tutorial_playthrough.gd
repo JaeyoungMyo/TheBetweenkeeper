@@ -6,6 +6,9 @@ extends SceneTree
 # 튜토리얼 자동 플레이: 메인 메뉴에서 튜토리얼 버튼을 마우스로 누르고, 키 · 마우스 끌기만으로 끝까지 진행한다
 # TUTORIAL_ALT=1은 회복약을 별도로 꺼내고 마지막에 시작 버튼을 클릭한다.
 var alternate := OS.get_environment("TUTORIAL_ALT") == "1"
+## HL_CHECK=1: 긴급 요청 (8 · 9단계) · 마을 판매 (11단계) 에서 7초 무입력 뒤 강조 링이 실제 아이템 칸 가운데에 있는지 확인하고 캡처한다 (FIX-02-R01 P04)
+var hl := OS.get_environment("HL_CHECK") == "1"
+var hl_fail := 0
 var out := ""
 var room = null
 var shots := 0
@@ -251,6 +254,98 @@ func deliver_all() -> void:
 	await close_window()
 
 
+# ---------- HL_CHECK: 강조 위치 실화면 검증 ----------
+
+## 무입력 대기. 검증 동안 요청 제한 시간으로 실패 경로가 끼어들지 않게 남은 시간만 유지한다 (강조 판정과 무관)
+func hl_idle(sec: float) -> void:
+	var dm = root.get_node("DungeonManager")
+	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < end:
+		if dm.quests.quest != null:
+			dm.quests.quest.remaining = 999.0
+		await process_frame
+
+
+## 7초 무입력 뒤에도 링이 없으면 최대 6초 더 기다린다 (무입력 6초 정책: 대기 중 상태 변화가 있으면 타이머가 다시 시작된다). 걸린 시간 · 상태 변화를 남긴다
+func hl_wait_ring() -> void:
+	var t := Time.get_ticks_msec()
+	var sig: String = room._state()
+	var changes := []
+	var dm = root.get_node("DungeonManager")
+	while Time.get_ticks_msec() - t < 13000:
+		if dm.quests.quest != null:
+			dm.quests.quest.remaining = 999.0
+		var now: String = room._state()
+		if now != sig:
+			changes.append("%.1fs %s" % [(Time.get_ticks_msec() - t) / 1000.0, now])
+			sig = now
+		if Time.get_ticks_msec() - t >= 7000 and room._target_ring.visible:
+			break
+		await process_frame
+	log_("HL ring wait %.1fs idle=%.1f state_changes=%s" % [(Time.get_ticks_msec() - t) / 1000.0, room._idle, changes])
+
+
+## 회복약이 보이는 칸 (area: shelf · bag). 없으면 null
+func hl_potion_cell(area: String):
+	for id in IM().items:
+		if IM().items[id].data.item_id == "potion_hp":
+			var c = room.inventory.visible_cell_of(id, area)
+			if c != null:
+				return c
+	return null
+
+
+func hl_report(tag: String, res: String) -> void:
+	var img := root.get_viewport().get_texture().get_image()  # 이름은 실제 캡처 크기 (창 크기 덮어쓰기와 무관)
+	var name := "hl_%s_%dx%d" % [tag, img.get_width(), img.get_height()]
+	img.save_png(out + "/%s.png" % name)
+	if res == "":
+		log_("HL %s PASS step=%d" % [name, room._step])
+	else:
+		hl_fail += 1
+		log_("HL %s FAIL step=%d %s" % [name, room._step, res])
+
+
+## 링 가운데가 칸 가운데와 1px 안이면 통과
+func hl_ring_on(cell) -> String:
+	if cell == null:
+		return "no visible potion cell"
+	if not room._target_ring.visible:
+		return "ring hidden"
+	var c: Vector2 = room._target_ring.position + room._target_ring.size * 0.5
+	var e: Vector2 = cell.get_global_rect().get_center()
+	return "" if c.distance_to(e) < 1.0 else "ring %s != cell %s" % [c, e]
+
+
+func hl_hidden() -> String:
+	return "" if not room._target_ring.visible else "ring still visible"
+
+
+## 선반 대상 → 창 닫기 (제거) → 다시 열기 (갱신) → 보자기로 옮긴 뒤 실제 전달구역 열림 (보자기 대상)
+func hl_shelf_then_bag(prefix: String, with_toggle: bool) -> void:
+	await walk_to(shelf_front(), 6.0)
+	await open_window()
+	await hl_wait_ring()
+	hl_report(prefix + "_shelf", hl_ring_on(hl_potion_cell("shelf")))
+	if with_toggle:
+		await close_window()
+		await frames(5)
+		hl_report(prefix + "_ui_close", hl_hidden())
+		await open_window()
+		await hl_wait_ring()
+		hl_report(prefix + "_ui_reopen", hl_ring_on(hl_potion_cell("shelf")))
+	await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp" and not IM().carried_ids.has(it.instance_id))
+	await frames(5)
+	await close_window()
+	await walk_to(zone_center(), 10.0)
+	await open_window()
+	await hl_wait_ring()
+	var res := hl_ring_on(hl_potion_cell("bag"))
+	if res == "" and not (room.inventory.mode == InventoryMode.Mode.ZONE and room.inventory.zone_is_open()):
+		res = "delivery zone window not open (mode=%s open=%s)" % [room.inventory.mode, room.inventory.zone_is_open()]
+	hl_report(prefix + "_bag_zone", res)
+
+
 func _run() -> void:
 	out = OS.get_environment("OUT")
 	t0 = Time.get_ticks_msec()
@@ -310,6 +405,8 @@ func _run() -> void:
 	var done: bool = root.get_node("SaveService").tutorial_done_saved()
 	var caption: String = current_scene._tutorial_button.text if returned else ""
 	log_("final scene: %s  tutorial_done=%s  button=%s" % [current_scene.scene_file_path if current_scene else "?", done, caption])
+	if hl:
+		log_("HL SUMMARY failures=%d" % hl_fail)
 	quit(0 if returned and done and "✔" in caption and stuck_count == 0 else 1)
 
 
@@ -336,32 +433,45 @@ func act(s: int) -> void:
 		5:
 			await key(KEY_E)
 		6:
+			# FIX-02-R01 P01: 남은 아이템은 선반이 아니라 보자기에 모두 넣는다
 			for it in room.tutorial_items:
 				if it.state == ItemInstance.State.INCOMING and not IM().carried_ids.has(it.instance_id):
 					await pick(it)
-			await store_all_carried()
 		7:
-			# 다중 선택은 선택 사항 (R03 D2): 안내 뒤 다음으로 그냥 넘어간다
-			await frames(10)
-			if alternate:
-				await click(center(room._guide_button))
-			else:
-				await key(KEY_ENTER)
+			# FIX-02 P02: 다중 선택 묶음 이동은 필수. 보자기에서 두 개를 클릭으로 고른 뒤 선반 칸에 한꺼번에 끌어 놓는다
+			await walk_to(shelf_front(), 6.0)
+			await open_window()
+			var inv7 = room.inventory
+			var picks: Array = IM().carried_ids.slice(0, 2)
+			for pid in picks:
+				await click(center(inv7._slot_of(pid)))
+			await drag(center(inv7._slot_of(picks[0])), center(inv7._shelf_row(free_row())))
 		8:
-			await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
+			if hl:
+				await hl_shelf_then_bag("urgent", true)
+			else:
+				await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
 		9:
 			await deliver_all()
+			if hl:
+				await frames(10)
+				hl_report("urgent_done_removed", hl_hidden())
 		10:
 			await close_window()
 			# 잠든 동안 아무것도 안 해도 넘어가야 한다
 		11:
 			await frames(30)
+			if hl:
+				await hl_shelf_then_bag("sell", false)
 			var sl: Dictionary = room._ui.village.sell_list.duplicate()
 			log_("sell list %s" % [sl])
 			for cat in sl.keys():
 				for n in int(sl[cat]):
 					await take_from_shelf(func(it) -> bool: return VillageRules.sell_key(room._ui.village.config, it) == cat and not IM().carried_ids.has(it.instance_id))
 			await deliver_all()
+			if hl:
+				await frames(10)
+				hl_report("sell_done_removed", hl_hidden())
 		12:
 			await frames(10)
 			if alternate:
