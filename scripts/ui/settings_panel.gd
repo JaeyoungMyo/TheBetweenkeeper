@@ -42,6 +42,10 @@ const PREVIEW_INTERVAL := 1.0
 const DISPLAY_MODE_NAMES := ["창 모드", "전체 화면", "테두리 없는 창"]
 const SCREEN_KEYS := ["display_mode", "window_size"]
 const VOLUME_KEYS := ["master_volume", "bgm_volume", "sfx_volume"]
+## PLAY-SETTINGS-R03 P01: 음량 조절 항목에 포커스가 있을 때 A · 왼쪽 (-5), D · 오른쪽 (+5)
+const VOLUME_STEP := 5
+const VOLUME_DOWN_KEYS := [KEY_A, KEY_LEFT]
+const VOLUME_UP_KEYS := [KEY_D, KEY_RIGHT]
 const FPS_LABELS := ["30", "60", "120", "144", "무제한"]
 const SIDE_TEXT := [
 	["화면 설정", "게임 화면의 표시 방식을 설정할 수 있습니다."],
@@ -93,6 +97,8 @@ var _screen_pending := false
 var _screen_prev: Dictionary = {}
 var _asking_close := false
 var _close_after_confirm := false
+## PLAY-SETTINGS-R03 P03: ESC 첫 입력으로 변경을 취소한 상태. 다시 ESC 를 누르면 버리고 닫는다. 값을 바꾸면 풀린다
+var _esc_armed := false
 # PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 의 포커스 진입 · 복구
 var _modal_was_active := false
 var _focus_before_modal: Control = null
@@ -363,6 +369,7 @@ func _build_sound(page: Control) -> void:
 		slider.size = Vector2(440, 30)
 		slider.value_changed.connect(func(v: float) -> void:
 			_draft[key] = v / 100.0
+			_esc_armed = false
 			_preview_volumes()
 			_refresh())
 		_style_slider(slider)
@@ -645,6 +652,7 @@ func show_panel() -> void:
 	_stop_preview()
 	_asking_close = false
 	_screen_pending = false
+	_esc_armed = false
 	_draft = SettingsService.saved_values()
 	_set_status("", Color.WHITE)
 	_select_tab(TAB_DISPLAY)
@@ -675,6 +683,7 @@ func screen_confirm_pending() -> bool:
 
 func set_draft_value(key: String, value: Variant) -> void:
 	_draft[key] = value
+	_esc_armed = false
 	_set_status("", Color.WHITE)
 	_refresh()
 
@@ -694,6 +703,7 @@ func reset_defaults() -> void:
 			return
 	for k in keys:
 		_draft[k] = d[k]
+	_esc_armed = false
 	if _tab == TAB_SOUND:
 		_preview_volumes()
 	_set_status("", Color.WHITE)
@@ -774,6 +784,22 @@ func _reject_screen(_timeout: bool) -> void:
 func _end_screen_wait() -> void:
 	_screen_timer.stop()
 	_screen_pending = false
+
+
+## PLAY-SETTINGS-R03 P03: ESC. 첫 입력은 변경 취소 (창 유지), 두 번째 입력은 버리고 닫기. 바꾼 값이 없으면 바로 닫는다
+func _on_esc_pressed() -> void:
+	if _esc_armed or not (is_dirty() or _screen_pending):
+		discard_and_close()
+		return
+	if _screen_pending:
+		_reject_screen(false)
+	_asking_close = false
+	_stop_preview()
+	_draft = SettingsService.saved_values()
+	SettingsService.revert_to_saved()
+	_esc_armed = true
+	_set_status(tr("변경 사항을 취소했어요. 한 번 더 누르면 닫아요"), WARN)
+	_refresh()
 
 
 ## 취소 · ESC: 변경이 없으면 바로 닫고, 있으면 닫기 확인을 묻는다 (화면 확인 중이면 먼저 되돌린다)
@@ -1084,6 +1110,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if not visible or not (event is InputEventKey) or not event.pressed:
 		return
+	# PLAY-SETTINGS-R03 P01: 음량 조절 항목에 포커스가 있으면 A · D · 좌우 방향키로 5씩 조절 (0~100, 키 반복 포함)
+	var volume := _focused_volume_slider()
+	if volume != null and not _modal_active() and (VOLUME_DOWN_KEYS + VOLUME_UP_KEYS).has(event.keycode):
+		var dir := -1 if VOLUME_DOWN_KEYS.has(event.keycode) else 1
+		volume.value = clampf(volume.value + dir * VOLUME_STEP, volume.min_value, volume.max_value)
+		get_viewport().set_input_as_handled()
+		return
 	# PLAY-FIX-02-P02: 설정창 활성 중 WASD · 방향키는 포커스 이동 · 슬라이더 · 선택 목록 값 변경 · 뒤쪽 게임 이동 어디에도 전달하지 않는다.
 	# GUI 포커스 처리보다 먼저 소비하므로 전역 InputMap (P20) 은 건드리지 않는다. 키 반복 (echo) 도 막는다
 	if NAV_BLOCK_KEYS.has(event.keycode):
@@ -1109,7 +1142,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		if _screen_pending:
-			_reject_screen(false)  # 화면 확인 중 ESC 는 되돌리기
-		else:
-			request_close()
+		# PLAY-SETTINGS-R03 P03: 길게 누르는 입력 반복 (echo) 은 무시한다. 한 번의 입력에 창이 연달아 닫히지 않게
+		if event is InputEventKey and event.echo:
+			return
+		_on_esc_pressed()
+
+
+## PLAY-SETTINGS-R03 P01: 포커스가 있는 음량 조절 슬라이더 (보이는 상태에서만)
+func _focused_volume_slider() -> HSlider:
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner == null:
+		return null
+	for key in VOLUME_KEYS:
+		if _sliders.has(key) and _sliders[key] == owner and owner.is_visible_in_tree():
+			return owner
+	return null

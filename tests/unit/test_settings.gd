@@ -579,7 +579,7 @@ func test_q07_esc_and_ctrl_tab_reach_the_panel() -> void:
 	panel.show_panel()
 	panel.set_draft_value("sfx_volume", 0.5)
 	panel.get_viewport().push_input(esc)
-	expect(panel.visible and panel.confirm_visible(), "Q07: ESC on a dirty panel asks before closing")
+	expect(panel.visible and not panel.confirm_visible() and not panel.is_dirty(), "Q07: first ESC on a dirty panel cancels the changes and keeps the panel open")
 	panel.cancel()
 	panel.show_panel()
 	var tab := InputEventKey.new()

@@ -67,7 +67,8 @@ func test_arrows_do_not_change_slider_value() -> void:
 	if slider == null:
 		panel.queue_free()
 		return
-	for k in BLOCKED_KEYS:
+	# PLAY-SETTINGS-R03 P01: A · D · 좌우는 음량 조절 (테스트 아래 별도 검증). 위 · 아래 · W · S 는 여전히 막는다
+	for k in [KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
 		slider.grab_focus()
 		var before := slider.value
 		_press_all(vp, [k])
@@ -220,4 +221,64 @@ func test_modal_restore_falls_back_when_target_locked() -> void:
 	panel.request_close()
 	expect(vp.gui_get_focus_owner() == panel.focused_tab_first(), "invalid pre-modal target falls back to the tab's first control")
 	panel.discard_and_close()
+	panel.queue_free()
+
+
+# PLAY-SETTINGS-R03 P01: 음량 조절 항목 포커스 중 A·D·좌우 방향키로 5씩 조절 (0~100)
+func test_volume_keys_step_five_on_focused_slider() -> void:
+	var panel := _panel(1)
+	var vp := panel.get_viewport()
+	panel.set_draft_value("master_volume", 0.5)
+	panel._sliders["master_volume"].grab_focus()
+	_press_all(vp, [KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.55), "D raises volume by 5")
+	_press_all(vp, [KEY_RIGHT])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.6), "Right raises volume by 5")
+	_press_all(vp, [KEY_A, KEY_LEFT, KEY_LEFT])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.45), "A and Left lower volume by 5")
+	expect(vp.gui_get_focus_owner() == panel._sliders["master_volume"], "volume keys keep focus on the slider")
+	panel.set_draft_value("master_volume", 0.02)
+	_press_all(vp, [KEY_A, KEY_A])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.0), "volume clamps at 0")
+	panel.set_draft_value("master_volume", 0.98)
+	_press_all(vp, [KEY_D, KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 1.0), "volume clamps at 100")
+	panel.queue_free()
+
+
+func test_volume_keys_ignored_when_slider_not_focused() -> void:
+	var panel := _panel(0)
+	var vp := panel.get_viewport()
+	panel.set_draft_value("master_volume", 0.5)
+	_press_all(vp, [KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.5), "D does nothing off the volume slider")
+	panel.queue_free()
+
+
+# PLAY-SETTINGS-R03 P03: 첫 ESC 는 변경 취소 (창 유지), 두 번째 ESC 는 버리고 닫기. 길게 누르기 (echo) 는 한 번으로 친다
+func test_esc_first_cancels_second_closes() -> void:
+	var panel := _panel(1)
+	var saved: float = float(SettingsService.saved_values()["master_volume"])
+	panel.set_draft_value("master_volume", 0.9 if not is_equal_approx(saved, 0.9) else 0.8)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(panel.visible, "first ESC keeps the panel open")
+	expect(not panel.is_dirty(), "first ESC restores the saved values")
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), saved), "first ESC restores the volume")
+	var held := _key(KEY_ESCAPE)
+	held.echo = true
+	panel._unhandled_input(held)
+	expect(panel.visible, "held ESC repeat does not close the panel")
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(not panel.visible, "second ESC closes the panel")
+	panel.queue_free()
+
+
+func test_esc_state_resets_after_new_change() -> void:
+	var panel := _panel(1)
+	var saved: float = float(SettingsService.saved_values()["master_volume"])
+	panel.set_draft_value("master_volume", 0.9 if not is_equal_approx(saved, 0.9) else 0.8)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	panel.set_draft_value("master_volume", 0.7)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(panel.visible, "ESC after a new change cancels again instead of closing")
 	panel.queue_free()
