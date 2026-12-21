@@ -414,6 +414,9 @@ const MOUSE_ROWS := [
 	{"title": "드래그", "color": Color(0.75, 0.70, 0.95), "lines": [
 		"고른 아이템을 끌어서 다른 칸으로 옮기기",
 	]},
+	{"title": "우클릭", "color": Color(0.55, 0.85, 0.75), "lines": [
+		"보자기 열기 / 닫기",
+	]},
 ]
 
 
@@ -430,10 +433,13 @@ func _build_controls(page: Control) -> void:
 	mouse.position = Vector2(34, 334)
 	mouse.size = Vector2(72, 92)
 	page.add_child(mouse)
-	var x := 146.0
-	for col in MOUSE_ROWS:
+	for idx in MOUSE_ROWS.size():
+		var col: Dictionary = MOUSE_ROWS[idx]
+		# 좌클릭 (왼쪽 열), 드래그 (오른쪽 열 위), 우클릭 (오른쪽 열 아래, 보자기 열기 · 닫기, FIX-01 P01)
+		var x := 146.0 if idx == 0 else 606.0
+		var y := 404.0 if idx == 2 else 334.0
 		var chip := Panel.new()
-		chip.position = Vector2(x, 334)
+		chip.position = Vector2(x, y)
 		chip.size = Vector2(118, 34)
 		chip.add_theme_stylebox_override("panel", _panel_style(col["color"], 2, Color(0.14, 0.10, 0.22), 17))
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -444,7 +450,7 @@ func _build_controls(page: Control) -> void:
 		chip_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip.add_child(chip_text)
 		var lines := _label("", 14, TEXT)
-		lines.position = Vector2(x, 376)
+		lines.position = Vector2(x, y + 42.0)
 		lines.size = Vector2(440 if col["title"] == "좌클릭" else 270, 60)
 		var bullets: Array[String] = []
 		for line in col["lines"]:
@@ -452,7 +458,6 @@ func _build_controls(page: Control) -> void:
 		lines.text = "\n".join(bullets)
 		lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		page.add_child(lines)
-		x += 460.0
 	var wasd := _label(tr("이동은 WASD와 방향키를 모두 지원합니다."), 15, GOLD)
 	wasd.position = Vector2(616, 296)
 	wasd.size = Vector2(262, 50)

@@ -1298,12 +1298,14 @@ func _announce(text: String, color: Color) -> void:
 	var banner := Label.new()
 	_banner = banner
 	banner.text = text
-	banner.add_theme_font_size_override("font_size", 36)
+	# TUT-V3-01-FIX-01 P02: 튜토리얼은 상단 목표판 (y 8~58) 아래로 내리고 글자를 줄여 목표판에 가려지지 않게 한다
+	var in_tutorial := tutorial_mode
+	banner.add_theme_font_size_override("font_size", 30 if in_tutorial else 36)
 	banner.add_theme_color_override("font_color", color)
 	banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	banner.add_theme_constant_override("outline_size", 6)
 	# 방 위쪽 벽(y 90) 위, 화면 가로 가운데
-	banner.position = Vector2(0, 44)
+	banner.position = Vector2(0, 60 if in_tutorial else 44)
 	banner.size = Vector2(1280, 0)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE

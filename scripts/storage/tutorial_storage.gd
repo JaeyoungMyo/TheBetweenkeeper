@@ -1048,6 +1048,15 @@ func _build_goal_banner() -> void:
 	_target_arrow.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
 	_target_arrow.visible = false
 	_goal_layer.add_child(_target_arrow)
+	# FIX-01 P03: 일시정지 · 메뉴가 열리면 힌트 링 · 화살표를 숨긴다. 이 감시자는 정지 중에도 돈다 (튜토리얼 노드 자체는 정지)
+	var pause_watch := Timer.new()
+	pause_watch.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_watch.wait_time = 0.05
+	pause_watch.timeout.connect(func() -> void:
+		if get_tree().paused:
+			_hide_target())
+	add_child(pause_watch)
+	pause_watch.start()
 
 
 ## 목표 문구: 단계 첫 줄 (굵은 글씨 표시 제거, 60자 이내)
