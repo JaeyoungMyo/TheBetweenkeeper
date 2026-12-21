@@ -7434,8 +7434,3 @@ git diff --check 실행.
 - 점검: `art/shelf` (본체 원화 · r02 오버레이 6종 사용 중), `art/cat_player` (walk · dash · magic 전부 player_controller.gd 가 로드), `art/cat_guide/tutorial/g01~g08` 와 `guide.png` (tutorial_guide_pose.gd 사용) 는 참조 있음 → 유지.
 - 삭제: `art/cat_guide/source/guide_ref.png`, `art/cat_guide/source/guide_green_ref.png` (코드 · 씬 · 문서 참조 0, 가이드 그림 제작 원본). git 이력에 남음.
 - 유지: `art/shelf/License.txt` (라이선스 기록). 코드 변경 없음, 테스트 미실행.
-
-## 2026-12-21 아트 중복 · 라이선스 정리 (사용자 요청)
-- 메인 배경은 `art/main_menu/background/main_bg.png` 만 사용 (main_menu.gd). `art/main_bg/` 폴더 (main_bg.png, main_bg_provided.png, placeholder_procedural.png) 는 코드 참조 0 → 삭제.
-- `art/shelf/License.txt` 삭제 (직접 제작물, 라이선스 없음).
-- 코드 변경 없음, 테스트 미실행.
