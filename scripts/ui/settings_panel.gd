@@ -93,6 +93,9 @@ var _screen_pending := false
 var _screen_prev: Dictionary = {}
 var _asking_close := false
 var _close_after_confirm := false
+# PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 의 포커스 진입 · 복구
+var _modal_was_active := false
+var _focus_before_modal: Control = null
 
 
 func _ready() -> void:
@@ -843,6 +846,53 @@ func _select_tab(i: int) -> void:
 			_focus_tab(i)
 
 
+## PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 동안 포커스는 하단 버튼 안에서만 돈다.
+## 진입 시 기존 포커스를 기억하고 안전한 버튼 (돌아가기 · 되돌리기 · 취소) 으로 옮기며, 끝나면 기억한 곳으로 되돌린다
+func _modal_active() -> bool:
+	return _asking_close or _screen_pending
+
+
+func _is_bottom_button(c: Control) -> bool:
+	return c != null and (c == _reset_button or c == _cancel_button or c == _apply_button)
+
+
+func _modal_buttons() -> Array:
+	var out: Array = []
+	for b: Button in [_reset_button, _cancel_button, _apply_button]:
+		if b.visible and not b.disabled:
+			out.append(b)
+	return out
+
+
+func _can_hold_focus(c: Control) -> bool:
+	return is_instance_valid(c) and c.is_visible_in_tree() and c.focus_mode != Control.FOCUS_NONE and c.get("disabled") != true
+
+
+func _sync_modal_focus() -> void:
+	var active := _modal_active()
+	if active and not _modal_was_active:
+		var owner := get_viewport().gui_get_focus_owner()
+		_focus_before_modal = null if _is_bottom_button(owner) else owner
+		var first: Button = _reset_button if _reset_button.visible else _cancel_button
+		first.grab_focus()
+	elif not active and _modal_was_active:
+		var target := _focus_before_modal
+		_focus_before_modal = null
+		if not _can_hold_focus(target):
+			target = focused_tab_first()
+		target.grab_focus()
+	_modal_was_active = active
+
+
+func _cycle_modal_focus(step: int) -> void:
+	var buttons := _modal_buttons()
+	if buttons.is_empty():
+		return
+	var idx := buttons.find(get_viewport().gui_get_focus_owner())
+	var next_i := posmod(idx + step, buttons.size()) if idx >= 0 else (0 if step > 0 else buttons.size() - 1)
+	buttons[next_i].grab_focus()
+
+
 func _focus_tab(i: int) -> void:
 	if _display_mode == null:
 		return
@@ -880,6 +930,7 @@ func _refresh() -> void:
 		_cancel_button.disabled = false
 		if _status.text == "" and is_dirty():
 			_set_status(tr("적용하지 않은 변경 있음"), WARN)
+	_sync_modal_focus()
 	# 화면 탭
 	_display_mode.select(int(_draft["display_mode"]))
 	var windowed := SettingsService.uses_window_size(int(_draft["display_mode"]))
@@ -890,10 +941,16 @@ func _refresh() -> void:
 	_vsync_on.set_pressed_no_signal(bool(_draft["vsync"]))
 	_vsync_off.set_pressed_no_signal(not bool(_draft["vsync"]))
 	var locked := bool(_draft["vsync"])
+	# PLAY-FIX-02-P01: 비활성 (disabled) 버튼도 grab_focus · Tab 으로 포커스를 받는다. 순회에서 빼려면 포커스 모드를 끈다.
+	# 포커스를 든 FPS 버튼이 잠기면 VSync 버튼으로 옮긴다
+	var owner := get_viewport().gui_get_focus_owner()
+	if locked and owner != null and _fps_buttons.has(owner):
+		_vsync_on.grab_focus()
 	for i in _fps_buttons.size():
 		var b: Button = _fps_buttons[i]
 		b.set_pressed_no_signal(SettingsService.FPS_CHOICES[i] == int(_draft["max_fps"]))
 		b.disabled = locked
+		b.focus_mode = Control.FOCUS_NONE if locked else Control.FOCUS_ALL
 	_language.select(SettingsService.LANGUAGES.find(_draft["language"]))
 	_lock_note.text = _lock_text()
 	# 사운드 탭
@@ -959,6 +1016,8 @@ func _close() -> void:
 	_screen_timer.stop()
 	_screen_pending = false
 	_asking_close = false
+	_modal_was_active = false
+	_focus_before_modal = null
 	closed_frame = Engine.get_process_frames()
 	closed_by_esc_frame = closed_frame
 	hide()
@@ -988,10 +1047,15 @@ func _input(event: InputEvent) -> void:
 	if NAV_BLOCK_KEYS.has(event.keycode):
 		get_viewport().set_input_as_handled()
 		return
+	# PLAY-FIX-02-P02: 확인 중 Tab · Shift+Tab 은 하단 버튼 안에서만 돈다 (뒤쪽 설정창으로 넘어가지 않는다)
+	if event.keycode == KEY_TAB and _modal_active():
+		_cycle_modal_focus(-1 if event.shift_pressed else 1)
+		get_viewport().set_input_as_handled()
+		return
 	if event.echo:
 		return
 	# Ctrl+Tab · Ctrl+Shift+Tab: 탭 전환. 확인 중에는 막는다
-	if event.keycode == KEY_TAB and event.ctrl_pressed and not _asking_close and not _screen_pending:
+	if event.keycode == KEY_TAB and event.ctrl_pressed and not _modal_active():
 		next_tab(-1 if event.shift_pressed else 1)
 		get_viewport().set_input_as_handled()
 
