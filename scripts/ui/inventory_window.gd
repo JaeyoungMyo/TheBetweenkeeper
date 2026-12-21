@@ -546,6 +546,14 @@ func _slot_of(id: int) -> ItemSlot:
 	return null
 
 
+## 지금 화면에 보이는 아이템 칸 (area: "bag" · "shelf" · "zone"). 튜토리얼 대상 강조용. 없으면 null
+func visible_cell_of(id: int, area: String) -> ItemSlot:
+	for s: ItemSlot in _all_slots():
+		if s.item_id == id and s.target.get_slice(":", 0) == area and s.is_visible_in_tree():
+			return s
+	return null
+
+
 func _fx_icon(id: int, size_px: float) -> TextureRect:
 	var icon := TextureRect.new()
 	icon.name = "Fx%d" % id

@@ -55,8 +55,7 @@ var _react_left := 0.0
 var _first_store_done := false  # 첫 선반 적재 성공 (1회)
 var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복 표시 차단)
 const REACT_HOLD_SEC := 2.4
-const SLEEP_CLEAN_SEC := 30.0  # 수면 정리 시간 (개발자 위임 값): 정리할 물건이 남아 있을 때
-const SLEEP_REST_SEC := 1.5  # 수면 짧은 휴식 (개발자 위임 값): 정리가 이미 끝났거나 끝나면 이 시간 뒤 마을
+const TUT_REST_SEC := 30.0  # 튜토리얼 용사 휴식 시간 (FIX-02 P03, 대표 확정): 정리 여부와 상관없이 30초 고정. 본편 던전 휴식은 건드리지 않는다
 const IDLE_KEY_SEC := 3.0  # 3초 조작법 (하단 대화창 문구 · 키캡)
 const IDLE_PULSE_SEC := 6.0  # 6초 대상 강조 (노란 링)
 const IDLE_HINT_SEC := 9.0  # 9초 구체적 해결 (화살표)
@@ -69,6 +68,15 @@ var _hint_shown := false
 var _target_ring: Panel
 var _target_arrow: Label
 var _target_kind := ""  # 현재 단계가 필요로 하는 물품 종류 (단계의 "target" 값)
+var _multi_moves := 0  # FIX-02 P02: 현재 단계에서 2개 이상을 한 번에 옮긴 횟수 (단계 진입 때 0으로 되돌린다)
+
+
+## FIX-02 P02: 고른 아이템 2개 이상을 한 번에 옮기면 다중 이동 교육을 수행한 것으로 센다. 옮긴 내용은 기존 규칙 그대로
+func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
+	var r := super(target, data)
+	if (data["ids"] as Array).size() >= 2 and int(r.get("moved", 0)) >= 2:
+		_multi_moves += 1
+	return r
 
 
 func _initial_shelf_count() -> int:
@@ -120,7 +128,7 @@ const TUT_GOAL_TEXTS := [
 	"선반 열기",
 	"아이템을 선반에 정리하기",
 	"선반 닫기",
-	"남은 아이템 정리하기",
+	"남은 아이템 모두 선반에 정리하기",
 	"선반에서 아이템 꺼내기",
 	"긴급 요청 물품 꺼내기",
 	"회복약 전달하기",
@@ -352,7 +360,8 @@ func _build_steps() -> Array:
 	s.append({"text_bottom": "[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "keys": "e", "text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
 	s.append({"text_bottom": "나머지도 같은 방법으로 넣어 보자냥!", "keys": "", "text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
-	s.append({"text": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! 선택 사항이라 그냥 넘어가도 된다냥.", "info": true})  # TUT-V3-01-P05-R03 D2: 다중 선택은 선택 사항 (강제 아님, 회복약 확보는 긴급 단계가 보장)
+	# FIX-02 P02: 다중 선택 묶음 이동은 필수 교육 (이전 TUT-V3-01-P05-R03 D2 선택 사항 처리를 대표 지시로 번복). 2개 이상을 한 번에 옮겨야 다음 단계
+	s.append({"text": "여러 아이템을 골라 한 번에 옮겨 보자냥! 클릭으로 여러 개를 고른 뒤 한꺼번에 끌어 놓으면 된다냥.", "enter": func() -> void: _multi_moves = 0, "check": func() -> bool: return _multi_moves > 0})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text_bottom": "긴급 요청 회복약을 보자기로 꺼내 보자냥!", "keys": "", "hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 창을 열고 끌어 넣자냥!", "keys": "e", "text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
@@ -382,8 +391,8 @@ const BOTTOM_COPY := [
 	{"text_bottom": "선반을 열어 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 앞에서 [b]E[/b] 로 열어 보자냥!", "h9": "선반 바로 앞에서 [b]E[/b] 를 눌러 보자냥!"},
 	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "drag", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
 	{"text_bottom": "선반 창을 닫아 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 창을 닫으면 다시 움직일 수 있다냥!", "h9": "[b]E[/b] 를 눌러 창을 닫자냥!"},
-	{"text_bottom": "나머지 아이템도 정리해 보자냥!", "keys": "", "dyn": "s07"},
-	{"text_bottom": "여러 아이템을 골라 한 번에 옮길 수도 있다냥! (선택 사항)", "keys": ""},
+	{"text_bottom": "남은 아이템을 모두 선반에 정리해 보자냥!", "keys": "", "dyn": "s07"},
+	{"text_bottom": "여러 아이템을 골라 한 번에 옮겨 보자냥!", "keys": "drag", "h3": "아이템을 클릭해 여러 개 골라 보자냥!", "h6": "고른 아이템을 한꺼번에 끌어 보자냥!", "h9": "고른 아이템을 빈칸 위에 놓아 보자냥!"},
 	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "drag", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
 	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "keys_open": "drag", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
 	{"text_bottom": "용사님이 잠들었다냥. 준비되면 시간을 보내자냥!", "keys": "enter"},
@@ -408,7 +417,6 @@ func _process(delta: float) -> void:
 	_freeze_timers()
 	_apply_hud()
 	_update_first_item_highlight()
-	_tick_sleep_progress()
 	if _pose == "G07" and DungeonManager.flow.state != DungeonFlow.State.SLEEP:
 		_set_pose("G01")  # 수면이 끝나면 졸림 연출을 멈춘다
 	if not _first_store_done and _stored_count() >= 1:
@@ -772,7 +780,7 @@ func _end_tutorial_village() -> void:
 
 func _start_sleep() -> void:
 	DungeonManager.flow.begin_sleep()
-	DungeonManager.flow.sleep_left = SLEEP_CLEAN_SEC if _cleanup_pending() else SLEEP_REST_SEC
+	DungeonManager.flow.sleep_left = TUT_REST_SEC
 
 
 func _on_tutorial_sell(r: Dictionary) -> void:
@@ -812,23 +820,6 @@ func _apply_hud() -> void:
 	if growth != null and is_instance_valid(growth) and growth.hud != null:
 		growth.hud.visible = _hud_level >= HUD_ORDER.find("sell")
 		growth.hud.position = TUT_SP_POS  # R01: 화면 가장자리에서 안쪽으로 (튜토리얼 전용, 일반 HUD 는 그대로)
-
-
-## 수면: 정리할 물건 (입고 · 보자기 · 임시) 이 남아 있으면 정리 시간을 주고, 이미 다 정리했으면 짧은 휴식만 준다
-func _cleanup_pending() -> bool:
-	for it in tutorial_items:
-		if it.state == ItemInstance.State.INCOMING or it.state == ItemInstance.State.CARRIED or it.state == ItemInstance.State.TEMP:
-			return true
-	return false
-
-
-## 수면 중 실제 진행 상태로 완료 판정: 정리를 마치면 남은 시간을 짧은 휴식으로 줄인다 (대기 없음)
-func _tick_sleep_progress() -> void:
-	var flow := DungeonManager.flow
-	if flow.state != DungeonFlow.State.SLEEP:
-		return
-	if not _cleanup_pending() and flow.sleep_left > SLEEP_REST_SEC:
-		flow.sleep_left = SLEEP_REST_SEC
 
 
 ## 긴급 요청 실패: 쓰러짐 (낙하) 은 DungeonManager 가 1회 처리한다. 여기서는 재정비 단계를 끼워 넣어 준비가 되면 다시 요청한다
@@ -1101,33 +1092,47 @@ func _update_goal_and_idle(delta: float) -> void:
 		_hide_target()
 
 
-## 물품의 실제 위치: 바닥 (노드 위치), 선반 (닫힌 선반 본체), 보자기 (화면 위치 없음)
-## 반환: {"where": "floor"|"shelf"|"carried"|"none", "screen": 화면 좌표 또는 Vector2.INF}
+## 물품의 실제 위치 (FIX-02 P04): 화면에 실제로 보이는 아이템 칸의 가운데만 가리킨다.
+## 바닥 (월드 노드의 전역 위치), 선반 창이 열린 동안의 선반 아이템 칸, 전달구역이 열린 동안의 보자기 아이템 칸.
+## 선반 본체 · 보자기 패널 같은 빈 자리나 닫힌 창의 좌표는 쓰지 않는다 (잘못된 위치 표시 방지)
+## 반환: {"where": "floor"|"shelf"|"carried"|"none", "screen": 화면 좌표 또는 Vector2.INF (보이지 않으면 INF)}
+## 우선순위: 보자기 (전달구역 열림) > 선반 (선반 창 열림) > 바닥. 같은 종류가 여럿이면 보이는 쪽부터 고른다
 func locate(kind: String) -> Dictionary:
-	# 우선순위: 손 (보자기) > 선반 > 바닥. 같은 종류가 여러 개면 손에 든 것부터 가리킨다
+	var found: Array = []  # [{"rank", "where", "screen"}]
 	var vp := get_viewport()
-	var best := {"where": "none", "screen": Vector2.INF}
-	var rank := 99
 	for id in ItemManager.items:
 		var it: ItemInstance = ItemManager.items[id]
 		if it.data.item_id != kind:
 			continue
-		if it.instance_id in ItemManager.carried_ids and rank > 0:
-			best = {"where": "carried", "screen": Vector2.INF}
-			rank = 0
-		elif it.state == ItemInstance.State.STORED and rank > 1:
-			for sh in shelves:
-				if sh.state.facility_id == it.facility_id:
-					best = {"where": "shelf", "screen": vp.get_canvas_transform() * sh.bounds().get_center()}
-					rank = 1
-					break
-		elif it.state == ItemInstance.State.INCOMING and rank > 2 and views.has(it.instance_id) and is_instance_valid(views[it.instance_id]):
-			best = {"where": "floor", "screen": vp.get_canvas_transform() * views[it.instance_id].global_position}
-			rank = 2
-	return best
+		if it.instance_id in ItemManager.carried_ids:
+			found.append({"rank": 0, "where": "carried", "screen": _visible_cell_center(it.instance_id, "bag") if _zone_open_now() else Vector2.INF})
+		elif it.state == ItemInstance.State.STORED:
+			found.append({"rank": 1, "where": "shelf", "screen": _visible_cell_center(it.instance_id, "shelf")})
+		elif it.state == ItemInstance.State.INCOMING and views.has(it.instance_id) and is_instance_valid(views[it.instance_id]):
+			found.append({"rank": 2, "where": "floor", "screen": vp.get_canvas_transform() * views[it.instance_id].global_position})
+	if found.is_empty():
+		return {"where": "none", "screen": Vector2.INF}
+	# 가장 우선인 위치를 쓴다. 그 자리가 지금 보이지 않으면 좌표는 비워 표시하지 않는다 (다른 자리를 대신 가리키지 않는다)
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["rank"] < b["rank"])
+	return {"where": found[0]["where"], "screen": found[0]["screen"]}
 
 
-## 대상 표시: 실제 화면 좌표에 링을 놓고, 필요하면 화살표를 위에 단다. 대상이 없으면 표시를 지운다
+## 전달구역이 열려 있는지 (보자기 대상 강조 조건)
+func _zone_open_now() -> bool:
+	return inventory != null and inventory.visible and inventory.zone_is_open()
+
+
+## 창에 실제로 보이는 아이템 칸의 화면 가운데 (area: "bag" · "shelf" · "zone"). 없으면 INF
+func _visible_cell_center(item_id: int, area: String) -> Vector2:
+	if inventory == null or not inventory.visible:
+		return Vector2.INF
+	var cell: ItemSlot = inventory.visible_cell_of(item_id, area)
+	if cell == null:
+		return Vector2.INF
+	return cell.get_global_rect().get_center()
+
+
+## 대상 표시: 실제 화면 좌표에 링을 놓고, 필요하면 화살표를 위에 단다. 대상이 없거나 보이지 않으면 표시를 지운다
 func _show_target(kind: String, arrow: bool) -> void:
 	var loc := locate(kind)
 	if loc["screen"] == Vector2.INF:

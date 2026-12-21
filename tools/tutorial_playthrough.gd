@@ -341,12 +341,18 @@ func act(s: int) -> void:
 					await pick(it)
 			await store_all_carried()
 		7:
-			# 다중 선택은 선택 사항 (R03 D2): 안내 뒤 다음으로 그냥 넘어간다
-			await frames(10)
-			if alternate:
-				await click(center(room._guide_button))
-			else:
-				await key(KEY_ENTER)
+			# FIX-02 P02: 다중 선택 묶음 이동은 필수. 선반에서 두 개를 클릭으로 고른 뒤 한꺼번에 보자기로 끈다
+			await walk_to(shelf_front(), 6.0)
+			await open_window()
+			var inv7 = room.inventory
+			var picks: Array = []
+			for k in room.shelf.state.slot_count:
+				for pid in inv7.shelf_row_ids(k):
+					if picks.size() < 2:
+						picks.append(pid)
+			for pid in picks:
+				await click(center(inv7._slot_of(pid)))
+			await drag(center(inv7._slot_of(picks[0])), center(inv7._bag_drop))
 		8:
 			await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
 		9:
