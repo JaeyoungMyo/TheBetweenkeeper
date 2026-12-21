@@ -35,6 +35,13 @@
 | 튜토리얼 | - | - | `tutorial_storage.gd` |
 | 설정 · 키 | `KeyBindings`, `UiText` | `SettingsService` | `settings_panel.gd`, `settings_visuals.gd` (아이콘 · 키보드 · 마우스 그림), `pause_menu.gd` |
 
+## 용사 패널 시제품 (HERO-DUNGEON-01 D01, 0.26.0)
+| 무엇 | 파일 · 함수 |
+|---|---|
+| 무대 (상태 → 연출, 시각 전용) | `scripts/ui_dungeon/hero_stage.gd` (`HeroStage.advance(snap, delta)`, `defeat`, 상수 = 위치 · 배율 · 연출 시간, `STAGE_DUNGEONS`) |
+| 게임 상태 전달 · 진행 바와 교대 | `dungeon_ui.gd` `_sync_stage`, `_apply_stage_visibility`, `set_progress_visible` |
+| 회색 처리 · 테스트 | `shaders/stage_gray.gdshader`, `tests/unit/test_hero_stage.gd` |
+
 ## 신호 (DungeonManager → 화면)
 
 `intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`

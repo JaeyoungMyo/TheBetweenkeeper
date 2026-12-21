@@ -1,10 +1,16 @@
-# 테스트 목록 (버전 0.25.14)
+# 테스트 목록 (버전 0.26.0)
 
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
 - Linux 자동 확인. 새 작업 디렉터리에서 `tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`를 실행한다. 첫 실행에만 자동 import가 표시되고 테스트가 격리 환경에서 통과해야 한다.
 - Windows 개발자 실기 미확인. WinGet으로 Godot을 설치한 PC에서 GODOT 환경 변수가 없는 상태로 새 작업 디렉터리에서 `tools\isolated_run.cmd -s res://tests/run_tests.gd`를 두 번 실행한다. 첫 실행에만 자동 import가 표시되고 두 실행 모두 격리 오류 없이 통과해야 한다.
 - 실패 경로는 새 작업 디렉터리에서 import 시 43을 반환하는 모의 실행 파일로 확인한다. Linux는 PATH 앞에 모의 godot을 두고 Windows는 GODOT을 해당 파일로 지정한다. 본 명령이 실행되지 않고 격리 루트가 정리되며 종료 코드 43이 유지되어야 한다.
+
+## 용사 패널 D01 시제품 · HERO-DUNGEON-01 (0.26.0)
+
+- HUMAN_REQUIRED HERO-D01-01: PC 실기에서 던전 1 을 플레이한다. 하단 패널이 창고를 가리지 않고, 용사 · 슬라임 · 들쥐 · 대왕 슬라임의 크기 · 발 위치 · 공격 흐름이 자연스러워야 한다.
+- HUMAN_REQUIRED HERO-D01-02: 걷는 동안 배경 반복 경계를 본다. 울타리 · 나무가 겹쳐 보이는 정도가 거슬리면 원화 수정 대상이다.
+- HUMAN_REQUIRED HERO-D01-03: 진행 정보 (시간 · 게이지) 없이도 던전 1 플레이에 불편이 없는지 판단한다.
 
 ## 수동 테스트 대시보드
 
@@ -98,7 +104,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **900개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **906개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
