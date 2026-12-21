@@ -119,6 +119,8 @@ const TEST_FILES := [
 	"res://tests/unit/test_ending_codex.gd",
 	"res://tests/integration/test_ending_choice_flow.gd",
 	"res://tests/unit/test_ending_playback.gd",
+	"res://tests/unit/test_t00_timing.gd",
+	"res://tests/unit/test_t00_music.gd",
 	"res://tests/unit/test_ending_debug_unlock.gd",
 	"res://tests/unit/test_debug_ending_entry.gd",
 	"res://tests/unit/test_debug_menu_block.gd",

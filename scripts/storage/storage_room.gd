@@ -458,6 +458,7 @@ func _keeper_tick() -> void:
 
 
 func _exit_tree() -> void:
+	T00Music.release(self, true)  # 진엔딩 중간 음악이 이 씬에서 시작됐다면 여기서 정리
 	keeper_clear()
 
 

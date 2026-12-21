@@ -4,7 +4,7 @@
 - 지시: 2팀장 지누 / 중앙 총괄 비니 추천 안건
 - 착수 SHA: `8b5e2b1` (origin/master, 착수 시 확인)
 - 선행 작업: PLAY-FIX-02-P02 (`fcf16f6`). 지시서의 기준 버전 0.22.3은 현재 master에서 0.25.1로 바뀌어 있어, 최신 master 기준으로 진행했다
-- 버전: 0.25.1 → **0.25.2** (패치, 버그 수정 · 조작 보완)
+- 버전: master 0.25.2 → **0.25.3** (패치, 버그 수정 · 조작 보완)
 - 최종 SHA: 작업 브랜치 `claude/exciting-hopper-ujg0xl` 의 커밋 해시 (본 문서 안에는 기록하지 않는다. 최종 보고 참고)
 - 작업 브랜치: 시스템 지정 브랜치 `claude/exciting-hopper-ujg0xl` 에서 진행 (지시서의 "별도 작업 브랜치" 와 차이, 아래 승인 요청 참고)
 
@@ -30,7 +30,7 @@
 |---|---|
 | `scripts/ui/settings_panel.gd` | FPS 잠금 시 `focus_mode` 를 끄고 포커스 이동, 확인 상태 Tab 을 하단 버튼 안에서만 순환, 진입 시 포커스 기억 · 종료 시 복구 (`_sync_modal_focus`, `_cycle_modal_focus` 등) |
 | `tests/unit/test_settings_focus.gd` | 신규 6건 (Q01 · Q02 · Q03 · Q04 · Q05 · P03 대체). 기존 7건 유지 |
-| `project.godot`, `TEST.md`, `aidlc-docs/aidlc-state.md`, 기획서 | 버전 0.25.2 (`tools/bump_version.py`) |
+| `project.godot`, `TEST.md`, `aidlc-docs/aidlc-state.md`, 기획서 | 버전 0.25.3 (`tools/bump_version.py`) |
 | `TEST.md` | 사람 확인 항목 누적 (실기 미검증 목록) |
 | `aidlc-docs/reports/PLAY-FIX-02-P02-R01_설정창_포커스_보완_보고서.md` | 본 보고서 |
 

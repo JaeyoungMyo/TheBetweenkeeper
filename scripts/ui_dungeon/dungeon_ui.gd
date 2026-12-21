@@ -819,6 +819,7 @@ func _arm_true_request() -> void:
 	var lr: LastRequestMode = room.enter_last_request()
 	if not lr.completion_requested.is_connected(_on_pod_completed):
 		lr.completion_requested.connect(_on_pod_completed)
+	T00Music.play_wait(room)
 
 
 ## 배달구 직접 진입 (completion_requested, 한 번): 계획 검증 → CONFIRMED 저장 → 백색 페이드 → 영구 정산
@@ -836,6 +837,7 @@ func _on_pod_completed() -> void:
 	var lr: LastRequestMode = room.last_request
 	if not lr.fade_finished.is_connected(_on_confirm_faded):
 		lr.fade_finished.connect(_on_confirm_faded)
+	T00Music.stop_for_portal()
 	lr.begin_fade()
 
 
