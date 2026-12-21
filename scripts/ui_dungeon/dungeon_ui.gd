@@ -104,7 +104,7 @@ func _ready() -> void:
 	DungeonManager.run_cleared.connect(_on_run_cleared)
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
-	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	# 긴급 요청 발생 문구는 제거 (MAP-LAYOUT-02: 상단 선반과 겹침). 요청 패널 · 알림으로 충분
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
