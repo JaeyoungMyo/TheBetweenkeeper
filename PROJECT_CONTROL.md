@@ -12,7 +12,7 @@
 
 **STEP 05 H02 「최고의 파트너」 · CUT03 「기다리고 있던 손」 제작 지시서 전달 단계**
 
-아트 디렉터는 CUT02의 병·끈과 [H01 CUT03](art/ending/h01/cut_03.png)의 용사 외형을 대조한다. 대표가 CUT03을 승인한 뒤에만 CUT04를 진행한다.
+아트 디렉터는 CUT02의 병·끈과 [H01 CUT03](assets/art/illustrations/ending/h01/cut_03.png)의 용사 외형을 대조한다. 대표가 CUT03을 승인한 뒤에만 CUT04를 진행한다.
 
 |STEP|신규 승인|아트 브랜치 등록|판정|
 |---|---:|---:|---|
@@ -59,7 +59,7 @@
 | 최종 검수 및 패키징 완료 | **11장** (STEP 01 프롤로그 7장 + STEP 02 G00 4장) |
 | ZIP 납품·저장소 적용 | 납품 완료 · 원격 반영 및 게임 적용 검증 대기 |
 
-아트 디렉터 2호실 인수 완료. STEP 03 콘티만 승인. 대표가 개별 원화를 승인한다. 기존 N00 특별판 보존. G00 권장 경로 art/ending/g00/. 아래 과거 기록보다 이 현황이 우선한다.
+아트 디렉터 2호실 인수 완료. STEP 03 콘티만 승인. 대표가 개별 원화를 승인한다. 기존 N00 특별판 보존. G00 권장 경로 assets/art/illustrations/ending/g00/. 아래 과거 기록보다 이 현황이 우선한다.
 
 개발: 5-3 구현 2f8d95f. 5-4 독립 검증 불통과(P0 3, P1 4). Claude 5-4-R1 수정 지시, 결과 대기. 창고 보존, 우회 정산 차단, 계획 검증, 지급 근거, 타 판 보호, 후반부 재개, 시작 자격 고정이 대상. 이후 Codex R2 표적 재검증. 개발 6단계 및 병합 보류. END-TEST-45 미완료 유지.
 
@@ -75,7 +75,7 @@
 
 대표가 원하는 역할은 중앙 총괄이다. 이미 승인한 내용을 다시 묻지 말고 아래 미결 업무부터 이어간다. 이 문서는 대화와 담당자 보고 기준 스냅샷이며 원격 HEAD 실시간 감사 결과가 아니다. 최신 보고와 GitHub의 master 및 작업 브랜치를 대조하고 차이가 있으면 기록한다. 기준 문서는 루트 CLAUDE.md, ART_TASK.md, TEST.md 및 작업 브랜치 aidlc-docs/ending/multi-ending-v020.md, code-map.md, audit.md.
 
-1. 프롤로그 원화는 최종 승인 완료. 저장소 반영과 게임 연결은 별개다. 먼저 art/prologue/ 존재 여부 확인. 미반영이면 동봉한 art/prologue/ 7개를 원본 그대로 별도 아트 변경으로 준비한다. 기존 파일이 다르면 덮어쓰지 말고 비교한다. ART_TASK.md는 새로 만들지 말고 STEP 01 납품 완료, 적용 검증 대기로 갱신한다. 원격 반영 시 커밋과 파일 해시를 남긴다. review.png는 검수용이며 게임에 넣지 않는다.
+1. 프롤로그 원화는 최종 승인 완료. 저장소 반영과 게임 연결은 별개다. 먼저 assets/art/illustrations/prologue/ 존재 여부 확인. 미반영이면 동봉한 assets/art/illustrations/prologue/ 7개를 원본 그대로 별도 아트 변경으로 준비한다. 기존 파일이 다르면 덮어쓰지 말고 비교한다. ART_TASK.md는 새로 만들지 말고 STEP 01 납품 완료, 적용 검증 대기로 갱신한다. 원격 반영 시 커밋과 파일 해시를 남긴다. review.png는 검수용이며 게임에 넣지 않는다.
 2. Claude의 5-3 전체 결과를 받는다. 이미 진행 승인했으므로 중복 지시하지 않는다. 아직 결과가 없으면 아트 업무를 병행한다. 완료 보고에서 실제 D10 경로, 재시작, 정산, 후반부를 확인한 뒤에만 Codex 5-4로 넘긴다.
 3. 아트 디렉터에게 G00 콘티 4컷을 먼저 받는다. 콘티 착수만 승인됨. 개별 원화는 콘티 승인 후 진행한다.
 4. 6단계에서는 프롤로그·에필로그 재생 및 원화·음향 연동, 7단계에서는 통합 검증. 모든 엔딩 그림이 완성될 때까지 프롤로그 연결을 미룰 필요는 없다. 미완성 장면은 임시 연출과 실제 적용을 구분한다.
@@ -135,7 +135,7 @@ CUT03·06 발도장은 원화에 포함되어 있어 중복 합성 금지. CUT05
 
 ## 아트 로드맵
 
-스토리 원화는 고품질 애니메이션 삽화. 기준 관리인 구형 시트 (파일 삭제, 정보만 보존), art/cat_guide/guide.png, art/main_bg/main_bg.png, art/ending/n00/cut_01.png 등 (2026-12-17 이동). 게임용 픽셀 스프라이트와 구분한다. 관리인은 밀크티색 통통한 네발 고양이, 크림색 주둥이, 짙은 꼬리 끝, 보랏빛 눈, 보라 리본, 갈색 가죽 배낭과 말린 침낭. 고글 없음.
+스토리 원화는 고품질 애니메이션 삽화. 기준 관리인 구형 시트 (파일 삭제, 정보만 보존), assets/art/characters/keeper/guide/guide.png, assets/art/ui/main_menu/background/main_bg.png, assets/art/illustrations/ending/n00/cut_01.png 등 (2026-12-17 이동). 게임용 픽셀 스프라이트와 구분한다. 관리인은 밀크티색 통통한 네발 고양이, 크림색 주둥이, 짙은 꼬리 끝, 보랏빛 눈, 보라 리본, 갈색 가죽 배낭과 말린 침낭. 고글 없음.
 
 STEP 01 프롤로그 7장 납품 승인 → 02 G00 4장 → 03 N00 2~3장 → 04~08 H 각 4장 → 09 T00 10장 → 10 에필로그 4장 → 11 모션 레이어 → 12 UI → 13 최종 검수·패키징. 총 신규·교체 추정 47~48장 중 7장 승인. ART_TASK.md는 전체 작업 종료 전 삭제 금지.
 
@@ -146,13 +146,13 @@ STEP 01 프롤로그 7장 납품 승인 → 02 G00 4장 → 03 N00 2~3장 → 04
 ## 동봉 원화 검증 목록 · SHA-256
 
 ```text
-e34e1157d0728cbf01f5806266ce32eadc251c859c28f004080c56ec527290c1  art/prologue/cut_01.png  1672x941
-3461d32879f6be6d0ce0e5b5f23846868bcfdf5bd60ac1844d47a4b00df63f83  art/prologue/cut_02.png  1672x941
-60c9a914199e628f20f0c64d926aba1431a45ef80855b3635f56a42695450986  art/prologue/cut_03.png  1672x941
-553e5002d9e66e4a14114fbb8dad3f77c368fe4e9972b134e0d8bacb9eafd718  art/prologue/cut_04.png  1671x941
-c75229ea2b520aa6ee71aac99605aa7fb80b6440d4b76e0e4a18ea7d9ec63cc9  art/prologue/cut_05a.png  1671x941
-93f558e85cf7c9fa71b0ea566faa3295011f26c3e2c4b5bcfbf5d18e60974679  art/prologue/cut_05b.png  1670x941
-43ea939d140082789d8e169c194e656afa6ae2b2d9dc9cebf930cd8789cdd835  art/prologue/cut_06.png  1670x941
+e34e1157d0728cbf01f5806266ce32eadc251c859c28f004080c56ec527290c1  assets/art/illustrations/prologue/cut_01.png  1672x941
+3461d32879f6be6d0ce0e5b5f23846868bcfdf5bd60ac1844d47a4b00df63f83  assets/art/illustrations/prologue/cut_02.png  1672x941
+60c9a914199e628f20f0c64d926aba1431a45ef80855b3635f56a42695450986  assets/art/illustrations/prologue/cut_03.png  1672x941
+553e5002d9e66e4a14114fbb8dad3f77c368fe4e9972b134e0d8bacb9eafd718  assets/art/illustrations/prologue/cut_04.png  1671x941
+c75229ea2b520aa6ee71aac99605aa7fb80b6440d4b76e0e4a18ea7d9ec63cc9  assets/art/illustrations/prologue/cut_05a.png  1671x941
+93f558e85cf7c9fa71b0ea566faa3295011f26c3e2c4b5bcfbf5d18e60974679  assets/art/illustrations/prologue/cut_05b.png  1670x941
+43ea939d140082789d8e169c194e656afa6ae2b2d9dc9cebf930cd8789cdd835  assets/art/illustrations/prologue/cut_06.png  1670x941
 ```
 
 ## 2호실 최신 현황 (2026-12-14 · 위 스냅샷보다 우선)

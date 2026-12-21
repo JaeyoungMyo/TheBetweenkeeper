@@ -308,7 +308,7 @@ func shelf_of(item: ItemInstance) -> FacilityState:
 	return shelf.state if shelf != null else null
 
 
-## 벽: 충돌 사각형 + 타일 그림 (art/floor/room/wall_*.png, 이음매 없이 반복)
+## 벽: 충돌 사각형만 둔다 (벽 그림 없음, 바닥은 StorageFloor 셰이더)
 func _wall(r: Rect2) -> void:
 	var body := StaticBody2D.new()
 	body.position = r.get_center()
@@ -320,7 +320,6 @@ func _wall(r: Rect2) -> void:
 	add_child(body)
 
 
-## 모서리 그림 (충돌 없음). flip_h/flip_v 로 방향을 맞춘다.
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
