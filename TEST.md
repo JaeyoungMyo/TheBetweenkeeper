@@ -1,4 +1,10 @@
-# 테스트 목록 (버전 0.24.5)
+# 테스트 목록 (버전 0.24.6)
+
+## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
+
+- Linux 자동 확인. 새 작업 디렉터리에서 `tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`를 실행한다. 첫 실행에만 자동 import가 표시되고 테스트가 격리 환경에서 통과해야 한다.
+- Windows 개발자 실기 미확인. WinGet으로 Godot을 설치한 PC에서 GODOT 환경 변수가 없는 상태로 새 작업 디렉터리에서 `tools\isolated_run.cmd -s res://tests/run_tests.gd`를 두 번 실행한다. 첫 실행에만 자동 import가 표시되고 두 실행 모두 격리 오류 없이 통과해야 한다.
+- 실패 경로는 새 작업 디렉터리에서 import 시 43을 반환하는 모의 실행 파일로 확인한다. Linux는 PATH 앞에 모의 godot을 두고 Windows는 GODOT을 해당 파일로 지정한다. 본 명령이 실행되지 않고 격리 루트가 정리되며 종료 코드 43이 유지되어야 한다.
 
 ## 수동 테스트 대시보드
 

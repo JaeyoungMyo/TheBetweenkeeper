@@ -10,6 +10,11 @@
 - 코드를 만들거나 고치기 **전에 항상 master 최신을 받는다**: `git fetch origin master` 후 작업 브랜치에 `git merge origin/master` (또는 master 에서 작업 중이면 `git pull --ff-only origin master`).
 - 최신화 후에 작업하고, 충돌이 나면 임의로 덮어쓰지 말고 메모를 남긴다.
 
+## 새 작업 디렉터리 (worktree · clone) 규칙
+
+- 새로 만든 worktree · clone 에는 `.godot` 클래스 캐시가 없어 테스트 · 실행이 파싱 오류 (`ScrollEffects` 등 not declared) 와 `ISOLATION_FAIL` 로 실패한다. `tools/isolated_run.sh` · `tools\isolated_run.cmd` 는 `.godot` 가 없으면 `--import` 를 자동으로 먼저 돌린다. 자동 import 가 0 이 아닌 종료 코드로 끝나면 요청한 명령을 실행하지 않고 격리 루트를 정리한 뒤 해당 종료 코드를 반환한다. Godot 을 이 래퍼 없이 직접 돌릴 때만 `godot --headless --path . --import` 를 먼저 한 번 돌린다.
+- Windows 에서는 `tools\isolated_run.cmd -s res://tests/run_tests.gd` (godot 인자 앞부분은 godot.cmd 가 붙임) 를 쓴다. `isolated_run.sh` 는 Linux 전용이다 (Windows 의 user:// 는 APPDATA 라서 격리 확인이 실패함).
+
 ## 버전 규칙
 
 - 정식 출시 전이라 **0.x.y** 를 쓴다. 지금 버전은 `project.godot` 의 `config/version` 과 기획서 머리말 · 변경 기록의 맨 위 버전이다 (둘을 같이 고친다).

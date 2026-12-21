@@ -4,6 +4,8 @@ rem 사용: call "%~dp0isolation_lib.cmd" :make_root  -> 성공 시 BK_ISO_RESUL
 rem       call "%~dp0isolation_lib.cmd" :own_check   -> 토큰 표식이 맞으면 BK_ISO_RESULT=OK
 rem 결과는 ERRORLEVEL 과 BK_ISO_RESULT 두 가지로 돌려준다. 호출부는 BK_ISO_RESULT 를 블록 밖에서 확인한다 (파싱 시점 확장 방지).
 rem 루트는 TEMP 아래 mkdir 이 새로 만든 경로만 쓴다. APPDATA · LOCALAPPDATA · USERPROFILE 도 루트 안으로 돌린다.
+rem call "파일" :라벨 은 라벨로 바로 가지 않고 첫 줄부터 실행되므로, 첫 인자인 라벨로 직접 넘어간다
+if not "%~1"=="" goto %~1
 goto :eof
 
 :make_root

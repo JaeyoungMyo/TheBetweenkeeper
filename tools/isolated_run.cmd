@@ -11,9 +11,22 @@ set "BK_TEST_TOKEN="
 set "BK_ISO_RESULT="
 if "%~1"=="" goto usage
 
+rem 격리 루트가 LOCALAPPDATA 를 바꾸기 전에 Godot 위치를 먼저 찾는다 (godot.cmd 가 LOCALAPPDATA 로 찾음)
+if not defined GODOT for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_*") do for %%F in ("%%D\Godot*_console.exe") do set "GODOT=%%F"
+
 call "%~dp0isolation_lib.cmd" :make_root
 if not "%BK_ISO_RESULT%"=="OK" goto no_root
 
+rem 새 worktree · clone 은 .godot 클래스 캐시가 없어 파싱 오류가 난다. 없으면 import 를 먼저 한 번 돌린다
+if exist "%~dp0..\.godot" goto run_command
+echo [자동 import] .godot 가 없어 --import 를 먼저 실행한다
+call "%~dp0godot.cmd" --headless --import >nul
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" goto run_command
+echo [자동 import] 실패 (종료 코드 %RC%). 요청한 명령을 실행하지 않습니다. 1>&2
+goto cleanup
+
+:run_command
 call "%~dp0godot.cmd" %*
 set "RC=%ERRORLEVEL%"
 goto cleanup

@@ -13,8 +13,19 @@ if ! bk_make_root; then
 fi
 root="$BK_ROOT"
 token="$BK_CREATED_TOKEN"
-bk_run "$root" "$@"
-code=$?
+# 새 worktree · clone 은 .godot 클래스 캐시가 없어 파싱 오류가 난다. 없으면 import 를 먼저 한 번 돌린다
+code=0
+if [ ! -d .godot ]; then
+  echo "[자동 import] .godot 가 없어 --import 를 먼저 실행한다" >&2
+  bk_run "$root" godot --headless --path . --import >/dev/null
+  code=$?
+fi
+if [ "$code" -ne 0 ]; then
+  echo "[자동 import] 실패 (종료 코드 $code). 요청한 명령을 실행하지 않습니다." >&2
+else
+  bk_run "$root" "$@"
+  code=$?
+fi
 if ! bk_cleanup "$root" "$token" && [ "$code" -eq 0 ]; then
   code=1
 fi
