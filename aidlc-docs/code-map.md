@@ -110,7 +110,7 @@
 | 기능 | 파일 · 함수 |
 |---|---|
 | 월드 축소 · 화면 확대 기반 (배율 단일 설정 `ZOOM`, 기본 1.0, 논리 ↔ 화면 변환) | `scripts/storage/world_view.gd` (`WorldView`: `logical_size`, `to_screen`, `to_world`, `scale_vec`), `tests/unit/test_world_view.gd` |
-| 150% · 125% 좌표 산정 보고서 | `MAP-LAYOUT-01_STEP03-04_보고서.md` |
+| 150% · 125% 좌표 산정 보고서 | `docs/reports/MAP-LAYOUT-01_STEP03-04_보고서.md` |
 
 ## D안 시험 화면 (STEP 04-R01 · STEP 05)
 | 기능 | 파일 · 함수 |
@@ -118,4 +118,4 @@
 | 좌표 공급 (100% · D안 전환, `--dlayout` 옵션) | `scripts/storage/world_view.gd` (`room`, `shelf_positions`, `delivery_zone`, `player_start`, `intake_areas`, `zoom`) |
 | 시험 카메라 (zoom 1.5) | `scripts/storage/storage_room.gd` `_setup_trial_camera` |
 | 캡처 도구 | `tools/capture_dlayout.gd` |
-| 보고서 · 캡처 | `MAP-LAYOUT-01_STEP04-R01_STEP05_보고서.md`, `screenshots/map-layout-01/` |
+| 보고서 · 캡처 | `docs/reports/MAP-LAYOUT-01_STEP04-R01_STEP05_보고서.md`, `screenshots/map-layout-01/` |

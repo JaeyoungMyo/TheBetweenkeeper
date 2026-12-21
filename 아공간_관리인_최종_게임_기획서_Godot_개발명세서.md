@@ -141,7 +141,7 @@
 
 -   월드 · 화면 좌표 변환 모듈 scripts/storage/world_view.gd (ZOOM 단일 설정 지점, 기본 1.0)
 -   좌표 변환 단위 테스트 5건 추가 (tests/unit/test_world_view.gd)
--   150% · 125% 축소 월드 좌표 산정 (보고서 MAP-LAYOUT-01_STEP03-04_보고서.md)
+-   150% · 125% 축소 월드 좌표 산정 (보고서 docs/reports/MAP-LAYOUT-01_STEP03-04_보고서.md)
 
 ### 0.20.3 (2026-12-19): 아공간 조각 획득 연출 (정산 화면, FRAGMENT-01-02)
 
