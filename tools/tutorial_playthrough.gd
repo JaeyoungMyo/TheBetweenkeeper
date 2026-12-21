@@ -336,23 +336,19 @@ func act(s: int) -> void:
 		5:
 			await key(KEY_E)
 		6:
+			# FIX-02-R01 P01: 남은 아이템은 선반이 아니라 보자기에 모두 넣는다
 			for it in room.tutorial_items:
 				if it.state == ItemInstance.State.INCOMING and not IM().carried_ids.has(it.instance_id):
 					await pick(it)
-			await store_all_carried()
 		7:
-			# FIX-02 P02: 다중 선택 묶음 이동은 필수. 선반에서 두 개를 클릭으로 고른 뒤 한꺼번에 보자기로 끈다
+			# FIX-02 P02: 다중 선택 묶음 이동은 필수. 보자기에서 두 개를 클릭으로 고른 뒤 선반 칸에 한꺼번에 끌어 놓는다
 			await walk_to(shelf_front(), 6.0)
 			await open_window()
 			var inv7 = room.inventory
-			var picks: Array = []
-			for k in room.shelf.state.slot_count:
-				for pid in inv7.shelf_row_ids(k):
-					if picks.size() < 2:
-						picks.append(pid)
+			var picks: Array = IM().carried_ids.slice(0, 2)
 			for pid in picks:
 				await click(center(inv7._slot_of(pid)))
-			await drag(center(inv7._slot_of(picks[0])), center(inv7._bag_drop))
+			await drag(center(inv7._slot_of(picks[0])), center(inv7._shelf_row(free_row())))
 		8:
 			await take_from_shelf(func(it) -> bool: return it.data.item_id == "potion_hp")
 		9:

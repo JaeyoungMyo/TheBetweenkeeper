@@ -12,24 +12,34 @@ func _room():
 	return room
 
 
-## P01: 남은 아이템 정리 단계는 다섯 개가 모두 선반에 들어간 뒤에만 넘어간다 (일부 적재 · 바닥 방치 시 진행 불가)
-func test_p01_rest_items_gate_needs_every_item_stored() -> void:
+## P01 (R01): 남은 아이템 정리 단계는 나머지 물품을 모두 보자기에 넣어야 넘어간다. 선반 적재 · 바닥 방치 · 일부 적재는 불가
+func test_p01_rest_gate_needs_every_remaining_item_in_the_bag() -> void:
 	var room = _room()
 	await tree.process_frame
 	room._intake_first_item()
-	room._spawn_rest_items()
+	room._enter_rest()
+	var im = room.get_node("/root/ItemManager")
 	var items: Array = room.tutorial_items
 	expect(items.size() == 5, "five tutorial items exist")
+	items[0].state = ItemInstance.State.STORED  # 첫 물품은 앞 단계에서 선반에 넣은 것 (나머지 단계 대상 아님)
+	var rest: Array = items.slice(1)
 	var gate: Callable = room._steps[6]["check"]
-	for it in items:
+	for it in rest:
 		it.state = ItemInstance.State.INCOMING
-	expect(not gate.call(), "nothing stored: blocked")
-	for i in items.size() - 1:
-		items[i].state = ItemInstance.State.STORED
-	expect(not gate.call(), "four stored, one still on the floor: blocked")
-	items[items.size() - 1].state = ItemInstance.State.STORED
-	expect(gate.call(), "all five stored: passes")
-	expect(room.TUT_GOAL_TEXTS[6] == "남은 아이템 모두 선반에 정리하기", "goal names the full set")
+	expect(not gate.call(), "nothing in the bag: blocked")
+	for it in rest:
+		it.state = ItemInstance.State.STORED
+	expect(not gate.call(), "all remaining stored on the shelf (not the bag): blocked")
+	for i in rest.size():
+		var it: ItemInstance = rest[i]
+		it.state = ItemInstance.State.CARRIED
+		if i < rest.size() - 1:
+			im.carried_ids.append(it.instance_id)
+	expect(not gate.call(), "three of four in the bag, one still out: blocked")
+	im.carried_ids.append(rest[rest.size() - 1].instance_id)
+	expect(gate.call(), "all four remaining in the bag: passes")
+	im.carried_ids.clear()
+	expect(room.TUT_GOAL_TEXTS[6] == "남은 아이템 모두 보자기에 넣기", "goal names the bag rule")
 	room._exit_tree()
 	room.free()
 

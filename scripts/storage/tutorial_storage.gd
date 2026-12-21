@@ -68,6 +68,7 @@ var _hint_shown := false
 var _target_ring: Panel
 var _target_arrow: Label
 var _target_kind := ""  # 현재 단계가 필요로 하는 물품 종류 (단계의 "target" 값)
+var _rest_from := 0  # FIX-02-R01 P01: 나머지 단계에서 새로 입고한 물품의 시작 인덱스
 var _multi_moves := 0  # FIX-02 P02: 현재 단계에서 2개 이상을 한 번에 옮긴 횟수 (단계 진입 때 0으로 되돌린다)
 
 
@@ -128,7 +129,7 @@ const TUT_GOAL_TEXTS := [
 	"선반 열기",
 	"아이템을 선반에 정리하기",
 	"선반 닫기",
-	"남은 아이템 모두 선반에 정리하기",
+	"남은 아이템 모두 보자기에 넣기",
 	"선반에서 아이템 꺼내기",
 	"긴급 요청 물품 꺼내기",
 	"회복약 전달하기",
@@ -358,10 +359,11 @@ func _build_steps() -> Array:
 	s.append({"text_bottom": "보자기 물건을 [b]클릭해 끌어[/b] 선반 칸에 놓아 보자냥!", "keys": "", "text": "보자기의 아이템을 [b]마우스로 끌어[/b] 선반의 빈 칸 (단) 에 놓으면 들어간다냥!", "check": func() -> bool: return _stored_count() >= 1})
 	# 1-c. 창은 E 로 닫는다. 선반 창이 열린 동안엔 움직일 수 없다
 	s.append({"text_bottom": "[b]E[/b] 를 눌러 선반 창을 닫아 보자냥!", "keys": "e", "text": "잘 넣었다냥! 선반 창이 열려 있는 동안엔 움직일 수 없다옹. [b]E[/b] 를 눌러 창을 닫아 보자냥.", "check": func() -> bool: return _stored_count() >= 1 and not room_panel_visible()})
-	s.append({"text_bottom": "나머지도 같은 방법으로 넣어 보자냥!", "keys": "", "text": "나머지도 같은 방법으로 넣어 보자냥.\n[b]Space[/b] 줍기 → 선반 앞에서 [b]E[/b] → 보자기에서 선반 칸으로 끌어 놓기. 한 칸에 6개까지 들어간다옹.", "enter": func() -> void: _spawn_rest_items(), "check": func() -> bool: return _all_stored()})
+	# FIX-02-R01 P01: 남은 대상 4개를 모두 보자기에 넣어야 완료 (선반 적재 · 바닥 방치는 불가). 이미 보자기에 있는 것은 한 번만 센다
+	s.append({"text_bottom": "남은 아이템을 모두 보자기에 넣어 보자냥!", "keys": "space", "text": "나머지 아이템도 [b]Space[/b] 로 주워 보자옹. 줍는 대로 보자기에 들어간다냥. 남은 것을 [b]모두[/b] 보자기에 넣어야 다음으로 간다옹!", "enter": func() -> void: _enter_rest(), "check": func() -> bool: return _rest_all_carried()})
 	# 1-d. 여러 개 한 번에 꺼내기: 클릭으로 고르고 보자기로 끈다
 	# FIX-02 P02: 다중 선택 묶음 이동은 필수 교육 (이전 TUT-V3-01-P05-R03 D2 선택 사항 처리를 대표 지시로 번복). 2개 이상을 한 번에 옮겨야 다음 단계
-	s.append({"text": "여러 아이템을 골라 한 번에 옮겨 보자냥! 클릭으로 여러 개를 고른 뒤 한꺼번에 끌어 놓으면 된다냥.", "enter": func() -> void: _multi_moves = 0, "check": func() -> bool: return _multi_moves > 0})
+	s.append({"text": "여러 아이템을 골라 한 번에 옮겨 보자냥! 선반 앞에서 [b]E[/b] 로 선반을 열고, 보자기의 물건을 클릭해 여러 개 고른 뒤 선반 칸에 한꺼번에 끌어 놓으면 된다냥.", "enter": func() -> void: _multi_moves = 0, "check": func() -> bool: return _multi_moves > 0})
 	# 2. 긴급 퀘스트 (아이템 꺼내서 전달)
 	s.append({"text_bottom": "긴급 요청 회복약을 보자기로 꺼내 보자냥!", "keys": "", "hud": "request", "pose": "G05", "react": "비상이다냥! 용사님이 위험하다냥!", "text": "오른쪽 위에 [b]긴급 요청[/b] 이 떴다냥!\n선반 앞에서 [b]E[/b] 로 선반 창을 열고 [b]회복약[/b] 을 [b]보자기로 끌어[/b] 꺼내 보자옹.", "enter": func() -> void: _ensure_on_shelf("potion_hp"); _spawn_potion_quest(), "check": func() -> bool: return _carrying("potion_hp"), "target": "potion_hp"})
 	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 창을 열고 끌어 넣자냥!", "keys": "e", "text": "회복약을 든 채로 [b]보라색 포탈[/b] (전달 영역) 위에 서서 [b]E[/b] 를 누르고, 회복약을 [b]포탈로 끌어[/b] 넣으면 전달된다냥.", "zone": true, "check": func() -> bool: return _quest_done(), "target": "potion_hp"})
@@ -391,8 +393,8 @@ const BOTTOM_COPY := [
 	{"text_bottom": "선반을 열어 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 앞에서 [b]E[/b] 로 열어 보자냥!", "h9": "선반 바로 앞에서 [b]E[/b] 를 눌러 보자냥!"},
 	{"text_bottom": "아이템을 선반의 빈칸에 끌어 놓자냥!", "keys": "drag", "h3": "아이템을 클릭한 채 끌어 보자냥!", "h6": "빈칸으로 옮겨 보자냥!", "h9": "아이템을 빈칸 위에서 놓아 보자냥!"},
 	{"text_bottom": "선반 창을 닫아 보자냥!", "keys": "e", "h3": "[b]E[/b] 를 눌러 보자냥!", "h6": "선반 창을 닫으면 다시 움직일 수 있다냥!", "h9": "[b]E[/b] 를 눌러 창을 닫자냥!"},
-	{"text_bottom": "남은 아이템을 모두 선반에 정리해 보자냥!", "keys": "", "dyn": "s07"},
-	{"text_bottom": "여러 아이템을 골라 한 번에 옮겨 보자냥!", "keys": "drag", "h3": "아이템을 클릭해 여러 개 골라 보자냥!", "h6": "고른 아이템을 한꺼번에 끌어 보자냥!", "h9": "고른 아이템을 빈칸 위에 놓아 보자냥!"},
+	{"text_bottom": "남은 아이템을 모두 보자기에 넣어 보자냥!", "keys": "space", "h3": "[b]Space[/b] 를 눌러 주워 보자냥!", "h6": "남은 아이템 쪽으로 가 보자냥!", "h9": "아이템 앞에서 [b]Space[/b] 를 눌러 보자냥!"},
+	{"text_bottom": "여러 아이템을 골라 한 번에 옮겨 보자냥!", "keys": "drag", "h3": "아이템을 클릭해 여러 개 골라 보자냥!", "h6": "고른 아이템을 한꺼번에 끌어 보자냥!", "h9": "고른 아이템을 선반 빈칸 위에 놓아 보자냥!"},
 	{"text_bottom": "요청받은 회복약을 꺼내 보자냥!", "keys": "drag", "h3": "회복약을 클릭한 채 끌어 보자냥!", "h6": "노란색으로 표시된 회복약을 찾아보자냥!", "h9": "회복약을 보자기의 빈칸 위에서 놓아 보자냥!", "target": "potion_hp"},
 	{"text_bottom": "포탈 앞에서 [b]E[/b] 로 전달 창을 열어 보자냥!", "keys": "e", "text_open": "회복약을 포탈로 끌어 넣자냥!", "keys_open": "drag", "h3": "[b]E[/b] 를 눌러 전달 창을 열어 보자냥!", "h6": "회복약을 포탈로 끌어 넣자냥!", "h9": "회복약을 포탈 위에 끌어 놓아 보자냥!", "target": "potion_hp"},
 	{"text_bottom": "용사님이 잠들었다냥. 준비되면 시간을 보내자냥!", "keys": "enter"},
@@ -585,10 +587,6 @@ func _dyn_copy(step: Dictionary) -> Dictionary:
 	var kind := str(step.get("dyn", ""))
 	var open := room_panel_visible()
 	var carrying := not ItemManager.carried_ids.is_empty()
-	if kind == "s07":
-		if open:
-			return {"text": "보자기 물건을 선반 칸에 끌어 놓자냥!", "keys": ""} if carrying else {"text": "E 를 눌러 선반 창을 닫아 보자냥!", "keys": "e"}
-		return {"text": "선반 앞에서 E 로 선반을 열어 보자냥!", "keys": "e"} if carrying else {"text": "아이템을 주워 보자냥!", "keys": "space"}
 	if kind == "s12":
 		if open:
 			return {"text": "판매할 물건을 포탈로 끌어 넣자냥!", "keys": "drag"} if carrying else {"text": "팔 물건을 보자기로 꺼내 보자냥!", "keys": ""}
@@ -958,6 +956,23 @@ func _stored_count() -> int:
 		if it.state == ItemInstance.State.STORED:
 			n += 1
 	return n
+
+
+## FIX-02-R01 P01: 나머지 단계 (_enter_rest 에서 입고한 물품) 가 모두 보자기에 있는지. 이미 보자기에 든 것은 한 번만 센다
+func _rest_all_carried() -> bool:
+	var rest := tutorial_items.slice(_rest_from)
+	if rest.is_empty():
+		return false
+	for it in rest:
+		if not ItemManager.carried_ids.has(it.instance_id):
+			return false
+	return true
+
+
+## 나머지 단계 진입: 이 시점부터 입고한 물품만 완료 조건에 넣는다
+func _enter_rest() -> void:
+	_rest_from = tutorial_items.size()
+	_spawn_rest_items()
 
 
 func _all_stored() -> bool:
