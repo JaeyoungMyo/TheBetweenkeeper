@@ -6,8 +6,8 @@ signal closed
 
 const BookNode := preload("res://scripts/ui/skill_book_node.gd")
 ## 스킬 자산 한 폴더 (art/ui/skill): 아이콘 · 상태 · 판 · 버튼으로 나눈다
-const ART := "res://art/ui/skill/"
-const ICON_DIR := ART + "icons/"
+const ART := "res://assets/art/ui/skill/"
+const ICON_DIR := "res://assets/art/icons/skill/"
 const STATE_DIR := ART + "states/"
 const PANEL_DIR := ART + "panels/"
 const BUTTON_DIR := ART + "buttons/"

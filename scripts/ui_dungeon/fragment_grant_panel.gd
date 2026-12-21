@@ -3,7 +3,7 @@
 class_name FragmentGrantPanel
 extends VBoxContainer
 
-const ICON_DIR := "res://art/ui/codex_ending/"
+const ICON_DIR := "res://assets/art/ui/codex/"
 const ICON_PX := 72
 const ITEM_W := 130.0
 const TITLE := "아공간 조각 획득!"
@@ -68,7 +68,7 @@ func _make_item(id: String) -> Control:
 	icon.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture = load(ICON_DIR + id + ".png") as Texture2D
+	icon.texture = load(ICON_DIR + id.to_lower() + ".png") as Texture2D
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(icon)
 	var name_label := Label.new()

@@ -82,8 +82,8 @@ var _village_pending := 0.0
 var _start_kit_pending := false  # 디버그 던전: 자동 이벤트가 꺼진 채 시작된 던전의 시작 입고 · 첫 전투 보류
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _zone_floor: TextureRect
-const ZONE_OPEN_TEX := preload("res://art/floor/delivery_zone/open.png")
-const ZONE_CLOSED_TEX := preload("res://art/floor/delivery_zone/closed.png")
+const ZONE_OPEN_TEX := preload("res://assets/art/environment/floor/delivery_zone/open.png")
+const ZONE_CLOSED_TEX := preload("res://assets/art/environment/floor/delivery_zone/closed.png")
 var _guard_open := true
 
 

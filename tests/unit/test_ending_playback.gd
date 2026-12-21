@@ -1,8 +1,8 @@
 # 멀티 엔딩 4단계: 엔딩 재생 데이터 · 노출 규칙 (END-TEST-24~31). 순수 조회 (저장 · 메타 변경 없음)
 extends TestBase
 
-const CUT_2 := "res://art/ending/n00/cut_02_special.png"
-const CUT_4 := "res://art/ending/n00/cut_04_special.png"
+const CUT_2 := "res://assets/art/illustrations/ending/n00/cut_02_special.png"
+const CUT_4 := "res://assets/art/illustrations/ending/n00/cut_04_special.png"
 
 
 func test_playable_endings_have_four_cuts_and_t00_is_not_playable() -> void:
@@ -53,7 +53,7 @@ func test_hidden_endings_never_use_n00_cuts() -> void:
 
 func test_missing_art_falls_back_to_name_card() -> void:
 	# END-TEST-30: 누락 리소스는 실행을 막지 않고 이름 카드로 대체한다
-	EndingPlayback.data()["ZTEST"] = {"cuts": [{"img": "res://art/ending/does_not_exist_zz.png"}]}
+	EndingPlayback.data()["ZTEST"] = {"cuts": [{"img": "res://assets/art/illustrations/ending/does_not_exist_zz.png"}]}
 	var cuts := EndingPlayback.cuts_for("ZTEST")
 	EndingPlayback.data().erase("ZTEST")
 	expect(cuts.size() == 1 and str(cuts[0]["img"]) == "", "missing image -> name card, no crash")

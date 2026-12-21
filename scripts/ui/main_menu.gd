@@ -7,7 +7,7 @@ const PrologueRoute := preload("res://scripts/prologue/prologue_route.gd")
 
 
 const Row := preload("res://scripts/ui/main_menu_row.gd")
-const ART := "res://art/main_menu/"
+const ART := "res://assets/art/ui/main_menu/"
 const DESIGN_SIZE := Vector2(1280, 720)
 const ROW_SIZE := Vector2(276, 48)
 const ITEM_SIZE := Vector2(100, 50)

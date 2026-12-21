@@ -2,7 +2,7 @@
 	{
 		"start": 0,
 		"end": 4,
-		"file": "res://art/prologue/cut_01.png",
+		"file": "res://assets/art/illustrations/prologue/cut_01.png",
 		"fade_in": true,
 		"bgm": "play",
 		"text": "언젠가 나도 모험가가 되고 싶었다."
@@ -10,7 +10,7 @@
 	{
 		"start": 4,
 		"end": 10,
-		"file": "res://art/prologue/cut_02.png",
+		"file": "res://assets/art/illustrations/prologue/cut_02.png",
 		"board": {
 			"rect": [
 				0.29,
@@ -25,33 +25,33 @@
 	{
 		"start": 10,
 		"end": 14,
-		"file": "res://art/prologue/cut_03.png",
+		"file": "res://assets/art/illustrations/prologue/cut_03.png",
 		"sfx": "stamp",
 		"text": "드디어 나도 용사의 동료가 되었다!"
 	},
 	{
 		"start": 14,
 		"end": 18,
-		"file": "res://art/prologue/cut_04.png",
+		"file": "res://assets/art/illustrations/prologue/cut_04.png",
 		"flash": true,
 		"bgm": "stop"
 	},
 	{
 		"start": 18,
 		"end": 20,
-		"file": "res://art/prologue/cut_05a.png",
+		"file": "res://assets/art/illustrations/prologue/cut_05a.png",
 		"sfx": "drop",
 		"shake": true
 	},
 	{
 		"start": 20,
 		"end": 23,
-		"file": "res://art/prologue/cut_05b.png"
+		"file": "res://assets/art/illustrations/prologue/cut_05b.png"
 	},
 	{
 		"start": 23,
 		"end": 26.2,
-		"file": "res://art/prologue/cut_06.png",
+		"file": "res://assets/art/illustrations/prologue/cut_06.png",
 		"contract": {
 			"rect": [
 				0.33,
@@ -75,7 +75,7 @@
 		"start": 27.1,
 		"end": 28,
 		"kind": "logo",
-		"file": "res://art/main_menu/logo/logo_ko.png",
+		"file": "res://assets/art/ui/main_menu/logo/logo_ko.png",
 		"fallback": "아공간 관리인"
 	}
 ]

@@ -41,7 +41,7 @@ func _init() -> void:
 	_panel = Panel.new()  # 컨테이너가 아닌 Panel: 크기를 계산한 그대로 유지한다
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxTexture.new()
-	style.texture = load("res://art/ui/tutorial/dialogue_panel.png")
+	style.texture = load("res://assets/art/ui/tutorial/dialogue_panel.png")
 	style.texture_margin_left = NINE_MARGIN
 	style.texture_margin_right = NINE_MARGIN
 	style.texture_margin_top = NINE_MARGIN
@@ -63,7 +63,7 @@ func _init() -> void:
 	_panel.add_child(_label)
 	_tail = TextureRect.new()
 	_tail.name = "bubble-tail"
-	_tail.texture = load("res://art/ui/tutorial/dialogue_tail.png")
+	_tail.texture = load("res://assets/art/ui/tutorial/dialogue_tail.png")
 	_tail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_tail.stretch_mode = TextureRect.STRETCH_SCALE
 	_tail.size = TAIL_SIZE

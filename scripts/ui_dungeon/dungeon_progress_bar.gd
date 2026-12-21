@@ -10,7 +10,7 @@ const GAP := 6.0
 const BAR_TOP := 32.0
 const BAR_H := 15.0
 ## 던전 테마 틀 그림 (던전 1 ~ 10). 틀 가운데 어두운 판 안에 글자와 칸 막대를 그린다
-const THEME_PATH := "res://art/ui/dungeon_bar/bar_%02d.png"
+const THEME_PATH := "res://assets/art/ui/dungeon_bar/bar_%02d.png"
 ## 그림 10장은 모두 같은 크기 (THEME_SIZE) 캔버스다: 시트의 같은 좌우 범위로 자르고, 가운데 판의 세로 중심을 맞췄다
 const THEME_SIZE := Vector2(1004, 125)
 ## 글자와 칸 막대를 놓는 자리 (그림 픽셀 좌표). 10장 모두 같은 자리를 써서 바 크기 · 위치가 던전마다 같다.

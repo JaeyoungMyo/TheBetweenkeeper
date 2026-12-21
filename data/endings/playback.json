@@ -1,49 +1,49 @@
 {
- "_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음. 원화 경로 규칙: res://art/ending/<소문자 엔딩 ID>/cut_NN.png (일반 · 특별판이 다른 컷만 _normal · _special 접미사).",
+ "_note": "엔딩 재생 컷 설정. img 가 비었거나 파일이 없으면 이름 카드(임시 연출)로 대체한다. 아트가 들어오면 img 만 바꾼다. 컷별 전환은 fade. sfx · bgm 은 빈 값이면 없음. 원화 경로 규칙: res://assets/art/illustrations/ending/<소문자 엔딩 ID>/cut_NN.png (일반 · 특별판이 다른 컷만 _normal · _special 접미사).",
  "G00": {
   "cuts": [
    {
-    "img": "res://art/ending/g00/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/g00/cut_01.png"
    },
    {
-    "img": "res://art/ending/g00/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/g00/cut_02.png"
    },
    {
-    "img": "res://art/ending/g00/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/g00/cut_03.png"
    },
    {
-    "img": "res://art/ending/g00/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/g00/cut_04.png"
    }
   ]
  },
  "N00": {
   "cuts": [
    {
-    "img": "res://art/ending/n00/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/n00/cut_01.png"
    },
    {
-    "img": "res://art/ending/n00/cut_02_normal.png"
+    "img": "res://assets/art/illustrations/ending/n00/cut_02_normal.png"
    },
    {
-    "img": "res://art/ending/n00/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/n00/cut_03.png"
    },
    {
-    "img": "res://art/ending/n00/cut_04_normal.png"
+    "img": "res://assets/art/illustrations/ending/n00/cut_04_normal.png"
    }
   ],
   "special": {
    "cuts": [
     {
-     "img": "res://art/ending/n00/cut_01.png"
+     "img": "res://assets/art/illustrations/ending/n00/cut_01.png"
     },
     {
-     "img": "res://art/ending/n00/cut_02_special.png"
+     "img": "res://assets/art/illustrations/ending/n00/cut_02_special.png"
     },
     {
-     "img": "res://art/ending/n00/cut_03.png"
+     "img": "res://assets/art/illustrations/ending/n00/cut_03.png"
     },
     {
-     "img": "res://art/ending/n00/cut_04_special.png"
+     "img": "res://assets/art/illustrations/ending/n00/cut_04_special.png"
     }
    ]
   }
@@ -51,80 +51,80 @@
  "H01": {
   "cuts": [
    {
-    "img": "res://art/ending/h01/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/h01/cut_01.png"
    },
    {
-    "img": "res://art/ending/h01/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/h01/cut_02.png"
    },
    {
-    "img": "res://art/ending/h01/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/h01/cut_03.png"
    },
    {
-    "img": "res://art/ending/h01/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/h01/cut_04.png"
    }
   ]
  },
  "H02": {
   "cuts": [
    {
-    "img": "res://art/ending/h02/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/h02/cut_01.png"
    },
    {
-    "img": "res://art/ending/h02/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/h02/cut_02.png"
    },
    {
-    "img": "res://art/ending/h02/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/h02/cut_03.png"
    },
    {
-    "img": "res://art/ending/h02/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/h02/cut_04.png"
    }
   ]
  },
  "H03": {
   "cuts": [
    {
-    "img": "res://art/ending/h03/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/h03/cut_01.png"
    },
    {
-    "img": "res://art/ending/h03/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/h03/cut_02.png"
    },
    {
-    "img": "res://art/ending/h03/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/h03/cut_03.png"
    },
    {
-    "img": "res://art/ending/h03/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/h03/cut_04.png"
    }
   ]
  },
  "H04": {
   "cuts": [
    {
-    "img": "res://art/ending/h04/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/h04/cut_01.png"
    },
    {
-    "img": "res://art/ending/h04/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/h04/cut_02.png"
    },
    {
-    "img": "res://art/ending/h04/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/h04/cut_03.png"
    },
    {
-    "img": "res://art/ending/h04/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/h04/cut_04.png"
    }
   ]
  },
  "H05": {
   "cuts": [
    {
-    "img": "res://art/ending/h05/cut_01.png"
+    "img": "res://assets/art/illustrations/ending/h05/cut_01.png"
    },
    {
-    "img": "res://art/ending/h05/cut_02.png"
+    "img": "res://assets/art/illustrations/ending/h05/cut_02.png"
    },
    {
-    "img": "res://art/ending/h05/cut_03.png"
+    "img": "res://assets/art/illustrations/ending/h05/cut_03.png"
    },
    {
-    "img": "res://art/ending/h05/cut_04.png"
+    "img": "res://assets/art/illustrations/ending/h05/cut_04.png"
    }
   ]
  },
@@ -132,52 +132,52 @@
   "playable": true,
   "cuts": [
    {
-    "img": "res://art/ending/t00/cut_01.png", "hold": 5.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_01.png", "hold": 5.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_02.png", "hold": 6.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_02.png", "hold": 6.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_03.png", "hold": 7.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_03.png", "hold": 7.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_04.png", "hold": 6.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_04.png", "hold": 6.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_05.png", "hold": 3.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_05.png", "hold": 3.0,
     "part": "b",
     "title": true
    },
    {
-    "img": "res://art/ending/t00/cut_06.png", "hold": 5.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_06.png", "hold": 5.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_07.png", "hold": 7.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_07.png", "hold": 7.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_08.png", "hold": 8.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_08.png", "hold": 8.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_09.png", "hold": 9.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_09.png", "hold": 9.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_10.png", "hold": 14.0,
+    "img": "res://assets/art/illustrations/ending/t00/cut_10.png", "hold": 14.0,
     "part": "b",
     "title": false
    }
@@ -186,6 +186,6 @@
  },
  "_epilogue": {
   "_note": "에필로그 승인 1컷 (EPILOGUE-01-P03). 최초 진엔딩 달성 때만 T00 후반부 뒤 1회 자동 재생 (표시 시간 무제한, 새 입력으로 종료). 도감 이야기 탭에서 해금 후 다시 보기. 엔딩 ID 가 아니므로 재생 목록에 들어가지 않는다.",
-  "img": "res://art/ending/epilogue/cut_01.png"
+  "img": "res://assets/art/illustrations/ending/epilogue/cut_01.png"
  }
 }
