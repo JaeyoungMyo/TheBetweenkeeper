@@ -7,7 +7,7 @@ extends CharacterBody2D
 const FEET_OFFSET := Vector2(0, 10)
 
 
-## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경). 이름 규칙: <대상>_<방향>_<포즈>.png (ART_INDEX.md 참고)
+## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경). 이름 규칙: <대상>_<방향>_<포즈>.png (docs/ART_INDEX.md 참고)
 ## 방향마다 프레임 순서 idle -> walk_a -> idle -> walk_b 를 반복한다 (idle = 정지 자세). 오른쪽은 side 그림을 수평 반전한다.
 const WALK_DIR := "res://art/cat_player/walk/"
 const FRAMES := {
