@@ -971,7 +971,6 @@ func _settle_clear(sel: String) -> void:
 ## 정산 전 지급 계획 (엔딩 재생 컷 수 판단용)
 var _last_payload: Dictionary = {}
 var _game_over_full := false
-var _ending_btn: Button
 
 
 func _show_clear_failure(text: String) -> void:
@@ -1030,6 +1029,7 @@ var _choice: EndingChoice
 func _show_game_over(reason: String) -> void:
 	_running = false
 	_run_outcome = "gameover"
+	_game_over_reason = reason
 	room.keeper_clear()  # STEP-03: 게임오버에는 말풍선을 남기지 않는다
 	room.sp_fx.clear()  # STEP-04-R02 D1: 게임오버에는 SP 연출 · 대기 합산을 남기지 않는다 (정산 실패 경로 포함)
 	# 게임오버: 판의 스킬 포인트를 영구 포인트로 옮긴다 (증강 제안은 없다)
@@ -1041,16 +1041,37 @@ func _show_game_over(reason: String) -> void:
 		_game_over.visible = true
 		get_tree().paused = true
 		return
-	_game_over_label.text = "%s\n게임오버\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
-	_show_fragment_grants()
-	# 정상 게임오버 (바닥 한도 · R06 포함) 는 G00. 디버그 판은 재생하지 않는다. 반복 게임오버도 엔딩 보기는 열린다 (재생 컷 수만 다르다)
+	# 정상 게임오버 (바닥 한도 · R06 포함) 는 별도 화면 없이 G00 엔딩으로 바로 넘어간다. 정산 결과는 엔딩 크레딧에 보여 준다
+	# 디버그 판은 엔딩을 재생하지 않으므로 이 자리에 짧은 안내만 남긴다 (정산 실패 안내와 같은 오버레이)
 	EconomyManager.final_ending = "G00"
-	_ending_btn.visible = not DebugPlay.active
-	_game_over.visible = true
-	# 게임오버 뒤에는 이동·줍기·구매가 되지 않도록 트리를 멈춘다 (버튼은 계속 누를 수 있다)
-	get_tree().paused = true
 	room.close_inventory()
-	_focus_first_button(_game_over)
+	if DebugPlay.active:
+		_game_over_label.text = "%s\n게임오버 (디버그 판은 엔딩을 재생하지 않습니다)\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
+		_game_over.visible = true
+		get_tree().paused = true
+		_focus_first_button(_game_over)
+		return
+	var first: bool = "G00" in _last_payload.get("endings", [])
+	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first, "settle": _settle_lines(reason, earned, rebirth_earned)}
+	_game_over.visible = false
+	get_tree().paused = false
+	if scene_transitions_enabled:
+		get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## 게임오버 정산 저장 실패 뒤 재시도에 쓰는 사유 (정산 실패 오버레이의 "새 게임" 재시도가 엔딩 흐름으로 돌아가게 한다)
+var _game_over_reason := ""
+
+
+## 게임오버 엔딩 크레딧에 넣을 정산 줄 (표시 전용). 조각은 이번 저장에서 실제 신규 지급된 것만 적는다
+func _settle_lines(reason: String, earned: int, rebirth_earned: int) -> Array:
+	var lines: Array = [reason, "이번 판 스킬 포인트 +%d (환생 포인트 %d 포함)" % [earned + rebirth_earned, rebirth_earned], "보유 포인트 %d" % MetaService.points]
+	if not _granted_fragments.is_empty():
+		var names: PackedStringArray = []
+		for id in _granted_fragments:
+			names.append(EndingCodex.fragment_name(str(id)))
+		lines.append("아공간 조각 획득: %s" % ", ".join(names))
+	return lines
 
 
 ## 튜토리얼: 마을 판매를 잠들지 않고 다시 연다
@@ -1546,13 +1567,6 @@ func _build_game_over() -> void:
 	_true_retry_btn.visible = false
 	_true_retry_btn.pressed.connect(_on_true_retry)
 	column.add_child(_true_retry_btn)
-	_ending_btn = Button.new()
-	_ending_btn.text = "엔딩 보기"
-	_ending_btn.custom_minimum_size = Vector2(160, 48)
-	_ending_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_ending_btn.visible = false
-	_ending_btn.pressed.connect(_play_game_over_ending)
-	column.add_child(_ending_btn)
 
 
 ## 정산 화면 "아공간 조각 획득!" 표시 (FRAGMENT-01-02). 정산 저장 성공 후 실제 신규 지급분만, 판당 한 번만 보여 주고 효과음도 한 번만 낸다
@@ -1572,20 +1586,16 @@ func _show_fragment_grants() -> void:
 	BgmService.play_sfx("success")  # 기존 성공 효과음 1회 (묶음당)
 
 
-## 게임오버 G00 재생: 최초 획득은 4컷, 이후 반복은 마지막 1컷 (EndingPlayback 이 판단한다). 재생은 판정 · 지급을 다시 하지 않는다
-func _play_game_over_ending() -> void:
-	var first: bool = "G00" in _last_payload.get("endings", [])
-	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first}
-	get_tree().paused = false
-	get_tree().change_scene_to_file(ENDING_SCENE)
-
-
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
 func _new_game() -> void:
 	# R3 QA-02: 진엔딩 절차 중 (INTRO 실패 · 재시도 포함) 에는 새 게임을 막는다. 버튼 · 직접 호출 모두 이 경로
 	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
 		_game_over.visible = true
+		return
+	if not _settled and _run_outcome == "gameover":
+		# 게임오버 정산 재시도: 성공하면 새 게임이 아니라 G00 엔딩으로 간다 (실패하면 같은 안내)
+		_show_game_over(_game_over_reason)
 		return
 	if not _settled and not _bank_run()[2]:
 		# 정산을 끝내지 못했다: 판을 다시 열지 않는다 (미정산 SP 보호). 같은 버튼으로 정산을 다시 시도한다
