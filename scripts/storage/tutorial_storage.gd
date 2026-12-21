@@ -140,7 +140,7 @@ func _intake_first_item() -> void:
 
 
 func _spawn_tutorial_item(i: int) -> void:
-	var pos := Vector2(480 + (i % 2) * 40, 200 + (i / 2) * 40) * WorldView.k()  # FLOOR-WALL-01 B06: 안내 캐릭터 (말풍선 아래) 가 가리지 않도록 캐릭터 오른쪽으로 이동
+	var pos := Vector2(480 + (i % 2) * 40, 200 + (i / 2) * 40 - WorldView.D_SHELF_UP) * WorldView.k()  # MAP-LAYOUT-02: 선반 상향만큼 같이 올림  # FLOOR-WALL-01 B06: 안내 캐릭터 (말풍선 아래) 가 가리지 않도록 캐릭터 오른쪽으로 이동
 	if i == 0:
 		_say("앗! 벌써 왔다냥?!", "G03")  # 첫 입고: 짧은 움찔과 대사를 한 단위로
 		BgmService.play_sfx("arrival")
