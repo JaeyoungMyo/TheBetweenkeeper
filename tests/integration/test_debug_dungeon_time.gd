@@ -186,3 +186,42 @@ func test_qa01_village_sale_timer_follows_auto_events() -> void:
 	_run_frames(2, 0.5)  # 자동 켬: 시간이 다 되면 자동 종료 허용
 	expect(v.state != VillageFlow.State.SELL, "resumed + auto on: sale ends automatically at zero")
 	_stop_debug_room()
+
+
+## R03 Q01: 정지 · 자동 OFF 에서 마을 방문 (F1) 은 재개 없이 판매 화면에 들어간다
+func test_r03_q01_village_visit_opens_while_held_and_auto_off() -> void:
+	_start_debug_room()
+	expect(DebugClock.frozen() and not DebugClock.auto_events, "start: held + auto off")
+	ui._on_village_visit()
+	_run_frames(8, 0.5)  # 방문 연출 2.5초 뒤 판매 창
+	expect(ui._village_active, "visit opens the village sale while held + auto off")
+	_stop_debug_room()
+
+
+## R03 Q03: 정지 · 자동 OFF 에서 Enter 로 판매를 끝내면 패널이 닫히고 자동 진행이 없다
+func test_r03_q03_enter_end_cleans_panel_while_held_auto_off() -> void:
+	_start_debug_room()
+	ui._open_village()
+	expect(ui._village_active and ui.village.state == VillageFlow.State.SELL, "sale open with list")
+	ui._on_village_end_pressed()  # 시간 보내기 버튼 과 같은 종료 경로
+	_run_frames(4, 0.5)
+	expect(not ui._village_active, "button end cleans the village panel while held + auto off (active=%s)" % str(ui._village_active))
+	expect(DebugClock.frozen(), "end keeps the clock held")
+	_stop_debug_room()
+
+
+## R03 Q03/Q10: 정지 · 자동 OFF 에서 판매 종료 후 다음 전투 · 시작 입고가 강제되지 않고, 자동 ON 때만 진행한다
+func test_r03_q03_end_does_not_force_next_battle_while_auto_off() -> void:
+	_start_debug_room()
+	ui._open_village()
+	ui._on_village_end_pressed()
+	_run_frames(4, 0.5)
+	expect(not ui._village_active, "panel closed after manual end")
+	expect(DungeonManager.flow.state == DungeonFlow.State.READY, "no battle forced after end (state %s)" % str(DungeonManager.flow.state))
+	expect(ui._start_kit_pending, "start intake deferred while auto off")
+	DebugClock.set_held(false)
+	DebugClock.auto_events = true
+	_run_frames(2, 0.5)
+	expect(DungeonManager.flow.state == DungeonFlow.State.IN_BATTLE, "auto on: next battle starts (state %s)" % str(DungeonManager.flow.state))
+	expect(not ui._start_kit_pending, "start intake ran once")
+	_stop_debug_room()

@@ -18,12 +18,16 @@ const CLASSIC_SHELVES := [Vector2(640, 180), Vector2(470, 180), Vector2(810, 180
 const CLASSIC_DELIVERY := Rect2(580, 470, 120, 120)
 const CLASSIC_INTAKE := [Rect2(60, 430, 490, 170), Rect2(730, 430, 490, 170)]
 ## D안 기준 좌표 (REF_ZOOM 1.5 의 논리 좌표). 선반 순서: 초기 3개 ②→③→①, 추가 ④→⑤→⑥
-const D_SHELVES := [Vector2(345.67, 60), Vector2(475.67, 60), Vector2(215.67, 60), Vector2(605.67, 60), Vector2(60, 200), Vector2(761, 200)]
+## 상단 선반을 화면 25px 위로 올린다 (MAP-LAYOUT-02). 35px 는 선반 윗변이 맵 윗변 (화면 48px) 을 넘어 HUD 를 침범하므로 25px 로 정했다
+const D_SHELF_UP := 25.0 / REF_ZOOM
+const D_SHELF_TOP_Y := 60.0 - D_SHELF_UP
+const D_SHELVES := [Vector2(345.67, D_SHELF_TOP_Y), Vector2(475.67, D_SHELF_TOP_Y), Vector2(215.67, D_SHELF_TOP_Y), Vector2(605.67, D_SHELF_TOP_Y), Vector2(60, 200), Vector2(761, 200)]
 ## 전달 영역 120 x 120 (기준 배율 150% 의 원래 크기)
 const D_DELIVERY := Rect2(350.67, 190, 120, 120)
 const D_PLAYER := Vector2(410.67, 160)
 ## 입고 영역: 상단 선반 아래 · 포탈 왼쪽 · 오른쪽
-const D_INTAKE := [Rect2(120, 118, 210, 60), Rect2(491, 118, 210, 60)]
+## 선반이 올라간 만큼 입고 영역 윗변도 올린다 (선반 아래 간격 15 유지, MAP-LAYOUT-02)
+const D_INTAKE := [Rect2(120, 118 - D_SHELF_UP, 210, 60 + D_SHELF_UP), Rect2(491, 118 - D_SHELF_UP, 210, 60 + D_SHELF_UP)]
 ## 벽 두께 · 전달 앞쪽 여백 · 입고 낙하 위쪽 여백 (기준 배율 기준 논리 값)
 const D_WALL_T := 20.0
 const D_PORTAL_FRONT := 14.0
@@ -127,8 +131,21 @@ static func shelf_positions() -> Array:
 	return out
 
 
+## 포탈 (전달 영역) 크기 배율. 중심을 유지한 채 줄인다 (0.24.4: 75%)
+const DELIVERY_ZONE_SCALE := 0.75
+## 포탈 중심을 화면 12px 아래로 내린다 (MAP-LAYOUT-02)
+const D_PORTAL_DROP := 12.0 / REF_ZOOM
+
+
+## 포탈 기준 좌표 (REF_ZOOM 논리): 원본 120 → 75%, 중심 하향 이동
+static func delivery_d() -> Rect2:
+	var c := D_DELIVERY.get_center() + Vector2(0, D_PORTAL_DROP)
+	var size := D_DELIVERY.size * DELIVERY_ZONE_SCALE
+	return Rect2(c - size / 2.0, size)
+
+
 static func delivery_zone() -> Rect2:
-	return _sc(D_DELIVERY) if d_layout() else CLASSIC_DELIVERY
+	return _sc(delivery_d()) if d_layout() else CLASSIC_DELIVERY
 
 
 static func player_start() -> Vector2:

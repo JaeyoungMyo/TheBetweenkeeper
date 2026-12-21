@@ -13,8 +13,10 @@ func test_layout_keeps_its_screen_position_across_zooms() -> void:
 	# 배율이 바뀌어도 선반 · 포탈 · 플레이어는 화면상 150% 산정 자리에 그대로 있다
 	var z := WorldView.zoom()
 	var ref := WorldView.REF_ZOOM
-	var portal := WorldView.to_screen(WorldView.delivery_zone().position, z)
-	expect(portal.is_equal_approx(WorldView.MAP_SCREEN.position + WorldView.D_DELIVERY.position * ref), "portal screen pos fixed: %s" % portal)
+	# 포탈은 75% 로 줄이며 중심을 유지한다 (0.24.4)
+	var portal := WorldView.to_screen(WorldView.delivery_zone().get_center(), z)
+	var ref_center := WorldView.MAP_SCREEN.position + WorldView.delivery_d().get_center() * ref
+	expect(portal.is_equal_approx(ref_center), "portal screen center fixed: %s" % portal)
 	var player := WorldView.to_screen(WorldView.player_start(), z)
 	expect(player.is_equal_approx(WorldView.MAP_SCREEN.position + WorldView.D_PLAYER * ref), "player screen pos fixed: %s" % player)
 	for i in WorldView.shelf_positions().size():
@@ -26,12 +28,12 @@ func test_layout_keeps_its_screen_position_across_zooms() -> void:
 func test_portal_is_horizontally_centered_on_screen() -> void:
 	var c := WorldView.to_screen(WorldView.delivery_zone().get_center(), WorldView.zoom())
 	expect(absf(c.x - 640.0) < 0.01, "portal center x is the screen center: %s" % c.x)
-	expect(delivery_screen_size_ok(), "portal screen size is 180 at any zoom")
+	expect(delivery_screen_size_ok(), "portal screen size is 135 (120 x 75%) at any zoom")
 
 
 func delivery_screen_size_ok() -> bool:
 	var s := WorldView.delivery_zone().size * WorldView.zoom()
-	return absf(s.x - 180.0) < 0.01 and absf(s.y - 180.0) < 0.01
+	return absf(s.x - 135.0) < 0.01 and absf(s.y - 135.0) < 0.01
 
 
 func test_floor_bottom_matches_collision_bottom() -> void:
@@ -81,6 +83,9 @@ func test_d_layout_pieces_fit_inside_the_trial_world() -> void:
 		expect(not body.intersects(WorldView.delivery_zone()), "shelf does not overlap portal: %s" % body)
 	expect(world.encloses(WorldView.delivery_zone()), "portal inside world")
 	for r: Rect2 in WorldView.intake_areas():
+		for c: Vector2 in WorldView.shelf_positions():
+			var body := Rect2(c.x - 48 * WorldView.k(), c.y - 43 * WorldView.k(), 96 * WorldView.k(), 85 * WorldView.k())
+			expect(not body.intersects(r), "intake area keeps clear of shelf: %s" % r)
 		expect(world.encloses(r), "intake area inside world: %s" % r)
 		expect(not r.intersects(WorldView.delivery_zone()), "intake area keeps clear of portal: %s" % r)
 
@@ -90,7 +95,7 @@ func test_zone_floor_matches_judgment_rect_for_closed_and_open() -> void:
 	var closed := WorldView.zone_floor_rect(Vector2(220, 220))
 	expect(closed.is_equal_approx(WorldView.delivery_zone()), "closed rug equals judgment rect: %s vs %s" % [closed, WorldView.delivery_zone()])
 	var screen := closed.size * WorldView.zoom()
-	expect(absf(screen.x - 180.0) < 0.01 and absf(screen.y - 180.0) < 0.01, "closed rug is 180 px on screen: %s" % screen)
+	expect(absf(screen.x - 135.0) < 0.01 and absf(screen.y - 135.0) < 0.01, "closed rug is 135 px on screen: %s" % screen)
 	# 열림 그림은 같은 축척 (중심 동일, 조금 큼)
 	var open := WorldView.zone_floor_rect(Vector2(275, 276))
 	expect(open.get_center().distance_to(closed.get_center()) < 0.01, "open rug shares the judgment center")
