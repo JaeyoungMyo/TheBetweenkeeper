@@ -132,52 +132,52 @@
   "playable": true,
   "cuts": [
    {
-    "img": "res://art/ending/t00/cut_01.png",
+    "img": "res://art/ending/t00/cut_01.png", "hold": 5.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_02.png",
+    "img": "res://art/ending/t00/cut_02.png", "hold": 6.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_03.png",
+    "img": "res://art/ending/t00/cut_03.png", "hold": 7.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_04.png",
+    "img": "res://art/ending/t00/cut_04.png", "hold": 6.0,
     "part": "a",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_05.png",
+    "img": "res://art/ending/t00/cut_05.png", "hold": 3.0,
     "part": "b",
     "title": true
    },
    {
-    "img": "res://art/ending/t00/cut_06.png",
+    "img": "res://art/ending/t00/cut_06.png", "hold": 5.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_07.png",
+    "img": "res://art/ending/t00/cut_07.png", "hold": 7.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_08.png",
+    "img": "res://art/ending/t00/cut_08.png", "hold": 8.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_09.png",
+    "img": "res://art/ending/t00/cut_09.png", "hold": 9.0,
     "part": "b",
     "title": false
    },
    {
-    "img": "res://art/ending/t00/cut_10.png",
+    "img": "res://art/ending/t00/cut_10.png", "hold": 14.0,
     "part": "b",
     "title": false
    }
