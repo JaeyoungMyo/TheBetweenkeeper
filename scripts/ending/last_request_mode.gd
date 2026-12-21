@@ -14,6 +14,7 @@ signal fade_finished
 const POD_COLOR_PURPLE := Color(0.55, 0.36, 0.85)
 const POD_COLOR_GOLD := Color(1.0, 0.84, 0.35)
 const PULSE_SEC := 1.6
+const GOLD_PORTAL_PATH := "res://art/floor/delivery_zone/open_gold.png"
 
 ## 전역 차단 플래그: 켜진 동안 던전 진행 · 마법 효과 · 던전 UI 의 매 프레임 처리가 멈춘다 (autoload 는 씬과 무관하게 돈다)
 static var running := false
@@ -23,7 +24,7 @@ var _pod_rect := Rect2()
 var _outside := true
 var _completed := false
 var _locked := false
-var _pod: Polygon2D
+var _pod: Node2D
 var _glow: Polygon2D
 var _tween: Tween
 
@@ -184,13 +185,25 @@ func _build_visual() -> void:
 	_glow.color = Color(POD_COLOR_GOLD, 0.18)
 	_glow.z_index = -1
 	add_child(_glow)
-	_pod = Polygon2D.new()
-	_pod.polygon = _rect_poly(_pod_rect)
-	_pod.color = POD_COLOR_PURPLE
+	var gold := load(GOLD_PORTAL_PATH) as Texture2D
+	if gold != null:
+		# 황금 포탈 원화: 기존 전달 영역 사각형에 맞춘다 (위치 · 크기 · 충돌은 그대로)
+		var sprite := Sprite2D.new()
+		sprite.texture = gold
+		sprite.centered = false
+		sprite.position = _pod_rect.position
+		sprite.scale = _pod_rect.size / gold.get_size()
+		_pod = sprite
+		add_child(_pod)
+		return
+	var poly := Polygon2D.new()
+	poly.polygon = _rect_poly(_pod_rect)
+	poly.color = POD_COLOR_PURPLE
+	_pod = poly
 	add_child(_pod)
 	_tween = create_tween().set_loops()
-	_tween.tween_property(_pod, "color", POD_COLOR_GOLD, PULSE_SEC * 0.5)
-	_tween.tween_property(_pod, "color", POD_COLOR_PURPLE, PULSE_SEC * 0.5)
+	_tween.tween_property(poly, "color", POD_COLOR_GOLD, PULSE_SEC * 0.5)
+	_tween.tween_property(poly, "color", POD_COLOR_PURPLE, PULSE_SEC * 0.5)
 
 
 static func _rect_poly(r: Rect2) -> PackedVector2Array:

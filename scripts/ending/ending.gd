@@ -95,6 +95,8 @@ func _ready() -> void:
 		return
 	if _source == "clear":
 		_start_credits()
+	if _id == "T00":
+		T00Music.start_for_part(self, str(req.get("part", "")))
 	_show_cut(0)
 
 
@@ -234,6 +236,8 @@ func _finish_true_intro() -> void:
 
 
 func _exit_tree() -> void:
+	# 전반 끝 (true_intro) 은 다음 씬 (창고) 이 음악을 잇게 BgmService 를 켜지 않는다
+	T00Music.release(self, _source != "true_intro")
 	if _tween != null:
 		_tween.kill()
 	if _scroll != null:
