@@ -28,13 +28,16 @@
 
 - 작업을 커밋 · push 한 뒤에는 **항상 master 에도 합친다** (사용자 요청, 2026-12-08). 작업 브랜치에만 두고 끝내지 않는다.
 - 순서: `git fetch origin master` → 작업 브랜치에 `git merge origin/master` → 테스트 통과 확인 → `git push origin HEAD:master` (fast-forward). master 가 앞서 있어 fast-forward 가 안 되면 다시 받아 합친 뒤 push 한다. 강제 push 는 하지 않는다.
-- 이 순서는 `tools/ship.sh "<커밋 메시지>"` 한 줄로 한다 (테스트 실패면 멈춤, TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동). audit.md 기록은 그 전에 붙인다. 코드 · 데이터 변경 없이 문서 (md 등) 만 바뀌면 테스트를 건너뛰고 바로 커밋 · push 한다 (2026-12-10 사용자 요청).
+- **개발 중** (QA-POLICY-01, 2026-12-22): `tools/ship.sh "<커밋 메시지>"` 는 최신 master 를 받고 일반 테스트만 돌린 뒤 **작업 브랜치에만** commit · push 한다. master 는 건드리지 않는다. 코드 변경이 없으면 테스트를 건너뛴다. TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동. audit.md 기록은 그 전에 붙인다.
+- **master 병합 (최종)**: `tools/ship.sh --master "<커밋 메시지>"` 만 쓴다. 최신 master 반영 → `tools/verify_all.sh` 전체 (일반 · 저장 안전 · 재시작 · 장면 체인) → 검증 SHA 를 커밋 본문에 기록 → 검증 뒤 바뀐 파일이 기록 문서 2개뿐인지 확인 → master fast-forward push. 검증 중 master 가 바뀌면 다시 받아 재검증한다 (최대 3회). 전체 검증이 통과하지 않으면 master 에 올리지 않는다. 문서만 바뀐 경우도 예외 없이 전체 검증한다.
+- 예외 병합은 대표의 명시적 승인 없이 금지한다. 검증을 실행할 수 없는 환경에서는 미실행을 PASS 로 처리하지 않고 실행 가능한 환경으로 넘긴다.
+- 병합 게이트 시나리오 (Q01~Q10) 는 `tools/tests/ship_gate_test.sh` 로 모의 저장소에서 확인한다 (실제 master 와 무관).
 - 다른 세션 · 브랜치의 작업이 master 에 안 합쳐져 있으면 (예: `claude/...`, `ccr-...` 브랜치) 사용자에게 알리고 합친다. 충돌은 임의로 덮어쓰지 말고 메모를 남긴다.
 
 ## 토큰 절약 규칙 (2026-12-10 사용자 요청)
 
 - 코드를 찾을 때는 큰 파일을 통째로 읽기 전에 `aidlc-docs/code-map.md` (흐름별 파일 · 함수 지도) 를 먼저 보고, 필요한 함수만 `grep -n` 과 줄 범위로 읽는다. 구조가 바뀌면 code-map.md 도 고친다.
-- 고치는 중에는 관련 테스트만 돌린다: `TEST_ONLY=<파일 이름 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`. 전체 테스트는 커밋 전에 한 번 (`tools/ship.sh` 가 돌린다).
+- 고치는 중에는 관련 테스트만 돌린다: `TEST_ONLY=<파일 이름 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`. 전체 검증은 master 병합 전에 한 번 (`tools/ship.sh --master` 가 `verify_all.sh` 를 돌린다).
 - 테스트 · 시뮬레이션 출력은 요약 줄만 본다 (`grep "tests=\|FAIL\|SCRIPT ERROR"`).
 
 ## 밸런스 시뮬레이션 규칙

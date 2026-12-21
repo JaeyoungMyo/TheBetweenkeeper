@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.25.13)
+# 테스트 목록 (버전 0.25.14)
 
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
@@ -98,7 +98,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **870개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **900개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 

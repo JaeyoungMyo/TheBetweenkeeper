@@ -48,8 +48,8 @@ func test_sp_label_is_revealed_at_the_sell_stage() -> void:
 	room.free()
 
 
-## 수면 정리: 정리할 물건이 있으면 정리 시간, 없으면 짧은 휴식. 정리를 마치면 남은 시간을 짧은 휴식으로 줄인다
-func test_sleep_gives_cleanup_time_or_short_rest() -> void:
+## 튜토리얼 용사 휴식 (FIX-02 P03): 정리할 물건이 남았든 다 정리했든 30초로 고정. 중간에 줄이지 않는다
+func test_tutorial_sleep_rest_is_fixed_thirty_seconds() -> void:
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	room.auto_return = false
 	tree.root.add_child(room)
@@ -61,15 +61,10 @@ func test_sleep_gives_cleanup_time_or_short_rest() -> void:
 	room.tutorial_items[0].state = ItemInstance.State.INCOMING
 	room._start_sleep()
 	expect(flow.state == DungeonFlow.State.SLEEP, "sleep starts")
-	expect(is_equal_approx(flow.sleep_left, room.SLEEP_CLEAN_SEC), "cleanup time when items remain")
-	room.tutorial_items[0].state = ItemInstance.State.STORED
-	room._tick_sleep_progress()
-	expect(is_equal_approx(flow.sleep_left, room.SLEEP_REST_SEC), "cleanup done cuts the sleep to a short rest")
-	room.tutorial_items[0].state = ItemInstance.State.INCOMING
-	room._start_sleep()
+	expect(is_equal_approx(flow.sleep_left, 30.0), "tutorial rest is 30s while items remain")
 	room.tutorial_items[0].state = ItemInstance.State.STORED
 	room._start_sleep()
-	expect(is_equal_approx(flow.sleep_left, room.SLEEP_REST_SEC), "already cleaned: short rest from the start")
+	expect(is_equal_approx(flow.sleep_left, 30.0), "tutorial rest is 30s when already cleaned")
 	flow.state = saved_state
 	flow.sleep_left = saved_sec
 	room._exit_tree()
