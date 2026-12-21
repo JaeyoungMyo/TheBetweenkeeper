@@ -7359,3 +7359,7 @@ git diff --check 실행.
 - Linux 모의 검사에서 실패 코드 43 전달, 본 명령 미실행, 격리 루트 정리와 두 번째 실행의 import 생략을 확인했다. Windows 실기는 미확인이다.
 - Godot 4.7.2 Linux 새 작업 디렉터리의 첫 import는 PNG 사전 로드 관련 SCRIPT ERROR 19건을 출력했으나 종료 코드 0으로 캐시를 생성했다. 같은 디렉터리의 재import와 게임 시작 검사는 종료 코드 0, SCRIPT ERROR 0건이었다. 래퍼는 종료 코드로 실패 여부를 판단한다.
 - tools/verify_all.sh 전체 회귀에서 일반 869개, 저장 안전 91개, 장면 체인 17개 통과. 실패 및 SCRIPT ERROR 0건. 재시작 6개 프로세스 통과.
+
+## GUIDE-CLEANUP-01 · 구형 가이드 그림 정리 (0.24.9, 패치)
+**요청**: 중앙 총괄 지시서 GUIDE-CLEANUP-01. 구형 `art/cat_guide/guide.png` 를 활성 참조에서 제거하고 삭제.
+**결과**: 코드 기준 G01 누락 시 구형 그림 대체를 없애 빈 텍스처 (null) 로 안전 처리. 구형 PNG 와 `.import` 삭제. ART_TASK.md · PROJECT_CONTROL.md 현행 기준을 G01~G08 로 갱신 (이력 보존). 전체 자동 회귀 871 / 실패 0. 튜토리얼 실제 GUI 미실행. 보고서: GUIDE-CLEANUP-01_완료보고서.md. master 병합은 중앙 승인 후.

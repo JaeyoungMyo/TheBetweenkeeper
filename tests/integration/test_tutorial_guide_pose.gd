@@ -38,6 +38,29 @@ func test_missing_pose_falls_back_to_g01_without_error() -> void:
 	expect(fallback == TutorialGuidePose.texture_for("G01"), "missing pose falls back to G01")
 
 
+## G01 까지 없으면 구형 그림으로 대체하지 않고 빈 경로 · null 을 돌려준다 (파일 존재 확인을 주입해 재현)
+func test_no_g01_means_no_picture_and_no_old_guide() -> void:
+	var none := func(_p: String) -> bool: return false
+	expect(TutorialGuidePose.path_for("G02", none) == "", "no G01 -> empty path, not a legacy image")
+	expect(TutorialGuidePose.path_for("G99", none) == "", "unknown pose with no G01 -> empty path")
+	var only_g01 := func(p: String) -> bool: return p == TutorialGuidePose.PATHS["G01"]
+	expect(TutorialGuidePose.path_for("G05", only_g01) == TutorialGuidePose.PATHS["G01"], "missing G05 -> G01 path")
+	expect(TutorialGuidePose.path_for("G01", only_g01) == TutorialGuidePose.PATHS["G01"], "G01 present -> G01 path")
+	expect(not TutorialGuidePose.PATHS.values().any(func(p: String) -> bool: return p.ends_with("guide.png")), "no legacy guide.png path registered")
+
+
+## G01 이 없을 때 호출부가 null 텍스처를 받아도 깨지지 않는다 (표시 대상이 비어 있을 뿐)
+func test_callers_accept_null_texture_without_error() -> void:
+	var room = _room()
+	await tree.process_frame
+	room._guide_img.texture = null
+	room._set_pose("G05")
+	room._process(0.0)
+	expect(room._guide_img != null and room._pose == "G05", "pose change with null texture does not crash")
+	room._exit_tree()
+	room.free()
+
+
 func test_event_to_animation_and_priority_mapping() -> void:
 	expect(TutorialGuidePose.anim_of("G05") == "shake", "G05 urgent start shakes")
 	expect(TutorialGuidePose.anim_of("G06") == "cry", "G06 urgent failure cries")

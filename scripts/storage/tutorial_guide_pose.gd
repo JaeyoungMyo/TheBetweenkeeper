@@ -4,7 +4,6 @@
 class_name TutorialGuidePose
 extends RefCounted
 
-const FALLBACK := "res://art/cat_guide/guide.png"  # 표정 파일이 없을 때 쓰는 기존 가이드 그림
 const PATHS := {
 	"G01": "res://art/cat_guide/tutorial/g01.png",  # 일반 안내 · 실패 후 격려
 	"G02": "res://art/cat_guide/tutorial/g02.png",  # 첫 출근
@@ -30,16 +29,29 @@ const SLEEP_PX := 2.0
 const SLEEP_PERIOD_SEC := 1.5
 
 
-## 표정 텍스처. 없는 표정이면 G01, G01 도 없으면 기존 guide.png 로 안전하게 대체한다 (ok = false 로 알린다)
-static func texture_for(pose: String) -> Texture2D:
+## 표정 경로. 없는 표정이면 G01, G01 도 없으면 "" 을 돌려준다 (구형 그림으로 대체하지 않는다).
+## check 는 파일 존재 확인 (테스트용 주입). 비어 있으면 ResourceLoader.exists 를 쓴다.
+static func path_for(pose: String, check: Callable = Callable()) -> String:
 	var path: String = PATHS.get(pose, "")
-	if path != "" and ResourceLoader.exists(path):
-		return load(path)
+	if path != "" and _has(path, check):
+		return path
 	push_warning("튜토리얼 가이드 표정 누락: %s -> G01 대체" % pose)
-	if ResourceLoader.exists(PATHS["G01"]):
-		return load(PATHS["G01"])
-	push_warning("튜토리얼 가이드 G01 도 없음 -> guide.png 대체")
-	return load(FALLBACK)
+	if _has(PATHS["G01"], check):
+		return PATHS["G01"]
+	push_warning("튜토리얼 가이드 G01 도 없음 -> 가이드 그림 없이 표시")
+	return ""
+
+
+## 표정 텍스처. 경로가 없으면 null (호출부는 TextureRect 에 null 을 넣어도 안전하다)
+static func texture_for(pose: String) -> Texture2D:
+	var path := path_for(pose)
+	if path == "":
+		return null
+	return load(path) as Texture2D
+
+
+static func _has(path: String, check: Callable) -> bool:
+	return check.call(path) if check.is_valid() else ResourceLoader.exists(path)
 
 
 ## 표정별 연출 이름 (G06 은 떨림 뒤 격려로 이어짐)
