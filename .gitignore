@@ -15,6 +15,8 @@ credentials.json
 /docs/**/*.import
 /docs/**/*.uid
 /screenshots/**/*.import
+# 구 아트 폴더 art/ 는 assets/art/ 로 옮겨 없어졌다 (ART-CLEANUP-01). 예전 작업 공간에 남은 메타데이터가 다시 커밋되지 않게 막는다
+/art/
 
 # 밸런스 시뮬 실행 중 생기는 Godot 번역 바이너리 (커밋 대상 아님)
 *.translation

@@ -7482,3 +7482,7 @@ git diff --check 실행.
 - 검증: verify_all.sh 종료 코드 0 (일반 900 / 저장 안전 91 / 재시작 6 / 장면 체인 19, failed 0).
 - 결과 보고서: aidlc-docs/reports/QA-POLICY-01_결과보고서.md. 작업 브랜치만 push, master 병합은 중앙 검토 후.
 - 미반영: PROJECT_CONTROL.md · TEST.md (중앙 관리 문서), AGENTS.md (없음). Windows 미지원.
+
+## 2026-12-21 구 art/ 고아 .import 280개 삭제 (ART-CLEANUP-01 후속)
+- master 병합 커밋 `d544a922` 에 다른 작업 공간의 옛 경로 `.import` 280개 (원본 그림 없음) 가 함께 커밋됨. .import 공유 정책 적용 뒤 로컬 생성물이 추적 대상이 된 탓.
+- 원본 존재 0 · 코드 참조 0 확인 후 `art/` 전체 삭제. `.gitignore` 에 `/art/` 추가 (재발 방지).
