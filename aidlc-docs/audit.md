@@ -7472,3 +7472,13 @@ git diff --check 실행.
 - 검증: 튜토리얼 55건, 전체 회귀 904건 통과 (failed=0, SCRIPT ERROR 0), 튜토리얼 자동 플레이 완료.
 - 보고서: aidlc-docs/reports/TUT-V3-01-FIX-02-R01_결과보고서.md
 - master 병합 없음 (중앙 승인 대기).
+
+## 2026-12-22 QA-POLICY-01 master 병합 전 전체 검증 의무화 (문서 · 스크립트, 버전 변경 없음)
+**User Input**: 중앙 지시서 QA-POLICY-01 (대표 승인). 최종 master 병합 전 verify_all.sh 전체 통과 의무화, 개발 중 매 커밋 전체 검증은 금지.
+**AI Response**:
+- 조사: 기존 `ship.sh` 는 코드 변경 커밋마다 전체 검증을 돌리고, 검증 뒤 master 를 다시 합쳐 검증 SHA 와 병합 SHA 가 달라질 수 있었다. Windows 용 ship · verify 없음.
+- 변경: `ship.sh` 를 개발 모드 (기본, 일반 테스트 → 작업 브랜치 push) 와 `--master` (전체 검증 → 검증 SHA 기록 → 병합 SHA 확인 → master ff push, 재검증 최대 3회) 로 분리. 강제 push · 생략 옵션 없음.
+- 신규: `tools/tests/ship_gate_test.sh` (Q01~Q10 모의 저장소 시나리오, 13건 PASS). `CLAUDE.md` 병합 규칙 갱신.
+- 검증: verify_all.sh 종료 코드 0 (일반 900 / 저장 안전 91 / 재시작 6 / 장면 체인 19, failed 0).
+- 결과 보고서: aidlc-docs/reports/QA-POLICY-01_결과보고서.md. 작업 브랜치만 push, master 병합은 중앙 검토 후.
+- 미반영: PROJECT_CONTROL.md · TEST.md (중앙 관리 문서), AGENTS.md (없음). Windows 미지원.
