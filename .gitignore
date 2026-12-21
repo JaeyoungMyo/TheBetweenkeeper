@@ -15,8 +15,6 @@ credentials.json
 /docs/**/*.import
 /docs/**/*.uid
 /screenshots/**/*.import
-# art_source/ 는 .gdignore 로 import 대상이 아니다 (남은 .import 는 무의미)
-/art_source/**/*.import
 
 # 밸런스 시뮬 실행 중 생기는 Godot 번역 바이너리 (커밋 대상 아님)
 *.translation
