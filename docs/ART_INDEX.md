@@ -1,13 +1,23 @@
-# ART_INDEX (art/ · art_source/ 구분)
+# ART_INDEX (assets/art/ 구조 · 개발 자료 제외 기준)
 
-이 문서는 **이번 분리(ART-R04~06) 로 옮긴 12개 파일**과 보호 · 예외 경로만 적는다. 전체 322개 목록은 여기 쓰지 않는다.
+현행 구조는 ART-CLEANUP-01 (2026-12-21, 중앙 결정) 기준이다. 2절 · 2-1절은 ART-R04~06 당시 이동 기록이라 구 경로를 그대로 둔다.
 
 ## 1. 구조
 
 | 폴더 | 용도 | 게임 빌드 · 임포트 |
 |---|---|---|
-| `art/` | 게임이 불러오는 이미지 (런타임 참조) | 포함 |
-| `art_source/` | 원본 · 제공 시트 · 프롬프트 (게임 미사용) | 제외 (`art_source/.gdignore`) |
+| `assets/art/characters/keeper/` | 관리인 (player: 걷기 · 대시 · 마법 포즈, guide: 튜토리얼 가이드) | 포함 |
+| `assets/art/environment/` | 창고 바닥 (`floor/room`, `floor/delivery_zone`) · 선반 (`shelf/sprites`) | 포함 |
+| `assets/art/items/` | 아이템 시트 · 주문서 아이콘 | 포함 |
+| `assets/art/icons/` | 아이콘 (`augment` 42종 · `skill` · `magic`) | 포함 |
+| `assets/art/ui/` | 화면 UI (main_menu · settings · skill · codex · augment · dungeon_bar · menu_button · tutorial) | 포함 |
+| `assets/art/illustrations/` | 원화 (`ending/<엔딩 ID 소문자>/`, `ending/epilogue/`, `prologue/`) | 포함 |
+| `art_source/` | ART-CLEANUP-01 STEP05-R01 에서 전체 삭제. 복구는 Git 이력 (결과 보고서 4절) | 없음 |
+| `aidlc-docs/`, `docs/`, `screenshots/` | 개발 문서 · 증빙 · 캡처 (런타임 참조 없음) | 제외 (각 폴더 `.gdignore`) |
+
+- 파일 · 폴더 이름은 소문자 snake_case. 대문자 ID 로 찾는 그림 (증강 `A01`, 도감 `F01` 등) 은 코드가 `to_lower()` 로 바꿔 찾는다.
+- 선반 그림은 `environment/shelf/sprites/` (구 `source/`, STEP05-R01 에서 이름 변경). 런타임에서 쓰는 그림이며 원본이 아니다. 오버레이는 `r02/overlay_a~f.png` (소문자).
+- 메타데이터: `.import` · `.uid` 는 저장소에 공유하고, 변환 결과물 `.godot/` 는 각자 만든다 (2026-12-21 대표 결정). 문서 · 캡처 폴더의 `.import` 는 공유하지 않는다.
 
 ## 2. 이동한 12개 (구 → 신)
 
@@ -40,37 +50,31 @@
 | `art_source/ui/active_skill/prompt.md` | 3,020 | `24ed971d1d7916f9f1973fcbe67227ff5f3a09d5b35eddfdea68beb759775d92` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
 | `art_source/ui/dungeon_bar/prompt.md` | 3,453 | `97edabf75de5bfdcebe22852b00642ffdb4a46c00b36b6169165962abf7e23a3` | 위치 안내 1줄 추가 (M07, 이동 당시 값과 별개) |
 
-## 3. 보호 · 예외 (art/ 에 그대로 둔다)
+## 3. 보존 · 예외
 
 | 경로 | 이유 |
 |---|---|
-| `art/main_menu/` (배경 · 버튼 · 로고 · 아이템) | 메인 메뉴 런타임 참조 (`scripts/ui/main_menu.gd`) |
-| `art/ui/menu_button/normal.png · focus.png · disabled.png` | 설정 하단 버튼 런타임 참조 (`scripts/ui/ui_style.gd`) |
-| `art/ui/dungeon_bar/bar_01~10.png` | 던전 진행 바 동적 호출 (`bar_%02d.png`) |
-| `art/main_bg/` 전체 | 기준 원화 (`PROJECT_CONTROL.md` 기준 명시) |
-| `art/ending/` 전체 | 기존 엔딩 컷 · 승인 산출물 |
-| `art/cat_guide/`, `art/cat_player/` 전체 | 캐릭터 기준 원화 |
-| `art/ui/title_logo.png` | 스타일 기준. 현재 로고 여부 미확인 (UNKNOWN) |
-| `art/floor/floor_tile.png` | 코드 미참조, 과거 사용 문서 있음 (UNKNOWN) |
-| `art/floor/delivery_tile.png` | 코드 미참조, 문서상 미사용 (UNUSED, 삭제 안 함) |
-| `art/floor/License.txt`, `art/shelf/License.txt` | 라이선스 (두 파일 해시 동일, 원위치). `art/shelf/License.txt` 의 구형 시트 `shelf_sheet.png` 는 SHELF-01-03 에서 삭제 (미사용 확인), 라이선스 파일은 기록용으로 보존 |
-| `art/shelf/shelf_body_96x85.png`, `art/shelf/clutter/overlay_[A-F]_36x12.png` | 신규 선반 본체 (1x) · 잡동사니 오버레이 6종 (칸 번호 k 와 1:1, SHELF-01-02 납품 · SHELF-01-03 적용). 원본은 `art/shelf/source/` |
-| `art/ui/magic_icon/prompt.md`, `art/ui/settings/prompt.md`, `art/ui/skill/prompt.md`, `art/ui/skill/source/skill_sheet_provided.png` | 폴더 단위 동적 참조 (CODEX-01-R03 에서 art/ui/skill 로 통합) |
-| `art/**/*.import` (34개) | 원본 PNG 와 함께 관리 (이번 이동 대상 아님) |
+| `assets/art/ui/dungeon_bar/bar_01~10.png` | 던전 진행 바 동적 호출 (`bar_%02d.png`) |
+| `assets/art/ui/menu_button/normal · focus · disabled.png` | 설정 하단 버튼 (`ui_style.gd`, `menu_button/%s.png`) |
+| `assets/art/environment/floor/License.txt` | Kenney Tiny Dungeon (CC0) 라이선스 기록. 이 라이선스의 타일 (`floor_tile.png`, `delivery_tile.png`) 은 ART-CLEANUP-01 STEP 03 에서 삭제 (미사용). 파일은 기록용으로 보존 |
+| `assets/art/environment/shelf/sprites/` | 선반 본체 · 잡동사니 오버레이 6종. 런타임 preload (`storage_facility.gd`) |
+| (삭제) 원본 시트 10종 (`art_source/` 전체) | STEP05-R01 에서 삭제. 게임 · 도구 참조 없음. 복구 SHA · 경로는 결과 보고서 4절 |
 
-## 4. 새 원본 보관 규칙
+삭제 이력: ART-CLEANUP-01 STEP 03 (미사용 53장, `docs/reports/ART-CLEANUP-01_inventory.csv` 의 DELETE-CANDIDATE), 선반 `License.txt` (직접 제작물이라 라이선스 없음).
 
-1. 게임에 쓰는 파일은 `art/`, 원본 · 시트 · 프롬프트는 `art_source/` 에 같은 상대 경로로 둔다.
-2. `art_source/` 아래 파일은 코드가 불러오면 안 된다 (`res://art_source/` 참조 금지).
-3. `art_source/` 에는 `.gdignore` 가 있어 임포트 · 빌드에서 제외된다.
+## 4. 원본 보관 규칙
+
+1. 게임에 쓰는 파일은 `assets/art/` 에 둔다. 제작 원본 · 시트는 저장소에 두지 않고 필요할 때 Git 이력에서 복구한다 (STEP05-R01 대표 결정).
+2. 개발 자료 (`aidlc-docs/`, `docs/`, `screenshots/`) 는 `.gdignore` 로 임포트 · 배포에서 제외한다. 파일은 Git 추적을 유지한다.
+3. 게임 코드는 개발 자료 폴더를 `res://` 로 읽지 않는다.
 4. 원본을 옮길 때는 `git mv` 로 옮기고, 이동 전후 SHA-256 을 기록한다.
-5. 기존 `aidlc-docs/audit.md` 의 과거 경로는 고치지 않는다. 현행 문서의 구 경로는 별도 정리 대상이다.
+5. 과거 보고서 · `aidlc-docs/audit.md` 의 구 경로는 고치지 않는다.
 
 ## 5. 알려진 링크 문제 (미수정)
 
 - `aidlc-docs/` 와 `TEST.md`, `docs/` 의 과거 문서에 구 경로 (`art/floor/delivery_zone/source/` 등) 가 남아 있다. 이번 작업에서는 수정하지 않았다 (지시 범위 밖, 과거 기록 보존).
 
-## 6. 캐릭터 파일 이름 규칙 (art/cat_player/)
+## 6. 캐릭터 파일 이름 규칙 (assets/art/characters/keeper/player/)
 
 - 형식: `<대상>_<방향>_<포즈>.png` (소문자 snake_case, 원본 번호는 이름에 넣지 않음)
 - 대상: `player` (관리인)
@@ -103,7 +107,7 @@
 | `art/cat_player/prompt.md` | 구형 이미지 생성 프롬프트 (3열×4행) | 이미지 생성 완료로 삭제 |
 | `art/cat_player/source/player_ref_4view.png` | 구형 4방향 참고 원화 | 현행 참조 없음으로 삭제 (Git 이력 보존) |
 
-### 6-3. 마법 시전 포즈 (art/cat_player/magic/, CHAR-01-04-B02)
+### 6-3. 마법 시전 포즈 (assets/art/characters/keeper/player/magic/, CHAR-01-04-B02)
 
 - 형식: `player_down_<스킬 ID>.png` (포즈 자리에 실제 스킬 ID 를 씀). 정면 전용 1장씩, 1312×1199 RGBA, 투명 배경
 - 스킬 ID 와 파일: `find_same` → `player_down_find_same.png` · `auto_pick` → `player_down_auto_pick.png` · `auto_sort` → `player_down_auto_sort.png` · `time_stop` → `player_down_time_stop.png`

@@ -39,65 +39,8 @@ func _is_hit_on(panel: SettingsPanel, target: Control) -> bool:
 	return hit == target or (hit != null and target.is_ancestor_of(hit))
 
 
-func _modal_on(panel: SettingsPanel) -> void:
-	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-
-
-func test_modal_blocks_background_tab_hit() -> void:
-	# Q01: 닫기 확인 중 배경 탭 위의 마우스 입력은 탭에 닿지 않는다
-	var panel := _panel(0)
-	_modal_on(panel)
-	expect(panel.confirm_visible(), "modal shown")
-	expect(not _is_hit_on(panel, panel._tab_buttons[1]), "background tab is not hit during modal")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_modal_blocks_background_controls_hit() -> void:
-	# Q01: 배경 VSync · FPS · 드롭다운도 히트 대상이 아니다
-	var panel := _panel(0)
-	_modal_on(panel)
-	for b in [panel._vsync_on, panel._vsync_off, panel._fps_buttons[0], panel._display_mode, panel._language]:
-		expect(not _is_hit_on(panel, b), "background control %s not hit during modal" % b.name)
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_modal_blocks_slider_hit_and_editing() -> void:
-	# Q02: 모달 중 슬라이더는 히트 대상이 아니고 편집 불가, 종료 때 다시 편집 가능
-	var panel := _panel(1)
-	var slider: HSlider = panel._sliders["master_volume"]
-	_modal_on(panel)
-	expect(not _is_hit_on(panel, slider), "slider not hit during modal")
-	expect(not slider.editable, "slider not editable during modal")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_modal_bottom_button_hit_and_works() -> void:
-	# Q04: 모달의 하단 버튼은 히트 대상이고 누르면 기존 동작을 한다
-	var panel := _panel(0)
-	_modal_on(panel)
-	expect(_hit(panel, panel._reset_button) == panel._reset_button, "modal 돌아가기 is the hit target")
-	expect(_hit(panel, panel._cancel_button) == panel._cancel_button, "modal 버리고 닫기 is the hit target")
-	panel._reset_button.pressed.emit()
-	expect(not panel.confirm_visible(), "modal 돌아가기 closes the modal")
-	panel.discard_and_close()
-	panel.queue_free()
-
-
-func test_input_unblocked_after_modal_closes() -> void:
-	# Q05 · Q06: 모달 종료 후 배경 히트 · 슬라이더 편집이 다시 된다
-	var panel := _panel(1)
-	_modal_on(panel)
-	panel._reset_button.pressed.emit()
-	expect(not panel.confirm_visible(), "modal closed")
-	expect(_is_hit_on(panel, panel._tab_buttons[2]), "background tab is hit again after modal closes")
-	var slider: HSlider = panel._sliders["master_volume"]
-	expect(slider.editable, "slider editable again after modal closes")
-	panel.discard_and_close()
-	panel.queue_free()
+# SETTINGS-UI-01-R03-R01: 닫기 확인 팝업 제거로 팝업 전용 히트 테스트 (Q01 · Q02 · Q04 · Q05) 는 삭제했다.
+# 화면 확인 대기 중 배경 차단은 아래 테스트가 계속 덮는다.
 
 
 func test_screen_wait_blocks_background_hit() -> void:

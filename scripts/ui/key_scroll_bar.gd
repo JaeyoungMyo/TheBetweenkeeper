@@ -3,7 +3,7 @@ extends Control
 ## 손잡이 길이가 어떻게 바뀌어도 끝 모양이 눌리지 않는다. 가운데 조각만 세로로 이어 붙인다.
 ## 마우스 휠 스크롤은 ScrollContainer 가 그대로 처리하고, 이 바는 위치 표시와 손잡이 드래그만 담당한다.
 
-const DIR := "res://art/ui/settings/"
+const DIR := "res://assets/art/ui/settings/"
 const MIN_GRAB := 24.0  # 손잡이 끝 두 조각 합 (12 + 12). 이보다 짧으면 끝이 겹친다
 
 var _scroll: ScrollContainer

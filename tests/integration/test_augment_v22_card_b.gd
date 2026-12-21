@@ -13,7 +13,7 @@ func test_all_card_names_and_descriptions_fit() -> void:
 		card.setup(data, "레어")
 		var id := str(data["id"])
 		var icon := card._visual.get_child(1) as TextureRect
-		expect(icon != null and icon.texture.resource_path == Card.ICON_DIR + id + ".png",
+		expect(icon != null and icon.texture.resource_path == Card.ICON_DIR + id.to_lower() + ".png",
 			"dedicated icon is loaded for " + id)
 		if icon != null:
 			var source := icon.texture.get_image()

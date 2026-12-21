@@ -9,7 +9,7 @@ const FEET_OFFSET := Vector2(0, 10)
 
 ## 걷기 · 정지 그림 (CHAR-01-03-R02): art/cat_player/walk/ 의 PNG 9장 (1312x1199 RGBA, 투명 배경). 이름 규칙: <대상>_<방향>_<포즈>.png (docs/ART_INDEX.md 참고)
 ## 방향마다 프레임 순서 idle -> walk_a -> idle -> walk_b 를 반복한다 (idle = 정지 자세). 오른쪽은 side 그림을 수평 반전한다.
-const WALK_DIR := "res://art/cat_player/walk/"
+const WALK_DIR := "res://assets/art/characters/keeper/player/walk/"
 const FRAMES := {
 	"down": ["player_down_idle.png", "player_down_walk_a.png", "player_down_idle.png", "player_down_walk_b.png"],
 	"side": ["player_side_idle.png", "player_side_walk_a.png", "player_side_idle.png", "player_side_walk_b.png"],
@@ -22,7 +22,7 @@ const WALK_FPS := 8.0
 ## 그림 중심 (캔버스 1312x1199 의 중앙) 을 원점에서 이 위치에 둔다. 발 바닥 (캔버스 y 1135) 이 세계 y 약 +5 에 온다
 const SPRITE_POS := Vector2(0, -25.5)
 ## 대시 점프 그림 (CHAR-01-04-A02): 방향별 1장 (art/cat_player/dash/). 오른쪽은 왼쪽 그림을 반전한다. 발 상승은 그림에 들어 있어 위치를 보정하지 않는다
-const JUMP_DIR := "res://art/cat_player/dash/"
+const JUMP_DIR := "res://assets/art/characters/keeper/player/dash/"
 const JUMP_FRAMES := {
 	"jump_down": "player_down_dash_jump.png",
 	"jump_side": "player_side_dash_jump.png",
@@ -32,7 +32,7 @@ const JUMP_FRAMES := {
 const DASH_JUMP_FROM := 0.2
 const DASH_JUMP_TO := 0.8
 ## 마법 시전 정면 포즈 (CHAR-01-04-B02): 성공한 시전에만 표시. 정면 원화 1장씩 (art/cat_player/magic/)
-const CAST_DIR := "res://art/cat_player/magic/"
+const CAST_DIR := "res://assets/art/characters/keeper/player/magic/"
 const CAST_FRAMES := {
 	"cast_find_same": "player_down_find_same.png",
 	"cast_auto_pick": "player_down_auto_pick.png",

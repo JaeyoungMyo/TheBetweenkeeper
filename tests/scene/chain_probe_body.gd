@@ -1,5 +1,5 @@
 # 5-4-R1b 실제 scene 전환 체인 본문 (chain_probe.gd 가 적재). scene 전환을 끄지 않는다.
-# 흐름: D10 클리어 → INTRO → 전반부 종료 → REQUEST (게임 씬 이어하기) → 배달구 → CONFIRMED · 정산 → POST → 후반부 종료 → 메인 메뉴
+# 흐름: D10 클리어 → INTRO → 전반부 종료 → REQUEST (게임 씬 이어하기) → 배달구 → CONFIRMED · 정산 → POST → 후반부 종료 → 에필로그 (최초 1회) → 메인 메뉴
 # 저장 · 메타는 격리 폴더만 쓴다.
 extends RefCounted
 
@@ -128,6 +128,16 @@ func run(t: SceneTree) -> void:
 	tree.current_scene._leave()
 	await _frames(3)
 	_check(EconomyManager.true_phase == TrueEnding.NONE and SaveService.peek_point() == TrueEnding.POINT_DONE, "postgame finished -> done saved")
-	_check(_scene_is(MENU), "main menu after postgame")
+	# 0.25.4~: 최초 진엔딩이면 완료 저장 뒤 에필로그 1컷이 먼저 뜨고, 새 입력으로 메뉴에 간다
+	_check(_scene_is(ENDING) and tree.current_scene._epi_active, "epilogue shown once after postgame")
+	await tree.create_timer(0.6).timeout
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
+	_check(MetaService.epilogue_seen, "epilogue marked seen (real input)")
+	_check(_scene_is(MENU), "main menu after epilogue")
 	print("PROBE_DONE tests=%d failed=%d" % [_checks, _fails])
 	tree.quit(1 if _fails > 0 else 0)

@@ -5,7 +5,7 @@
 #   거부 · 시간 초과 · ESC 면 화면을 이전 값으로 되돌리고, 다른 임시 변경은 유지해 다시 적용할 수 있게 둔다.
 # 음량은 바꾸는 즉시 임시 반영하고, 취소 · 닫기 때 마지막 저장값으로 되돌린다.
 # 미리 듣기: 효과음 4종을 1초 간격으로 순서대로 반복. 정지 · 탭 이탈 · 닫기 · 화면 전환 시 즉시 끈다.
-# 닫을 때 적용하지 않은 변경이 있으면 "적용 후 닫기 / 버리고 닫기 / 돌아가기" 를 묻는다 (같은 자리 버튼으로 표시).
+# 닫기 확인 팝업은 두지 않는다 (대표 확정, SETTINGS-UI-01-R03-R01). 취소 · 닫기는 바로 변경을 버리고 닫는다.
 class_name SettingsPanel
 extends Control
 
@@ -32,7 +32,7 @@ const TEXT := Color(1, 0.95, 0.85)
 const OK_COLOR := Color(0.6, 0.95, 0.65)
 const GOLD := Color(1, 0.86, 0.5)
 const LINE := Color(0.42, 0.34, 0.60)
-const ART := "res://art/ui/settings/"
+const ART := "res://assets/art/ui/settings/"
 
 ## 화면 변경 확인 시간 (초)
 const CONFIRM_SECONDS := 15
@@ -42,6 +42,10 @@ const PREVIEW_INTERVAL := 1.0
 const DISPLAY_MODE_NAMES := ["창 모드", "전체 화면", "테두리 없는 창"]
 const SCREEN_KEYS := ["display_mode", "window_size"]
 const VOLUME_KEYS := ["master_volume", "bgm_volume", "sfx_volume"]
+## PLAY-SETTINGS-R03 P01: 음량 조절 항목에 포커스가 있을 때 A · 왼쪽 (-5), D · 오른쪽 (+5)
+const VOLUME_STEP := 5
+const VOLUME_DOWN_KEYS := [KEY_A, KEY_LEFT]
+const VOLUME_UP_KEYS := [KEY_D, KEY_RIGHT]
 const FPS_LABELS := ["30", "60", "120", "144", "무제한"]
 const SIDE_TEXT := [
 	["화면 설정", "게임 화면의 표시 방식을 설정할 수 있습니다."],
@@ -91,8 +95,8 @@ var _screen_timer: Timer
 var _screen_left := 0
 var _screen_pending := false
 var _screen_prev: Dictionary = {}
-var _asking_close := false
-var _close_after_confirm := false
+## PLAY-SETTINGS-R03 P03: ESC 첫 입력으로 변경을 취소한 상태. 다시 ESC 를 누르면 버리고 닫는다. 값을 바꾸면 풀린다
+var _esc_armed := false
 # PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 의 포커스 진입 · 복구
 var _modal_was_active := false
 var _focus_before_modal: Control = null
@@ -262,26 +266,19 @@ func _bottom_button(text: String, rect: Rect2, action: Callable) -> Button:
 
 ## 하단 버튼 3개는 상태에 따라 글자만 바뀐다 (_refresh). 누르면 지금 보이는 글자의 동작을 한다
 func _on_reset_pressed() -> void:
-	if _asking_close:
-		_hide_confirm()  # 돌아가기
-	else:
-		reset_defaults()  # 기본값 복원
+	reset_defaults()  # 기본값 복원
 
 
 func _on_cancel_pressed() -> void:
 	if _screen_pending:
 		_reject_screen(false)  # 되돌리기
-	elif _asking_close:
-		discard_and_close()  # 버리고 닫기
 	else:
-		request_close()  # 취소
+		discard_and_close()  # 취소: 변경을 버리고 바로 닫는다 (확인 팝업 없음)
 
 
 func _on_apply_pressed() -> void:
 	if _screen_pending:
 		_confirm_screen()  # 확인
-	elif _asking_close:
-		_apply_then_close()  # 적용 후 닫기
 	else:
 		apply()
 
@@ -363,6 +360,7 @@ func _build_sound(page: Control) -> void:
 		slider.size = Vector2(440, 30)
 		slider.value_changed.connect(func(v: float) -> void:
 			_draft[key] = v / 100.0
+			_esc_armed = false
 			_preview_volumes()
 			_refresh())
 		_style_slider(slider)
@@ -643,8 +641,8 @@ func show_panel() -> void:
 	size = get_viewport_rect().size
 	z_index = 50
 	_stop_preview()
-	_asking_close = false
 	_screen_pending = false
+	_esc_armed = false
 	_draft = SettingsService.saved_values()
 	_set_status("", Color.WHITE)
 	_select_tab(TAB_DISPLAY)
@@ -663,11 +661,6 @@ func is_dirty() -> bool:
 	return not _draft.is_empty() and _draft != SettingsService.saved_values()
 
 
-## 닫기 확인 (적용 후 닫기 / 버리고 닫기 / 돌아가기) 을 묻는 중인가
-func confirm_visible() -> bool:
-	return _asking_close
-
-
 ## 화면 확인 (15초) 을 기다리는 중인가
 func screen_confirm_pending() -> bool:
 	return _screen_pending
@@ -675,13 +668,14 @@ func screen_confirm_pending() -> bool:
 
 func set_draft_value(key: String, value: Variant) -> void:
 	_draft[key] = value
+	_esc_armed = false
 	_set_status("", Color.WHITE)
 	_refresh()
 
 
 ## 현재 탭의 값만 기본값으로 돌린다 (적용 전에는 저장하지 않는다). 조작 탭에는 버튼이 없다
 func reset_defaults() -> void:
-	if _screen_pending or _asking_close:
+	if _screen_pending:
 		return
 	var d := SettingsService.defaults()
 	var keys: Array = []
@@ -694,6 +688,7 @@ func reset_defaults() -> void:
 			return
 	for k in keys:
 		_draft[k] = d[k]
+	_esc_armed = false
 	if _tab == TAB_SOUND:
 		_preview_volumes()
 	_set_status("", Color.WHITE)
@@ -711,16 +706,6 @@ func apply() -> void:
 	_draft = SettingsService.saved_values()
 	_refresh()
 	_set_status(tr("적용함"), OK_COLOR)
-
-
-## 적용 후 닫기: 화면 확인이 필요하면 확인이 끝난 뒤에 닫는다
-func _apply_then_close() -> void:
-	_close_after_confirm = true
-	_asking_close = false
-	apply()
-	if not _screen_pending:
-		_close_after_confirm = false
-		_close()
 
 
 func _begin_screen_wait() -> void:
@@ -755,9 +740,6 @@ func _confirm_screen() -> void:
 	_draft = SettingsService.saved_values()
 	_refresh()
 	_set_status(tr("적용함"), OK_COLOR)
-	if _close_after_confirm:
-		_close_after_confirm = false
-		_close()
 
 
 ## 되돌리기 · 시간 초과 · ESC: 화면을 이전 값으로 돌린다. 저장하지 않고, 편집 중인 값은 남겨 다시 적용할 수 있게 한다
@@ -765,7 +747,6 @@ func _reject_screen(_timeout: bool) -> void:
 	if not _screen_pending:
 		return
 	_end_screen_wait()
-	_close_after_confirm = false
 	SettingsService.apply_temp(_screen_prev)
 	_refresh()
 	_set_status(tr("화면 설정을 이전 값으로 되돌렸어요"), WARN)
@@ -776,31 +757,24 @@ func _end_screen_wait() -> void:
 	_screen_pending = false
 
 
-## 취소 · ESC: 변경이 없으면 바로 닫고, 있으면 닫기 확인을 묻는다 (화면 확인 중이면 먼저 되돌린다)
-func request_close() -> void:
+## PLAY-SETTINGS-R03 P03: ESC. 첫 입력은 변경 취소 (창 유지), 두 번째 입력은 버리고 닫기. 바꾼 값이 없으면 바로 닫는다
+func _on_esc_pressed() -> void:
+	if _esc_armed or not (is_dirty() or _screen_pending):
+		discard_and_close()
+		return
 	if _screen_pending:
 		_reject_screen(false)
-	if _asking_close:
-		_hide_confirm()
-		return
-	if is_dirty():
-		_asking_close = true
-		_set_status(tr("적용하지 않은 변경이 있어요. 어떻게 할까요?"), WARN)
-		_refresh()
-		return
-	discard_and_close()
-
-
-func _hide_confirm() -> void:
-	_asking_close = false
-	_set_status("", Color.WHITE)
+	_stop_preview()
+	_draft = SettingsService.saved_values()
+	SettingsService.revert_to_saved()
+	_esc_armed = true
+	_set_status(tr("변경 사항을 취소했어요. 한 번 더 누르면 닫아요"), WARN)
 	_refresh()
 
 
 ## 버리고 닫기: 마지막 저장값으로 되돌린 뒤 닫는다 (음량 미리 듣기 값도 복원)
 func discard_and_close() -> void:
 	_draft = {}
-	_asking_close = false
 	_screen_timer.stop()
 	_screen_pending = false
 	SettingsService.revert_to_saved()
@@ -850,9 +824,9 @@ func _select_tab(i: int) -> void:
 
 
 ## PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 동안 포커스는 하단 버튼 안에서만 돈다.
-## 진입 시 기존 포커스를 기억하고 안전한 버튼 (돌아가기 · 되돌리기 · 취소) 으로 옮기며, 끝나면 기억한 곳으로 되돌린다
+## 진입 시 기존 포커스를 기억하고 안전한 버튼 (되돌리기 · 취소) 으로 옮기며, 끝나면 기억한 곳으로 되돌린다
 func _modal_active() -> bool:
-	return _asking_close or _screen_pending
+	return _screen_pending
 
 
 ## PLAY-FIX-02-P02-R02: 배경 설정 입력 차단 레이어. 무대 전체를 덮되 하단 버튼은 그 위에 올려 계속 누를 수 있게 한다
@@ -944,10 +918,9 @@ func _focus_tab(i: int) -> void:
 func _refresh() -> void:
 	if _draft.is_empty() or _display_mode == null:
 		return
-	# 하단 버튼: 확인 대기 / 닫기 확인 / 평소 에 따라 같은 자리의 글자를 바꾼다 (자리 이동 없음)
+	# 하단 버튼: 화면 확인 대기 / 평소 에 따라 같은 자리의 글자를 바꾼다 (자리 이동 없음)
 	var pending := _screen_pending
-	var asking := _asking_close
-	_reset_button.visible = _tab != TAB_CONTROLS and not pending and not asking
+	_reset_button.visible = _tab != TAB_CONTROLS and not pending
 	if pending:
 		_cancel_button.text = tr("되돌리기")
 		_apply_button.text = tr("확인") + " (%d)" % _screen_left
@@ -956,13 +929,6 @@ func _refresh() -> void:
 		_reset_button.visible = false
 		_set_status(tr("화면 모드나 해상도 변경 후 15초 이내에 확인하지 않으면 이전 설정으로 돌아갑니다."), WARN)
 		_dirty_dot.visible = false
-	elif asking:
-		_reset_button.text = tr("돌아가기")
-		_reset_button.visible = true
-		_cancel_button.text = tr("버리고 닫기")
-		_apply_button.text = tr("적용 후 닫기")
-		_apply_button.disabled = false
-		_cancel_button.disabled = false
 	else:
 		_reset_button.text = tr("기본값 복원")
 		_cancel_button.text = tr("취소")
@@ -1056,7 +1022,6 @@ func _close() -> void:
 	_stop_preview()
 	_screen_timer.stop()
 	_screen_pending = false
-	_asking_close = false
 	_modal_was_active = false
 	_focus_before_modal = null
 	_set_modal_mouse(false)
@@ -1084,6 +1049,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if not visible or not (event is InputEventKey) or not event.pressed:
 		return
+	# PLAY-SETTINGS-R03 P01: 음량 조절 항목에 포커스가 있으면 A · D · 좌우 방향키로 5씩 조절 (0~100, 키 반복 포함)
+	var volume := _focused_volume_slider()
+	if volume != null and not _modal_active() and (VOLUME_DOWN_KEYS + VOLUME_UP_KEYS).has(event.keycode):
+		var dir := -1 if VOLUME_DOWN_KEYS.has(event.keycode) else 1
+		volume.value = clampf(volume.value + dir * VOLUME_STEP, volume.min_value, volume.max_value)
+		get_viewport().set_input_as_handled()
+		return
 	# PLAY-FIX-02-P02: 설정창 활성 중 WASD · 방향키는 포커스 이동 · 슬라이더 · 선택 목록 값 변경 · 뒤쪽 게임 이동 어디에도 전달하지 않는다.
 	# GUI 포커스 처리보다 먼저 소비하므로 전역 InputMap (P20) 은 건드리지 않는다. 키 반복 (echo) 도 막는다
 	if NAV_BLOCK_KEYS.has(event.keycode):
@@ -1109,7 +1081,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		if _screen_pending:
-			_reject_screen(false)  # 화면 확인 중 ESC 는 되돌리기
-		else:
-			request_close()
+		# PLAY-SETTINGS-R03 P03: 길게 누르는 입력 반복 (echo) 은 무시한다. 한 번의 입력에 창이 연달아 닫히지 않게
+		if event is InputEventKey and event.echo:
+			return
+		_on_esc_pressed()
+
+
+## PLAY-SETTINGS-R03 P01: 포커스가 있는 음량 조절 슬라이더 (보이는 상태에서만)
+func _focused_volume_slider() -> HSlider:
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner == null:
+		return null
+	for key in VOLUME_KEYS:
+		if _sliders.has(key) and _sliders[key] == owner and owner.is_visible_in_tree():
+			return owner
+	return null

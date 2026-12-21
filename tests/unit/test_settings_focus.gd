@@ -67,7 +67,8 @@ func test_arrows_do_not_change_slider_value() -> void:
 	if slider == null:
 		panel.queue_free()
 		return
-	for k in BLOCKED_KEYS:
+	# PLAY-SETTINGS-R03 P01: A · D · 좌우는 음량 조절 (테스트 아래 별도 검증). 위 · 아래 · W · S 는 여전히 막는다
+	for k in [KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
 		slider.grab_focus()
 		var before := slider.value
 		_press_all(vp, [k])
@@ -91,16 +92,12 @@ func test_arrows_do_not_change_option_selection() -> void:
 	panel.queue_free()
 
 
-func test_modal_confirm_keeps_focus_and_blocks_keys() -> void:
+# SETTINGS-UI-01-R03-R01: 취소 버튼은 변경이 있어도 확인 팝업 없이 바로 닫는다 (Q03 · Q04)
+func test_cancel_with_changes_closes_without_popup() -> void:
 	var panel := _panel(0)
-	var vp := panel.get_viewport()
 	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel.confirm_visible(), "dirty close shows the confirm modal")
-	var start := vp.gui_get_focus_owner()
-	_press_all(vp, BLOCKED_KEYS)
-	expect(vp.gui_get_focus_owner() == start, "modal keeps focus under WASD/arrows")
-	panel.discard_and_close()
+	panel._cancel_button.pressed.emit()
+	expect(not panel.visible, "cancel with changes closes at once without a popup")
 	panel.queue_free()
 
 
@@ -169,55 +166,60 @@ func test_vsync_toggle_moves_focus_off_locked_fps() -> void:
 	panel.queue_free()
 
 
-func test_modal_tab_stays_inside_bottom_buttons() -> void:
-	# Q04: 확인 모달 중 순 · 역방향 Tab 은 하단 버튼 밖 (배경 설정창) 으로 나가지 않는다
-	var panel := _panel(0)
+func test_volume_keys_step_five_on_focused_slider() -> void:
+	var panel := _panel(1)
 	var vp := panel.get_viewport()
-	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel.confirm_visible(), "confirm modal is shown")
-	var bottom: Array = [panel._reset_button, panel._cancel_button, panel._apply_button]
-	var escaped := 0
-	for i in 12:
-		_press_all(vp, [KEY_TAB])
-		if not bottom.has(vp.gui_get_focus_owner()):
-			escaped += 1
-	for i in 12:
-		vp.push_input(_key(KEY_TAB, true))
-		if not bottom.has(vp.gui_get_focus_owner()):
-			escaped += 1
-	expect(escaped == 0, "Tab and Shift+Tab stay on modal buttons (escaped=%d)" % escaped)
-	expect(panel.confirm_visible(), "modal still shown after Tab presses")
-	panel.discard_and_close()
+	panel.set_draft_value("master_volume", 0.5)
+	panel._sliders["master_volume"].grab_focus()
+	_press_all(vp, [KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.55), "D raises volume by 5")
+	_press_all(vp, [KEY_RIGHT])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.6), "Right raises volume by 5")
+	_press_all(vp, [KEY_A, KEY_LEFT, KEY_LEFT])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.45), "A and Left lower volume by 5")
+	expect(vp.gui_get_focus_owner() == panel._sliders["master_volume"], "volume keys keep focus on the slider")
+	panel.set_draft_value("master_volume", 0.02)
+	_press_all(vp, [KEY_A, KEY_A])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.0), "volume clamps at 0")
+	panel.set_draft_value("master_volume", 0.98)
+	_press_all(vp, [KEY_D, KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 1.0), "volume clamps at 100")
 	panel.queue_free()
 
 
-func test_modal_restores_focus_after_dismiss() -> void:
-	# Q05 · P03: 확인 모달을 돌아가기로 닫으면 모달 진입 전 포커스 대상으로 돌아간다
+func test_volume_keys_ignored_when_slider_not_focused() -> void:
 	var panel := _panel(0)
 	var vp := panel.get_viewport()
-	panel._display_mode.grab_focus()
-	panel.set_draft_value("max_fps", 30)
-	panel.request_close()
-	expect(panel._is_bottom_button(vp.gui_get_focus_owner()), "focus moved into the modal on entry")
-	panel.request_close()
-	expect(not panel.confirm_visible(), "second close dismisses the modal")
-	expect(vp.gui_get_focus_owner() == panel._display_mode, "focus restored to the pre-modal control")
-	panel.discard_and_close()
+	panel.set_draft_value("master_volume", 0.5)
+	_press_all(vp, [KEY_D])
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), 0.5), "D does nothing off the volume slider")
 	panel.queue_free()
 
 
-func test_modal_restore_falls_back_when_target_locked() -> void:
-	# P03 대체: 모달 진입 전 포커스 대상이 잠긴 FPS 버튼이면 유효한 탭 첫 항목으로 복구한다
-	var panel := _panel(0)
-	var vp := panel.get_viewport()
-	panel.set_draft_value("vsync", false)
-	panel._fps_buttons[0].grab_focus()
-	panel.set_draft_value("max_fps", 60)
-	panel.request_close()
-	panel._fps_buttons[0].disabled = true
-	panel._fps_buttons[0].focus_mode = Control.FOCUS_NONE
-	panel.request_close()
-	expect(vp.gui_get_focus_owner() == panel.focused_tab_first(), "invalid pre-modal target falls back to the tab's first control")
-	panel.discard_and_close()
+# PLAY-SETTINGS-R03 P03: 첫 ESC 는 변경 취소 (창 유지), 두 번째 ESC 는 버리고 닫기. 길게 누르기 (echo) 는 한 번으로 친다
+func test_esc_first_cancels_second_closes() -> void:
+	var panel := _panel(1)
+	var saved: float = float(SettingsService.saved_values()["master_volume"])
+	panel.set_draft_value("master_volume", 0.9 if not is_equal_approx(saved, 0.9) else 0.8)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(panel.visible, "first ESC keeps the panel open")
+	expect(not panel.is_dirty(), "first ESC restores the saved values")
+	expect(is_equal_approx(float(panel.draft()["master_volume"]), saved), "first ESC restores the volume")
+	var held := _key(KEY_ESCAPE)
+	held.echo = true
+	panel._unhandled_input(held)
+	expect(panel.visible, "held ESC repeat does not close the panel")
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(not panel.visible, "second ESC closes the panel")
+	panel.queue_free()
+
+
+func test_esc_state_resets_after_new_change() -> void:
+	var panel := _panel(1)
+	var saved: float = float(SettingsService.saved_values()["master_volume"])
+	panel.set_draft_value("master_volume", 0.9 if not is_equal_approx(saved, 0.9) else 0.8)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	panel.set_draft_value("master_volume", 0.7)
+	panel._unhandled_input(_key(KEY_ESCAPE))
+	expect(panel.visible, "ESC after a new change cancels again instead of closing")
 	panel.queue_free()

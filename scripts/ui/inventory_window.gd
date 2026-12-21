@@ -44,8 +44,8 @@ const SHELF_SLOTS_SHOWN := 6
 ## 포탈 그림 크기, 포탈 위 아이템 칸 크기
 const PORTAL_SIZE := Vector2(300, 300)
 const ZONE_CELL := Vector2(40, 40)
-const ZONE_OPEN_TEX := "res://art/floor/delivery_zone/open.png"
-const ZONE_CLOSED_TEX := "res://art/floor/delivery_zone/closed.png"
+const ZONE_OPEN_TEX := "res://assets/art/environment/floor/delivery_zone/open.png"
+const ZONE_CLOSED_TEX := "res://assets/art/environment/floor/delivery_zone/closed.png"
 ## 빨려 들어가기 · 튀어 나가기 연출 시간 (초)
 const SUCK_SECONDS := 0.7
 const SPIT_SECONDS := 0.6

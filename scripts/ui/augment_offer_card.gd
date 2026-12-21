@@ -6,11 +6,11 @@ const ICON_TARGET := 96.0
 const ICON_SAFE_RADIUS := 58.0
 static var _icon_layouts: Dictionary = {}
 const FRAMES := {
-	"normal": preload("res://art/ui/augment_v22/normal.png"),
-	"rare": preload("res://art/ui/augment_v22/rare.png"),
-	"epic": preload("res://art/ui/augment_v22/epic.png"),
+	"normal": preload("res://assets/art/ui/augment/normal.png"),
+	"rare": preload("res://assets/art/ui/augment/rare.png"),
+	"epic": preload("res://assets/art/ui/augment/epic.png"),
 }
-const ICON_DIR := "res://art/ui/augment_v22/icons/"
+const ICON_DIR := "res://assets/art/icons/augment/"
 ## 증강 그림이 없을 때 쓰는 스킬 그림 (스킬 ID, 경로는 SkillPanel.icon_path 가 정한다)
 const ICONS := {
 	"M02": "speed", "M03": "dash", "C01": "pickup_skill",
@@ -142,7 +142,7 @@ func _set_highlight(value: float) -> void:
 
 
 func _add_icon(id: String, family: String) -> void:
-	var icon_path := ICON_DIR + id + ".png"
+	var icon_path := ICON_DIR + id.to_lower() + ".png"
 	if not ResourceLoader.exists(icon_path, "Texture2D") and ICONS.has(id):
 		icon_path = SkillPanel.icon_path(str(ICONS[id]))
 	if ResourceLoader.exists(icon_path, "Texture2D"):

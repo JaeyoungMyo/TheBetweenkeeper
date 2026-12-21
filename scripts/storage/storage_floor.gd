@@ -4,7 +4,7 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/storage_floor.gdshader")
 ## 현재 테마: 사용자 제공 목재 바닥 타일 (384x256, 원본 크기 그대로 반복)
-const THEME_TEXTURE := "res://art/floor/room/floor_b02_wood.png"
+const THEME_TEXTURE := "res://assets/art/environment/floor/room/floor_b02_wood.png"
 ## 창고 외곽 검은 페이드 폭 (화면 px). 실제 캡처로 조정한 최종값은 보고서에 기록
 const FADE_SCREEN_PX := 50.0
 const FADE_INTENSITY := 1.0
