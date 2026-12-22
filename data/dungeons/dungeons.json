@@ -109,7 +109,7 @@
     "intake_min": 8,
     "intake_max": 10,
     "intake_kinds": 8,
-    "quest_reward_sp": 3,
+    "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -147,7 +147,7 @@
     "intake_min": 8,
     "intake_max": 12,
     "intake_kinds": 11,
-    "quest_reward_sp": 4,
+    "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -185,7 +185,7 @@
     "intake_min": 7,
     "intake_max": 11,
     "intake_kinds": 14,
-    "quest_reward_sp": 4,
+    "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -223,7 +223,7 @@
     "intake_min": 9,
     "intake_max": 13,
     "intake_kinds": 18,
-    "quest_reward_sp": 5,
+    "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -261,7 +261,7 @@
     "intake_min": 9,
     "intake_max": 12,
     "intake_kinds": 21,
-    "quest_reward_sp": 6,
+    "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -299,7 +299,7 @@
     "intake_min": 9,
     "intake_max": 12,
     "intake_kinds": 25,
-    "quest_reward_sp": 7,
+    "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -337,7 +337,7 @@
     "intake_min": 8,
     "intake_max": 12,
     "intake_kinds": 28,
-    "quest_reward_sp": 8,
+    "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
@@ -375,7 +375,7 @@
     "intake_min": 8,
     "intake_max": 12,
     "intake_kinds": 32,
-    "quest_reward_sp": 9,
+    "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
       2,
