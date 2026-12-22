@@ -7704,3 +7704,7 @@ git diff --check 실행.
 ## SKILL-BALANCE-01-MERGE 영구 스킬 밸런스 개편 최종 병합 (2026-12-22)
 **Request**: 대표 최종 병합 승인 (기준 04592cd0). 최신 master 통합, minor 버전 상승, `tools/ship.sh --master` 전체 검증 통과 시 병합 · push. 일반 최대 강화 12런 편차 승인, 추가 밸런스 조정 · 시뮬레이션 · 재승인 요청 금지. SB-01~04 미검증은 PC 실기 검수로 이관.
 **AI Response**: master 2e1eea34 (TEST-RENEW STEP06 · 07 포함) 가 브랜치에 반영돼 있음을 확인. 삭제 스킬 3종 참조 0건, 24종 · 67레벨 · 2,375 SP 와 기획서 표 일치 확인. 0.34.0 으로 올리고 확정 결과를 `aidlc-docs/balance/2026-12-22/skill-balance-01.md` 에 기록. 저장소 밖 보고용 파일은 병합 뒤 삭제.
+
+## HERO-DUNGEON-01-D08 용암 골짜기
+**User Input**: D08 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). 최종 보스는 화염 드래곤, 배경 접합부는 대표 승인. master 병합은 별도 승인.
+**AI Response**: 0.35.0. 던전 8 전투 · 이동에 용사 패널 적용. 화염 도마뱀은 높이 72px. 작업 브랜치만 push.
