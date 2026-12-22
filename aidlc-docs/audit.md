@@ -7588,3 +7588,12 @@ git diff --check 실행.
 - `scripts/ui_dungeon/dungeon_ui.gd`: 판정 로직 · 수량 차감 유지, 그림 색 대신 외곽선 상태만 매 프레임 맞춤.
 - 테스트 `tests/unit/test_quest_outline_visual.gd` 7건 추가. 기준 933건 → 940건.
 - 버전 0.32.2 (patch).
+
+## 2026-12-22 SKILL-VISUAL-01-R01 강조 처리 루프 최적화
+**User Input**: 중앙 지시서 SKILL-VISUAL-01-R01 (Codex 검증 BUG-C01 수정). BUG-C02·C03 은 수정 제외. 기준 SHA 3153a66, 작업 브랜치만 push, master 병합 금지.
+**AI Response**:
+- 수정 전 재현: 씬 트리에 추가한 비강조 ItemView 가 처리 루프 활성 (RQ01·RQ02·RQ03 FAIL, 8·24·40개 모두 활성).
+- 원인: Node 는 `_process` 가 있으면 기본으로 켜진다. `_init` 에서 끄면 씬 트리 진입 때 다시 켜져 `_ready()` 에서 현재 강조 상태에 맞춤.
+- `scripts/storage/item_view.gd`: `_ready()` 에서 `set_process(quest_outline)`. 시각 효과 · 색 · 파형 · 주기 변경 없음.
+- 테스트 `tests/unit/test_quest_outline_visual.gd` RQ01~RQ12 추가 (씬 트리 기준). 수정 후 18건 전부 PASS.
+- 버전 0.32.3 (patch).

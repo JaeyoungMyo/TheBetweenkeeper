@@ -20,6 +20,11 @@ var quest_outline := false
 var _quest_t := 0.0
 
 
+func _ready() -> void:
+	# BUG-C01: 씬 트리 진입 시 Node 가 처리 루프를 다시 켜므로, 진입 뒤에 현재 강조 상태와 맞춘다
+	set_process(quest_outline)
+
+
 func set_find_outline(on: bool) -> void:
 	if find_outline == on:
 		return
