@@ -102,8 +102,10 @@ func _run() -> void:
 	I.try_pick_up(pack[2],pack[2].world_position)
 	var target: String = E.v22_m07_shelf
 	room.player.position += Vector2(230,0)
+	E.v22_m07_remote = true  # 원격 창을 연 상태
 	var p: Dictionary = room._inventory_drop("shelf:0",{"from":"bag","ids":[pack[1].instance_id]})
-	_record("M07",target == st.facility_id and p["moved"]==1 and E.v22_m07_shelf=="")
+	_record("M07",target == st.facility_id and p["moved"]==1 and E.v22_m07_shelf==target)  # 보관으로는 소모하지 않는다
+	E.v22_m07_done()  # 창을 닫으면 소모
 	_fresh({"R05":1,"A01":1,"A05":1,"A06":1})
 	room.player.position = room.shelf.global_position
 	_spawn(26)

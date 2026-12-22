@@ -71,7 +71,6 @@ func reset_run(enable_v22 := false) -> void:
 	v22_walk_sec = 0.0
 	v22_counts = {"pick": 0, "store": 0}
 	v22_timers = {}
-	v22_c02_armed = true
 	v22_o02_charge = false
 	v22_a02_charge = false
 	_v22_reset_run_state()
@@ -131,7 +130,7 @@ func v22_move_bonus() -> float:
 		return 0.0
 	return AugmentV22Effects.move_bonus(held_ids(), {
 		"carried_count": ItemManager.carried_ids.size(),
-		"c02_active": v22_timers.has("C02"),
+		"c02_active": v22_c02_on(),
 		"o03_active": v22_timers.has("O03"),
 		"d01_active": v22_timers.has("D01"),
 		"m02_active": v22_timers.has("M02"),
@@ -139,6 +138,11 @@ func v22_move_bonus() -> float:
 		"d05_active": v22_d05_active(),
 		"floor_high": v22_floor_high(),
 	})
+
+
+## C02 만차 출발: 보자기가 가득 찬 동안 (타이머 · 재무장 없음)
+func v22_c02_on() -> bool:
+	return not ItemManager.has_room()
 
 
 ## R01 판정: 바닥 물건이 한계의 70% 이상
@@ -189,8 +193,6 @@ func v22_a02_done() -> void:
 var v22_counts := {"pick": 0, "store": 0}
 ## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
 var v22_timers: Dictionary = {}
-## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
-var v22_c02_armed := true
 var v22_a02_charge := false
 var v22_d02_pending := false
 var v22_r07_count := {}
@@ -212,6 +214,8 @@ var v22_d07_pick := 0
 var v22_d07_store := 0
 var v22_a07_charge := false
 var v22_m07_shelf := ""
+## M07 공간 도약: 원격 창이 열려 있는지 (저장하지 않는다)
+var v22_m07_remote := false
 var v22_r06_used := false
 var v22_r06_active := false
 var v22_r06_left := 0.0
@@ -238,13 +242,9 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
 				v22_a03_armed = true
-	if first and full_now and v22_mode and v22_c02_armed and augments.has("C02"):
-		v22_timers["C02"] = 5.0
-		v22_c02_armed = false
 	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
-	if full_now and v22_mode and augments.has("M07"):
+	if full_now and v22_mode and augments.has("M07") and not v22_m07_remote:
 		v22_m07_shelf = v22_last_direct_shelf
-	_v22_rearm()
 
 
 ## 직접 적재 1회. sid: 적재한 선반 ID (같은 선반 연속 적재 판정에 쓴다)
@@ -264,7 +264,6 @@ func v22_on_direct_store(item_id: int, sid: String = "") -> void:
 		v22_first_store[item_id] = true  # 아이템별 첫 직접 적재만 '신규'
 		if v22_mode:
 			_v22_store_new(sid)
-	_v22_rearm()
 
 
 ## 신규 직접 적재 1회 (UNIQUE 는 호출 전에 걸러진다)
@@ -334,9 +333,6 @@ func v22_on_quest_failed() -> void:
 	v22_d02_pending = false
 
 
-func _v22_rearm() -> void:
-	if ItemManager.carried_ids.size() * 2 <= ItemManager.capacity():
-		v22_c02_armed = true
 
 
 ## 매 틱: 남은 시간을 줄인다 (선택 · 메뉴 정지는 플레이어 틱이 멈출 때 같이 멈춘다)
@@ -576,6 +572,7 @@ func _v22_reset_run_state() -> void:
 	v22_d07_store = 0
 	v22_a07_charge = false
 	v22_m07_shelf = ""
+	v22_m07_remote = false
 	v22_r06_used = false
 	v22_r06_active = false
 	v22_r06_left = 0.0
@@ -601,7 +598,7 @@ func v22_run_to_dict() -> Dictionary:
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
 		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
 		"d01_left": v22_timers.get("D01", 0.0), "d03_left": v22_timers.get("D03", 0.0),
-		"c02_armed": v22_c02_armed, "o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
+		"o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
 		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
 	}
 
@@ -644,7 +641,6 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_r07_count = {}
 	for k in d.get("r07_count", {}):
 		v22_r07_count[int(k)] = int(d["r07_count"][k])
-	v22_c02_armed = bool(d.get("c02_armed", true))
 	v22_o02_charge = bool(d.get("o02_charge", false))
 	v22_a02_charge = bool(d.get("a02_charge", false))
 	v22_streak = int(d.get("streak", 0))
@@ -735,17 +731,29 @@ func v22_o06_ok(state: FacilityState, kind: String) -> bool:
 	return kinds.size() == 1 and kinds.has(kind) and count >= 3
 
 
-## M07: 원격 적재 대상 선반인지 (만차인 동안만, 가방이 비면 종료)
+## M07 공간 도약: 표시 조건 (만차 또는 원격 창 사용 중)
+func v22_m07_ready(facility_id: String) -> bool:
+	return v22_mode and v22_m07_shelf != "" and facility_id == v22_m07_shelf and (v22_m07_remote or not ItemManager.has_room())
+
+
+## M07: 원격 창을 연 동안 그 선반 (거리 무시, 꺼내기 가능)
+func v22_m07_session(facility_id: String) -> bool:
+	return v22_mode and v22_m07_remote and facility_id == v22_m07_shelf
+
+
+## M07: 대상 판정 (원격 창 사용 중에는 만차가 풀려도 유지)
 func v22_m07_applies(facility_id: String) -> bool:
 	if not v22_mode or v22_m07_shelf == "":
 		return false
-	if ItemManager.has_room():
+	if not v22_m07_remote and ItemManager.has_room():
 		v22_m07_shelf = ""
 		return false
 	return facility_id == v22_m07_shelf
 
 
+## M07: 원격 창을 닫을 때 한 번 소모한다. 다시 가득 차면 재발동
 func v22_m07_done() -> void:
+	v22_m07_remote = false
 	v22_m07_shelf = ""
 
 

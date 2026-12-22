@@ -19,8 +19,8 @@ const O02_EXTRA := 2
 const A02_EXTRA := 3
 ## C05 일괄 하역: 추가로 넣는 최대 개수
 const C05_EXTRA := 4
-## C02 만차 출발: 가방을 채우면 5초간 +30%
-const C02_MOVE_BONUS := 0.3
+## C02 만차 출발: 보자기 가득 찬 상태에서 +20% (상시, 타이머 없음)
+const C02_MOVE_BONUS := 0.2
 ## 증강 이동 보너스 합 상한 (기획: +60%p)
 const MOVE_BONUS_CAP := 0.6
 ## M03: 이만큼 계속 걸어야 발동
@@ -35,7 +35,7 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 	# M01 빈손의 자유: 가방 실제 수량 0 인 동안만 +25%
 	if held.has("M01") and int(ctx.get("carried_count", 0)) == 0:
 		total += 0.25
-	# C02 만차 출발: 가방을 채운 뒤 5초 동안 +30% (타이머는 EconomyManager 가 관리)
+	# C02 만차 출발: 보자기가 가득 찬 동안 +20% (c02_active 는 EconomyManager 가 가득 찬 상태로 넘긴다)
 	if held.has("C02") and bool(ctx.get("c02_active", false)):
 		total += C02_MOVE_BONUS
 	if held.has("O03") and bool(ctx.get("o03_active", false)):

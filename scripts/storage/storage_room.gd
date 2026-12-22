@@ -539,6 +539,8 @@ func _process(_d: float) -> void:
 	_magic_text_left = maxf(0.0, _magic_text_left - _d)
 	_update_magic_label()
 	_update_inventory()
+	for s in shelves:
+		s.set_m07_mark(EconomyManager.v22_m07_ready(s.state.facility_id))  # M07 원격 이용 가능 선반 표시
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
@@ -855,8 +857,8 @@ func _near_inventory_shelf(target: StorageFacility) -> bool:
 func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
 	if not EconomyManager.v22_mode:
 		return 1.0
-	if action != "take" and EconomyManager.v22_m07_applies(s.state.facility_id):
-		return 1000.0  # M07 공간 도약: 거리 무시 (한 번)
+	if EconomyManager.v22_m07_session(s.state.facility_id):
+		return 1000.0  # M07 공간 도약: 원격 창을 연 동안 거리 무시 (꺼내기 · 보관 모두)
 	var held := EconomyManager.held_ids()
 	var kinds := _shelf_kinds(s.state)
 	var carried := ItemManager.carried_ids.size()
@@ -1016,12 +1018,14 @@ func open_inventory() -> void:
 	inventory.visible = true
 	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
-	_apply_inventory_mode(_pick_inventory_mode())
+	_apply_inventory_mode(_pick_open_mode())
 
 
 func close_inventory() -> void:
 	if inventory != null:
 		inventory.visible = false
+	if EconomyManager.v22_m07_remote:
+		EconomyManager.v22_m07_done()  # M07: 원격으로 연 선반창을 닫으면 효과 소모
 
 
 ## 전달 모드 오른쪽 포탈: 넣어 둔 아이템과 열림 / 닫힘 (INV-22)
@@ -1037,6 +1041,32 @@ func _show_inventory_shelf() -> void:
 
 func _on_zone() -> bool:
 	return zone_check.is_valid() and zone_check.call()
+
+
+func _pick_open_mode() -> InventoryMode.Mode:
+	var on_zone := _on_zone()
+	if not on_zone and not _near_any_shelf():
+		var m := _m07_target()
+		if m != null:
+			shelf = m
+			EconomyManager.v22_m07_remote = true  # M07: 멀리서 대상 선반을 연다
+			return InventoryMode.Mode.SHELF
+	return _pick_inventory_mode()
+
+
+func _near_any_shelf() -> bool:
+	for s in shelves:
+		if _near_inventory_shelf(s):
+			return true
+	return false
+
+
+## M07: 원격 이용 가능한 선반 (보자기 가득 참 또는 원격 창 사용 중)
+func _m07_target() -> StorageFacility:
+	for s in shelves:
+		if EconomyManager.v22_m07_ready(s.state.facility_id):
+			return s
+	return null
 
 
 func _pick_inventory_mode() -> InventoryMode.Mode:
@@ -1063,7 +1093,7 @@ func _update_inventory() -> void:
 			if m != InventoryMode.Mode.BAG:
 				_apply_inventory_mode(m)
 		InventoryMode.Mode.SHELF:
-			if shelf == null or not _near_inventory_shelf(shelf):
+			if not EconomyManager.v22_m07_remote and (shelf == null or not _near_inventory_shelf(shelf)):
 				close_inventory()
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():
@@ -1120,7 +1150,6 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 				var full_before: bool = shelf.state.total_items() >= shelf.state.max_items()
 				var bag_was_full := not ItemManager.has_room()
 				var floor_heavy := DungeonManager.floor_count() * 10 >= DungeonManager.floor_limit() * 7  # R05: 적재 직전 판정
-				var m07_remote := EconomyManager.v22_m07_applies(shelf.state.facility_id)
 				var dest := shelf
 				var dest_k := k
 				var placed := false
@@ -1141,8 +1170,6 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					moved += 1
 					var tag := item.incident_id
 					item.incident_id = 0
-					if m07_remote:
-						EconomyManager.v22_m07_done()
 					# V2.2: 원 행동 완료 뒤, 보조 처리 전에 O02 (빈칸 0 전환) 와 C05 (같은 품목 추가 적재) 를 판정한다
 					if EconomyManager.v22_new_store and not full_before and dest.state.total_items() >= dest.state.max_items():
 						EconomyManager.v22_on_shelves_full()

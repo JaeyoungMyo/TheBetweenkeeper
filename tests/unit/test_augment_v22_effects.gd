@@ -23,9 +23,9 @@ func test_unimplemented_cards_have_no_effect_yet() -> void:
 	expect(AugmentV22Effects.move_bonus(["ZZ99"], {"carried_count": 0}) == 0.0, "unimplemented ZZ99 adds nothing")
 
 
-func test_c02_bonus_only_while_timer_active() -> void:
-	expect(is_equal_approx(AugmentV22Effects.move_bonus(["C02"], {"c02_active": true}), 0.3), "C02 +30% while active")
-	expect(AugmentV22Effects.move_bonus(["C02"], {"c02_active": false}) == 0.0, "C02 off after timer")
+func test_c02_bonus_only_while_bag_full() -> void:
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["C02"], {"c02_active": true}), 0.2), "C02 +20% while the bag is full")
+	expect(AugmentV22Effects.move_bonus(["C02"], {"c02_active": false}) == 0.0, "C02 off when the bag has room")
 	expect(AugmentV22Effects.is_implemented("C02"), "C02 implemented")
 
 

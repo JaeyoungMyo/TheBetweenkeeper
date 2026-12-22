@@ -69,6 +69,23 @@ func _ready() -> void:
 
 
 ## 그림 크기 (본체 고정)
+var _m07_mark: Sprite2D
+
+
+## M07 공간 도약: 원격 이용 가능한 선반 위에 기존 증강 아이콘을 띄운다 (입력을 받지 않는다)
+func set_m07_mark(on: bool) -> void:
+	if on and _m07_mark == null:
+		_m07_mark = Sprite2D.new()
+		_m07_mark.texture = load("res://assets/art/icons/augment/m07.png")
+		var w := float(_m07_mark.texture.get_width())
+		_m07_mark.scale = Vector2.ONE * (28.0 / maxf(w, 1.0))
+		_m07_mark.position = Vector2(world_size().x * 0.5, -22.0)
+		_m07_mark.z_index = 50
+		add_child(_m07_mark)
+	if _m07_mark != null:
+		_m07_mark.visible = on
+
+
 func size() -> Vector2:
 	return BODY_SIZE
 
