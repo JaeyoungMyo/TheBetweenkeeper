@@ -83,7 +83,9 @@ func _click(pos: Vector2) -> void:
 		tree.root.push_input(btn)
 
 
+## 앞선 테스트가 남긴 화면은 클릭을 가로채고 화면 전환 판정을 흐리므로 먼저 치운다
 func _menu() -> Node:
+	await _drop_scene()
 	var menu = load(MENU).instantiate()
 	tree.root.add_child(menu)
 	await _frames()
@@ -342,6 +344,7 @@ func test_step04_drawn_icon_keeps_the_last_assigned_kind_and_ignores_mouse() -> 
 # --- 엔딩 선택 화면 잔여 ---
 
 func test_step04_choice_reopen_clears_selection_and_esc_is_swallowed() -> void:
+	await _drop_scene()
 	_screen(true)
 	var choice := EndingChoice.new()
 	tree.root.add_child(choice)
