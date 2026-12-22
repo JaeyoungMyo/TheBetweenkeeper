@@ -185,9 +185,6 @@ func speed_bonus() -> float:
 	return value("speed") / 100.0
 
 
-## 이동 보너스 합산 상한 (대시 자체는 합산 대상이 아니다)
-const MOVE_BONUS_CAP := 0.8
-
 
 ## 이동 속도 스킬 보너스 합계 (비율): 이동 속도 + 경쾌한 발걸음 (대시 직후) + 신속한 배달 (긴급 요청 중)
 ## + 정리의 달인 (직접 적재 5초 가속). 합산 후 +80% 상한. ctx: dash_recent, quest, sort_fast (bool)
@@ -199,7 +196,7 @@ func move_bonus(ctx: Dictionary = {}) -> float:
 		total += value("swift_delivery") / 100.0
 	if ctx.get("sort_fast", false) and level("sort_master") > 0:
 		total += value("sort_master") / 100.0
-	return minf(total, MOVE_BONUS_CAP)
+	return total
 
 
 ## 경쾌한 발걸음 지속 시간 (초): 레벨 표 (2 / 3)

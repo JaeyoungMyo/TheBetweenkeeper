@@ -45,8 +45,8 @@
       "row": 2,
       "max_level": 2,
       "costs": [
-        10,
-        20
+        8,
+        12
       ],
       "effect": "대시 직후 속도 보너스. 지속 2 / 3초 (지속 시간은 레벨 표)",
       "requires": "dash",
@@ -60,9 +60,9 @@
       "row": 3,
       "max_level": 3,
       "costs": [
-        6,
-        12,
-        18
+        4,
+        8,
+        12
       ],
       "effect": "긴급 요청 진행 중 이동 속도 보너스",
       "requires": "light_step",
@@ -143,7 +143,7 @@
         8,
         12
       ],
-      "effect": "이동 속도 보너스 (합산 후 +80% 상한, 대시 제외)",
+      "effect": "이동 속도 보너스 (합산 상한 없음, 대시 제외)",
       "requires": "sp_gain",
       "requires_level": 0
     },
@@ -217,9 +217,9 @@
       "row": 1,
       "max_level": 3,
       "costs": [
-        12,
-        24,
-        36
+        8,
+        16,
+        24
       ],
       "effect": "쓰러짐 때 바닥에 떨어지는 비율 (기본 50%, 표 값)",
       "requires": "sp_gain",
@@ -249,9 +249,9 @@
       "row": 3,
       "max_level": 3,
       "costs": [
-        10,
-        20,
-        30
+        6,
+        12,
+        18
       ],
       "effect": "바닥 게임오버 기준 (표 값)",
       "requires": "fail_limit",
@@ -283,9 +283,9 @@
       "row": 4,
       "max_level": 3,
       "costs": [
+        4,
         8,
-        16,
-        24
+        12
       ],
       "effect": "수면 (정리) 시간 (표 값)",
       "requires": "floor_skill",

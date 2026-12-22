@@ -11,13 +11,13 @@ func _meta():
 	return m
 
 
-func test_speed_skill_and_sources_add_then_cap_at_eighty() -> void:
+func test_speed_skill_and_sources_add_without_cap() -> void:
 	var m = _meta()
 	m.levels["speed"] = 3  # +45%
 	m.levels["light_step"] = 2  # +20% (대시 직후)
 	m.levels["swift_delivery"] = 3  # +30% (긴급 요청 중)
 	var ctx := {"dash_recent": true, "quest": true, "sort_fast": false}
-	expect(is_equal_approx(m.move_bonus(ctx), 0.8), "45 + 20 + 30 = 95 is capped at 80%% (got %f)" % m.move_bonus(ctx))
+	expect(is_equal_approx(m.move_bonus(ctx), 0.95), "45 + 20 + 30 = 95 is not capped (got %f)" % m.move_bonus(ctx))
 	expect(is_equal_approx(m.move_bonus({}), 0.45), "without sources only the speed skill (got %f)" % m.move_bonus({}))
 	expect(is_equal_approx(m.move_bonus({"quest": true}), 0.75), "quest adds swift only (got %f)" % m.move_bonus({"quest": true}))
 	m.levels["sort_master"] = 1

@@ -29,7 +29,7 @@ func test_quests_start_after_the_first_battle() -> void:
 func test_time_bonus_is_table_seconds() -> void:
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "time_bonus")[0]
-	expect(skill["values"] == [3.0, 6.0, 9.0], "time_bonus values 3/6/9 (table, not per level): %s" % str(skill["values"]))
+	expect(skill["values"] == [5.0, 10.0, 15.0], "time_bonus values 5/10/15 (table, not per level): %s" % str(skill["values"]))
 
 
 func test_dungeon_battles_and_quests_0_7_3() -> void:

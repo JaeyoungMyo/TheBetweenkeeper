@@ -120,9 +120,9 @@ func test_time_bonus_skill_is_table_seconds() -> void:
 	expect(m.quest_time_bonus() == 0.0, "no time bonus at start")
 	_chain(m, ["sp_gain", "fail_limit"])
 	m.levels["time_bonus"] = 1
-	expect(m.quest_time_bonus() == 3.0, "level 1 = +3 seconds (got %f)" % m.quest_time_bonus())
+	expect(m.quest_time_bonus() == 5.0, "level 1 = +5 seconds (got %f)" % m.quest_time_bonus())
 	m.levels["time_bonus"] = 3
-	expect(m.quest_time_bonus() == 9.0, "level 3 = +9 seconds, not summed (got %f)" % m.quest_time_bonus())
+	expect(m.quest_time_bonus() == 15.0, "level 3 = +15 seconds, not summed (got %f)" % m.quest_time_bonus())
 	m.reset_all()
 
 
@@ -132,9 +132,9 @@ func test_skill_tree_prerequisites_and_find_same_cooldown() -> void:
 	expect(not m.upgrade("find_same"), "find-same locked before pickup range")
 	_chain(m, ["sp_gain", "speed", "pickup_skill"])
 	expect(m.upgrade("find_same"), "find-same unlocks after pickup range")
-	expect(m.find_same_cooldown() == 40.0, "level 1 = 40 s (got %f)" % m.find_same_cooldown())
-	expect(m.upgrade("find_same") and m.find_same_cooldown() == 30.0, "level 2 = 30 s")
-	expect(m.upgrade("find_same") and m.find_same_cooldown() == 20.0, "level 3 = 20 s")
+	expect(m.find_same_cooldown() == 30.0, "level 1 = 30 s (got %f)" % m.find_same_cooldown())
+	expect(m.upgrade("find_same") and m.find_same_cooldown() == 20.0, "level 2 = 20 s")
+	expect(m.upgrade("find_same") and m.find_same_cooldown() == 10.0, "level 3 = 10 s")
 	m.reset_all()
 
 
