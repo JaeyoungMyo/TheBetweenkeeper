@@ -7515,3 +7515,18 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D02 초원 길
 **User Input**: `D02_개발지시서.md` + 승인 PNG 5개 (첨부 ZIP, 대표 재영 2026-12-22 승인). 별도 승인 전 master 병합 금지.
 **AI Response**: 0.28.0. 던전 2 전투 · 이동에 용사 패널 적용. 작업 브랜치만 push.
+
+## 2026-12-22 TEST-RENEW-STEP02 공식 전체 검증 커버리지 통합
+**User Input**: 중앙 지시서 TEST-RENEW-STEP02 (저장 안전 · 재시작 · 장면 체인 측정 추가, 통합 Baseline, 테스트 추가 · 삭제 없음). 별도 승인 없이 master 병합 안 함. STEP01-R01 은 대표 지시로 master 병합 (65d68877).
+**AI Response**:
+- `tools/coverage.sh --all` · `--stage` 추가. 러너별 진입점 4종 (`tests/coverage/*_runner.gd`, 공식 러너 상속).
+- 통합 (65d68877 코드, 2회): Line 85.8%, Branch 72.2%, Function 90.2%. 일반만: 84.2% / 69.6% / 89.4%.
+- 제품 코드 · 기존 테스트 · verify_all.sh · ship.sh 변경 없음. 난수 시드는 고정하지 않음.
+
+## 2026-12-22 TEST-RENEW-STEP02 최종 병합
+**User Input**: "TEST-RENEW-STEP02 최종 병합 지시서" 와 "병합 승인".
+**AI Response**:
+- master 병합: 41e69760 (병행 업무 HERO-DUNGEON-01-CAMP 0.27.1 반영, verify_all 통과).
+- 공식 통합 Baseline (86aabfa3, 0.26.1): Line 85.8% · Branch 72.2% · Function 90.2% (테스트 906 / 91 / 6 / 19).
+- 제품 코드가 바뀌어 재측정 (41e69760, 0.27.1, 별도 기록): Line 12,749/14,856 (85.8%) · Branch 2,954/4,085 (72.3%) · Function 1,336/1,481 (90.2%) (테스트 909 / 91 / 6 / 19).
+- 미검증: Windows (`tools/coverage/PC_VERIFY.md`).

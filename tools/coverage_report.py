@@ -53,7 +53,8 @@ def merge(reports):
             cur = files.get(entry["path"])
             if cur is None:
                 cur = files[entry["path"]] = empty(entry["path"])
-            elif set(cur["lines"]) != set(entry["lines"]):
+            elif (set(cur["lines"]) != set(entry["lines"]) or cur["functions"] != entry["functions"]
+                  or set(cur["branches"]) != set(entry["branches"])):
                 raise ValueError(f"서로 다른 소스의 결과는 병합할 수 없음: {entry['path']}")
             for line, hits in entry["lines"].items():
                 cur["lines"][line] = cur["lines"].get(line, 0) + hits
@@ -141,10 +142,33 @@ def lcov_text(files):
     return "\n".join(out) + "\n"
 
 
-def write_all(files, outdir):
+def hit_keys(files):
+    """적중한 (지표, 파일, 식별자) 집합."""
+    keys = set()
+    for f in files:
+        keys.update(("L", f["path"], line) for line, hits in f["lines"].items() if hits)
+        keys.update(("B", f["path"], key) for key, taken in f["branches"].items() if taken)
+        keys.update(("F", f["path"], name) for name in f["functions"] if f["calls"].get(name))
+    return keys
+
+
+def stage_table(results):
+    """results: (이름, 테스트 수, 실패 수, 초, 파일 목록). 고유 기여 = 그 러너에서만 적중."""
+    hits = {name: hit_keys(files) for name, *_, files in results}
+    out = ["| 러너 | tests | failed | 초 | Line | Branch | Function | 고유 L / B / F |", "|---|---:|---:|---:|---|---|---|---:|"]
+    for name, tests, failed, seconds, files in results:
+        others = set().union(*[v for k, v in hits.items() if k != name])
+        only = [sum(1 for key in hits[name] - others if key[0] == kind) for kind in "LBF"]
+        out.append(f"| {name} | {tests} | {failed} | {seconds:.0f} | {cells(totals(files))} | {only[0]} / {only[1]} / {only[2]} |")
+    return "\n".join(out)
+
+
+def write_all(files, outdir, stages=None):
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     text = summary(files)
+    if stages:
+        text = f"## 러너별\n\n{stages}\n\n{text}"
     (outdir / "coverage.lcov").write_text(lcov_text(files), encoding="utf-8")
     (outdir / "summary.md").write_text(text, encoding="utf-8")
     (outdir / "index.html").write_text(
