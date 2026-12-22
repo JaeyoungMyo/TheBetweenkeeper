@@ -45,7 +45,7 @@ func test_enemies_by_battle_and_scroll_stops_in_combat() -> void:
 	stage.free()
 
 
-func test_dungeon2_to_4_art_and_dungeon5_fallback() -> void:
+func test_dungeon2_to_5_art_and_dungeon6_fallback() -> void:
 	var stage := HeroStage.new()
 	for pair in [[1, "slime_yellow"], [2, "boar"], [3, "king_slime_yellow"]]:
 		stage.advance(_snap({"dungeon": 2, "battle_index": pair[0]}), 0.0)
@@ -67,8 +67,12 @@ func test_dungeon2_to_4_art_and_dungeon5_fallback() -> void:
 	expect(stage._hero.position.y == ground and stage._enemy.position.y == ground - HeroStage.BAT_LIFT, "bat floats above the floor")
 	_run(stage, _snap({"dungeon": 4, "battle_index": 4, "battle_total": 4}), HeroStage.APPROACH_SEC + 0.1)
 	expect(stage._enemy.position.y == ground and is_equal_approx(stage._enemy.scale.x, HeroStage.GOLEM_SCALE), "golem on the floor at boss height")
-	stage.advance(_snap({"dungeon": 5}), 0.05)
-	expect(not stage.active, "dungeon 5 keeps the old bar")
+	for pair in [[1, "slime_cursed"], [2, "skeleton"], [3, "slime_cursed"], [4, "skeleton"], [5, "ancient_golem"]]:
+		stage.advance(_snap({"dungeon": 5, "battle_index": pair[0], "battle_total": 5}), 0.0)
+		expect(stage.active and stage.enemy_id == pair[1], "D5 battle %d enemy %s" % [pair[0], stage.enemy_id])
+	expect(stage._bg[0].texture == HeroStage.STAGES[5]["bg"] and is_equal_approx(stage._enemy.scale.x, HeroStage.ANCIENT_GOLEM_SCALE), "D5 art and boss height")
+	stage.advance(_snap({"dungeon": 6}), 0.05)
+	expect(not stage.active, "dungeon 6 keeps the old bar")
 	stage.free()
 
 
@@ -109,7 +113,7 @@ func test_quest_grays_and_freezes_and_defeat_plays_once() -> void:
 
 func test_fallback_states() -> void:
 	var stage := HeroStage.new()
-	for over in [{"dungeon": 5}, {"tutorial": true}, {"tutorial": true, "state": DungeonFlow.State.SLEEP},
+	for over in [{"dungeon": 6}, {"tutorial": true}, {"tutorial": true, "state": DungeonFlow.State.SLEEP},
 			{"state": DungeonFlow.State.GAME_OVER}, {"dungeon": 0, "state": DungeonFlow.State.READY, "running": false}]:
 		stage.advance(_snap(over), 0.05)
 		expect(not stage.active and stage.camp == "", "old bar stays for %s" % str(over))
@@ -171,13 +175,13 @@ func test_merchant_enters_trades_and_leaves() -> void:
 	sale["frozen"] = false
 	_run(stage, sale, 2.0)
 	expect(stage._merchant.position.x == HeroStage.MERCHANT_AT.x and stage.hero_pose == "sit", "merchant faces the sitting hero")
-	var next := _snap({"dungeon": 5})  # 판매가 끝나면 다음 던전 전투가 바로 시작한다
+	var next := _snap({"dungeon": 6})  # 판매가 끝나면 다음 던전 전투가 바로 시작한다
 	stage.advance(next, 0.05)
 	expect(stage.camp == "leave" and stage.hero_pose == "idle", "hero stands, merchant leaves")
 	_run(stage, next, HeroStage.LEAVE_SEC + 0.1)
-	expect(stage.camp == "" and not stage.active, "then dungeon 5 uses the old bar")
+	expect(stage.camp == "" and not stage.active, "then dungeon 6 uses the old bar")
 	stage.advance(sale, 2.0)
-	stage.advance(_snap({"dungeon": 5, "quest": true}), 0.05)
+	stage.advance(_snap({"dungeon": 6, "quest": true}), 0.05)
 	expect(stage.camp == "", "an urgent request cuts the leave")
 	stage.free()
 

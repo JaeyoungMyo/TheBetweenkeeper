@@ -7558,9 +7558,17 @@ git diff --check 실행.
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.29.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
 
+## HERO-DUNGEON-01-D05 고대 유적
+**User Input**: D05 전달 지시서 + 배경 R02 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
+**AI Response**: 0.31.0. 던전 5 전투 · 이동에 용사 패널 적용. 배경 연결부 흔적 보고. 작업 브랜치만 push.
+
 ## 2026-12-22 TEST-RENEW-STEP04 미실행 UI 및 주요 화면 검증
 **User Input**: 중앙 지시서 TEST-RENEW-STEP04 (메인 메뉴 · 던전 UI · 선택 화면 · 스크롤바 · 스킬 아이콘). 별도 승인 없이 master 병합 안 함.
 **AI Response**:
 - `tests/integration/test_ui_screens_step04.gd` 15건 추가. 제품 코드 · 기존 테스트 변경 없음.
 - 결함 주입 9건 모두 검출, 새 테스트 20회 반복 실패 0.
 - `scripts/ui/key_scroll_bar.gd` 는 어디에서도 참조되지 않아 테스트를 만들지 않음.
+
+## 2026-12-22 TEST-RENEW-STEP04 master 병합
+**User Input**: "master 병합해줘"
+**AI Response**: 최신 master (0.31.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
