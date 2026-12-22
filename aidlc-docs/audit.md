@@ -7557,3 +7557,7 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP03 master 병합
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.29.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
+
+## HERO-DUNGEON-01-D05 고대 유적
+**User Input**: D05 전달 지시서 + 배경 R02 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
+**AI Response**: 0.31.0. 던전 5 전투 · 이동에 용사 패널 적용. 배경 연결부 흔적 보고. 작업 브랜치만 push.
