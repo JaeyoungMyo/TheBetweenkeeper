@@ -1,7 +1,8 @@
-# HERO-DUNGEON-01 D01 — 용사 패널 시제품 결과 보고
+# HERO-DUNGEON-01 D01 — 용사 패널 시제품 최종 보고
 
 - 기준: `origin/master` `c04ffdc` (0.25.14) → 버전 **0.26.1**
 - 브랜치: `claude/tender-einstein-781ebm` (master 병합 안 함)
+- 최종 코드 · 아트 SHA: `3c6b3a9` (전체 검증 VERIFY OK 확인 후 커밋)
 
 ## 1. 바꾼 것
 
@@ -56,3 +57,13 @@
 ## 5. 후속
 
 D02~D10 아트, 야영지 · 상인, 사운드는 이번 범위 밖. 보고용 md · `screenshots/hero-dungeon-01*` · `docs/reports/HERO-DUNGEON-01_*` 는 master 병합 전 삭제를 권고한다.
+
+## 6. 첨부 (zip)
+
+| 파일 | 내용 |
+|---|---|
+| `gif/D01_stage_move.gif` | 용사 패널만 1280×184, 약 11초: 슬라임 전투 끝 → 점멸 → 이동 (배경 스크롤, 반복 경계 통과) → 들쥐 등장 · 교전 |
+| `gif/D01_fullscreen.gif` | 같은 구간의 전체 화면 640×360 |
+| `screenshots/*.png` | 1280×720 · 1536×864 상태별 캡처, `*_seam_center.png` = 반복 경계 확인 |
+
+GIF 는 실제 게임을 `--fixed-fps 12` 로 돌려 프레임을 저장한 것이다. 녹화 길이를 줄이려고 첫 전투는 남은 2.5초부터 시작했고, 녹화 중 긴급 요청은 껐다. GIF 는 256색이라 실제 화면보다 색이 조금 거칠다. 저장소에는 넣지 않고 zip 에만 담았다.
