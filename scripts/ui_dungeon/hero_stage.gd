@@ -1,5 +1,5 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01 ~ D08: 던전 1 ~ 8 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 ~ D09: 던전 1 ~ 9 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
@@ -22,6 +22,8 @@ const SCORPION_SCALE := 72.0 / 168.0  # 전갈은 그림이 화면을 꽉 채워
 const SANDWORM_SCALE := 128.0 / 214.0
 const FIRE_LIZARD_SCALE := 72.0 / 155.0  # 전갈처럼 화면을 꽉 채운 그림은 높이 72 에 맞춘다
 const FIRE_DRAGON_SCALE := 128.0 / 165.0
+const IMP_SCALE := 72.0 / 208.0  # 날개 · 뿔까지 화면을 꽉 채운 그림은 높이 72 에 맞춘다
+const DARK_DEMON_SCALE := 128.0 / 170.0
 const BAT_LIFT := 28.0  # 박쥐는 바닥에서 띄워 그린다 (그림 위치만)
 
 ## 연출 시간 (초). 게임 타이머와 무관하다
@@ -63,6 +65,7 @@ const STAGES := {
 	6: {"bg": preload("res://assets/art/environment/dungeon/bg_06.png"), "ground": 150.0, "normal": ["slime_ice", "yeti"], "boss": "ice_golem"},
 	7: {"bg": preload("res://assets/art/environment/dungeon/bg_07.png"), "ground": 150.0, "normal": ["slime_sand", "scorpion"], "midboss": "slime_sand_big", "boss": "sandworm"},
 	8: {"bg": preload("res://assets/art/environment/dungeon/bg_08.png"), "ground": 150.0, "normal": ["slime_fire", "fire_lizard"], "midboss": "slime_fire_big", "boss": "fire_dragon"},
+	9: {"bg": preload("res://assets/art/environment/dungeon/bg_09.png"), "ground": 150.0, "normal": ["slime_dark", "imp"], "midboss": "slime_dark_big", "boss": "dark_demon"},
 }
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
@@ -106,6 +109,11 @@ const ENEMY := {
 	"fire_lizard": {"idle": preload("res://assets/art/characters/monster/fire_lizard_idle.png"), "scale": FIRE_LIZARD_SCALE, "x": ENEMY_X},
 	"fire_dragon": {"idle": preload("res://assets/art/characters/boss/fire_dragon_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/fire_dragon_attack.png"), "scale": FIRE_DRAGON_SCALE, "x": BOSS_X},
+	"slime_dark": {"idle": preload("res://assets/art/characters/monster/slime_dark_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"slime_dark_big": {"idle": preload("res://assets/art/characters/monster/slime_dark_idle.png"), "scale": MIDBOSS_SCALE, "x": ENEMY_X + 20.0},
+	"imp": {"idle": preload("res://assets/art/characters/monster/imp_idle.png"), "scale": IMP_SCALE, "x": ENEMY_X},
+	"dark_demon": {"idle": preload("res://assets/art/characters/boss/dark_demon_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/dark_demon_attack.png"), "scale": DARK_DEMON_SCALE, "x": BOSS_X},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 

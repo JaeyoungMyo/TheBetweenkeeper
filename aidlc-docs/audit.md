@@ -7708,3 +7708,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D08 용암 골짜기
 **User Input**: D08 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). 최종 보스는 화염 드래곤, 배경 접합부는 대표 승인. master 병합은 별도 승인.
 **AI Response**: 0.35.0. 던전 8 전투 · 이동에 용사 패널 적용. 화염 도마뱀은 높이 72px. 작업 브랜치만 push.
+
+## HERO-DUNGEON-01-D09 마왕성 입구
+**User Input**: D09 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
+**AI Response**: 0.36.0. 던전 9 전투 · 이동에 용사 패널 적용. 임프는 높이 72px (배경과 색이 비슷함을 보고). 작업 브랜치만 push.
