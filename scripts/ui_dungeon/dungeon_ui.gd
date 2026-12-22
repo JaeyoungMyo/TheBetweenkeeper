@@ -526,7 +526,7 @@ func _refresh_quest() -> void:
 	_mark_quest_items()
 
 
-## 요청 물건 표시 (요청 물건 표시 스킬): 필요한 바닥 아이템을 노랗게 보여 준다
+## 요청 물건 표시 (요청 물건 표시 스킬): 필요한 바닥 아이템에 노란 점멸 외곽선을 보여 준다 (그림 색은 건드리지 않는다)
 func _mark_quest_items() -> void:
 	var need := {}
 	var q = DungeonManager.quests.quest
@@ -542,11 +542,11 @@ func _mark_quest_items() -> void:
 			if int(need[k]) > 0 and QuestRules.line_matches(k, item.data):
 				hit = k
 				break
-		if item.state == ItemInstance.State.INCOMING and hit != "":
-			v.modulate = Color(1, 0.95, 0.35)
+		var marked := item.state == ItemInstance.State.INCOMING and hit != ""
+		if marked:
 			need[hit] -= 1
-		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active():
-			v.modulate = Color.WHITE
+		# 상태마다 매번 다시 맞춘다: 납품 · 요청 종료 · 스킬 해제 시 강조가 함께 꺼진다
+		v.set_quest_outline(marked)
 
 
 ## 마을 판매 창: 남은 시간과 판매 목록 (한 줄에 분류 하나, 넣을 때마다 줄어든다)
@@ -634,7 +634,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
 		var pos := intake_spot()
-		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
+		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos, false, true))
 	var last_delay := 0.0
 	for i in new_items.size():
 		var delay := i * INTAKE_STAGGER + randf() * 0.05
@@ -684,7 +684,7 @@ func _on_hero_collapsed(count: int) -> void:
 		var spot := intake_spot()
 		var origin := room.shelf_of(item)
 		var origin_slot := item.slot_index
-		if ItemManager.drop_stored(item, origin, spot):
+		if ItemManager.drop_stored(item, origin, spot, true):
 			item.incident_id = DungeonManager.failures.count  # V2.2 R02 · R04 · R07: 사고 태그
 			item.origin_facility = origin.facility_id
 			item.origin_slot = origin_slot
@@ -696,7 +696,7 @@ func _on_hero_collapsed(count: int) -> void:
 		if item.state == ItemInstance.State.INCOMING:
 			var old_pos := item.world_position
 			var spot := intake_spot()
-			item.world_position = ItemManager.floor_position(spot)
+			item.world_position = ItemManager.auto_drop_position(spot)
 			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
@@ -1255,7 +1255,7 @@ func _place_floor(item: ItemInstance) -> void:
 		room.views[item.instance_id].queue_free()
 		room.views.erase(item.instance_id)
 	var pos := intake_spot()
-	item.world_position = ItemManager.floor_position(pos)
+	item.world_position = ItemManager.auto_drop_position(pos)
 	room.attach_item(item)
 
 

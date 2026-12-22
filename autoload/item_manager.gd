@@ -16,7 +16,11 @@ var action_source := "direct"
 var bag_size: int = CarryRules.BASE_BAG
 var _next_id: int = 1
 const ITEM_HALF := 10.0  # 맵 아이템 반지름 (ItemView 20px)
+## 외곽선 (ItemView 선택 표시 grow 2px) 여유: 자동 낙하 영역에서 본체와 함께 본다 (ITEM-DROP-AREA-01)
+const ITEM_OUTLINE_PAD := 2.0
 var floor_bounds := Rect2()
+## 자동 낙하 전용 영역 (WorldView.auto_drop_zone). 비어 있으면 자동 낙하도 기존 floor_position 을 쓴다
+var auto_drop_bounds := Rect2()
 var floor_blocked: Array = []
 
 
@@ -52,17 +56,32 @@ func upgrade_bag(amount: int = 1) -> bool:
 
 ## 바닥 칸 한도 (10개) 를 지키는 낙하 위치
 func floor_position(pos: Vector2) -> Vector2:
-	var counts := {}
-	for it: ItemInstance in items.values():
-		if it.state == ItemInstance.State.INCOMING:
-			var cell := FloorRules.cell_of(it.world_position)
-			counts[cell] = counts.get(cell, 0) + 1
+	var counts := _floor_stack_counts()
 	# 아이템 그림(지름 ITEM_SIZE)이 벽 안쪽을 넘지 않도록 가장자리에서 반지름만큼 안으로 민다
 	var clamped := pos
 	if floor_bounds.has_area():
 		var half := Vector2(ITEM_HALF, ITEM_HALF)
 		clamped = pos.clamp(floor_bounds.position + half, floor_bounds.end - half)
 	return FloorRules.resolve(clamped, counts, floor_bounds, floor_blocked)
+
+
+## 자동 낙하 (입고 · 쓰러짐 흩기 · 상점 구매품 등) 의 위치: 자동 낙하 전용 영역 안쪽으로 맞춘다 (ITEM-DROP-AREA-01)
+## 영역 정보가 없으면 floor_position 과 같다. 수동 내려놓기 (drop_carried_at · drop_stored 의 기본) 에는 쓰지 않는다
+func auto_drop_position(pos: Vector2) -> Vector2:
+	if not auto_drop_bounds.has_area():
+		return floor_position(pos)
+	var counts := _floor_stack_counts()
+	var clamped := pos.clamp(auto_drop_bounds.position, auto_drop_bounds.end)
+	return FloorRules.resolve(clamped, counts, auto_drop_bounds, floor_blocked)
+
+
+func _floor_stack_counts() -> Dictionary:
+	var counts := {}
+	for it: ItemInstance in items.values():
+		if it.state == ItemInstance.State.INCOMING:
+			var cell := FloorRules.cell_of(it.world_position)
+			counts[cell] = counts.get(cell, 0) + 1
+	return counts
 
 
 ## 주문서 정리: 바닥(INCOMING) 아이템을 선반 칸에 들어갈 만큼 모두 넣는다. 가방은 건드리지 않는다 (SCR-06 개정)
@@ -275,10 +294,10 @@ func move_stored(item: ItemInstance, facility: FacilityState, to_slot: int) -> D
 
 
 ## 선반에서 바닥으로 바로 떨어뜨리기 (운반 여유 불필요)
-func drop_stored(item: ItemInstance, facility: FacilityState, feet_pos: Vector2) -> bool:
+func drop_stored(item: ItemInstance, facility: FacilityState, feet_pos: Vector2, auto := false) -> bool:
 	if not StorageService.take_out(item, facility):
 		return false
-	var pos := floor_position(feet_pos)
+	var pos := auto_drop_position(feet_pos) if auto else floor_position(feet_pos)
 	StorageService.drop_at_feet(item, pos)
 	item_dropped.emit(item.instance_id, pos)
 	item_state_changed.emit(item.instance_id, item.state)

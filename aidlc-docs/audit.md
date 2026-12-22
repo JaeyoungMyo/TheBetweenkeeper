@@ -7598,6 +7598,28 @@ git diff --check 실행.
 **User Input**: "병합 승인"
 **AI Response**: `tools/ship.sh --master` 로 병합.
 
+## 2026-12-22 SKILL-VISUAL-01 아이템 강조 효과 개선
+**User Input**: 중앙 지시서 SKILL-VISUAL-01 (긴급 요청 노란 점멸 외곽선, 마법 1번 초록 외곽선 유지, 중첩 · 정리 검증). 착수 기준 master 631c93b. 작업 브랜치만 push, master 병합은 별도 승인.
+**AI Response**:
+- 조사: 마법 1번은 이미 초록 외곽선 (`ItemView.find_outline`) 으로 요구 충족 → 수정 없음. 긴급 요청은 `dungeon_ui.gd` 의 노란 `modulate` 방식이었음 → 외곽선으로 교체.
+- `scripts/storage/item_view.gd`: `quest_outline` 추가, 노랑 외곽선을 1.2초 주기로 밝기만 변화 (하한 0.35). 노랑이 초록보다 우선, 요청 종료 시 초록 복귀. 켜진 동안에만 처리 루프 동작 (Tween · Shader 없음).
+- `scripts/ui_dungeon/dungeon_ui.gd`: 판정 로직 · 수량 차감 유지, 그림 색 대신 외곽선 상태만 매 프레임 맞춤.
+- 테스트 `tests/unit/test_quest_outline_visual.gd` 7건 추가. 기준 933건 → 940건.
+- 버전 0.32.2 (patch).
+
+## 2026-12-22 SKILL-VISUAL-01-R01 강조 처리 루프 최적화
+**User Input**: 중앙 지시서 SKILL-VISUAL-01-R01 (Codex 검증 BUG-C01 수정). BUG-C02·C03 은 수정 제외. 기준 SHA 3153a66, 작업 브랜치만 push, master 병합 금지.
+**AI Response**:
+- 수정 전 재현: 씬 트리에 추가한 비강조 ItemView 가 처리 루프 활성 (RQ01·RQ02·RQ03 FAIL, 8·24·40개 모두 활성).
+- 원인: Node 는 `_process` 가 있으면 기본으로 켜진다. `_init` 에서 끄면 씬 트리 진입 때 다시 켜져 `_ready()` 에서 현재 강조 상태에 맞춤.
+- `scripts/storage/item_view.gd`: `_ready()` 에서 `set_process(quest_outline)`. 시각 효과 · 색 · 파형 · 주기 변경 없음.
+- 테스트 `tests/unit/test_quest_outline_visual.gd` RQ01~RQ12 추가 (씬 트리 기준). 수정 후 18건 전부 PASS.
+- 버전 0.32.3 (patch).
+
+## 2026-12-22 ITEM-DROP-AREA-01 자동 아이템 낙하 영역 보정
+**User Input**: 중앙 지시서 ITEM-DROP-AREA-01 (창고 하단 아이템이 바닥 검은 페이드아웃 영역에 낙하하는 현상 보정). 외곽선 구현은 유지, master 병합은 중앙 검토 · 대표 승인 후.
+**AI Response**: 0.33.1. 자동 낙하 전용 영역 `WorldView.auto_drop_zone` 추가 (페이드가 걸치는 좌·우·하만 페이드 폭 + 아이템 반지름 · 외곽선 여유만큼 축소, 상단 · 수동 배치 · 이동 영역 변경 없음). 입고 · 흩기 · 쓰러짐 · 상점 구매품 · 선반 증설 앞 자리에 적용. 튜토리얼 고정 좌표와 수동 배치는 그대로. 테스트 8건 추가 (950 → 958). 작업 브랜치 push 만 수행.
+
 ## 2026-12-22 TEST-RENEW-STEP06 Assertion 품질 및 변이 검증
 **User Input**: 중앙 지시서 TEST-RENEW-STEP06 (Assertion 품질 · 테스트 독립성 · 결함 주입 도구 · 난수/시간 의존). 별도 승인 없이 master 병합 안 함.
 **AI Response**:

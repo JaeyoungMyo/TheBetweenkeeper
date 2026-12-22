@@ -57,6 +57,8 @@ func _ready() -> void:
 	_build_room()
 	_setup_trial_camera()
 	ItemManager.floor_bounds = WorldView.play_floor()
+	# 자동 낙하 전용 영역 (ITEM-DROP-AREA-01): 바닥 페이드 안쪽 (아이템 본체 + 외곽선 여유)
+	ItemManager.auto_drop_bounds = WorldView.auto_drop_zone(ItemManager.ITEM_HALF + ItemManager.ITEM_OUTLINE_PAD)
 	_build_ui()
 	ItemManager.item_state_changed.connect(_on_state_changed)
 	ItemManager.store_rejected.connect(_on_store_rejected)
@@ -279,7 +281,7 @@ func grant_shelf() -> bool:
 	var front := Vector2(area.get_center().x, area.end.y + WorldView.portal_front())
 	for v: ItemView in views.values():
 		if v.item.state == ItemInstance.State.INCOMING and area.has_point(v.item.world_position):
-			v.item.world_position = ItemManager.floor_position(front)
+			v.item.world_position = ItemManager.auto_drop_position(front)
 			v.sync()
 	if area.has_point(player.position):
 		player.position = front
@@ -386,9 +388,10 @@ func drop_to_floor(id: int) -> void:
 		ItemManager.drop_stored(ItemManager.items[id], shelf_of(ItemManager.items[id]), player.feet_position())
 
 
-func add_item(data: ItemData, pos: Vector2, drop_in := false) -> ItemInstance:
+## auto: 자동 낙하 (입고 · 상점 구매품 등) 는 자동 낙하 전용 영역에 맞춘다. 고정 좌표 (튜토리얼) 는 기본값 false 로 그대로 둔다
+func add_item(data: ItemData, pos: Vector2, drop_in := false, auto := false) -> ItemInstance:
 	var item: ItemInstance = ItemManager.create_item(data, 0)
-	item.world_position = ItemManager.floor_position(pos)
+	item.world_position = ItemManager.auto_drop_position(pos) if auto else ItemManager.floor_position(pos)
 	# drop_in: 맵 위 가운데에서 떨어져 내려온다 (입고 연출)
 	attach_item(item, Vector2(WorldView.room().get_center().x, WorldView.room().position.y - WorldView.drop_above()) if drop_in else Vector2.INF)
 	return item
