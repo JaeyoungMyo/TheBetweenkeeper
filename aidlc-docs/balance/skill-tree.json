@@ -343,10 +343,11 @@
       "group": "가방 · 선반 · 정리",
       "col": 2,
       "row": 2,
-      "max_level": 2,
+      "max_level": 3,
       "costs": [
         12,
-        24
+        24,
+        36
       ],
       "effect": "판 시작 시 선반 추가 (표 값)",
       "requires": "bag_skill",
@@ -463,5 +464,5 @@
       "requires_level": 0
     }
   ],
-  "total_max_levels": 74
+  "total_max_levels": 75
 }
