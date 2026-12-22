@@ -7579,3 +7579,12 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP04 master 병합
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.31.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
+
+## 2026-12-22 SKILL-VISUAL-01 아이템 강조 효과 개선
+**User Input**: 중앙 지시서 SKILL-VISUAL-01 (긴급 요청 노란 점멸 외곽선, 마법 1번 초록 외곽선 유지, 중첩 · 정리 검증). 착수 기준 master 631c93b. 작업 브랜치만 push, master 병합은 별도 승인.
+**AI Response**:
+- 조사: 마법 1번은 이미 초록 외곽선 (`ItemView.find_outline`) 으로 요구 충족 → 수정 없음. 긴급 요청은 `dungeon_ui.gd` 의 노란 `modulate` 방식이었음 → 외곽선으로 교체.
+- `scripts/storage/item_view.gd`: `quest_outline` 추가, 노랑 외곽선을 1.2초 주기로 밝기만 변화 (하한 0.35). 노랑이 초록보다 우선, 요청 종료 시 초록 복귀. 켜진 동안에만 처리 루프 동작 (Tween · Shader 없음).
+- `scripts/ui_dungeon/dungeon_ui.gd`: 판정 로직 · 수량 차감 유지, 그림 색 대신 외곽선 상태만 매 프레임 맞춤.
+- 테스트 `tests/unit/test_quest_outline_visual.gd` 7건 추가. 기준 933건 → 940건.
+- 버전 0.32.2 (patch).

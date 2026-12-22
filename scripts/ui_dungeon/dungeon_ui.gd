@@ -526,7 +526,7 @@ func _refresh_quest() -> void:
 	_mark_quest_items()
 
 
-## 요청 물건 표시 (요청 물건 표시 스킬): 필요한 바닥 아이템을 노랗게 보여 준다
+## 요청 물건 표시 (요청 물건 표시 스킬): 필요한 바닥 아이템에 노란 점멸 외곽선을 보여 준다 (그림 색은 건드리지 않는다)
 func _mark_quest_items() -> void:
 	var need := {}
 	var q = DungeonManager.quests.quest
@@ -542,11 +542,11 @@ func _mark_quest_items() -> void:
 			if int(need[k]) > 0 and QuestRules.line_matches(k, item.data):
 				hit = k
 				break
-		if item.state == ItemInstance.State.INCOMING and hit != "":
-			v.modulate = Color(1, 0.95, 0.35)
+		var marked := item.state == ItemInstance.State.INCOMING and hit != ""
+		if marked:
 			need[hit] -= 1
-		elif v.modulate != Color.WHITE and not DungeonManager.quests.is_active():
-			v.modulate = Color.WHITE
+		# 상태마다 매번 다시 맞춘다: 납품 · 요청 종료 · 스킬 해제 시 강조가 함께 꺼진다
+		v.set_quest_outline(marked)
 
 
 ## 마을 판매 창: 남은 시간과 판매 목록 (한 줄에 분류 하나, 넣을 때마다 줄어든다)

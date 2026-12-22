@@ -52,6 +52,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_scroll_effects.gd",
 	"res://tests/unit/test_magic_icon_tooltip.gd",
 	"res://tests/unit/test_quest_rules.gd",
+	"res://tests/unit/test_quest_outline_visual.gd",
 	"res://tests/unit/test_quest_progress.gd",
 	"res://tests/unit/test_failure_counter.gd",
 	"res://tests/unit/test_dungeon_properties.gd",
