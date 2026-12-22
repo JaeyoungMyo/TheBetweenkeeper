@@ -541,7 +541,7 @@ func _process(_d: float) -> void:
 	_update_inventory()
 	for s in shelves:
 		s.set_m07_mark(EconomyManager.v22_m07_ready(s.state.facility_id))  # M07 원격 이용 가능 선반 표시
-		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and _ext_store_ok(s))  # P06 확장 거리 보관 가능 표시
+		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and (_ext_store_ok(s) or _ext_take_ok(s) or _o06_remote_ok(s)))  # P06 · P07 확장 이용 가능 표시
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
@@ -847,8 +847,8 @@ func near_shelf() -> bool:
 func _near_inventory_shelf(target: StorageFacility) -> bool:
 	if StorageService.near_rect(player.global_position, target.bounds(), _shelf_mul(target, "gate", "")):
 		return true
-	# P06: 확장 보관 거리 (C03·O01·O04) 는 실제 보관 가능한 물건이 있을 때만
-	if _ext_store_ok(target):
+	# P06 · P07: 확장 거리 (C03·O01·O04 보관, O05 꺼내기) 는 실제 조작이 가능할 때만
+	if _ext_store_ok(target) or _ext_take_ok(target):
 		return true
 	return StorageService.near_rect(player.global_position, target.bounds(), 2.0) and _r03_holds(target)
 
@@ -878,8 +878,8 @@ func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
 		return maxf(c03, AugmentV22Effects.store_mul(held, kinds, kind))
 	if action == "take":
 		return AugmentV22Effects.take_mul(held, kinds)
-	# P06: 창 열기 기본 범위는 꺼내기 증강 (O05)만 쓴다. C03·O01·O04 확장 보관은 _ext_store_ok 로 따로 판정한다
-	return AugmentV22Effects.take_mul(held, kinds)
+	# 창 열기 기본 범위는 1배. 확장 보관 · 꺼내기 · 원격은 실제 가능 조건으로 따로 판정한다 (_ext_store_ok · _ext_take_ok · _o06_remote_ok)
+	return 1.0
 
 
 var _clicked_shelf: StorageFacility = null  # P06: 마우스로 고른 선반 (여는 동안만)
@@ -890,7 +890,11 @@ var _window_limit := 1.0
 
 ## P06-R01: 지금 이 선반의 창을 열 때 허용되는 최대 거리 배율 (합산 · 곱 없음)
 func _window_limit_mul_for(s: StorageFacility) -> float:
+	if _o06_remote_ok(s):
+		return INF  # P07 O06: 원격 보관은 거리 제한이 없다
 	var mul := maxf(1.0, _shelf_mul(s, "gate", ""))
+	if ItemManager.has_room():
+		mul = maxf(mul, _shelf_mul(s, "take", ""))
 	if _has_free_slot(s.state):
 		for id in ItemManager.carried_ids:
 			mul = maxf(mul, _shelf_mul(s, "store", str(ItemManager.items[id].data.item_id)))
@@ -926,6 +930,24 @@ func _ext_store_ok(s: StorageFacility) -> bool:
 		var it: ItemInstance = ItemManager.items[id]
 		var mul := _shelf_mul(s, "store", str(it.data.item_id))
 		if mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul):
+			return true
+	return false
+
+
+## P07 O05: 확장 거리에서 실제로 꺼낼 수 있는지 (보자기 여유 + 한 종류만 2개 이상)
+func _ext_take_ok(s: StorageFacility) -> bool:
+	if not EconomyManager.v22_mode or not ItemManager.has_room():
+		return false
+	var mul := _shelf_mul(s, "take", "")
+	return mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul)
+
+
+## P07 O06: 거리와 관계없이 지금 원격 보관이 가능한지 (해당 종류 물건 + 빈 공간)
+func _o06_remote_ok(s: StorageFacility) -> bool:
+	if not _has_free_slot(s.state):
+		return false
+	for id in ItemManager.carried_ids:
+		if EconomyManager.v22_o06_ok(s.state, str(ItemManager.items[id].data.item_id)):
 			return true
 	return false
 
@@ -993,7 +1015,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# 2) 선반: 선반 앞에 서서 클릭하면 보자기 선반 창 (E 와 같다)
 	for s in shelves:
-		if s.bounds().has_point(world) and (_near_inventory_shelf(s) or EconomyManager.v22_m07_ready(s.state.facility_id)):  # M07: 원격 이용 가능 선반 클릭
+		if s.bounds().has_point(world) and (_near_inventory_shelf(s) or EconomyManager.v22_m07_ready(s.state.facility_id) or _o06_remote_ok(s)):  # M07 · O06: 원격 이용 가능 선반 클릭
 			shelf = s
 			_clicked_shelf = s  # P06: 겹치는 범위에서도 클릭한 선반을 연다
 			toggle_shelf()
@@ -1116,15 +1138,24 @@ func _on_zone() -> bool:
 
 func _pick_open_mode() -> InventoryMode.Mode:
 	var on_zone := _on_zone()
-	if not on_zone and _clicked_shelf != null and _near_inventory_shelf(_clicked_shelf):
-		shelf = _clicked_shelf
-		return InventoryMode.Mode.SHELF
+	if not on_zone and _clicked_shelf != null:
+		# P07: 마우스로 고른 선반이 열려야 한다 (근접 · M07 · O06)
+		var m07: bool = EconomyManager.v22_m07_ready(_clicked_shelf.state.facility_id)
+		if _near_inventory_shelf(_clicked_shelf) or m07 or _o06_remote_ok(_clicked_shelf):
+			shelf = _clicked_shelf
+			if m07 and not _near_inventory_shelf(_clicked_shelf):
+				EconomyManager.v22_m07_remote = true
+			return InventoryMode.Mode.SHELF
 	if not on_zone and not _near_any_shelf():
 		var m := _m07_target()
 		if m != null:
 			shelf = m
 			EconomyManager.v22_m07_remote = true  # M07: 멀리서 대상 선반을 연다
 			return InventoryMode.Mode.SHELF
+		for s in shelves:  # P07 O06: 근처 선반이 없을 때 E 로 원격 대상 (M07 다음, 목록 순서)
+			if _o06_remote_ok(s):
+				shelf = s
+				return InventoryMode.Mode.SHELF
 	return _pick_inventory_mode()
 
 
@@ -1242,6 +1273,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 							placed = true
 							dest = alt[0]
 							dest_k = alt[1]
+							_fly_icon(item, shelf.bounds().get_center(), dest.bounds().get_center())  # P07 O07: 시도 선반 → 실제 목적지
+							_v22_arrive(dest)
 				if placed:
 					if player != null:
 						player.note_direct_placement()

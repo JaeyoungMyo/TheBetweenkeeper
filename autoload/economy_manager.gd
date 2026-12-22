@@ -718,9 +718,9 @@ func v22_item_pick_mul(item: ItemInstance) -> float:
 	return 1.0
 
 
-## O06 완벽한 진열: 한 품목만 3개 이상 든 선반 (칸 용량 4 이상) 에는 어디서든 같은 품목을 넣는다
+## O06 완벽한 진열: 선반 전체에 한 품목만 4개 이상이면 어디서든 같은 품목을 넣는다 (칸 용량 무관)
 func v22_o06_ok(state: FacilityState, kind: String) -> bool:
-	if not (v22_mode and augments.has("O06")) or state.slot_limit < 4:
+	if not (v22_mode and augments.has("O06")):
 		return false
 	var kinds := {}
 	var count := 0
@@ -728,7 +728,7 @@ func v22_o06_ok(state: FacilityState, kind: String) -> bool:
 		for id in slot:
 			kinds[str(ItemManager.items[id].data.item_id)] = true
 			count += 1
-	return kinds.size() == 1 and kinds.has(kind) and count >= 3
+	return kinds.size() == 1 and kinds.has(kind) and count >= 4
 
 
 ## M07 공간 도약: 표시 조건 (만차 또는 원격 창 사용 중)

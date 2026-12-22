@@ -138,15 +138,16 @@ func _more() -> void:
 	var dest = room.shelves[0]
 	var st: FacilityState = dest.state
 	st.slot_limit = 6
-	var items := _spawn(4)
+	var items := _spawn(5)
 	I.floor_into(items[0],st,0)
 	_record("O01_range",is_equal_approx(room._shelf_mul(dest,"store","axe"),1.5))
 	I.floor_into(items[1],st,0)
 	_record("O04_range",is_equal_approx(room._shelf_mul(dest,"store","axe"),2.0))
 	_record("O05_range",is_equal_approx(room._shelf_mul(dest,"take",""),2.0))
 	I.floor_into(items[2],st,0)
+	I.floor_into(items[3],st,0)
 	room.player.position += Vector2(500,0)
-	_record("O06_remote",room._store_ok(items[3],dest))
+	_record("O06_remote",room._store_ok(items[4],dest))
 	room.player.position = dest.global_position
 	_fresh({"O07":1})
 	room.shelf = room.shelves[0]
