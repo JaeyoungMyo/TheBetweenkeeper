@@ -38,7 +38,7 @@
 ## 용사 패널 시제품 (HERO-DUNGEON-01 D01, 0.26.0)
 | 무엇 | 파일 · 함수 |
 |---|---|
-| 무대 (상태 → 연출, 시각 전용) | `scripts/ui_dungeon/hero_stage.gd` (`HeroStage.advance(snap, delta)`, `defeat`, 상수 = 위치 · 배율 · 연출 시간, `STAGE_DUNGEONS`) |
+| 무대 (상태 → 연출, 시각 전용) | `scripts/ui_dungeon/hero_stage.gd` (`HeroStage.advance(snap, delta)`, `defeat`, 상수 = 위치 · 배율 · 연출 시간, 던전별 배경 · 발 위치 · 적은 `STAGES`) |
 | 야영지 (휴식 · 상인 판매, 모든 던전) | `hero_stage.gd` `_advance_camp` (`camp` = rest · sale · leave), 좌표 · 시간 상수, `Zzz` · `DungeonFlow.sleep_total()` |
 | 게임 상태 전달 · 진행 바와 교대 | `dungeon_ui.gd` `_sync_stage`, `_apply_stage_visibility`, `set_progress_visible` |
 | 회색 처리 · 테스트 | `shaders/stage_gray.gdshader`, `tests/unit/test_hero_stage.gd` |

@@ -7511,3 +7511,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-CAMP 밤 → 낮 페이드
 **User Input**: "0.25초 페이드넣어줘"
 **AI Response**: 0.27.1. 휴식 → 판매 전환에만 0.25초 겹쳐 녹기.
+
+## HERO-DUNGEON-01-D02 초원 길
+**User Input**: `D02_개발지시서.md` + 승인 PNG 5개 (첨부 ZIP, 대표 재영 2026-12-22 승인). 별도 승인 전 master 병합 금지.
+**AI Response**: 0.28.0. 던전 2 전투 · 이동에 용사 패널 적용. 작업 브랜치만 push.

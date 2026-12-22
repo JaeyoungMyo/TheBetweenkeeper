@@ -45,6 +45,21 @@ func test_enemies_by_battle_and_scroll_stops_in_combat() -> void:
 	stage.free()
 
 
+func test_dungeon2_art_and_dungeon3_fallback() -> void:
+	var stage := HeroStage.new()
+	for pair in [[1, "slime_yellow"], [2, "boar"], [3, "king_slime_yellow"]]:
+		stage.advance(_snap({"dungeon": 2, "battle_index": pair[0]}), 0.0)
+		expect(stage.active and stage.enemy_id == pair[1], "D2 battle %d enemy %s" % [pair[0], stage.enemy_id])
+	var road: Dictionary = HeroStage.STAGES[2]
+	expect(stage._bg[0].texture == road["bg"] and stage._bg[1].texture == road["bg"], "D2 background")
+	expect(stage._hero.position.y == road["ground"], "D2 foot line")
+	stage.advance(_snap({"dungeon": 1}), 0.0)
+	expect(stage._bg[0].texture == HeroStage.STAGES[1]["bg"] and stage.enemy_id == "slime", "back to D1 art")
+	stage.advance(_snap({"dungeon": 3}), 0.05)
+	expect(not stage.active, "dungeon 3 keeps the old bar")
+	stage.free()
+
+
 func test_victory_only_after_battle_ends() -> void:
 	var stage := HeroStage.new()
 	_run(stage, _snap(), 20.0)
@@ -82,7 +97,7 @@ func test_quest_grays_and_freezes_and_defeat_plays_once() -> void:
 
 func test_fallback_states() -> void:
 	var stage := HeroStage.new()
-	for over in [{"dungeon": 2}, {"tutorial": true}, {"tutorial": true, "state": DungeonFlow.State.SLEEP},
+	for over in [{"dungeon": 3}, {"tutorial": true}, {"tutorial": true, "state": DungeonFlow.State.SLEEP},
 			{"state": DungeonFlow.State.GAME_OVER}, {"dungeon": 0, "state": DungeonFlow.State.READY, "running": false}]:
 		stage.advance(_snap(over), 0.05)
 		expect(not stage.active and stage.camp == "", "old bar stays for %s" % str(over))
@@ -144,13 +159,13 @@ func test_merchant_enters_trades_and_leaves() -> void:
 	sale["frozen"] = false
 	_run(stage, sale, 2.0)
 	expect(stage._merchant.position.x == HeroStage.MERCHANT_AT.x and stage.hero_pose == "sit", "merchant faces the sitting hero")
-	var next := _snap({"dungeon": 2})  # 판매가 끝나면 다음 던전 전투가 바로 시작한다
+	var next := _snap({"dungeon": 3})  # 판매가 끝나면 다음 던전 전투가 바로 시작한다
 	stage.advance(next, 0.05)
 	expect(stage.camp == "leave" and stage.hero_pose == "idle", "hero stands, merchant leaves")
 	_run(stage, next, HeroStage.LEAVE_SEC + 0.1)
-	expect(stage.camp == "" and not stage.active, "then dungeon 2 uses the old bar")
+	expect(stage.camp == "" and not stage.active, "then dungeon 3 uses the old bar")
 	stage.advance(sale, 2.0)
-	stage.advance(_snap({"dungeon": 2, "quest": true}), 0.05)
+	stage.advance(_snap({"dungeon": 3, "quest": true}), 0.05)
 	expect(stage.camp == "", "an urgent request cuts the leave")
 	stage.free()
 

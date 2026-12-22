@@ -1,14 +1,11 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01: 던전 1 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 · D02: 던전 1 · 2 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
 extends Control
 
 const RECT := Rect2(0, 536, 1280, 184)
-## 전투 · 이동 아트가 있는 던전. 그 밖의 던전의 전투 · 이동은 예전 진행 바를 그대로 쓴다
-const STAGE_DUNGEONS := [1]
-const GROUND_Y := 164.0  # 발 위치 (무대 로컬). 배경 흙길 안
 const FOOT := Vector2(128, 232)  # 캐릭터 PNG (256 x 256) 의 발 기준점
 const HERO_X := 440.0
 const ENEMY_X := 580.0
@@ -42,7 +39,12 @@ const ZZZ_AT := Vector2(388, 70)  # 텐트 위
 const CAMP_DAY := preload("res://assets/art/environment/camp/camp_day.png")
 const CAMP_NIGHT := preload("res://assets/art/environment/camp/camp_night.png")
 const MERCHANT := preload("res://assets/art/characters/npc/merchant_idle.png")
-const BG := preload("res://assets/art/environment/dungeon/bg_01.png")
+## 전투 · 이동 아트가 있는 던전. 그 밖의 던전의 전투 · 이동은 예전 진행 바를 그대로 쓴다.
+## ground = 발 위치 (무대 로컬, 배경 흙길 안), normal = 보스 앞 전투의 적 (순서대로)
+const STAGES := {
+	1: {"bg": preload("res://assets/art/environment/dungeon/bg_01.png"), "ground": 164.0, "normal": ["slime", "rat"], "boss": "king_slime"},
+	2: {"bg": preload("res://assets/art/environment/dungeon/bg_02.png"), "ground": 148.0, "normal": ["slime_yellow", "boar"], "boss": "king_slime_yellow"},
+}
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
 	"attack": preload("res://assets/art/characters/hero/hero_attack.png"),
@@ -55,6 +57,10 @@ const ENEMY := {
 	"rat": {"idle": preload("res://assets/art/characters/monster/field_rat_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
 	"king_slime": {"idle": preload("res://assets/art/characters/boss/king_slime_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/king_slime_attack.png"), "scale": BOSS_SCALE, "x": BOSS_X},
+	"slime_yellow": {"idle": preload("res://assets/art/characters/monster/slime_yellow_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"boar": {"idle": preload("res://assets/art/characters/monster/boar_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"king_slime_yellow": {"idle": preload("res://assets/art/characters/boss/king_slime_yellow_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/king_slime_yellow_attack.png"), "scale": BOSS_SCALE, "x": BOSS_X},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 
@@ -83,6 +89,7 @@ var _bg: Array[Sprite2D] = []
 var _hero: Sprite2D
 var _enemy: Sprite2D
 var _dungeon := 0
+var _ground := 164.0
 var _battle := 0  # 연출 중인 전투 번호 (0 = 전투 아님)
 var _fight_t := 0.0
 var _walk_t := 0.0
@@ -101,7 +108,7 @@ func _init() -> void:
 	mat.shader = GRAY_SHADER
 	material = mat
 	for i in 2:
-		var s := _sprite(BG, CanvasItem.TEXTURE_FILTER_LINEAR)
+		var s := _sprite(STAGES[1]["bg"], CanvasItem.TEXTURE_FILTER_LINEAR)
 		_bg.append(s)
 	_hero = _sprite(HERO["idle"], CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	_hero.offset = -FOOT
@@ -160,6 +167,11 @@ func advance(snap: Dictionary, delta: float) -> void:
 	if no != _dungeon:
 		_dungeon = no
 		reset()
+		if STAGES.has(no):
+			scroll = 0.0
+			_ground = float(STAGES[no]["ground"])
+			for b in _bg:
+				b.texture = STAGES[no]["bg"]
 	if bool(snap["tutorial"]) or state == DungeonFlow.State.GAME_OVER:
 		reset()
 		_end_camp()
@@ -169,7 +181,7 @@ func advance(snap: Dictionary, delta: float) -> void:
 	var trading := bool(snap["village"]) or state == DungeonFlow.State.VILLAGE_HANDOFF
 	grayed = bool(snap["quest"])
 	var road := false
-	if trading or not STAGE_DUNGEONS.has(no):
+	if trading or not STAGES.has(no):
 		reset()  # 상인 판매는 바로 전환한다 (남은 전투 연출은 끊는다)
 	else:
 		road = _advance_road(snap, delta)
@@ -264,11 +276,13 @@ func _merchant_x() -> float:
 	return lerpf(MERCHANT_OUT_X, MERCHANT_AT.x, minf(1.0, _merchant_t / MERCHANT_IN_SEC))
 
 
-## D01: 보스 (마지막 전투) 는 대왕 슬라임, 그 앞 전투는 슬라임 → 들쥐 순
+## 마지막 전투는 그 던전의 보스, 그 앞 전투는 일반 적을 순서대로
 func _enemy_for(index: int, total: int) -> String:
+	var stage: Dictionary = STAGES[_dungeon]
 	if index >= total:
-		return "king_slime"
-	return "slime" if index % 2 == 1 else "rat"
+		return stage["boss"]
+	var normal: Array = stage["normal"]
+	return normal[(index - 1) % normal.size()]
 
 
 func _apply() -> void:
@@ -279,12 +293,12 @@ func _apply() -> void:
 
 	hero_pose = "idle"
 	enemy_attacking = false
-	var hero_at := Vector2(HERO_X, GROUND_Y)
+	var hero_at := Vector2(HERO_X, _ground)
 	var enemy_at := Vector2.ZERO
 	var tint := Color.WHITE
 	var shown := enemy_id != ""
 	if shown:
-		enemy_at = Vector2(float(ENEMY[enemy_id]["x"]), GROUND_Y)
+		enemy_at = Vector2(float(ENEMY[enemy_id]["x"]), _ground)
 	if _battle != 0 and _fight_t < APPROACH_SEC:
 		enemy_at.x = lerpf(SPAWN_X, enemy_at.x, _fight_t / APPROACH_SEC)
 		hero_at.y -= _bob(_fight_t)
@@ -305,7 +319,7 @@ func _apply() -> void:
 		hero_at.y -= _bob(_walk_t)
 	if _defeat_left > 0.0:
 		hero_pose = "hit" if _defeat_left > DEFEAT_SEC - DEFEAT_HIT_SEC else "down"
-		hero_at = Vector2(HERO_X, GROUND_Y)
+		hero_at = Vector2(HERO_X, _ground)
 	if _victory_left > 0.0:
 		tint = Color(2.0, 2.0, 2.0, _victory_left / VICTORY_SEC)
 		shown = shown and int(_victory_left * 10.0) % 2 == 1  # 점멸 후 소멸
