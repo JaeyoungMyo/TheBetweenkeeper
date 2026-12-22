@@ -265,11 +265,11 @@ func has_auto_pick() -> bool:
 
 
 func auto_pick_cooldown() -> float:
-	return value("auto_pick_cd", 30.0)
+	return value("auto_pick", 30.0)
 
 
 func auto_pick_count() -> int:
-	return int(value("auto_pick_count", 1.0))
+	return int(value("auto_pick", 1.0))
 
 
 ## 자동 정리 (액티브, 키 3): 배웠는지, 쿨타임 (초)

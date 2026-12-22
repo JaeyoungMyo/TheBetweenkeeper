@@ -89,14 +89,14 @@ func test_temp_store_moves_general_items_then_returns() -> void:
 	var dm = r[0]
 	var im = r[1]
 	_floor(im, 40)
-	MetaService.levels["temp_store"] = 1  # 3개
+	MetaService.levels["temp_store"] = 1  # 5개 (DOC-08)
 	var before: int = dm.floor_count()
 	expect(dm.try_temp_store(), "temp store used on overflow")
-	expect(dm.floor_count() == before - 3, "3 items leave the floor count (%d -> %d)" % [before, dm.floor_count()])
+	expect(dm.floor_count() == before - 5, "5 items leave the floor count (%d -> %d)" % [before, dm.floor_count()])
 	expect(not dm.try_temp_store(), "no re-entry while holding")
-	dm._tick_skill_timers(15.5)
-	expect(dm.floor_count() == before and dm.temp_ids.is_empty(), "items return after 15 s, nothing lost")
-	expect(not dm.try_temp_store(), "120 s cooldown blocks a second use")
+	dm._tick_skill_timers(20.5)
+	expect(dm.floor_count() == before and dm.temp_ids.is_empty(), "items return after 20 s, nothing lost")
+	expect(not dm.try_temp_store(), "90 s cooldown blocks a second use")
 	dm.reset_run()
 	im.reset_run()
 	MetaService.reset_all()
@@ -106,15 +106,15 @@ func test_temp_store_keeps_quest_items_and_saves() -> void:
 	var r = _setup()
 	var dm = r[0]
 	var im = r[1]
-	_floor(im, 10)
-	MetaService.levels["temp_store"] = 2  # 5개
+	_floor(im, 40)
+	MetaService.levels["temp_store"] = 2  # 10개 (DOC-08)
 	dm.temp_cd = 0.0
 	expect(dm.try_temp_store(), "used")
 	var ext: Dictionary = dm.ext_capture()
-	expect(ext["temp_ids"].size() == 5 and ext["temp_left"] > 0.0, "temp state captured")
+	expect(ext["temp_ids"].size() == 10 and ext["temp_left"] > 0.0, "temp state captured")
 	dm.reset_run()
 	dm.ext_restore(ext)
-	expect(dm.temp_ids.size() == 5, "temp ids restored after save/load")
+	expect(dm.temp_ids.size() == 10, "temp ids restored after save/load")
 	dm.reset_run()
 	im.reset_run()
 	MetaService.reset_all()

@@ -74,45 +74,14 @@
       "group": "미분류",
       "col": -1,
       "row": 5,
-      "max_level": 1,
-      "costs": [
-        12
-      ],
-      "effect": "가까운 바닥 아이템을 보자기로 끌어온다 (일반 아이템만). 쿨타임 30초",
-      "requires": "sp_gain",
-      "requires_level": 0
-    },
-    {
-      "id": "auto_pick_count",
-      "name": "자동 줍기 개수",
-      "group": "미분류",
-      "col": -1,
-      "row": 6,
       "max_level": 3,
       "costs": [
-        10,
-        20,
-        30
+        8,
+        12,
+        16
       ],
-      "effect": "자동 줍기 개수 (표 값)",
-      "requires": "auto_pick",
-      "requires_level": 0
-    },
-    {
-      "id": "auto_pick_cd",
-      "name": "자동 줍기 쿨타임",
-      "group": "미분류",
-      "col": -1,
-      "row": 7,
-      "max_level": 4,
-      "costs": [
-        6,
-        10,
-        14,
-        18
-      ],
-      "effect": "자동 줍기 쿨타임 (표 값)",
-      "requires": "auto_pick",
+      "effect": "가까운 바닥 아이템을 보자기로 끌어온다 (일반 아이템만). 개수 · 쿨타임은 표 값 (레벨 1 2개 30초 · 2 3개 20초 · 3 4개 10초, 구 자동 줍기 개수 · 쿨타임 스킬 통합)",
+      "requires": "sp_gain",
       "requires_level": 0
     },
     {
@@ -375,11 +344,11 @@
       "row": 4,
       "max_level": 3,
       "costs": [
-        12,
-        24,
-        36
+        8,
+        16,
+        24
       ],
-      "effect": "바닥 한도 판정 직전 자동 발동 (보관 개수 표 값, 15초, 쿨타임 120초)",
+      "effect": "바닥 한도 판정 직전 자동 발동 (보관 개수 표 값, 20초, 쿨타임 90초)",
       "requires": "slot_skill",
       "requires_level": 0
     },
@@ -448,5 +417,5 @@
       "requires_level": 0
     }
   ],
-  "total_max_levels": 72
+  "total_max_levels": 67
 }

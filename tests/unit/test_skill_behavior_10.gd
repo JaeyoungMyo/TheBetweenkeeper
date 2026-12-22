@@ -74,18 +74,17 @@ func test_auto_sort_cooldown_by_level() -> void:
 			expect(is_equal_approx(m.auto_sort_cooldown(), pair[1]), "auto_sort lv%d -> %.0f s" % [pair[0], pair[1]]))
 
 
-## auto_pick_count: 자동 줍기 한 번에 2 / 3 / 4 개
+## auto_pick (DOC-08 통합): 자동 줍기 개수 2 / 3 / 4 개, 쿨타임 30 / 20 / 10 초
 func test_auto_pick_count_by_level() -> void:
 	for pair in [[1, 2], [2, 3], [3, 4]]:
-		_at_level("auto_pick_count", pair[0], func(m) -> void:
-			expect(m.auto_pick_count() == pair[1], "auto_pick_count lv%d -> %d" % [pair[0], pair[1]]))
+		_at_level("auto_pick", pair[0], func(m) -> void:
+			expect(m.auto_pick_count() == pair[1], "auto_pick lv%d count -> %d" % [pair[0], pair[1]]))
 
 
-## auto_pick_cd: 자동 줍기 쿨타임 26 / 22 / 18 / 14 초
 func test_auto_pick_cooldown_by_level() -> void:
-	for pair in [[1, 26.0], [2, 22.0], [3, 18.0], [4, 14.0]]:
-		_at_level("auto_pick_cd", pair[0], func(m) -> void:
-			expect(is_equal_approx(m.auto_pick_cooldown(), pair[1]), "auto_pick_cd lv%d -> %.0f s" % [pair[0], pair[1]]))
+	for pair in [[1, 30.0], [2, 20.0], [3, 10.0]]:
+		_at_level("auto_pick", pair[0], func(m) -> void:
+			expect(is_equal_approx(m.auto_pick_cooldown(), pair[1]), "auto_pick lv%d cooldown -> %.0f s" % [pair[0], pair[1]]))
 
 
 ## reroll_free: 판마다 무료 리롤 1 / 2 / 3 회

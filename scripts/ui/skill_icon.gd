@@ -69,16 +69,6 @@ func _draw() -> void:
 			draw_rect(Rect2(c + Vector2(r * 0.3, r * 0.4), Vector2(r * 0.4, r * 0.4)), tint.darkened(0.2))
 			draw_line(c + Vector2(0, -r * 1.05), c + Vector2(0, -r * 0.05), Color(1.0, 0.84, 0.3), w)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.35, -r * 0.35), c + Vector2(r * 0.35, -r * 0.35), c + Vector2(0, r * 0.1)]), Color(1.0, 0.84, 0.3))
-		"auto_pick_cd":
-			# 모래시계 (쿨타임 줄이기)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c]), tint)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, r), c + Vector2(r * 0.7, r), c]), tint)
-		"auto_pick_count":
-			# 겹친 상자 세 개와 + (개수 늘리기)
-			for i in 3:
-				draw_rect(Rect2(c + Vector2(-r + i * r * 0.35, -r * 0.2 - i * r * 0.3), Vector2(r * 0.8, r * 0.8)), tint.darkened(0.15 * i))
-			draw_line(c + Vector2(r * 0.3, r * 0.75), c + Vector2(r * 1.0, r * 0.75), tint, w)
-			draw_line(c + Vector2(r * 0.65, r * 0.4), c + Vector2(r * 0.65, r * 1.1), tint, w)
 		"find_same_cd_unused":
 			# 모래시계 (쿨타임 줄이기)
 			var top := PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c])

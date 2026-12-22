@@ -373,7 +373,7 @@ func _r06_tick(delta: float) -> void:
 
 ## 시간 정지 (4): 던전 진행 · 입고 · 요청 시간 · 다른 스킬 쿨타임을 멈춘다. 보스전에서는 지속시간이 절반
 const TIME_STOP_DEFAULT_COOLDOWN := 60.0
-const TEMP_SECONDS := 15.0
+const TEMP_SECONDS := 20.0
 var stop_left := 0.0
 var stop_cd := 0.0
 var guard_used := false

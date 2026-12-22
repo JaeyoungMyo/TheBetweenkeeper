@@ -142,19 +142,17 @@ func test_auto_pick_levels_cooldown_and_count() -> void:
 	await tree.process_frame
 	expect(not MetaService.has_auto_pick(), "locked before learning")
 	MetaService.levels["auto_pick"] = 1
-	expect(MetaService.has_auto_pick() and is_equal_approx(MetaService.auto_pick_cooldown(), 30.0) and MetaService.auto_pick_count() == 1, "base 30s / 1 item")
+	expect(MetaService.has_auto_pick() and is_equal_approx(MetaService.auto_pick_cooldown(), 30.0) and MetaService.auto_pick_count() == 2, "level 1: 30s / 2 items (DOC-08)")
 	var cds := []
-	for lv in range(1, 5):
-		MetaService.levels["auto_pick_cd"] = lv
-		cds.append(MetaService.auto_pick_cooldown())
-	expect(cds == [26.0, 22.0, 18.0, 14.0], "cooldown 26 22 18 14 (표 값, got %s)" % [cds])
 	var counts := []
 	for lv in range(1, 4):
-		MetaService.levels["auto_pick_count"] = lv
+		MetaService.levels["auto_pick"] = lv
+		cds.append(MetaService.auto_pick_cooldown())
 		counts.append(MetaService.auto_pick_count())
+	expect(cds == [30.0, 20.0, 10.0], "cooldown 30 20 10 (표 값, got %s)" % [cds])
 	expect(counts == [2, 3, 4], "count 2 3 4 (표 값, got %s)" % [counts])
-	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_cd")[0]["costs"].size() == 4, "cooldown skill has 4 levels")
-	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_count")[0]["costs"].size() == 3, "count skill has 3 levels")
+	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick")[0]["costs"].size() == 3, "auto pick has 3 levels")
+	expect(MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_cd").is_empty() and MetaService.SKILLS.filter(func(s): return s["id"] == "auto_pick_count").is_empty(), "standalone auto pick count/cooldown removed (DOC-08)")
 	room.free()
 	MetaService.reset_all()
 
@@ -163,7 +161,6 @@ func test_auto_pick_takes_nearest_floor_items_from_anywhere() -> void:
 	var room = _room()
 	await tree.process_frame
 	MetaService.levels["auto_pick"] = 1
-	MetaService.levels["auto_pick_count"] = 1  # 2개 (표 값)
 	var im = tree.root.get_node("ItemManager")
 	room.player.position = Vector2(200, 300)
 	# 멀리 있는 아이템 4개 + 주문서 1개 (주문서는 줍지 않는다)
@@ -190,7 +187,7 @@ func test_auto_pick_respects_bag_room_and_no_cooldown_when_nothing_picked() -> v
 	var room = _room()
 	await tree.process_frame
 	MetaService.levels["auto_pick"] = 1
-	MetaService.levels["auto_pick_count"] = 3  # 7개
+	MetaService.levels["auto_pick"] = 3  # 4개 (표 값)
 	var im = tree.root.get_node("ItemManager")
 	for it in room.tutorial_items:
 		it.state = ItemInstance.State.SOLD
@@ -218,9 +215,6 @@ func test_auto_pick_slot_and_tree() -> void:
 	expect(a.get_global_rect().end.x > bar.slot_of("find_same").get_global_rect().end.x, "rightmost slot")
 	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_pick")[0]
 	expect(s["requires"] == "sp_gain" and s["kind"] == "active", "auto pick hangs under the root (sp_gain)")
-	for id in ["auto_pick_cd", "auto_pick_count"]:
-		expect(MetaService.SKILLS.filter(func(x): return x["id"] == id)[0]["requires"] == "auto_pick", "%s requires auto pick" % id)
-		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
 	room.free()
 	MetaService.reset_all()
 
