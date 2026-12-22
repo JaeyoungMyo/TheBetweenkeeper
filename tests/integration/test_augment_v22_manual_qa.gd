@@ -135,10 +135,11 @@ func test_offer_selection_keeps_sp_and_releases_hud() -> void:
 	var points := EconomyManager.run_sp
 	var picked: String = EconomyManager.v22.offer_ids[0]
 	var dungeon := room.get_node("DungeonUi") as DungeonUi
-	expect(tree.paused and not dungeon._progress.visible, "offer pauses the game and hides progress")
+	expect(tree.paused and not dungeon._progress.visible and not dungeon._stage.visible, "offer pauses the game and hides progress")
 	await _tap(KEY_ENTER)
 	expect(EconomyManager.augments.has(picked) and EconomyManager.run_sp == points, "new V2.2 selection is free")
-	expect(not tree.paused and dungeon._progress.visible and DungeonManager.flow.state == DungeonFlow.State.SLEEP, "selection resumes the original phase and HUD")
+	dungeon._process(0.0)
+	expect(not tree.paused and dungeon._stage.visible and dungeon._stage.camp == "rest" and DungeonManager.flow.state == DungeonFlow.State.SLEEP, "selection resumes the original phase and HUD (rest shows the camp)")
 	room.free()
 
 

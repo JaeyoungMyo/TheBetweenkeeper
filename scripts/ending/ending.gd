@@ -373,7 +373,7 @@ func _credits_text() -> String:
 	lines.append("")
 	lines.append("들어온 아이템  %d개" % EconomyManager.stat("intake"))
 	lines.append("정리한 아이템  %d개" % EconomyManager.stat("stored"))
-	lines.append("마을에서 판매  %d개" % EconomyManager.stat("sold"))
+	lines.append("상인에게 판매  %d개" % EconomyManager.stat("sold"))
 	lines.append("증강 선택  %d개" % EconomyManager.bought_count())
 	lines.append("주문서 사용  %d회" % EconomyManager.stat("scroll"))
 	lines.append("")

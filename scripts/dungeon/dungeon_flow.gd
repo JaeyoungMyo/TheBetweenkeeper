@@ -147,7 +147,12 @@ func finish_battle() -> Dictionary:
 
 func begin_sleep() -> void:
 	state = State.SLEEP
-	sleep_left = float(config.get("sleep_sec", 60)) + 10.0 * MetaService.level("sleep_time")  # 설정 없이 부르는 경우 (테스트)는 기본 60초, 수면 시간 스킬 레벨마다 +10초
+	sleep_left = sleep_total()
+
+
+## 이번 휴식의 전체 길이 (초). 설정 없이 부르는 경우 (테스트)는 기본 60초, 수면 시간 스킬 레벨마다 +10초
+func sleep_total() -> float:
+	return float(config.get("sleep_sec", 60)) + 10.0 * MetaService.level("sleep_time")
 
 
 ## 수면 건너뛰기: 다음 tick_sleep 에서 바로 마을 방문으로 넘어간다

@@ -7490,3 +7490,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01 D01 용사 패널 시제품
 **User Input**: `HERO-DUNGEON-01_D01_개발지시서.md` + 승인 PNG 10개 (첨부 ZIP, 대표 재영 D01 착수 승인). master 병합 승인은 포함하지 않는다.
 **AI Response**: 0.26.0. 던전 1 전투 · 이동에 `HeroStage` 적용, 그 밖은 기존 진행 바. 작업 브랜치 push 뒤 대표 지시로 master 병합. 결과 보고서 · 캡처는 전달 후 master 병합 전에 삭제 (대표 병합 지시).
+
+## HERO-DUNGEON-01-CAMP 공용 야영지 · 상인 연출
+**User Input**: `HERO-DUNGEON-01_CAMP_개발지시서.md` + 승인 PNG 3개 (첨부 ZIP, 대표 재영 2026-12-22 승인). master 병합은 별도 승인.
+**AI Response**: 0.27.0. 휴식 · 상인 판매를 `HeroStage` 야영지로 표시, 사용자 문구 '상인 판매' · '상인 방문'. 작업 브랜치만 push.

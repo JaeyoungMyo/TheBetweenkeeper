@@ -95,6 +95,7 @@ func _ready() -> void:
 	_build_zone()
 	_build_hud()
 	_build_sleep()
+	move_child(_stage, _sleep.get_index() + 1)  # 야영지의 밤 배경은 휴식 어둡게 깔기 위에 (창고만 어둡다)
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
@@ -315,6 +316,8 @@ func _sync_stage(delta: float) -> void:
 	var flow := DungeonManager.flow
 	_stage.advance({"dungeon": flow.dungeon_no, "state": flow.state, "running": _running,
 		"village": _village_active or _village_pending > 0.0, "tutorial": tutorial_mode,
+		"selling": _village_active and village != null and village.state == VillageFlow.State.SELL,
+		"sleep_left": flow.sleep_left, "sleep_total": flow.sleep_total(),
 		"battle_index": flow.battle_index, "battle_total": flow.battle_total,
 		"quest": DungeonManager.quests.is_active(),
 		"frozen": DungeonManager.time_stopped() or EconomyManager.v22_r06_active}, delta)
@@ -340,7 +343,7 @@ func _refresh_progress(flow: DungeonFlow) -> void:
 	var phase := "준비 중"
 	var color := Color(0.8, 0.8, 0.8)
 	if _village_active or _village_pending > 0.0:
-		phase = "마을 방문 중..."
+		phase = "상인 방문 중..."
 		color = Color(0.5, 1, 0.6)
 		done = total
 	elif flow.state == DungeonFlow.State.SLEEP:
@@ -560,7 +563,7 @@ func _show_village() -> void:
 	var list := "
 ".join(Array(lines).map(func(l: String) -> String: return "· " + l)) if not lines.is_empty() else "[color=#88ff99]다 팔았어요![/color]"
 	# 제목 · 숫자만 있는 시간 (안내 문구 없음) · 판매 목록 · 시간 보내기 버튼
-	_show_head("마을 판매", "%d초" % ceili(village.time_left), TITLE_GREEN)
+	_show_head("상인 판매", "%d초" % ceili(village.time_left), TITLE_GREEN)
 	_quest_text.add_theme_constant_override("line_separation", ITEM_LINE_SEP)  # 설백 의견: 품목 줄간격 +3px
 	_set_gauge(_timer_gauge, village.time_left, _village_total)
 	if list != _shown_quest_text:
@@ -1151,7 +1154,7 @@ func _open_village() -> void:
 	if village.state != VillageFlow.State.SELL:
 		return  # 팔 것이 없어 바로 끝났다
 	_auto_sell(MetaService.sell_auto_count())
-	_announce("마을 판매 시작!", Color(0.5, 1, 0.6))
+	_announce("상인 판매 시작!", Color(0.5, 1, 0.6))
 
 
 ## 판매 목록에 없는 아이템: 용사가 맵 아무 곳에 던진다
