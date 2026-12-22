@@ -1371,6 +1371,9 @@ func _v22_try_place(id: int, fac: FacilityState, slot: int) -> bool:
 
 
 ## 대상 칸들에 아이템 하나를 넣는다: 같은 품목 칸 → 나머지 칸 순. 적합성은 place 가 검사한다
+var _v22_last_fac: FacilityState = null  # P05: 마지막으로 배치에 성공한 선반 (연출 목적지)
+
+
 func _v22_place_in_targets(id: int, targets: Array) -> bool:
 	var kind := str(ItemManager.items[id].data.item_id)
 	for pass_same in [true, false]:
@@ -1381,12 +1384,13 @@ func _v22_place_in_targets(id: int, targets: Array) -> bool:
 				if pass_same and not ItemManager._slot_has_item_kind(fac, slot, kind):
 					continue
 				if _v22_try_place(id, fac, slot):
+					_v22_last_fac = fac
 					return true
 	return false
 
 
 ## 가방 → 대상 칸들로 최대 n개 적재. 넣은 아이템 id 목록을 돌려준다
-func _v22_fill_from_bag(targets: Array, n: int, pred: Callable = Callable()) -> Array:
+func _v22_fill_from_bag(targets: Array, n: int, pred: Callable = Callable(), origin := Vector2.INF) -> Array:
 	var placed: Array = []
 	var prev := _v22_aux_begin()
 	for id in ItemManager.carried_ids.duplicate():
@@ -1396,6 +1400,8 @@ func _v22_fill_from_bag(targets: Array, n: int, pred: Callable = Callable()) -> 
 			continue
 		if _v22_place_in_targets(id, targets):
 			placed.append(id)
+			if origin != Vector2.INF:
+				_v22_show_arrival(id, origin, _v22_last_fac)  # P05 C07: 분배 연출 (실제 배치 대상 선반으로)
 	_v22_aux_end(prev)
 	return placed
 
@@ -1447,6 +1453,38 @@ func _v22_o07_alt(item: ItemInstance, from_shelf: StorageFacility) -> Array:
 	return best
 
 
+## P05 연출: 도착 선반 외곽선을 0.3초 강조한다. 같은 선반은 기존 강조를 대체해 중복 누적하지 않는다 (판정과 무관)
+var _arrive_flash := {}
+
+
+func _v22_arrive(s: StorageFacility) -> void:
+	var id := s.state.facility_id
+	if _arrive_flash.has(id) and is_instance_valid(_arrive_flash[id]):
+		_arrive_flash[id].queue_free()
+	var n := Node2D.new()
+	n.z_index = 19
+	var b := s.bounds()
+	var r := Rect2(to_local(b.position), b.size)
+	n.draw.connect(func() -> void: n.draw_rect(r.grow(2.0), Color(1.0, 0.87, 0.53, 0.9), false, 2.0))
+	add_child(n)
+	_arrive_flash[id] = n
+	var tw := n.create_tween()
+	tw.tween_property(n, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(func() -> void:
+		if _arrive_flash.get(id) == n:
+			_arrive_flash.erase(id)
+		n.queue_free())
+
+
+## P05 C07: 분배된 물건을 직접 보관한 선반 위치에서 실제 배치 선반으로 보낸다
+func _v22_show_arrival(id: int, origin: Vector2, fac: FacilityState) -> void:
+	for s: StorageFacility in shelves:
+		if s.state == fac:
+			_fly_icon(ItemManager.items[id], origin, s.bounds().get_center())
+			_v22_arrive(s)
+			return
+
+
 ## 적재 직후 보조 처리: A05 (바닥 정리), C07 (하역장), D04 · D07 · A07 · R05 · R04
 func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: bool, incident_tag: int) -> void:
 	if not EconomyManager.v22_mode:
@@ -1456,7 +1494,7 @@ func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: b
 	if E.augments.has("R05") and floor_heavy:
 		_v22_fill_from_bag([st], 3)
 	if E.augments.has("C07") and bag_was_full:
-		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8)
+		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, Callable(), dest.bounds().get_center())
 	if E.v22_d04_charge > 0 and not _v22_fill_from_bag([st], 4).is_empty():
 		E.v22_d04_charge = 0
 	if E.v22_d07_store > 0:
@@ -1549,10 +1587,13 @@ func _v22_direct_ship(item: ItemInstance) -> bool:
 	if item.world_position.distance_to(player.position) > StorageService.pickup_range():
 		return false
 	var kind := str(item.data.item_id)
+	var from := item.world_position  # P05 C06: 연출 출발점 (바닥 위치)
 	for s: StorageFacility in shelves:
 		for slot in s.state.slot_count:
 			if s.state.slot_items[slot].size() < s.state.slot_limit and ItemManager._slot_has_item_kind(s.state, slot, kind):
 				if ItemManager.floor_into(item, s.state, slot):
+					_fly_icon(item, from, s.bounds().get_center())  # P05 C06: 실제 목적지로 이동
+					_v22_arrive(s)
 					return true
 	return false
 
