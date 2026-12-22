@@ -1,5 +1,5 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01 ~ D09: 던전 1 ~ 9 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 ~ D10: 던전 1 ~ 10 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
@@ -24,6 +24,10 @@ const FIRE_LIZARD_SCALE := 72.0 / 155.0  # 전갈처럼 화면을 꽉 채운 그
 const FIRE_DRAGON_SCALE := 128.0 / 165.0
 const IMP_SCALE := 72.0 / 208.0  # 날개 · 뿔까지 화면을 꽉 채운 그림은 높이 72 에 맞춘다
 const DARK_DEMON_SCALE := 128.0 / 170.0
+const GARGOYLE_SCALE := 72.0 / 178.0
+const DEMON_KING_SCALE := 150.0 / 148.0  # 최종 보스만 더 크게 (대표 요청)
+const THRONE_SCALE := 0.55  # 왕좌 높이 약 115px (마왕보다 작게)
+const THRONE_X := 865.0  # 마왕 뒤 (오른쪽)
 const BAT_LIFT := 28.0  # 박쥐는 바닥에서 띄워 그린다 (그림 위치만)
 
 ## 연출 시간 (초). 게임 타이머와 무관하다
@@ -66,6 +70,8 @@ const STAGES := {
 	7: {"bg": preload("res://assets/art/environment/dungeon/bg_07.png"), "ground": 150.0, "normal": ["slime_sand", "scorpion"], "midboss": "slime_sand_big", "boss": "sandworm"},
 	8: {"bg": preload("res://assets/art/environment/dungeon/bg_08.png"), "ground": 150.0, "normal": ["slime_fire", "fire_lizard"], "midboss": "slime_fire_big", "boss": "fire_dragon"},
 	9: {"bg": preload("res://assets/art/environment/dungeon/bg_09.png"), "ground": 150.0, "normal": ["slime_dark", "imp"], "midboss": "slime_dark_big", "boss": "dark_demon"},
+	10: {"bg": preload("res://assets/art/environment/dungeon/bg_10.png"), "ground": 156.0, "normal": ["slime_dark", "gargoyle"],
+		"midboss": ["fire_dragon", "dark_demon"], "boss": "demon_king", "throne": preload("res://assets/art/environment/dungeon/demon_king_throne.png")},
 }
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
@@ -114,6 +120,9 @@ const ENEMY := {
 	"imp": {"idle": preload("res://assets/art/characters/monster/imp_idle.png"), "scale": IMP_SCALE, "x": ENEMY_X},
 	"dark_demon": {"idle": preload("res://assets/art/characters/boss/dark_demon_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/dark_demon_attack.png"), "scale": DARK_DEMON_SCALE, "x": BOSS_X},
+	"gargoyle": {"idle": preload("res://assets/art/characters/monster/gargoyle_idle.png"), "scale": GARGOYLE_SCALE, "x": ENEMY_X},
+	"demon_king": {"idle": preload("res://assets/art/characters/boss/demon_king_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/demon_king_attack.png"), "scale": DEMON_KING_SCALE, "x": BOSS_X + 30.0},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 
@@ -140,6 +149,7 @@ var _zzz_t := 0.0
 
 var _bg: Array[Sprite2D] = []
 var _hero: Sprite2D
+var _throne: Sprite2D  # 최종 보스 뒤 소품 (배경 반복과 별개)
 var _enemy: Sprite2D
 var _dungeon := 0
 var _ground := 164.0
@@ -168,6 +178,10 @@ func _init() -> void:
 	_hero.scale = Vector2.ONE * HERO_SCALE
 	_enemy = _sprite(null, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	_enemy.offset = -FOOT
+	_throne = _sprite(null, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+	_throne.offset = -FOOT
+	_throne.scale = Vector2.ONE * THRONE_SCALE
+	move_child(_throne, _hero.get_index())  # 배경 앞, 용사 · 적 뒤
 	_camp = _sprite(CAMP_DAY, CanvasItem.TEXTURE_FILTER_LINEAR)
 	move_child(_camp, _hero.get_index())  # 야영지 배경은 용사 뒤
 	_night = _sprite(CAMP_NIGHT, CanvasItem.TEXTURE_FILTER_LINEAR)
@@ -335,7 +349,10 @@ func _enemy_for(index: int, total: int, midboss: bool) -> String:
 	if index >= total:
 		return stage["boss"]
 	if midboss and stage.has("midboss"):
-		return stage["midboss"]
+		var mid: Variant = stage["midboss"]
+		if mid is Array:  # 중간 보스가 둘인 던전: 앞쪽 절반 = 첫째, 뒤쪽 = 둘째
+			return mid[0] if index * 2 <= total else mid[1]
+		return mid
 	var normal: Array = stage["normal"]
 	return normal[(index - 1) % normal.size()]
 
@@ -407,6 +424,11 @@ func _apply() -> void:
 	_hero.visible = not sleeping
 	_hero.position = hero_at
 	_enemy.visible = shown
+	var stage: Dictionary = STAGES.get(_dungeon, {})
+	_throne.visible = stage.has("throne") and not in_camp and enemy_id != "" and enemy_id == stage["boss"]
+	if _throne.visible:
+		_throne.texture = stage["throne"]
+		_throne.position = Vector2(THRONE_X, _ground)
 	if enemy_id != "":
 		var e: Dictionary = ENEMY[enemy_id]
 		_enemy.texture = e["attack"] if enemy_attacking and e.has("attack") else e["idle"]
