@@ -7531,6 +7531,10 @@ git diff --check 실행.
 - 제품 코드가 바뀌어 재측정 (41e69760, 0.27.1, 별도 기록): Line 12,749/14,856 (85.8%) · Branch 2,954/4,085 (72.3%) · Function 1,336/1,481 (90.2%) (테스트 909 / 91 / 6 / 19).
 - 미검증: Windows (`tools/coverage/PC_VERIFY.md`).
 
+## HERO-DUNGEON-01-ADD01 긴급 요청 발생 시점
+**User Input**: `HERO-DUNGEON-01-ADD01 긴급 요청 발생 시점 변경` 지시서 (붙여넣기, 대표 재영 승인). 별도 승인 없이 master 병합 금지.
+**AI Response**: 0.28.1. 요청은 전투 시작 1초 (조우) 뒤에만. 테스트 910 → 917 (신규 7, 기존 2건에 조우 조건 반영, 삭제 없음). 작업 브랜치만 push.
+
 ## 2026-12-22 TEST-RENEW-STEP03 저장 · 정산 안전성 보강
 **User Input**: "STEP03 저장·정산 안전성 보강 진행해줘"
 **AI Response**:

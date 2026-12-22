@@ -265,7 +265,7 @@ func _process(delta: float) -> void:
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta
-			DungeonManager.boss_tick(_battle_len - _battle_timer)
+			DungeonManager.battle_tick(_battle_len - _battle_timer)
 			if _battle_timer <= 0.0:
 				if DebugClock.auto_blocked():
 					_battle_timer = 0.0  # 디버그 던전: 전투 종료 (자동) 는 자동 이벤트를 켜기 전까지 기다린다 (F1 단계 진행으로 수동 종료)

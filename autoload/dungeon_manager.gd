@@ -39,6 +39,10 @@ var _play_ms_acc := 0.0
 var rng := RandomNumberGenerator.new()
 ## 이번 보스전에서 아직 나오지 않은 요청 시각 (보스전 시작부터 초)
 var boss_queue: Array = []
+## 발생 조건은 됐지만 아직 몬스터와 마주치지 않아 미뤄 둔 일반 요청 수 (ADD01)
+var held_requests := 0
+## 이번 전투에서 몬스터와 마주쳤는가: 긴급 요청 (자동 · 대기) 은 이때부터만 시작한다
+var engaged := false
 
 
 func _init() -> void:
@@ -53,6 +57,8 @@ func _ready() -> void:
 func reset_run() -> void:
 	quests.clear_pending()
 	quests.quest = null
+	held_requests = 0
+	engaged = false
 	delivery.items.clear()
 	failures.reset()
 	stop_left = 0.0
@@ -133,6 +139,8 @@ func _scatter_delivery() -> void:
 
 func start_dungeon(no: int) -> void:
 	quests.clear_pending()
+	held_requests = 0
+	engaged = false
 	flow.start(no, rng)
 
 
@@ -142,28 +150,51 @@ func start_battle() -> void:
 	var due := flow.begin_battle()
 	if DebugClock.auto_blocked():
 		due = 0  # 디버그 던전: 자동 요청은 막는다 (수동 요청만 발생)
+	engaged = false
 	boss_queue = []
 	if flow.is_any_boss_battle():
 		quests.clear_pending()  # 보스전 · 중간 보스전에는 일반 요청을 내지 않는다: 미뤄 둔 일반 요청은 버린다
+		held_requests = 0
 		boss_queue = flow.boss_quest_times()
 		if flow.is_boss_battle():
 			boss_started.emit()
 		else:
 			midboss_started.emit()
+	held_requests += due
+
+
+## 전투 진행 (전투 시작부터 elapsed 초). 몬스터와 마주치면 미뤄 둔 일반 요청을 내고, 보스전은 보스 요청 시각을 본다
+func battle_tick(elapsed: float) -> void:
+	if flow.state != DungeonFlow.State.IN_BATTLE:
+		return
+	if not engaged and elapsed >= DungeonFlow.ENCOUNTER_SECONDS:
+		engaged = true
+		if not DebugClock.auto_blocked():
+			_start_held()
+			# 물건이 모자라 미뤄 둔 요청은 전투에서 다시 본다 (QuestController.activate_pending)
+			if flow.can_start_regular_quest():
+				_try_pending()
+	boss_tick(elapsed)
+
+
+func _start_held() -> void:
+	var due := held_requests
+	held_requests = 0
 	for i in due:
+		if flow.state == DungeonFlow.State.GAME_OVER:
+			return
 		var spec := flow.quest_spec()
 		spec["keep_potions"] = due - 1 - i  # 이 전투에서 뒤에 나올 요청 몫의 회복약은 남긴다 (0.12.5)
 		var r := quests.spawn(spec, _quest_items(), rng)
 		if r["status"] == "started":
 			_begin_quest()
 		_handle(_outcome(r))
-	# 물건이 모자라 미뤄 둔 요청은 전투가 시작될 때 다시 본다 (QuestController.activate_pending)
-	if flow.can_start_regular_quest() and not DebugClock.auto_blocked():
-		_try_pending()
 
 
 ## 미뤄 둔 요청을 다시 본다 (물건이 모였으면 시작)
 func _try_pending() -> void:
+	if flow.state != DungeonFlow.State.IN_BATTLE or not engaged:
+		return  # 이동 · 조우 전 · 휴식 · 판매 중에는 다음 전투에서 마주칠 때까지 보류
 	if quests.is_active() or quests.pending.is_empty():
 		return
 	var ended: Array = quests.activate_pending(_quest_items(), rng)
@@ -192,6 +223,7 @@ func boss_tick(elapsed: float) -> void:
 
 func finish_battle() -> void:
 	boss_queue = []
+	engaged = false
 	if flow.is_any_boss_battle():
 		quests.clear_pending()  # 보스 · 중간 보스 요청이 다음 전투로 넘어가지 않게
 	# 멀티 엔딩 F05: 마지막 던전은 전투가 끝날 때마다 입고 직전 상태를 덮어쓴다 (마지막 전투의 값이 남는다)
@@ -211,6 +243,7 @@ func finish_battle() -> void:
 			sp_granted.emit(clear_sp)
 		# 대기열을 먼저 비운다: 던전 끝의 진행 중 퀘스트만 실패하고, 대기 퀘스트는 다음 던전으로 넘어가지 않는다
 		quests.clear_pending()
+		held_requests = 0
 		_handle(quests.fail_active())
 		# 마지막 전투의 퀘스트 실패로 게임오버가 났다면 수면·저장으로 덮어쓰지 않는다
 		if flow.state == DungeonFlow.State.GAME_OVER:
@@ -484,8 +517,7 @@ func _handle(r: Dictionary) -> void:
 	# 게임오버 뒤에는 대기 중인 퀘스트를 시작하지 않는다
 	if flow.state == DungeonFlow.State.GAME_OVER:
 		return
-	if flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY:
-		_try_pending()
+	_try_pending()
 
 
 ## 긴급 요청 후보: 지금 선반 · 바닥 · 손 · 전달 영역 (포탈) 에 있는 아이템 (실제 개체).

@@ -43,6 +43,9 @@
 | 게임 상태 전달 · 진행 바와 교대 | `dungeon_ui.gd` `_sync_stage`, `_apply_stage_visibility`, `set_progress_visible` |
 | 회색 처리 · 테스트 | `shaders/stage_gray.gdshader`, `tests/unit/test_hero_stage.gd` |
 
+## 긴급 요청 발생 시점 (ADD01, 0.28.1)
+전투 시작 `DungeonManager.start_battle` (일반 요청은 `held_requests`) → `dungeon_ui` 가 매 프레임 `battle_tick(경과)` → `DungeonFlow.ENCOUNTER_SECONDS` 뒤 `_start_held` · `_try_pending` · `boss_tick`. 테스트 `tests/unit/test_request_encounter.gd`
+
 ## 신호 (DungeonManager → 화면)
 
 `intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`
