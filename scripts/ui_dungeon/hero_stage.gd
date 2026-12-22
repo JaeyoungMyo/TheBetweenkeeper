@@ -1,5 +1,5 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01 ~ D05: 던전 1 ~ 5 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 ~ D06: 던전 1 ~ 6 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
@@ -16,7 +16,7 @@ const HERO_SCALE := 96.0 / 193.0
 const MONSTER_SCALE := 72.0 / 104.0
 const BOSS_SCALE := 128.0 / 185.0
 const GOLEM_SCALE := 128.0 / 161.0  # 바위 골렘 기본 자세 내용 높이 161. 공격 자세도 같은 배율
-const ANCIENT_GOLEM_SCALE := 128.0 / 158.0  # 고대 골렘 기본 자세 내용 높이 158
+const ANCIENT_GOLEM_SCALE := 128.0 / 158.0  # 고대 · 얼음 골렘 기본 자세 내용 높이 158
 const BAT_LIFT := 28.0  # 박쥐는 바닥에서 띄워 그린다 (그림 위치만)
 
 ## 연출 시간 (초). 게임 타이머와 무관하다
@@ -50,6 +50,7 @@ const STAGES := {
 	3: {"bg": preload("res://assets/art/environment/dungeon/bg_03.png"), "ground": 148.0, "normal": ["slime_poison", "wolf"], "boss": "king_slime_poison"},
 	4: {"bg": preload("res://assets/art/environment/dungeon/bg_04.png"), "ground": 150.0, "normal": ["slime_ore", "bat"], "boss": "rock_golem"},
 	5: {"bg": preload("res://assets/art/environment/dungeon/bg_05.png"), "ground": 150.0, "normal": ["slime_cursed", "skeleton"], "boss": "ancient_golem"},
+	6: {"bg": preload("res://assets/art/environment/dungeon/bg_06.png"), "ground": 150.0, "normal": ["slime_ice", "yeti"], "boss": "ice_golem"},
 }
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
@@ -79,6 +80,10 @@ const ENEMY := {
 	"skeleton": {"idle": preload("res://assets/art/characters/monster/skeleton_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
 	"ancient_golem": {"idle": preload("res://assets/art/characters/boss/ancient_golem_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/ancient_golem_attack.png"), "scale": ANCIENT_GOLEM_SCALE, "x": BOSS_X},
+	"slime_ice": {"idle": preload("res://assets/art/characters/monster/slime_ice_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"yeti": {"idle": preload("res://assets/art/characters/monster/yeti_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"ice_golem": {"idle": preload("res://assets/art/characters/boss/ice_golem_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/ice_golem_attack.png"), "scale": ANCIENT_GOLEM_SCALE, "x": BOSS_X},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 

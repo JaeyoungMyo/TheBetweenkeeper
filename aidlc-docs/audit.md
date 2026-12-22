@@ -7561,3 +7561,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D05 고대 유적
 **User Input**: D05 전달 지시서 + 배경 R02 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
 **AI Response**: 0.31.0. 던전 5 전투 · 이동에 용사 패널 적용. 배경 연결부 흔적 보고. 작업 브랜치만 push.
+
+## HERO-DUNGEON-01-D06 얼음 동굴
+**User Input**: D06 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
+**AI Response**: 0.32.0. 던전 6 전투 · 이동에 용사 패널 적용. 작업 브랜치만 push.
