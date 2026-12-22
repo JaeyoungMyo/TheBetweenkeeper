@@ -7518,3 +7518,11 @@ git diff --check 실행.
 - `tools/coverage.sh --all` · `--stage` 추가. 러너별 진입점 4종 (`tests/coverage/*_runner.gd`, 공식 러너 상속).
 - 통합 (65d68877 코드, 2회): Line 85.8%, Branch 72.2%, Function 90.2%. 일반만: 84.2% / 69.6% / 89.4%.
 - 제품 코드 · 기존 테스트 · verify_all.sh · ship.sh 변경 없음. 난수 시드는 고정하지 않음.
+
+## 2026-12-22 TEST-RENEW-STEP02 최종 병합
+**User Input**: "TEST-RENEW-STEP02 최종 병합 지시서" 와 "병합 승인".
+**AI Response**:
+- master 병합: 41e69760 (병행 업무 HERO-DUNGEON-01-CAMP 0.27.1 반영, verify_all 통과).
+- 공식 통합 Baseline (86aabfa3, 0.26.1): Line 85.8% · Branch 72.2% · Function 90.2% (테스트 906 / 91 / 6 / 19).
+- 제품 코드가 바뀌어 재측정 (41e69760, 0.27.1, 별도 기록): Line 12,749/14,856 (85.8%) · Branch 2,954/4,085 (72.3%) · Function 1,336/1,481 (90.2%) (테스트 909 / 91 / 6 / 19).
+- 미검증: Windows (`tools/coverage/PC_VERIFY.md`).
