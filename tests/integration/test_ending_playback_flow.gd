@@ -34,7 +34,7 @@ func _bytes() -> PackedByteArray:
 
 
 func test_pending_choice_is_recoverable_and_protected() -> void:
-	# END-TEST-32: 정상 선택 대기 저장은 "결말 선택하기" 대상 (새 게임 보호)
+	# END-TEST-32: 정상 선택 대기 저장은 "결말 확인하기" 대상 (새 게임 보호)
 	_snap()
 	EconomyManager.ending_choice = {"ev": {"candidates": ["H01", "H02"], "auto_grant": [], "fragments_new": []}, "sel": ""}
 	_write_raw(SaveCodec.encode(SaveData.capture([], "ending_choice", true, 0)))

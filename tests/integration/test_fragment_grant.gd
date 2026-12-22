@@ -84,33 +84,6 @@ func test_no_fragment_payload_reports_nothing() -> void:
 	_restore()
 
 
-func test_panel_shows_all_five_in_canonical_order() -> void:
-	var panel := FragmentGrantPanel.new()
-	var n := panel.show_grants(["F05", "F03", "F01", "F04", "F02"])
-	expect(n == 5, "five grants shown")
-	expect(panel.shown_count() == 5, "five item nodes built")
-	expect(panel.visible, "panel visible with grants")
-	panel.free()
-
-
-func test_panel_hidden_when_no_grant_and_clear_resets() -> void:
-	var panel := FragmentGrantPanel.new()
-	expect(panel.show_grants([]) == 0, "empty grant shows nothing")
-	expect(not panel.visible and panel.shown_count() == 0, "empty grant keeps panel hidden")
-	panel.show_grants(["F02"])
-	expect(panel.shown_count() == 1, "single grant shown")
-	panel.clear()
-	expect(not panel.visible and panel.shown_count() == 0, "clear hides and empties the panel")
-	panel.free()
-
-
-func test_panel_ignores_unknown_and_duplicate_ids() -> void:
-	var panel := FragmentGrantPanel.new()
-	var n := panel.show_grants(["F01", "F01", "X99"])
-	expect(n == 1, "duplicate and unknown ids are not shown twice")
-	panel.free()
-
-
 func test_save_failure_grants_nothing_and_reports_nothing() -> void:
 	# F02-C: 메타 저장이 실패하면 지급 · 롤백되고, 획득 목록도 비어 있어야 한다
 	_snap()

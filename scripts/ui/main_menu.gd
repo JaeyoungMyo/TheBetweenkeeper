@@ -221,7 +221,7 @@ var _confirm: NewGameConfirm
 var _notice_label: Label
 
 
-## 선택 대기 저장이 복구 가능하면 새 게임 대신 "결말 선택하기" (이어하기 복구 경로) 를 안내한다. 판을 실수로 버리지 못하게 한다
+## 선택 대기 저장이 복구 가능하면 새 게임 대신 "결말 확인하기" (이어하기 복구 경로) 를 안내한다. 판을 실수로 버리지 못하게 한다
 var _pending_dialog: NewGameConfirm
 
 
@@ -235,7 +235,7 @@ func _open_pending_choice_dialog(true_ending: bool) -> void:
 	if true_ending:
 		_pending_dialog.open(tr(str(t["pending_body"])), tr(str(t["pending_title"])), tr(str(t["continue"])))
 	else:
-		_pending_dialog.open(tr("선택을 기다리고 있는 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 선택하기"))
+		_pending_dialog.open(tr("아직 정산하지 않은 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 확인하기"))
 
 
 func _open_new_game_confirm() -> void:

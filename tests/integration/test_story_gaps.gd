@@ -312,7 +312,7 @@ func test_ac_12_3_last_dungeon_clear_ends_run() -> void:
 	var room = _room()
 	await _frames(3)
 	var ui = room.find_child("DungeonUi", true, false)
-	ui.run_clear_auto_return = false
+	ui.scene_transitions_enabled = false
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	DungeonManager.reset_run()
@@ -327,7 +327,8 @@ func test_ac_12_3_last_dungeon_clear_ends_run() -> void:
 		DungeonManager.finish_battle()
 	expect(cleared[0], "run cleared after dungeon 10")
 	expect(DungeonManager.flow.state != DungeonFlow.State.SLEEP, "no sleep after the last dungeon")
-	expect(ui._game_over.visible and ui._game_over_label.text.contains("클리어"), "clear screen shown")
+	expect(not ui._game_over.visible and EndingPlayback.request.get("source", "") == "clear", "no clear screen: ending requested at once")
+	EndingPlayback.request = {}
 	expect(EconomyManager.run_sp == 0 and not SaveService.has_save(), "SP banked and save removed")
 	tree.paused = false
 	room.free()

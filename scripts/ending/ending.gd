@@ -1,6 +1,6 @@
 # 엔딩 재생 (멀티 엔딩 4단계). 요청은 EndingPlayback.request 에서 한 번 읽는다 (없으면 최종 엔딩 ID, 판 클리어 취급).
 # 컷은 자동으로 넘어간다. Enter · Space · 클릭은 다음 컷, Esc 는 건너뛰기. 끝은 한 번만 처리된다.
-# 판 클리어 · 게임오버 출처에서만 판 기록 크레딧을 올린다 (게임오버는 정산 줄 포함). 다시 보기는 기록을 바꾸지 않는다.
+# 판 클리어 (진엔딩 후반부 포함) · 게임오버 출처에서만 판 기록 크레딧을 올린다 (정산 줄 포함). 다시 보기는 기록을 바꾸지 않는다.
 extends Control
 
 const GAME_SCENE := "res://scenes/game/game.tscn"
@@ -32,7 +32,7 @@ var _title: Label
 var _panel: ColorRect
 var _clip: Control
 var _credits: Label
-## 게임오버 출처의 정산 줄 (판 기록 크레딧에 덧붙인다). 클리어 출처는 비어 있다
+## 실제 정산 줄 (판 기록 크레딧에 덧붙인다). 정산 없이 연 재생 (디버그 검수 등) 은 비어 있다
 var _settle: Array = []
 var _hint: Label
 ## T00 후반부 뒤 에필로그 1컷 (정상 종료 · 건너뛰기 공통, 한 번만). 메뉴 복귀 직전에 띄운다
@@ -354,9 +354,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_advance()
 
 
-## 판 기록 크레딧을 올리는 출처: 판 클리어 · 게임오버 (게임오버는 정산 줄을 함께 보여 준다)
+## 판 기록 크레딧을 올리는 출처: 판 클리어 · 진엔딩 후반부 · 게임오버
 func _is_record_source() -> bool:
-	return _source == "clear" or _source == "gameover"
+	return _source in ["clear", "true_clear", "gameover"]
 
 
 ## 판 기록 크레딧 줄 (판 클리어 · 게임오버 출처에서만 쓴다)
@@ -384,12 +384,9 @@ func _credits_text() -> String:
 	lines.append("긴급 요청 성공률  %s" % ("-" if ok + ng == 0 else "%d%%" % roundi(100.0 * ok / (ok + ng))))
 	lines.append("긴급 요청 쓰러짐  %d회" % DungeonManager.failures.count)
 	lines.append("")
-	if _settle.is_empty():
-		lines.append("이번 판에 모은 SP  %d" % EconomyManager.stat("earned_sp"))
-	else:
-		# 게임오버: 정산 결과 (SP · 환생 · 보유 · 조각) 를 판 기록 아래에 보여 준다
-		for s in _settle:
-			lines.append(str(s))
+	# 정산 결과 (SP · 환생 · 보유 · 조각). 정산 없이 연 재생에는 이전 판의 SP 를 보여 주지 않는다
+	for s in _settle:
+		lines.append(str(s))
 	lines.append("")
 	lines.append("")
 	lines.append("수고했어요, 관리인님!")

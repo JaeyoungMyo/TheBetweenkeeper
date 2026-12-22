@@ -247,28 +247,3 @@ func test_step03_epilogue_retries_once_then_leaves_when_meta_save_fails() -> voi
 
 # --- 엔딩 선택 화면: 정산 전 확정 입력 ---
 
-func test_step03_ending_choice_confirms_once_and_unlocks_only_after_error() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var choice := EndingChoice.new()
-	tree.root.add_child(choice)
-	var got: Array = []
-	choice.confirmed.connect(func(id: String) -> void: got.append(id))
-	choice.open(["H01", "H02"])
-	choice._cards["H01"].pressed.emit()
-	expect(choice.selected_id() == "" and choice._confirm_btn.disabled, "input ignored right after opening")
-	await tree.create_timer(EndingChoice.ARM_SEC + 0.2).timeout
-	choice._confirm_btn.pressed.emit()
-	expect(got.is_empty(), "no confirm without a selection")
-	choice._cards["H02"].pressed.emit()
-	expect(choice.selected_id() == "H02" and got.is_empty(), "selecting a card does not settle")
-	choice._confirm_btn.pressed.emit()
-	choice._confirm_btn.pressed.emit()
-	expect(got == ["H02"], "confirmed exactly once (got %s)" % str(got))
-	choice._cards["H01"].pressed.emit()
-	expect(choice.selected_id() == "H02", "selection locked while settling")
-	choice.show_error("저장 실패")
-	expect(choice._error.text == "저장 실패" and not choice._confirm_btn.disabled, "failure shown and retry allowed")
-	choice._confirm_btn.pressed.emit()
-	expect(got == ["H02", "H02"], "retry confirms once more")
-	choice.queue_free()
-	await tree.process_frame

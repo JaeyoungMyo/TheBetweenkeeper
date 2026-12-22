@@ -201,18 +201,14 @@ static func settle_payload(outcome: String, debug: bool, run_stats: Dictionary, 
 	return plan(ev, selected if selected != "" else auto_pick(ev), owned, owned_frags)
 
 
-## 후보가 정확히 1개면 플레이어 선택 없이 그 엔딩으로 확정한다. 0개 · 2개 이상이면 "" (2개 이상은 선택 화면이 필요하다)
+## 신규 히든 후보 중 자동 확정할 1개. 후보는 H01 > H02 > H03 > H04 > H05 순으로 정렬돼 있어 첫 항목이 우선이다 (STEP02 P01).
+## 후보가 없으면 "" (기본 N00 재생). 선택 화면은 없다 (대표 확정 안건 1 · 2안)
 static func auto_pick(ev: Dictionary) -> String:
 	var cands: Array = ev.get("candidates", [])
-	return str(cands[0]) if cands.size() == 1 else ""
+	return str(cands[0]) if not cands.is_empty() else ""
 
 
-## 후보가 2개 이상이면 정산 전에 선택 화면을 연다
-static func needs_choice(ev: Dictionary) -> bool:
-	return (ev.get("candidates", []) as Array).size() >= 2
-
-
-## 엔딩 진입에 넘기는 최종 엔딩 ID: 자동 지급 (게임오버 G00 · 최초 N00) > 선택 확정 · 1개 자동 확정 > 기본 N00
+## 엔딩 진입에 넘기는 최종 엔딩 ID: 자동 지급 (게임오버 G00 · 최초 N00) > 자동 확정 (신규 히든 우선순위) > 기본 N00
 static func final_id(ev: Dictionary, selected: String) -> String:
 	if selected != "":
 		return selected

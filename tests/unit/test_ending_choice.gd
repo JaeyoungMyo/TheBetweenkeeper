@@ -1,4 +1,4 @@
-# 멀티 엔딩 3단계: 히든 선택 규칙 · 도감 표시 데이터 (END-TEST-11~16). 순수 계산만 (저장 · 메타 변경 없음)
+# 멀티 엔딩: 신규 히든 자동 확정 규칙 (D10-CLEAR-TEXT-01, END-TEST-11~16). 순수 계산만 (저장 · 메타 변경 없음)
 extends TestBase
 
 
@@ -23,27 +23,30 @@ func test_first_clear_is_auto_n00_without_choice() -> void:
 	# END-TEST-11: 최초 클리어는 N00 자동 · 선택 없음 · 히든 동시 지급 없음
 	var ev := _ev([])
 	expect(ev["auto_grant"] == ["N00"], "N00 auto")
-	expect(not EndingRules.needs_choice(ev), "no choice on first clear")
+	expect(EndingRules.auto_pick(ev) == "", "no hidden picked on first clear")
 	var pl := EndingRules.plan(ev, EndingRules.auto_pick(ev), [], [])
 	expect(pl["endings"] == ["N00"], "only N00 granted, no hidden")
 
 
-func test_two_candidates_need_choice_and_only_selected_is_granted() -> void:
-	# END-TEST-12: 후보 2개 이상 → 선택 필요. 고른 1개만 지급, 나머지는 이월 없음
+func test_two_candidates_auto_confirm_by_priority() -> void:
+	# END-TEST-12: 후보 2개 이상 → H01 > … > H05 순으로 1개만 자동 확정. 나머지는 지급 없음, 다음 판에서 다시 충족하면 획득
 	var ev := _ev(["N00"])
 	var cands: Array = ev["candidates"]
-	expect(cands.size() >= 2 and EndingRules.needs_choice(ev), "two or more -> choice")
-	expect(EndingRules.auto_pick(ev) == "", "no auto pick with two")
-	var pl := EndingRules.plan(ev, "H01", ["N00"], [])
+	expect(cands == ["H01", "H02"] and EndingRules.auto_pick(ev) == "H01", "first by priority")
+	var pl := EndingRules.plan(ev, EndingRules.auto_pick(ev), ["N00"], [])
 	expect(bool(pl["ok"]) and pl["endings"] == ["H01"], "only H01 granted")
 	expect(not ("H02" in pl["endings"]), "unselected candidate not granted")
+	expect(EndingRules.auto_pick(_ev(["N00", "H01"])) == "H02", "next run: owned H01 excluded, H02 obtainable")
+	expect(EndingRules.auto_pick(_ev(["N00", "H01"], [], {"intake": 10})) == "", "next run without the condition: nothing carried over")
+	# H05 는 후보에 먼저 들어가도 가장 낮은 우선순위다
+	expect(EndingRules.auto_pick(_ev(["N00"], ["F01", "F02", "F03", "F04", "F05"])) == "H01", "H05 never outranks H01")
 
 
-func test_unselected_candidate_not_granted_by_settle_payload() -> void:
-	# END-TEST-13: 선택 없이 정산하면 히든은 지급되지 않는다
+func test_settle_payload_uses_the_same_priority() -> void:
+	# END-TEST-13: 정산 페이로드도 같은 우선순위로 1개만 지급한다
 	var st := _two_candidate_stats()
 	var pl := EndingRules.settle_payload("clear", false, st, _ending(), ["N00"], [], "")
-	expect(pl["endings"].is_empty(), "no hidden without selection when choice needed")
+	expect(pl["endings"] == ["H01"], "only the first by priority")
 
 
 func test_single_candidate_auto_confirms() -> void:
@@ -66,12 +69,14 @@ func test_selection_rejects_non_candidate_and_owned() -> void:
 	expect(not ("H01" in again["endings"]), "H01 not duplicated")
 
 
-func test_final_id_follows_choice() -> void:
+func test_final_id_follows_the_confirmed_ending() -> void:
 	# END-TEST-16: 엔딩 진입 ID 는 확정한 선택을 따른다. 자동 지급은 자동 ID
 	var ev := _ev(["N00"])
 	expect(EndingRules.final_id(ev, "H02") == "H02", "chosen id passed on")
 	var first := _ev([])
 	expect(EndingRules.final_id(first, "") == "N00", "first clear -> N00")
+	var none := _ev(["N00"], [], {"intake": 10})
+	expect(EndingRules.final_id(none, EndingRules.auto_pick(none)) == "N00", "no new candidate -> N00 replay")
 	var over := EndingRules.evaluate({"outcome": "gameover", "run_stats": {}, "ending": _ending(), "owned": [], "fragments": []})
 	expect(EndingRules.final_id(over, "") == "G00", "game over -> G00")
 
