@@ -926,7 +926,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# 2) 선반: 선반 앞에 서서 클릭하면 보자기 선반 창 (E 와 같다)
 	for s in shelves:
-		if s.bounds().has_point(world) and _near_inventory_shelf(s):
+		if s.bounds().has_point(world) and (_near_inventory_shelf(s) or EconomyManager.v22_m07_ready(s.state.facility_id)):  # M07: 원격 이용 가능 선반 클릭
 			shelf = s
 			toggle_shelf()
 			get_viewport().set_input_as_handled()
