@@ -541,6 +541,7 @@ func _process(_d: float) -> void:
 	_update_inventory()
 	for s in shelves:
 		s.set_m07_mark(EconomyManager.v22_m07_ready(s.state.facility_id))  # M07 원격 이용 가능 선반 표시
+		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and _ext_store_ok(s))  # P06 확장 거리 보관 가능 표시
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
@@ -830,6 +831,11 @@ func on_take_out_done() -> void:
 ## 바로 앞에 선반이 있으면 그 선반을 현재 선반으로 고른다 (선반 모드 창이 열려 있으면 바꾸지 않는다)
 func near_shelf() -> bool:
 	if not (inventory_open() and inventory.mode == InventoryMode.Mode.SHELF):
+		# P06: 기본 범위 선반이 먼저, 그다음 확장 거리 선반
+		for s in shelves:
+			if StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")):
+				shelf = s
+				return true
 		for s in shelves:
 			if _near_inventory_shelf(s):
 				shelf = s
@@ -840,6 +846,11 @@ func near_shelf() -> bool:
 ## R03은 실제 요청 품목이 든 선반의 꺼내기 창에만 추가 접근 거리를 준다.
 func _near_inventory_shelf(target: StorageFacility) -> bool:
 	if StorageService.near_rect(player.global_position, target.bounds(), _shelf_mul(target, "gate", "")):
+		return true
+	# P06: 확장 보관 거리 (C03·O01·O04) 는 실제 보관 가능한 물건이 있을 때만. 열린 창은 보관 중 유지
+	if _ext_store_ok(target):
+		return true
+	if _ext_open_id != "" and _ext_open_id == target.state.facility_id and StorageService.near_rect(player.global_position, target.bounds(), 2.0):
 		return true
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("R03"):
 		return false
@@ -867,7 +878,32 @@ func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
 		return maxf(c03, AugmentV22Effects.store_mul(held, kinds, kind))
 	if action == "take":
 		return AugmentV22Effects.take_mul(held, kinds)
-	return maxf(c03, maxf(AugmentV22Effects.store_mul(held, kinds, ""), AugmentV22Effects.take_mul(held, kinds)))
+	# P06: 창 열기 기본 범위는 꺼내기 증강 (O05)만 쓴다. C03·O01·O04 확장 보관은 _ext_store_ok 로 따로 판정한다
+	return AugmentV22Effects.take_mul(held, kinds)
+
+
+var _clicked_shelf: StorageFacility = null  # P06: 마우스로 고른 선반 (여는 동안만)
+## P06: 확장 거리에서 열린 선반 (기본 범위 밖에서 연 창의 선반 ID, 닫으면 비운다)
+var _ext_open_id := ""
+
+
+## P06: 보자기 속 물건 중 하나를 이 선반에 확장 거리 (C03·O01·O04) 안에서 실제 보관할 수 있는지
+func _ext_store_ok(s: StorageFacility) -> bool:
+	if not EconomyManager.v22_mode or not _has_free_slot(s.state):
+		return false
+	for id in ItemManager.carried_ids:
+		var it: ItemInstance = ItemManager.items[id]
+		var mul := _shelf_mul(s, "store", str(it.data.item_id))
+		if mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul):
+			return true
+	return false
+
+
+func _has_free_slot(state: FacilityState) -> bool:
+	for slot in state.slot_items:
+		if slot.size() < state.slot_limit:
+			return true
+	return false
 
 
 func _shelf_kinds(state: FacilityState) -> Array:
@@ -928,7 +964,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	for s in shelves:
 		if s.bounds().has_point(world) and (_near_inventory_shelf(s) or EconomyManager.v22_m07_ready(s.state.facility_id)):  # M07: 원격 이용 가능 선반 클릭
 			shelf = s
+			_clicked_shelf = s  # P06: 겹치는 범위에서도 클릭한 선반을 연다
 			toggle_shelf()
+			_clicked_shelf = null
 			get_viewport().set_input_as_handled()
 			return
 	# 3) 전달 영역: 위에 서서 클릭하면 전달 창
@@ -1016,12 +1054,16 @@ func open_inventory() -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
 	inventory.visible = true
+	_ext_open_id = ""
 	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_open_mode())
+	if inventory.mode == InventoryMode.Mode.SHELF and shelf != null and not StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", "")):
+		_ext_open_id = shelf.state.facility_id  # P06: 확장 거리에서 연 창
 
 
 func close_inventory() -> void:
+	_ext_open_id = ""
 	if inventory != null:
 		inventory.visible = false
 	if EconomyManager.v22_m07_remote:
@@ -1045,6 +1087,9 @@ func _on_zone() -> bool:
 
 func _pick_open_mode() -> InventoryMode.Mode:
 	var on_zone := _on_zone()
+	if not on_zone and _clicked_shelf != null and _near_inventory_shelf(_clicked_shelf):
+		shelf = _clicked_shelf
+		return InventoryMode.Mode.SHELF
 	if not on_zone and not _near_any_shelf():
 		var m := _m07_target()
 		if m != null:

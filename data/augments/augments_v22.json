@@ -16,9 +16,9 @@
   {"id": "C07", "family": "carry", "rarity": "epic", "max": 1, "name": "아공간 하역장", "desc": "보자기가 가득 찼을 때 보관하면 주변 선반 2곳에 최대 8개 분배", "tags": ["store", "same"]},
 
   {"id": "O01", "family": "sort", "rarity": "normal", "max": 1, "name": "분류의 미학", "desc": "같은 종류의 물건이 있는 선반 보관 거리 1.5배", "tags": ["store", "same"]},
-  {"id": "O02", "family": "sort", "rarity": "normal", "max": 1, "name": "진열 완료", "desc": "선반을 가득 채우면 다음 줍기에서 2개 더 줍습니다.", "tags": ["store", "pick"]},
-  {"id": "O03", "family": "sort", "rarity": "normal", "max": 1, "name": "정리의 리듬", "desc": "같은 선반에 연이어 적재하면 3초간 25% 빨라집니다.", "tags": ["store", "move"]},
-  {"id": "O04", "family": "sort", "rarity": "rare", "max": 1, "name": "전용 보관함", "desc": "한 품목만 2개 이상 둔 선반은 같은 물건을 두 배 거리에서 받습니다.", "tags": ["same", "store"]},
+  {"id": "O02", "family": "sort", "rarity": "normal", "max": 1, "name": "진열 완료", "desc": "선반을 가득 채우면 다음 줍기에서 최대 2개 추가 획득", "tags": ["store", "pick"]},
+  {"id": "O03", "family": "sort", "rarity": "normal", "max": 1, "name": "정리의 리듬", "desc": "같은 선반에 새 물건 연속 보관 시 3초간 이동 속도 +25%", "tags": ["store", "move"]},
+  {"id": "O04", "family": "sort", "rarity": "rare", "max": 1, "name": "전용 보관함", "desc": "한 종류만 2개 이상 보관된 선반에 같은 물건 보관 거리 2배", "tags": ["same", "store"]},
   {"id": "O05", "family": "sort", "rarity": "rare", "max": 1, "name": "정리의 정석", "desc": "한 품목만 둔 선반에서는 두 배 거리에서 꺼낼 수 있습니다.", "tags": ["same", "store"]},
   {"id": "O06", "family": "sort", "rarity": "epic", "max": 1, "name": "완벽한 진열", "desc": "한 품목만 3개 이상 둔 선반에는 같은 물건을 어디서든 넣을 수 있습니다.", "tags": ["store", "same", "remote"]},
   {"id": "O07", "family": "sort", "rarity": "epic", "max": 1, "name": "연결된 선반", "desc": "같은 품목을 둔 선반끼리 빈칸을 공유합니다.", "tags": ["store", "same"]},

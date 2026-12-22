@@ -70,6 +70,20 @@ func _ready() -> void:
 
 ## 그림 크기 (본체 고정)
 var _m07_mark: Sprite2D
+var _ext_mark: Node2D
+
+
+## P06: 확장 거리에서 실제 보관 가능한 선반의 금색 외곽선 (선반당 한 번 만들고 켜고 끈다. 입력을 받지 않는다)
+func set_ext_mark(on: bool) -> void:
+	if on and _ext_mark == null:
+		_ext_mark = Node2D.new()
+		_ext_mark.z_index = 18
+		var r := Rect2(to_local(bounds().position), bounds().size)  # 도착 강조와 같은 선반 외곽
+		_ext_mark.draw.connect(func() -> void: _ext_mark.draw_rect(r.grow(2.0), Color(1.0, 0.87, 0.53, 0.9), false, 2.0))
+		add_child(_ext_mark)
+		_ext_mark.queue_redraw()
+	if _ext_mark != null:
+		_ext_mark.visible = on
 
 
 ## M07 공간 도약: 원격 이용 가능한 선반 위에 기존 증강 아이콘을 띄운다 (입력을 받지 않는다)
