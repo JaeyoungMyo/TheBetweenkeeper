@@ -7639,3 +7639,7 @@ git diff --check 실행.
 - 정책 반영: `TEST.md` (전문), `CLAUDE.md` (요약 · 참조), `tools/coverage/README.md`, `tools/mutation/README.md`.
 - 측정 `983fd43e` (0.33.2): Line 89.4% · Branch 76.5% · Function 93.3%, 테스트 983 / 105 / 6 / 19 실패 0. 사용자 저장 데이터 해시 동일.
 - 제품 코드 · 게임 버전 · 테스트 · 도구 변경 없음. STEP06 · STEP07 의 master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP06 · STEP07 master 병합 승인
+**User Input**: "master 병합해줘"
+**AI Response**: `tools/ship.sh --master` 로 STEP06 · STEP07 병합. TEST-RENEW 종결.
