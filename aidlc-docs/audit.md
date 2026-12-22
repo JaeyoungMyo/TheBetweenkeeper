@@ -7507,3 +7507,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-CAMP master 병합
 **User Input**: "아영지가 작을거야 앉은자세라. 그대로 병합해줘" (2026-12-22)
 **AI Response**: 크기 유지, master 병합 (24a6a59). 첫 병합은 audit.md 충돌로 삭제 명령이 빠져 보고용 md · 캡처가 함께 올라가, 뒤이은 커밋으로 삭제.
+
+## HERO-DUNGEON-01-CAMP 밤 → 낮 페이드
+**User Input**: "0.25초 페이드넣어줘"
+**AI Response**: 0.27.1. 휴식 → 판매 전환에만 0.25초 겹쳐 녹기.

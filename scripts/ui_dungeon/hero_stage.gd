@@ -35,6 +35,7 @@ const MERCHANT_AT := Vector2(820, 158)
 const MERCHANT_OUT_X := 1340.0
 const MERCHANT_IN_SEC := 1.2
 const LEAVE_SEC := 0.8
+const FADE_SEC := 0.25  # 밤 → 낮 겹쳐 녹기
 const SLEEP_AFTER := 1.0 / 3.0  # 휴식 시간 중 이만큼 지나면 텐트에 들어가 잔다
 const ZZZ_AT := Vector2(388, 70)  # 텐트 위
 
@@ -69,6 +70,8 @@ var sleeping := false  # 텐트 안 (Zzz)
 var merchant_on := false
 
 var _camp: Sprite2D
+var _night: Sprite2D  # 낮 배경 위에서 옅어지는 밤 그림
+var _fade_left := 0.0
 var _merchant: Sprite2D
 var _zzz: Zzz
 var _merchant_t := 0.0
@@ -107,6 +110,8 @@ func _init() -> void:
 	_enemy.offset = -FOOT
 	_camp = _sprite(CAMP_DAY, CanvasItem.TEXTURE_FILTER_LINEAR)
 	move_child(_camp, _hero.get_index())  # 야영지 배경은 용사 뒤
+	_night = _sprite(CAMP_NIGHT, CanvasItem.TEXTURE_FILTER_LINEAR)
+	move_child(_night, _hero.get_index())  # 낮 배경 위, 용사 뒤
 	_merchant = _sprite(MERCHANT, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	_merchant.offset = -FOOT
 	_merchant.scale = Vector2.ONE * CAMP_SCALE
@@ -215,9 +220,12 @@ func _advance_camp(snap: Dictionary, trading: bool, delta: float) -> void:
 	var state: int = snap["state"]
 	var tick := 0.0 if bool(snap["frozen"]) else delta
 	sleeping = false
+	_fade_left = maxf(0.0, _fade_left - delta)  # 0.25초 전환은 시간 정지 중에도 끝까지 간다
 	if trading:
 		if camp != "sale":
+			var from_night := camp == "rest"
 			_end_camp()
+			_fade_left = FADE_SEC if from_night else 0.0
 			camp = "sale"
 		if bool(snap["selling"]):
 			merchant_on = true
@@ -249,6 +257,7 @@ func _end_camp() -> void:
 	merchant_on = false
 	_merchant_t = 0.0
 	_leave_left = 0.0
+	_fade_left = 0.0
 
 
 func _merchant_x() -> float:
@@ -316,6 +325,8 @@ func _apply() -> void:
 		b.visible = not in_camp
 	_camp.visible = in_camp
 	_camp.texture = CAMP_NIGHT if camp == "rest" else CAMP_DAY
+	_night.visible = in_camp and _fade_left > 0.0
+	_night.modulate.a = _fade_left / FADE_SEC
 	_merchant.visible = in_camp and merchant_on
 	_merchant.position = merchant_at
 	_zzz.visible = sleeping

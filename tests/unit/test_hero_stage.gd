@@ -115,6 +115,23 @@ func test_camp_rest_sits_then_sleeps_in_every_dungeon() -> void:
 		stage.free()
 
 
+func test_night_fades_into_day() -> void:
+	var stage := HeroStage.new()
+	stage.advance(_snap({"state": DungeonFlow.State.SLEEP}), 0.05)
+	var day := _snap({"state": DungeonFlow.State.VILLAGE_HANDOFF, "village": true, "frozen": true})
+	stage.advance(day, 0.05)
+	expect(stage.camp == "sale" and stage._night.visible and stage._night.modulate.a == 1.0, "starts from the night picture")
+	_run(stage, day, 0.1)
+	expect(stage._night.modulate.a > 0.0 and stage._night.modulate.a < 1.0, "half faded, even with time stopped")
+	_run(stage, day, HeroStage.FADE_SEC)
+	expect(not stage._night.visible, "day after 0.25s")
+	stage.reset()
+	stage._end_camp()
+	stage.advance(day, 0.05)
+	expect(not stage._night.visible, "no fade when the sale did not follow a rest")
+	stage.free()
+
+
 func test_merchant_enters_trades_and_leaves() -> void:
 	var stage := HeroStage.new()
 	var sale := _snap({"state": DungeonFlow.State.VILLAGE_HANDOFF, "village": true, "selling": true})
