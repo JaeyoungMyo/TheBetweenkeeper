@@ -86,6 +86,7 @@ func _click(pos: Vector2) -> void:
 ## 앞선 테스트가 남긴 화면은 클릭을 가로채고 화면 전환 판정을 흐리므로 먼저 치운다
 func _menu() -> Node:
 	await _drop_scene()
+	EndingPlayback.return_to = {}  # 남아 있으면 메뉴가 열리자마자 도감을 띄운다
 	var menu = load(MENU).instantiate()
 	tree.root.add_child(menu)
 	await _frames()
@@ -122,6 +123,7 @@ func test_step04_menu_panels_open_once_block_background_and_return_focus() -> vo
 	var rows: Array = menu._rows
 	_click(rows[1].get_global_rect().get_center())
 	await _frames()
+	expect(_children_of(menu, "codex_panel.gd").is_empty(), "control: the menu starts with no panel open")
 	var control := _children_of(menu, "new_game_confirm.gd")
 	expect(control.size() == 1 and control[0].visible, "control: with no panel open the same click reaches new game")
 	for c in control:
