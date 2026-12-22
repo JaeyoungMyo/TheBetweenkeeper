@@ -73,15 +73,13 @@ func _on_hover_changed(on: bool) -> void:
 
 
 ## 아이템 칸 클릭 (INV-24). Ctrl 없이 누르고 떼면 고르기 토글.
-## 끌기가 시작되면 떼도 토글하지 않는다. 빈 칸을 누르면 고른 것을 모두 해제한다.
+## 끌기가 시작되면 떼도 토글하지 않는다. 빈 칸을 눌러도 고른 것은 풀리지 않는다 (미스클릭 방지).
 func _gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if event.pressed:
 		_press_id = item_id
 		_press_pending = item_id >= 0
-		if item_id < 0:
-			window.clear_selection()
 	elif _press_pending:
 		_press_pending = false
 		if item_id >= 0 and item_id == _press_id:

@@ -12,10 +12,7 @@ func setup(win: InventoryWindow, target_name: String) -> void:
 	name = "Drop_" + target_name
 
 
-## 빈 곳 클릭은 고른 것을 해제한다 (INV-24)
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		window.clear_selection()
+## 빈 곳 클릭은 고른 것을 해제하지 않는다 (미스클릭으로 고른 것이 풀리지 않게)
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:

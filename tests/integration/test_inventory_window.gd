@@ -236,14 +236,14 @@ func test_drag_of_unselected_item_moves_only_it_and_clears_others() -> void:
 	room.free()
 
 
-func test_click_on_empty_space_clears_plain_selection() -> void:
+func test_click_on_empty_space_keeps_selection() -> void:
 	var room = _room()
 	await _frames(3)
 	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(4))
-	expect(win.selected_ids().is_empty(), "plain click on empty slot clears selection")
+	expect(win.selected_ids() == [its[0].instance_id], "plain click on empty slot keeps selection (miss-click safe)")
 	room.free()
 
 
@@ -283,7 +283,7 @@ func test_click_selects_many_and_drags_all() -> void:
 	_click(win.bag_slot(0))
 	expect(win.selected_ids() == [its[2].instance_id], "click again unselects")
 	_click(win.bag_slot(4))
-	expect(win.selected_ids().is_empty(), "plain click on empty slot clears selection")
+	expect(win.selected_ids() == [its[2].instance_id], "plain click on empty slot keeps selection")
 	room.free()
 
 
