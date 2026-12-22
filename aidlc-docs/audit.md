@@ -7499,3 +7499,10 @@ git diff --check 실행.
 - 간헐 실패 원인: `test_debug_ending_entry.gd::test_bank_does_not_duplicate_codex_endings` 의 run_id (시각 + 난수) 충돌. 3000회 반복 76회 실패 → run_id 증가값으로 수정 후 0회. 단언 · 테스트 수 변경 없음.
 - 이전 보고의 "손상 저장 테스트 실패" 는 잘못된 지목이었음 (ship.sh 가 출력 마지막 40줄만 보여 FAIL 줄이 잘렸음).
 - Windows 실행은 미검증: `tools/coverage/PC_VERIFY.md`.
+
+## 2026-12-22 TEST-RENEW-STEP02 공식 전체 검증 커버리지 통합
+**User Input**: 중앙 지시서 TEST-RENEW-STEP02 (저장 안전 · 재시작 · 장면 체인 측정 추가, 통합 Baseline, 테스트 추가 · 삭제 없음). 별도 승인 없이 master 병합 안 함. STEP01-R01 은 대표 지시로 master 병합 (65d68877).
+**AI Response**:
+- `tools/coverage.sh --all` · `--stage` 추가. 러너별 진입점 4종 (`tests/coverage/*_runner.gd`, 공식 러너 상속).
+- 통합 (65d68877 코드, 2회): Line 85.8%, Branch 72.2%, Function 90.2%. 일반만: 84.2% / 69.6% / 89.4%.
+- 제품 코드 · 기존 테스트 · verify_all.sh · ship.sh 변경 없음. 난수 시드는 고정하지 않음.
