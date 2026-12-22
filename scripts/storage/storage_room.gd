@@ -942,6 +942,21 @@ func _ext_take_ok(s: StorageFacility) -> bool:
 	return mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul)
 
 
+## P07-R01: 지금 원격 보관이 가능한 선반 중 플레이어와 가장 가까운 곳 (같은 거리면 선반 순서)
+func _nearest_o06_shelf() -> StorageFacility:
+	var best: StorageFacility = null
+	var best_d := INF
+	var at := player.global_position
+	for s: StorageFacility in shelves:
+		if _o06_remote_ok(s):
+			var b := s.bounds()
+			var d := at.distance_to(at.clamp(b.position, b.end))
+			if d < best_d:
+				best_d = d
+				best = s
+	return best
+
+
 ## P07 O06: 거리와 관계없이 지금 원격 보관이 가능한지 (해당 종류 물건 + 빈 공간)
 func _o06_remote_ok(s: StorageFacility) -> bool:
 	if not _has_free_slot(s.state):
@@ -1037,7 +1052,7 @@ func _right_click_bag() -> void:
 		close_inventory()
 		shelf_closed_by_key = true
 	else:
-		open_inventory()
+		open_inventory(false)  # P07-R01: 우클릭은 O06 원격 선반창을 열지 않는다
 
 
 func _click_pick(item: ItemInstance) -> void:
@@ -1103,14 +1118,15 @@ func inventory_open() -> bool:
 	return inventory != null and inventory.visible
 
 
-func open_inventory() -> void:
+## allow_o06: E · 선반 클릭은 O06 원격 대상을 연다. 우클릭 (보자기) 은 열지 않는다
+func open_inventory(allow_o06 := true) -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
 	inventory.visible = true
 	_clear_window_limit()
 	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
-	_apply_inventory_mode(_pick_open_mode())
+	_apply_inventory_mode(_pick_open_mode(allow_o06))
 
 
 func close_inventory() -> void:
@@ -1136,7 +1152,7 @@ func _on_zone() -> bool:
 	return zone_check.is_valid() and zone_check.call()
 
 
-func _pick_open_mode() -> InventoryMode.Mode:
+func _pick_open_mode(allow_o06 := true) -> InventoryMode.Mode:
 	var on_zone := _on_zone()
 	if not on_zone and _clicked_shelf != null:
 		# P07: 마우스로 고른 선반이 열려야 한다 (근접 · M07 · O06)
@@ -1152,10 +1168,10 @@ func _pick_open_mode() -> InventoryMode.Mode:
 			shelf = m
 			EconomyManager.v22_m07_remote = true  # M07: 멀리서 대상 선반을 연다
 			return InventoryMode.Mode.SHELF
-		for s in shelves:  # P07 O06: 근처 선반이 없을 때 E 로 원격 대상 (M07 다음, 목록 순서)
-			if _o06_remote_ok(s):
-				shelf = s
-				return InventoryMode.Mode.SHELF
+		var remote := _nearest_o06_shelf() if allow_o06 else null  # P07-R01: M07 다음, 가장 가까운 선반
+		if remote != null:
+			shelf = remote
+			return InventoryMode.Mode.SHELF
 	return _pick_inventory_mode()
 
 
@@ -1239,6 +1255,7 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 
 ## 들어갈 수 있는 만큼만 옮긴다. {"moved": 옮긴 개수, "reason": 못 옮긴 이유 (다 옮겼으면 "")}
 func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
+	_transfer_counts.clear()
 	var ids: Array = data["ids"]
 	var moved := 0
 	var reason := "내려놓지 못한 아이템이 있어요"
@@ -1275,6 +1292,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 							dest_k = alt[1]
 							_fly_icon(item, shelf.bounds().get_center(), dest.bounds().get_center())  # P07 O07: 시도 선반 → 실제 목적지
 							_v22_arrive(dest)
+							_note_transfer(dest)
 				if placed:
 					if player != null:
 						player.note_direct_placement()
@@ -1320,6 +1338,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		if moved > 0:
 			on_take_out_done()
 	_refresh()
+	_flush_transfer_notice()
 	return {"moved": moved, "reason": "" if moved == ids.size() else reason}
 
 
@@ -1587,12 +1606,33 @@ func _v22_arrive(s: StorageFacility) -> void:
 		n.queue_free())
 
 
+## P07-R01: 선반창이 연출을 가리므로 자동 보관 결과를 창 안에 알린다 (선반 번호 -> 수량)
+var _transfer_counts := {}
+
+
+func _note_transfer(s: StorageFacility) -> void:
+	var n := shelves.find(s) + 1
+	_transfer_counts[n] = int(_transfer_counts.get(n, 0)) + 1
+
+
+func _flush_transfer_notice() -> void:
+	if not _transfer_counts.is_empty() and inventory_open() and inventory.mode == InventoryMode.Mode.SHELF:
+		var lines := PackedStringArray()
+		var numbers := _transfer_counts.keys()
+		numbers.sort()
+		for n: int in numbers:
+			lines.append("선반 %d%s 전송 +%d" % [n, "으로" if n % 10 in [3, 6] else "로", _transfer_counts[n]])
+		inventory.show_notice("\n".join(lines))
+	_transfer_counts.clear()
+
+
 ## P05 C07: 분배된 물건을 직접 보관한 선반 위치에서 실제 배치 선반으로 보낸다
 func _v22_show_arrival(id: int, origin: Vector2, fac: FacilityState) -> void:
 	for s: StorageFacility in shelves:
 		if s.state == fac:
 			_fly_icon(ItemManager.items[id], origin, s.bounds().get_center())
 			_v22_arrive(s)
+			_note_transfer(s)
 			return
 
 

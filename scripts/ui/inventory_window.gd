@@ -123,6 +123,43 @@ func _style(color: Color, margin := 16) -> StyleBoxFlat:
 	return s
 
 
+## P07-R01: 자동 보관 결과 안내 (선반 패널 오른쪽, 입력을 받지 않는다). 새 안내는 이전 것을 대체한다
+const NOTICE_SECONDS := 2.5
+var _notice: PanelContainer
+var _notice_label: Label
+var _notice_tween: Tween
+
+
+func show_notice(text: String) -> void:
+	if _notice == null:
+		_notice = PanelContainer.new()
+		_notice.name = "TransferNotice"
+		_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_notice.add_theme_stylebox_override("panel", _style(Color(0.20, 0.15, 0.10, 0.92)))
+		_notice_label = _label("", 20)
+		_notice_label.add_theme_color_override("font_color", Color(1.0, 0.87, 0.53))
+		_notice.add_child(_notice_label)
+		add_child(_notice)
+	_notice_label.text = text
+	_notice.position = _shelf_panel.position + Vector2(SHELF_RECT.size.x + 12, 0)
+	_notice.reset_size()
+	_notice.visible = true
+	if _notice_tween != null:
+		_notice_tween.kill()
+	_notice_tween = _notice.create_tween()
+	_notice_tween.tween_interval(NOTICE_SECONDS)
+	_notice_tween.tween_callback(hide_notice)
+
+
+func hide_notice() -> void:
+	if _notice != null:
+		_notice.visible = false
+
+
+func notice_text() -> String:
+	return _notice_label.text if _notice != null and _notice.visible else ""
+
+
 func _label(text: String, font_size := 0) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -227,6 +264,7 @@ func _build_zone_panel() -> void:
 
 
 func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
+	hide_notice()
 	mode = m
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
