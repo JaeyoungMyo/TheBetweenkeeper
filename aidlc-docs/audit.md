@@ -7626,3 +7626,9 @@ git diff --check 실행.
 - `tools/mutation.sh` (정의 33건), `tests/support/test_env.gd` (환경 격리), 러너 `TEST_ORDER` · `TEST_LEAK` 옵션.
 - 거짓 통과 · 무검증 테스트 수정: 손상 저장 이어하기, 보스전 시간 정지, 방향키 바인딩, 디버그 시계.
 - 살아남은 변이 보강 `tests/integration/test_mutation_gaps_step06.gd` 7건. 제품 코드 · 게임 버전 변경 없음.
+
+**STEP06 결과 (2026-12-22)**:
+- 변이 탐지율: 기존 테스트 24/33 → 보강 후 32/32 (S06 은 동등 변이로 제외).
+- master 0.33.2 병합 후 verify_all: 일반 983 · 저장 안전 105 · 장면 체인 19 실패 0. 역순 · 무작위 3종 실패 0. 고아 노드 17 → 0.
+- 커버리지 (0.33.0 제품 코드 기준) Line/Branch/Function 89.4/76.4/93.3 → 89.3/76.5/93.3.
+- 테스트 난수 시드를 PBT 시드로 고정. master 병합은 승인 대기.
