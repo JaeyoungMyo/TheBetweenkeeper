@@ -205,19 +205,19 @@ func test_boss_quests_spawn_during_the_boss_battle() -> void:
 
 
 func test_boss_time_skill_adds_one_second_per_level() -> void:
-	# 0.8.1 스킬 "보스 요청 시간 +": 레벨당 +1초 (5레벨), 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 수는 그대로
+	# DOC-05 스킬 "보스 요청 시간 +": 3레벨, 표 값 +5 / +10 / +15초, 보통 요청 시간에는 붙지 않는다. 최대 레벨에서도 보스 요청 수는 그대로
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
 	var skill: Dictionary = (cfg["skills"] as Array).filter(func(s: Dictionary) -> bool: return s["id"] == "boss_time")[0]
-	expect((skill["costs"] as Array).size() == 5, "5 levels")
+	expect((skill["costs"] as Array).size() == 3, "3 levels")
 	var saved := MetaService.levels.duplicate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var flow := DungeonFlow.new()
 	flow.start(5, rng)
 	var normal := float(flow.quest_spec()["time_limit"])
-	for lv in range(0, 6):
+	for lv in range(0, 4):
 		MetaService.levels["boss_time"] = lv
-		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 11.0 + 2.0 * lv), "level %d: boss limit +%d s" % [lv, 2 * lv])
+		expect(is_equal_approx(float(flow.boss_quest_spec()["time_limit"]), 11.0 + 5.0 * lv), "level %d: boss limit +%d s" % [lv, 5 * lv])
 		expect(is_equal_approx(float(flow.quest_spec()["time_limit"]), normal), "regular quest limit unchanged")
 	while flow.battle_index < flow.battle_total - 1:
 		flow.begin_battle()
@@ -225,7 +225,7 @@ func test_boss_time_skill_adds_one_second_per_level() -> void:
 	flow.begin_battle()
 	for t in 20:
 		var times := flow.boss_quest_times()
-		expect(times.size() >= 2 and times.size() <= 3, "level 5: still 2-3 boss quests (%s)" % str(times))
+		expect(times.size() >= 2 and times.size() <= 3, "level 3: still 2-3 boss quests (%s)" % str(times))
 	MetaService.levels = saved
 
 

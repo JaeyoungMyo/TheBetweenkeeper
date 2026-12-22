@@ -36,7 +36,7 @@ func test_time_stop_needs_skill_and_cools_down() -> void:
 	MetaService.levels["time_stop"] = 1
 	expect(dm.use_time_stop() and dm.time_stopped(), "stops time after learning")
 	expect(not dm.use_time_stop(), "no second use while stopped / on cooldown")
-	expect(dm.time_stop_cooldown() == 90.0, "cooldown 90 s")
+	expect(dm.time_stop_cooldown() == 60.0, "cooldown 60 s")
 	dm.reset_run()
 	MetaService.reset_all()
 

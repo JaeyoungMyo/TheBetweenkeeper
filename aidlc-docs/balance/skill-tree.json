@@ -263,12 +263,10 @@
       "group": "루트 · 긴급 · 생존",
       "col": 1,
       "row": 3,
-      "max_level": 5,
+      "max_level": 3,
       "costs": [
         6,
-        9,
         12,
-        15,
         18
       ],
       "effect": "보스 긴급 요청 제한 시간 (표 값)",
@@ -299,7 +297,7 @@
       "row": 5,
       "max_level": 1,
       "costs": [
-        30
+        20
       ],
       "effect": "판당 최초 긴급 실패의 낙하를 막는다 (실패·보상 손실은 유지)",
       "requires": "sleep_time",
@@ -313,9 +311,9 @@
       "row": 6,
       "max_level": 3,
       "costs": [
-        15,
-        25,
-        40
+        10,
+        20,
+        30
       ],
       "effect": "던전 진행 · 입고 · 요청 시간을 멈춘다 (보스전은 절반)",
       "requires": "boss_time",
@@ -464,5 +462,5 @@
       "requires_level": 0
     }
   ],
-  "total_max_levels": 75
+  "total_max_levels": 73
 }
