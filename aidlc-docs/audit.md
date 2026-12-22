@@ -7593,3 +7593,7 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP05 최종 병합 지시
 **User Input**: 중앙 지시서 TEST-RENEW-STEP05 최종 병합 지시서 ("대표 승인 후 master 병합을 진행한다.")
 **AI Response**: 최신 master (0.33.0) 를 작업 브랜치에 반영하고 전체 검증 · 재측정. master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP05 master 병합 승인
+**User Input**: "병합 승인"
+**AI Response**: `tools/ship.sh --master` 로 병합.
