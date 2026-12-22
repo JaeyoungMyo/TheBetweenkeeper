@@ -7643,3 +7643,7 @@ git diff --check 실행.
 ## SKILL-BALANCE-01-DOC-09 영구 스킬 26~27 대표 결정 반영 (2026-12-22)
 **Request**: 판매 자동화 자동 판매량 3·6·9개 (비용 10·20·30 유지), 리롤 무료 비용 6·12·18 SP (무료 1·2·3회 유지). PoC 이므로 마이그레이션 · 환급 없음. 테스트 · 평가 생략.
 **AI Response**: `skills.json` 의 두 스킬 값 · 효과 문구 변경 (코드는 표 값을 그대로 읽으므로 수정 없음). 기획서 5.4 행과 확정 문단 갱신, 밸런스 표 재생성.
+
+## SKILL-BALANCE-01-DOC-09-R01 삭제 · 통합 스킬 잔존 정리 (2026-12-22)
+**Request**: auto_sort_cd · auto_pick_count · auto_pick_cd 삭제 잔존 정리 (트리 · 도감 · 코드 · 데이터 · 기획서 · 문서). PoC 이므로 레거시 호환 없음.
+**AI Response**: 데이터 · 트리 POS · 아이콘 매핑 · personas 에서는 DOC-07·08 에서 이미 제거된 상태였고, 이번에 남은 잔존 참조를 찾았다. 기획서 현행 총계 (19종 · 55 · 778 SP) 를 24종 · 67 · 873 SP 로 갱신, 트리 배치 설명 갱신, `docs/design/skill_book/implementation.md` 의 삭제 스킬 아이콘 행 3개 제거. 도감 · 트리 화면은 `MetaService.SKILLS` 를 순회하므로 데이터 기준으로 24종 표시. 함수명 `auto_pick_count()` · `auto_pick_cooldown()` 은 `auto_pick` 표 값을 읽는 API 로 유지. 과거 BAL-01-02/03 보고서와 `docs/skill27` 자료는 역사 기록이라 보존.

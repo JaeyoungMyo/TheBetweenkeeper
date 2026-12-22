@@ -24,11 +24,8 @@
 | `pickup_skill` | `node15.png` | 줍기 범위 |
 | `auto_sort` | `node16.png` | 자동 정리 (3) |
 | `auto_pick` | `node17.png` | 자동 줍기 (2) |
-| `auto_sort_cd` | `node18.png` | 자동 정리 쿨타임 |
-| `auto_pick_cd` | `node19.png` | 자동 줍기 쿨타임 |
-| `auto_pick_count` | `node20.png` | 자동 줍기 개수 |
 
-연결선은 `skills.json`의 `requires`와 `req_level`을 사용한다. 두 번째 레벨이 선행 조건인 자동 줍기도 실제 조건이 충족되면 선이 금색으로 바뀐다. 보석은 각 스킬의 비용 목록 길이만큼 생성한다.
+연결선은 `skills.json`의 `requires`와 `req_level`을 사용한다. 보석은 각 스킬의 비용 목록 길이만큼 생성한다.
 
 루트 보석과 분류 이름표 간격을 확보하고 오른쪽의 밀집된 노드가 서로 겹치지 않도록 배치를 다듬었다. 제목은 제공된 밝은 금색 바탕에서 읽히도록 진한 갈색 글씨를 사용한다. 각 PNG는 원본 비율을 유지한다.
 
