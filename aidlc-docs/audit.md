@@ -7546,3 +7546,14 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D04 배경 교체
 **User Input**: R02 배경 첨부 + "배경 변경."
 **AI Response**: 0.30.1. `bg_04.png` 를 R02 로 교체, 연결부 잔상 해소. 작업 브랜치만 push.
+
+## 2026-12-22 TEST-RENEW-STEP03 저장 · 정산 안전성 보강
+**User Input**: "STEP03 저장·정산 안전성 보강 진행해줘"
+**AI Response**:
+- `tests/save_safety/test_save_safety_step03.gd` 추가 (14건, 저장 안전 러너 91 → 105). 제품 코드 · 기존 테스트 내용 변경 없음.
+- 대상: SafeStore 교체 · 복사 · 백업 회전 실패, 읽을 수 없는 메타, 잘못된 · 새 버전 정산 저널, 디버그 플레이의 실제 파일 보호, 에필로그 저장 실패, 엔딩 선택 중복 확정.
+- 발견 (미수정): `SaveData.is_valid` 가 `augments` 자료형을 확인하지 않아, 배열이면 `restore` 가 스크립트 오류로 중간에 멈춘다.
+
+## 2026-12-22 TEST-RENEW-STEP03 master 병합
+**User Input**: "master 병합해줘"
+**AI Response**: 최신 master (0.29.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
