@@ -8,6 +8,8 @@
 |---|---|---|
 | `assets/art/characters/keeper/` | 관리인 (player: 걷기 · 대시 · 마법 포즈, guide: 튜토리얼 가이드) | 포함 |
 | `assets/art/characters/{hero,monster,boss}/` | 용사 패널 캐릭터 (256×256, 발 기준점 (128,232), 밉맵) | 포함 |
+| `assets/art/characters/npc/` | 떠돌이 상인 (`merchant_idle.png`, 256×256) | 포함 |
+| `assets/art/environment/camp/` | 공용 야영지 낮 · 밤 (`camp_day.png` · `camp_night.png`, 1280×184) | 포함 |
 | `assets/art/environment/dungeon/` | 용사 패널 던전 배경 (`bg_01.png`, 1280×184 좌우 반복) | 포함 |
 | `assets/art/environment/` | 창고 바닥 (`floor/room`, `floor/delivery_zone`) · 선반 (`shelf/sprites`) | 포함 |
 | `assets/art/items/` | 아이템 시트 · 주문서 아이콘 | 포함 |

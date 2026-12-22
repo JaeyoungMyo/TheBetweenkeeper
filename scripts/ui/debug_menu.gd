@@ -285,7 +285,7 @@ func _build_menu() -> void:
 	_group("01 게임 진행")
 	_add("디버그 던전 시작 (새 판)", start_debug_dungeon, "SP 300, 바닥 아이템 8개로 새 판")
 	_add("테스트 종료 (메인 메뉴)", _end_debug_play, "일반 데이터로 메인 메뉴")
-	_add("마을 방문 열기", village_visit, "창고 · 던전 장면에서만")
+	_add("상인 방문 열기", village_visit, "창고 · 던전 장면에서만")
 	_add("쓰러짐 발생 (낙하 테스트)", collapse_test, "창고 · 던전 장면에서만")
 	_quest_btn = _add("요청 시간", _toggle_quest_clock, "디버그 던전 전용. 던전 시계는 정지한 채 요청 제한시간만 흐르게 한다 (D06)")
 	_add("일반 전투 직접 진입", func() -> void: _enter_stage("battle"), "전투 사이에서만. 다음 일반 전투를 바로 시작")
@@ -456,7 +456,7 @@ func village_visit() -> void:
 		return
 	var dungeon_ui := room.find_child("DungeonUi", true, false)
 	if dungeon_ui == null:
-		_notice("이 장면에서는 마을 방문을 열 수 없습니다")
+		_notice("이 장면에서는 상인 방문을 열 수 없습니다")
 		return
 	dungeon_ui._on_village_visit()
 

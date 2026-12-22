@@ -7491,6 +7491,10 @@ git diff --check 실행.
 **User Input**: `HERO-DUNGEON-01_D01_개발지시서.md` + 승인 PNG 10개 (첨부 ZIP, 대표 재영 D01 착수 승인). master 병합 승인은 포함하지 않는다.
 **AI Response**: 0.26.0. 던전 1 전투 · 이동에 `HeroStage` 적용, 그 밖은 기존 진행 바. 작업 브랜치 push 뒤 대표 지시로 master 병합. 결과 보고서 · 캡처는 전달 후 master 병합 전에 삭제 (대표 병합 지시).
 
+## HERO-DUNGEON-01-CAMP 공용 야영지 · 상인 연출
+**User Input**: `HERO-DUNGEON-01_CAMP_개발지시서.md` + 승인 PNG 3개 (첨부 ZIP, 대표 재영 2026-12-22 승인). master 병합은 별도 승인.
+**AI Response**: 0.27.0. 휴식 · 상인 판매를 `HeroStage` 야영지로 표시, 사용자 문구 '상인 판매' · '상인 방문'. 작업 브랜치만 push.
+
 ## 2026-12-22 TEST-RENEW-STEP01-R01 커버리지 측정 도구 보완
 **User Input**: 중앙 지시서 TEST-RENEW-STEP01-R01 (집계 900 고정 제거, 측정 환경 격리, 도구 검증, Baseline 확정, Windows 이관). master 병합 보류.
 **AI Response**:
@@ -7499,6 +7503,14 @@ git diff --check 실행.
 - 간헐 실패 원인: `test_debug_ending_entry.gd::test_bank_does_not_duplicate_codex_endings` 의 run_id (시각 + 난수) 충돌. 3000회 반복 76회 실패 → run_id 증가값으로 수정 후 0회. 단언 · 테스트 수 변경 없음.
 - 이전 보고의 "손상 저장 테스트 실패" 는 잘못된 지목이었음 (ship.sh 가 출력 마지막 40줄만 보여 FAIL 줄이 잘렸음).
 - Windows 실행은 미검증: `tools/coverage/PC_VERIFY.md`.
+
+## HERO-DUNGEON-01-CAMP master 병합
+**User Input**: "아영지가 작을거야 앉은자세라. 그대로 병합해줘" (2026-12-22)
+**AI Response**: 크기 유지, master 병합 (24a6a59). 첫 병합은 audit.md 충돌로 삭제 명령이 빠져 보고용 md · 캡처가 함께 올라가, 뒤이은 커밋으로 삭제.
+
+## HERO-DUNGEON-01-CAMP 밤 → 낮 페이드
+**User Input**: "0.25초 페이드넣어줘"
+**AI Response**: 0.27.1. 휴식 → 판매 전환에만 0.25초 겹쳐 녹기.
 
 ## 2026-12-22 TEST-RENEW-STEP02 공식 전체 검증 커버리지 통합
 **User Input**: 중앙 지시서 TEST-RENEW-STEP02 (저장 안전 · 재시작 · 장면 체인 측정 추가, 통합 Baseline, 테스트 추가 · 삭제 없음). 별도 승인 없이 master 병합 안 함. STEP01-R01 은 대표 지시로 master 병합 (65d68877).

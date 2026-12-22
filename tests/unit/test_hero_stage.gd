@@ -6,7 +6,7 @@ var tree: SceneTree
 
 func _snap(over: Dictionary = {}) -> Dictionary:
 	var s := {"dungeon": 1, "state": DungeonFlow.State.IN_BATTLE, "running": true, "village": false, "tutorial": false,
-		"battle_index": 1, "battle_total": 3, "quest": false, "frozen": false}
+		"battle_index": 1, "battle_total": 3, "quest": false, "frozen": false, "selling": false, "sleep_left": 60.0, "sleep_total": 60.0}
 	s.merge(over, true)
 	return s
 
@@ -82,17 +82,76 @@ func test_quest_grays_and_freezes_and_defeat_plays_once() -> void:
 
 func test_fallback_states() -> void:
 	var stage := HeroStage.new()
-	for over in [{"dungeon": 2}, {"tutorial": true}, {"village": true}, {"state": DungeonFlow.State.GAME_OVER},
-			{"state": DungeonFlow.State.SLEEP}, {"dungeon": 0, "state": DungeonFlow.State.READY, "running": false}]:
+	for over in [{"dungeon": 2}, {"tutorial": true}, {"tutorial": true, "state": DungeonFlow.State.SLEEP},
+			{"state": DungeonFlow.State.GAME_OVER}, {"dungeon": 0, "state": DungeonFlow.State.READY, "running": false}]:
 		stage.advance(_snap(over), 0.05)
-		expect(not stage.active, "old bar stays for %s" % str(over))
-	# 보스전이 끝나 바로 휴식으로 가면 승리 점멸만 마저 보여 주고 물러난다
+		expect(not stage.active and stage.camp == "", "old bar stays for %s" % str(over))
+	# 보스전이 끝나 바로 휴식으로 가면 승리 점멸을 보여 준 뒤 야영지
 	_run(stage, _snap({"battle_index": 3}), 2.0)
 	var rest := _snap({"battle_index": 3, "state": DungeonFlow.State.SLEEP})
 	stage.advance(rest, 0.05)
-	expect(stage.active and stage.enemy_id == "king_slime", "boss victory is shown")
+	expect(stage.camp == "" and stage.enemy_id == "king_slime", "boss victory is shown")
 	_run(stage, rest, HeroStage.VICTORY_SEC + 0.1)
-	expect(not stage.active, "then the rest screen falls back")
+	expect(stage.camp == "rest", "then the camp")
+	stage.free()
+
+
+func test_camp_rest_sits_then_sleeps_in_every_dungeon() -> void:
+	for no in [1, 4, 9]:
+		var stage := HeroStage.new()
+		var rest := _snap({"dungeon": no, "state": DungeonFlow.State.SLEEP, "sleep_total": 60.0, "sleep_left": 60.0})
+		stage.advance(rest, 0.05)
+		expect(stage.active and stage.camp == "rest" and stage.hero_pose == "sit" and not stage.sleeping, "dungeon %d night: hero sits" % no)
+		rest["sleep_left"] = 40.1
+		stage.advance(rest, 0.05)
+		expect(not stage.sleeping, "still sitting just before one third")
+		rest["sleep_left"] = 40.0
+		stage.advance(rest, 0.05)
+		expect(stage.sleeping and not stage._hero.visible and stage._zzz.visible, "after one third: asleep in the tent")
+		# 시간 보내기 · 자연 기상: 바로 낮
+		stage.advance(_snap({"dungeon": no, "state": DungeonFlow.State.VILLAGE_HANDOFF, "village": true}), 0.05)
+		expect(stage.camp == "sale" and not stage.sleeping and stage._hero.visible and stage.hero_pose == "sit", "day, hero back on the stump")
+		expect(not stage.merchant_on, "merchant waits for the sale")
+		stage.free()
+
+
+func test_night_fades_into_day() -> void:
+	var stage := HeroStage.new()
+	stage.advance(_snap({"state": DungeonFlow.State.SLEEP}), 0.05)
+	var day := _snap({"state": DungeonFlow.State.VILLAGE_HANDOFF, "village": true, "frozen": true})
+	stage.advance(day, 0.05)
+	expect(stage.camp == "sale" and stage._night.visible and stage._night.modulate.a == 1.0, "starts from the night picture")
+	_run(stage, day, 0.1)
+	expect(stage._night.modulate.a > 0.0 and stage._night.modulate.a < 1.0, "half faded, even with time stopped")
+	_run(stage, day, HeroStage.FADE_SEC)
+	expect(not stage._night.visible, "day after 0.25s")
+	stage.reset()
+	stage._end_camp()
+	stage.advance(day, 0.05)
+	expect(not stage._night.visible, "no fade when the sale did not follow a rest")
+	stage.free()
+
+
+func test_merchant_enters_trades_and_leaves() -> void:
+	var stage := HeroStage.new()
+	var sale := _snap({"state": DungeonFlow.State.VILLAGE_HANDOFF, "village": true, "selling": true})
+	stage.advance(sale, 0.05)
+	var from := stage._merchant.position.x
+	expect(stage.merchant_on and from > HeroStage.MERCHANT_AT.x, "merchant comes in from the right")
+	sale["frozen"] = true
+	_run(stage, sale, 1.0)
+	expect(stage._merchant.position.x == from, "time stop freezes the merchant")
+	sale["frozen"] = false
+	_run(stage, sale, 2.0)
+	expect(stage._merchant.position.x == HeroStage.MERCHANT_AT.x and stage.hero_pose == "sit", "merchant faces the sitting hero")
+	var next := _snap({"dungeon": 2})  # 판매가 끝나면 다음 던전 전투가 바로 시작한다
+	stage.advance(next, 0.05)
+	expect(stage.camp == "leave" and stage.hero_pose == "idle", "hero stands, merchant leaves")
+	_run(stage, next, HeroStage.LEAVE_SEC + 0.1)
+	expect(stage.camp == "" and not stage.active, "then dungeon 2 uses the old bar")
+	stage.advance(sale, 2.0)
+	stage.advance(_snap({"dungeon": 2, "quest": true}), 0.05)
+	expect(stage.camp == "", "an urgent request cuts the leave")
 	stage.free()
 
 
@@ -110,10 +169,14 @@ func test_dungeon_ui_swaps_bar_and_stage() -> void:
 	DungeonManager.hero_collapsed.emit(1)
 	ui._process(0.05)
 	expect(ui._stage.hero_pose == "hit", "failure event plays the defeat")
-	DungeonManager.flow.state = DungeonFlow.State.SLEEP
+	DungeonManager.flow.begin_sleep()
 	for i in 40:
 		ui._process(0.05)
-	expect(not ui._stage.visible and ui._progress.visible, "rest falls back to the bar")
+	expect(ui._stage.visible and not ui._progress.visible and ui._stage.camp == "rest", "rest shows the camp")
+	expect(ui._stage.get_index() > ui._sleep.get_index(), "camp is not dimmed by the sleep overlay")
+	ui.resume_at_village(15.0)  # 저장한 휴식 시간 (15초 남음) 에서 이어하기
+	ui._process(0.05)
+	expect(ui._stage.camp == "rest" and ui._stage.sleeping, "restored rest: already asleep")
 	DungeonManager.quests.clear_pending()
 	DungeonManager.quests.quest = null
 	tree.root.remove_child(room)

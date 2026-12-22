@@ -370,7 +370,7 @@ func _build_steps() -> Array:
 	# 3. 수면
 	s.append({"text_bottom": "용사님이 잠들었다냥. 정리해 보자옹!", "keys": "", "pose": "G07", "react": "용사님도 잠들었으니… 하아암.", "text": "용사님이 잠들었다냥. 쿨쿨~ 잠든 동안에도 정리할 수 있다옹! 보자기의 아이템을 [b]E[/b] 창에서 맵으로 끌어 바닥에 놓고, 바닥의 아이템을 선반에 넣어 정리해 보자냥.", "enter": func() -> void: _start_sleep(), "check": func() -> bool: return _ui != null and _ui._village_active})
 	# 4. 마을 판매: 고정 세트 (prepare_village) 에서 판매 목록은 물약 1 · 무기 1 · 방어구 1
-	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 팔 물건을 넣어 보자냥!", "keys": "e", "hud": "sell", "text": "용사가 마을에 왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
+	s.append({"text_bottom": "포탈 앞에서 [b]E[/b] 로 팔 물건을 넣어 보자냥!", "keys": "e", "hud": "sell", "text": "상인이 찾아왔다냥! 오른쪽 위 [b]판매 목록[/b] 에 있는 물건을 선반 창에서 꺼내,\n[b]포탈[/b] 위에서 [b]E[/b] 창을 열고 포탈로 끌어 넣으면 팔린다옹. 목록에 없는 물건은 포탈이 뱉어낸다냥!", "zone": true, "check": func() -> bool: return _sell_ok})
 	# TUT-PLAY-01-02 T06: 추가 물품 정리 단계 제거. 판매 후 바로 정식 관리인 임명 → 작별
 	s.append({"text_bottom": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "keys": "", "info": true, "pose": "G08", "text": "[b]축하한다냥![/b] 이제 정식 관리인이다냥!", "enter": func() -> void: BgmService.play_sfx("appoint"); _end_tutorial_village()})
 	s.append({"text_bottom": "그럼 나는 이만 가보겠다냥!", "keys": "", "info": true, "pose": "G01", "text": "그럼 나는 이만 가보겠다냥!"})

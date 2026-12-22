@@ -1,11 +1,12 @@
-# 용사 패널 시제품 (HERO-DUNGEON-01 D01): 화면 하단 1280 x 184 의 횡스크롤 연출.
+# 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
+# D01: 던전 1 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
 extends Control
 
 const RECT := Rect2(0, 536, 1280, 184)
-## 아트가 있는 던전. 그 밖의 던전은 예전 진행 바를 그대로 쓴다
+## 전투 · 이동 아트가 있는 던전. 그 밖의 던전의 전투 · 이동은 예전 진행 바를 그대로 쓴다
 const STAGE_DUNGEONS := [1]
 const GROUND_Y := 164.0  # 발 위치 (무대 로컬). 배경 흙길 안
 const FOOT := Vector2(128, 232)  # 캐릭터 PNG (256 x 256) 의 발 기준점
@@ -26,13 +27,28 @@ const VICTORY_SEC := 0.8
 const DEFEAT_HIT_SEC := 0.35
 const DEFEAT_SEC := 1.4
 
+## 야영지 (무대 로컬 좌표). 배율은 96 x 96 캔버스 기준 (승인 합성 시안과 같은 크기)
+const CAMP_SCALE := 96.0 / 256.0
+const STUMP_AT := Vector2(548, 138)  # 앉은 용사: 왼쪽 그루터기 상면
+const STAND_AT := Vector2(548, 158)  # 일어선 용사: 그루터기 앞 땅
+const MERCHANT_AT := Vector2(820, 158)
+const MERCHANT_OUT_X := 1340.0
+const MERCHANT_IN_SEC := 1.2
+const LEAVE_SEC := 0.8
+const FADE_SEC := 0.25  # 밤 → 낮 겹쳐 녹기
+const SLEEP_AFTER := 1.0 / 3.0  # 휴식 시간 중 이만큼 지나면 텐트에 들어가 잔다
+const ZZZ_AT := Vector2(388, 70)  # 텐트 위
+
+const CAMP_DAY := preload("res://assets/art/environment/camp/camp_day.png")
+const CAMP_NIGHT := preload("res://assets/art/environment/camp/camp_night.png")
+const MERCHANT := preload("res://assets/art/characters/npc/merchant_idle.png")
 const BG := preload("res://assets/art/environment/dungeon/bg_01.png")
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
 	"attack": preload("res://assets/art/characters/hero/hero_attack.png"),
 	"hit": preload("res://assets/art/characters/hero/hero_hit.png"),
 	"down": preload("res://assets/art/characters/hero/hero_down.png"),
-	"sit": preload("res://assets/art/characters/hero/hero_sit.png"),  # 휴식 연출 (후속) 용
+	"sit": preload("res://assets/art/characters/hero/hero_sit.png"),  # 야영지
 }
 const ENEMY := {
 	"slime": {"idle": preload("res://assets/art/characters/monster/slime_green_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
@@ -49,6 +65,19 @@ var enemy_id := ""
 var enemy_attacking := false
 var grayed := false
 var scroll := 0.0
+var camp := ""  # "" | "rest" (밤) | "sale" (낮) | "leave" (상인 퇴장)
+var sleeping := false  # 텐트 안 (Zzz)
+var merchant_on := false
+
+var _camp: Sprite2D
+var _night: Sprite2D  # 낮 배경 위에서 옅어지는 밤 그림
+var _fade_left := 0.0
+var _merchant: Sprite2D
+var _zzz: Zzz
+var _merchant_t := 0.0
+var _leave_left := 0.0
+var _leave_from := 0.0
+var _zzz_t := 0.0
 
 var _bg: Array[Sprite2D] = []
 var _hero: Sprite2D
@@ -79,6 +108,17 @@ func _init() -> void:
 	_hero.scale = Vector2.ONE * HERO_SCALE
 	_enemy = _sprite(null, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	_enemy.offset = -FOOT
+	_camp = _sprite(CAMP_DAY, CanvasItem.TEXTURE_FILTER_LINEAR)
+	move_child(_camp, _hero.get_index())  # 야영지 배경은 용사 뒤
+	_night = _sprite(CAMP_NIGHT, CanvasItem.TEXTURE_FILTER_LINEAR)
+	move_child(_night, _hero.get_index())  # 낮 배경 위, 용사 뒤
+	_merchant = _sprite(MERCHANT, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+	_merchant.offset = -FOOT
+	_merchant.scale = Vector2.ONE * CAMP_SCALE
+	_zzz = Zzz.new()
+	_zzz.position = ZZZ_AT
+	_zzz.use_parent_material = true
+	add_child(_zzz)
 	var line := ColorRect.new()  # 창고와 나누는 단순 경계선
 	line.size = Vector2(RECT.size.x, 2)
 	line.color = Color(0.12, 0.08, 0.06)
@@ -112,18 +152,35 @@ func reset() -> void:
 	enemy_id = ""
 
 
-## snap: dungeon (번호), state (DungeonFlow.State), running, village, tutorial, battle_index, battle_total,
-## quest (긴급 요청 중), frozen (시간 정지 등)
+## snap: dungeon (번호), state (DungeonFlow.State), running, village (방문 중), selling (판매 중), tutorial,
+## battle_index, battle_total, quest (긴급 요청 중), frozen (시간 정지 등), sleep_left, sleep_total
 func advance(snap: Dictionary, delta: float) -> void:
 	var no := int(snap["dungeon"])
 	var state: int = snap["state"]
 	if no != _dungeon:
 		_dungeon = no
 		reset()
-	if not STAGE_DUNGEONS.has(no) or bool(snap["tutorial"]) or bool(snap["village"]) or state == DungeonFlow.State.GAME_OVER:
+	if bool(snap["tutorial"]) or state == DungeonFlow.State.GAME_OVER:
 		reset()
+		_end_camp()
 		active = false
+		_apply()
 		return
+	var trading := bool(snap["village"]) or state == DungeonFlow.State.VILLAGE_HANDOFF
+	grayed = bool(snap["quest"])
+	var road := false
+	if trading or not STAGE_DUNGEONS.has(no):
+		reset()  # 상인 판매는 바로 전환한다 (남은 전투 연출은 끊는다)
+	else:
+		road = _advance_road(snap, delta)
+	_advance_camp(snap, trading, delta)
+	active = camp != "" or road
+	_apply()
+
+
+## 전투 · 이동 연출. 무대를 보여 줄 상태면 true
+func _advance_road(snap: Dictionary, delta: float) -> bool:
+	var state: int = snap["state"]
 	var fighting := state == DungeonFlow.State.IN_BATTLE
 	if fighting and _battle != int(snap["battle_index"]):
 		_battle = int(snap["battle_index"])
@@ -134,7 +191,6 @@ func advance(snap: Dictionary, delta: float) -> void:
 		_battle = 0
 		_victory_left = VICTORY_SEC  # 전투가 실제로 끝난 뒤에만 승리 (적 점멸 · 소멸)
 
-	grayed = bool(snap["quest"])
 	if not bool(snap["frozen"]):
 		var defeated := _defeat_left > 0.0  # 연속 요청 중이어도 (회색인 채) 쓰러짐은 보여 준다
 		_defeat_left = maxf(0.0, _defeat_left - delta)
@@ -152,14 +208,60 @@ func advance(snap: Dictionary, delta: float) -> void:
 				enemy_id = ""
 				scroll += SCROLL_SPEED * delta
 				_walk_t += delta
-	# 휴식 · 판매 아트가 아직 없다: 마지막 전투의 승리 · 쓰러짐만 마저 보여 주고 예전 화면으로 돌아간다
-	if state == DungeonFlow.State.IN_BATTLE:
-		active = true
-	elif state == DungeonFlow.State.READY:
-		active = bool(snap["running"])
+	if fighting:
+		return true
+	if state == DungeonFlow.State.READY:
+		return bool(snap["running"])
+	return _victory_left > 0.0 or _defeat_left > 0.0
+
+
+## 야영지: 게임 타이머는 만들지 않고 지금 상태와 남은 휴식 시간만 따른다
+func _advance_camp(snap: Dictionary, trading: bool, delta: float) -> void:
+	var state: int = snap["state"]
+	var tick := 0.0 if bool(snap["frozen"]) else delta
+	sleeping = false
+	_fade_left = maxf(0.0, _fade_left - delta)  # 0.25초 전환은 시간 정지 중에도 끝까지 간다
+	if trading:
+		if camp != "sale":
+			var from_night := camp == "rest"
+			_end_camp()
+			_fade_left = FADE_SEC if from_night else 0.0
+			camp = "sale"
+		if bool(snap["selling"]):
+			merchant_on = true
+			_merchant_t += tick
+	elif state == DungeonFlow.State.SLEEP:
+		merchant_on = false
+		camp = ""
+		if _victory_left <= 0.0 and _defeat_left <= 0.0:  # 마지막 전투의 승리 · 쓰러짐을 먼저 보여 준다
+			camp = "rest"
+			var total := float(snap["sleep_total"])
+			sleeping = total - float(snap["sleep_left"]) >= total * SLEEP_AFTER
+			_zzz_t += tick
+	elif merchant_on and not bool(snap["quest"]):
+		# 판매가 끝났다. 다음 던전은 이미 시작하고, 퇴장만 잠깐 덧보여 준다 (진행 · 입력을 늦추지 않는다)
+		if camp != "leave":
+			camp = "leave"
+			_leave_left = LEAVE_SEC
+			_leave_from = _merchant_x()
+		_leave_left -= tick
+		if _leave_left <= 0.0:
+			_end_camp()
 	else:
-		active = _victory_left > 0.0 or _defeat_left > 0.0
-	_apply()
+		_end_camp()
+
+
+func _end_camp() -> void:
+	camp = ""
+	sleeping = false
+	merchant_on = false
+	_merchant_t = 0.0
+	_leave_left = 0.0
+	_fade_left = 0.0
+
+
+func _merchant_x() -> float:
+	return lerpf(MERCHANT_OUT_X, MERCHANT_AT.x, minf(1.0, _merchant_t / MERCHANT_IN_SEC))
 
 
 ## D01: 보스 (마지막 전투) 는 대왕 슬라임, 그 앞 전투는 슬라임 → 들쥐 순
@@ -208,7 +310,32 @@ func _apply() -> void:
 		tint = Color(2.0, 2.0, 2.0, _victory_left / VICTORY_SEC)
 		shown = shown and int(_victory_left * 10.0) % 2 == 1  # 점멸 후 소멸
 
+	var in_camp := camp != ""
+	var merchant_at := Vector2(_merchant_x(), MERCHANT_AT.y)
+	if camp == "leave":
+		merchant_at.x = lerpf(MERCHANT_OUT_X, _leave_from, _leave_left / LEAVE_SEC)
+	if in_camp:
+		hero_pose = "idle" if camp == "leave" else "sit"
+		hero_at = STAND_AT if camp == "leave" else STUMP_AT
+		enemy_attacking = false
+		shown = false
+	if merchant_on and camp != "rest":
+		merchant_at.y -= _bob(_merchant_t) if camp == "leave" or _merchant_t < MERCHANT_IN_SEC else 0.0
+	for b in _bg:
+		b.visible = not in_camp
+	_camp.visible = in_camp
+	_camp.texture = CAMP_NIGHT if camp == "rest" else CAMP_DAY
+	_night.visible = in_camp and _fade_left > 0.0
+	_night.modulate.a = _fade_left / FADE_SEC
+	_merchant.visible = in_camp and merchant_on
+	_merchant.position = merchant_at
+	_zzz.visible = sleeping
+	_zzz.t = _zzz_t
+	_zzz.queue_redraw()
+
 	_hero.texture = HERO[hero_pose]
+	_hero.scale = Vector2.ONE * (CAMP_SCALE if in_camp else HERO_SCALE)
+	_hero.visible = not sleeping
 	_hero.position = hero_at
 	_enemy.visible = shown
 	if enemy_id != "":
@@ -221,3 +348,18 @@ func _apply() -> void:
 
 static func _bob(t: float) -> float:
 	return absf(sin(t * TAU * 1.6)) * 6.0
+
+
+## 텐트 위의 잠 표시 (그림 없이 글자 세 개)
+class Zzz extends Node2D:
+	var t := 0.0
+
+	func _draw() -> void:
+		var font := ThemeDB.fallback_font
+		for i in 3:
+			var p := fmod(t * 0.45 + i / 3.0, 1.0)  # 아래에서 위로 올라가며 커지고 옅어진다
+			var size := int(16 + p * 18)
+			var at := Vector2(p * 64.0, -p * 46.0)
+			var a := minf(1.0, (1.0 - p) * 2.0)
+			draw_string_outline(font, at, "Z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0.1, 0.12, 0.3, a))
+			draw_string(font, at, "Z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.95, 0.96, 1.0, a))
