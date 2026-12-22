@@ -7615,3 +7615,7 @@ git diff --check 실행.
 - `scripts/storage/item_view.gd`: `_ready()` 에서 `set_process(quest_outline)`. 시각 효과 · 색 · 파형 · 주기 변경 없음.
 - 테스트 `tests/unit/test_quest_outline_visual.gd` RQ01~RQ12 추가 (씬 트리 기준). 수정 후 18건 전부 PASS.
 - 버전 0.32.3 (patch).
+
+## 2026-12-22 ITEM-DROP-AREA-01 자동 아이템 낙하 영역 보정
+**User Input**: 중앙 지시서 ITEM-DROP-AREA-01 (창고 하단 아이템이 바닥 검은 페이드아웃 영역에 낙하하는 현상 보정). 외곽선 구현은 유지, master 병합은 중앙 검토 · 대표 승인 후.
+**AI Response**: 0.33.1. 자동 낙하 전용 영역 `WorldView.auto_drop_zone` 추가 (페이드가 걸치는 좌·우·하만 페이드 폭 + 아이템 반지름 · 외곽선 여유만큼 축소, 상단 · 수동 배치 · 이동 영역 변경 없음). 입고 · 흩기 · 쓰러짐 · 상점 구매품 · 선반 증설 앞 자리에 적용. 튜토리얼 고정 좌표와 수동 배치는 그대로. 테스트 8건 추가 (950 → 958). 작업 브랜치 push 만 수행.

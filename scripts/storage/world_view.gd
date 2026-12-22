@@ -80,6 +80,21 @@ static func floor_area() -> Rect2:
 	return Rect2(a.position, Vector2(a.size.x, bottom - a.position.y))
 
 
+## 자동 아이템 낙하 전용 영역 (ITEM-DROP-AREA-01): 아이템 중심이 놓일 수 있는 범위 (논리 좌표).
+## 바닥 페이드가 실제로 걸치는 변 (좌 · 우 · 하) 은 페이드 폭 + 아이템 반지름 (외곽선 여유 포함) 만큼 안쪽으로 들인다.
+## 페이드가 없는 변 (상) 은 기존 바닥 한계 (play_floor) 를 그대로 쓴다. 이동 · 충돌 · 수동 배치 영역은 바꾸지 않는다.
+## item_half: 아이템 본체 반지름 + 외곽선 여유 (호출자가 넘긴다)
+static func auto_drop_zone(item_half: float) -> Rect2:
+	var play := play_floor()
+	var fade := floor_area()
+	var margin := StorageFloor.FADE_SCREEN_PX / zoom() + item_half
+	var left := maxf(play.position.x + item_half, fade.position.x + margin)
+	var top := play.position.y + item_half
+	var right := minf(play.end.x - item_half, fade.end.x - margin)
+	var bottom := minf(play.end.y - item_half, fade.end.y - margin)
+	return Rect2(left, top, right - left, bottom - top)
+
+
 ## 방 (충돌 경계): 맵 영역 전체. 배율이 바뀌면 논리 크기가 함께 바뀐다
 static func room() -> Rect2:
 	return Rect2(Vector2.ZERO, logical_size(zoom())) if d_layout() else CLASSIC_ROOM

@@ -634,7 +634,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
 		var pos := intake_spot()
-		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos))
+		new_items.append(room.add_item(load("res://data/items/%s.tres" % id), pos, false, true))
 	var last_delay := 0.0
 	for i in new_items.size():
 		var delay := i * INTAKE_STAGGER + randf() * 0.05
@@ -684,7 +684,7 @@ func _on_hero_collapsed(count: int) -> void:
 		var spot := intake_spot()
 		var origin := room.shelf_of(item)
 		var origin_slot := item.slot_index
-		if ItemManager.drop_stored(item, origin, spot):
+		if ItemManager.drop_stored(item, origin, spot, true):
 			item.incident_id = DungeonManager.failures.count  # V2.2 R02 · R04 · R07: 사고 태그
 			item.origin_facility = origin.facility_id
 			item.origin_slot = origin_slot
@@ -696,7 +696,7 @@ func _on_hero_collapsed(count: int) -> void:
 		if item.state == ItemInstance.State.INCOMING:
 			var old_pos := item.world_position
 			var spot := intake_spot()
-			item.world_position = ItemManager.floor_position(spot)
+			item.world_position = ItemManager.auto_drop_position(spot)
 			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
@@ -1255,7 +1255,7 @@ func _place_floor(item: ItemInstance) -> void:
 		room.views[item.instance_id].queue_free()
 		room.views.erase(item.instance_id)
 	var pos := intake_spot()
-	item.world_position = ItemManager.floor_position(pos)
+	item.world_position = ItemManager.auto_drop_position(pos)
 	room.attach_item(item)
 
 

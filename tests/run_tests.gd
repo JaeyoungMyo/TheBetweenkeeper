@@ -16,6 +16,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_dash_pose.gd",
 	"res://tests/unit/test_floor_stack.gd",
 	"res://tests/unit/test_floor_bounds.gd",
+	"res://tests/unit/test_auto_drop_zone.gd",
 	"res://tests/unit/test_active_skill_drop_guard.gd",
 	"res://tests/unit/test_auto_sell_shelf.gd",
 	"res://tests/unit/test_skill_focus.gd",
