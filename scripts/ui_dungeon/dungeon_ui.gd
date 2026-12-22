@@ -1021,6 +1021,7 @@ func _finish_clear(got: Array) -> void:
 	EndingPlayback.request = {"id": EconomyManager.final_ending, "source": "clear", "full": true}
 	_game_over_label.text = "%s 클리어!\n판을 마쳤습니다\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)\n잠시 뒤 엔딩으로 넘어갑니다" % [DungeonTable.name_for(DungeonManager.flow.dungeon_no), got[0] + got[1], got[1], MetaService.points]
 	_show_fragment_grants()
+	_stage.hide()  # 일시정지 전에 마지막 전투가 정산창 뒤에 비치지 않도록 한다.
 	_game_over.visible = true
 	get_tree().paused = true
 	if room != null:
