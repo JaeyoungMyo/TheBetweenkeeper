@@ -58,6 +58,7 @@ func setup(persona: Dictionary) -> void:
 	DungeonManager.run_cleared.connect(func() -> void: MagicService.clear(); _end_run("cleared"))
 	DungeonManager.quest_started.connect(_on_quest_started)
 	DungeonManager.quest_result.connect(_on_quest_result)
+	DungeonManager.sp_granted.connect(_on_sp_granted)
 	DungeonManager.boss_started.connect(func() -> void: tidy_ops += 1)
 	DungeonManager.midboss_started.connect(func() -> void: tidy_ops += 1)
 
@@ -152,7 +153,12 @@ func run_campaign(seed_value: int) -> Dictionary:
 		for e in grants.get("endings", []):
 			if not endings_first.has(e):
 				endings_first[e] = total_sec
+		var points_before := MetaService.points
+		res["run_sp"] = EconomyManager.run_sp
+		res["rebirth_pts"] = EconomyManager.run_rebirth
+		res["src"] = src.duplicate()
 		MetaService.bank(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth, false, grants)
+		res["sp"] = MetaService.points - points_before  # 이 판에서 영구 적립한 SP (보너스 · 환생 포함, TRACE 용)
 		EconomyManager.set_run_sp(0)
 		EconomyManager.run_rebirth = 0
 		if res["result"] == "cleared":
@@ -160,6 +166,7 @@ func run_campaign(seed_value: int) -> Dictionary:
 		else:
 			k += 1
 		_buy_skills(order)
+		res["levels"] = MetaService.levels.duplicate()
 		_milestones_check(total_sec, cleared, run_log.size())
 		if mode == "continue" and completed_sec < 0.0 and _all_done():
 			completed_sec = total_sec
@@ -252,6 +259,8 @@ func _run_one(seed_value: int) -> Dictionary:
 	for i in extra:
 		add_slot_next()
 	village = VillageFlow.new(DungeonManager.delivery, func(it: ItemInstance) -> void: it.state = ItemInstance.State.INCOMING)
+	village.sp_granted.connect(func(n: int) -> void: _src("sell", n))
+	src = {}
 	queue = []
 	cur = {}
 	interrupt = false
@@ -418,7 +427,21 @@ func _on_quest_started() -> void:
 	interrupt = true
 
 
+## 판 SP 출처별 합 (TRACE 용, 결과에는 영향 없음): battle · clear · quest_normal · quest_midboss · quest_boss · sell · scroll · reroll (지출, 음수)
+var src := {}
+
+
+func _src(key: String, n: int) -> void:
+	src[key] = int(src.get(key, 0)) + n
+
+
+func _on_sp_granted(n: int) -> void:
+	_src("clear" if n == MetaService.point_rule("dungeon_clear") else "battle", n)
+
+
 func _on_quest_result(r: Dictionary) -> void:
+	if r.get("result") == "success":
+		_src("quest_%s" % cur_qtype, int(r["sp"]))
 	if r.get("short", false):
 		var flow := DungeonManager.flow
 		var t := "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
@@ -441,7 +464,10 @@ func _buy_augment() -> void:
 	EconomyManager.refresh_offers()
 	var pick := _choose_offer()
 	if pick < 0 and bool(P["reroll"]) and EconomyManager.run_sp >= EconomyManager.reroll_price() + 0 and EconomyManager.reroll_price() <= 3:
-		if EconomyManager.reroll():
+		var sp_before_reroll := EconomyManager.run_sp
+		var rerolled: bool = EconomyManager.reroll()
+		_src("reroll", EconomyManager.run_sp - sp_before_reroll)
+		if rerolled:
 			pick = _choose_offer()
 	if pick < 0:
 		pick = _choose_any()
@@ -838,6 +864,7 @@ func _pick_scroll() -> void:
 	EconomyManager.stat_add("scroll")
 	_stat("scrolls")
 	var e := MagicService.cast(rng)
+	var sp_before_scroll := EconomyManager.run_sp
 	match e["id"]:
 		"floor_clear":
 			ItemManager.floor_to_shelves(shelves)
@@ -845,6 +872,7 @@ func _pick_scroll() -> void:
 			EconomyManager.add_run_sp(int(e["sp"]))
 		"sp_random":
 			EconomyManager.add_run_sp(rng.randi_range(int(e["sp_min"]), int(e["sp_max"])))
+	_src("scroll", EconomyManager.run_sp - sp_before_scroll)
 
 
 ## 든 것 하나를 앞 선반 · 앞 칸부터 넣는다. 자리가 없으면 발밑에 내려놓는다
@@ -1201,7 +1229,7 @@ func report(results: Array, seed_base: int) -> String:
 	out.append("")
 	out.append("| 지표 (최초 달성) | 달성 | 중앙값 (h) | 25% (h) | 75% (h) | 중앙 도전 횟수 | 미달성 |")
 	out.append("|---|---|---|---|---|---|---|")
-	var labels := {"first_d10": "최초 D10 클리어", "hidden_all": "히든 H01–H05 전체", "true_end": "진엔딩 T00", "all_endings": "엔딩 8종 전체", "skills_all": "영구 스킬 27종 전체", "complete": "전체 콘텐츠 완료"}
+	var labels := {"first_d10": "최초 D10 클리어", "hidden_all": "히든 H01–H05 전체", "true_end": "진엔딩 T00", "all_endings": "엔딩 8종 전체", "skills_all": "영구 스킬 %d종 전체 (1레벨 이상)" % MetaService.SKILLS.size(), "complete": "전체 콘텐츠 완료"}
 	for key in ["first_d10", "hidden_all", "true_end", "all_endings", "skills_all", "complete"]:
 		var mh: Array = []
 		var mr: Array = []

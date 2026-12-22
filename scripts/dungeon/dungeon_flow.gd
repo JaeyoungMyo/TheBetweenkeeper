@@ -40,8 +40,7 @@ func start(no: int, rng: RandomNumberGenerator) -> void:
 
 ## 전투 길이 (초). 화면의 전투 시간과 같다 (FD3-Q2 A)
 const BATTLE_SECONDS := 12.0
-## 요청 제한 시간 상한 (명세 3): 일반 34초, 보스 35초
-const QUEST_TIME_CAP := 34.0
+## 보스 요청 제한 시간 상한 (명세 3): 35초. 일반 요청 상한 (34초) 은 없앴다 (SKILL-BALANCE-01-FINAL-QA)
 const BOSS_TIME_CAP := 35.0
 ## 전투 사이 쉬는 시간 (초). 요청 중에는 전투 · 쉬는 시간이 멈춘다 (0.9.0)
 const BATTLE_GAP_SECONDS := 4.0
@@ -230,7 +229,7 @@ func quest_spec() -> Dictionary:
 	var spec := {
 		"quantity": int(config["quest_quantity"]),
 		# 기본 20초 고정 (0.7.3) + 요청 제한시간 스킬 + 증강
-		"time_limit": minf(float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"), QUEST_TIME_CAP),
+		"time_limit": float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),  # 요청의 물약 줄은 이 던전의 회복약만
 	}

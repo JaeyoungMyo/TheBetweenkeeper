@@ -422,7 +422,7 @@ func augment_valid(id: String) -> bool:
 		"pickup_range", "pickup_range_rare":
 			return StorageService.pickup_multiplier() < StorageService.PICKUP_MAX_MUL
 		"quest_time_add", "boss_time_add":
-			# 제한 시간은 dungeon_flow 에서 상한 (일반 34초, 보스 35초) 으로 자른다
+			# 일반 요청은 상한이 없고, 보스 요청만 dungeon_flow 에서 35초로 자른다
 			return true
 	return true
 

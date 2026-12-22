@@ -139,6 +139,12 @@ func _run() -> void:
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(text + "\n")
 		f.close()
+	# TRACE: 판별 기록 (도달 던전 · 시간 · 적립 SP · 스킬 레벨) 을 JSON 으로 남긴다. 결과에는 영향 없음
+	var trace_path := _env("TRACE", "")
+	if trace_path != "":
+		var tf := FileAccess.open(trace_path, FileAccess.WRITE)
+		tf.store_string(JSON.stringify({"persona": persona_id, "seed": seed_base, "campaigns": results}))
+		tf.close()
 	var removed := _clean_own(tag)
 	sim.free()
 	# 실제 사용자 파일이 하나라도 바뀌었으면 실패 (격리 위반)

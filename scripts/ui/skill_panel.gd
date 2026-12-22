@@ -64,7 +64,7 @@ const POS := {
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
 
-## 아이콘 파일을 따로 쓰는 스킬 (번호 대신 그림 파일): 수면 시간 (달과 베개, 기존 그림), 시간 정지 (정지 시계), 자동 정리 쿨타임 (선반과 시계)
+## 아이콘 파일을 따로 쓰는 스킬 (번호 대신 그림 파일): 수면 시간 (달과 베개, 기존 그림), 시간 정지 (정지 시계)
 const ICON_FILES := {
 	"sleep_time": ICON_DIR + "icon_sleep_time.png",
 	"time_stop": ICON_DIR + "icon_time_stop.png",

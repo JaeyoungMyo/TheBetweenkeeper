@@ -578,7 +578,6 @@
       "row": 1
     }
   ],
-  "speed_per_level": 0.2,
   "point_rules": {
     "battle_finished": 1,
     "dungeon_clear": 5

@@ -42,6 +42,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_fragment_grant.gd",
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
+	"res://tests/integration/test_skill_balance_final.gd",
 	"res://tests/integration/test_find_outline_cases.gd",
 	"res://tests/integration/test_active_skill_hud_drop.gd",
 	"res://tests/integration/test_cast_pose.gd",
