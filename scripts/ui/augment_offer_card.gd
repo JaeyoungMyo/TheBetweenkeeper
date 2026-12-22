@@ -81,7 +81,11 @@ func _effect_markup(effect: String, amounts: RegEx, keep: bool) -> String:
 	for amount in amounts.search_all(effect):
 		var gap := effect.substr(cursor, amount.get_start() - cursor)
 		markup += _keep_words(gap) if keep else gap
-		markup += "[b][color=#ffdf88]%s[/color][/b]" % "\u2060".join(amount.get_string().split(""))
+		# 숫자만 금색 (굵기 없음), 단위 글자는 일반 글꼴 · 일반 색
+		var text := amount.get_string()
+		var num := RegEx.create_from_string("^[0-9]+(?:[.,][0-9]+)?").search(text)
+		var digits := num.get_string() if num != null else ""
+		markup += "[color=#ffdf88]%s[/color]%s" % ["\u2060".join(digits.split("")), text.substr(digits.length())]
 		cursor = amount.get_end()
 	var tail := effect.substr(cursor)
 	return "[center]%s%s[/center]" % [markup, _keep_words(tail) if keep else tail]
