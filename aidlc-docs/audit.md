@@ -7486,3 +7486,12 @@ git diff --check 실행.
 ## 2026-12-21 구 art/ 고아 .import 280개 삭제 (ART-CLEANUP-01 후속)
 - master 병합 커밋 `d544a922` 에 다른 작업 공간의 옛 경로 `.import` 280개 (원본 그림 없음) 가 함께 커밋됨. .import 공유 정책 적용 뒤 로컬 생성물이 추적 대상이 된 탓.
 - 원본 존재 0 · 코드 참조 0 확인 후 `art/` 전체 삭제. `.gitignore` 에 `/art/` 추가 (재발 방지).
+
+## 2026-12-22 TEST-RENEW-STEP01-R01 커버리지 측정 도구 보완
+**User Input**: 중앙 지시서 TEST-RENEW-STEP01-R01 (집계 900 고정 제거, 측정 환경 격리, 도구 검증, Baseline 확정, Windows 이관). master 병합 보류.
+**AI Response**:
+- 측정 진입점을 gdUnit4 래퍼에서 `tests/coverage/coverage_runner.gd` (공식 `run_tests.gd` 상속) 로 교체. 래퍼 · gdUnit4 의존성 제거.
+- 이전 래퍼 방식은 `user://` 를 격리하지 않았음. 새 `tools/coverage.py` 는 실행마다 고유 사본 · user:// 를 쓴다.
+- 간헐 실패 원인: `test_debug_ending_entry.gd::test_bank_does_not_duplicate_codex_endings` 의 run_id (시각 + 난수) 충돌. 3000회 반복 76회 실패 → run_id 증가값으로 수정 후 0회. 단언 · 테스트 수 변경 없음.
+- 이전 보고의 "손상 저장 테스트 실패" 는 잘못된 지목이었음 (ship.sh 가 출력 마지막 40줄만 보여 FAIL 줄이 잘렸음).
+- Windows 실행은 미검증: `tools/coverage/PC_VERIFY.md`.

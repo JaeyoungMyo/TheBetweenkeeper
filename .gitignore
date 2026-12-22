@@ -24,3 +24,4 @@ credentials.json
 # 커버리지 측정 도구 · 결과 (TEST-RENEW-STEP01: 도구는 고정 버전으로 받고, 결과는 추적하지 않는다)
 .coverage-tools/
 coverage-out/
+__pycache__/
