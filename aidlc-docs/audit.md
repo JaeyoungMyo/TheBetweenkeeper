@@ -7542,3 +7542,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D04 오래된 광산
 **User Input**: `D04_개발지시서.md` + 승인 PNG 5개 · preview 2개 (첨부 ZIP, 대표 재영 2026-12-22 디자인 승인). 별도 승인 전 master 병합 금지.
 **AI Response**: 0.30.0. 던전 4 전투 · 이동에 용사 패널 적용. 배경 연결부 잔상 (광차 · 바위) 보고. 작업 브랜치만 push.
+
+## HERO-DUNGEON-01-D04 배경 교체
+**User Input**: R02 배경 첨부 + "배경 변경."
+**AI Response**: 0.30.1. `bg_04.png` 를 R02 로 교체, 연결부 잔상 해소. 작업 브랜치만 push.
