@@ -7565,3 +7565,7 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-D06 얼음 동굴
 **User Input**: D06 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). master 병합은 별도 승인.
 **AI Response**: 0.32.0. 던전 6 전투 · 이동에 용사 패널 적용. 작업 브랜치만 push.
+
+## 보스전 공격 거리
+**User Input**: "뭔가 보스 공격이 거리가 먼거같은데" → "응 그렇게 고쳐줘" (master 병합은 화면 확인 후).
+**AI Response**: 0.32.1. 보스 90px 돌진 후 복귀, 보스전 용사 전진 36 → 90px (제안한 60px 는 간격이 남아 90px 로 적용). 작업 브랜치만 push.

@@ -16,6 +16,18 @@ func _run(stage: HeroStage, snap: Dictionary, sec: float) -> void:
 		stage.advance(snap, 0.05)
 
 
+func test_boss_attacks_close_the_gap() -> void:
+	var stage := HeroStage.new()
+	var boss := _snap({"dungeon": 6, "battle_index": 5, "battle_total": 5})
+	_run(stage, boss, HeroStage.APPROACH_SEC + 0.25)
+	expect(stage._hero.position.x > HeroStage.HERO_X + 80.0, "hero reaches the boss")
+	_run(stage, boss, 1.5)
+	expect(stage.enemy_attacking and stage._enemy.position.x < HeroStage.BOSS_X - 80.0, "boss lunges at the hero")
+	_run(stage, boss, 0.5)
+	expect(not stage.enemy_attacking and stage._enemy.position.x == HeroStage.BOSS_X, "boss returns")
+	stage.free()
+
+
 func test_layout_and_clipping() -> void:
 	var stage := HeroStage.new()
 	expect(stage.position == Vector2(0, 536) and stage.size == Vector2(1280, 184), "stage rect")

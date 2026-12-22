@@ -22,6 +22,11 @@ const BAT_LIFT := 28.0  # 박쥐는 바닥에서 띄워 그린다 (그림 위치
 ## 연출 시간 (초). 게임 타이머와 무관하다
 const SCROLL_SPEED := 160.0
 const APPROACH_SEC := DungeonFlow.ENCOUNTER_SECONDS  # 마주치는 순간부터 긴급 요청이 나올 수 있다
+# 공격 때 전진 거리 (그림 위치만, 전투 판정과 무관)
+const HERO_DASH := 36.0
+const HERO_BOSS_DASH := 90.0  # 보스는 멀리 서 있어 더 나아간다
+const ENEMY_DASH := 40.0
+const BOSS_DASH := 90.0
 const CYCLE_SEC := 3.0  # 공방 한 번: 0.0 용사 공격, 1.5 적 공격
 const VICTORY_SEC := 0.8
 const DEFEAT_HIT_SEC := 0.35
@@ -327,15 +332,15 @@ func _apply() -> void:
 		hero_at.y -= _bob(_fight_t)
 	elif _battle != 0 and _defeat_left <= 0.0:
 		var c := fmod(_fight_t - APPROACH_SEC, CYCLE_SEC)
+		var boss: bool = ENEMY[enemy_id].has("attack")  # 공격 그림이 있는 적 = 보스
 		if c < 0.45:
 			hero_pose = "attack"
-			hero_at.x += sin(PI * c / 0.45) * 36.0
+			hero_at.x += sin(PI * c / 0.45) * (HERO_BOSS_DASH if boss else HERO_DASH)
 			if c > 0.2:
 				tint = Color(1.6, 1.6, 1.6)  # 타격 점멸
 		elif c >= 1.5 and c < 2.0:
 			enemy_attacking = true
-			if not ENEMY[enemy_id].has("attack"):
-				enemy_at.x -= sin(PI * (c - 1.5) / 0.5) * 40.0  # 일반 적: 짧은 돌진
+			enemy_at.x -= sin(PI * (c - 1.5) / 0.5) * (BOSS_DASH if boss else ENEMY_DASH)  # 돌진 후 제자리
 			if c > 1.68:
 				hero_pose = "hit"
 	elif _battle == 0 and _victory_left <= 0.0:
