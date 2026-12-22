@@ -7579,3 +7579,7 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP04 master 병합
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.31.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
+
+## HERO-DUNGEON-01-D07 황야 협곡
+**User Input**: D07 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). 배경 연결부 어색함은 대표 감수 승인. 최종 보스는 샌드웜 (대표 승인). master 병합은 별도 승인.
+**AI Response**: 0.33.0. 던전 7 전투 · 이동에 용사 패널 적용, 중간 보스는 모래 슬라임 확대 (100px). 전갈은 높이 72px 로 축소. 작업 브랜치만 push.
