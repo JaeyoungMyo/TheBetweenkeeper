@@ -208,9 +208,13 @@ func _shuffle(a: Array) -> void:
 		a[j] = t
 
 
+## 구매 목록 항목은 "id" (최대 레벨까지) 또는 "id:레벨" (그 레벨까지만). 레벨을 정한 스킬의 나머지 레벨은 목록 뒤 무작위 순서에서 산다
 func _buy_skills(order: Array) -> void:
-	for id in order:
-		while MetaService.next_cost(id) >= 0:
+	for entry in order:
+		var part := str(entry).split(":")
+		var id := part[0]
+		var goal := int(part[1]) if part.size() > 1 else 999
+		while MetaService.level(id) < goal and MetaService.next_cost(id) >= 0:
 			if not _ensure_req(id) or not MetaService.upgrade(id):
 				return
 
@@ -1193,7 +1197,7 @@ func report(results: Array, seed_base: int) -> String:
 	var med_txt := "-" if done_h.is_empty() else "%.2f h" % float(done_h[done_h.size() / 2])
 	var done_txt := "해당 없음 (MODE=first)" if results.is_empty() or str(results[0].get("mode", "first")) != "continue" else ("완료 %d/%d, 중앙 %s, 상한 미완료 %d (0시간으로 집계하지 않음)" % [done_h.size(), results.size(), med_txt, cap_n])
 	out.append("- 대시: 조건 충족 판정 %d회, 발동 %d회 (경쾌한 발걸음 미보유 시에도 발동)" % [int(agg.get("dash_try", 0)), int(agg.get("dash_ok", 0))])
-	out.append("- 전체 콘텐츠 완료 (엔딩 8종 + 스킬 27종): %s" % done_txt)
+	out.append("- 전체 콘텐츠 완료 (엔딩 8종 + 스킬 %d종): %s" % [MetaService.SKILLS.size(), done_txt])
 	out.append("")
 	out.append("| 지표 (최초 달성) | 달성 | 중앙값 (h) | 25% (h) | 75% (h) | 중앙 도전 횟수 | 미달성 |")
 	out.append("|---|---|---|---|---|---|---|")

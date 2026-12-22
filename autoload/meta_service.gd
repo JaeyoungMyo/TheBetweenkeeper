@@ -187,7 +187,7 @@ func speed_bonus() -> float:
 
 
 ## 이동 속도 스킬 보너스 합계 (비율): 이동 속도 + 경쾌한 발걸음 (대시 직후) + 신속한 배달 (긴급 요청 중)
-## + 정리의 달인 (직접 적재 5초 가속). 합산 후 +80% 상한. ctx: dash_recent, quest, sort_fast (bool)
+## + 정리의 달인 (직접 적재 5초 가속). 합산 상한 없음 (DOC-03). ctx: dash_recent, quest, sort_fast (bool)
 func move_bonus(ctx: Dictionary = {}) -> float:
 	var total := speed_bonus()
 	if ctx.get("dash_recent", false) and level("light_step") > 0:
@@ -215,12 +215,12 @@ func pickup_bonus() -> float:
 	return value("pickup_skill") / 100.0
 
 
-## 긴급 요청 제한 시간 보너스 (초, 일반 요청): 표 값 (3/6/9초). 누적이 아니다
+## 긴급 요청 제한 시간 보너스 (초, 일반 요청): 표 값 (5/10/15초). 누적이 아니다
 func quest_time_bonus() -> float:
 	return value("time_bonus")
 
 
-## 보스전 요청 제한 시간 보너스 (초): 표 값 (2 ~ 10초)
+## 보스전 요청 제한 시간 보너스 (초): 표 값 (5/10/15초)
 func boss_time_bonus() -> float:
 	return value("boss_time")
 
@@ -250,7 +250,7 @@ func has_dash() -> bool:
 	return level("dash") >= 1
 
 
-## 같은 아이템 찾기 쿨타임 (초): 표 값 40 / 30 / 20
+## 같은 아이템 찾기 쿨타임 (초): 표 값 30 / 20 / 10
 func find_same_cooldown() -> float:
 	return value("find_same", 40.0)
 
@@ -286,7 +286,7 @@ func auto_sort_cooldown() -> float:
 	return value("auto_sort", 40.0)
 
 
-## 판매 자동화: 마을 방문 때 자동으로 파는 개수 (표 값 2/4/6)
+## 판매 자동화: 마을 방문 때 자동으로 파는 개수 (표 값 3/6/9)
 func sell_auto_count() -> int:
 	return int(value("sell_auto"))
 

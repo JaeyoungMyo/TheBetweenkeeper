@@ -7647,3 +7647,7 @@ git diff --check 실행.
 ## SKILL-BALANCE-01-DOC-09-R01 삭제 · 통합 스킬 잔존 정리 (2026-12-22)
 **Request**: auto_sort_cd · auto_pick_count · auto_pick_cd 삭제 잔존 정리 (트리 · 도감 · 코드 · 데이터 · 기획서 · 문서). PoC 이므로 레거시 호환 없음.
 **AI Response**: 데이터 · 트리 POS · 아이콘 매핑 · personas 에서는 DOC-07·08 에서 이미 제거된 상태였고, 이번에 남은 잔존 참조를 찾았다. 기획서 현행 총계 (19종 · 55 · 778 SP) 를 24종 · 67 · 873 SP 로 갱신, 트리 배치 설명 갱신, `docs/design/skill_book/implementation.md` 의 삭제 스킬 아이콘 행 3개 제거. 도감 · 트리 화면은 `MetaService.SKILLS` 를 순회하므로 데이터 기준으로 24종 표시. 함수명 `auto_pick_count()` · `auto_pick_cooldown()` 은 `auto_pick` 표 값을 읽는 API 로 유지. 과거 BAL-01-02/03 보고서와 `docs/skill27` 자료는 역사 기록이라 보존.
+
+## SKILL-BALANCE-01-SIM-01 시뮬레이터 · 페르소나 현행화 (2026-12-22)
+**Request**: 시뮬레이터 · 페르소나 · 관련 문서를 영구 스킬 24종 기준으로 갱신. 시뮬레이션 · 평가 · 테스트 실행 생략, 제품 밸런스 변경 금지.
+**AI Response**: 시뮬레이터는 비용 · 효과 · 최대 레벨 · 선행을 `MetaService` (skills.json) 로 읽어 값 중복이 없다. 구매 목록에 `id:레벨` 표기를 추가하고 요약의 스킬 수를 실제 개수로 바꿨다. 페르소나는 구매 순서만 고쳤다 (행동 값 불변, 이유는 persona-rules.md). 정정: 앞 커밋에서 잘못 고친 기획서 0.8.1 변경 이력 (보스 요청 시간) 을 원문으로 복원, 5.4 표를 skills.json 24종 · 실제 선행으로 다시 쓰고 상한 유지 · 제거가 충돌하던 확정 문단을 정리, 코드 주석의 옛 수치 갱신. 발견: 일반 요청 34초 · 보스 요청 35초 상한 (dungeon_flow.gd) 때문에 일부 던전에서 +15초가 다 적용되지 않는다 (변경하지 않음, 보고).
