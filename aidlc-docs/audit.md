@@ -7579,3 +7579,9 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP04 master 병합
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.31.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
+
+## 2026-12-22 TEST-RENEW-STEP05 핵심 게임플레이 분기 검증
+**User Input**: 중앙 지시서 TEST-RENEW-STEP05 (창고 · 가방, 주문서, 튜토리얼 이탈, 마을 판매, 증강). 별도 승인 없이 master 병합 안 함.
+**AI Response**:
+- `tests/integration/test_gameplay_step05.gd` 17건 추가. 제품 코드 · 게임 버전 · 기존 테스트 변경 없음.
+- 헤드리스는 마우스 좌표가 갱신되지 않아 왼쪽 클릭 위치 판정은 실기 QA 로 남김.
