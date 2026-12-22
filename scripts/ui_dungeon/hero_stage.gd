@@ -1,5 +1,5 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01 · D02: 던전 1 · 2 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 ~ D03: 던전 1 ~ 3 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
@@ -44,6 +44,7 @@ const MERCHANT := preload("res://assets/art/characters/npc/merchant_idle.png")
 const STAGES := {
 	1: {"bg": preload("res://assets/art/environment/dungeon/bg_01.png"), "ground": 164.0, "normal": ["slime", "rat"], "boss": "king_slime"},
 	2: {"bg": preload("res://assets/art/environment/dungeon/bg_02.png"), "ground": 148.0, "normal": ["slime_yellow", "boar"], "boss": "king_slime_yellow"},
+	3: {"bg": preload("res://assets/art/environment/dungeon/bg_03.png"), "ground": 148.0, "normal": ["slime_poison", "wolf"], "boss": "king_slime_poison"},
 }
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
@@ -61,6 +62,10 @@ const ENEMY := {
 	"boar": {"idle": preload("res://assets/art/characters/monster/boar_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
 	"king_slime_yellow": {"idle": preload("res://assets/art/characters/boss/king_slime_yellow_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/king_slime_yellow_attack.png"), "scale": BOSS_SCALE, "x": BOSS_X},
+	"slime_poison": {"idle": preload("res://assets/art/characters/monster/slime_poison_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"wolf": {"idle": preload("res://assets/art/characters/monster/wolf_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"king_slime_poison": {"idle": preload("res://assets/art/characters/boss/king_slime_poison_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/king_slime_poison_attack.png"), "scale": BOSS_SCALE, "x": BOSS_X},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 
