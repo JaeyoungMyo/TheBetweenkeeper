@@ -7,6 +7,8 @@
 | 폴더 | 용도 | 게임 빌드 · 임포트 |
 |---|---|---|
 | `assets/art/characters/keeper/` | 관리인 (player: 걷기 · 대시 · 마법 포즈, guide: 튜토리얼 가이드) | 포함 |
+| `assets/art/characters/{hero,monster,boss}/` | 용사 패널 캐릭터 (256×256, 발 기준점 (128,232), 밉맵) | 포함 |
+| `assets/art/environment/dungeon/` | 용사 패널 던전 배경 (`bg_01.png`, 1280×184 좌우 반복) | 포함 |
 | `assets/art/environment/` | 창고 바닥 (`floor/room`, `floor/delivery_zone`) · 선반 (`shelf/sprites`) | 포함 |
 | `assets/art/items/` | 아이템 시트 · 주문서 아이콘 | 포함 |
 | `assets/art/icons/` | 아이콘 (`augment` 42종 · `skill` · `magic`) | 포함 |

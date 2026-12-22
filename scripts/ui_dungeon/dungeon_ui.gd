@@ -42,6 +42,8 @@ var _head_label: Label  # 패널 제목 (마을 판매 · 긴급 요청).
 var _timer_label: Label  # 가운데 정렬 남은 시간 숫자 (안내 문구 없음)
 var _village_end_btn: Button
 var _progress: DungeonProgressBar
+var _stage: HeroStage  # 용사 패널 (D01). 보일 때는 진행 바 대신 그린다
+var _progress_shown := true  # 증강 선택 화면이 하단 표시를 숨겼는지
 var _zone_glow: Panel
 var _zone_glow_tw: Tween
 ## 튜토리얼이 전달 영역을 알려 줄 때: 영역을 열고 테두리를 깜빡인다
@@ -100,6 +102,7 @@ func _ready() -> void:
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
 	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("최후의 야근! %d초 안에 바닥을 정리하고 선반에 넣으세요" % ceili(sec), Color(1, 0.8, 0.3)))
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
+	DungeonManager.hero_collapsed.connect(func(_count: int) -> void: _stage.defeat())  # 보호막으로 낙하를 막아도 실패 연출은 한다
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
 	DungeonManager.village_visit_ready.connect(_on_village_visit)
 	DungeonManager.run_cleared.connect(_on_run_cleared)
@@ -235,6 +238,7 @@ func _process(delta: float) -> void:
 		_intake_open = maxf(0.0, _intake_open - delta)
 	# 화면 표시 (긴급 요청 패널, 수면, 전달 선반) 은 튜토리얼에서도 항상 갱신한다
 	_refresh_hud()
+	_sync_stage(delta)
 	_update_guard()
 	if _village_pending > 0.0:
 		_village_pending -= delta
@@ -301,7 +305,27 @@ func _refresh_hud() -> void:
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
 func set_progress_visible(shown: bool) -> void:
+	_progress_shown = shown
 	_progress.visible = shown
+	_apply_stage_visibility()
+
+
+## 용사 패널에 지금 게임 상태를 넘긴다 (읽기만 한다)
+func _sync_stage(delta: float) -> void:
+	var flow := DungeonManager.flow
+	_stage.advance({"dungeon": flow.dungeon_no, "state": flow.state, "running": _running,
+		"village": _village_active or _village_pending > 0.0, "tutorial": tutorial_mode,
+		"battle_index": flow.battle_index, "battle_total": flow.battle_total,
+		"quest": DungeonManager.quests.is_active(),
+		"frozen": DungeonManager.time_stopped() or EconomyManager.v22_r06_active}, delta)
+	_apply_stage_visibility()
+
+
+## 무대가 보이면 진행 바는 그리지 않는다. 튜토리얼의 진행 바 표시는 튜토리얼이 정한다
+func _apply_stage_visibility() -> void:
+	_stage.visible = _progress_shown and _stage.active
+	if not tutorial_mode:
+		_progress.visible = _progress_shown and not _stage.active
 
 
 func _refresh_progress(flow: DungeonFlow) -> void:
@@ -1403,6 +1427,8 @@ func _build_hud() -> void:
 	_progress.size = Vector2(880, 110)
 	_progress.position = Vector2(200, 585)  # FLOOR-WALL-01 B06 스펙 초기값: 하단 영역 (y 560~720)
 	add_child(_progress)
+	_stage = HeroStage.new()
+	add_child(_stage)
 
 
 func _build_sleep() -> void:
