@@ -1,5 +1,5 @@
 # 용사 패널 (HERO-DUNGEON-01): 화면 하단 1280 x 184.
-# D01 ~ D06: 던전 1 ~ 6 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
+# D01 ~ D07: 던전 1 ~ 7 의 횡스크롤 전투 · 이동. CAMP: 모든 던전의 휴식 (밤) · 상인 판매 (낮) 를 고정 야영지로 보여 준다.
 # 시각 전용이다. 게임 상태를 읽기만 하고 (snapshot), 전투 시간 · 판정 · 보상은 바꾸지 않는다.
 # 상태가 바뀌면 연출을 바로 끊는다 (연출 때문에 진행을 늦추지 않는다)
 class_name HeroStage
@@ -17,6 +17,9 @@ const MONSTER_SCALE := 72.0 / 104.0
 const BOSS_SCALE := 128.0 / 185.0
 const GOLEM_SCALE := 128.0 / 161.0  # 바위 골렘 기본 자세 내용 높이 161. 공격 자세도 같은 배율
 const ANCIENT_GOLEM_SCALE := 128.0 / 158.0  # 고대 · 얼음 골렘 기본 자세 내용 높이 158
+const MIDBOSS_SCALE := 100.0 / 104.0  # 중간 보스 = 일반 슬라임 그림 확대 (일반 72px 와 보스 128px 사이)
+const SCORPION_SCALE := 72.0 / 168.0  # 전갈은 그림이 화면을 꽉 채워 높이 72 에 맞춘다
+const SANDWORM_SCALE := 128.0 / 214.0
 const BAT_LIFT := 28.0  # 박쥐는 바닥에서 띄워 그린다 (그림 위치만)
 
 ## 연출 시간 (초). 게임 타이머와 무관하다
@@ -56,6 +59,7 @@ const STAGES := {
 	4: {"bg": preload("res://assets/art/environment/dungeon/bg_04.png"), "ground": 150.0, "normal": ["slime_ore", "bat"], "boss": "rock_golem"},
 	5: {"bg": preload("res://assets/art/environment/dungeon/bg_05.png"), "ground": 150.0, "normal": ["slime_cursed", "skeleton"], "boss": "ancient_golem"},
 	6: {"bg": preload("res://assets/art/environment/dungeon/bg_06.png"), "ground": 150.0, "normal": ["slime_ice", "yeti"], "boss": "ice_golem"},
+	7: {"bg": preload("res://assets/art/environment/dungeon/bg_07.png"), "ground": 150.0, "normal": ["slime_sand", "scorpion"], "midboss": "slime_sand_big", "boss": "sandworm"},
 }
 const HERO := {
 	"idle": preload("res://assets/art/characters/hero/hero_idle.png"),
@@ -89,6 +93,11 @@ const ENEMY := {
 	"yeti": {"idle": preload("res://assets/art/characters/monster/yeti_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
 	"ice_golem": {"idle": preload("res://assets/art/characters/boss/ice_golem_idle.png"),
 		"attack": preload("res://assets/art/characters/boss/ice_golem_attack.png"), "scale": ANCIENT_GOLEM_SCALE, "x": BOSS_X},
+	"slime_sand": {"idle": preload("res://assets/art/characters/monster/slime_sand_idle.png"), "scale": MONSTER_SCALE, "x": ENEMY_X},
+	"slime_sand_big": {"idle": preload("res://assets/art/characters/monster/slime_sand_idle.png"), "scale": MIDBOSS_SCALE, "x": ENEMY_X + 20.0},
+	"scorpion": {"idle": preload("res://assets/art/characters/monster/scorpion_idle.png"), "scale": SCORPION_SCALE, "x": ENEMY_X},
+	"sandworm": {"idle": preload("res://assets/art/characters/boss/sandworm_idle.png"),
+		"attack": preload("res://assets/art/characters/boss/sandworm_attack.png"), "scale": SANDWORM_SCALE, "x": BOSS_X - 20.0},
 }
 const GRAY_SHADER := preload("res://shaders/stage_gray.gdshader")
 
@@ -226,7 +235,7 @@ func _advance_road(snap: Dictionary, delta: float) -> bool:
 		_battle = int(snap["battle_index"])
 		_fight_t = 0.0
 		_victory_left = 0.0
-		enemy_id = _enemy_for(_battle, int(snap["battle_total"]))
+		enemy_id = _enemy_for(_battle, int(snap["battle_total"]), bool(snap.get("midboss", false)))
 	elif not fighting and _battle != 0:
 		_battle = 0
 		_victory_left = VICTORY_SEC  # 전투가 실제로 끝난 뒤에만 승리 (적 점멸 · 소멸)
@@ -305,10 +314,12 @@ func _merchant_x() -> float:
 
 
 ## 마지막 전투는 그 던전의 보스, 그 앞 전투는 일반 적을 순서대로
-func _enemy_for(index: int, total: int) -> String:
+func _enemy_for(index: int, total: int, midboss: bool) -> String:
 	var stage: Dictionary = STAGES[_dungeon]
 	if index >= total:
 		return stage["boss"]
+	if midboss and stage.has("midboss"):
+		return stage["midboss"]
 	var normal: Array = stage["normal"]
 	return normal[(index - 1) % normal.size()]
 

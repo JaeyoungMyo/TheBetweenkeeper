@@ -318,7 +318,7 @@ func _sync_stage(delta: float) -> void:
 		"village": _village_active or _village_pending > 0.0, "tutorial": tutorial_mode,
 		"selling": _village_active and village != null and village.state == VillageFlow.State.SELL,
 		"sleep_left": flow.sleep_left, "sleep_total": flow.sleep_total(),
-		"battle_index": flow.battle_index, "battle_total": flow.battle_total,
+		"battle_index": flow.battle_index, "battle_total": flow.battle_total, "midboss": flow.is_midboss_battle(),
 		"quest": DungeonManager.quests.is_active(),
 		"frozen": DungeonManager.time_stopped() or EconomyManager.v22_r06_active}, delta)
 	_apply_stage_visibility()

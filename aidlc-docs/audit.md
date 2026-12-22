@@ -7580,6 +7580,24 @@ git diff --check 실행.
 **User Input**: "master 병합해줘"
 **AI Response**: 최신 master (0.31.0) 반영 뒤 `tools/ship.sh --master` 로 병합.
 
+## HERO-DUNGEON-01-D07 황야 협곡
+**User Input**: D07 전달 지시서 + 배경 R01 · 몬스터 PNG 4개 (첨부 ZIP). 배경 연결부 어색함은 대표 감수 승인. 최종 보스는 샌드웜 (대표 승인). master 병합은 별도 승인.
+**AI Response**: 0.33.0. 던전 7 전투 · 이동에 용사 패널 적용, 중간 보스는 모래 슬라임 확대 (100px). 전갈은 높이 72px 로 축소. 작업 브랜치만 push.
+
+## 2026-12-22 TEST-RENEW-STEP05 핵심 게임플레이 분기 검증
+**User Input**: 중앙 지시서 TEST-RENEW-STEP05 (창고 · 가방, 주문서, 튜토리얼 이탈, 마을 판매, 증강). 별도 승인 없이 master 병합 안 함.
+**AI Response**:
+- `tests/integration/test_gameplay_step05.gd` 17건 추가. 제품 코드 · 게임 버전 · 기존 테스트 변경 없음.
+- 헤드리스는 마우스 좌표가 갱신되지 않아 왼쪽 클릭 위치 판정은 실기 QA 로 남김.
+
+## 2026-12-22 TEST-RENEW-STEP05 최종 병합 지시
+**User Input**: 중앙 지시서 TEST-RENEW-STEP05 최종 병합 지시서 ("대표 승인 후 master 병합을 진행한다.")
+**AI Response**: 최신 master (0.33.0) 를 작업 브랜치에 반영하고 전체 검증 · 재측정. master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP05 master 병합 승인
+**User Input**: "병합 승인"
+**AI Response**: `tools/ship.sh --master` 로 병합.
+
 ## 2026-12-22 SKILL-VISUAL-01 아이템 강조 효과 개선
 **User Input**: 중앙 지시서 SKILL-VISUAL-01 (긴급 요청 노란 점멸 외곽선, 마법 1번 초록 외곽선 유지, 중첩 · 정리 검증). 착수 기준 master 631c93b. 작업 브랜치만 push, master 병합은 별도 승인.
 **AI Response**:
