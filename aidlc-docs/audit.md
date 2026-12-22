@@ -7696,3 +7696,7 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP06 · STEP07 master 병합 승인
 **User Input**: "master 병합해줘"
 **AI Response**: `tools/ship.sh --master` 로 STEP06 · STEP07 병합. TEST-RENEW 종결.
+
+## SKILL-BALANCE-01-PERSONA-01 시뮬레이터 구매 정책 개선 (2026-12-22)
+**Request**: 페르소나별 영구 스킬 구매 정책 개선 (초보 가격 우선 · 일반 균형 · 숙련 효율, 강제 순서 제거). 제품 코드 · 데이터 변경 금지. 비교 시뮬레이션은 "캠페인 10번씩만" (대표 지시, 30 → 10).
+**AI Response**: `balance_sim.gd` 구매부를 `buy_policy` 3종으로 교체 (난수 미사용, 게임 `MetaService.upgrade` 사용, 구매 · 저축 근거 기록). `personas.json` 에 `buy_policy` 추가, `:1` 표기 제거 (`skills` 는 선호 순서). 검증 테스트 `test_balance_buy_policy.gd` 4건. 최신 master (TEST-RENEW STEP06 · 07) 를 브랜치에 병합 (충돌 2건: audit.md 양쪽 보존, test_survival_skills 는 master 구조 + 승인값). 전체 회귀는 지시대로 다시 실행하지 않음.

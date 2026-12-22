@@ -27,10 +27,11 @@
     "augment": "cheapest",
     "augment_order": [],
     "reroll": false,
+    "buy_policy": "cheapest",
     "skills": [
       "sp_gain",
       "fail_limit",
-      "auto_pick:1",
+      "auto_pick",
       "speed",
       "floor_skill",
       "dash",
@@ -85,6 +86,7 @@
       "boss_time_add"
     ],
     "reroll": false,
+    "buy_policy": "balanced",
     "skills": [
       "floor_skill",
       "bag_skill",
@@ -152,6 +154,7 @@
       "speed"
     ],
     "reroll": true,
+    "buy_policy": "efficient",
     "skills": [
       "sp_gain",
       "fail_limit",
@@ -159,7 +162,7 @@
       "dash",
       "light_step",
       "swift_delivery",
-      "auto_pick:1",
+      "auto_pick",
       "find_same",
       "floor_skill",
       "bag_skill",

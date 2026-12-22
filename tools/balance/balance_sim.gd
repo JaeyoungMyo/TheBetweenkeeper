@@ -136,6 +136,9 @@ func run_campaign(seed_value: int) -> Dictionary:
 	milestones = {}
 	S = {}
 	run_log = []
+	_income = []
+	_save_streak = 0
+	_save_count = {}
 	var order: Array = (P["skills"] as Array).duplicate()
 	var rest: Array = []
 	for s in MetaService.SKILLS:
@@ -165,7 +168,9 @@ func run_campaign(seed_value: int) -> Dictionary:
 			cleared = true
 		else:
 			k += 1
+		_income.append(float(res["sp"]))
 		_buy_skills(order)
+		res["buy"] = last_buy.duplicate(true)
 		res["levels"] = MetaService.levels.duplicate()
 		_milestones_check(total_sec, cleared, run_log.size())
 		if mode == "continue" and completed_sec < 0.0 and _all_done():
@@ -215,28 +220,106 @@ func _shuffle(a: Array) -> void:
 		a[j] = t
 
 
-## 구매 목록 항목은 "id" (최대 레벨까지) 또는 "id:레벨" (그 레벨까지만). 레벨을 정한 스킬의 나머지 레벨은 목록 뒤 무작위 순서에서 산다
-func _buy_skills(order: Array) -> void:
-	for entry in order:
-		var part := str(entry).split(":")
-		var id := part[0]
-		var goal := int(part[1]) if part.size() > 1 else 999
-		while MetaService.level(id) < goal and MetaService.next_cost(id) >= 0:
-			if not _ensure_req(id) or not MetaService.upgrade(id):
-				return
+# ---------------- 영구 스킬 구매 정책 (SKILL-BALANCE-01-PERSONA-01) ----------------
+## P["buy_policy"]: cheapest (초보) · balanced (일반) · efficient (숙련). 구매 자체는 게임의 MetaService.upgrade 를 쓴다.
+## 공통: 최대 전 · 선행 충족인 모든 스킬이 후보, 살 수 없는 후보는 다른 후보를 막지 않고, 하나 살 때마다 다시 평가한다.
+## 난수를 쓰지 않는다 (같은 상태면 같은 구매). P["skills"] 는 선호 순서이고 동점 · 가중에만 쓴다.
+## 숙련의 점수 = (1 / 최대 레벨) x 선호 가중 (1 ~ 2) x 시너지 (1.25) / 비용. 레벨마다 표 값이 같은 폭으로 늘어
+## 한 레벨을 그 스킬 전체 효과의 1 / 최대 레벨로 본다. 스킬끼리의 성능을 비교하는 수치가 아니다.
+const SAVE_RATIO := 1.25      # 저축 조건: 못 사는 후보의 점수가 살 수 있는 최선의 이 배 이상
+const SAVE_STREAK_MAX := 2    # 아무것도 안 사고 저축하는 판은 연속 이만큼까지
+const SYNERGY_MUL := 1.25
+const SYNERGY := [["speed", "light_step", "swift_delivery", "sort_master"], ["time_bonus", "boss_time", "time_stop"], ["fail_limit", "floor_skill", "temp_store", "guard"], ["bag_skill", "shelf_skill", "slot_skill"]]
+
+var _income: Array = []      # 지난 판의 적립 SP (과거만 본다)
+var _save_streak := 0
+var _save_count := {}          # "id:레벨" 별 저축 횟수 (같은 목표는 SAVE_STREAK_MAX 번까지)
+var last_buy := {}           # 직전 구매 단계 기록 {"bought": [[id, 레벨, 비용]], "saved": {} 또는 저축 근거}
 
 
-func _ensure_req(id: String) -> bool:
-	var s := MetaService.skill(id)
-	if s.get("requires") == null:
-		return true
-	# 선행 스킬 필요 레벨: v2 는 1레벨 이상 (req_level 키 없음). 기존 master 데이터의 req_level 이 있으면 그 값을 따른다
-	var req := str(s["requires"])
-	var need := maxi(1, int(s.get("req_level", 1)))
-	while MetaService.level(req) < need:
-		if not _ensure_req(req) or not MetaService.upgrade(req):
-			return false
-	return true
+func _candidates() -> Array:
+	var out: Array = []
+	for sk in MetaService.SKILLS:
+		var id := str(sk["id"])
+		if MetaService.next_cost(id) >= 0 and MetaService.requirement_met(id):
+			out.append(id)
+	return out
+
+
+func _rank(pref: Array, id: String) -> int:
+	var i := pref.find(id)
+	return i if i >= 0 else pref.size()
+
+
+## 숙련: 아직 없는 스킬은 그 뒤에 잠긴 선호 스킬의 순위를 물려받는다 (선행 해금 고려)
+func _unlock_rank(pref: Array, id: String) -> int:
+	var best := _rank(pref, id)
+	if MetaService.level(id) == 0:
+		for sk in MetaService.SKILLS:
+			var child := str(sk["id"])
+			if str(sk.get("requires")) == id and MetaService.level(child) == 0:
+				best = mini(best, _unlock_rank(pref, child))
+	return best
+
+
+## 클수록 먼저 산다
+func _score(pref: Array, id: String) -> float:
+	var cost := float(MetaService.next_cost(id))
+	var n := maxf(1.0, float(pref.size()))
+	match str(P.get("buy_policy", "cheapest")):
+		"balanced":
+			return 1.0 / (cost * (1.0 + _rank(pref, id) / n))
+		"efficient":
+			var share := 1.0 / (MetaService.skill(id)["costs"] as Array).size()
+			var weight := 1.0 + (n - _unlock_rank(pref, id)) / n
+			var synergy := 1.0
+			for group: Array in SYNERGY:
+				if id in group and group.any(func(x: String) -> bool: return x != id and MetaService.level(x) > 0):
+					synergy = SYNERGY_MUL
+			return share * weight * synergy / cost
+		_:
+			return -(cost * 1000.0 + _rank(pref, id))  # 가격 우선, 동일 가격이면 선호 순
+
+
+func _best(pref: Array, ids: Array) -> String:
+	var best := ""
+	var best_score := -INF
+	for id: String in ids:
+		var v := _score(pref, id)
+		if v > best_score or (v == best_score and _rank(pref, id) < _rank(pref, best)):
+			best = id
+			best_score = v
+	return best
+
+
+func _buy_skills(pref: Array) -> void:
+	var bought: Array = []
+	var saved := {}
+	while true:
+		var all := _candidates()
+		var can: Array = all.filter(func(id: String) -> bool: return MetaService.next_cost(id) <= MetaService.points)
+		if can.is_empty():
+			break
+		var pick := _best(pref, can)
+		# 전략적 저축 (숙련만): 다음 판 예상 수입 (지난 3판 평균) 안에 살 수 있는 훨씬 나은 후보가 있을 때
+		if str(P.get("buy_policy", "")) == "efficient" and not _income.is_empty() and _save_streak < SAVE_STREAK_MAX:
+			var goal := _best(pref, all)
+			var recent := _income.slice(maxi(0, _income.size() - 3))
+			var expected := float(recent.reduce(func(acc: float, x: float) -> float: return acc + x, 0.0)) / recent.size()
+			var key := "%s:%d" % [goal, MetaService.level(goal) + 1]
+			if goal != pick and int(_save_count.get(key, 0)) < SAVE_STREAK_MAX and MetaService.next_cost(goal) > MetaService.points and MetaService.next_cost(goal) <= MetaService.points + expected \
+					and _score(pref, goal) >= SAVE_RATIO * _score(pref, pick):
+				saved = {"target": goal, "level": MetaService.level(goal) + 1, "cost": MetaService.next_cost(goal), "points": MetaService.points,
+					"expected": expected, "ratio": _score(pref, goal) / _score(pref, pick), "instead_of": pick}
+				_save_count[key] = int(_save_count.get(key, 0)) + 1
+				break
+		var cost := MetaService.next_cost(pick)
+		if not MetaService.upgrade(pick):
+			break
+		bought.append([pick, MetaService.level(pick), cost])
+	_save_streak = 0 if saved.is_empty() or not bought.is_empty() else _save_streak + 1
+	last_buy = {"bought": bought, "saved": saved, "points_left": MetaService.points}
+
 
 
 # ---------------- 판 하나 ----------------

@@ -165,6 +165,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_ui_screens_step04.gd",
 	"res://tests/integration/test_gameplay_step05.gd",
 	"res://tests/integration/test_mutation_gaps_step06.gd",
+	"res://tests/unit/test_balance_buy_policy.gd",
 ]
 
 
