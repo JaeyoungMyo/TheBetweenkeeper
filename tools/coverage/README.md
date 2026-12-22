@@ -25,7 +25,7 @@ gdcov 는 Godot **minor 버전**이 프로젝트와 같아야 한다. Godot 을 
 `--all` 은 `TEST_ONLY` · `TEST_CATEGORY` · `SAVE_SAFETY_ONLY` 와 함께 쓸 수 없다 (일부만 잰 값이 통합값이 되지 않게).
 러너는 `verify_all.sh` 와 같은 순서로 돌고, 하나라도 실패하면 거기서 멈추며 통합 결과를 만들지 않는다.
 
-CI 예: `VERIFY` 와 별도 단계로 `tools/coverage.sh --all` 을 돌리고 종료 코드로 판정한다. 결과 폴더는 산출물로만 보관한다.
+CI 에는 연동하지 않는다. 필요할 때 수동으로 실행한다 (정책: `TEST.md` 의 "테스트 운영 정책").
 
 | 환경 변수 | 뜻 | 기본값 |
 |---|---|---|
@@ -67,8 +67,8 @@ CI 예: `VERIFY` 와 별도 단계로 `tools/coverage.sh --all` 을 돌리고 �
 
 ## 재현성
 
-같은 코드를 다시 재도 몇 줄 · 분기가 달라질 수 있다. `economy_manager.gd` 가 `rng.randomize()` 로 뽑고, 이 난수는 밖에서 시드를 정할 수 없다.
-실행기에서 난수를 고정하면 테스트가 보는 값이 달라지므로 적용하지 않는다.
+테스트 환경 (`tests/support/test_env.gd`) 이 테스트마다 전역 난수와 `EconomyManager.rng` 를 PBT 시드로 고정한다 (제품 코드는 그대로).
+그래도 `dungeon_rules.gd` 분기 1개, 전체 합계의 줄 · 분기 1개 안팎이 실행마다 달라질 수 있다. 감소를 보고할 때는 같은 SHA 를 두 번 재서 흔들림과 구분한다.
 
 ## 범위와 제약
 

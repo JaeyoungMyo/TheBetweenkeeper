@@ -7632,3 +7632,10 @@ git diff --check 실행.
 - master 0.33.2 병합 후 verify_all: 일반 983 · 저장 안전 105 · 장면 체인 19 실패 0. 역순 · 무작위 3종 실패 0. 고아 노드 17 → 0.
 - 커버리지 (0.33.0 제품 코드 기준) Line/Branch/Function 89.4/76.4/93.3 → 89.3/76.5/93.3.
 - 테스트 난수 시드를 PBT 시드로 고정. master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP07 최종 Baseline 및 운영 정책 확정
+**User Input**: 중앙 지시서 TEST-RENEW-STEP07 (붙여넣기, 대표 재영 승인. 운영 정책 P01~P08 반영, 최종 측정). "별도 승인 없이 master에 병합하지 않는다."
+**AI Response**:
+- 정책 반영: `TEST.md` (전문), `CLAUDE.md` (요약 · 참조), `tools/coverage/README.md`, `tools/mutation/README.md`.
+- 측정 `983fd43e` (0.33.2): Line 89.4% · Branch 76.5% · Function 93.3%, 테스트 983 / 105 / 6 / 19 실패 0. 사용자 저장 데이터 해시 동일.
+- 제품 코드 · 게임 버전 · 테스트 · 도구 변경 없음. STEP06 · STEP07 의 master 병합은 승인 대기.
