@@ -283,7 +283,7 @@ func has_time_stop() -> bool:
 
 
 func auto_sort_cooldown() -> float:
-	return value("auto_sort_cd", 40.0)
+	return value("auto_sort", 40.0)
 
 
 ## 판매 자동화: 마을 방문 때 자동으로 파는 개수 (표 값 2/4/6)
@@ -375,8 +375,6 @@ func load_meta() -> void:
 	rebirths = int(cfg.get_value("meta", "rebirths", 0))
 	sp_residual = int(cfg.get_value("meta", "sp_residual", 0))
 	levels = cfg.get_value("meta", "levels", {})
-	if _migrate_boss_time():
-		save_meta()
 	banked_runs = cfg.get_value("meta", "banked_runs", [])
 	codex_items = cfg.get_value("meta", "codex_items", [])
 	codex_skills = cfg.get_value("meta", "codex_skills", [])
@@ -387,24 +385,6 @@ func load_meta() -> void:
 	ending_fragments = cfg.get_value("meta", "ending_fragments", [])
 	# 에필로그 감상 기록: 옛 메타 파일에는 키가 없다 → false (미감상)
 	epilogue_seen = bool(cfg.get_value("meta", "epilogue_seen", false))
-
-
-## 보스 요청 시간 (DOC-05): 최대 레벨 5 → 3. 옛 저장의 Lv.4~5 는 3 으로 낮추고, 그 레벨에 옛 비용으로 낸 SP 를 포인트로 돌려준다.
-## 옛 비용 6 · 9 · 12 · 15 · 18. 돌려준 양은 옛 저장의 4~5 레벨 투자분 (15 또는 33). 반환: 바뀌었으면 true
-const LEGACY_BOSS_TIME_COSTS := [6, 9, 12, 15, 18]
-
-
-func _migrate_boss_time() -> bool:
-	var lv := int(levels.get("boss_time", 0))
-	var max_lv := (skill("boss_time").get("costs", []) as Array).size()
-	if lv <= max_lv:
-		return false
-	var refund := 0
-	for i in range(max_lv, mini(lv, LEGACY_BOSS_TIME_COSTS.size())):
-		refund += int(LEGACY_BOSS_TIME_COSTS[i])
-	levels["boss_time"] = max_lv
-	points += refund
-	return true
 
 
 ## 도감 기록: 처음 얻을 때 한 번만 적고 저장한다

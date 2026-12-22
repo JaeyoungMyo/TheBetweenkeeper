@@ -427,7 +427,7 @@
         12,
         18
       ],
-      "effect": "정리 조건 달성 때 속도 보너스",
+      "effect": "5초 이내 직접 적재 3개 달성 시 그 뒤 5초 동안 이동 속도 보너스 (비용 · 효과 유지)",
       "requires": "bag_skill",
       "requires_level": 0
     },
@@ -437,30 +437,16 @@
       "group": "미분류",
       "col": 3,
       "row": 3,
-      "max_level": 1,
-      "costs": [
-        12
-      ],
-      "effect": "동종 적재 (기존 칸 여유만, 새 빈칸 배정 없음). 쿨타임은 표 값",
-      "requires": "sort_master",
-      "requires_level": 0
-    },
-    {
-      "id": "auto_sort_cd",
-      "name": "자동 정리 쿨타임",
-      "group": "미분류",
-      "col": 3,
-      "row": 4,
       "max_level": 3,
       "costs": [
         8,
         12,
         16
       ],
-      "effect": "자동 정리 쿨타임 (표 값)",
-      "requires": "auto_sort",
+      "effect": "동종 적재 (기존 칸 여유만, 새 빈칸 배정 없음). 쿨타임은 표 값 (레벨 1 30초 · 2 20초 · 3 10초, 구 자동 정리 쿨타임 스킬 통합)",
+      "requires": "sort_master",
       "requires_level": 0
     }
   ],
-  "total_max_levels": 73
+  "total_max_levels": 72
 }

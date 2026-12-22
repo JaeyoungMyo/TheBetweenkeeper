@@ -67,11 +67,11 @@ func test_sort_master_speed_bonus_only_when_fast() -> void:
 			expect(m.move_bonus({"sort_fast": false}) == 0.0, "sort_master off when not fast"))
 
 
-## auto_sort_cd: 자동 정리 쿨타임 35 / 30 / 25 초 (레벨 1 ~ 3, 기본 40 초는 자동 정리 자체의 쿨타임)
+## auto_sort (DOC-07 통합): 자동 정리 쿨타임 30 / 20 / 10 초 (레벨 1 ~ 3, 기본 40 초는 자동 정리 자체의 쿨타임)
 func test_auto_sort_cooldown_by_level() -> void:
-	for pair in [[1, 35.0], [2, 30.0], [3, 25.0]]:
-		_at_level("auto_sort_cd", pair[0], func(m) -> void:
-			expect(is_equal_approx(m.auto_sort_cooldown(), pair[1]), "auto_sort_cd lv%d -> %.0f s" % [pair[0], pair[1]]))
+	for pair in [[1, 30.0], [2, 20.0], [3, 10.0]]:
+		_at_level("auto_sort", pair[0], func(m) -> void:
+			expect(is_equal_approx(m.auto_sort_cooldown(), pair[1]), "auto_sort lv%d -> %.0f s" % [pair[0], pair[1]]))
 
 
 ## auto_pick_count: 자동 줍기 한 번에 2 / 3 / 4 개

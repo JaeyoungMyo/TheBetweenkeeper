@@ -69,7 +69,7 @@ func _draw() -> void:
 			draw_rect(Rect2(c + Vector2(r * 0.3, r * 0.4), Vector2(r * 0.4, r * 0.4)), tint.darkened(0.2))
 			draw_line(c + Vector2(0, -r * 1.05), c + Vector2(0, -r * 0.05), Color(1.0, 0.84, 0.3), w)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.35, -r * 0.35), c + Vector2(r * 0.35, -r * 0.35), c + Vector2(0, r * 0.1)]), Color(1.0, 0.84, 0.3))
-		"auto_pick_cd", "auto_sort_cd":
+		"auto_pick_cd":
 			# 모래시계 (쿨타임 줄이기)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, -r), c + Vector2(r * 0.7, -r), c]), tint)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.7, r), c + Vector2(r * 0.7, r), c]), tint)

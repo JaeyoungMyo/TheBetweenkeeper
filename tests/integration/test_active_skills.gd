@@ -420,10 +420,11 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	var room = await _sort_room()
 	MetaService.levels["auto_sort"] = 1
 	var cds := []
-	for lv in range(0, 4):
-		MetaService.levels["auto_sort_cd"] = lv
+	for lv in range(1, 4):
+		MetaService.levels["auto_sort"] = lv
 		cds.append(MetaService.auto_sort_cooldown())
-	expect(cds == [40.0, 35.0, 30.0, 25.0], "cooldown 40 35 30 25 (표 값, got %s)" % [cds])
+	expect(cds == [30.0, 20.0, 10.0], "cooldown 30 20 10 (표 값, got %s)" % [cds])
+	MetaService.levels["auto_sort"] = 1
 	for id in ["sp_gain", "speed", "dash", "find_same", "auto_pick"]:
 		MetaService.levels[id] = 1
 	var bar: ActiveSkillBar = room.skill_bar
@@ -432,9 +433,9 @@ func test_auto_sort_levels_slot_key_and_tree() -> void:
 	expect(a.visible and a.key_text() == "3", "auto sort slot with key 3 (%s)" % a.key_text())
 	expect(a.get_global_rect().end.x > bar.slot_of("auto_pick").get_global_rect().end.x, "fourth, rightmost slot")
 	var s: Dictionary = MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort")[0]
-	expect(s["requires"] == "sort_master" and s["kind"] == "active" and s["costs"].size() == 1 and int(s["costs"][0]) == 12, "auto sort hangs under sort master, 12 SP")
-	expect(MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort_cd")[0]["requires"] == "auto_sort", "cooldown skill requires auto sort")
-	for id in ["auto_sort", "auto_sort_cd"]:
+	expect(s["requires"] == "sort_master" and s["kind"] == "active" and s["costs"].size() == 3 and int(s["costs"][0]) == 8, "auto sort hangs under sort master, 3 levels from 8 SP")
+	expect(MetaService.SKILLS.filter(func(x): return x["id"] == "auto_sort_cd").is_empty(), "standalone cooldown skill removed (DOC-07)")
+	for id in ["auto_sort"]:
 		expect(SkillPanel.POS.has(id), "%s placed in the tree" % id)
 	room.free()
 	MetaService.reset_all()
