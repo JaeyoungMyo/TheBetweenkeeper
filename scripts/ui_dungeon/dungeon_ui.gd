@@ -110,6 +110,7 @@ func _ready() -> void:
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	DungeonManager.quest_opened.connect(_d02_auto_deliver)
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
@@ -404,7 +405,7 @@ func _deliver_item(id: int) -> void:
 ## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
 ## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
 ## V2.2 D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
-func _express_deliver(id: int) -> bool:
+func _express_deliver(id: int, close_on_success := true) -> bool:
 	if not ItemManager.carried_ids.has(id) or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER:
 		return false
 	var item: ItemInstance = ItemManager.items[id]
@@ -414,10 +415,26 @@ func _express_deliver(id: int) -> bool:
 	var before := _delivery_success_count
 	DungeonManager.put_in_delivery(item)
 	# TUT-PLAY-01-02 T04: 직접 전달로 요청이 성공했고 보자기가 열려 있으면 같은 정책으로 닫는다 (소지품은 그대로)
-	if _delivery_success_count > before and room.inventory_open():
+	if close_on_success and _delivery_success_count > before and room.inventory_open():
 		room.close_inventory()
 	_layout_delivery()
 	return true
+
+
+## V2.2 D02 선배송: 요청이 시작된 순간 보자기에 든 요청 물건 1개를 전달한다 (요청 줄 순서, 같은 줄이면 보자기 순서).
+## 요청마다 한 번만 불리므로 나중에 주운 물건에는 발동하지 않는다. 플레이어가 한 행동이 아니라서 열어 둔 창은 닫지 않는다
+func _d02_auto_deliver() -> void:
+	if not (EconomyManager.v22_mode and EconomyManager.augments.has("D02")) or not DungeonManager.quests.is_active():
+		return
+	for line: Dictionary in DungeonManager.quests.quest.lines:
+		for id: int in ItemManager.carried_ids:
+			var item: ItemInstance = ItemManager.items[id]
+			if not QuestRules.line_matches(str(line["item_kind"]), item.data):
+				continue
+			if _express_deliver(id, false):
+				room._fly_icon(item, room.player.bag_world_position(), WorldView.delivery_zone().get_center())
+				room.refresh()
+			return
 
 
 func deliver_ids(ids: Array) -> Dictionary:

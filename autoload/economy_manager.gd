@@ -194,7 +194,6 @@ var v22_counts := {"pick": 0, "store": 0}
 ## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
 var v22_timers: Dictionary = {}
 var v22_a02_charge := false
-var v22_d02_pending := false
 var v22_r07_count := {}
 var v22_clock := 0.0
 var v22_path: Array = []  # [시각, 위치] (3초 경로, 저장하지 않는다)
@@ -207,7 +206,8 @@ var v22_a06_progress := 0
 var v22_a06_armed := false
 var v22_a04_last := ""
 var v22_cd_cut := {}
-var v22_d02_charge := 0
+## D03 업무 복귀: 배달 성공으로 준비되고, 다음 직접 줍기에서 1개 이상 더 주우면 소모한다 (누적 없음)
+var v22_d03_ready := false
 var v22_d04_charge := 0
 var v22_d07_streak := 0
 var v22_d07_pick := 0
@@ -299,15 +299,12 @@ func _v22_store_new(sid: String) -> void:
 		v22_timers["O03"] = 3.0
 
 
-## V2.2: 배달 성공 시 1회 (D03 업무 복귀: 5초간 줍기 범위 +60%)
+## V2.2: 배달 성공 시 1회 (D03 · D04 · D07 · A07 준비)
 func v22_on_delivery_success(fast: bool) -> void:
 	if not v22_mode:
 		return
 	if augments.has("D03"):
-		v22_timers["D03"] = 5.0  # D03 업무 복귀
-	if v22_d02_pending:
-		v22_d02_charge = 3  # D02 선배송: 다음 줍기 +3
-		v22_d02_pending = false
+		v22_d03_ready = true  # D03 업무 복귀: 다음 직접 줍기 때 보자기를 채운다
 	if augments.has("D04") and fast:
 		v22_d04_charge = 4  # D04 정시 배송: 다음 적재 +4
 	if augments.has("D07"):
@@ -320,19 +317,15 @@ func v22_on_delivery_success(fast: bool) -> void:
 		v22_a07_charge = true  # A07 아공간 공명: 다음 적재에서 가방 물건 최대 6개
 
 
-## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%)
-func v22_on_quest_started(covered: bool) -> void:
+## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%). D02 자동 전달은 DungeonUi 가 quest_opened 에서 처리한다
+func v22_on_quest_started() -> void:
 	if v22_mode and augments.has("D01"):
 		v22_timers["D01"] = 4.0
-	if v22_mode and augments.has("D02") and covered:
-		v22_d02_pending = true  # 요청 시작 시 이미 들고 있었다: 배달 성공하면 충전
 
-## V2.2 요청 실패: 연속 배달 기록과 선배송 대기를 끊는다
+
+## V2.2 요청 실패: 연속 배달 기록을 끊는다
 func v22_on_quest_failed() -> void:
 	v22_d07_streak = 0
-	v22_d02_pending = false
-
-
 
 
 ## 매 틱: 남은 시간을 줄인다 (선택 · 메뉴 정지는 플레이어 틱이 멈출 때 같이 멈춘다)
@@ -352,7 +345,7 @@ func v22_pickup_mul() -> float:
 func v22_pickup_bonus() -> float:
 	if not v22_mode:
 		return 0.0
-	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec, "d03_active": v22_timers.has("D03")})
+	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec})
 
 
 ## V2.2: 클리어 확정 (수면 전 저장 직전에 부른다). 후보는 아직 뽑지 않는다
@@ -565,7 +558,7 @@ func _v22_reset_run_state() -> void:
 	v22_a06_armed = false
 	v22_a04_last = ""
 	v22_cd_cut = {}
-	v22_d02_charge = 0
+	v22_d03_ready = false
 	v22_d04_charge = 0
 	v22_d07_streak = 0
 	v22_d07_pick = 0
@@ -578,7 +571,6 @@ func _v22_reset_run_state() -> void:
 	v22_r06_left = 0.0
 	v22_r06_stored = false
 	v22_last_direct_shelf = ""
-	v22_d02_pending = false
 	v22_r07_count = {}
 	v22_clock = 0.0
 	v22_path = []
@@ -592,12 +584,12 @@ func v22_run_to_dict() -> Dictionary:
 		"a05_progress": v22_a05_progress, "a05_armed": v22_a05_armed,
 		"a06_progress": v22_a06_progress, "a06_armed": v22_a06_armed,
 		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
-		"d02_charge": v22_d02_charge, "d04_charge": v22_d04_charge,
+		"d03_ready": v22_d03_ready, "d04_charge": v22_d04_charge,
 		"d07_streak": v22_d07_streak, "d07_pick": v22_d07_pick, "d07_store": v22_d07_store,
 		"a07_charge": v22_a07_charge, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
-		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
-		"d01_left": v22_timers.get("D01", 0.0), "d03_left": v22_timers.get("D03", 0.0),
+		"r07_count": v22_r07_count,
+		"d01_left": v22_timers.get("D01", 0.0),
 		"o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
 		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
 	}
@@ -621,7 +613,7 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_a06_armed = bool(d.get("a06_armed", false))
 	v22_a04_last = str(d.get("a04_last", ""))
 	v22_cd_cut = d.get("cd_cut", {})
-	v22_d02_charge = int(d.get("d02_charge", 0))
+	v22_d03_ready = bool(d.get("d03_ready", false))  # 옛 저장의 d02_charge · d02_pending · d03_left 는 읽지 않는다
 	v22_d04_charge = int(d.get("d04_charge", 0))
 	v22_d07_streak = int(d.get("d07_streak", 0))
 	v22_d07_pick = int(d.get("d07_pick", 0))
@@ -632,12 +624,9 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_r06_active = bool(d.get("r06_active", false))
 	v22_r06_left = float(d.get("r06_left", 0.0))
 	v22_r06_stored = bool(d.get("r06_stored", false))
-	v22_d02_pending = bool(d.get("d02_pending", false))
-	var saved_timers := {"D01": "d01_left", "D03": "d03_left"}
-	for card in saved_timers:
-		var seconds := float(d.get(saved_timers[card], 0.0))
-		if seconds > 0.0 and augments.has(card):
-			v22_timers[card] = seconds
+	var d01_left := float(d.get("d01_left", 0.0))
+	if d01_left > 0.0 and augments.has("D01"):
+		v22_timers["D01"] = d01_left
 	v22_r07_count = {}
 	for k in d.get("r07_count", {}):
 		v22_r07_count[int(k)] = int(d["r07_count"][k])

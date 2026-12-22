@@ -1800,13 +1800,11 @@ func _v22_m06_extra() -> void:
 	_v22_aux_end(prev)
 
 
-## 직접 줍기 뒤 보조 처리: D02 · D07 (다음 줍기 충전), M04 (걸으며 줍기), M06, R02 (같은 사고 물건)
+## 직접 줍기 뒤 보조 처리: D07 (다음 줍기 충전), M04 (걸으며 줍기), M06, R02 (같은 사고 물건), 마지막에 D03 (남은 칸 채우기)
 func _v22_after_pick(item: ItemInstance, tag: int) -> void:
 	var E := EconomyManager
 	if not E.v22_mode:
 		return
-	if E.v22_d02_charge > 0 and _v22_pick_extra(3) > 0:
-		E.v22_d02_charge = 0
 	if E.v22_d07_pick > 0 and _v22_pick_extra(6) > 0:
 		E.v22_d07_pick = 0
 	if E.augments.has("M04") and E.v22_walking():
@@ -1815,6 +1813,28 @@ func _v22_after_pick(item: ItemInstance, tag: int) -> void:
 		_v22_m06_extra()
 	if E.augments.has("R02") and tag > 0:
 		_v22_pick_extra(3, func(x: ItemInstance) -> bool: return x.incident_id == tag)
+	if E.v22_d03_ready and _v22_fill_bag_from_floor() > 0:
+		E.v22_d03_ready = false
+
+
+## D03 업무 복귀: 거리와 관계없이 가까운 바닥 물건부터 보자기가 찰 때까지 줍는다 (주문서 · 요청 보호 물건 제외). 주운 개수
+func _v22_fill_bag_from_floor() -> int:
+	var cands: Array = []
+	for v: ItemView in views.values():
+		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(v.item):
+			cands.append(v.item)
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
+	var got := 0
+	var source := _v22_aux_begin()
+	for it: ItemInstance in cands:
+		if not ItemManager.has_room():
+			break
+		var from := it.world_position
+		if ItemManager.try_pick_up(it, from):
+			_fly_icon(it, from, player.bag_world_position())
+			got += 1
+	_v22_aux_end(source)
+	return got
 
 
 ## 줍기 범위 배율 판정용 (C04 · M07 · D05 · R03 · O06 · A03) 은 각 함수가 맡는다

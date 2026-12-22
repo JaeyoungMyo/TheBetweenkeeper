@@ -12,7 +12,6 @@ const R01_MOVE_BONUS := 0.25
 ## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
-const D03_PICK_BONUS := 0.6
 const D05_MOVE_BONUS := 0.45
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
@@ -60,9 +59,6 @@ static func pickup_bonus(held: Array, ctx: Dictionary) -> float:
 	# M03 도움닫기: 2초 이상 계속 걸으면 줍기 범위 +50%
 	if held.has("M03") and float(ctx.get("walk_sec", 0.0)) >= M03_WALK_SEC:
 		total += M03_PICK_BONUS
-	# D03 업무 복귀: 배달 성공 뒤 5초간 줍기 범위 +60%
-	if held.has("D03") and bool(ctx.get("d03_active", false)):
-		total += D03_PICK_BONUS
 	return total
 
 

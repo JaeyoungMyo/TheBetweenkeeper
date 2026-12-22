@@ -154,35 +154,31 @@ func test_d01_starts_with_real_request_and_combines_with_swift_delivery() -> voi
 func test_d02_d03_real_deliveries_consumption_and_failure() -> void:
 	_setup()
 	EconomyManager.augments = {"D02": 1, "D03": 1}
-	var delivered := _carry()
-	_quest()
+	var first := _carry()
+	var second := _carry()
 	var sp := EconomyManager.run_sp
-	expect(_deliver(delivered) == 1 and delivered.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 3, "real delivery succeeds and pays once")
-	room.player.position = Vector2(255, 300)
-	var far := _spawn(AXE, Vector2(38, 0))
+	_quest()
+	expect(first.state == ItemInstance.State.SOLD and second.state == ItemInstance.State.CARRIED and EconomyManager.run_sp == sp + 3, "D02 delivers exactly one pre-carried item and the request pays once")
+	expect(EconomyManager.v22_d03_ready, "a request finished by D02 prepares D03")
+	ItemManager.bag_size = 4
+	var far: Array[ItemInstance] = []
 	for index in 3:
-		_spawn(AXE, Vector2(0, 35))
-	room._click_pick(far)
-	expect(far.state == ItemInstance.State.CARRIED and ItemManager.carried_ids.size() == 4, "D03 reaches 38px and D02 adds three real pickups")
-	expect(_pick_batch(3) == 1, "D02 expires after its first successful pick")
+		far.append(_spawn(AXE, Vector2(-60 - index * 40, 0)))
+	room._click_pick(_spawn())
+	expect(far[0].state == ItemInstance.State.CARRIED and far[1].state == ItemInstance.State.CARRIED and far[2].state == ItemInstance.State.INCOMING, "D03 takes the nearest far items first and stops at the bag capacity")
+	expect(ItemManager.carried_ids.size() == 4 and not EconomyManager.v22_d03_ready, "a successful fill consumes D03")
+	for id in ItemManager.carried_ids.duplicate():
+		ItemManager.mark_sold(ItemManager.items[id])
+	expect(_pick_batch(2) == 1, "the next pick is a plain one again")
 	for id in ItemManager.carried_ids.duplicate():
 		ItemManager.mark_sold(ItemManager.items[id])
 	_quest()
-	delivered = _carry()
-	_deliver(delivered)
-	room.player.position = Vector2(255, 300)
-	expect(_pick_batch(3, false) == 1, "carrying after the request starts does not give D02")
-	_tick_player(4.99)
-	far = _spawn(AXE, Vector2(38, 0))
-	room._click_pick(far)
-	expect(far.state == ItemInstance.State.CARRIED, "D03 pickup works before five seconds")
-	_tick_player(0.02)
-	far = _spawn(AXE, Vector2(38, 0))
-	room._click_pick(far)
-	expect(far.state == ItemInstance.State.INCOMING, "extended pickup ends after five seconds")
+	var late := _carry()
+	expect(late.state == ItemInstance.State.CARRIED and DungeonManager.quests.is_active(), "carrying after the request starts does not give D02")
+	expect(_deliver(late) == 1 and EconomyManager.v22_d03_ready, "a manual delivery prepares D03 again")
 	_quest()
 	DungeonManager._process(20.1)
-	expect(_pick_batch(3) == 1, "timed out request gives no D02 bonus")
+	expect(EconomyManager.v22_d03_ready, "a timed out request does not cancel a prepared D03")
 	_teardown()
 
 
@@ -315,16 +311,18 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	_deliver(armor)
 	expect(sword.state == ItemInstance.State.SOLD and armor.state == ItemInstance.State.SOLD and EconomyManager.run_sp == sp + 2, "fixed-ID request settles once")
 	room.player.position = Vector2(255, 300)
-	expect(_pick_batch(5, false) == 4, "pre-carried fixed-ID items give D02 via real next Space pickup")
+	expect(_pick_batch(5, false) >= 5 and not EconomyManager.v22_d03_ready, "the finished fixed-ID request gives D03 via the real next Space pickup")
+	for id in ItemManager.carried_ids.duplicate():
+		ItemManager.mark_sold(ItemManager.items[id])
 	_quest()
 	DungeonManager.spawn_quest_now({"quantity": 99, "time_limit": 20, "sp": 3, "potion": "potion_hp"})
 	_quest()
 	DungeonManager._process(20.1)
 	expect(DungeonManager.quests.is_active(), "queued request activates after timeout and unavailable request")
-	var item: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
+	var item := _carry()
 	expect(_deliver(item) == 1, "queued request actually completes")
 	room.player.position = Vector2(255, 300)
-	expect(_pick_batch(6) == 4, "previous failed requests neither erase the new D02 qualification nor count toward D07")
+	expect(EconomyManager.v22_d07_pick == 0 and _pick_batch(6) >= 7, "previous failed requests neither block the new D03 nor count toward D07")
 	_teardown()
 
 
@@ -346,14 +344,15 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 			_carry(potion)
 		flow.battle_index = int(battle) - 1
 		DungeonManager.start_battle()
+		var last := DungeonManager.quests.quest
 		DungeonManager.boss_tick(2.0)
-		expect(DungeonManager.quests.is_active() and flow.is_any_boss_battle(), "scheduled boss-class request")
-		if not DungeonManager.quests.is_active():
+		var quest := DungeonManager.quests.quest
+		expect(quest != null and quest != last and flow.is_any_boss_battle(), "scheduled boss-class request")
+		if quest == null or quest == last:
 			_teardown()
 			return
-		var quest := DungeonManager.quests.quest
 		var ids := ItemManager.carried_ids.duplicate()
-		for index in quest.total_quantity():
+		for index in quest.total_quantity() - 1:  # D02 가 시작할 때 1개를 전달했다
 			_deliver(ItemManager.items[ids[index]])
 		expect(quest.status == Quest.Status.SUCCESS, "actual boss-class request is fulfilled using the portal")
 		sp += quest.reward_sp
@@ -363,36 +362,31 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 		ItemManager.mark_sold(ItemManager.items[id])
 	var before_pick: int = EconomyManager.v22_counts["pick"]
 	var collected := _pick_batch(12)
-	expect(collected == 10, "D02 and D07 add three and six exactly once, took %d" % collected)
+	expect(collected == mini(13, ItemManager.capacity()), "D07 adds six and D03 fills the rest of the bag, took %d" % collected)
 	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and _pick_batch(3) == 1, "auxiliary pickups do not recursively trigger more")
 	_teardown()
 
 
-func test_d03_persists_only_remaining_duration_through_sleep_resume() -> void:
+func test_d03_ready_persists_through_sleep_resume() -> void:
 	_setup()
 	EconomyManager.augments = {"D03": 1}
 	var item := _carry()
 	_quest()
 	_deliver(item)
-	_tick_player(2.0)
 	DungeonManager.flow.battle_index = DungeonManager.flow.battle_total
 	DungeonManager.finish_battle()
 	room.growth._request_skip()
 	room.growth._request_skip()
 	_resume()
 	expect(DungeonManager.flow.state == DungeonFlow.State.SLEEP, "actual sleep checkpoint restored")
+	expect(EconomyManager.v22_d03_ready, "a prepared D03 survives the sleep checkpoint")
 	room.player.position = Vector2(255, 300)
-	var far := _spawn(AXE, Vector2(38, 0))
-	room._click_pick(far)
-	expect(far.state == ItemInstance.State.CARRIED, "earned D03 range is usable after sleep checkpoint restore")
-	room.player.locked = true
-	_tick_player(3.01)
-	room.player.locked = false
-	far = _spawn(AXE, Vector2(38, 0))
-	room._click_pick(far)
-	expect(far.state == ItemInstance.State.INCOMING, "only remaining duration is restored, not the full five seconds")
+	_spawn(AXE, Vector2(-60, 0))
+	room._click_pick(_spawn())
+	expect(ItemManager.carried_ids.size() > 1 and not EconomyManager.v22_d03_ready, "the restored D03 fills once")
+	EconomyManager.v22_run_from_dict({"d02_charge": 3, "d02_pending": true, "d03_left": 4.0})
+	expect(not EconomyManager.v22_d03_ready and EconomyManager.v22_timers.is_empty(), "old D02 and D03 save values do not trigger the new effects")
 	_teardown()
-
 
 func test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap() -> void:
 	_setup()

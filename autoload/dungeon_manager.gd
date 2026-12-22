@@ -20,6 +20,8 @@ signal run_cleared()
 signal dungeon_completed(dungeon_no: int)
 signal delivery_changed()
 signal quest_started()
+## quest_started 를 받은 쪽이 모두 처리한 뒤 1회 (V2.2 D02 자동 전달: 시작과 동시에 완료돼도 신호 순서가 맞게)
+signal quest_opened()
 ## 보스전 (던전의 마지막 전투) 이 시작됐다
 signal boss_started()
 ## 중간 보스전이 시작될 때 (0.10.0)
@@ -104,26 +106,9 @@ func debug_force_quest(kind: String) -> String:
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
 func _begin_quest() -> void:
-	EconomyManager.v22_on_quest_started(_carried_covers_quest())  # V2.2 D01 · D02: 요청 시작 시 1회
+	EconomyManager.v22_on_quest_started()  # V2.2 D01: 요청 시작 시 1회
 	quest_started.emit()
-
-
-## V2.2 D02: 요청 물건을 이미 전부 들고 있는지
-func _carried_covers_quest() -> bool:
-	var q: Quest = quests.quest
-	if q == null or q.lines.is_empty():
-		return false
-	var have := {}
-	for id in ItemManager.carried_ids:
-		var data: ItemData = ItemManager.items[id].data
-		var kind := QuestRules.line_kind(data)
-		have[kind] = int(have.get(kind, 0)) + 1
-		if kind != data.item_id:
-			have[data.item_id] = int(have.get(data.item_id, 0)) + 1
-	for line in q.lines:
-		if int(have.get(str(line["item_kind"]), 0)) < int(line["required"]):
-			return false
-	return true
+	quest_opened.emit()
 
 
 ## 전달 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건 · 앞 요청에 넣고 남은 물건으로 요청을 채우지 못하게)

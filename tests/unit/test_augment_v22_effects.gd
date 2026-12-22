@@ -76,8 +76,8 @@ func test_o03_and_d01_move_bonus_while_active() -> void:
 	expect(AugmentV22Effects.move_bonus(["O03"], {"o03_active": false}) == 0.0, "O03 off")
 	expect(is_equal_approx(AugmentV22Effects.move_bonus(["D01"], {"d01_active": true}), 0.35), "D01 +35% active")
 	expect(AugmentV22Effects.move_bonus(["D01"], {"d01_active": false}) == 0.0, "D01 off")
-	expect(is_equal_approx(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": true}), 0.6), "D03 +60% after delivery")
-	expect(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": false}) == 0.0, "D03 off")
+	expect(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": true}) == 0.0, "D03 no longer widens the pickup range")
+	expect(is_equal_approx(AugmentV22Effects.pickup_bonus(["D03", "M03"], {"walk_sec": 2.0}), 0.5), "other range cards keep their bonus next to D03")
 	expect(AugmentV22Effects.A02_EXTRA == 3 and AugmentV22Effects.is_implemented("A02"), "A02 +3 picks, implemented")
 	expect(AugmentV22Effects.move_bonus(["M01", "O03", "D01"], {"carried_count": 0, "o03_active": true, "d01_active": true}) == 0.6, "combined move bonus capped at 60%p")
 

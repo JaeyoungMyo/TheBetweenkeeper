@@ -23,9 +23,9 @@
   {"id": "O06", "family": "sort", "rarity": "epic", "max": 1, "name": "완벽한 진열", "desc": "같은 물건 4개 이상인 선반에 원격 보관 (다른 종류 혼합 불가)", "tags": ["store", "same", "remote"]},
   {"id": "O07", "family": "sort", "rarity": "epic", "max": 1, "name": "연결된 선반", "desc": "보관할 칸이 가득 차면 같은 종류가 있는 다른 선반에 자동 보관", "tags": ["store", "same"]},
 
-  {"id": "D01", "family": "deliver", "rarity": "normal", "max": 1, "name": "긴급 출동", "desc": "요청이 오면 4초간 35% 빨라집니다.", "tags": ["deliver", "move"]},
-  {"id": "D02", "family": "deliver", "rarity": "normal", "max": 1, "name": "선배송", "desc": "요청 물건을 미리 들고 있었다면 배달 후 다음 줍기에서 3개 더 줍습니다.", "tags": ["deliver", "pick"]},
-  {"id": "D03", "family": "deliver", "rarity": "normal", "max": 1, "name": "업무 복귀", "desc": "배달 성공 후 5초간 줍기 범위가 60% 넓어집니다.", "tags": ["deliver", "pick"]},
+  {"id": "D01", "family": "deliver", "rarity": "normal", "max": 1, "name": "긴급 출동", "desc": "긴급 요청 발생 시 4초간 이동 속도 +35%", "tags": ["deliver", "move"]},
+  {"id": "D02", "family": "deliver", "rarity": "normal", "max": 1, "name": "선배송", "desc": "긴급 요청 발생 시 보자기 속 요청 물건 1개 자동 전달", "tags": ["deliver", "pick"]},
+  {"id": "D03", "family": "deliver", "rarity": "normal", "max": 1, "name": "업무 복귀", "desc": "배달 성공 후 다음 줍기 시 보자기 가득 채우기", "tags": ["deliver", "pick"]},
   {"id": "D04", "family": "deliver", "rarity": "rare", "max": 1, "name": "정시 배송", "desc": "제한시간 절반 안에 배달하면 다음 적재에서 최대 4개 더 넣습니다.", "tags": ["deliver", "store"]},
   {"id": "D05", "family": "deliver", "rarity": "rare", "max": 1, "name": "배송 전용 통로", "desc": "요청 물건을 들고 있는 동안 45% 빨라집니다.", "tags": ["deliver", "move"]},
   {"id": "D06", "family": "deliver", "rarity": "epic", "max": 1, "name": "아공간 택배망", "desc": "일반 요청 물건을 선반에서 꺼내는 즉시 배달합니다.", "tags": ["deliver", "remote"]},
