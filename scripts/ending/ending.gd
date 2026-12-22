@@ -12,6 +12,9 @@ const EPI_GUARD_MSEC := 500
 const EPI_SAVE_RETRY_LIMIT := 2
 const PANEL_X := 880.0
 const PANEL_W := 360.0
+## 오른쪽 아래 조작 안내 줄 높이. 크레딧은 이 줄 위 (간격 CREDITS_GAP) 까지만 보인다
+const HINT_H := 48.0
+const CREDITS_GAP := 8.0
 
 var _cuts: Array = []
 var _index := -1
@@ -101,7 +104,7 @@ func _ready() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hint.offset_left = -360
-	_hint.offset_top = -48
+	_hint.offset_top = -HINT_H
 	add_child(_hint)
 	_ignore_mouse(self)
 	_started_ms = Time.get_ticks_msec()
@@ -137,7 +140,8 @@ func _build_credits() -> void:
 	_clip = Control.new()
 	_clip.clip_contents = true
 	_clip.position = Vector2(PANEL_X, 0)
-	_clip.size = Vector2(PANEL_W, 720)
+	# 스크롤 위치 · 속도는 그대로 두고 보이는 영역만 줄여, 크레딧이 조작 안내와 겹치지 않게 한다
+	_clip.size = Vector2(PANEL_W, 720.0 - HINT_H - CREDITS_GAP)
 	add_child(_clip)
 	_credits = Label.new()
 	_credits.position = Vector2(16, 720)
