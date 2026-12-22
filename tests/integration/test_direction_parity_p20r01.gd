@@ -67,4 +67,10 @@ func test_codex_wasd_and_arrows_move_the_same_cells() -> void:
 func test_player_arrow_and_wasd_both_move() -> void:
 	# 인게임 이동 (move_*) 은 tests/integration/test_behavior_input.gd 의 test_wasd_moves_player 와
 	# test_removed_keys_do_nothing (방향키 이동 확인) 에서 실제 입력으로 확인한다.
-	expect(true, "in-game movement verified by test_behavior_input")
+	for pair: Array in [["move_up", KEY_W, KEY_UP], ["move_down", KEY_S, KEY_DOWN], ["move_left", KEY_A, KEY_LEFT], ["move_right", KEY_D, KEY_RIGHT]]:
+		for code: int in [pair[1], pair[2]]:
+			var ev := InputEventKey.new()
+			ev.keycode = code
+			ev.physical_keycode = code
+			ev.pressed = true
+			expect(InputMap.event_is_action(ev, pair[0]), "%s is bound to %s" % [OS.get_keycode_string(code), pair[0]])

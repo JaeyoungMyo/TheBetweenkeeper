@@ -47,13 +47,20 @@ func test_time_stop_halved_in_boss_battle() -> void:
 	MetaService.levels["time_stop"] = 1  # 3초
 	dm.flow.state = DungeonFlow.State.IN_BATTLE
 	dm.flow.dungeon_no = 1
-	var boss: bool = dm.flow.is_any_boss_battle()
+	dm.flow.battle_total = 3
+	dm.flow.battle_index = 1
+	dm.flow.midboss_battles.clear()
 	dm.stop_left = 0.0
-	if boss:
-		dm.use_time_stop()
-		expect(is_equal_approx(dm.stop_left, 1.5), "boss battle: half duration (got %f)" % dm.stop_left)
-	else:
-		expect(true, "not a boss battle in this setup (half check skipped)")
+	dm.stop_cd = 0.0
+	expect(dm.use_time_stop() and is_equal_approx(dm.stop_left, 3.0), "normal battle: full duration (got %f)" % dm.stop_left)
+	dm.flow.battle_index = 3
+	dm.stop_left = 0.0
+	dm.stop_cd = 0.0
+	expect(dm.flow.is_boss_battle(), "precondition: boss battle")
+	expect(dm.use_time_stop() and is_equal_approx(dm.stop_left, 1.5), "boss battle: half duration (got %f)" % dm.stop_left)
+	dm.flow.battle_index = 0  # reset_run 은 전투 번호를 되돌리지 않으므로 여기서 직접 되돌린다
+	dm.flow.battle_total = 0
+	dm.flow.state = DungeonFlow.State.READY
 	dm.reset_run()
 	MetaService.reset_all()
 

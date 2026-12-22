@@ -23,6 +23,7 @@ func test_enter_starts_frozen_with_auto_off() -> void:
 
 func test_resume_without_auto_still_blocks_auto_events() -> void:
 	DebugClock.enter()
+	expect(DebugClock.active or not OS.is_debug_build(), "debug clock can be entered in a debug build")
 	if not DebugClock.active:
 		return
 	DebugClock.set_held(false)
@@ -33,6 +34,7 @@ func test_resume_without_auto_still_blocks_auto_events() -> void:
 
 func test_resume_with_auto_allows_everything() -> void:
 	DebugClock.enter()
+	expect(DebugClock.active or not OS.is_debug_build(), "debug clock can be entered in a debug build")
 	if not DebugClock.active:
 		return
 	DebugClock.set_held(false)
@@ -44,6 +46,7 @@ func test_resume_with_auto_allows_everything() -> void:
 
 func test_hold_again_refreezes() -> void:
 	DebugClock.enter()
+	expect(DebugClock.active or not OS.is_debug_build(), "debug clock can be entered in a debug build")
 	if not DebugClock.active:
 		return
 	DebugClock.set_held(false)
@@ -66,6 +69,7 @@ func test_exit_restores_normal_values() -> void:
 
 func test_time_stopped_follows_debug_hold() -> void:
 	DebugClock.enter()
+	expect(DebugClock.active or not OS.is_debug_build(), "debug clock can be entered in a debug build")
 	if not DebugClock.active:
 		return
 	var dm = Engine.get_main_loop().root.get_node("DungeonManager")

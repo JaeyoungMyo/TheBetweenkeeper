@@ -7597,3 +7597,10 @@ git diff --check 실행.
 ## 2026-12-22 TEST-RENEW-STEP05 master 병합 승인
 **User Input**: "병합 승인"
 **AI Response**: `tools/ship.sh --master` 로 병합.
+
+## 2026-12-22 TEST-RENEW-STEP06 Assertion 품질 및 변이 검증
+**User Input**: 중앙 지시서 TEST-RENEW-STEP06 (Assertion 품질 · 테스트 독립성 · 결함 주입 도구 · 난수/시간 의존). 별도 승인 없이 master 병합 안 함.
+**AI Response**:
+- `tools/mutation.sh` (정의 33건), `tests/support/test_env.gd` (환경 격리), 러너 `TEST_ORDER` · `TEST_LEAK` 옵션.
+- 거짓 통과 · 무검증 테스트 수정: 손상 저장 이어하기, 보스전 시간 정지, 방향키 바인딩, 디버그 시계.
+- 살아남은 변이 보강 `tests/integration/test_mutation_gaps_step06.gd` 7건. 제품 코드 · 게임 버전 변경 없음.
