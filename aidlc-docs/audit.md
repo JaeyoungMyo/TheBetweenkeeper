@@ -7700,3 +7700,7 @@ git diff --check 실행.
 ## SKILL-BALANCE-01-PERSONA-01 시뮬레이터 구매 정책 개선 (2026-12-22)
 **Request**: 페르소나별 영구 스킬 구매 정책 개선 (초보 가격 우선 · 일반 균형 · 숙련 효율, 강제 순서 제거). 제품 코드 · 데이터 변경 금지. 비교 시뮬레이션은 "캠페인 10번씩만" (대표 지시, 30 → 10).
 **AI Response**: `balance_sim.gd` 구매부를 `buy_policy` 3종으로 교체 (난수 미사용, 게임 `MetaService.upgrade` 사용, 구매 · 저축 근거 기록). `personas.json` 에 `buy_policy` 추가, `:1` 표기 제거 (`skills` 는 선호 순서). 검증 테스트 `test_balance_buy_policy.gd` 4건. 최신 master (TEST-RENEW STEP06 · 07) 를 브랜치에 병합 (충돌 2건: audit.md 양쪽 보존, test_survival_skills 는 master 구조 + 승인값). 전체 회귀는 지시대로 다시 실행하지 않음.
+
+## SKILL-BALANCE-01-MERGE 영구 스킬 밸런스 개편 최종 병합 (2026-12-22)
+**Request**: 대표 최종 병합 승인 (기준 04592cd0). 최신 master 통합, minor 버전 상승, `tools/ship.sh --master` 전체 검증 통과 시 병합 · push. 일반 최대 강화 12런 편차 승인, 추가 밸런스 조정 · 시뮬레이션 · 재승인 요청 금지. SB-01~04 미검증은 PC 실기 검수로 이관.
+**AI Response**: master 2e1eea34 (TEST-RENEW STEP06 · 07 포함) 가 브랜치에 반영돼 있음을 확인. 삭제 스킬 3종 참조 0건, 24종 · 67레벨 · 2,375 SP 와 기획서 표 일치 확인. 0.34.0 으로 올리고 확정 결과를 `aidlc-docs/balance/2026-12-22/skill-balance-01.md` 에 기록. 저장소 밖 보고용 파일은 병합 뒤 삭제.
