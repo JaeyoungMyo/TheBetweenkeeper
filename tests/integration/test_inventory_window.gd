@@ -189,7 +189,12 @@ func _press_and_drag(slot: Control) -> Dictionary:
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
 	slot._gui_input(ev)
+	var known := Node.get_orphan_node_ids()
 	var data = slot._get_drag_data(Vector2.ZERO)
+	# 실제 끌기가 아니라서 미리보기가 어디에도 붙지 않는다: 만든 쪽에서 해제한다
+	for id in Node.get_orphan_node_ids():
+		if not id in known and is_instance_id_valid(id) and (instance_from_id(id) as Node).name == "DragPreview":
+			(instance_from_id(id) as Node).free()
 	var up := InputEventMouseButton.new()
 	up.button_index = MOUSE_BUTTON_LEFT
 	up.pressed = false

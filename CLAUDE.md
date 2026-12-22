@@ -40,6 +40,10 @@
 - 고치는 중에는 관련 테스트만 돌린다: `TEST_ONLY=<파일 이름 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`. 전체 검증은 master 병합 전에 한 번 (`tools/ship.sh --master` 가 `verify_all.sh` 를 돌린다).
 - 테스트 · 시뮬레이션 출력은 요약 줄만 본다 (`grep "tests=\|FAIL\|SCRIPT ERROR"`).
 
+## 테스트 운영 정책
+
+- CI 없음. 커버리지 · 변이 검증 · 순서 섞기 실행은 필요할 때만 수동으로 하고 하한선을 강제하지 않는다. 테스트 작성은 검증 가치로 판단하며 거짓 통과를 금지한다. 전문 · 최종 Baseline: `TEST.md` 의 "테스트 운영 정책".
+
 ## 밸런스 시뮬레이션 규칙
 
 - 밸런스 시뮬레이션 (패르소나 캠페인) 은 **저장소의 고정 시뮬레이터** 로 돌린다 (2026-12-10 사용자 결정, 토큰 절약): `PERSONA=<beginner|regular> CAMPAIGNS=5 tools/isolated_run.sh godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법은 `tools/balance/README.md`.

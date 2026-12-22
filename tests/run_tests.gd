@@ -164,6 +164,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_last_request_input.gd",
 	"res://tests/integration/test_ui_screens_step04.gd",
 	"res://tests/integration/test_gameplay_step05.gd",
+	"res://tests/integration/test_mutation_gaps_step06.gd",
 ]
 
 
@@ -186,9 +187,15 @@ func _run() -> void:
 	root.get_node("SaveService").delete_save()
 	var total := 0
 	var failed := 0
+	var env = load("res://tests/support/test_env.gd").new(self)
+	var report_leaks := OS.get_environment("TEST_LEAK") == "1"
 	# TEST_ONLY=<경로 일부> 를 주면 그 문자열이 들어간 테스트 파일만 돌린다 (빠른 확인용)
 	var only := OS.get_environment("TEST_ONLY")
-	for path in TEST_FILES:
+	# TEST_ORDER=reverse | shuffle:<시드> 는 순서 의존성 확인용. 비어 있으면 (공식 검증) 목록 순서 그대로
+	var order := OS.get_environment("TEST_ORDER")
+	if order != "":
+		print("TEST_ORDER=" + order)
+	for path in _ordered(TEST_FILES.duplicate(), order):
 		if only != "" and not (only in path):
 			continue
 		var script = load(path)
@@ -199,7 +206,7 @@ func _run() -> void:
 		var obj = script.new()
 		if "tree" in obj:
 			obj.tree = self
-		for m in script.get_script_method_list():
+		for m in _ordered(script.get_script_method_list(), order):
 			var method_name: String = m["name"]
 			if not method_name.begins_with("test_"):
 				continue
@@ -220,6 +227,9 @@ func _run() -> void:
 				dbg_hub.menu._reset_dialog.hide()
 				dbg_hub.menu._sync_pause()
 			await obj.call(method_name)
+			var left: PackedStringArray = env.restore()
+			if report_leaks and not left.is_empty():
+				print("LEAK %s::%s -> %s" % [path, method_name, ", ".join(left)])
 			if obj.failures.size() > 0:
 				failed += 1
 				print("FAIL %s::%s -> %s" % [path, method_name, ", ".join(obj.failures)])
@@ -230,3 +240,21 @@ func _run() -> void:
 		quit(2)
 		return
 	quit(1 if failed > 0 else 0)
+
+
+func _ordered(list: Array, order: String) -> Array:
+	if order == "reverse":
+		list.reverse()
+	elif order.begins_with("shuffle:"):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%s/%d" % [order, list.size()])
+		for i in range(list.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var t: Variant = list[i]
+			list[i] = list[j]
+			list[j] = t
+	elif order != "":
+		push_error("Unknown TEST_ORDER: " + order)
+		quit(2)
+		return []
+	return list

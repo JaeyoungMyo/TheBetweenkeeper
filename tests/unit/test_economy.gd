@@ -24,6 +24,7 @@ func test_shop_buy_costs_sp_and_applies_augment() -> void:
 	expect(m.capacity() == 8, "epic bag augment adds 6 (2 -> 8)")
 	expect(e.run_rebirth == 3, "buying an epic augment gives 3 rebirth points")
 	e.free()
+	m.free()
 
 
 func test_epic_bag_is_once_only() -> void:
@@ -32,6 +33,7 @@ func test_epic_bag_is_once_only() -> void:
 	expect(e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic once: 2 -> 8")
 	expect(not e.choose_augment("bag_add_epic", m) and m.capacity() == 8, "epic cannot be taken twice")
 	e.free()
+	m.free()
 
 
 func test_rarity_changes_price() -> void:
@@ -49,6 +51,7 @@ func test_shop_refuses_without_sp() -> void:
 	expect(e.reroll() and e.run_sp == 2, "reroll costs 3 SP")
 	expect(not e.reroll(), "reroll refused without enough SP")
 	e.free()
+	m.free()
 
 
 func test_augment_max_is_enforced() -> void:
@@ -61,6 +64,7 @@ func test_augment_max_is_enforced() -> void:
 	expect(e.choose_augment("pickup_range", m) and e.augment_bonus("pickup_range") == 0.5, "normal pickup range +50%")
 	expect(not e.choose_augment("pickup_range", m), "pickup range normal once only")
 	e.free()
+	m.free()
 
 
 func test_free_rerolls_cost_no_sp() -> void:

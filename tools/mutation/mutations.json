@@ -1,0 +1,463 @@
+{
+ "mutations": [
+  {
+   "id": "S01",
+   "module": "save",
+   "desc": "저장 실패를 성공으로 반환",
+   "file": "autoload/save_service.gd",
+   "find": "\t\tsave_failed.emit()\n\treturn ok",
+   "replace": "\t\tsave_failed.emit()\n\treturn true",
+   "tests": [
+    "test_save_",
+    "test_completion_retry",
+    "test_post_write",
+    "test_done_write"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "S02",
+   "module": "save",
+   "desc": "읽기 불가 원본 차단 해제",
+   "file": "autoload/save_service.gd",
+   "find": "return _run_check(path) == SafeStore.Status.IO_ERROR",
+   "replace": "return false",
+   "tests": [
+    "test_ui_screens_step04"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "S03",
+   "module": "save",
+   "desc": "판 포기 때 읽기 불가 보호 제거",
+   "file": "autoload/save_service.gd",
+   "find": "if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:\n\t\t\treturn false\n\t# 정상이",
+   "replace": "if false:\n\t\t\treturn false\n\t# 정상이",
+   "tests": [
+    "test_save_",
+    "test_mutation_gaps"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "S04",
+   "module": "save",
+   "desc": "손상 원본 보존 생략",
+   "file": "autoload/save_service.gd",
+   "find": "if not SafeStore.retire(p, check):",
+   "replace": "if false:",
+   "tests": [
+    "test_save_"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "S05",
+   "module": "save",
+   "desc": "복구 후보 우선순위 변경",
+   "file": "scripts/save/safe_store.gd",
+   "find": "return [tmp_of(path), bak, old_of(path), old_of(bak)]",
+   "replace": "return [old_of(bak), old_of(path), bak, tmp_of(path)]",
+   "tests": [
+    "test_save_",
+    "test_mutation_gaps"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "S06",
+   "module": "save",
+   "desc": "유효성 검사 없이 불러오기",
+   "file": "autoload/save_service.gd",
+   "find": "\tif d.is_empty() or not SaveData.is_valid(d):\n\t\tlast_status = SafeStore.Status.CORRUPT\n\t\treturn {}\n\treturn _restore(d)",
+   "replace": "\tif d.is_empty():\n\t\tlast_status = SafeStore.Status.CORRUPT\n\t\treturn {}\n\treturn _restore(d)",
+   "tests": [
+    "test_save_"
+   ],
+   "save_safety": true,
+   "equivalent": "_run_check 가 SafeStore.resolve 단계에서 이미 SaveData.is_valid 를 검사해, load_save 의 두 번째 검사를 지워도 결과가 같다"
+  },
+  {
+   "id": "E01",
+   "module": "settlement",
+   "desc": "중복 정산 방지 제거",
+   "file": "autoload/meta_service.gd",
+   "find": "or run_id == 0 or banked_runs.has(run_id):",
+   "replace": "or run_id == 0:",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry",
+    "test_meta"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E02",
+   "module": "settlement",
+   "desc": "정산 포인트 1 초과 지급",
+   "file": "autoload/meta_service.gd",
+   "find": "points += run_sp + total + rebirth_pts",
+   "replace": "points += run_sp + total + rebirth_pts + 1",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry",
+    "test_meta"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E03",
+   "module": "settlement",
+   "desc": "기존 엔딩 기록 유실",
+   "file": "autoload/meta_service.gd",
+   "find": "codex_endings.append(e)",
+   "replace": "codex_endings = [e]",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry",
+    "test_mutation_gaps"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E04",
+   "module": "settlement",
+   "desc": "저장 실패 때 되돌리기 생략",
+   "file": "autoload/meta_service.gd",
+   "find": "\tif not save_meta():\n\t\tpoints = snap[0]",
+   "replace": "\tif not save_meta() and false:\n\t\tpoints = snap[0]",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry",
+    "test_meta"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E05",
+   "module": "settlement",
+   "desc": "깨진 정산 기록 무시",
+   "file": "autoload/save_service.gd",
+   "find": "if settlement_state()[\"state\"] == \"broken\":\n\t\treturn false  #",
+   "replace": "if false:\n\t\treturn false  #",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E06",
+   "module": "settlement",
+   "desc": "다른 판 대기 정산 덮어쓰기",
+   "file": "autoload/save_service.gd",
+   "find": "if not pend.is_empty() and int(pend[\"run_id\"]) != run_id:",
+   "replace": "if false:",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E07",
+   "module": "settlement",
+   "desc": "다른 판의 저장까지 삭제",
+   "file": "autoload/save_service.gd",
+   "find": "or int(d[\"run_id\"]) != run_id or run_id <= 0:",
+   "replace": "or run_id <= 0:",
+   "tests": [
+    "test_ending_settlement",
+    "test_settle_failure",
+    "test_ending_recovery",
+    "test_ownership",
+    "test_completion_retry"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E08",
+   "module": "settlement",
+   "desc": "진엔딩 확정 저장까지 삭제",
+   "file": "autoload/save_service.gd",
+   "find": "if str(d.get(\"true_ending\", \"NONE\")) in TrueEnding.PHASES:",
+   "replace": "if false:",
+   "tests": [
+    "test_true_",
+    "test_ending_recovery"
+   ],
+   "save_safety": true
+  },
+  {
+   "id": "E09",
+   "module": "settlement",
+   "desc": "자격 없는 엔딩 선택 허용",
+   "file": "scripts/ending/ending_rules.gd",
+   "find": "if not (selected in cands):",
+   "replace": "if false:",
+   "tests": [
+    "test_ending_"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "E10",
+   "module": "settlement",
+   "desc": "후보 2개인데 자동 확정",
+   "file": "scripts/ending/ending_rules.gd",
+   "find": "if cands.size() == 1 else \"\"",
+   "replace": "if cands.size() >= 1 else \"\"",
+   "tests": [
+    "test_ending_"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "E11",
+   "module": "settlement",
+   "desc": "같은 아이템 중복 집계",
+   "file": "scripts/ending/ending_stats.gd",
+   "find": "if first_store.has(key):",
+   "replace": "if false:",
+   "tests": [
+    "test_ending_stats",
+    "test_ending_"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G01",
+   "module": "gameplay",
+   "desc": "주문서 소비 누락",
+   "file": "scripts/storage/storage_room.gd",
+   "find": "\tItemManager.consume_scroll(item)\n",
+   "replace": "",
+   "tests": [
+    "test_gameplay_step05",
+    "test_scroll"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G02",
+   "module": "gameplay",
+   "desc": "선반에 넣어도 가방에 남음 (복제)",
+   "file": "autoload/item_manager.gd",
+   "find": "\tcarried_ids.erase(item_id)\n\titem_state_changed.emit(item_id, item.state)\n\titem_stored",
+   "replace": "\titem_state_changed.emit(item_id, item.state)\n\titem_stored",
+   "tests": [
+    "test_storage",
+    "test_gameplay_step05",
+    "test_inventory"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G03",
+   "module": "gameplay",
+   "desc": "내려놓아도 가방에 남음",
+   "file": "autoload/item_manager.gd",
+   "find": "\tcarried_ids.erase(item_id)\n\titem_dropped",
+   "replace": "\titem_dropped",
+   "tests": [
+    "test_inventory",
+    "test_behavior",
+    "test_storage"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G04",
+   "module": "gameplay",
+   "desc": "긴급 납품 조건 반전",
+   "file": "scripts/ui_dungeon/dungeon_ui.gd",
+   "find": "if not wants_for_quest(item):\n\t\treturn false\n\tItemManager.carried_ids.erase(id)",
+   "replace": "if wants_for_quest(item):\n\t\treturn false\n\tItemManager.carried_ids.erase(id)",
+   "tests": [
+    "test_ui_screens_step04",
+    "test_augment_v22",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G05",
+   "module": "gameplay",
+   "desc": "보자기 용량 1칸 초과",
+   "file": "autoload/item_manager.gd",
+   "find": "return carried_ids.size() < capacity()",
+   "replace": "return carried_ids.size() <= capacity()",
+   "tests": [
+    "test_carry",
+    "test_inventory",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G06",
+   "module": "gameplay",
+   "desc": "A01 감소량 3초",
+   "file": "scripts/storage/storage_room.gd",
+   "find": "_v22_cut_cd(best, 2.0)",
+   "replace": "_v22_cut_cd(best, 3.0)",
+   "tests": [
+    "test_gameplay_step05",
+    "test_augment_v22"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G07",
+   "module": "gameplay",
+   "desc": "쿨타임 단축 상한 40% → 90%",
+   "file": "scripts/storage/storage_room.gd",
+   "find": "total * 0.4 - used",
+   "replace": "total * 0.9 - used",
+   "tests": [
+    "test_gameplay_step05",
+    "test_augment_v22"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G08",
+   "module": "gameplay",
+   "desc": "증강 중복 획득 허용",
+   "file": "autoload/economy_manager.gd",
+   "find": " or augments.get(id, 0) >= 1:",
+   "replace": ":",
+   "tests": [
+    "test_augment",
+    "test_mutation_gaps"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G09",
+   "module": "gameplay",
+   "desc": "런 종료 후 증강 잔존",
+   "file": "autoload/economy_manager.gd",
+   "find": "\taugments = {}\n\tshelves_full = false",
+   "replace": "\tshelves_full = false",
+   "tests": [
+    "test_augment",
+    "test_economy",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G10",
+   "module": "gameplay",
+   "desc": "O06 적재 조건 3개 → 1개",
+   "file": "autoload/economy_manager.gd",
+   "find": "return kinds.size() == 1 and kinds.has(kind) and count >= 3",
+   "replace": "return kinds.size() == 1 and kinds.has(kind) and count >= 1",
+   "tests": [
+    "test_augment",
+    "test_gameplay_step05",
+    "test_mutation_gaps"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G11",
+   "module": "gameplay",
+   "desc": "M07 만차 조건 제거",
+   "file": "autoload/economy_manager.gd",
+   "find": "\tif ItemManager.has_room():\n\t\tv22_m07_shelf = \"\"\n\t\treturn false\n\treturn facility_id",
+   "replace": "\treturn facility_id",
+   "tests": [
+    "test_augment",
+    "test_gameplay_step05",
+    "test_mutation_gaps"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G12",
+   "module": "gameplay",
+   "desc": "D05 효과 꺼짐",
+   "file": "autoload/economy_manager.gd",
+   "find": "\t\tif kinds.has(QuestRules.line_kind(ItemManager.items[id].data)):\n\t\t\treturn true",
+   "replace": "\t\tif kinds.has(QuestRules.line_kind(ItemManager.items[id].data)):\n\t\t\treturn false",
+   "tests": [
+    "test_augment",
+    "test_gameplay_step05",
+    "test_mutation_gaps"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G13",
+   "module": "gameplay",
+   "desc": "튜토리얼 종료 후 실습 규칙 잔존",
+   "file": "scripts/storage/tutorial_storage.gd",
+   "find": "\tDungeonManager.no_failures = false\n",
+   "replace": "",
+   "tests": [
+    "test_tutorial",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G14",
+   "module": "gameplay",
+   "desc": "튜토리얼 연습 상태 미정리",
+   "file": "scripts/storage/tutorial_storage.gd",
+   "find": "\t\t\tGameSession.continue_requested = false\n\t\t\t_reset_practice_state()",
+   "replace": "\t\t\tGameSession.continue_requested = false",
+   "tests": [
+    "test_tutorial",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G15",
+   "module": "gameplay",
+   "desc": "판매 거절 물건 유실",
+   "file": "scripts/village/village_flow.gd",
+   "find": "\t\t\titem.state = ItemInstance.State.INCOMING\n\t\t\t_place.call(item)\n\t\t\trejected.emit(item)",
+   "replace": "\t\t\titem.state = ItemInstance.State.SOLD\n\t\t\trejected.emit(item)",
+   "tests": [
+    "test_village",
+    "test_gameplay_step05"
+   ],
+   "save_safety": false
+  },
+  {
+   "id": "G16",
+   "module": "gameplay",
+   "desc": "보스전 시간 정지 절반 규칙 제거",
+   "file": "autoload/dungeon_manager.gd",
+   "find": "\tif flow.is_any_boss_battle():\n\t\tdur *= 0.5",
+   "replace": "\tif false:\n\t\tdur *= 0.5",
+   "tests": [
+    "test_survival"
+   ],
+   "save_safety": false
+  }
+ ]
+}

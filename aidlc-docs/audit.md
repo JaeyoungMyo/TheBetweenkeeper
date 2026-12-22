@@ -7672,3 +7672,27 @@ git diff --check 실행.
 ## SKILL-BALANCE-01-FINAL-QA-02 가격 확정 · 최종 검증 (2026-12-22)
 **Request**: 대표 승인 — 절충안 (레벨 1~4 각각 1 · 2 · 4 · 5배, 단일 레벨 유지) 채택, 전체 2,375 SP. SP 경제 현행 확정, 성장 목표 편차 승인, 추가 밸런스 변경 금지. 최종 통합 검증 · 페르소나 3종 30캠페인. 버전 상승 · master 병합 없음.
 **AI Response**: `skills.json` 가격에 배율을 한 번 적용 (873 → 2,375, COST-SIM-02 절충안과 동일 확인). 기획서 5.4 표 · 총계 · 확정 문단, 밸런스 표, 페르소나 문서 주석, 가격 기대값 테스트 갱신. SP 지급 · 정산 테스트 2건 추가. 페르소나 순서 · 행동 · 효과 · 선행은 변경 없음.
+
+## 2026-12-22 TEST-RENEW-STEP06 Assertion 품질 및 변이 검증
+**User Input**: 중앙 지시서 TEST-RENEW-STEP06 (Assertion 품질 · 테스트 독립성 · 결함 주입 도구 · 난수/시간 의존). 별도 승인 없이 master 병합 안 함.
+**AI Response**:
+- `tools/mutation.sh` (정의 33건), `tests/support/test_env.gd` (환경 격리), 러너 `TEST_ORDER` · `TEST_LEAK` 옵션.
+- 거짓 통과 · 무검증 테스트 수정: 손상 저장 이어하기, 보스전 시간 정지, 방향키 바인딩, 디버그 시계.
+- 살아남은 변이 보강 `tests/integration/test_mutation_gaps_step06.gd` 7건. 제품 코드 · 게임 버전 변경 없음.
+
+**STEP06 결과 (2026-12-22)**:
+- 변이 탐지율: 기존 테스트 24/33 → 보강 후 32/32 (S06 은 동등 변이로 제외).
+- master 0.33.2 병합 후 verify_all: 일반 983 · 저장 안전 105 · 장면 체인 19 실패 0. 역순 · 무작위 3종 실패 0. 고아 노드 17 → 0.
+- 커버리지 (0.33.0 제품 코드 기준) Line/Branch/Function 89.4/76.4/93.3 → 89.3/76.5/93.3.
+- 테스트 난수 시드를 PBT 시드로 고정. master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP07 최종 Baseline 및 운영 정책 확정
+**User Input**: 중앙 지시서 TEST-RENEW-STEP07 (붙여넣기, 대표 재영 승인. 운영 정책 P01~P08 반영, 최종 측정). "별도 승인 없이 master에 병합하지 않는다."
+**AI Response**:
+- 정책 반영: `TEST.md` (전문), `CLAUDE.md` (요약 · 참조), `tools/coverage/README.md`, `tools/mutation/README.md`.
+- 측정 `983fd43e` (0.33.2): Line 89.4% · Branch 76.5% · Function 93.3%, 테스트 983 / 105 / 6 / 19 실패 0. 사용자 저장 데이터 해시 동일.
+- 제품 코드 · 게임 버전 · 테스트 · 도구 변경 없음. STEP06 · STEP07 의 master 병합은 승인 대기.
+
+## 2026-12-22 TEST-RENEW-STEP06 · STEP07 master 병합 승인
+**User Input**: "master 병합해줘"
+**AI Response**: `tools/ship.sh --master` 로 STEP06 · STEP07 병합. TEST-RENEW 종결.
