@@ -7503,3 +7503,7 @@ git diff --check 실행.
 - 간헐 실패 원인: `test_debug_ending_entry.gd::test_bank_does_not_duplicate_codex_endings` 의 run_id (시각 + 난수) 충돌. 3000회 반복 76회 실패 → run_id 증가값으로 수정 후 0회. 단언 · 테스트 수 변경 없음.
 - 이전 보고의 "손상 저장 테스트 실패" 는 잘못된 지목이었음 (ship.sh 가 출력 마지막 40줄만 보여 FAIL 줄이 잘렸음).
 - Windows 실행은 미검증: `tools/coverage/PC_VERIFY.md`.
+
+## HERO-DUNGEON-01-CAMP master 병합
+**User Input**: "아영지가 작을거야 앉은자세라. 그대로 병합해줘" (2026-12-22)
+**AI Response**: 크기 유지, master 병합 (24a6a59). 첫 병합은 audit.md 충돌로 삭제 명령이 빠져 보고용 md · 캡처가 함께 올라가, 뒤이은 커밋으로 삭제.
