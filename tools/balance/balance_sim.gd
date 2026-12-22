@@ -306,7 +306,7 @@ func _tick() -> void:
 			var flow := DungeonManager.flow
 			if flow.state == DungeonFlow.State.IN_BATTLE:
 				battle_timer -= DT
-				DungeonManager.boss_tick(battle_len - battle_timer)
+				DungeonManager.battle_tick(battle_len - battle_timer)
 				if battle_timer <= 0.0:
 					DungeonManager.finish_battle()
 					gap_timer = GAP_SEC

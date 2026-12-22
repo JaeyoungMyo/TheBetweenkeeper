@@ -45,6 +45,8 @@ const QUEST_TIME_CAP := 34.0
 const BOSS_TIME_CAP := 35.0
 ## 전투 사이 쉬는 시간 (초). 요청 중에는 전투 · 쉬는 시간이 멈춘다 (0.9.0)
 const BATTLE_GAP_SECONDS := 4.0
+## 전투 시작부터 몬스터와 마주치기까지 (초). 그 전 (다가가는 중) 에는 긴급 요청을 내지 않는다 (ADD01). 용사 패널의 접근 연출도 이 값을 쓴다
+const ENCOUNTER_SECONDS := 1.0
 
 
 ## 일반 요청을 낼 수 있는가: 보스전 (마지막 전투) 이 아니면 된다.

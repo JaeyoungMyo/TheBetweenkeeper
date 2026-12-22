@@ -27,6 +27,7 @@ func test_dungeon_ui_runs_to_village_handoff() -> void:
 		DungeonManager._process(0.1)
 		guard0 += 1
 	expect(DungeonManager.quests.is_active() and DungeonManager.flow.battle_index == 2, "urgent request starts in battle 2")
+	expect(ui._battle_len - ui._battle_timer >= DungeonFlow.ENCOUNTER_SECONDS, "not before the encounter (ADD01)")
 	# 0.9.0: 요청 중에는 전투 시간이 멈춘다
 	var t0: float = ui._battle_timer
 	ui._process(1.0)

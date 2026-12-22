@@ -307,6 +307,7 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	var armor := _carry(load("res://data/items/armor.tres"))
 	DungeonManager.finish_battle()
 	DungeonManager.start_battle()
+	DungeonManager.battle_tick(DungeonFlow.ENCOUNTER_SECONDS)  # ADD01: 몬스터와 마주친 뒤에 요청이 나온다
 	expect(DungeonManager.quests.is_active(), "D1 battle starts the actual fixed-ID normal request")
 	var sp := EconomyManager.run_sp
 	_deliver(potion)

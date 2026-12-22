@@ -18,7 +18,7 @@ const BOSS_SCALE := 128.0 / 185.0
 
 ## 연출 시간 (초). 게임 타이머와 무관하다
 const SCROLL_SPEED := 160.0
-const APPROACH_SEC := 1.0
+const APPROACH_SEC := DungeonFlow.ENCOUNTER_SECONDS  # 마주치는 순간부터 긴급 요청이 나올 수 있다
 const CYCLE_SEC := 3.0  # 공방 한 번: 0.0 용사 공격, 1.5 적 공격
 const VICTORY_SEC := 0.8
 const DEFEAT_HIT_SEC := 0.35

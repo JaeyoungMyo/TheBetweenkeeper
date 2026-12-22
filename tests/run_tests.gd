@@ -64,6 +64,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_potion_tiers.gd",
 	"res://tests/unit/test_quest_supply.gd",
 	"res://tests/unit/test_quest_timing.gd",
+	"res://tests/unit/test_request_encounter.gd",
 	"res://tests/unit/test_settings.gd",
 	"res://tests/unit/test_settings_focus.gd",
 	"res://tests/unit/test_settings_modal_mouse.gd",
