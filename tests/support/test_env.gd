@@ -21,6 +21,16 @@ func _init(t: SceneTree) -> void:
 	for action in InputMap.get_actions():
 		_binds[action] = _bind_text(action)
 		_events[action] = InputMap.action_get_events(action)
+	_seed_random()
+
+
+## 제품은 실행마다 randomize 한다. 테스트에서만 PBT 시드로 고정해 분기 · 결과를 재현한다
+func _seed_random() -> void:
+	var value: int = load("res://tests/support/pbt.gd").base_seed()
+	seed(value)
+	var eco := tree.root.get_node_or_null("EconomyManager")
+	if eco != null:
+		eco.rng.seed = value
 
 
 func _bind_text(action: StringName) -> String:
@@ -79,6 +89,7 @@ func restore() -> PackedStringArray:
 		EndingCodex.debug_all_unlocked = false
 		GameSession.debug_dungeon = false
 	tree.root.gui_release_focus()
+	_seed_random()
 	var meta := _node("MetaService")
 	if meta.path != _meta_path:
 		left.append("MetaService.path")
