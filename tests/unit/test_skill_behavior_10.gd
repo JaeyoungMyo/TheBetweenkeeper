@@ -40,7 +40,7 @@ func test_bag_skill_value_matches_item_manager() -> void:
 			expect(is_equal_approx(m.value("bag_skill"), 2.0 * lv), "bag_skill lv%d carries +%d" % [lv, 2 * lv]))
 
 
-## shelf_skill: 판 시작 시 선반 +1 / +2 / +3 (표 값 1 / 2 / 3, 3단계 = 36 SP). storage 시작 선반 수 = 기본 + 레벨
+## shelf_skill: 판 시작 시 선반 +1 / +2 / +3 (표 값 1 / 2 / 3, 3단계 = 144 SP). storage 시작 선반 수 = 기본 + 레벨
 func test_shelf_skill_adds_shelves_by_level() -> void:
 	for lv in [1, 2, 3]:
 		_at_level("shelf_skill", lv, func(m) -> void:
@@ -94,13 +94,13 @@ func test_reroll_free_by_level() -> void:
 			expect(m.free_rerolls() == pair[1], "reroll_free lv%d -> %d" % [pair[0], pair[1]]))
 
 
-## shelf_skill 3단계: 비용 12 / 24 / 36, 최대 레벨 3 (UI 는 costs 길이로 최대를 잡는다)
+## shelf_skill 3단계: 비용 12 / 48 / 144, 최대 레벨 3 (UI 는 costs 길이로 최대를 잡는다)
 func test_shelf_skill_has_third_step_at_36_sp() -> void:
 	var m = _meta()
 	var s: Dictionary = m.skill("shelf_skill")
 	var costs := (s["costs"] as Array).map(func(v): return int(v))
 	var values := (s["values"] as Array).map(func(v): return int(v))
-	expect(costs == [12, 24, 36], "shelf_skill costs 12/24/36: %s" % str(costs))
+	expect(costs == [12, 48, 144], "shelf_skill costs 12/48/144: %s" % str(costs))
 	expect(values == [1, 2, 3], "shelf_skill values 1/2/3: %s" % str(values))
 	expect((s["costs"] as Array).size() == 3, "shelf_skill max level is 3")
 

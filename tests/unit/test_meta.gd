@@ -18,8 +18,8 @@ func test_upgrade_spends_points_and_raises_level() -> void:
 	expect(m.points == 20, "bank adds points (sp_gain has no effect before the bank)")
 	expect(m.can_upgrade("speed") and m.upgrade("speed"), "speed level 1 costs 4")
 	expect(m.level("speed") == 1, "speed level 1")
-	expect(m.upgrade("speed") and m.level("speed") == 2, "speed level 2 costs 8")
-	expect(m.next_cost("speed") == 12, "level 3 costs 12")
+	expect(m.upgrade("speed") and m.level("speed") == 2, "speed level 2 costs 16")
+	expect(m.next_cost("speed") == 48, "level 3 costs 48")
 	m.reset_all()
 
 
@@ -186,7 +186,7 @@ func test_skill_reset_refunds_spent_points_minus_fee() -> void:
 	expect(m.upgrade("sp_gain"), "root skill costs 1")
 	m.upgrade("speed")
 	m.upgrade("speed")
-	expect(m.points == start - 13, "1 + 4 + 8 spent (got %d)" % m.points)
+	expect(m.points == start - 21, "1 + 4 + 16 spent (got %d)" % m.points)
 	expect(m.reset_skills(20) and m.level("speed") == 0, "reset clears levels")
 	expect(m.points == start - 20, "refund all spent minus fee 20 (got %d)" % m.points)
 	m.reset_all()

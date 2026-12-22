@@ -46,7 +46,7 @@
       "max_level": 2,
       "costs": [
         8,
-        12
+        24
       ],
       "effect": "대시 직후 속도 보너스. 지속 2 / 3초 (지속 시간은 레벨 표)",
       "requires": "dash",
@@ -61,8 +61,8 @@
       "max_level": 3,
       "costs": [
         4,
-        8,
-        12
+        16,
+        48
       ],
       "effect": "긴급 요청 진행 중 이동 속도 보너스",
       "requires": "light_step",
@@ -77,8 +77,8 @@
       "max_level": 3,
       "costs": [
         8,
-        12,
-        16
+        24,
+        64
       ],
       "effect": "가까운 바닥 아이템을 보자기로 끌어온다 (일반 아이템만). 개수 · 쿨타임은 표 값 (레벨 1 2개 30초 · 2 3개 20초 · 3 4개 10초, 구 자동 줍기 개수 · 쿨타임 스킬 통합)",
       "requires": "sp_gain",
@@ -93,8 +93,8 @@
       "max_level": 3,
       "costs": [
         1,
-        4,
-        8
+        8,
+        32
       ],
       "effect": "판 종료 대상 SP 원금에 보너스 % 적용 (정수 잔여분 방식, 판매 중복 없음)",
       "requires": null,
@@ -109,8 +109,8 @@
       "max_level": 3,
       "costs": [
         4,
-        8,
-        12
+        16,
+        48
       ],
       "effect": "이동 속도 보너스 (합산 상한 없음, 대시 제외)",
       "requires": "sp_gain",
@@ -125,7 +125,7 @@
       "max_level": 2,
       "costs": [
         8,
-        16
+        32
       ],
       "effect": "짧게 빠르게 달린다. 쿨타임은 표 값 (레벨 1 = 5초, 레벨 2 = 3초)",
       "requires": "speed",
@@ -140,9 +140,9 @@
       "max_level": 4,
       "costs": [
         4,
-        8,
-        12,
-        16
+        16,
+        48,
+        80
       ],
       "effect": "줍기 범위 보너스 (비율)",
       "requires": "speed",
@@ -157,8 +157,8 @@
       "max_level": 3,
       "costs": [
         8,
-        10,
-        14
+        20,
+        56
       ],
       "effect": "같은 아이템 찾기. 쿨타임은 표 값",
       "requires": "pickup_skill",
@@ -187,8 +187,8 @@
       "max_level": 3,
       "costs": [
         8,
-        16,
-        24
+        32,
+        96
       ],
       "effect": "쓰러짐 때 바닥에 떨어지는 비율 (기본 50%, 표 값)",
       "requires": "sp_gain",
@@ -203,8 +203,8 @@
       "max_level": 3,
       "costs": [
         6,
-        12,
-        18
+        24,
+        72
       ],
       "effect": "일반 긴급 요청 제한 시간 (표 값, 누적 아님)",
       "requires": "fail_limit",
@@ -219,8 +219,8 @@
       "max_level": 3,
       "costs": [
         6,
-        12,
-        18
+        24,
+        72
       ],
       "effect": "바닥 게임오버 기준 (표 값)",
       "requires": "fail_limit",
@@ -235,8 +235,8 @@
       "max_level": 3,
       "costs": [
         6,
-        12,
-        18
+        24,
+        72
       ],
       "effect": "보스 긴급 요청 제한 시간 (표 값)",
       "requires": "time_bonus",
@@ -251,8 +251,8 @@
       "max_level": 3,
       "costs": [
         4,
-        8,
-        12
+        16,
+        48
       ],
       "effect": "수면 (정리) 시간 (표 값)",
       "requires": "floor_skill",
@@ -281,8 +281,8 @@
       "max_level": 3,
       "costs": [
         10,
-        20,
-        30
+        40,
+        120
       ],
       "effect": "던전 진행 · 입고 · 요청 시간을 멈춘다 (보스전은 절반)",
       "requires": "boss_time",
@@ -297,8 +297,8 @@
       "max_level": 3,
       "costs": [
         8,
-        16,
-        24
+        32,
+        96
       ],
       "effect": "손에 드는 개수 (표 값)",
       "requires": "sp_gain",
@@ -313,8 +313,8 @@
       "max_level": 3,
       "costs": [
         12,
-        24,
-        36
+        48,
+        144
       ],
       "effect": "판 시작 시 선반 추가 (표 값)",
       "requires": "bag_skill",
@@ -329,8 +329,8 @@
       "max_level": 3,
       "costs": [
         8,
-        16,
-        24
+        32,
+        96
       ],
       "effect": "선반 칸 (표 값, 선반당 최대 6칸)",
       "requires": "shelf_skill",
@@ -345,8 +345,8 @@
       "max_level": 3,
       "costs": [
         8,
-        16,
-        24
+        32,
+        96
       ],
       "effect": "바닥 한도 판정 직전 자동 발동 (보관 개수 표 값, 20초, 쿨타임 90초)",
       "requires": "slot_skill",
@@ -361,8 +361,8 @@
       "max_level": 3,
       "costs": [
         10,
-        20,
-        30
+        40,
+        120
       ],
       "effect": "판매 자동화 개수 (기존 SP 지급 규칙 유지)",
       "requires": "sp_gain",
@@ -377,8 +377,8 @@
       "max_level": 3,
       "costs": [
         6,
-        12,
-        18
+        24,
+        72
       ],
       "effect": "판마다 무료 리롤 횟수 (갱신 주기 유지)",
       "requires": "sp_gain",
@@ -393,8 +393,8 @@
       "max_level": 3,
       "costs": [
         6,
-        12,
-        18
+        24,
+        72
       ],
       "effect": "5초 이내 직접 적재 3개 달성 시 그 뒤 5초 동안 이동 속도 보너스 (비용 · 효과 유지)",
       "requires": "bag_skill",
@@ -409,8 +409,8 @@
       "max_level": 3,
       "costs": [
         8,
-        12,
-        16
+        24,
+        64
       ],
       "effect": "동종 적재 (기존 칸 여유만, 새 빈칸 배정 없음). 쿨타임은 표 값 (레벨 1 30초 · 2 20초 · 3 10초, 구 자동 정리 쿨타임 스킬 통합)",
       "requires": "sort_master",
