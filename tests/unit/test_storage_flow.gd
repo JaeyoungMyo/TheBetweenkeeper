@@ -12,6 +12,7 @@ func test_pick_up_then_store_sets_stored() -> void:
 	expect(r["ok"], "store into empty slot must succeed")
 	expect(item.state == ItemInstance.State.STORED, "stored item must be STORED")
 	expect(fs.total_items() == 1, "shelf should hold 1 item")
+	mgr.free()
 
 
 func test_default_capacity_is_two() -> void:
@@ -22,6 +23,7 @@ func test_default_capacity_is_two() -> void:
 	expect(mgr.try_pick_up(a, Vector2.ZERO), "first pick must succeed")
 	expect(mgr.try_pick_up(b, Vector2.ZERO), "second pick succeeds (default capacity 2)")
 	expect(not mgr.try_pick_up(c, Vector2.ZERO), "third pick fails (default capacity 2)")
+	mgr.free()
 
 
 func test_pickup_range_24() -> void:
@@ -46,6 +48,7 @@ func test_full_slot_item_stays_in_hand() -> void:
 	expect(not r["ok"] and r["reason"] == "slot_full", "7th item into a full slot must be rejected")
 	expect(c.state == ItemInstance.State.CARRIED, "rejected item must stay carried")
 	expect(mgr.carried_ids == [c.instance_id], "rejected item must stay in hand")
+	mgr.free()
 
 
 func test_drop_on_map_goes_to_feet() -> void:
@@ -56,6 +59,7 @@ func test_drop_on_map_goes_to_feet() -> void:
 	expect(item.state == ItemInstance.State.INCOMING, "dropped item must be INCOMING")
 	expect(item.world_position == Vector2(200, 300), "dropped item must be at feet")
 	expect(mgr.carried_ids.is_empty(), "hand must be empty after drop")
+	mgr.free()
 
 
 func test_duplicate_store_rejected() -> void:
@@ -76,6 +80,7 @@ func test_take_out_removes_from_total() -> void:
 	expect(mgr.take_out(item, fs), "take out must succeed")
 	expect(fs.total_items() == 0, "0 items after take out")
 	expect(item.state == ItemInstance.State.CARRIED, "taken item must be carried")
+	mgr.free()
 
 
 func _data(w: int) -> ItemData:
