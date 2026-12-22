@@ -13,7 +13,7 @@
   {"id": "C04", "family": "carry", "rarity": "rare", "max": 1, "name": "묶음 배송", "desc": "보자기에 든 물건과 같은 종류의 물건 줍기 거리 2배", "tags": ["pick", "same"]},
   {"id": "C05", "family": "carry", "rarity": "rare", "max": 1, "name": "일괄 하역", "desc": "선반 보관 시 같은 종류의 물건 최대 4개 자동 추가 보관", "tags": ["store", "same"]},
   {"id": "C06", "family": "carry", "rarity": "epic", "max": 1, "name": "직송 계약", "desc": "보자기가 가득 차도 같은 종류가 있는 선반으로 물건 자동 전송", "tags": ["store", "same", "remote"]},
-  {"id": "C07", "family": "carry", "rarity": "epic", "max": 1, "name": "아공간 하역장", "desc": "보자기가 가득 찼을 때 선반에 보관하면 주변 선반 2곳에 최대 8개 추가 자동 보관", "tags": ["store", "same"]},
+  {"id": "C07", "family": "carry", "rarity": "epic", "max": 1, "name": "아공간 하역장", "desc": "보자기가 가득 찼을 때 보관하면 주변 선반 2곳에 최대 8개 분배", "tags": ["store", "same"]},
 
   {"id": "O01", "family": "sort", "rarity": "normal", "max": 1, "name": "분류의 미학", "desc": "같은 종류의 물건이 있는 선반 보관 거리 1.5배", "tags": ["store", "same"]},
   {"id": "O02", "family": "sort", "rarity": "normal", "max": 1, "name": "진열 완료", "desc": "선반을 가득 채우면 다음 줍기에서 2개 더 줍습니다.", "tags": ["store", "pick"]},
