@@ -44,14 +44,14 @@ func test_time_stop_needs_skill_and_cools_down() -> void:
 func test_time_stop_halved_in_boss_battle() -> void:
 	var r = _setup()
 	var dm = r[0]
-	MetaService.levels["time_stop"] = 1  # 3초
+	MetaService.levels["time_stop"] = 1  # 5초
 	dm.flow.state = DungeonFlow.State.IN_BATTLE
 	dm.flow.dungeon_no = 1
 	var boss: bool = dm.flow.is_any_boss_battle()
 	dm.stop_left = 0.0
 	if boss:
 		dm.use_time_stop()
-		expect(is_equal_approx(dm.stop_left, 1.5), "boss battle: half duration (got %f)" % dm.stop_left)
+		expect(is_equal_approx(dm.stop_left, 2.5), "boss battle: half duration (got %f)" % dm.stop_left)
 	else:
 		expect(true, "not a boss battle in this setup (half check skipped)")
 	dm.reset_run()
@@ -61,11 +61,11 @@ func test_time_stop_halved_in_boss_battle() -> void:
 func test_time_stop_timer_runs_on_real_time_and_ends() -> void:
 	var r = _setup()
 	var dm = r[0]
-	MetaService.levels["time_stop"] = 2  # 4초
+	MetaService.levels["time_stop"] = 2  # 7초
 	dm.use_time_stop()
 	dm._tick_skill_timers(2.0)
 	expect(dm.time_stopped() and dm.stop_cd > 0.0, "still stopped at 2 s, cooldown running")
-	dm._tick_skill_timers(2.5)
+	dm._tick_skill_timers(5.5)
 	expect(not dm.time_stopped(), "stop ends after its duration")
 	dm.reset_run()
 	MetaService.reset_all()

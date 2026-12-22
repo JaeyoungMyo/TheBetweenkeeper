@@ -14,10 +14,10 @@ func test_sell_auto_count_follows_level() -> void:
 	for id in ["sp_gain", "bag_skill"]:
 		m.levels[id] = 1  # 선행 체인 (트리 루트부터)
 	m.upgrade("sell_auto")
-	expect(m.sell_auto_count() == 2, "level 1 sells 2")
+	expect(m.sell_auto_count() == 3, "level 1 sells 3")
 	m.upgrade("sell_auto")
 	m.upgrade("sell_auto")
-	expect(m.sell_auto_count() == 6, "level 3 sells 6")
+	expect(m.sell_auto_count() == 9, "level 3 sells 9")
 	m.reset_all()
 
 

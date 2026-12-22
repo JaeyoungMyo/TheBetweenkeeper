@@ -1,4 +1,4 @@
-# BAL-01-05 종결 게이트: 충분한 SP 를 준 격리 시험에서 영구 스킬 27종이 모두 해금되고 최대 레벨까지 구매 가능한지 확인 (2026-12-16)
+# BAL-01-05 종결 게이트: 충분한 SP 를 준 격리 시험에서 영구 스킬 24종이 모두 해금되고 최대 레벨까지 구매 가능한지 확인 (2026-12-16)
 extends TestBase
 
 
@@ -13,7 +13,7 @@ func test_all_27_skills_unlock_and_max_with_topological_order() -> void:
 	var pending: Array = []
 	for s in m.SKILLS:
 		pending.append(str(s["id"]))
-	expect(pending.size() == 27, "27 skills defined (got %d)" % pending.size())
+	expect(pending.size() == 24, "24 skills defined (got %d)" % pending.size())
 	var guard := 0
 	# 선행 스킬이 1레벨 이상이면 해금. 선행이 해금된 스킬부터 최대 레벨까지 구매
 	while not pending.is_empty() and guard < 200:
@@ -41,6 +41,6 @@ func test_all_27_skills_unlock_and_max_with_topological_order() -> void:
 			unlocked += 1
 		if m.level(id) >= (s["costs"] as Array).size():
 			maxed += 1
-	expect(unlocked == 27, "full unlock 27 (got %d)" % unlocked)
-	expect(maxed == 27, "max level 27 (got %d)" % maxed)
+	expect(unlocked == 24, "full unlock 24 (got %d)" % unlocked)
+	expect(maxed == 24, "max level 24 (got %d)" % maxed)
 	m.reset_all()
