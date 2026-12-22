@@ -847,16 +847,16 @@ func near_shelf() -> bool:
 func _near_inventory_shelf(target: StorageFacility) -> bool:
 	if StorageService.near_rect(player.global_position, target.bounds(), _shelf_mul(target, "gate", "")):
 		return true
-	# P06: 확장 보관 거리 (C03·O01·O04) 는 실제 보관 가능한 물건이 있을 때만. 열린 창은 보관 중 유지
+	# P06: 확장 보관 거리 (C03·O01·O04) 는 실제 보관 가능한 물건이 있을 때만
 	if _ext_store_ok(target):
 		return true
-	if _ext_open_id != "" and _ext_open_id == target.state.facility_id and StorageService.near_rect(player.global_position, target.bounds(), 2.0):
-		return true
+	return StorageService.near_rect(player.global_position, target.bounds(), 2.0) and _r03_holds(target)
+
+
+func _r03_holds(s: StorageFacility) -> bool:
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("R03"):
 		return false
-	if not StorageService.near_rect(player.global_position, target.bounds(), 2.0):
-		return false
-	for slot in target.state.slot_items:
+	for slot in s.state.slot_items:
 		for id in slot:
 			if EconomyManager.v22_r03_mul(ItemManager.items[id]) > 1.0:
 				return true
@@ -883,8 +883,39 @@ func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
 
 
 var _clicked_shelf: StorageFacility = null  # P06: 마우스로 고른 선반 (여는 동안만)
-## P06: 확장 거리에서 열린 선반 (기본 범위 밖에서 연 창의 선반 ID, 닫으면 비운다)
-var _ext_open_id := ""
+## P06-R01: 선반창을 열 때 적용된 허용 거리 (선반 ID 와 배율). 유지 판정에만 쓰고 창을 닫으면 비운다
+var _window_shelf_id := ""
+var _window_limit := 1.0
+
+
+## P06-R01: 지금 이 선반의 창을 열 때 허용되는 최대 거리 배율 (합산 · 곱 없음)
+func _window_limit_mul_for(s: StorageFacility) -> float:
+	var mul := maxf(1.0, _shelf_mul(s, "gate", ""))
+	if _has_free_slot(s.state):
+		for id in ItemManager.carried_ids:
+			mul = maxf(mul, _shelf_mul(s, "store", str(ItemManager.items[id].data.item_id)))
+	if _r03_holds(s):
+		mul = maxf(mul, 2.0)
+	return mul
+
+
+## P06-R01: 열린 선반창을 저장한 한도 안에서 유지한다 (보관 · 꺼내기 판정과는 별개)
+func _within_window_limit() -> bool:
+	if shelf == null:
+		return false
+	if _window_shelf_id != shelf.state.facility_id:  # 다른 선반에는 이전 한도를 쓰지 않는다
+		_remember_window_limit()
+	return StorageService.near_rect(player.global_position, shelf.bounds(), _window_limit)
+
+
+func _remember_window_limit() -> void:
+	_window_shelf_id = shelf.state.facility_id
+	_window_limit = _window_limit_mul_for(shelf)
+
+
+func _clear_window_limit() -> void:
+	_window_shelf_id = ""
+	_window_limit = 1.0
 
 
 ## P06: 보자기 속 물건 중 하나를 이 선반에 확장 거리 (C03·O01·O04) 안에서 실제 보관할 수 있는지
@@ -1054,16 +1085,14 @@ func open_inventory() -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
 	inventory.visible = true
-	_ext_open_id = ""
+	_clear_window_limit()
 	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
 	_apply_inventory_mode(_pick_open_mode())
-	if inventory.mode == InventoryMode.Mode.SHELF and shelf != null and not StorageService.near_rect(player.global_position, shelf.bounds(), _shelf_mul(shelf, "gate", "")):
-		_ext_open_id = shelf.state.facility_id  # P06: 확장 거리에서 연 창
 
 
 func close_inventory() -> void:
-	_ext_open_id = ""
+	_clear_window_limit()
 	if inventory != null:
 		inventory.visible = false
 	if EconomyManager.v22_m07_remote:
@@ -1123,6 +1152,10 @@ func _apply_inventory_mode(m: InventoryMode.Mode) -> void:
 	inventory.set_mode(m, zone_open_check.is_valid() and zone_open_check.call())
 	if m == InventoryMode.Mode.ZONE:
 		_refresh_inventory_zone()
+	if m != InventoryMode.Mode.SHELF:
+		_clear_window_limit()
+	elif shelf != null:
+		_remember_window_limit()
 	if m == InventoryMode.Mode.SHELF:
 		_show_inventory_shelf()  # 오른쪽은 선반 그림 (6칸, 거미줄)
 
@@ -1138,7 +1171,7 @@ func _update_inventory() -> void:
 			if m != InventoryMode.Mode.BAG:
 				_apply_inventory_mode(m)
 		InventoryMode.Mode.SHELF:
-			if not EconomyManager.v22_m07_remote and (shelf == null or not _near_inventory_shelf(shelf)):
+			if not EconomyManager.v22_m07_remote and not _within_window_limit():
 				close_inventory()
 		InventoryMode.Mode.ZONE:
 			if not _on_zone():
