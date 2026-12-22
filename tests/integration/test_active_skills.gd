@@ -251,7 +251,7 @@ func test_auto_sort_same_kind_then_empty_slot() -> void:
 	expect(im.carried_ids.size() == 0, "sword and bread both moved (R01: bread goes to an empty slot) (%d left)" % im.carried_ids.size())
 	expect(st.slot_items[1].has(sword.instance_id), "sword joined the sword slot")
 	expect(st.slot_items[0].has(bread.instance_id), "bread went to the first empty slot (priority 4)")
-	expect(room._sort_cd > 39.0, "cooldown 40s started (%.1f)" % room._sort_cd)
+	expect(room._sort_cd > 29.0, "cooldown 30s started (%.1f)" % room._sort_cd)
 	var again = _carry(room, "res://data/items/bread.tres")
 	room.use_active_skill("auto_sort")
 	expect(im.carried_ids.has(again.instance_id), "blocked during cooldown")

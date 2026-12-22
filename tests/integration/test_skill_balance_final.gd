@@ -122,3 +122,76 @@ func test_new_profile_buys_all_and_reloads() -> void:
 	MetaService.points = 20
 	expect(MetaService.reset_skills(20) and MetaService.points == 873, "reset refunds the full 873 SP minus the 20 SP fee (got %d)" % MetaService.points)
 	MetaService.reset_all()
+
+
+## 대표 승인표: 24종의 비용과, 게임이 실제로 읽는 효과 값 (문구가 아니라 함수 결과) 을 레벨마다 대조한다
+func test_approved_costs_and_effects_by_level() -> void:
+	var saved := MetaService.levels.duplicate()
+	var saved_aug := EconomyManager.augments.duplicate()
+	EconomyManager.augments = {}
+	var all := {"dash_recent": true, "quest": true, "sort_fast": true}
+	var flow := DungeonFlow.new()
+	flow.start(1, RandomNumberGenerator.new())
+	var sleep_base := 0.0
+	MetaService.levels = {}
+	sleep_base = flow.sleep_total()
+	var table := {
+		"sp_gain": [[1, 4, 8], func() -> float: return float(MetaService.sp_gain_bonus(1000)) / 10.0, [10, 20, 30]],
+		"speed": [[4, 8, 12], func() -> float: return MetaService.move_bonus() * 100.0, [15, 30, 45]],
+		"dash": [[8, 16], func() -> float: return MetaService.dash_cooldown(), [5, 3]],
+		"pickup_skill": [[4, 8, 12, 16], func() -> float: return (StorageService.pickup_multiplier() - 1.0) * 100.0, [20, 40, 60, 80]],
+		"find_same": [[8, 10, 14], func() -> float: return MetaService.find_same_cooldown(), [30, 20, 10]],
+		"quest_mark": [[16], func() -> float: return float(MetaService.quest_mark_on()), [1]],
+		"light_step": [[8, 12], func() -> float: return MetaService.move_bonus(all) * 1000.0 + MetaService.light_step_seconds(), [202, 203]],
+		"swift_delivery": [[4, 8, 12], func() -> float: return MetaService.move_bonus(all) * 100.0, [10, 20, 30]],
+		"fail_limit": [[8, 16, 24], func() -> float: return MetaService.collapse_drop_ratio() * 100.0, [40, 30, 20]],
+		"time_bonus": [[6, 12, 18], func() -> float: return float(flow.quest_spec()["time_limit"]) - float(flow.config["quest_time_limit_sec"]), [5, 10, 15]],
+		"floor_skill": [[6, 12, 18], func() -> float: return float(DungeonManager.floor_limit() - DungeonManager.FLOOR_OVERFLOW), [5, 10, 15]],
+		"sleep_time": [[4, 8, 12], func() -> float: return flow.sleep_total() - sleep_base, [10, 20, 30]],
+		"boss_time": [[6, 12, 18], func() -> float: return flow.boss_quest_time_limit() - float(flow.config["boss_quest_time_limit_sec"]), [5, 10, 15]],
+		"guard": [[20], func() -> float: return float(MetaService.level("guard")), [1]],
+		"time_stop": [[10, 20, 30], func() -> float: return MetaService.value("time_stop") * 100.0 + DungeonManager.time_stop_cooldown(), [560, 760, 1060]],
+		"bag_skill": [[8, 16, 24], func() -> float: ItemManager.reset_run(); return float(ItemManager.bag_size - CarryRules.BASE_BAG), [2, 4, 6]],
+		"shelf_skill": [[12, 24, 36], func() -> float: return MetaService.value("shelf_skill"), [1, 2, 3]],
+		"slot_skill": [[8, 16, 24], func() -> float: return MetaService.value("slot_skill"), [1, 2, 3]],
+		"sort_master": [[6, 12, 18], func() -> float: return MetaService.move_bonus(all) * 100.0, [10, 20, 30]],
+		"auto_sort": [[8, 12, 16], func() -> float: return MetaService.auto_sort_cooldown(), [30, 20, 10]],
+		"temp_store": [[8, 16, 24], func() -> float: return MetaService.value("temp_store") * 10000.0 + DungeonManager.TEMP_SECONDS * 100.0 + float(MetaService.skill("temp_store")["cooldown"]), [52090, 102090, 152090]],
+		"auto_pick": [[8, 12, 16], func() -> float: return MetaService.auto_pick_count() * 100.0 + MetaService.auto_pick_cooldown(), [230, 320, 410]],
+		"sell_auto": [[10, 20, 30], func() -> float: return float(MetaService.sell_auto_count()), [3, 6, 9]],
+		"reroll_free": [[6, 12, 18], func() -> float: return float(MetaService.free_rerolls()), [1, 2, 3]],
+	}
+	expect(table.size() == 24 and MetaService.SKILLS.size() == 24, "24 skills")
+	var total := 0
+	for id in table:
+		var costs: Array = (MetaService.skill(id)["costs"] as Array).map(func(v) -> int: return int(v))
+		expect(costs == table[id][0], "%s costs %s (got %s)" % [id, table[id][0], costs])
+		expect((MetaService.skill(id)["effects"] as Array).size() == costs.size(), "%s: one effect text per level" % id)
+		for i in costs.size():
+			total += costs[i]
+			MetaService.levels = {id: i + 1}
+			var got: float = (table[id][1] as Callable).call()
+			expect(absf(got - float(table[id][2][i])) < 0.01, "%s lv%d = %s (got %.2f)" % [id, i + 1, table[id][2][i], got])
+	expect(total == 873, "total 873 SP (got %d)" % total)
+	MetaService.levels = saved
+	EconomyManager.augments = saved_aug
+	ItemManager.reset_run()
+
+
+## 시간 정지: 보스전에서는 절반 (10초 → 5초)
+func test_time_stop_is_halved_in_a_boss_battle() -> void:
+	MetaService.levels = {"time_stop": 3}
+	DungeonManager.reset_run()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	DungeonManager.flow.start(1, rng)
+	while not DungeonManager.flow.is_any_boss_battle():
+		DungeonManager.flow.begin_battle()
+		if DungeonManager.flow.is_any_boss_battle():
+			break
+		DungeonManager.flow.finish_battle()
+	DungeonManager.stop_cd = 0.0
+	DungeonManager.stop_left = 0.0
+	expect(DungeonManager.use_time_stop() and is_equal_approx(DungeonManager.stop_left, 5.0) and is_equal_approx(DungeonManager.stop_cd, 60.0), "boss: 5 s stop, 60 s cooldown (%.1f / %.1f)" % [DungeonManager.stop_left, DungeonManager.stop_cd])
+	DungeonManager.reset_run()
+	MetaService.reset_all()

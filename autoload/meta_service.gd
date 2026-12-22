@@ -264,8 +264,10 @@ func has_auto_pick() -> bool:
 	return level("auto_pick") >= 1
 
 
+## values 는 개수라서 쿨타임은 cooldowns 표를 따로 읽는다
 func auto_pick_cooldown() -> float:
-	return value("auto_pick", 30.0)
+	var d: Array = skill("auto_pick").get("cooldowns", [30.0])
+	return float(d[clampi(level("auto_pick"), 1, d.size()) - 1])
 
 
 func auto_pick_count() -> int:
