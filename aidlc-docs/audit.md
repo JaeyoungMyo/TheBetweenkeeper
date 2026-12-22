@@ -7494,3 +7494,12 @@ git diff --check 실행.
 ## HERO-DUNGEON-01-CAMP 공용 야영지 · 상인 연출
 **User Input**: `HERO-DUNGEON-01_CAMP_개발지시서.md` + 승인 PNG 3개 (첨부 ZIP, 대표 재영 2026-12-22 승인). master 병합은 별도 승인.
 **AI Response**: 0.27.0. 휴식 · 상인 판매를 `HeroStage` 야영지로 표시, 사용자 문구 '상인 판매' · '상인 방문'. 작업 브랜치만 push.
+
+## 2026-12-22 TEST-RENEW-STEP01-R01 커버리지 측정 도구 보완
+**User Input**: 중앙 지시서 TEST-RENEW-STEP01-R01 (집계 900 고정 제거, 측정 환경 격리, 도구 검증, Baseline 확정, Windows 이관). master 병합 보류.
+**AI Response**:
+- 측정 진입점을 gdUnit4 래퍼에서 `tests/coverage/coverage_runner.gd` (공식 `run_tests.gd` 상속) 로 교체. 래퍼 · gdUnit4 의존성 제거.
+- 이전 래퍼 방식은 `user://` 를 격리하지 않았음. 새 `tools/coverage.py` 는 실행마다 고유 사본 · user:// 를 쓴다.
+- 간헐 실패 원인: `test_debug_ending_entry.gd::test_bank_does_not_duplicate_codex_endings` 의 run_id (시각 + 난수) 충돌. 3000회 반복 76회 실패 → run_id 증가값으로 수정 후 0회. 단언 · 테스트 수 변경 없음.
+- 이전 보고의 "손상 저장 테스트 실패" 는 잘못된 지목이었음 (ship.sh 가 출력 마지막 40줄만 보여 FAIL 줄이 잘렸음).
+- Windows 실행은 미검증: `tools/coverage/PC_VERIFY.md`.

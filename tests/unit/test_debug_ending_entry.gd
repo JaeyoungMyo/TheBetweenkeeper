@@ -24,8 +24,10 @@ func test_bank_does_not_duplicate_codex_endings() -> void:
 		return
 	var snap := _snapshot()
 	MetaService.codex_endings = []
+	# run_id 는 호출마다 달라야 한다: 같으면 bank 가 중복 정산으로 보고 무시한다 (시각 + 난수는 약 2% 확률로 겹쳤음)
+	var run_id := int(Time.get_unix_time_from_system() * 1000)
 	for id in ["G00", "N00", "H01", "H02", "H03", "H04", "H05"]:
-		var run_id := Time.get_unix_time_from_system() * 1000 + randi() % 1000 + 1
+		run_id += 1
 		MetaService.bank(0, run_id, 0, false, {"endings": [id]})
 		expect(id in MetaService.codex_endings, "debug entry records %s in codex" % id)
 	var before := MetaService.codex_endings.size()
