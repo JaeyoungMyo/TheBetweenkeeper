@@ -1388,6 +1388,9 @@ func _pick_nearest() -> bool:
 func _after_direct_pick(item: ItemInstance, tag: int) -> void:
 	if ItemManager.action_source != "direct":
 		return
+	# D03 이 먼저 보자기를 채운다. 뒤의 일회성 추가 줍기 (O02 · A02 · D07) 는 실제로 주웠을 때만 소모하므로 칸이 없으면 그대로 남는다
+	if EconomyManager.v22_d03_ready and _v22_fill_bag_from_floor() > 0:
+		EconomyManager.v22_d03_ready = false
 	_v22_o02_extra()
 	_v22_a02_extra()
 	_v22_c01_extra(str(item.data.item_id))
@@ -1800,7 +1803,7 @@ func _v22_m06_extra() -> void:
 	_v22_aux_end(prev)
 
 
-## 직접 줍기 뒤 보조 처리: D07 (다음 줍기 충전), M04 (걸으며 줍기), M06, R02 (같은 사고 물건), 마지막에 D03 (남은 칸 채우기)
+## 직접 줍기 뒤 보조 처리: D07 (다음 줍기 충전), M04 (걸으며 줍기), M06, R02 (같은 사고 물건)
 func _v22_after_pick(item: ItemInstance, tag: int) -> void:
 	var E := EconomyManager
 	if not E.v22_mode:
@@ -1813,8 +1816,6 @@ func _v22_after_pick(item: ItemInstance, tag: int) -> void:
 		_v22_m06_extra()
 	if E.augments.has("R02") and tag > 0:
 		_v22_pick_extra(3, func(x: ItemInstance) -> bool: return x.incident_id == tag)
-	if E.v22_d03_ready and _v22_fill_bag_from_floor() > 0:
-		E.v22_d03_ready = false
 
 
 ## D03 업무 복귀: 거리와 관계없이 가까운 바닥 물건부터 보자기가 찰 때까지 줍는다 (주문서 · 요청 보호 물건 제외). 주운 개수

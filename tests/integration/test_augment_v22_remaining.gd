@@ -362,8 +362,8 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 		ItemManager.mark_sold(ItemManager.items[id])
 	var before_pick: int = EconomyManager.v22_counts["pick"]
 	var collected := _pick_batch(12)
-	expect(collected == mini(13, ItemManager.capacity()), "D07 adds six and D03 fills the rest of the bag, took %d" % collected)
-	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and _pick_batch(3) == 1, "auxiliary pickups do not recursively trigger more")
+	expect(collected == mini(13, ItemManager.capacity()) and EconomyManager.v22_d07_pick == 6, "D03 fills first and leaves the unused D07 charge, took %d" % collected)
+	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and _pick_batch(1) == 2 and EconomyManager.v22_d07_pick == 0, "auxiliary pickups are not direct picks and the kept D07 charge works next")
 	_teardown()
 
 

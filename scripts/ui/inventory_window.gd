@@ -123,7 +123,7 @@ func _style(color: Color, margin := 16) -> StyleBoxFlat:
 	return s
 
 
-## P07-R01: 자동 보관 결과 안내 (선반 패널 오른쪽, 입력을 받지 않는다). 새 안내는 이전 것을 대체한다
+## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (선반 패널 오른쪽, 입력을 받지 않는다). 새 안내는 이전 것을 대체한다
 const NOTICE_SECONDS := 2.5
 var _notice: PanelContainer
 var _notice_label: Label

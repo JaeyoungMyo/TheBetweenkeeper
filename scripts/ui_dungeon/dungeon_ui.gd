@@ -433,6 +433,8 @@ func _d02_auto_deliver() -> void:
 			if _express_deliver(id, false):
 				room._fly_icon(item, room.player.bag_world_position(), WorldView.delivery_zone().get_center())
 				room.refresh()
+				if room.inventory_open():
+					room.inventory.show_notice("자동 전달 +1")  # 창이 이동 연출을 가리므로 C07 · O07 과 같은 안내를 쓴다
 			return
 
 
