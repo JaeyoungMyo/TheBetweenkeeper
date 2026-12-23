@@ -142,9 +142,9 @@ func bag_to_shelves(facilities: Array, keep: Callable = Callable()) -> Array:
 
 
 ## [선반, 칸]: 자리 고르기. 1 · 2 는 같은 종류 → 같은 카테고리 칸 (자리 남은 칸), 3 · 4 는 빈칸 (인접 우선, 그다음 아무 빈칸).
-## same_kind_only 면 1 단계만 본다 (지금 게임에서 쓰는 곳은 없다. 옛 A07 경로). 없으면 []
-func _sort_target(facilities: Array, data: ItemData, same_kind_only := false) -> Array:
-	for same_kind in ([true] if same_kind_only else [true, false]):
+## 없으면 []
+func _sort_target(facilities: Array, data: ItemData) -> Array:
+	for same_kind in [true, false]:
 		for facility: FacilityState in facilities:
 			for slot in facility.slot_count:
 				if facility.slot_items[slot].size() >= facility.slot_limit:
@@ -152,8 +152,6 @@ func _sort_target(facilities: Array, data: ItemData, same_kind_only := false) ->
 				var hit := _slot_has_item_kind(facility, slot, data.item_id) if same_kind else _slot_has_category(facility, slot, data.category)
 				if hit:
 					return [facility, slot]
-	if same_kind_only:
-		return []
 	for facility: FacilityState in facilities:
 		for slot in facility.slot_count:
 			if facility.slot_items[slot].is_empty() and _adjacent_to_category(facility, slot, data.category):

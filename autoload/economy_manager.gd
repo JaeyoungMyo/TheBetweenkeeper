@@ -203,7 +203,7 @@ func v22_a02_done() -> void:
 
 ## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다
 var v22_counts := {"pick": 0, "store": 0}
-## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
+## 남은 시간(초)이 있는 효과 (예: A03 콤보, R05 입고 정지). 판 저장에는 v22_run_to_dict 에 적은 것만 남는다
 var v22_timers: Dictionary = {}
 var v22_a02_charge := false
 var v22_clock := 0.0
@@ -787,16 +787,6 @@ func v22_m07_session(facility_id: String) -> bool:
 	return v22_mode and v22_m07_remote and facility_id == v22_m07_shelf
 
 
-## M07: 대상 판정 (원격 창 사용 중에는 만차가 풀려도 유지)
-func v22_m07_applies(facility_id: String) -> bool:
-	if not v22_mode or v22_m07_shelf == "":
-		return false
-	if not v22_m07_remote and ItemManager.has_room():
-		v22_m07_shelf = ""
-		return false
-	return facility_id == v22_m07_shelf
-
-
 ## M07: 원격 창을 닫을 때 한 번 소모한다. 다시 가득 차면 재발동
 func v22_m07_done() -> void:
 	v22_m07_remote = false
@@ -858,11 +848,6 @@ func v22_r06_start() -> bool:
 	return true
 
 
-## V2.2 R06 테스트 · 개발자용 확인: 판당 1회 제한
-func v22_r06_test_state() -> Dictionary:
-	return {"used": v22_r06_used, "active": v22_r06_active, "left": v22_r06_left}
-
-
 ## ---- V2.2 개발자 테스트 (디버그 빌드 전용) ----
 ## 디버그 빌드에서만 켜진다. 세이브 쓰기 · 영구 도감 기록을 건너뛰어 일반 세이브와 영구 데이터를 건드리지 않는다
 
@@ -888,4 +873,6 @@ func debug_v22_clear() -> void:
 	DebugPlay.enter()
 	augments.clear()
 	v22_timers = {}
+	v22_o02_charge = false  # 지운 O02 · A02 의 추가 줍기 준비가 남아 다시 얻었을 때 발동하지 않게 한다
+	v22_a02_charge = false
 	_v22_reset_run_state()

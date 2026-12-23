@@ -81,7 +81,7 @@ func test_a05_triggers_on_eighth_direct_deposit() -> void:
 	room.free()
 
 
-func test_a06_tenth_deposit_arms_a_single_remote_pick() -> void:
+func test_a06_tenth_deposit_starts_the_timed_remote_pick() -> void:
 	_room()
 	ItemManager.bag_size = 12
 	EconomyManager.augments = {"A06": 1, "A03": 1}

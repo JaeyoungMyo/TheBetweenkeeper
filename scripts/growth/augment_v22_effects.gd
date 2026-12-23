@@ -1,6 +1,6 @@
 # 증강 V2.2 효과 처리기 (순수 함수). 보유 ID 와 현재 상태 (ctx)를 받아 보너스 값을 돌려준다.
 # 게임 객체를 직접 건드리지 않는다. 이동 · 줍기 계산에서 호출한다.
-# 구현 상태: 기동 계열 중 M01 · M03 만 구현. 나머지는 IMPLEMENTED 에 없으므로 효과가 0 이다 (보유해도 무효).
+# 구현 상태: 42종 모두 구현 (IMPLEMENTED).
 class_name AugmentV22Effects
 extends RefCounted
 

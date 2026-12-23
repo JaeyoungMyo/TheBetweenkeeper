@@ -182,7 +182,7 @@ func test_d02_d03_real_deliveries_consumption_and_failure() -> void:
 	_teardown()
 
 
-func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
+func test_d04_sorts_at_half_time_and_delivery_does_not_trigger_a07() -> void:
 	_setup()
 	var base_levels := MetaService.levels
 	MetaService.levels = {"auto_pick": 1, "find_same": 1}
@@ -377,7 +377,7 @@ func test_d03_ready_persists_through_sleep_resume() -> void:
 	expect(not EconomyManager.v22_d03_ready and EconomyManager.v22_timers.is_empty(), "old D02 and D03 save values do not trigger the new effects")
 	_teardown()
 
-func test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap() -> void:
+func test_late_delivery_gives_no_d04_sort_and_no_a07_store() -> void:
 	_setup()
 	EconomyManager.augments = {"D04": 1, "A07": 1}
 	var delivered := _carry()

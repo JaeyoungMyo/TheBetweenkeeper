@@ -11,7 +11,7 @@
 |---|---|---|
 | `dungeon-difficulty.md` | 던전 1~10 의 전투, 드랍, 긴급 요청, 긴급 SP, 마을 판매 시간 | `data/dungeons/dungeons.json` |
 | `skill-points.md` | 스킬 비용과 효과, 포인트를 얻는 방법, 실패 한도, 환생 | `data/skills/skills.json` |
-| `augments.md` | 증강 목록, 등급, 값, 증강 가격 | `data/augments/augments.json` |
+| `augments.md` | 옛 증강 (구형 저장 판 전용) 목록, 등급, 값, 가격. 지금의 42종은 공식 기획서 5.3절 | `data/augments/augments.json` |
 | `generate.py` | 위 세 문서를 원본에서 다시 만든다 | - |
 | `persona-rules.md` · `beginner-behavior-rules.md` | 밸런스 시뮬레이션 패르소나 규칙 | `tools/balance/personas.json` 에 같은 값 |
 
@@ -30,11 +30,11 @@
 | 스킬 비용과 효과 | `data/skills/skills.json` | `skills[].costs`, `skills[].desc` |
 | 판 포인트 양 | `data/skills/skills.json` | `point_rules` |
 | 대시 쿨타임 | `data/skills/skills.json` | `dash_cooldown` |
-| 증강 | `data/augments/augments.json` | `max`, `value` |
+| 증강 42종 | `data/augments/augments_v22.json`, `scripts/growth/augment_v22_effects.gd` | `name`, `rarity`, `desc`, 효과 수치 상수 |
 | 마을 판매 시간, 판매 SP | `data/village/village.json` | `sell_sec_per_item`, `sell_min_time`, `sell_items_per_sp` |
-| 증강 가격 | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
+| 옛 증강 가격 (지금의 42종은 무료) | `data/economy/economy.json` | `augment_price_by_rarity`, `augment_reroll_price`, `bag_price_per_slot` |
 | 아이템 분류 | `data/items/*.tres` | `category` |
 | 선반 칸 한도 (개수) | `scripts/storage/slot_rules.gd` | `SLOT_ITEM_LIMIT` |
 | 입고 종류 순서 | `scripts/dungeon/dungeon_rules.gd` | `INTAKE_ORDER` |
 
-현재 판매: 아이템 5개마다 SP 1. 증강 가격 노말 0 · 레어 10 · 에픽 20 SP, 리롤 3 SP. 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
+현재 판매: 아이템 5개마다 SP 1. 증강 선택은 무료, 리롤은 회차마다 최대 2번 3 SP → 6 SP (무료 횟수 먼저). 골드 · EXP 없음, SP 가 유일한 재화. (코드의 `EconomyManager.level` 은 증강 구매 횟수를 세고 HUD 에 Lv 로 표시된다)
