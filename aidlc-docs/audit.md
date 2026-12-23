@@ -7736,3 +7736,7 @@ git diff --check 실행.
 ## 2026-12-23 COVERAGE-IMPROVE-02 사고 태그 및 물건 낙하 검증
 **User Input**: 중앙 지시서 COVERAGE-IMPROVE-02 (대표 재영 승인. 사고 태그 · 보관 물건 낙하 · 회수 검증, 제품 코드 · 도구 · 버전 변경 금지, master 병합 금지).
 **AI Response**: `tests/integration/test_game_over_flow.gd` 에 통합 시나리오 1건 추가 (착수 41fd99d0). verify_all 통과 (일반 995 · 저장 안전 104 · 재시작 6 · 장면 체인 19, 실패 0). 결함 발견 없음. 작업 브랜치만 push.
+
+## 2026-12-23 COVERAGE-IMPROVE-02 master 병합 승인
+**User Input**: "master 병합해줘"
+**AI Response**: `tools/ship.sh --master` 로 병합.
