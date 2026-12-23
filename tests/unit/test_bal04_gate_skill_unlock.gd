@@ -13,7 +13,7 @@ func test_all_27_skills_unlock_and_max_with_topological_order() -> void:
 	var pending: Array = []
 	for s in m.SKILLS:
 		pending.append(str(s["id"]))
-	expect(pending.size() == 24, "24 skills defined (got %d)" % pending.size())
+	expect(pending.size() == 25, "25 skills defined (got %d)" % pending.size())
 	var guard := 0
 	# 선행 스킬이 1레벨 이상이면 해금. 선행이 해금된 스킬부터 최대 레벨까지 구매
 	while not pending.is_empty() and guard < 200:
@@ -41,6 +41,6 @@ func test_all_27_skills_unlock_and_max_with_topological_order() -> void:
 			unlocked += 1
 		if m.level(id) >= (s["costs"] as Array).size():
 			maxed += 1
-	expect(unlocked == 24, "full unlock 24 (got %d)" % unlocked)
-	expect(maxed == 24, "max level 24 (got %d)" % maxed)
+	expect(unlocked == 25, "full unlock 25 (got %d)" % unlocked)
+	expect(maxed == 25, "max level 25 (got %d)" % maxed)
 	m.reset_all()

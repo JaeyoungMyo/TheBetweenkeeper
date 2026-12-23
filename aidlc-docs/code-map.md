@@ -165,3 +165,12 @@
 | 반경 6단계 (90 · 130 · 180 · 230 · 280 · 330 px, 레벨 0~5) · 스킬 id `magic_light` · 레벨 읽기 | `scripts/storage/night_dim.gd` (`LIGHT_RADII`, `MAX_LIGHT_LEVEL`, `LIGHT_SKILL_ID`, `radius_for_level`, `player_radius_px`, `skill_level`) |
 | 반경 변화 반영 (바뀔 때만 크기 · 마스크 갱신) | `scripts/storage/storage_room.gd` `_follow_lights` |
 | 비교 인자 `--light-radius=`, 레벨 확인 `--magic-level=` | `tools/capture_night.gd` |
+
+### STEP04-P04 (0.42.0) 마력 조명 영구 스킬
+| 항목 | 위치 |
+|---|---|
+| 스킬 데이터 (id `magic_light`, sp_gain 선행, (-1,1), 4·8·16·32·64 SP, 130~330px) | `data/skills/skills.json` |
+| 트리 좌표 (108, 330) · 아이콘 번호 20 | `scripts/ui/skill_panel.gd` `POS`, `ICON_NUMBERS` |
+| 아이콘 원본 | `assets/art/icons/skill/node20.png` (+ `.import`) |
+| 반경 연결 (레벨 → 반경) | `scripts/storage/night_dim.gd` `LIGHT_SKILL_ID`, `radius_for_level` |
+| 검수 캡처 | `tools/capture_skill.gd` (스킬 화면), `tools/capture_night.gd --magic-level=N` (실제 구매) |

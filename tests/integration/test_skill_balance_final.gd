@@ -100,7 +100,7 @@ func test_max_speed_does_not_pass_walls_or_shelves() -> void:
 func test_new_profile_buys_all_and_reloads() -> void:
 	MetaService.path = "user://meta_test.cfg"
 	MetaService.reset_all()
-	MetaService.points = 2375
+	MetaService.points = 2499
 	var left := 1
 	while left > 0:
 		left = 0
@@ -111,7 +111,7 @@ func test_new_profile_buys_all_and_reloads() -> void:
 	var sum := 0
 	for s in MetaService.SKILLS:
 		sum += MetaService.level(s["id"])
-	expect(sum == 67 and MetaService.points == 0, "67 levels for exactly 2375 SP (got %d, %d left)" % [sum, MetaService.points])
+	expect(sum == 72 and MetaService.points == 0, "72 levels for exactly 2499 SP (got %d, %d left)" % [sum, MetaService.points])
 	var want := MetaService.levels.duplicate()
 	MetaService.levels = {}
 	MetaService.points = 5
@@ -120,7 +120,7 @@ func test_new_profile_buys_all_and_reloads() -> void:
 	for id in ["auto_sort_cd", "auto_pick_count", "auto_pick_cd"]:
 		expect(MetaService.skill(id).is_empty() and not want.has(id) and not MetaService.codex_skills.has(id), "%s is gone" % id)
 	MetaService.points = 20
-	expect(MetaService.reset_skills(20) and MetaService.points == 2375, "reset refunds the full 2375 SP minus the 20 SP fee (got %d)" % MetaService.points)
+	expect(MetaService.reset_skills(20) and MetaService.points == 2499, "reset refunds the full 2499 SP minus the 20 SP fee (got %d)" % MetaService.points)
 	MetaService.reset_all()
 
 
@@ -160,8 +160,9 @@ func test_approved_costs_and_effects_by_level() -> void:
 		"auto_pick": [[8, 24, 64], func() -> float: return MetaService.auto_pick_count() * 100.0 + MetaService.auto_pick_cooldown(), [230, 320, 410]],
 		"sell_auto": [[10, 40, 120], func() -> float: return float(MetaService.sell_auto_count()), [3, 6, 9]],
 		"reroll_free": [[6, 24, 72], func() -> float: return float(MetaService.free_rerolls()), [1, 2, 3]],
+		"magic_light": [[4, 8, 16, 32, 64], func() -> float: return MetaService.value("magic_light", 90.0), [130, 180, 230, 280, 330]],
 	}
-	expect(table.size() == 24 and MetaService.SKILLS.size() == 24, "24 skills")
+	expect(table.size() == 25 and MetaService.SKILLS.size() == 25, "25 skills")
 	var total := 0
 	for id in table:
 		var costs: Array = (MetaService.skill(id)["costs"] as Array).map(func(v) -> int: return int(v))
@@ -172,7 +173,7 @@ func test_approved_costs_and_effects_by_level() -> void:
 			MetaService.levels = {id: i + 1}
 			var got: float = (table[id][1] as Callable).call()
 			expect(absf(got - float(table[id][2][i])) < 0.01, "%s lv%d = %s (got %.2f)" % [id, i + 1, table[id][2][i], got])
-	expect(total == 2375, "total 2375 SP (got %d)" % total)
+	expect(total == 2499, "total 2499 SP (got %d)" % total)
 	MetaService.levels = saved
 	EconomyManager.augments = saved_aug
 	ItemManager.reset_run()
