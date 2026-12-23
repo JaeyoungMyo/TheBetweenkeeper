@@ -254,4 +254,4 @@ func _delivery_and_storage() -> void:
 	D.quests.quest=q
 	I.floor_into(items[0],st,0)
 	result_drop=room._inventory_drop("bag",{"from":"shelf:0","ids":[items[0].instance_id]})
-	_record("D06_boss_excluded",result_drop["moved"]==1 and items[0].state==ItemInstance.State.CARRIED)
+	_record("D06_boss",result_drop["moved"]==1 and items[0].state==ItemInstance.State.SOLD)

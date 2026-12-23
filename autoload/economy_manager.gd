@@ -208,10 +208,8 @@ var v22_a04_last := ""
 var v22_cd_cut := {}
 ## D03 업무 복귀: 배달 성공으로 준비되고, 다음 직접 줍기에서 1개 이상 더 주우면 소모한다 (누적 없음)
 var v22_d03_ready := false
-var v22_d04_charge := 0
+## D07 단골 용사: 연속 배달 성공 횟수 (실패하면 0)
 var v22_d07_streak := 0
-var v22_d07_pick := 0
-var v22_d07_store := 0
 var v22_a07_charge := false
 var v22_m07_shelf := ""
 ## M07 공간 도약: 원격 창이 열려 있는지 (저장하지 않는다)
@@ -299,20 +297,14 @@ func _v22_store_new(sid: String) -> void:
 		v22_timers["O03"] = 3.0
 
 
-## V2.2: 배달 성공 시 1회 (D03 · D04 · D07 · A07 준비)
-func v22_on_delivery_success(fast: bool) -> void:
+## V2.2: 배달 성공 시 1회 (D03 · A07 준비, D07 연속 성공). D04 는 완료 직후 DungeonUi 가 처리한다
+func v22_on_delivery_success() -> void:
 	if not v22_mode:
 		return
 	if augments.has("D03"):
 		v22_d03_ready = true  # D03 업무 복귀: 다음 직접 줍기 때 보자기를 채운다
-	if augments.has("D04") and fast:
-		v22_d04_charge = 4  # D04 정시 배송: 다음 적재 +4
 	if augments.has("D07"):
 		v22_d07_streak += 1
-		if v22_d07_streak >= 2:
-			v22_d07_streak = 0
-			v22_d07_pick = 6  # D07 단골 용사: 다음 줍기 +6, 다음 적재 +6 (별개 충전)
-			v22_d07_store = 6
 	if augments.has("A07"):
 		v22_a07_charge = true  # A07 아공간 공명: 다음 적재에서 가방 물건 최대 6개
 
@@ -321,6 +313,11 @@ func v22_on_delivery_success(fast: bool) -> void:
 func v22_on_quest_started() -> void:
 	if v22_mode and augments.has("D01"):
 		v22_timers["D01"] = 4.0
+
+
+## D07: 지금 시작하는 요청에 선반에서 자동 전달할 수 있는 개수 (연속 성공 - 1, 상한 없음)
+func v22_d07_allowance() -> int:
+	return maxi(v22_d07_streak - 1, 0) if v22_mode and augments.has("D07") else 0
 
 
 ## V2.2 요청 실패: 연속 배달 기록을 끊는다
@@ -559,10 +556,7 @@ func _v22_reset_run_state() -> void:
 	v22_a04_last = ""
 	v22_cd_cut = {}
 	v22_d03_ready = false
-	v22_d04_charge = 0
 	v22_d07_streak = 0
-	v22_d07_pick = 0
-	v22_d07_store = 0
 	v22_a07_charge = false
 	v22_m07_shelf = ""
 	v22_m07_remote = false
@@ -584,8 +578,7 @@ func v22_run_to_dict() -> Dictionary:
 		"a05_progress": v22_a05_progress, "a05_armed": v22_a05_armed,
 		"a06_progress": v22_a06_progress, "a06_armed": v22_a06_armed,
 		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
-		"d03_ready": v22_d03_ready, "d04_charge": v22_d04_charge,
-		"d07_streak": v22_d07_streak, "d07_pick": v22_d07_pick, "d07_store": v22_d07_store,
+		"d03_ready": v22_d03_ready, "d07_streak": v22_d07_streak,
 		"a07_charge": v22_a07_charge, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
 		"r07_count": v22_r07_count,
@@ -614,10 +607,7 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_a04_last = str(d.get("a04_last", ""))
 	v22_cd_cut = d.get("cd_cut", {})
 	v22_d03_ready = bool(d.get("d03_ready", false))  # 옛 저장의 d02_charge · d02_pending · d03_left 는 읽지 않는다
-	v22_d04_charge = int(d.get("d04_charge", 0))
-	v22_d07_streak = int(d.get("d07_streak", 0))
-	v22_d07_pick = int(d.get("d07_pick", 0))
-	v22_d07_store = int(d.get("d07_store", 0))
+	v22_d07_streak = int(d.get("d07_streak", 0))  # 옛 저장의 d04_charge · d07_pick · d07_store 는 읽지 않는다
 	v22_a07_charge = bool(d.get("a07_charge", false))
 	v22_m07_shelf = str(d.get("m07_shelf", ""))
 	v22_r06_used = bool(d.get("r06_used", false))

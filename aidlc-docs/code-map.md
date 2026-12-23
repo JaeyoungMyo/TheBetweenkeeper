@@ -49,7 +49,7 @@
 
 ## 신호 (DungeonManager → 화면)
 
-`intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`
+`intake_ready` → `_on_intake` · `hero_collapsed` → `_on_hero_collapsed` · `quest_started` / `quest_result` · `quest_opened` → `_on_quest_opened` (증강 D02 · D07 자동 전달) · `boss_started` · `midboss_started` (알림) · `dungeon_completed` (증강 제안) · `village_visit_ready` (마을) · `run_cleared` · `floor_overflow_reached` · `delivery_changed` · `delivery_scattered`
 
 ## 프롤로그 (P-02, 독립 재생기)
 

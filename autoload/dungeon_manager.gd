@@ -20,7 +20,7 @@ signal run_cleared()
 signal dungeon_completed(dungeon_no: int)
 signal delivery_changed()
 signal quest_started()
-## quest_started 를 받은 쪽이 모두 처리한 뒤 1회 (V2.2 D02 자동 전달: 시작과 동시에 완료돼도 신호 순서가 맞게)
+## quest_started 를 받은 쪽이 모두 처리한 뒤 1회 (V2.2 D02 · D07 자동 전달: 시작과 동시에 완료돼도 신호 순서가 맞게)
 signal quest_opened()
 ## 보스전 (던전의 마지막 전투) 이 시작됐다
 signal boss_started()
@@ -490,7 +490,8 @@ func _handle(r: Dictionary) -> void:
 		EconomyManager.stat_add("quest_success")
 		EconomyManager.add_run_sp(int(r["sp"]))
 		var q: Quest = quests.quest
-		EconomyManager.v22_on_delivery_success(q != null and q.remaining >= q.time_limit * 0.5)
+		r["fast"] = q != null and q.remaining >= q.time_limit * 0.5  # V2.2 D04: 제한시간이 절반 이상 남음 (정확히 절반 포함)
+		EconomyManager.v22_on_delivery_success()
 	elif r["result"] == "failed":
 		EconomyManager.stat_add("quest_failed")
 		EconomyManager.v22_on_quest_failed()

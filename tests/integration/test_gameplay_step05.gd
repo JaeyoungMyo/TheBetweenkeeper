@@ -206,7 +206,7 @@ func test_step05_cleanup_scroll_moves_floor_items_only_and_wisdom_pays_exact_sp(
 
 # --- 증강 ---
 
-func test_step05_d06_delivers_only_the_wanted_item_and_not_in_boss_fights() -> void:
+func test_step05_d06_delivers_only_the_wanted_item_even_in_boss_fights() -> void:
 	_setup()
 	EconomyManager.augments = {"D06": 1}
 	var wanted := _shelve(AXE)
@@ -221,10 +221,9 @@ func test_step05_d06_delivers_only_the_wanted_item_and_not_in_boss_fights() -> v
 	DungeonManager.flow.battle_total = 3
 	DungeonManager.flow.battle_index = 3
 	_drop("bag", "shelf:0", wanted)
-	expect(wanted.state == ItemInstance.State.CARRIED and EconomyManager.run_sp == sp, "no express delivery in a boss fight")
-	DungeonManager.flow.battle_index = 1
+	expect(wanted.state == ItemInstance.State.SOLD and not ItemManager.carried_ids.has(wanted.instance_id), "taken out and delivered at once in a boss fight")
 	_drop("bag", "shelf:0", spare)
-	expect(spare.state == ItemInstance.State.SOLD and not ItemManager.carried_ids.has(spare.instance_id), "taken out and delivered at once")
+	expect(spare.state == ItemInstance.State.CARRIED, "a finished request takes nothing more")
 	expect(EconomyManager.run_sp == sp + 3, "request paid once")
 	_teardown()
 

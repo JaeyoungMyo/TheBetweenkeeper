@@ -32,7 +32,7 @@ var zone_open_check: Callable
 var keep_for_quest: Callable
 ## 전달 모드 끌어 놓기 (던전 UI 가 채운다): zone_deliver(ids) -> 넣은 개수, zone_take_back(ids) -> 되찾은 개수
 var zone_deliver: Callable
-var express_deliver: Callable  # V2.2 D06
+var express_deliver: Callable  # V2.2 D06: (아이템, 선반) → 전달 영역으로 바로 보냈으면 true
 var zone_take_back: Callable
 var message: Label
 ## 지속 주문서 효과 아이콘 목록
@@ -1249,13 +1249,14 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 	if target == "bag":
 		if from == "zone":
 			return inventory.mode == InventoryMode.Mode.ZONE and ItemManager.has_room()
-		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and ItemManager.has_room() and data["ids"].any(func(id: int) -> bool: return _take_ok(shelf, ItemManager.items[id]))
+		return from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF and data["ids"].any(func(id: int) -> bool: return _take_ok(shelf, ItemManager.items[id]) and (ItemManager.has_room() or _v22_can_express(ItemManager.items[id])))
 	return false
 
 
 ## 들어갈 수 있는 만큼만 옮긴다. {"moved": 옮긴 개수, "reason": 못 옮긴 이유 (다 옮겼으면 "")}
 func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 	_transfer_counts.clear()
+	_delivered_count = 0
 	var ids: Array = data["ids"]
 	var moved := 0
 	var reason := "내려놓지 못한 아이템이 있어요"
@@ -1320,6 +1321,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			if views.has(e["id"]):
 				views[e["id"]].visible = false  # 튀어 나가는 그림이 땅에 닿으면 보인다
 		_refresh()
+		_flush_transfer_notice()
 		var left := ids.size() - sucked.size() - spat.size()
 		var why: String = r.get("reason", "")
 		return {"moved": sucked.size() + spat.size(), "reason": "전달구역이 닫혀 있어요" if left > 0 else why, "sucked": sucked, "spat": spat}
@@ -1332,9 +1334,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		reason = "보자기가 가득 찼어요"
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
-			if item.state == ItemInstance.State.STORED and _take_ok(shelf, item) and ItemManager.take_out(item, shelf.state):
+			if item.state == ItemInstance.State.STORED and _take_ok(shelf, item) and (_v22_express(item, shelf) or ItemManager.take_out(item, shelf.state)):  # D06 이 먼저, 아니면 보자기로
 				moved += 1
-				_v22_express(item)  # D06
 		if moved > 0:
 			on_take_out_done()
 	_refresh()
@@ -1388,7 +1389,7 @@ func _pick_nearest() -> bool:
 func _after_direct_pick(item: ItemInstance, tag: int) -> void:
 	if ItemManager.action_source != "direct":
 		return
-	# D03 이 먼저 보자기를 채운다. 뒤의 일회성 추가 줍기 (O02 · A02 · D07) 는 실제로 주웠을 때만 소모하므로 칸이 없으면 그대로 남는다
+	# D03 이 먼저 보자기를 채운다. 뒤의 일회성 추가 줍기 (O02 · A02) 는 실제로 주웠을 때만 소모하므로 칸이 없으면 그대로 남는다
 	if EconomyManager.v22_d03_ready and _v22_fill_bag_from_floor() > 0:
 		EconomyManager.v22_d03_ready = false
 	_v22_o02_extra()
@@ -1609,8 +1610,13 @@ func _v22_arrive(s: StorageFacility) -> void:
 		n.queue_free())
 
 
-## P07-R01: 선반창이 연출을 가리므로 자동 보관 결과를 창 안에 알린다 (선반 번호 -> 수량)
-var _transfer_counts := {}
+## 창이 연출을 가리므로 한 번에 일어난 자동 전달 (D02 · D06 · D07) 과 자동 보관 (C07 · O07 · D04) 을 창 안에 함께 알린다
+var _transfer_counts := {}  # 선반 번호 -> 수량
+var _delivered_count := 0
+
+
+func note_delivery() -> void:
+	_delivered_count += 1
 
 
 func _note_transfer(s: StorageFacility) -> void:
@@ -1619,14 +1625,17 @@ func _note_transfer(s: StorageFacility) -> void:
 
 
 func _flush_transfer_notice() -> void:
-	if not _transfer_counts.is_empty() and inventory_open() and inventory.mode == InventoryMode.Mode.SHELF:
+	if inventory_open() and (_delivered_count > 0 or not _transfer_counts.is_empty()):
 		var lines := PackedStringArray()
+		if _delivered_count > 0:
+			lines.append("자동 전달 +%d" % _delivered_count)
 		var numbers := _transfer_counts.keys()
 		numbers.sort()
 		for n: int in numbers:
 			lines.append("선반 %d%s 전송 +%d" % [n, "으로" if n % 10 in [3, 6] else "로", _transfer_counts[n]])
 		inventory.show_notice("\n".join(lines))
 	_transfer_counts.clear()
+	_delivered_count = 0
 
 
 ## P05 C07: 분배된 물건을 직접 보관한 선반 위치에서 실제 배치 선반으로 보낸다
@@ -1639,7 +1648,52 @@ func _v22_show_arrival(id: int, origin: Vector2, fac: FacilityState) -> void:
 			return
 
 
-## 적재 직후 보조 처리: A05 (바닥 정리), C07 (하역장), D04 · D07 · A07 · R05 · R04
+## 플레이어와 가까운 순서의 선반 (선반 외곽까지 거리, 같으면 선반 순서)
+func shelves_by_distance() -> Array:
+	var rows: Array = []
+	for i in shelves.size():
+		rows.append([_distance_to_shelf(player.global_position, shelves[i].bounds()), i])
+	rows.sort()
+	return rows.map(func(r: Array) -> StorageFacility: return shelves[r[1]])
+
+
+## D04 정시 배송: 보자기 물건을 같은 종류가 이미 있는 선반에만 가까운 순서로 넣는다 (거리 · 개수 제한 없음). 넣을 곳이 없으면 보자기에 남는다
+func v22_sort_bag() -> void:
+	var near := shelves_by_distance()
+	var origin := player.bag_world_position()
+	var prev := _v22_aux_begin()
+	for id: int in ItemManager.carried_ids.duplicate():
+		var item: ItemInstance = ItemManager.items[id]
+		if keep_for_quest.is_valid() and keep_for_quest.call(item):
+			continue
+		for s: StorageFacility in near:
+			var slot := _sort_slot(s.state, str(item.data.item_id))
+			if slot >= 0 and ItemManager.place_carried(id, s.state, slot).get("ok", false):
+				_v22_show_arrival(id, origin, s.state)
+				break
+	_v22_aux_end(prev)
+	_refresh()
+
+
+## 같은 종류가 있는 선반에서 넣을 칸: 같은 종류 칸 → 빈칸 → 자리가 남은 칸. 같은 종류가 없거나 자리가 없으면 -1
+func _sort_slot(state: FacilityState, kind: String) -> int:
+	if not _shelf_kinds(state).has(kind):
+		return -1
+	var empty := -1
+	var spare := -1
+	for slot in state.slot_count:
+		if state.slot_items[slot].size() >= state.slot_limit:
+			continue
+		if ItemManager._slot_has_item_kind(state, slot, kind):
+			return slot
+		if empty < 0 and state.slot_items[slot].is_empty():
+			empty = slot
+		if spare < 0:
+			spare = slot
+	return empty if empty >= 0 else spare
+
+
+## 적재 직후 보조 처리: C07 (하역장), A07 · R05 · R04
 func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: bool, incident_tag: int) -> void:
 	if not EconomyManager.v22_mode:
 		return
@@ -1649,12 +1703,6 @@ func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: b
 		_v22_fill_from_bag([st], 3)
 	if E.augments.has("C07") and bag_was_full:
 		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, Callable(), dest.bounds().get_center())
-	if E.v22_d04_charge > 0 and not _v22_fill_from_bag([st], 4).is_empty():
-		E.v22_d04_charge = 0
-	if E.v22_d07_store > 0:
-		var targets := [st] + _v22_states(_v22_nearest_shelves(dest, 1))
-		if not _v22_fill_from_bag(targets, 6).is_empty():
-			E.v22_d07_store = 0
 	if E.v22_a07_charge and _v22_bag_to_matching(6) > 0:
 		E.v22_a07_charge = false
 	if E.augments.has("R04") and incident_tag > 0:
@@ -1687,21 +1735,13 @@ func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
 	return point.distance_to(point.clamp(bounds.position, bounds.end))
 
 
-## D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (보스 · 중간보스 제외). 불가하면 그냥 가방에 둔다
-func _v22_express(item: ItemInstance) -> bool:
-	if not (EconomyManager.v22_mode and EconomyManager.augments.has("D06")) or not express_deliver.is_valid():
-		return false
-	if DungeonManager.flow.is_boss_battle() or DungeonManager.flow.is_midboss_battle():
-		return false
-	var q = EconomyManager.v22_quest()
-	if q == null:
-		return false
-	var kind := QuestRules.line_kind(item.data)
-	var needed := false
-	for l in q.lines:
-		if str(l["item_kind"]) == kind and int(l["delivered"]) < int(l["required"]):
-			needed = true
-	return needed and bool(express_deliver.call(item.instance_id))
+## D06 아공간 택배망: 꺼내는 물건이 지금 요청에 필요하면 보자기를 거치지 않고 전달한다 (보스 · 중간보스 요청 포함)
+func _v22_can_express(item: ItemInstance) -> bool:
+	return EconomyManager.v22_mode and EconomyManager.augments.has("D06") and express_deliver.is_valid() and keep_for_quest.is_valid() and bool(keep_for_quest.call(item))
+
+
+func _v22_express(item: ItemInstance, from: StorageFacility) -> bool:
+	return _v22_can_express(item) and bool(express_deliver.call(item, from))
 
 
 ## R07 재난 복구 매뉴얼: 쓰러진 물건을 직접 주우면 원래 선반 칸으로 (사고당 최대 8개, 빈칸 필요)
@@ -1803,13 +1843,11 @@ func _v22_m06_extra() -> void:
 	_v22_aux_end(prev)
 
 
-## 직접 줍기 뒤 보조 처리: D07 (다음 줍기 충전), M04 (걸으며 줍기), M06, R02 (같은 사고 물건)
+## 직접 줍기 뒤 보조 처리: M04 (걸으며 줍기), M06, R02 (같은 사고 물건)
 func _v22_after_pick(item: ItemInstance, tag: int) -> void:
 	var E := EconomyManager
 	if not E.v22_mode:
 		return
-	if E.v22_d07_pick > 0 and _v22_pick_extra(6) > 0:
-		E.v22_d07_pick = 0
 	if E.augments.has("M04") and E.v22_walking():
 		_v22_pick_extra(2)
 	if E.augments.has("M06"):

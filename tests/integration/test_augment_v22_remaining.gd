@@ -201,7 +201,10 @@ func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
 	var delivery := _carry()
 	_quest()
 	DungeonManager._process(10.0)
-	expect(_deliver(delivery) == 1, "delivery at exact half time")
+	var held := ItemManager.carried_ids.size() - 1
+	var sorted := shelf.state.total_items() + held
+	expect(held > 0 and _deliver(delivery) == 1, "delivery at exact half time")
+	expect(shelf.state.total_items() == sorted and ItemManager.carried_ids.is_empty(), "D04 sorts the whole bag into the shelf that already holds the kind")
 	room.player.position = Vector2(260, 300)
 	var ores: Array[ItemInstance] = []
 	for index in 7:
@@ -209,55 +212,41 @@ func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
 	direct = _carry()
 	var count_before := correct_shelf.state.total_items()
 	_store(direct)
-	expect(shelf.state.total_items() == 6, "D04 adds four on exact half, including matching only if placed by existing order")
+	expect(shelf.state.total_items() == sorted + 1, "D04 leaves no extra storage charge for the next store")
 	expect(correct_shelf.state.total_items() > count_before, "A07 routes carried goods to matching shelf after delivery")
-	expect(EconomyManager.v22_counts["store"] == 2, "neither bonus fires recursively as a direct store")
+	expect(EconomyManager.v22_counts["store"] == 2, "neither D04 nor A07 counts as a direct store")
 	MetaService.levels = base_levels
 	_teardown()
 
 
-func test_d07_streak_break_save_restore_and_independent_rewards() -> void:
+func test_d07_streak_break_save_restore_and_shelf_delivery() -> void:
 	_setup()
 	EconomyManager.augments = {"D07": 1}
 	var delivered := _carry()
 	_quest()
 	_deliver(delivered)
-	room.player.position = Vector2(255, 300)
-	expect(_pick_batch(7) == 1, "one delivery gives no D07 bonus")
+	expect(EconomyManager.v22_d07_streak == 1 and EconomyManager.v22_d07_allowance() == 0, "one delivery gives no automatic delivery")
 	_quest()
 	DungeonManager._process(20.1)
+	expect(EconomyManager.v22_d07_streak == 0, "timeout breaks the streak")
 	var sp := EconomyManager.run_sp
-	for index in 2:
+	for index in 3:
 		room.player.position = Vector2(255, 300)
 		delivered = _carry()
 		_quest()
 		expect(_deliver(delivered) == 1, "consecutive actual deliveries")
-		if index == 0:
-			room.player.position = Vector2(255, 300)
-			expect(_pick_batch(7) == 1, "timeout breaks the previous streak")
-	expect(EconomyManager.run_sp == sp + 6, "delivery SP paid exactly twice")
+	expect(EconomyManager.run_sp == sp + 9, "delivery SP paid exactly three times")
 	SaveService.save_point("village_clear")
 	_resume()
+	expect(EconomyManager.v22_d07_streak == 3, "the streak survives a restore")
 	room.player.position = Vector2(255, 300)
-	expect(_pick_batch(7, false) == 7, "saved D07 pickup charge is restored and gives exactly six extra")
-	var fresh_id: int = ItemManager.carried_ids.back()
-	expect(_pick_batch(7) == 1, "D07 pickup only fires once")
-	var before := 0
-	for target in room.shelves:
-		before += target.state.total_items()
-	var direct: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
-	_store(direct)
-	var after := 0
-	for target in room.shelves:
-		after += target.state.total_items()
-	expect(after == before + 7, "D07 store charge independently adds six")
-	# 저장에서 되살린 가방 아이템 (R3 QA-01) 대신, 방금 주운 아이템으로 두 번째 보관을 시험한다
-	direct = ItemManager.items[fresh_id]
-	_store(direct, 1)
-	var final_count := 0
-	for target in room.shelves:
-		final_count += target.state.total_items()
-	expect(final_count == after + 1, "D07 does not duplicate its storage reward")
+	for index in 4:
+		ItemManager.floor_into(_spawn(), shelf.state, 0)
+	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": QuestRules.line_kind(AXE), "required": 4}], "time_limit": 20.0, "sp": 3})
+	expect(shelf.state.total_items() == 2 and DungeonManager.delivery.items.size() == 2 and DungeonManager.quests.is_active(), "a streak of three sends two shelf items once")
+	expect(_pick_batch(7) == 1, "the old pickup bonus is gone")
+	EconomyManager.v22_run_from_dict({"d04_charge": 4, "d07_streak": 1, "d07_pick": 6, "d07_store": 6})
+	expect(EconomyManager.v22_d07_streak == 1 and EconomyManager.v22_d07_allowance() == 0, "old D04 and D07 charges are ignored and the streak is kept")
 	_teardown()
 
 
@@ -322,7 +311,7 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	var item := _carry()
 	expect(_deliver(item) == 1, "queued request actually completes")
 	room.player.position = Vector2(255, 300)
-	expect(EconomyManager.v22_d07_pick == 0 and _pick_batch(6) >= 7, "previous failed requests neither block the new D03 nor count toward D07")
+	expect(EconomyManager.v22_d07_streak == 1 and _pick_batch(6) >= 7, "previous failed requests break the D07 streak but do not block the new D03")
 	_teardown()
 
 
@@ -362,8 +351,8 @@ func test_boss_and_midboss_use_real_portal_and_simultaneous_rewards() -> void:
 		ItemManager.mark_sold(ItemManager.items[id])
 	var before_pick: int = EconomyManager.v22_counts["pick"]
 	var collected := _pick_batch(12)
-	expect(collected == mini(13, ItemManager.capacity()) and EconomyManager.v22_d07_pick == 6, "D03 fills first and leaves the unused D07 charge, took %d" % collected)
-	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and _pick_batch(1) == 2 and EconomyManager.v22_d07_pick == 0, "auxiliary pickups are not direct picks and the kept D07 charge works next")
+	expect(collected == mini(13, ItemManager.capacity()), "D03 fills the bag, took %d" % collected)
+	expect(EconomyManager.v22_counts["pick"] == before_pick + 1 and EconomyManager.v22_d07_streak == 2 and _pick_batch(1) == 1, "auxiliary pickups are not direct picks and D07 no longer adds pickups")
 	_teardown()
 
 

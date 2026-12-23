@@ -83,17 +83,18 @@ func _run() -> void:
 	target = _spawn(45)
 	_write("C04_SPACE", room._pick_nearest(), "same kind at 45px")
 	_fresh("D04")
-	e.v22_on_delivery_success(true)
+	i.floor_into(_spawn(), shelf.state, 1)
 	var bag: Array[ItemInstance] = []
 	room.player.position = origin + Vector2(0, 32)
 	for n in 6:
 		var item := _spawn()
 		i.try_pick_up(item, item.world_position)
 		bag.append(item)
-	_write("D04", _drop(bag[0]) and shelf.state.total_items() == 5 and e.v22_d04_charge == 0, "delivery hook and actual bonus store")
+	room.v22_sort_bag()
+	_write("D04", shelf.state.total_items() == 7 and i.carried_ids.is_empty(), "whole bag sorted into the matching shelf")
 	_fresh("A07")
 	i.floor_into(_spawn(), shelf.state, 1)
-	e.v22_on_delivery_success(true)
+	e.v22_on_delivery_success()
 	bag.clear()
 	room.player.position = origin + Vector2(0, 32)
 	for n in 8:

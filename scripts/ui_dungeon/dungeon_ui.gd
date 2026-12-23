@@ -109,7 +109,7 @@ func _ready() -> void:
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
-	DungeonManager.quest_opened.connect(_d02_auto_deliver)
+	DungeonManager.quest_opened.connect(_on_quest_opened)
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
@@ -119,7 +119,7 @@ func _ready() -> void:
 	room.zone_click_rect = WorldView.delivery_zone()  # 전달 영역 클릭 (마우스)
 	room.keep_for_quest = Callable(self, "wants_for_quest")
 	room.zone_deliver = Callable(self, "deliver_ids")
-	room.express_deliver = Callable(self, "_express_deliver")
+	room.express_deliver = Callable(self, "_deliver_stored")
 	room.zone_take_back = Callable(self, "take_back_ids")
 
 
@@ -399,45 +399,91 @@ func _deliver_item(id: int) -> void:
 	room.refresh()
 
 
-## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다.
-## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
-## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
-## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
-## V2.2 D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
-func _express_deliver(id: int, close_on_success := true) -> bool:
+## D02: 보자기의 요청 물건 1개를 전달한다 (정산 경로는 전달 영역과 같다). 플레이어가 한 행동이 아니라서 열어 둔 창은 닫지 않는다
+func _express_deliver(id: int) -> bool:
 	if not ItemManager.carried_ids.has(id) or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER:
 		return false
 	var item: ItemInstance = ItemManager.items[id]
 	if not wants_for_quest(item):
 		return false
 	ItemManager.carried_ids.erase(id)
-	var before := _delivery_success_count
-	DungeonManager.put_in_delivery(item)
-	# TUT-PLAY-01-02 T04: 직접 전달로 요청이 성공했고 보자기가 열려 있으면 같은 정책으로 닫는다 (소지품은 그대로)
-	if close_on_success and _delivery_success_count > before and room.inventory_open():
-		room.close_inventory()
-	_layout_delivery()
+	_send_to_zone(item, room.player.bag_world_position())
 	return true
 
 
-## V2.2 D02 선배송: 요청이 시작된 순간 보자기에 든 요청 물건 1개를 전달한다 (요청 줄 순서, 같은 줄이면 보자기 순서).
-## 요청마다 한 번만 불리므로 나중에 주운 물건에는 발동하지 않는다. 플레이어가 한 행동이 아니라서 열어 둔 창은 닫지 않는다
-func _d02_auto_deliver() -> void:
-	if not (EconomyManager.v22_mode and EconomyManager.augments.has("D02")) or not DungeonManager.quests.is_active():
+## D06 · D07: 선반의 요청 물건 1개를 보자기를 거치지 않고 전달한다
+func _deliver_stored(item: ItemInstance, from: StorageFacility, close_on_success := true) -> bool:
+	if item.state != ItemInstance.State.STORED or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not wants_for_quest(item):
+		return false
+	if not from.state.remove(item):
+		return false
+	item.facility_id = ""
+	item.slot_index = -1
+	var before := _delivery_success_count
+	_send_to_zone(item, from.bounds().get_center())
+	# TUT-PLAY-01-02 T04: 직접 꺼내 요청이 성공했고 창이 열려 있으면 닫는다 (D06)
+	if close_on_success and _delivery_success_count > before and room.inventory_open():
+		room.close_inventory()
+	return true
+
+
+## 자동 전달 공용: 실제 전달은 즉시, 이동 그림과 안내 수량은 따로
+func _send_to_zone(item: ItemInstance, from_world: Vector2) -> void:
+	room.note_delivery()
+	room._fly_icon(item, from_world, WorldView.delivery_zone().get_center())
+	DungeonManager.put_in_delivery(item)
+	_layout_delivery()
+	room.refresh()
+
+
+## 요청이 시작된 순간 1회: D02 (보자기 1개) → D07 (선반에서 시작 시점의 연속 성공 - 1 개).
+## 자동 전달로 요청이 끝나면 다음 대기 요청이 곧바로 시작될 수 있으므로, 이 요청 (quest) 에만 전달한다
+func _on_quest_opened() -> void:
+	if not EconomyManager.v22_mode or not DungeonManager.quests.is_active():
 		return
-	for line: Dictionary in DungeonManager.quests.quest.lines:
+	var quest: Quest = DungeonManager.quests.quest
+	var from_shelves := EconomyManager.v22_d07_allowance()  # D02 가 요청을 끝내면 연속 성공이 늘어나므로 먼저 정한다
+	if EconomyManager.augments.has("D02"):
+		_d02_auto_deliver(quest)
+	if from_shelves > 0:
+		_d07_auto_deliver(quest, from_shelves)
+	room._flush_transfer_notice()
+
+
+## 요청 줄 순서, 같은 줄이면 보자기 순서
+func _d02_auto_deliver(quest: Quest) -> void:
+	for line: Dictionary in quest.lines:
 		for id: int in ItemManager.carried_ids:
-			var item: ItemInstance = ItemManager.items[id]
-			if not QuestRules.line_matches(str(line["item_kind"]), item.data):
-				continue
-			if _express_deliver(id, false):
-				room._fly_icon(item, room.player.bag_world_position(), WorldView.delivery_zone().get_center())
-				room.refresh()
-				if room.inventory_open():
-					room.inventory.show_notice("자동 전달 +1")  # 창이 이동 연출을 가리므로 C07 · O07 과 같은 안내를 쓴다
-			return
+			if QuestRules.line_matches(str(line["item_kind"]), ItemManager.items[id].data):
+				_express_deliver(id)
+				return
 
 
+## 요청 줄 순서, 같은 줄이면 가까운 선반부터
+func _d07_auto_deliver(quest: Quest, left: int) -> void:
+	var near: Array = room.shelves_by_distance()
+	for line: Dictionary in quest.lines:
+		while left > 0 and quest.status == Quest.Status.ACTIVE and int(line["delivered"]) < int(line["required"]):
+			var hit := _first_stored(near, str(line["item_kind"]))
+			if hit.is_empty() or not _deliver_stored(hit[0], hit[1], false):
+				break
+			left -= 1
+
+
+## near 순서로 처음 만나는 요청 물건: [아이템, 선반] 또는 []
+func _first_stored(near: Array, kind: String) -> Array:
+	for s: StorageFacility in near:
+		for slot: Array in s.state.slot_items:
+			for id: int in slot:
+				if QuestRules.line_matches(kind, ItemManager.items[id].data):
+					return [ItemManager.items[id], s]
+	return []
+
+
+## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다.
+## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
+## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
+## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
 func deliver_ids(ids: Array) -> Dictionary:
 	var out := {"sucked": [], "spat": [], "reason": ""}
 	var before := _delivery_success_count
@@ -677,6 +723,8 @@ func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		_delivery_success_count += 1
 		room.sp_grant(int(r["sp"]))  # STEP-04: 퀘스트 성공 SP 는 공통 연출 (기존 문구 대체)
+		if r.get("fast", false) and EconomyManager.v22_mode and EconomyManager.augments.has("D04"):
+			room.v22_sort_bag()  # D04 정시 배송: 완료 처리 직후 (다음 요청이 시작되기 전)
 	elif r.get("short", false):
 		room.keeper_say("hero_down")
 	else:
