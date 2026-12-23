@@ -7756,3 +7756,7 @@ git diff --check 실행.
 ## 2026-12-23 CAMP-ATMOSPHERE-01 (STEP01~05-FIX) master 병합 승인
 **User Input**: "master 병합해줘"
 **AI Response**: `tools/ship.sh --master` 로 병합. 미검증 항목 (TEST.md CA-01~05) 과 대표 결정 대기 항목 (조명 밖 아이템 가독성 · 스킬 설명 문구 표시) 은 남아 있음. 캡처 도구 `tools/capture_night.gd` · `tools/capture_skill.gd` 는 포함해 병합.
+
+## 2026-12-23 PLAY-FIX-04 실기 결함 수정 · 조사 (P01~P07 통합 지시서)
+**User Input**: 중앙 지시서 PLAY-FIX-04 통합 최종본 (대표 재영 승인). master 병합 금지, 보고 후 중앙 검토.
+**AI Response**: 0.42.2. P01 · P03 · P05 · P07 수정, P02 는 master 0.42.1 에서 이미 수정됨 (원인 7033b91e, 수정 d4705fe7), P04 조사만 (회복약 채우기가 주문서를 덮어씀), P06 미재현. 테스트 1018 → 1022, 실패 0. master 병합 안 함.

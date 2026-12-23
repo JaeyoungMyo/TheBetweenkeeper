@@ -458,3 +458,42 @@ func test_find_same_outlines_matching_shelf_items() -> void:
 	expect(sh._find_ids.is_empty(), "shelf outline clears")
 	room.free()
 	MetaService.reset_all()
+
+
+# P01 (PLAY-FIX-04): 강조 중인 아이템을 주우면 초록 외곽선이 바로 꺼지고, 아직 안 주운 것은 그대로다
+func test_find_outline_clears_when_the_item_is_picked_up() -> void:
+	var room = _room()
+	await tree.process_frame
+	MetaService.upgrade("dash")
+	MetaService.upgrade("find_same")
+	var im = tree.root.get_node("ItemManager")
+	room._intake_first_item()
+	var held = room.tutorial_items[0]
+	im.try_pick_up(held, held.world_position)
+	var data = load("res://data/items/%s.tres" % held.data.item_id)
+	var taken = room.add_item(data, Vector2(560, 420))
+	var left = room.add_item(data, Vector2(700, 420))
+	room.find_same()
+	expect(room.views[taken.instance_id].find_outline and room.views[left.instance_id].find_outline, "both floor items are outlined")
+	expect(im.try_pick_up(taken, taken.world_position), "outlined item is picked up")
+	expect(not room.views[taken.instance_id].find_outline, "picked item loses the green outline at once")
+	expect(room.views[left.instance_id].find_outline, "item still on the floor keeps the outline")
+	expect(room._find_views.size() == 1, "only the floor item stays tracked")
+	room.free()
+	MetaService.reset_all()
+
+
+# P03 (PLAY-FIX-04): 증강 제안 창은 열려 있는 동안 스킬 HUD 보다 앞이고, 닫히면 원래 층으로 돌아간다
+func test_augment_offer_is_drawn_above_the_skill_bar() -> void:
+	var room = _room()
+	await tree.process_frame
+	var pause = room.get_node("PauseMenu")
+	var normal: int = room.growth.layer
+	room.growth.open()
+	expect(room.growth.layer > room._skill_layer.layer, "offer layer is above the skill HUD")
+	expect(room.growth.layer < pause.layer, "pause menu stays above the offer")
+	room.growth.close()
+	expect(room.growth.layer == normal, "layer returns after closing")
+	tree.paused = false
+	room.free()
+	MetaService.reset_all()

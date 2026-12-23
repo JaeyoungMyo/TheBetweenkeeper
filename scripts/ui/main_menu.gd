@@ -18,6 +18,12 @@ const ITEM_BOTTOM := [209, 281, 349, 412, 476, 536, 604]
 const BUTTON_CENTER_Y := [179, 253, 322, 388, 451, 512, 577]
 const LOGO_RECT := Rect2(408, 0, 464, 142)
 const MENU_FADE_DURATION := 0.4
+## P05 (PLAY-FIX-04): 엔딩에서 돌아온 직후의 잔류 · 연타 입력 (Enter · Space · 왼쪽 클릭) 은 버린다.
+## 이 시간 동안 입력이 없어야 풀린다 (계속 누르거나 연타하면 그때마다 다시 잰다)
+const RETURN_QUIET_MSEC := 400
+## 다음 메뉴 진입에서 입력 보호를 건다 (엔딩 화면이 켠다)
+static var guard_next_entry := false
+var _guard_until := 0
 
 var _layout := Control.new()
 var _logo: TextureRect
@@ -29,6 +35,9 @@ var _tutorial_button: Row
 
 func _ready() -> void:
 	DebugPlay.end()  # 메인 메뉴로 돌아오면 디버그 테스트 상태를 버리고 일반 데이터를 쓴다
+	if guard_next_entry:
+		guard_next_entry = false
+		_guard_until = Time.get_ticks_msec() + RETURN_QUIET_MSEC
 	call_deferred("_restore_codex_return")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_layout)
@@ -53,6 +62,21 @@ func _ready() -> void:
 	tree_exiting.connect(func() -> void: SettingsService.changed.disconnect(_refresh_texts))
 	var first := 1 if _rows[0].disabled else 0
 	_rows[first].call_deferred("grab_focus")
+
+
+func _input(event: InputEvent) -> void:
+	if _guard_until == 0:
+		return
+	var accept: bool = event.is_action("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)
+	if not accept:
+		return
+	var now := Time.get_ticks_msec()
+	if now >= _guard_until:
+		_guard_until = 0
+		return
+	if event.is_pressed():
+		_guard_until = now + RETURN_QUIET_MSEC
+	get_viewport().set_input_as_handled()
 
 
 func _fit_layout() -> void:

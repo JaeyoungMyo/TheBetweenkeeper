@@ -252,6 +252,7 @@ func _leave() -> void:
 
 
 func _go_menu() -> void:
+	load("res://scripts/ui/main_menu.gd").guard_next_entry = true  # P05: 남은 연타가 새 게임을 시작하지 않게
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 

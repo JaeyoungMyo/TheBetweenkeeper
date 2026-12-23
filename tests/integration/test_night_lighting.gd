@@ -46,7 +46,10 @@ func test_def01_last_request_gold_portal_is_drawn_above_the_delivery_zone() -> v
 	await tree.process_frame
 	expect(room.last_request._pod != null and room.last_request._pod.visible, "gold portal exists")
 	expect(_above(room.last_request._pod, ui._zone_floor), "gold portal is not hidden by the delivery zone floor")
+	# P07 (PLAY-FIX-04): 일반 전달 영역 그림은 마지막 요청 동안 숨고, 끄면 돌아온다
+	expect(not ui._zone_floor.visible and not ui._zone_glow.visible, "normal delivery art is hidden around the gold portal")
 	room.exit_last_request()
+	expect(ui._zone_floor.visible, "normal delivery art returns")
 	room.free()
 
 

@@ -28,6 +28,9 @@ signal opened
 signal closed
 ## 제안을 Esc 로 넘긴 프레임 (같은 Esc 로 일시정지 메뉴가 함께 열리지 않도록 pause_menu 가 본다)
 static var closed_by_esc_frame := -1
+## P03 (PLAY-FIX-04): 제안 창이 열려 있는 동안만 액티브 스킬 HUD (StorageRoom ActiveSkillLayer = 3) 보다 앞에 그린다. 일시정지 (7) 보다는 아래
+const HUD_LAYER := 2
+const OFFER_LAYER := 4
 ## 키보드 선택: ←→ 로 카드를 옮기고 Enter 로 그 카드를 산다 (강조는 카드 자체)
 var _sel := 0
 var _cards: Array = []
@@ -40,7 +43,7 @@ var _skip_armed := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 2
+	layer = HUD_LAYER
 	hud.visible = false  # SP 표시는 화면 위에 두지 않는다 (던전 끝 증강 창에서 SP 를 본다)
 	add_child(hud)
 	# 화면 가운데 (맵 중간)에 놓는다
@@ -182,6 +185,7 @@ func open() -> void:
 	_rebuild()
 	if _showing_v22:
 		_set_dungeon_progress_visible(false)
+	layer = OFFER_LAYER
 	panel.show()
 	get_tree().paused = true
 	opened.emit()
@@ -191,6 +195,7 @@ func close() -> void:
 	_open = false
 	any_open = false
 	panel.hide()
+	layer = HUD_LAYER
 	if _showing_v22:
 		_set_dungeon_progress_visible(true)
 	if not _pause_menu_open():
