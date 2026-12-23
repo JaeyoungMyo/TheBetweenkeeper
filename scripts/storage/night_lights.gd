@@ -14,8 +14,9 @@ static var _tex: Texture2D = null
 static func texture() -> Texture2D:
 	if _tex == null:
 		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.4, 0.7, 1.0])
-		g.colors = PackedColorArray([Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.7), Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.0)])
+		# 중심 평탄 (0~0.55 는 완전 복원), 바깥으로 부드럽게 0 까지 (관리인 · 선반 중심부가 평상시 밝기에 가깝게)
+		g.offsets = PackedFloat32Array([0.0, 0.55, 0.8, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.97), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.0)])
 		var t := GradientTexture2D.new()
 		t.gradient = g
 		t.fill = GradientTexture2D.FILL_RADIAL
