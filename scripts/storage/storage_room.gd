@@ -226,6 +226,44 @@ func _update_a03_ring() -> void:
 		_a03_ring.queue_redraw()
 
 
+## A06 마법 도서관: 원격 줍기 중 관리인을 감싸는 작은 마법진과 남은 시간 (범위 표시가 아니다). 입력을 받지 않는다
+const A06_COLOR := Color(0.8, 0.45, 1.0)
+const A06_RADIUS := 44.0
+const A06_CENTER := Vector2(0, -27)  # 관리인 몸 가운데 (원점은 발)
+var _a06_ring: Node2D
+
+
+func _build_a06_ring() -> void:
+	_a06_ring = Node2D.new()
+	_a06_ring.visible = false
+	_a06_ring.draw.connect(func() -> void:
+		_draw_magic_circle(_a06_ring, A06_RADIUS - 6.0, Color(A06_COLOR, 0.6), EconomyManager.v22_a06_frac() * TAU)
+		_a06_ring.draw_arc(Vector2.ZERO, A06_RADIUS, 0.0, TAU, 48, Color(A06_COLOR, 0.3), 1.5, true)
+		_a06_ring.draw_arc(Vector2.ZERO, A06_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * EconomyManager.v22_a06_frac(), 48, Color(A06_COLOR, 0.95), 3.0, true))
+	add_child(_a06_ring)
+
+
+func _update_a06_ring() -> void:
+	if _a06_ring == null:
+		return
+	_a06_ring.visible = EconomyManager.v22_a06_frac() > 0.0
+	if _a06_ring.visible:
+		_a06_ring.position = player.position + A06_CENTER
+		_a06_ring.queue_redraw()
+
+
+## 마법진 그림 (A05 · A06 · A07): 옅은 원판 + 이중 원 + 육각별
+func _draw_magic_circle(n: Node2D, radius: float, c: Color, turn := 0.0) -> void:
+	n.draw_circle(Vector2.ZERO, radius, Color(c, c.a * 0.25))
+	n.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, c, 2.0, true)
+	n.draw_arc(Vector2.ZERO, radius * 0.82, 0.0, TAU, 48, c, 1.0, true)
+	for k in 2:
+		var pts := PackedVector2Array()
+		for i in 4:
+			pts.append(Vector2.from_angle(turn - PI / 2.0 + k * PI + i * TAU / 3.0) * radius * 0.82)
+		n.draw_polyline(pts, c, 1.5, true)
+
+
 func _initial_shelf_count() -> int:
 	return START_SHELVES + skill_shelves()
 
@@ -393,6 +431,7 @@ func _build_ui() -> void:
 	dungeon.name = "DungeonUi"
 	dungeon.room = self
 	add_child(dungeon)
+	_build_a06_ring()
 	_build_a03_ring()  # 전달 영역 깔개 다음에 넣어야 가려지지 않는다. 바닥 물건은 이 뒤에 들어와 원 위에 그려진다
 	SaveService.shelves_provider = Callable(self, "_capture_shelves")
 	var pause := PauseMenu.new()
@@ -555,6 +594,7 @@ func _update_shake(d: float) -> void:
 func _process(_d: float) -> void:
 	_keeper_tick()
 	_update_a03_ring()
+	_update_a06_ring()
 	if last_request != null and last_request.active:
 		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
 		_last_request_tick()
@@ -612,6 +652,8 @@ func use_active_skill(id: String) -> void:
 	EconomyManager.v22_a02_arm()
 	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
+	if id != "dash" and EconomyManager.v22_a07_on_cast():
+		_v22_a07_resonate()
 
 
 func _cast_active_skill(id: String) -> bool:
@@ -1088,7 +1130,7 @@ func _click_pick(item: ItemInstance) -> void:
 		return
 	if _v22_try_restore(item):
 		return
-	if EconomyManager.v22_a06_armed and _v22_remote_pick(item):
+	if EconomyManager.v22_a06_frac() > 0.0 and _v22_remote_pick(item):
 		_after_direct_pick(item, item.incident_id)
 		return
 	if not ItemManager.has_room() and _v22_direct_ship(item):
@@ -1567,21 +1609,6 @@ func _v22_fill_from_bag(targets: Array, n: int, pred: Callable = Callable(), ori
 	return placed
 
 
-## 가방 물건을 같은 품목이 있는 선반에만 최대 limit 개 넣는다 (A07). 넣은 개수
-func _v22_bag_to_matching(limit: int) -> int:
-	var n := 0
-	var prev := _v22_aux_begin()
-	var states := _v22_states(shelves)
-	for id in ItemManager.carried_ids.duplicate():
-		if n >= limit:
-			break
-		var target: Array = ItemManager._sort_target(states, ItemManager.items[id].data, true)
-		if not target.is_empty() and ItemManager.place_carried(id, target[0], target[1]).get("ok", false):
-			n += 1
-	_v22_aux_end(prev)
-	return n
-
-
 ## 선반 가까운 순 (자기 제외) 최대 count 곳
 func _v22_nearest_shelves(from_shelf: StorageFacility, count: int) -> Array:
 	var others: Array = []
@@ -1615,21 +1642,29 @@ func _v22_o07_alt(item: ItemInstance, from_shelf: StorageFacility) -> Array:
 
 
 ## P05 연출: 도착 선반 외곽선을 0.3초 강조한다. 같은 선반은 기존 강조를 대체해 중복 누적하지 않는다 (판정과 무관)
+## magic: 외곽선 대신 보라색 마법진이 두 번 깜빡인다 (A05 · A07)
 var _arrive_flash := {}
 
 
-func _v22_arrive(s: StorageFacility) -> void:
-	var id := s.state.facility_id
+func _v22_arrive(s: StorageFacility, magic := false) -> void:
+	var id := s.state.facility_id + ("_magic" if magic else "")
 	if _arrive_flash.has(id) and is_instance_valid(_arrive_flash[id]):
 		_arrive_flash[id].queue_free()
 	var n := Node2D.new()
 	n.z_index = 19
 	var b := s.bounds()
 	var r := Rect2(to_local(b.position), b.size)
-	n.draw.connect(func() -> void: n.draw_rect(r.grow(2.0), Color(1.0, 0.87, 0.53, 0.9), false, 2.0))
+	if magic:
+		n.position = r.get_center()
+		n.draw.connect(func() -> void: _draw_magic_circle(n, r.size.y * 0.55, Color(A06_COLOR, 0.95)))
+	else:
+		n.draw.connect(func() -> void: n.draw_rect(r.grow(2.0), Color(1.0, 0.87, 0.53, 0.9), false, 2.0))
 	add_child(n)
 	_arrive_flash[id] = n
 	var tw := n.create_tween()
+	if magic:
+		tw.tween_property(n, "modulate:a", 0.2, 0.25)
+		tw.tween_property(n, "modulate:a", 1.0, 0.15)
 	tw.tween_property(n, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(func() -> void:
 		if _arrive_flash.get(id) == n:
@@ -1637,7 +1672,7 @@ func _v22_arrive(s: StorageFacility) -> void:
 		n.queue_free())
 
 
-## 창이 연출을 가리므로 한 번에 일어난 자동 전달 (D02 · D06 · D07) 과 자동 보관 (C07 · O07 · D04) 을 창 안에 함께 알린다
+## 창이 연출을 가리므로 한 번에 일어난 자동 전달 (D02 · D06 · D07) 과 자동 보관 (C07 · O07 · D04 · A05 · A07) 을 창 안에 함께 알린다
 var _transfer_counts := {}  # 선반 번호 -> 수량
 var _delivered_count := 0
 
@@ -1666,20 +1701,20 @@ func _flush_transfer_notice() -> void:
 
 
 ## P05 C07: 분배된 물건을 직접 보관한 선반 위치에서 실제 배치 선반으로 보낸다
-func _v22_show_arrival(id: int, origin: Vector2, fac: FacilityState) -> void:
+func _v22_show_arrival(id: int, origin: Vector2, fac: FacilityState, magic := false) -> void:
 	for s: StorageFacility in shelves:
 		if s.state == fac:
 			_fly_icon(ItemManager.items[id], origin, s.bounds().get_center())
-			_v22_arrive(s)
+			_v22_arrive(s, magic)
 			_note_transfer(s)
 			return
 
 
-## 플레이어와 가까운 순서의 선반 (선반 외곽까지 거리, 같으면 선반 순서)
-func shelves_by_distance() -> Array:
+## from (기본: 플레이어) 과 가까운 순서의 선반 (선반 외곽까지 거리, 같으면 선반 순서)
+func shelves_by_distance(from := player.global_position) -> Array:
 	var rows: Array = []
 	for i in shelves.size():
-		rows.append([_distance_to_shelf(player.global_position, shelves[i].bounds()), i])
+		rows.append([_distance_to_shelf(from, shelves[i].bounds()), i])
 	rows.sort()
 	return rows.map(func(r: Array) -> StorageFacility: return shelves[r[1]])
 
@@ -1702,7 +1737,7 @@ func v22_sort_bag() -> void:
 	_refresh()
 
 
-## D04 전용: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
+## D04 · A05 · A07: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
 func _sort_slot(state: FacilityState, kind: String) -> int:
 	if not _shelf_kinds(state).has(kind):
 		return -1
@@ -1717,7 +1752,7 @@ func _sort_slot(state: FacilityState, kind: String) -> int:
 	return empty
 
 
-## 적재 직후 보조 처리: C07 (하역장), A07 · R05 · R04
+## 적재 직후 보조 처리: C07 (하역장), R05 · R04
 func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: bool, incident_tag: int) -> void:
 	if not EconomyManager.v22_mode:
 		return
@@ -1727,32 +1762,63 @@ func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: b
 		_v22_fill_from_bag([st], 3)
 	if E.augments.has("C07") and bag_was_full:
 		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, Callable(), dest.bounds().get_center())
-	if E.v22_a07_charge and _v22_bag_to_matching(6) > 0:
-		E.v22_a07_charge = false
 	if E.augments.has("R04") and incident_tag > 0:
 		for pid in _v22_fill_from_bag([st], 3, func(x: ItemInstance) -> bool: return x.incident_id == incident_tag):
 			ItemManager.items[pid].incident_id = 0
 
 
-## A05 마법진 각인: 8번째 신규 적재 뒤 (대기 중이면 다음 직접 적재까지 보존), 선반 주변 바닥 물건을 최대 3개 정리
-func _v22_a05_extra(dest: StorageFacility) -> void:
-	if not (EconomyManager.v22_mode and EconomyManager.v22_a05_armed):
-		return
-	var bounds := dest.bounds()
-	var cands: Array = []
+## A05 · A07 이 자동으로 보관할 수 있는 바닥 물건 (주문서 · 요청에 필요한 물건 제외)
+func _v22_storable_floor_items() -> Array:
+	var out: Array = []
 	for v: ItemView in views.values():
 		var it: ItemInstance = v.item
-		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it) and _distance_to_shelf(it.world_position, bounds) <= StorageService.PICKUP_RANGE:
-			cands.append(it)
+		if it.state != ItemInstance.State.INCOMING or it.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
+			continue
+		if DungeonManager.is_protected(it) or (keep_for_quest.is_valid() and keep_for_quest.call(it)):
+			continue
+		out.append(it)
+	return out
+
+
+## 바닥 물건을 targets 순서로 보아 같은 종류가 있는 첫 선반에 바로 보관한다. 못 넣으면 바닥에 그대로 둔다
+func _v22_floor_to_shelf(item: ItemInstance, targets: Array) -> bool:
+	var from := item.world_position
+	var prev := _v22_aux_begin()
+	var ok := false
+	for s: StorageFacility in targets:
+		var slot := _sort_slot(s.state, str(item.data.item_id))
+		if slot >= 0 and ItemManager.floor_into(item, s.state, slot):
+			item.incident_id = 0
+			_v22_show_arrival(item.instance_id, from, s.state, true)
+			ok = true
+			break
+	_v22_aux_end(prev)
+	return ok
+
+
+## A05 마법진 각인: 8번째 신규 적재 직후, 그 선반에 있는 종류의 바닥 물건을 선반과 가까운 것부터 들어갈 만큼 보관한다 (거리 제한 없음)
+func _v22_a05_extra(dest: StorageFacility) -> void:
+	if not EconomyManager.v22_a05_fire:
+		return
+	EconomyManager.v22_a05_fire = false
+	var bounds := dest.bounds()
+	var cands := _v22_storable_floor_items()
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _distance_to_shelf(a.world_position, bounds) < _distance_to_shelf(b.world_position, bounds))
+	for it: ItemInstance in cands:
+		_v22_floor_to_shelf(it, [dest])
+
+
+## A07 아공간 공명: 먼저 생긴 바닥 물건부터 최대 10개를 같은 종류가 있는 선반 (물건과 가까운 순) 에 보관한다. 보자기는 건드리지 않는다
+func _v22_a07_resonate() -> void:
+	var cands := _v22_storable_floor_items()
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.instance_id < b.instance_id)
 	var n := 0
 	for it: ItemInstance in cands:
-		if n >= 3:
+		if n >= 10:
 			break
-		if _v22_place_in_targets(it.instance_id, [dest.state]):
+		if _v22_floor_to_shelf(it, shelves_by_distance(it.world_position)):
 			n += 1
-	if n > 0:
-		EconomyManager.v22_a05_armed = false
+	_flush_transfer_notice()
 
 
 func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
@@ -1816,29 +1882,14 @@ func _v22_direct_ship(item: ItemInstance) -> bool:
 	return false
 
 
-## A06 마법 도서관: 클릭한 품목만 최대 6개 (거리 무관, 여유 칸 준수). 성공하면 충전 소모
+## A06 마법 도서관: 활성 중 클릭한 바닥 물건 1개를 거리와 관계없이 줍는다 (빈칸 · 요청 보호 조건은 그대로)
 func _v22_remote_pick(item: ItemInstance) -> bool:
-	if item.state != ItemInstance.State.INCOMING or item.data.item_id == ScrollEffects.SCROLL_ITEM_ID or not ItemManager.has_room() or DungeonManager.is_protected(item):
+	if item.state != ItemInstance.State.INCOMING or DungeonManager.is_protected(item):
 		return false
-	if not ItemManager.try_pick_up(item, item.world_position):
+	var from := item.world_position
+	if not ItemManager.try_pick_up(item, from):
 		return false
-	EconomyManager.v22_a06_armed = false
-	var origin := item.world_position
-	var kind := str(item.data.item_id)
-	var cands: Array = []
-	for v: ItemView in views.values():
-		var it: ItemInstance = v.item
-		if it.state == ItemInstance.State.INCOMING and str(it.data.item_id) == kind and not DungeonManager.is_protected(it):
-			cands.append(it)
-	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(origin) < b.world_position.distance_to(origin))
-	var source := _v22_aux_begin()
-	var count := 1
-	for it: ItemInstance in cands:
-		if count >= 6 or not ItemManager.has_room():
-			break
-		if ItemManager.try_pick_up(it, it.world_position):
-			count += 1
-	_v22_aux_end(source)
+	_fly_icon(item, from, player.bag_world_position())
 	return true
 
 
@@ -2047,6 +2098,7 @@ func _on_inventory_reason(text: String) -> void:
 func _on_state_changed(id: int, _state: int) -> void:
 	if views.has(id):
 		views[id].sync()
+	EconomyManager.v22_a06_check_full()
 	_refresh()
 
 

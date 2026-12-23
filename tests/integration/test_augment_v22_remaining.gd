@@ -195,7 +195,7 @@ func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
 	expect(room._find_cd > 0.0 and room._find_views.any(func(view): return view.item == twin), "actual spell succeeds and highlights a matching floor item")
 	for index in 3:
 		_carry()
-	expect(_store(direct) == 1 and shelf.state.total_items() == 1, "successful and failed casts do not arm A07")
+	expect(_store(direct) == 1 and shelf.state.total_items() == 1, "one successful cast does not trigger A07")
 	var correct_shelf: StorageFacility = room.shelves[1]
 	ItemManager.floor_into(_spawn(ORE), correct_shelf.state, 0)
 	var delivery := _carry()
@@ -213,7 +213,7 @@ func test_d04_time_boundary_and_a07_delivery_trigger() -> void:
 	var count_before := correct_shelf.state.total_items()
 	_store(direct)
 	expect(shelf.state.total_items() == sorted + 1, "D04 leaves no extra storage charge for the next store")
-	expect(correct_shelf.state.total_items() > count_before, "A07 routes carried goods to matching shelf after delivery")
+	expect(correct_shelf.state.total_items() == count_before and EconomyManager.v22_a07_casts == 1, "delivery no longer triggers A07 and only the successful cast counts")
 	expect(EconomyManager.v22_counts["store"] == 2, "neither D04 nor A07 counts as a direct store")
 	MetaService.levels = base_levels
 	_teardown()
@@ -394,9 +394,9 @@ func test_late_delivery_does_not_give_d04_and_a07_has_six_item_cap() -> void:
 	for i in 8:
 		_carry(ORE)
 	expect(_store(direct) == 1 and shelf.state.total_items() == 1, "late delivery does not give D04")
-	expect(other_shelf.state.total_items() == 8 and ItemManager.carried_ids.size() == 2, "saved A07 charge places up to six matching items")
+	expect(other_shelf.state.total_items() == 2 and ItemManager.carried_ids.size() == 8, "delivery no longer gives A07 a bonus store")
 	direct = ItemManager.items[ItemManager.carried_ids[0]]
-	expect(_store(direct, 1) == 1 and other_shelf.state.total_items() == 8, "A07 add-on only triggers once")
+	expect(_store(direct, 1) == 1 and other_shelf.state.total_items() == 2, "later stores get no A07 add-on either")
 	_teardown()
 
 

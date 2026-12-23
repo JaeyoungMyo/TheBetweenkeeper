@@ -86,10 +86,10 @@ func _run() -> void:
 	room._click_pick(nearby[0])
 	_record("A03_success_refreshes",E.v22_timers["A03"] == 3.0 and E.v22_counts["pick"]==1)
 	_fresh({"A06":1,"A03":1})
-	E.v22_a06_armed = true
+	E.v22_timers["A06"] = 5.0
 	clickset = _spawn(8,Vector2(140,0))
 	room._click_pick(clickset[0])
-	_record("A06",I.carried_ids.size()==6 and not E.v22_a06_armed, "direct count=%d" % E.v22_counts["pick"])
+	_record("A06",I.carried_ids.size()==1 and E.v22_timers.has("A06"), "direct count=%d" % E.v22_counts["pick"])
 	_record("A06_a03_aux_recharge",not E.v22_timers.has("A03"), "combo=%s direct count=%d" % [E.v22_timers.has("A03"),E.v22_counts["pick"]])
 	_fresh({"M07":1})
 	I.bag_size=2
@@ -225,7 +225,7 @@ func _delivery_and_storage() -> void:
 		print("A05 floor dist ", near_item.world_position.distance_to(origin))
 	I.try_pick_up(items[7],items[7].world_position)
 	result_drop = room._inventory_drop("shelf:1",{"from":"bag","ids":[items[7].instance_id]})
-	_record("A05",result_drop["moved"]==1 and st.total_items()==11 and not E.v22_a05_armed and E.v22_counts["store"]==8,"stored=%d" % st.total_items())
+	_record("A05",result_drop["moved"]==1 and st.total_items()==12 and E.v22_a05_progress==0 and E.v22_counts["store"]==8,"stored=%d" % st.total_items())
 	_fresh({"D05":1,"D06":1,"R03":1})
 	D.start_dungeon(2)
 	D.flow.battle_index=1

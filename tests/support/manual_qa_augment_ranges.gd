@@ -94,13 +94,11 @@ func _run() -> void:
 	_write("D04", shelf.state.total_items() == 7 and i.carried_ids.is_empty(), "whole bag sorted into the matching shelf")
 	_fresh("A07")
 	i.floor_into(_spawn(), shelf.state, 1)
-	e.v22_on_delivery_success()
-	bag.clear()
-	room.player.position = origin + Vector2(0, 32)
-	for n in 8:
-		var item := _spawn()
-		i.try_pick_up(item, item.world_position)
-		bag.append(item)
-	_write("A07", _drop(bag[0]) and shelf.state.total_items() == 8 and not e.v22_a07_charge, "delivery hook and actual bonus store")
+	for n in 12:
+		_spawn()
+	for n in 5:
+		if e.v22_a07_on_cast():
+			room._v22_a07_resonate()
+	_write("A07", shelf.state.total_items() == 11 and i.carried_ids.is_empty() and e.v22_a07_casts == 0, "fifth cast stores ten floor items")
 	room.free()
 	quit(0 if failures == 0 else 1)

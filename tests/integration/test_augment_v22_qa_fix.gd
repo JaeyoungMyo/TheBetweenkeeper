@@ -89,13 +89,13 @@ func test_a06_auxiliary_pickups_do_not_charge_a03() -> void:
 	_clear_floor(room)
 	ItemManager.bag_size = 12
 	EconomyManager.augments = {"A03": 1, "A06": 1}
-	EconomyManager.v22_a06_armed = true
+	EconomyManager.v22_timers["A06"] = 5.0
 	var first: ItemInstance = room.add_item(ITEM, room.player.position + Vector2(140, 0))
 	for index in 7:
 		room.add_item(ITEM, first.world_position)
 	room._click_pick(first)
-	expect(ItemManager.carried_ids.size() == 6 and EconomyManager.v22_counts["pick"] == 1, "only the initiating click is a direct pickup")
-	expect(not EconomyManager.v22_timers.has("A03") and ItemManager.action_source == "direct", "bonus pickups do not arm A03 or leak the source")
+	expect(ItemManager.carried_ids.size() == 1 and EconomyManager.v22_counts["pick"] == 1, "A06 picks only the clicked item")
+	expect(not EconomyManager.v22_timers.has("A03") and ItemManager.action_source == "direct", "one new pickup does not start A03 or leak the source")
 	room.free()
 
 
@@ -105,7 +105,7 @@ func test_shelf_edge_pickup_and_single_shelf_completion() -> void:
 	var state := shelf.state
 	room.player.position = shelf.global_position
 	EconomyManager.augments = {"A05": 1, "O02": 1}
-	EconomyManager.v22_a05_armed = true
+	EconomyManager.v22_a05_progress = 7
 	var bounds := shelf.bounds()
 	var edge := Vector2(bounds.get_center().x, bounds.end.y)
 	var near: ItemInstance = room.add_item(ITEM, edge + Vector2(-12, 23))
@@ -115,16 +115,17 @@ func test_shelf_edge_pickup_and_single_shelf_completion() -> void:
 	var direct: ItemInstance = room.add_item(ITEM, room.player.position)
 	ItemManager.try_pick_up(direct, direct.world_position)
 	expect(_shelf_drop(room, direct)["moved"] == 1, "direct shelf placement succeeds")
-	expect(near.state == ItemInstance.State.STORED and exact.state == ItemInstance.State.STORED and far.state == ItemInstance.State.INCOMING, "24px includes the rectangular edge and excludes farther items")
+	expect(near.state == ItemInstance.State.STORED and exact.state == ItemInstance.State.STORED and far.state == ItemInstance.State.STORED, "A05 has no distance limit")
+	far = room.add_item(ITEM, edge + Vector2(12, 25))
 	for slot in state.slot_count:
 		while state.slot_items[slot].size() < state.slot_limit - 1 or (slot > 0 and state.slot_items[slot].size() < state.slot_limit):
 			var filler: ItemInstance = room.add_item(ITEM, edge + Vector2(0, 40))
 			ItemManager.floor_into(filler, state, slot)
 	var last: ItemInstance = room.add_item(ITEM, edge + Vector2(0, 40))
 	ItemManager.try_pick_up(last, last.world_position)
-	EconomyManager.v22_a05_armed = true
+	EconomyManager.v22_a05_progress = 7
 	expect(_shelf_drop(room, last)["moved"] == 1 and EconomyManager.v22_o02_pending() == 2, "O02 fires when only the destination shelf fills")
-	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_armed, "no overflow and no consumed A05 charge at capacity")
+	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_progress == 0, "no overflow and the A05 count restarts at capacity")
 	EconomyManager.v22_o02_done()
 	EconomyManager.v22_timers.erase("O02")
 	ItemManager.take_out(last, state)

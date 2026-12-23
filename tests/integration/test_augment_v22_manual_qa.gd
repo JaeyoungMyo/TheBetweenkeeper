@@ -73,11 +73,11 @@ func test_a05_triggers_on_eighth_direct_deposit() -> void:
 	var candidates: Array[ItemInstance] = []
 	for index in 4:
 		candidates.append(room.add_item(ITEM, at + Vector2(index * 5, 23)))
-	expect(shelf.state.total_items() == 7 and not EconomyManager.v22_a05_armed, "seven deposits never trigger A05")
+	expect(shelf.state.total_items() == 7 and EconomyManager.v22_a05_progress == 7, "seven deposits never trigger A05")
 	_store_unique(1)
 	var stored := candidates.filter(func(item): return item.state == ItemInstance.State.STORED)
-	expect(stored.size() == 3 and shelf.state.total_items() == 11, "eighth deposit moves three nearby items")
-	expect(EconomyManager.v22_counts["store"] == 8 and not EconomyManager.v22_a05_armed, "auxiliary deposits are not direct and the charge is spent")
+	expect(stored.size() == 4 and shelf.state.total_items() == 12, "eighth deposit moves every matching floor item that fits")
+	expect(EconomyManager.v22_counts["store"] == 8 and EconomyManager.v22_a05_progress == 0, "auxiliary deposits are not direct and the count restarts")
 	room.free()
 
 
@@ -94,8 +94,8 @@ func test_a06_tenth_deposit_arms_a_single_remote_pick() -> void:
 		room.add_item(ITEM, far.world_position)
 	var before: int = EconomyManager.v22_counts["pick"]
 	room._click_pick(far)
-	expect(ItemManager.carried_ids.size() == 6, "tenth deposit enables one click to carry six matching items")
-	expect(EconomyManager.v22_counts["pick"] == before + 1 and not EconomyManager.v22_a06_armed, "only one direct action and charge consumed")
+	expect(ItemManager.carried_ids.size() == 1, "tenth deposit enables a remote click that takes only the clicked item")
+	expect(EconomyManager.v22_counts["pick"] == before + 1 and EconomyManager.v22_timers.has("A06"), "one direct action and the timed effect stays on")
 	room.free()
 
 
