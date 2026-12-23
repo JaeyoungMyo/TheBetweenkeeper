@@ -7771,3 +7771,4 @@ git diff --check 실행.
 - 테스트: `tests/integration/test_urgent_alarm.gd` (Q01~Q07 로직), `test_sfx_events.gd` 이름 갱신. `test_settings`, `test_quest_timing` 회귀 통과.
 - 미검증: Q08 (실제 플레이 중 배경음 조화 · 식별성 · 청각 피로도) 은 실제 청취 불가 환경이므로 대표 인게임 검수 필요.
 - 병합: 대표 인게임 검수 · 승인 전 master 병합 금지 (지시서).
+- 추가 결정 (대표): 첫 알림과 임박 알림이 겹치면 뒤의 임박 알림은 취소 (기다렸다 울리지 않음). Q08 청취 검수는 QA 로 이관.

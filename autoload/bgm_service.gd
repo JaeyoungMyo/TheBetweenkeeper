@@ -45,7 +45,6 @@ var _alarm: AudioStreamPlayer
 ## 알람 상태 (퀘스트 객체 단위로 초기화된다). 재생 횟수 · 임박 알림 대기 · 지금 추적 중인 퀘스트
 var _alarm_quest: Quest = null
 var _alarm_count := 0
-var _alarm_warn_pending := false
 var _alarm_warned := false
 var _fail: AudioStreamPlayer
 ## 승인 효과음: 이벤트 → 음성 풀 · 마지막 재생 시각 (ms)
@@ -180,17 +179,14 @@ func _update_alarm() -> void:
 		stop_alarm()
 		_alarm_quest = q
 		_alarm_count = 0
-		_alarm_warn_pending = false
 		_alarm_warned = false
 		_play_alarm()
-	# 임박 알림: 남은 시간이 20% 이하에 처음 도달한 순간 1회만 예약한다 (remaining 은 줄어들기만 한다)
+	# 임박 알림: 남은 시간이 20% 이하에 처음 도달한 순간 1회만 판단한다 (remaining 은 줄어들기만 한다)
+	# 첫 알림이 아직 울리는 중이면 뒤에 온 임박 알림은 취소한다 (중첩 금지, 기다렸다 울리지 않는다)
 	if not _alarm_warned and q.time_limit > 0.0 and q.remaining <= q.time_limit * ALARM_WARN_RATIO:
 		_alarm_warned = true
-		_alarm_warn_pending = true
-	# 첫 재생이 끝난 뒤에만 임박 알림을 울린다 (중첩 금지). 퀘스트당 최대 횟수는 _play_alarm 이전에 지킨다
-	if _alarm_warn_pending and not _alarm.playing and _alarm_count < ALARM_MAX_PER_QUEST:
-		_alarm_warn_pending = false
-		_play_alarm()
+		if not _alarm.playing and _alarm_count < ALARM_MAX_PER_QUEST:
+			_play_alarm()
 
 
 func _play_alarm() -> void:
@@ -202,7 +198,6 @@ func _play_alarm() -> void:
 func stop_alarm() -> void:
 	if _alarm != null:
 		_alarm.stop()
-	_alarm_warn_pending = false
 
 
 ## 알람 대상 진행 중 요청 (없으면 null)

@@ -73,17 +73,17 @@ func test_q03_never_more_than_two_per_quest() -> void:
 	)
 
 
-func test_q04_warning_waits_for_first_alarm_no_overlap() -> void:
+func test_q04_warning_cancelled_when_first_alarm_still_playing() -> void:
 	var bgm = _bgm()
 	var q := _alarm_quest(30.0)
 	_with_quest(q, func() -> void:
 		bgm._update_alarm()  # 첫 알림이 아직 재생 중
 		q.remaining = 2.0
 		bgm._update_alarm()
-		expect(bgm.alarm_count() == 1, "warning does not start on top of a playing first alarm")
+		expect(bgm.alarm_count() == 1, "overlapping warning is cancelled, not played on top")
 		bgm._alarm.stop()  # 첫 알림 종료
 		bgm._update_alarm()
-		expect(bgm.alarm_count() == 2 and bgm.alarm_playing(), "warning starts after the first alarm ends")
+		expect(bgm.alarm_count() == 1 and not bgm.alarm_playing(), "cancelled warning is not replayed later")
 	)
 
 
