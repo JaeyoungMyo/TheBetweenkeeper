@@ -113,7 +113,7 @@ func _run() -> void:
 	for it in pack:
 		I.try_pick_up(it,it.world_position)
 	p = room._inventory_drop("shelf:0",{"from":"bag","ids":[pack[0].instance_id]})
-	_record("R05_no_recursion",p["moved"]==1 and st.total_items()==4 and I.carried_ids.size()==3 and E.v22_counts["store"]==1 and E.v22_a05_progress==1,"stored=%d bag=%d direct=%d" % [st.total_items(),I.carried_ids.size(),E.v22_counts["store"]])
+	_record("R05_no_recursion",p["moved"]==1 and st.total_items()==1 and I.carried_ids.size()==6 and E.v22_counts["store"]==1 and E.v22_a05_progress==1,"stored=%d bag=%d direct=%d" % [st.total_items(),I.carried_ids.size(),E.v22_counts["store"]])
 	_fresh({"C05":1})
 	pack = _spawn(7)
 	for it in pack:
@@ -128,7 +128,7 @@ func _run() -> void:
 	clickset[0].origin_facility=st.facility_id
 	clickset[0].origin_slot=0
 	room._click_pick(clickset[0])
-	_record("R07",st.total_items()==1 and I.carried_ids.is_empty() and E.v22_r07_count.get(12,0)==1)
+	_record("R07",st.total_items()==0 and I.carried_ids.size()==1 and clickset[0].incident_id==12)
 	_more()
 	_delivery_and_storage()
 	quit(0 if not result.values().has(false) else 1)
@@ -211,7 +211,7 @@ func _delivery_and_storage() -> void:
 		items[j].incident_id = 2 if j<5 else 3
 		I.try_pick_up(items[j],items[j].world_position)
 	result_drop = room._inventory_drop("shelf:0",{"from":"bag","ids":[items[0].instance_id]})
-	_record("R04",result_drop["moved"]==1 and st.total_items()==4 and I.carried_ids.size()==2 and items[5].state==ItemInstance.State.CARRIED)
+	_record("R04",result_drop["moved"]==1 and st.total_items()==1 and I.carried_ids.size()==5 and items[5].state==ItemInstance.State.CARRIED)
 	_fresh({"A05":1})
 	items=_spawn(8)
 	for j in 7:

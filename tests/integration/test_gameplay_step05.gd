@@ -285,7 +285,7 @@ func test_step05_o07_overflows_into_another_shelf_holding_the_same_kind() -> voi
 	_teardown()
 
 
-func test_step05_r07_returns_fallen_items_to_their_shelf_up_to_eight_per_incident() -> void:
+func test_step05_r07_blocks_one_accident_then_waits_sixty_seconds() -> void:
 	_setup()
 	EconomyManager.augments = {"R07": 1}
 	var fallen := _spawn(AXE)
@@ -293,14 +293,9 @@ func test_step05_r07_returns_fallen_items_to_their_shelf_up_to_eight_per_inciden
 	fallen.origin_facility = shelf.state.facility_id
 	fallen.origin_slot = 1
 	room._click_pick(fallen)
-	expect(fallen.state == ItemInstance.State.STORED and fallen.slot_index == 1 and fallen.incident_id == 0, "back to its original slot")
-	expect(EconomyManager.v22_r07_count.get(1) == 1 and ItemManager.carried_ids.is_empty(), "counted, not carried")
-	EconomyManager.v22_r07_count[1] = 8
-	var ninth := _spawn(AXE)
-	ninth.incident_id = 1
-	ninth.origin_facility = shelf.state.facility_id
-	room._click_pick(ninth)
-	expect(ninth.state == ItemInstance.State.CARRIED, "ninth is picked up normally")
+	expect(fallen.state == ItemInstance.State.CARRIED and fallen.incident_id == 1, "R07 no longer returns it: picked up normally")
+	expect(EconomyManager.v22_r07_try() and not EconomyManager.v22_r07_try(), "R07 blocks one accident, then waits")
+	expect(EconomyManager.v22_timers["R07_CD"] == 60.0, "60 second shared cooldown")
 	_teardown()
 
 

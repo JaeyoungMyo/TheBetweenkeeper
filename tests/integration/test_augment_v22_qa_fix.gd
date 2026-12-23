@@ -220,13 +220,15 @@ func test_r06_holds_and_delivers_one_intake() -> void:
 	expect(EconomyManager.v22_r06_active and ui._battle_timer == 0.25 and added.is_empty() and ItemManager.items.size() == before, "R06 freezes battle timer and intake")
 	var item: ItemInstance = room.add_item(ITEM, room.player.position)
 	ItemManager.try_pick_up(item, item.world_position)
-	expect(_shelf_drop(room, item)["moved"] == 1, "actual shelf drop counts for R06")
+	expect(_shelf_drop(room, item)["moved"] == 1, "shelf drop still works during R06")
 	for floor_item: ItemInstance in ItemManager.items.values():
 		if DungeonManager.floor_count() <= DungeonManager.floor_limit():
 			break
 		if floor_item.state == ItemInstance.State.INCOMING:
 			ItemManager.mark_sold(floor_item)
 	DungeonManager._process(0.1)
+	expect(EconomyManager.v22_r06_active, "R06 keeps its full time after the floor is cleared")
+	DungeonManager._process(15.0)
 	expect(not EconomyManager.v22_r06_active, "R06 survival resumes the same battle")
 	before = ItemManager.items.size()
 	ui._process(0.3)

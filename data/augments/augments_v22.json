@@ -42,8 +42,8 @@
   {"id": "R01", "family": "crisis", "rarity": "normal", "max": 1, "name": "비상 근무", "desc": "바닥 물건이 한계의 70% 이상이면 이동 속도 +25%", "tags": ["move", "crisis"]},
   {"id": "R02", "family": "crisis", "rarity": "normal", "max": 1, "name": "낙하물 회수", "desc": "선반 낙하물 줍기 시 함께 떨어진 물건 최대 3개 추가 획득", "tags": ["pick", "crisis"]},
   {"id": "R03", "family": "crisis", "rarity": "normal", "max": 1, "name": "구조 신호", "desc": "긴급 요청 잔여시간 25% 이하 시 요청 물건 꺼내기 거리 2배", "tags": ["deliver", "crisis"]},
-  {"id": "R04", "family": "crisis", "rarity": "rare", "max": 1, "name": "긴급 복구", "desc": "쓰러진 물건을 적재하면 같은 사고 물건도 최대 3개 더 넣습니다.", "tags": ["store", "crisis"]},
-  {"id": "R05", "family": "crisis", "rarity": "rare", "max": 1, "name": "비상 정리반", "desc": "바닥 물건이 한계의 70% 이상이면 적재할 때 3개 더 넣습니다.", "tags": ["store", "crisis"]},
-  {"id": "R06", "family": "crisis", "rarity": "epic", "max": 1, "name": "최후의 야근", "desc": "바닥이 넘치면 한 판에 한 번, 8초의 마지막 정리 기회를 얻습니다.", "tags": ["crisis", "rule"]},
-  {"id": "R07", "family": "crisis", "rarity": "epic", "max": 1, "name": "재난 복구 매뉴얼", "desc": "쓰러진 물건을 직접 주우면 원래 선반으로 돌아갑니다.", "tags": ["pick", "crisis"]}
+  {"id": "R04", "family": "crisis", "rarity": "rare", "max": 1, "name": "긴급 복구", "desc": "선반이 쓰러질 때 낙하물 최대 5개 보자기로 자동 회수", "tags": ["store", "crisis"]},
+  {"id": "R05", "family": "crisis", "rarity": "rare", "max": 1, "name": "비상 정리반", "desc": "바닥 물건 한계 80% 도달 시 10초간 신규 입고 정지", "tags": ["store", "crisis"]},
+  {"id": "R06", "family": "crisis", "rarity": "epic", "max": 1, "name": "최후의 야근", "desc": "바닥 물건 한계 초과 시 15초간 게임오버 유예 (1회)", "tags": ["crisis", "rule"]},
+  {"id": "R07", "family": "crisis", "rarity": "epic", "max": 1, "name": "재난 복구 매뉴얼", "desc": "선반 쓰러짐과 물건 낙하 방지 (대기시간 60초)", "tags": ["pick", "crisis"]}
 ]

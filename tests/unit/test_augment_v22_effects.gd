@@ -140,7 +140,7 @@ func test_r06_last_chance_once_per_run() -> void:
 	e.v22_r06_used = false
 	e.v22_r06_active = false
 	expect(e.v22_r06_start(), "R06 starts once")
-	expect(e.v22_r06_active and is_equal_approx(e.v22_r06_left, 8.0), "R06 lasts 8 seconds")
+	expect(e.v22_r06_active and is_equal_approx(e.v22_r06_left, 15.0), "R06 lasts 15 seconds")
 	e.v22_r06_active = false
 	expect(not e.v22_r06_start(), "R06 does not start a second time in the same run")
 	e.v22_mode = saved_mode

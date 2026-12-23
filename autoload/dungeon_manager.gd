@@ -69,6 +69,8 @@ func reset_run() -> void:
 	temp_ids.clear()
 	temp_left = 0.0
 	temp_cd = 0.0
+	intake_lag = 0.0
+	intake_due.clear()
 
 
 ## 지정한 퀘스트를 바로 발생 (튜토리얼용)
@@ -216,7 +218,7 @@ func finish_battle() -> void:
 		var before := _count_states()
 		EconomyManager.ending.record_final_tail(before.floor, before.bag, before.temp, before.portal)
 	var r := flow.finish_battle()
-	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
+	request_intake(int(r["intake"]), r["fixed_kinds"])
 	var battle_sp: int = MetaService.point_rule("battle_finished")
 	EconomyManager.add_run_sp(battle_sp)
 	if battle_sp > 0:
@@ -243,6 +245,38 @@ func finish_battle() -> void:
 		EconomyManager.v22_mark_pending(flow.dungeon_no)
 		SaveService.save_point("dungeon_clear")
 		dungeon_completed.emit(flow.dungeon_no)
+
+
+## ---- V2.2 R05: 신규 입고만 멈춘다 ----
+## 입고는 전투가 끝날 때 들어온다. 전투는 그대로 두고 입고 시계만 멈추므로, 멈춘 시간만큼 (intake_lag) 그 입고가 전투 종료보다 늦게 들어온다
+var intake_lag := 0.0
+var intake_due: Array = []  # 늦춰진 입고 [{count, kinds, left}], 앞에서부터 한 번에 하나
+
+
+## 자동 입고 1회 (전투 종료 · 던전 시작). 멈춰 있거나 밀린 시간이 있으면 그만큼 늦춘다
+func request_intake(count: int, kinds: Array) -> void:
+	if intake_lag > 0.0 or EconomyManager.v22_r05_left() > 0.0:
+		intake_due.append({"count": count, "kinds": kinds, "left": intake_lag})
+		intake_lag = 0.0
+	else:
+		intake_ready.emit(count, kinds)
+
+
+## 입고 시계 (DungeonUi 가 전투 · 휴식 시계와 같은 조건에서 부른다: 요청 · 시간 정지 · R06 중에는 부르지 않는다)
+func intake_tick(delta: float) -> void:
+	var held := EconomyManager.v22_r05_left() > 0.0
+	if intake_due.is_empty():
+		if held and (flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY):
+			intake_lag += delta
+		return
+	if held:
+		return
+	intake_due[0]["left"] = float(intake_due[0]["left"]) - delta
+	if float(intake_due[0]["left"]) <= 0.0:
+		var due: Dictionary = intake_due.pop_front()
+		if not intake_due.is_empty():
+			intake_due[0]["left"] = maxf(float(intake_due[0]["left"]), 2.0)  # 두 입고가 한꺼번에 쏟아지지 않게
+		intake_ready.emit(int(due["count"]), due["kinds"])
 
 
 ## 전달 공간에 아이템을 올린다 (선반 · 바닥에서 빼는 처리는 UI 단계에서 연결)
@@ -294,11 +328,13 @@ func _process(delta: float) -> void:
 		_r06_tick(delta)
 	elif not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		if not (try_temp_store() and floor_count() <= floor_limit()):
-			if EconomyManager.v22_r06_start():  # V2.2 R06: 판당 1회, 8초 정리 기회
+			if EconomyManager.v22_r06_start():  # V2.2 R06: 판당 1회, 15초 유예
 				last_chance_started.emit(EconomyManager.v22_r06_left)
 			else:
 				flow.game_over()
 				floor_overflow_reached.emit(floor_count())
+	if flow.state != DungeonFlow.State.GAME_OVER:
+		EconomyManager.v22_r05_check(floor_count(), floor_limit())  # V2.2 R05: 바닥 80% 에서 신규 입고 정지
 	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다. 디버그 던전은 요청 제한시간만 따로 흐르게 할 수 있다 (D06)
 	if time_stopped():
 		if DebugClock.quest_running() and flow.is_ticking_quests() and quests.is_active():
@@ -341,17 +377,16 @@ func _count_states() -> Dictionary:
 	return {"floor": floor_n, "bag": ItemManager.carried_ids.size(), "temp": temp_n, "portal": portal_n}
 
 
-## V2.2 R06: 남은 시간을 줄이고, 바닥이 기준 이하이면서 직접 적재가 1번 있었으면 생존, 시간이 다 되면 패배
+## V2.2 R06: 15초를 끝까지 준 뒤, 끝나는 순간의 바닥 수로만 판정한다 (한계 이하면 생존, 넘으면 패배)
 func _r06_tick(delta: float) -> void:
 	var E := EconomyManager
-	if E.v22_r06_stored and floor_count() <= floor_limit():
-		E.v22_r06_active = false
-		last_chance_ended.emit(true)
-		return
 	E.v22_r06_left -= delta
 	if E.v22_r06_left <= 0.0:
 		E.v22_r06_active = false
-		last_chance_ended.emit(false)
+		var survived := floor_count() <= floor_limit()
+		last_chance_ended.emit(survived)
+		if survived:
+			return
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())
 
@@ -461,7 +496,8 @@ func _tick_skill_timers(delta: float) -> void:
 ## 저장 (SaveData) 에 함께 쓰는 판 추가 상태
 func ext_capture() -> Dictionary:
 	return {"stop_left": stop_left, "stop_cd": stop_cd, "guard_used": guard_used,
-		"temp_ids": temp_ids.duplicate(), "temp_left": temp_left, "temp_cd": temp_cd}
+		"temp_ids": temp_ids.duplicate(), "temp_left": temp_left, "temp_cd": temp_cd,
+		"intake_lag": intake_lag, "intake_due": intake_due.duplicate(true)}
 
 
 func ext_restore(d: Dictionary) -> void:
@@ -473,6 +509,11 @@ func ext_restore(d: Dictionary) -> void:
 		temp_ids.append(int(id))
 	temp_left = float(d.get("temp_left", 0.0))
 	temp_cd = float(d.get("temp_cd", 0.0))
+	intake_lag = float(d.get("intake_lag", 0.0))
+	intake_due.clear()
+	for e in d.get("intake_due", []):
+		if e is Dictionary:
+			intake_due.append({"count": int(e.get("count", 0)), "kinds": e.get("kinds", []), "left": float(e.get("left", 0.0))})
 
 
 ## spawn 결과 중 끝난 퀘스트 결과만 꺼낸다. 물건이 모자라 요청을 못 낸 것 (short) 은 실패 (0.11.0)

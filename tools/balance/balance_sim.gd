@@ -379,6 +379,12 @@ func _tick() -> void:
 	_player(DT)
 	if phase == "over" or phase == "cleared":
 		return
+	# R05 · R07 대기시간 (게임은 플레이어 틱의 v22_tick 이 줄인다). 줄이지 않으면 R05 의 입고 정지가 끝나지 않는다
+	for k in ["R05", "R05_CD", "R07_CD"]:
+		if EconomyManager.v22_timers.has(k):
+			EconomyManager.v22_timers[k] -= DT
+			if EconomyManager.v22_timers[k] <= 0.0:
+				EconomyManager.v22_timers.erase(k)
 	DungeonManager._process(DT)
 	MagicService._process(DT)
 	if phase == "over" or phase == "cleared":
@@ -397,8 +403,9 @@ func _tick() -> void:
 				_finish_village()
 		"dungeon":
 			# 긴급 요청 중 · 시간 정지 중에는 전투 · 쉬는 시간이 멈춘다 (dungeon_ui 와 같음)
-			if DungeonManager.quests.is_active() or _time_stopped():
+			if DungeonManager.quests.is_active() or _time_stopped() or EconomyManager.v22_r06_active:
 				return
+			DungeonManager.intake_tick(DT)  # R05 (dungeon_ui 와 같음)
 			var flow := DungeonManager.flow
 			if flow.state == DungeonFlow.State.IN_BATTLE:
 				battle_timer -= DT
@@ -419,7 +426,7 @@ func _start_dungeon(no: int) -> void:
 	var kit: Array = DungeonFlow.start_drop(no)
 	var count := DungeonFlow.start_drop_count(no)
 	if count > 0:
-		_on_intake(count, kit)
+		DungeonManager.request_intake(count, kit)
 	_begin_battle()
 
 
@@ -461,6 +468,8 @@ func _on_collapsed(_count: int) -> void:
 			stored.append(item)
 	_shuffle(stored)
 	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
+	if n > 0 and EconomyManager.v22_r07_try():
+		return  # R07 (dungeon_ui 와 같음)
 	var skip := int(floor(n * float(P["collapse_skip"])))
 	for i in n:
 		var item: ItemInstance = stored[i]

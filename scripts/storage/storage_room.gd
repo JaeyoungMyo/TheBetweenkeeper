@@ -1147,8 +1147,6 @@ func _click_pick(item: ItemInstance) -> void:
 	if item.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
 		_use_scroll(item)
 		return
-	if _v22_try_restore(item):
-		return
 	if EconomyManager.v22_a06_frac() > 0.0 and _v22_remote_pick(item):
 		_after_direct_pick(item, item.incident_id)
 		return
@@ -1366,7 +1364,6 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					continue
 				var full_before: bool = shelf.state.total_items() >= shelf.state.max_items()
 				var bag_was_full := not ItemManager.has_room()
-				var floor_heavy := DungeonManager.floor_count() * 10 >= DungeonManager.floor_limit() * 7  # R05: 적재 직전 판정
 				var dest := shelf
 				var dest_k := k
 				var placed := false
@@ -1388,14 +1385,13 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					if player != null:
 						player.note_direct_placement()
 					moved += 1
-					var tag := item.incident_id
 					item.incident_id = 0
 					# V2.2: 원 행동 완료 뒤, 보조 처리 전에 O02 (빈칸 0 전환) 와 C05 (같은 품목 추가 적재) 를 판정한다
 					if EconomyManager.v22_new_store and not full_before and dest.state.total_items() >= dest.state.max_items():
 						EconomyManager.v22_on_shelves_full()
 					_v22_c05_extra(dest.state, dest_k, str(item.data.item_id))
 					_v22_a05_extra(dest)
-					_v22_store_extras(dest, bag_was_full, floor_heavy, tag)
+					_v22_store_extras(dest, bag_was_full)
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다
 			elif not _take_ok(shelf, item):
@@ -1459,9 +1455,6 @@ func _pick_nearest() -> bool:
 		if v.item.data.item_id == ScrollEffects.SCROLL_ITEM_ID and v.item.state == ItemInstance.State.INCOMING and player.position.distance_to(v.item.world_position) <= StorageService.pickup_range():
 			_use_scroll(v.item)
 			return true
-	for v: ItemView in views.values():
-		if v.item.incident_id > 0 and _v22_try_restore(v.item):
-			return true  # R07 재난 복구 (직접 줍기)
 	var best: ItemInstance = null
 	for v: ItemView in views.values():
 		if StorageService.can_pick_up(v.item, player.position, ItemManager.has_room()):
@@ -1665,11 +1658,11 @@ func _v22_o07_alt(item: ItemInstance, from_shelf: StorageFacility) -> Array:
 
 
 ## P05 연출: 도착 선반 외곽선을 0.3초 강조한다. 같은 선반은 기존 강조를 대체해 중복 누적하지 않는다 (판정과 무관)
-## magic: 외곽선 대신 보라색 마법진이 두 번 깜빡인다 (A05 · A07)
+## magic: 외곽선 대신 보라색 마법진이 두 번 깜빡인다 (A05 · A07). shield: 선반 전체를 덮는 보라색 막을 함께 그린다 (R07)
 var _arrive_flash := {}
 
 
-func _v22_arrive(s: StorageFacility, magic := false) -> void:
+func _v22_arrive(s: StorageFacility, magic := false, shield := false) -> void:
 	var id := s.state.facility_id + ("_magic" if magic else "")
 	if _arrive_flash.has(id) and is_instance_valid(_arrive_flash[id]):
 		_arrive_flash[id].queue_free()
@@ -1679,6 +1672,13 @@ func _v22_arrive(s: StorageFacility, magic := false) -> void:
 	var r := Rect2(to_local(b.position), b.size)
 	if magic:
 		n.position = r.get_center()
+		if shield:
+			var dome := StyleBoxFlat.new()
+			dome.bg_color = Color(A06_COLOR, 0.35)
+			dome.border_color = Color(A06_COLOR, 0.95)
+			dome.set_border_width_all(3)
+			dome.set_corner_radius_all(18)
+			n.draw.connect(func() -> void: n.draw_style_box(dome, Rect2(-r.size / 2.0, r.size).grow(8.0)))
 		n.draw.connect(func() -> void: _draw_magic_circle(n, r.size.y * 0.55, Color(A06_COLOR, 0.95)))
 	else:
 		n.draw.connect(func() -> void: n.draw_rect(r.grow(2.0), Color(1.0, 0.87, 0.53, 0.9), false, 2.0))
@@ -1775,19 +1775,38 @@ func _sort_slot(state: FacilityState, kind: String) -> int:
 	return empty
 
 
-## 적재 직후 보조 처리: C07 (하역장), R05 · R04
-func _v22_store_extras(dest: StorageFacility, bag_was_full: bool, floor_heavy: bool, incident_tag: int) -> void:
-	if not EconomyManager.v22_mode:
-		return
-	var E := EconomyManager
-	var st: FacilityState = dest.state
-	if E.augments.has("R05") and floor_heavy:
-		_v22_fill_from_bag([st], 3)
-	if E.augments.has("C07") and bag_was_full:
+## 적재 직후 보조 처리: C07 (하역장)
+func _v22_store_extras(dest: StorageFacility, bag_was_full: bool) -> void:
+	if EconomyManager.v22_mode and EconomyManager.augments.has("C07") and bag_was_full:
 		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, Callable(), dest.bounds().get_center())
-	if E.augments.has("R04") and incident_tag > 0:
-		for pid in _v22_fill_from_bag([st], 3, func(x: ItemInstance) -> bool: return x.incident_id == incident_tag):
-			ItemManager.items[pid].incident_id = 0
+
+## R04 긴급 복구: 방금 쓰러져 떨어지는 물건을 관리인과 가까운 것부터 최대 5개 보자기로 바로 담는다 (거리 제한 없음, 보조 처리).
+## fallen = [[물건, 선반 위치], ...]. 담지 못한 물건은 바닥에 그대로 남는다
+func v22_r04_rescue(fallen: Array) -> void:
+	if not (EconomyManager.v22_mode and EconomyManager.augments.has("R04")):
+		return
+	var cands := fallen.duplicate()
+	cands.sort_custom(func(a: Array, b: Array) -> bool: return a[0].world_position.distance_to(player.position) < b[0].world_position.distance_to(player.position))
+	var n := 0
+	var prev := _v22_aux_begin()
+	for c: Array in cands:
+		if n >= 5 or not ItemManager.has_room():
+			break
+		var it: ItemInstance = c[0]
+		if DungeonManager.is_protected(it):
+			continue
+		if ItemManager.try_pick_up(it, it.world_position):
+			_fly_icon(it, c[1], player.bag_world_position())
+			n += 1
+	_v22_aux_end(prev)
+
+
+## R07 재난 복구 매뉴얼: 쓰러짐을 막은 순간, 물건이 있는 선반마다 보라색 보호막이 한 번 번쩍인다
+func v22_r07_shield() -> void:
+	for s: StorageFacility in shelves:
+		if s.state.total_items() > 0:
+			_v22_arrive(s, true, true)
+
 
 
 ## A05 · A07 이 자동으로 보관할 수 있는 바닥 물건 (주문서 · 요청에 필요한 물건 제외)
@@ -1855,36 +1874,6 @@ func _v22_can_express(item: ItemInstance) -> bool:
 
 func _v22_express(item: ItemInstance, from: StorageFacility) -> bool:
 	return _v22_can_express(item) and bool(express_deliver.call(item, from))
-
-
-## R07 재난 복구 매뉴얼: 쓰러진 물건을 직접 주우면 원래 선반 칸으로 (사고당 최대 8개, 빈칸 필요)
-func _v22_try_restore(item: ItemInstance) -> bool:
-	var E := EconomyManager
-	if not (E.v22_mode and E.augments.has("R07")) or item.incident_id <= 0 or item.state != ItemInstance.State.INCOMING:
-		return false
-	if item.world_position.distance_to(player.position) > StorageService.pickup_range():
-		return false
-	var used := int(E.v22_r07_count.get(item.incident_id, 0))
-	if used >= 8:
-		return false
-	var s: StorageFacility = null
-	for c: StorageFacility in shelves:
-		if c.state.facility_id == item.origin_facility:
-			s = c
-	if s == null:
-		return false
-	var order: Array = [item.origin_slot]
-	for k in s.state.slot_count:
-		if k != item.origin_slot:
-			order.append(k)
-	for k in order:
-		if k < 0 or k >= s.state.slot_count or s.state.slot_items[k].size() >= s.state.slot_limit:
-			continue
-		if ItemManager.floor_into(item, s.state, k):
-			E.v22_r07_count[item.incident_id] = used + 1
-			item.incident_id = 0
-			return true
-	return false
 
 
 ## C06 직송 계약: 만차에서 바닥 물건을 직접 클릭하면 같은 품목을 가진 선반 빈칸으로 (정상 줍기 거리)

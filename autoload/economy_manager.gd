@@ -194,7 +194,6 @@ var v22_counts := {"pick": 0, "store": 0}
 ## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
 var v22_timers: Dictionary = {}
 var v22_a02_charge := false
-var v22_r07_count := {}
 var v22_clock := 0.0
 var v22_path: Array = []  # [시각, 위치] (3초 경로, 저장하지 않는다)
 var v22_first_pick := {}
@@ -221,7 +220,12 @@ var v22_m07_remote := false
 var v22_r06_used := false
 var v22_r06_active := false
 var v22_r06_left := 0.0
-var v22_r06_stored := false
+const R06_SECONDS := 15.0
+## R05 비상 정리반: 바닥이 한계의 80% 에 닿으면 10초간 신규 입고 정지. v22_timers["R05"] = 남은 정지 시간, ["R05_CD"] = 재사용 대기 (발동부터 60초)
+const R05_SECONDS := 10.0
+const R05_COOLDOWN := 60.0
+## R07 재난 복구 매뉴얼: 쓰러짐을 막은 때부터 60초 대기. 선반 전체가 v22_timers["R07_CD"] 하나를 같이 쓴다
+const R07_COOLDOWN := 60.0
 ## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
 var v22_a01_progress := 0
 var v22_a01_bonus := 0
@@ -259,8 +263,6 @@ func v22_on_direct_store(item_id: int, sid: String = "") -> void:
 	v22_counts["store"] += 1
 	v22_last_direct_shelf = sid
 	v22_a05_fire = false
-	if v22_r06_active:
-		v22_r06_stored = true  # 최후의 야근 중 직접 적재
 	var first := not v22_first_store.has(item_id)
 	v22_new_store = first
 	if first:
@@ -599,9 +601,10 @@ func _v22_reset_run_state() -> void:
 	v22_r06_used = false
 	v22_r06_active = false
 	v22_r06_left = 0.0
-	v22_r06_stored = false
+	v22_timers.erase("R05")
+	v22_timers.erase("R05_CD")
+	v22_timers.erase("R07_CD")
 	v22_last_direct_shelf = ""
-	v22_r07_count = {}
 	v22_clock = 0.0
 	v22_path = []
 
@@ -616,8 +619,8 @@ func v22_run_to_dict() -> Dictionary:
 		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
 		"d03_ready": v22_d03_ready, "d07_streak": v22_d07_streak,
 		"a07_casts": v22_a07_casts, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
-		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
-		"r07_count": v22_r07_count,
+		"r06_active": v22_r06_active, "r06_left": v22_r06_left,
+		"r05_left": v22_timers.get("R05", 0.0), "r05_cd": v22_timers.get("R05_CD", 0.0), "r07_cd": v22_timers.get("R07_CD", 0.0),
 		"d01_left": v22_timers.get("D01", 0.0),
 		"o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
 		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
@@ -651,14 +654,14 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_m07_shelf = str(d.get("m07_shelf", ""))
 	v22_r06_used = bool(d.get("r06_used", false))
 	v22_r06_active = bool(d.get("r06_active", false))
-	v22_r06_left = float(d.get("r06_left", 0.0))
-	v22_r06_stored = bool(d.get("r06_stored", false))
+	v22_r06_left = minf(float(d.get("r06_left", 0.0)), R06_SECONDS)  # 옛 저장의 r06_stored · r07_count 는 읽지 않는다
+	for e in [["R05", "R05", "r05_left", R05_SECONDS], ["R05", "R05_CD", "r05_cd", R05_COOLDOWN], ["R07", "R07_CD", "r07_cd", R07_COOLDOWN]]:
+		var left := float(d.get(e[2], 0.0))
+		if left > 0.0 and augments.has(e[0]):
+			v22_timers[e[1]] = minf(left, e[3])
 	var d01_left := float(d.get("d01_left", 0.0))
 	if d01_left > 0.0 and augments.has("D01"):
 		v22_timers["D01"] = d01_left
-	v22_r07_count = {}
-	for k in d.get("r07_count", {}):
-		v22_r07_count[int(k)] = int(d["r07_count"][k])
 	v22_o02_charge = bool(d.get("o02_charge", false))
 	v22_a02_charge = bool(d.get("a02_charge", false))
 	v22_streak = int(d.get("streak", 0))
@@ -799,14 +802,35 @@ func v22_path_points() -> Array:
 	return out
 
 
-## V2.2 R06 최후의 야근: 판당 1회. 시작하면 true (패배 대신 8초)
+## R05 비상 정리반: 바닥 수가 한계의 80% 이상이고 대기가 끝났으면 바로 발동한다 (활성 중 · 대기 중에는 아무 일도 없다)
+func v22_r05_check(floor_n: int, limit: int) -> bool:
+	if not (v22_mode and augments.has("R05")) or v22_timers.has("R05") or v22_timers.has("R05_CD") or floor_n * 10 < limit * 8:
+		return false
+	v22_timers["R05"] = R05_SECONDS
+	v22_timers["R05_CD"] = R05_COOLDOWN
+	return true
+
+
+## R05 로 신규 입고가 멈춘 남은 시간 (0 이면 정지 아님)
+func v22_r05_left() -> float:
+	return float(v22_timers.get("R05", 0.0)) if v22_mode and augments.has("R05") else 0.0
+
+
+## R07 재난 복구 매뉴얼: 지금 쓰러짐을 막을 수 있으면 대기를 시작하고 true
+func v22_r07_try() -> bool:
+	if not (v22_mode and augments.has("R07")) or v22_timers.has("R07_CD"):
+		return false
+	v22_timers["R07_CD"] = R07_COOLDOWN
+	return true
+
+
+## V2.2 R06 최후의 야근: 판당 1회. 시작하면 true (패배 대신 15초)
 func v22_r06_start() -> bool:
 	if not (v22_mode and augments.has("R06")) or v22_r06_used:
 		return false
 	v22_r06_used = true
 	v22_r06_active = true
-	v22_r06_left = 8.0
-	v22_r06_stored = false
+	v22_r06_left = R06_SECONDS
 	return true
 
 

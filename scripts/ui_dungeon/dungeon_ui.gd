@@ -46,6 +46,8 @@ var _stage: HeroStage  # 용사 패널 (D01). 보일 때는 진행 바 대신 �
 var _progress_shown := true  # 증강 선택 화면이 하단 표시를 숨겼는지
 var _zone_glow: Panel
 var _zone_glow_tw: Tween
+var _hold_ring: Node2D  # R05 입고 정지 표시
+var _hold_label: Label
 ## 튜토리얼이 전달 영역을 알려 줄 때: 영역을 열고 테두리를 깜빡인다
 var _zone_guide := false
 var _sleep: ColorRect
@@ -148,7 +150,7 @@ func _enter_first_battle() -> void:
 		var kit: Array = DungeonFlow.start_drop(no)
 		var count := DungeonFlow.start_drop_count(no)
 		if count > 0:
-			_on_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
+			DungeonManager.request_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
 	_begin_battle()
 
 
@@ -241,6 +243,7 @@ func _process(delta: float) -> void:
 	_refresh_hud()
 	_sync_stage(delta)
 	_update_guard()
+	_update_intake_hold()
 	if _village_pending > 0.0:
 		_village_pending -= delta
 		if _village_pending <= 0.0:
@@ -259,9 +262,10 @@ func _process(delta: float) -> void:
 	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
 	if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 		return
-	# V2.2 R06 최후의 야근: 8초 동안 전투 · 쉬는 시간 · 전투 종료 입고를 멈춘다 (이동 · 창고 조작은 그대로)
+	# V2.2 R06 최후의 야근: 15초 동안 전투 · 쉬는 시간 · 전투 종료 입고를 멈춘다 (이동 · 창고 조작은 그대로)
 	if EconomyManager.v22_r06_active:
 		return
+	DungeonManager.intake_tick(delta)  # V2.2 R05: 전투 · 휴식은 그대로 흐르고 신규 입고 시계만 멈춘다
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta
@@ -739,7 +743,10 @@ func _on_hero_collapsed(count: int) -> void:
 			stored.append(item)
 	stored.shuffle()
 	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
-	var dropped := 0
+	# V2.2 R07 재난 복구 매뉴얼: 실제로 떨어질 물건이 있을 때만 막고, 막았으면 사고 자체가 없던 것으로 끝낸다 (R04 · 사고 태그 없음)
+	if n > 0 and EconomyManager.v22_r07_try():
+		room.v22_r07_shield()
+		return
 	var flying: Array = []
 	for i in n:
 		var item := stored[i]
@@ -748,26 +755,30 @@ func _on_hero_collapsed(count: int) -> void:
 		var origin := room.shelf_of(item)
 		var origin_slot := item.slot_index
 		if ItemManager.drop_stored(item, origin, spot, true):
-			item.incident_id = DungeonManager.failures.count  # V2.2 R02 · R04 · R07: 사고 태그
+			item.incident_id = DungeonManager.failures.count  # V2.2 R02: 사고 태그
 			item.origin_facility = origin.facility_id
 			item.origin_slot = origin_slot
-			dropped += 1
 			flying.append([item, from])
 	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)
-	# 기존 바닥 아이템도 옛 자리에서 새 자리로 낮게 튀어 날아간다 (순간이동하지 않도록)
+	var moved: Array = []
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
-			var old_pos := item.world_position
-			var spot := intake_spot()
-			item.world_position = ItemManager.auto_drop_position(spot)
-			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
+			moved.append([item, item.world_position])
+			item.world_position = ItemManager.auto_drop_position(intake_spot())
+	# V2.2 R04 긴급 복구: 떨어질 자리가 정해진 뒤 가까운 것부터 보자기로 담는다. 담긴 물건은 바닥에 떨어지지 않는다
+	room.v22_r04_rescue(flying)
+	flying = flying.filter(func(e: Array) -> bool: return e[0].state == ItemInstance.State.INCOMING)
+	# 기존 바닥 아이템도 옛 자리에서 새 자리로 낮게 튀어 날아간다 (순간이동하지 않도록)
+	for e: Array in moved:
+		if e[0].state == ItemInstance.State.INCOMING:
+			_fly_item(e[0], e[1], randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
 		_fly_item(flying[k][0], flying[k][1], k * 0.06)
 	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
 	if room.has_method("shake"):
 		room.shake(14.0, 0.55)  # 화면 흔들림 (방만 흔들고 HUD 는 그대로)
-	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
+	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % flying.size())
 
 
 ## 선반 (FacilityState) 그림의 가운데. 못 찾으면 방 가운데
@@ -1341,6 +1352,39 @@ func set_zone_guide(on: bool) -> void:
 	_update_guard()
 
 
+## V2.2 R05: 신규 입고가 멈춘 동안 입고 포탈 테두리에 남은 시간 고리와 "입고 정지 n초" 를 보인다
+func _update_intake_hold() -> void:
+	var left := EconomyManager.v22_r05_left()
+	_hold_ring.visible = left > 0.0
+	if _hold_ring.visible:
+		_hold_label.text = "입고 정지 %d초" % ceili(left)
+		_hold_ring.queue_redraw()
+
+
+func _build_intake_hold() -> void:
+	_hold_ring = Node2D.new()
+	_hold_ring.name = "intake-hold"
+	var zone := WorldView.delivery_zone()
+	_hold_ring.position = zone.get_center()
+	_hold_ring.visible = false
+	var radius := zone.size.x / 2.0 + 4.0
+	_hold_ring.draw.connect(func() -> void:
+		var frac := clampf(EconomyManager.v22_r05_left() / EconomyManager.R05_SECONDS, 0.0, 1.0)
+		_hold_ring.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color(1.0, 0.45, 0.3, 0.3), 3.0, true)
+		_hold_ring.draw_arc(Vector2.ZERO, radius, -PI / 2.0, -PI / 2.0 + TAU * frac, 64, Color(1.0, 0.45, 0.3, 0.95), 4.0, true))
+	_hold_label = Label.new()
+	_hold_label.add_theme_font_size_override("font_size", 16)
+	_hold_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.6))
+	_hold_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_hold_label.add_theme_constant_override("outline_size", 5)
+	_hold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hold_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hold_label.position = Vector2(-90, -radius - 26)
+	_hold_label.size = Vector2(180, 22)
+	_hold_ring.add_child(_hold_label)
+	room.add_child(_hold_ring)
+
+
 ## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 캐릭터는 열림 · 닫힘과 상관없이 지나갈 수 있다 (물리 벽 없음)
 func _update_guard() -> void:
 	var open := zone_open()
@@ -1388,6 +1432,7 @@ func _build_zone() -> void:
 	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_glow.visible = false
 	room.add_child(_zone_glow)
+	_build_intake_hold()
 
 
 ## 큰 글씨 알림 (약 2초 표시 후 사라짐). 퀘스트 발생을 놓치지 않도록 한다
