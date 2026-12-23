@@ -165,7 +165,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1034개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1035개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -256,7 +256,7 @@ TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://
 | 잡템 · 보관 정책 | `test_junk_policy.gd` | 8 | 요청에 물약 1개 포함, 잡템 제외, 후보 부족 시 요청 없음, 수량 초과 없음, 분류별 최소치, 던전 번호별 증가, 요청 전투 2번 이후, 전달 영역 흩뿌림 |
 | 마을 규칙 | `test_village_rules.gd` | 4 | 던전별 최소치 표, 안내 문구, 제한 시간 공식 |
 | 아이템 46종 · 고정 판정 | `test_item_icons.gd` | 3 | 46종 · 분류 수 · 256×256 · 투명 · 밉맵, 모든 아이템 같은 표시 · 클릭 경계 · 줍기 거리, 선반 배치가 그림과 무관 |
-| 신규 분류 연계 (R01) | `integration/test_item_category_r01.gd` | 10 | 실제 생성 경로의 긴급 요청 (D01~D10) · UI · 전달 · 보상, 같은 품목 · 요청 물건 · 추가 줍기/적재 증강, 자동 스킬, 동시 적용, 옛 저장. `AUDIT=1` 이면 항목별 기대 · 실제를 찍는다 |
+| 신규 분류 연계 (R01) | `integration/test_item_category_r01.gd` | 11 | 실제 생성 경로의 긴급 요청 (D01~D10 · 보스전) · UI · 전달 · 보상, 같은 품목 · 요청 물건 · 추가 줍기/적재 증강, 자동 스킬, 동시 적용, 옛 저장. `AUDIT=1` 이면 항목별 기대 · 실제를 찍는다 |
 | 저장 코덱 | `test_save_codec.gd` | 4 | 암호화 · 복호화, 형식 검사 |
 | 저장 속성 | `test_save_properties.gd` | 1 | 저장 왕복 (PBT) |
 | 경계값 | `test_edge_cases.gd` | 7 | 전투 수 상한, 입고 종류 곡선 (던전 1 = 6, 던전 10 = 15, 던전 1 풀 = 승인 후보 6종), 여러 경계 |

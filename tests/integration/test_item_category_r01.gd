@@ -150,6 +150,35 @@ func test_natural_requests_in_every_dungeon_use_only_provided_categories() -> vo
 	_teardown()
 
 
+## 보스전 요청 (보스 시각 경로) 도 그 던전 분류만 쓰고, 여러 번 내면 다섯 분류가 모두 나온다
+func test_natural_boss_requests_use_only_provided_categories() -> void:
+	_setup()
+	for no in [2, 4, 10]:
+		var cats := DungeonTable.categories_for(no)
+		var got := {}
+		var bad := []
+		for t in 40:
+			_natural_request(no, no * 5000 + t)
+			DungeonManager.start_dungeon(no)
+			DungeonManager.quests.quest = null
+			DungeonManager.flow.battle_index = DungeonManager.flow.battle_total - 1
+			DungeonManager.start_battle()
+			DungeonManager.boss_tick(1000.0)
+			if not DungeonManager.quests.is_active():
+				bad.append("no request (seed %d)" % t)
+				continue
+			for l in DungeonManager.quests.quest.lines:
+				var kind := str(l["item_kind"])
+				var c := QuestRules.kind_label(kind) if kind.begins_with("cat:") else String(_data(kind).category)
+				got[c] = true
+				if not (c in cats) or not (c in QuestRules.QUEST_CATEGORIES):
+					bad.append(kind)
+		_check("REQ-BOSS-D%02d" % no, [], bad)
+		var want: Array = QuestRules.QUEST_CATEGORIES.filter(func(c: String) -> bool: return c in cats)
+		_check("REQ-BOSS-SEEN-D%02d" % no, want, want.filter(func(c: String) -> bool: return got.has(c)))
+	_teardown()
+
+
 ## 자연 발생 요청 전체 흐름: 생성 → UI → 틀린 분류 거부 → 전달 → 보상 · 종료
 func test_natural_request_full_flow_for_each_category() -> void:
 	_setup()
