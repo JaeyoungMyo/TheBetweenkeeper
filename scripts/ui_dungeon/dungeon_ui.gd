@@ -885,8 +885,8 @@ const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 
 ## 던전이 끝나면 (수면 전) 증강 제안을 연다. 고르거나 넘기면 수면이 이어진다. 제안할 증강이 없으면 아무 일도 없다
 func _on_dungeon_completed(_dungeon_no: int) -> void:
-	# QA-16: 열린 선반창 (일반 · M07 · O06) 은 증강 선택 전에 닫는다. M07 원격 창은 기존 닫기 규칙대로 소모된다
-	if room != null and room.inventory_open() and room.inventory.mode == InventoryMode.Mode.SHELF:
+	# QA-16 · QA-23: 열린 창 (선반 · M07 · O06 · 보자기 · 전달) 은 증강 선택 전에 닫는다. M07 원격 창은 기존 닫기 규칙대로 소모된다
+	if room != null and room.inventory_open():
 		room.close_inventory()
 	if room != null and room.growth != null:
 		room.growth.open_run_end(Callable())
