@@ -118,6 +118,7 @@ func enter_last_request() -> LastRequestMode:
 		player.set_dash_disabled(true)
 	player.locked = false
 	_hide_hud_for_last_request()
+	_hide_delivery_art_for_last_request()
 	_build_last_request_layer()
 	return last_request
 
@@ -173,6 +174,16 @@ func _hide_hud_for_last_request() -> void:
 func _last_request_tick() -> void:
 	# 완료 신호는 LastRequestMode.completion_requested 로 한 번 나간다 (5-3 이 연결)
 	last_request.check_feet(player.feet_position())
+
+
+## P07 (PLAY-FIX-04): 황금 포탈 둘레에 일반 전달 영역 그림 (보라 러그 · 소용돌이, 판정보다 크게 퍼진다) 이 남지 않게
+## 마지막 요청 동안만 숨긴다. 그림만 숨기고 영역 · 판정은 그대로이며, 모드를 끄면 HUD 와 같은 기록으로 되돌린다
+func _hide_delivery_art_for_last_request() -> void:
+	for n in ["delivery-floor", "delivery-glow"]:
+		var art := world.get_node_or_null(n) as CanvasItem
+		if art != null and art.visible:
+			_last_request_hidden.append({"node": art, "visible": true})
+			art.visible = false
 
 
 func _build_last_request_layer() -> void:
@@ -2139,8 +2150,16 @@ func _on_inventory_reason(text: String) -> void:
 func _on_state_changed(id: int, _state: int) -> void:
 	if views.has(id):
 		views[id].sync()
+		_drop_find_highlight(views[id])
 	EconomyManager.v22_a06_check_full()
 	_refresh()
+
+
+## P01 (PLAY-FIX-04): 찾기 강조는 바닥에 있는 동안만이다. 주워 간 (바닥을 떠난) 아이템의 초록 외곽선은 남은 시간과 상관없이 바로 끈다
+func _drop_find_highlight(v: ItemView) -> void:
+	if v.find_outline and v.item.state != ItemInstance.State.INCOMING:
+		v.set_find_outline(false)
+		_find_views.erase(v)
 
 
 func _refresh() -> void:

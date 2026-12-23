@@ -15,6 +15,8 @@ const POD_COLOR_PURPLE := Color(0.55, 0.36, 0.85)
 const POD_COLOR_GOLD := Color(1.0, 0.84, 0.35)
 const PULSE_SEC := 1.6
 const GOLD_PORTAL_PATH := "res://assets/art/environment/floor/delivery_zone/open_gold.png"
+## 일반 전달 포탈 그림의 기준 크기 (px): 이 크기가 판정 사각형에 대응한다 (WorldView.zone_floor_rect 와 같은 기준)
+const PORTAL_REF_PX := 220.0
 
 ## 전역 차단 플래그: 켜진 동안 던전 진행 · 마법 효과 · 던전 UI 의 매 프레임 처리가 멈춘다 (autoload 는 씬과 무관하게 돈다)
 static var running := false
@@ -183,16 +185,16 @@ func _build_visual() -> void:
 	_glow = Polygon2D.new()
 	_glow.polygon = _rect_poly(_pod_rect.grow(10))
 	_glow.color = Color(POD_COLOR_GOLD, 0.18)
-	_glow.z_index = -1
+	# P07-R02: 바닥 (z 0) 아래로 내려가면 번짐이 가려진다. z 0 에서 포탈 앞 순서로 그리고, 관리인 (z 1) 은 위에 남는다
 	add_child(_glow)
 	var gold := load(GOLD_PORTAL_PATH) as Texture2D
 	if gold != null:
-		# 황금 포탈 원화: 기존 전달 영역 사각형에 맞춘다 (위치 · 크기 · 충돌은 그대로)
+		# 황금 포탈 원화: 일반 열림 포탈과 같은 배율 · 중심으로 놓는다 (두 원화는 크기 · 여백이 같다). 판정 · 충돌은 전달 영역 그대로
 		var sprite := Sprite2D.new()
 		sprite.texture = gold
 		sprite.centered = false
-		sprite.position = _pod_rect.position
-		sprite.scale = _pod_rect.size / gold.get_size()
+		sprite.scale = _pod_rect.size / PORTAL_REF_PX
+		sprite.position = _pod_rect.get_center() - gold.get_size() * sprite.scale / 2.0
 		_pod = sprite
 		add_child(_pod)
 		return

@@ -46,7 +46,18 @@ func test_def01_last_request_gold_portal_is_drawn_above_the_delivery_zone() -> v
 	await tree.process_frame
 	expect(room.last_request._pod != null and room.last_request._pod.visible, "gold portal exists")
 	expect(_above(room.last_request._pod, ui._zone_floor), "gold portal is not hidden by the delivery zone floor")
+	# P07 (PLAY-FIX-04): 일반 전달 영역 그림은 마지막 요청 동안 숨고, 끄면 돌아온다
+	expect(not ui._zone_floor.visible and not ui._zone_glow.visible, "normal delivery art is hidden around the gold portal")
+	# P07-R01: 황금 포탈은 일반 열림 포탈과 같은 사각형에 그리고, 판정 영역은 전달 영역 그대로다
+	var pod := room.last_request._pod as Sprite2D
+	var open_rect := WorldView.zone_floor_rect(ui.ZONE_OPEN_TEX.get_size())
+	expect(pod.position.is_equal_approx(open_rect.position) and (pod.texture.get_size() * pod.scale).is_equal_approx(open_rect.size), "gold portal is drawn at the normal open portal size and center")
+	expect(room.last_request.pod_rect() == WorldView.delivery_zone(), "judgement rect is unchanged")
+	# P07-R02: 금빛 번짐은 바닥 위, 관리인 아래에 그려진다
+	var floor_art: Node = room.world.get_child(1)
+	expect(_above(room.last_request._glow, floor_art) and _above(room.player, room.last_request._glow), "gold glow is above the floor and below the keeper")
 	room.exit_last_request()
+	expect(ui._zone_floor.visible, "normal delivery art returns")
 	room.free()
 
 
