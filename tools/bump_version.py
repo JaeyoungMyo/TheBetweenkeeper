@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PLAN = ROOT / "아공간_관리인_최종_게임_기획서_Godot_개발명세서.md"
+PLAN = ROOT / ".docs" / "design" / "아공간_관리인_최종_게임_기획서_Godot_개발명세서.md"
 
 
 def sub_once(path, pattern, repl, flags=0):

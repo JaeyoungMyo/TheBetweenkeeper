@@ -1,5 +1,5 @@
 {
-  "_note": "패르소나 행동 값 (aidlc-docs/balance/persona-rules.md · beginner-behavior-rules.md 를 옮긴 것). 시간은 초, 확률은 0~1. 숙련도 k = 이번 캠페인의 환생 횟수",
+  "_note": "패르소나 행동 값 (.docs/balance/persona-rules.md · beginner-behavior-rules.md 를 옮긴 것). 시간은 초, 확률은 0~1. 숙련도 k = 이번 캠페인의 환생 횟수",
   "beginner": {
     "name": "초보",
     "pick": 2.5,

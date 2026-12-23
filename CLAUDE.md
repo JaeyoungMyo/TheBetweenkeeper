@@ -2,8 +2,15 @@
 
 - 모든 응답은 항상 **한글**로 작성한다. 코드, 명령어, 파일 경로, 기술 용어 원문은 그대로 둘 수 있다.
 - 보고는 **표 위주로 짧게** 쓴다 (사용자 요청, 2026-12-10). 바꾼 것 · 결과 · 물어볼 것만 적고, 과정 설명과 같은 내용 되풀이는 뺀다.
-- 기획서(`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`)는 한글 기준으로 작성·수정한다.
+- 기획서(`.docs/design/아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`)는 한글 기준으로 작성·수정한다.
 
+
+## 문서 관리 규칙 (DOC-POLICY-01)
+
+- 공식 프로젝트 문서는 `.docs/` 아래에서 관리한다. 정책 원문 (단일 원본): [`.docs/policies/DOC-POLICY-01.md`](.docs/policies/DOC-POLICY-01.md). 색인과 예외 경로: [`.docs/README.md`](.docs/README.md).
+- 신규 문서를 만들기 전에 기존 문서를 확인하고, 저장소 루트나 소스 코드 디렉토리에 업무 문서를 임의로 만들지 않는다.
+- 기능을 바꾸면 해당 문서도 같이 고쳐 구현과 문서를 맞춘다.
+- 예외 경로 (`CLAUDE.md`, `TEST.md`, `aidlc-docs/code-map.md`, 라이선스 고지 등) 는 `.docs/README.md` 의 유지 사유를 따른다.
 
 ## 코드 작성 전 최신화 규칙
 
@@ -48,9 +55,9 @@
 
 - 밸런스 시뮬레이션 (패르소나 캠페인) 은 **저장소의 고정 시뮬레이터** 로 돌린다 (2026-12-10 사용자 결정, 토큰 절약): `PERSONA=<beginner|regular> CAMPAIGNS=5 tools/isolated_run.sh godot --headless --path . -s res://tools/balance/run_balance.gd`. 사용법은 `tools/balance/README.md`.
 - 서브에이전트를 띄우거나 시뮬레이션 스크립트를 새로 짜지 않는다. 명령을 돌려 나온 요약 표만 쓴다.
-- 패르소나 규칙이 바뀌면 `tools/balance/personas.json` (값) 과 `aidlc-docs/balance/persona-rules.md` 를 같이 고친다. 게임 코드가 바뀌어 화면 쪽 흐름 (`dungeon_ui.gd` · `storage_room.gd`) 이 달라지면 `tools/balance/balance_sim.gd` 의 같은 자리를 고친다.
+- 패르소나 규칙이 바뀌면 `tools/balance/personas.json` (값) 과 `.docs/balance/persona-rules.md` 를 같이 고친다. 게임 코드가 바뀌어 화면 쪽 흐름 (`dungeon_ui.gd` · `storage_room.gd`) 이 달라지면 `tools/balance/balance_sim.gd` 의 같은 자리를 고친다.
 - 토큰이 들기 때문에 **자주 돌리지 않는다**: 큰 변경 (minor 버전) 때 사용자에게 먼저 묻고 돌린다. 숙련도는 항상 적용한다.
-- 결과는 `aidlc-docs/balance/<날짜>/` 아래 문서에 기록한다.
+- 결과는 `.docs/balance/<날짜>/` 아래 문서에 기록한다.
 
 
 ## 수동 테스트 관리

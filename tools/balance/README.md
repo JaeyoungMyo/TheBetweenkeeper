@@ -29,7 +29,7 @@ PERSONA=regular CAMPAIGNS=5 tools/isolated_run.sh godot --headless --path . -s r
 
 ## 파일
 
-- `personas.json`: 패르소나 값 (`aidlc-docs/balance/persona-rules.md` · `beginner-behavior-rules.md` 를 옮긴 것). 규칙을 바꾸면 이 파일을 고친다.
+- `personas.json`: 패르소나 값 (`.docs/balance/persona-rules.md` · `beginner-behavior-rules.md` 를 옮긴 것). 규칙을 바꾸면 이 파일을 고친다.
 - `balance_sim.gd`: 시뮬레이터. 게임 쪽은 `DungeonManager` · `DungeonFlow` · `QuestController` · `VillageFlow` · `VillageRules` · `EconomyManager` · `MetaService` · `ItemManager` · `MagicService` · `StorageService` 를 그대로 부르고, 화면 (`dungeon_ui.gd` · `storage_room.gd`) 이 하던 처리 (전투 · 쉬는 시간 · 보스 시계, 요청 중 멈춤, 입고, 쓰러짐 낙하, 마을 열기 · 판매 자동화, 선반 · 칸 증강) 만 같은 순서로 옮겨 적었다. 게임 코드가 바뀌어 화면 쪽 처리가 달라지면 이 파일의 같은 자리를 고친다.
 - `run_balance.gd`: 실행기 (환경 변수 읽기, 저장 보호, 표 출력).
 
