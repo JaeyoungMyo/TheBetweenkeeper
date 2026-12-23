@@ -24,6 +24,13 @@
 | `art/` | 아트 및 에셋 제작 기준 | ART_INDEX · ART_TASK, 폰트 설계 · 검증 자료 (`art/font/`) |
 | `audio/` | 음악 및 효과음 설계 | `audio/sound/` 사운드 수정 · 검증 보고서 |
 | `qa/` | 테스트 계획 · 검수 기준 · 보존 결과 | `qa/verification/`, `qa/play/`, `qa/review/`, 수동 검증 근거 |
+
+## 통합 QA (현행 기준)
+
+- 통합 테스트 케이스 (현행 게임, 158건): [qa/integrated/test_cases.md](qa/integrated/test_cases.md)
+- 운영 규칙 · 판정 기준: [qa/integrated/README.md](qa/integrated/README.md)
+- 자동화 계획 (기존 테스트 대응 · 추가 후보): [qa/integrated/automation_plan.md](qa/integrated/automation_plan.md)
+- 케이스 설계 결과 보고서: [tasks/INTEGRATED-QA-01/INTEGRATED-QA-01-CASE-RENEW_result.md](tasks/INTEGRATED-QA-01/INTEGRATED-QA-01-CASE-RENEW_result.md)
 | `tasks/` | 업무 지시서 및 진행 기록 | PROJECT_CONTROL, `tasks/def/`, `tasks/backlog/`, 업무별 지시서 · 결과 |
 | `reports/` | 업무별 보고서 | 업무 ID 하위 디렉토리 (3절 참고) |
 | `release/` | 배포 · 출시 · 라이선스 증빙 | `release/operations/` 배포 · 성능 문서 |
