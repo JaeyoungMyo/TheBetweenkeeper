@@ -3,7 +3,7 @@
 - 업무 ID: QA-PERF-01
 - 작성일: 2026-12-24
 - 기준 SHA: `8e64afd` (착수 시 origin/master). 게임 버전: 변경 없음 (기능 · 밸런스 무변경)
-- 상태: **작업 브랜치 반영 완료, master 병합 대기 (대표 승인 필요)**
+- 상태: **종결 (master 병합 완료, 최종 보고는 QA-PERF-01-MERGE_result.md)**
 - 지시서: [QA-PERF-01_instruction.md](QA-PERF-01_instruction.md)
 
 ## 확정 사항 · 제안 사항 · 미검증 사항
