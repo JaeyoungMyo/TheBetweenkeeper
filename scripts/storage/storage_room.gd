@@ -608,7 +608,7 @@ func _process(_d: float) -> void:
 	_update_inventory()
 	for s in shelves:
 		s.set_m07_mark(EconomyManager.v22_m07_ready(s.state.facility_id))  # M07 원격 이용 가능 선반 표시
-		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and (_ext_store_ok(s) or _ext_take_ok(s) or _o06_remote_ok(s)))  # P06 · P07 확장 이용 가능 표시
+		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and (_ext_store_ok(s) or _ext_take_ok(s) or _r03_take_ok(s) or _o06_remote_ok(s)))  # P06 · P07 · P12 확장 이용 가능 표시
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
@@ -912,14 +912,17 @@ func near_shelf() -> bool:
 	return shelf != null and _near_inventory_shelf(shelf)
 
 
-## R03은 실제 요청 품목이 든 선반의 꺼내기 창에만 추가 접근 거리를 준다.
+## 창을 열 수 있는 거리인지 (기본 거리, 또는 확장 거리에서 실제 조작이 가능할 때)
 func _near_inventory_shelf(target: StorageFacility) -> bool:
 	if StorageService.near_rect(player.global_position, target.bounds(), _shelf_mul(target, "gate", "")):
 		return true
-	# P06 · P07: 확장 거리 (C03·O01·O04 보관, O05 꺼내기) 는 실제 조작이 가능할 때만
-	if _ext_store_ok(target) or _ext_take_ok(target):
-		return true
-	return StorageService.near_rect(player.global_position, target.bounds(), 2.0) and _r03_holds(target)
+	# P06 · P07 · P12: 확장 거리 (C03·O01·O04 보관, O05·R03 꺼내기) 는 실제 조작이 가능할 때만
+	return _ext_store_ok(target) or _ext_take_ok(target) or _r03_take_ok(target)
+
+
+## P12 R03: 두 배 거리에서 요청 물건을 실제로 꺼낼 수 있는지 (보자기 여유 + 요청 물건이 든 선반)
+func _r03_take_ok(s: StorageFacility) -> bool:
+	return ItemManager.has_room() and StorageService.near_rect(player.global_position, s.bounds(), 2.0) and _r03_holds(s)
 
 
 func _r03_holds(s: StorageFacility) -> bool:
@@ -964,11 +967,11 @@ func _window_limit_mul_for(s: StorageFacility) -> float:
 	var mul := maxf(1.0, _shelf_mul(s, "gate", ""))
 	if ItemManager.has_room():
 		mul = maxf(mul, _shelf_mul(s, "take", ""))
+		if _r03_holds(s):
+			mul = maxf(mul, 2.0)
 	if _has_free_slot(s.state):
 		for id in ItemManager.carried_ids:
 			mul = maxf(mul, _shelf_mul(s, "store", str(ItemManager.items[id].data.item_id)))
-	if _r03_holds(s):
-		mul = maxf(mul, 2.0)
 	return mul
 
 

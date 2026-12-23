@@ -39,9 +39,9 @@
   {"id": "A06", "family": "magic", "rarity": "epic", "max": 1, "name": "마법 도서관", "desc": "새 물건 10개 보관마다 5초간 원격 줍기 가능", "tags": ["store", "pick", "remote"]},
   {"id": "A07", "family": "magic", "rarity": "epic", "max": 1, "name": "아공간 공명", "desc": "마법 5회 사용마다 바닥 물건 최대 10개 자동 분류 보관", "tags": ["deliver", "store"]},
 
-  {"id": "R01", "family": "crisis", "rarity": "normal", "max": 1, "name": "비상 근무", "desc": "바닥 물건이 한계의 70% 이상이면 25% 빨라집니다.", "tags": ["move", "crisis"]},
-  {"id": "R02", "family": "crisis", "rarity": "normal", "max": 1, "name": "낙하물 회수", "desc": "쓰러져 떨어진 물건을 주우면 같은 사고 물건도 3개 더 줍습니다.", "tags": ["pick", "crisis"]},
-  {"id": "R03", "family": "crisis", "rarity": "normal", "max": 1, "name": "구조 신호", "desc": "요청 시간이 25% 이하로 남으면 요청 물건을 두 배 거리에서 꺼냅니다.", "tags": ["deliver", "crisis"]},
+  {"id": "R01", "family": "crisis", "rarity": "normal", "max": 1, "name": "비상 근무", "desc": "바닥 물건이 한계의 70% 이상이면 이동 속도 +25%", "tags": ["move", "crisis"]},
+  {"id": "R02", "family": "crisis", "rarity": "normal", "max": 1, "name": "낙하물 회수", "desc": "선반 낙하물 줍기 시 함께 떨어진 물건 최대 3개 추가 획득", "tags": ["pick", "crisis"]},
+  {"id": "R03", "family": "crisis", "rarity": "normal", "max": 1, "name": "구조 신호", "desc": "긴급 요청 잔여시간 25% 이하 시 요청 물건 꺼내기 거리 2배", "tags": ["deliver", "crisis"]},
   {"id": "R04", "family": "crisis", "rarity": "rare", "max": 1, "name": "긴급 복구", "desc": "쓰러진 물건을 적재하면 같은 사고 물건도 최대 3개 더 넣습니다.", "tags": ["store", "crisis"]},
   {"id": "R05", "family": "crisis", "rarity": "rare", "max": 1, "name": "비상 정리반", "desc": "바닥 물건이 한계의 70% 이상이면 적재할 때 3개 더 넣습니다.", "tags": ["store", "crisis"]},
   {"id": "R06", "family": "crisis", "rarity": "epic", "max": 1, "name": "최후의 야근", "desc": "바닥이 넘치면 한 판에 한 번, 8초의 마지막 정리 기회를 얻습니다.", "tags": ["crisis", "rule"]},
