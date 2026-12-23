@@ -411,20 +411,16 @@ func _express_deliver(id: int) -> bool:
 	return true
 
 
-## D06 · D07: 선반의 요청 물건 1개를 보자기를 거치지 않고 전달한다
-func _deliver_stored(item: ItemInstance, from: StorageFacility, close_on_success := true) -> bool:
+## D06 · D07: 선반의 요청 물건 1개를 보자기를 거치지 않고 전달한다.
+## P12-R02: 이 전달로 요청이 끝나도 선반창은 닫지 않는다 (공용 유지 거리 · 수동 닫기를 따른다)
+func _deliver_stored(item: ItemInstance, from: StorageFacility) -> bool:
 	if item.state != ItemInstance.State.STORED or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not wants_for_quest(item):
 		return false
 	if not from.state.remove(item):
 		return false
 	item.facility_id = ""
 	item.slot_index = -1
-	var before := _delivery_success_count
 	_send_to_zone(item, from.bounds().get_center())
-	# TUT-PLAY-01-02 T04: 직접 꺼내 요청이 성공했고 창이 열려 있으면 닫는다 (D06).
-	# P12-R01: 기본 거리 밖에서 꺼냈으면 닫지 않고 공용 선반창 유지 거리를 따른다
-	if close_on_success and StorageService.near_rect(room.player.global_position, from.bounds(), 1.0) and _delivery_success_count > before and room.inventory_open():
-		room.close_inventory()
 	return true
 
 
@@ -466,7 +462,7 @@ func _d07_auto_deliver(quest: Quest, left: int) -> void:
 	for line: Dictionary in quest.lines:
 		while left > 0 and quest.status == Quest.Status.ACTIVE and int(line["delivered"]) < int(line["required"]):
 			var hit := _first_stored(near, str(line["item_kind"]))
-			if hit.is_empty() or not _deliver_stored(hit[0], hit[1], false):
+			if hit.is_empty() or not _deliver_stored(hit[0], hit[1]):
 				break
 			left -= 1
 
