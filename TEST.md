@@ -10,6 +10,14 @@
 - [ ] **IA5-06** 분류 요청 (예: 무기) 중 자동 줍기 · 임시 보관 · 추가 줍기 증강이 요청 물건을 건드리지 않고, 요청이 끝나면 다시 다룬다 (AUTO_PASS `test_item_category_r01.gd`, 실제 모니터 HUMAN_REQUIRED)
 - [ ] **IA5-07** 마을에서 음식 1개, 던전 4부터 장신구 1개가 판매 목록에서 빠진다 (AUTO_PASS, 실제 모니터 HUMAN_REQUIRED)
 
+## 아이템 × 증강 통합 · ITEM-ASSET-01-STEP06 (0.44.0)
+
+- [ ] **IA6-01** A05 · A07: 요청 물건만 바닥에 있을 때 발동 조건을 채우면 횟수가 남고, 요청이 끝난 뒤 다음 보관 · 마법에서 발동한다 (AUTO_PASS `test_item_augment_step06.gd`, 실제 플레이 HUMAN_REQUIRED)
+- [ ] **IA6-02** C06: 가방이 찬 채 Space 를 누르면 요청 물건은 바닥에 남고, 직접 클릭하면 선반으로 간다 (AUTO_PASS 같은 파일, 실제 플레이 HUMAN_REQUIRED)
+- [ ] **IA6-03** C01: 요청 중인 무기 · 회복약을 주우면 같은 종류를 1개 더 줍는다 (AUTO_PASS 같은 파일)
+- [ ] **IA6-04** 요청 물건만 바닥에 있을 때 자동 줍기를 쓰면 "지금은 주울 수 있는 물건이 없다냥!" 이 말풍선 안에 보이고 쿨타임이 돌지 않는다 (AUTO_PASS 같은 파일, 화면 HUMAN_REQUIRED)
+- 테스트 러너는 스크립트 오류로 끊긴 테스트를 FAIL 로 적고, 고른 이름의 테스트가 없으면 종료 코드 2 로 끝난다. 확인: `tools/tests/runner_error_test.sh`
+
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
 - Linux 자동 확인. 새 작업 디렉터리에서 `tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`를 실행한다. 첫 실행에만 자동 import가 표시되고 테스트가 격리 환경에서 통과해야 한다.

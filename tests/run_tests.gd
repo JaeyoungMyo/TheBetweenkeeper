@@ -172,6 +172,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_mutation_gaps_step06.gd",
 	"res://tests/unit/test_balance_buy_policy.gd",
 	"res://tests/integration/test_item_category_r01.gd",
+	"res://tests/integration/test_item_augment_step06.gd",
 ]
 
 

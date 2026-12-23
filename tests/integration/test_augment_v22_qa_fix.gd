@@ -125,7 +125,7 @@ func test_shelf_edge_pickup_and_single_shelf_completion() -> void:
 	ItemManager.try_pick_up(last, last.world_position)
 	EconomyManager.v22_a05_progress = 7
 	expect(_shelf_drop(room, last)["moved"] == 1 and EconomyManager.v22_o02_pending() == 2, "O02 fires when only the destination shelf fills")
-	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_progress == 0, "no overflow and the A05 count restarts at capacity")
+	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_progress == 8, "no overflow, and a full shelf keeps the A05 count (DEC-16)")
 	EconomyManager.v22_o02_done()
 	EconomyManager.v22_timers.erase("O02")
 	ItemManager.take_out(last, state)

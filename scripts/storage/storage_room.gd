@@ -527,13 +527,14 @@ func show_message(text: String) -> void:
 	_show_message_at(text, Vector2(560, message_y()), HORIZONTAL_ALIGNMENT_LEFT)
 
 
-## 뚱냥이 말풍선 (STEP-03): 기존 조작 안내 9종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
+## 뚱냥이 말풍선 (STEP-03): 조작 안내 10종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
 ## 보자기 개방 중에는 출력하지 않고, 같은 대사가 떠 있으면 중복 생성하지 않는다. SP 연출보다 위 레이어 (KeeperBubble.BUBBLE_Z).
 const KEEPER_TEXT := {
 	"cooldown": "아직 준비 중이다냥!",
 	"pick_limit": "더는 못 들겠다냥!",
 	"too_far": "너무 멀다냥!",
 	"nothing_to_pick": "주울 게 없다냥!",
+	"nothing_pickable": "지금은 주울 수 있는\n물건이 없다냥!",
 	"nothing_to_sort": "정리할 게 없다냥!",
 	"no_room": "넣을 곳이 없다냥!",
 	"empty_hand": "빈손이다냥!",
@@ -702,7 +703,8 @@ func use_active_skill(id: String) -> void:
 	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
 	if id != "dash" and EconomyManager.v22_a07_on_cast():
-		_v22_a07_resonate()
+		if _v22_a07_resonate() == 0:
+			EconomyManager.v22_a07_refund()
 
 
 func _cast_active_skill(id: String) -> bool:
@@ -809,7 +811,9 @@ func _auto_pick_impl() -> int:
 		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it):
 			cands.append(it)
 	if cands.is_empty():
-		keeper_say("nothing_to_pick")
+		# 바닥에 물건은 있지만 요청 보호 · 주문서라 자동으로 줍지 않을 때는 비었다는 말로 오해하지 않게 한다 (DEC-19)
+		var on_floor := views.values().any(func(v: ItemView) -> bool: return v.item.state == ItemInstance.State.INCOMING)
+		keeper_say("nothing_pickable" if on_floor else "nothing_to_pick")
 		return 0
 	if not ItemManager.has_room():
 		keeper_say("pick_limit")
@@ -1539,7 +1543,8 @@ func _after_direct_pick(item: ItemInstance, tag: int) -> void:
 	_v22_after_pick(item, tag)
 
 
-## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외)
+## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외).
+## 긴급 요청 물건도 더 줍는다 (DEC-17). 다른 추가 줍기 증강과 달리 일부러 보호 판정 (is_protected) 을 보지 않는다
 func _v22_c01_extra(kind_id: String) -> void:
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C01") or not ItemManager.has_room():
 		return
@@ -1924,12 +1929,16 @@ func _v22_a05_extra(dest: StorageFacility) -> void:
 	var bounds := dest.bounds()
 	var cands := _v22_storable_floor_items()
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _distance_to_shelf(a.world_position, bounds) < _distance_to_shelf(b.world_position, bounds))
+	var n := 0
 	for it: ItemInstance in cands:
-		_v22_floor_to_shelf(it, [dest])
+		if _v22_floor_to_shelf(it, [dest]):
+			n += 1
+	if n == 0:
+		EconomyManager.v22_a05_refund()
 
 
-## A07 아공간 공명: 먼저 생긴 바닥 물건부터 최대 10개를 같은 종류가 있는 선반 (물건과 가까운 순) 에 보관한다. 보자기는 건드리지 않는다
-func _v22_a07_resonate() -> void:
+## A07 아공간 공명: 먼저 생긴 바닥 물건부터 최대 10개를 같은 종류가 있는 선반 (물건과 가까운 순) 에 보관한다. 보자기는 건드리지 않는다. 보관한 개수를 돌려준다
+func _v22_a07_resonate() -> int:
 	var cands := _v22_storable_floor_items()
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.instance_id < b.instance_id)
 	var n := 0
@@ -1939,6 +1948,7 @@ func _v22_a07_resonate() -> void:
 		if _v22_floor_to_shelf(it, shelves_by_distance(it.world_position)):
 			n += 1
 	_flush_transfer_notice()
+	return n
 
 
 func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
@@ -1954,13 +1964,14 @@ func _v22_express(item: ItemInstance, from: StorageFacility) -> bool:
 	return _v22_can_express(item) and bool(express_deliver.call(item, from))
 
 
-## C06 직송 계약 (Space): 가까운 바닥 물건부터 보아 처음으로 보낼 수 있는 1개를 보낸다
+## C06 직송 계약 (Space): 가까운 바닥 물건부터 보아 처음으로 보낼 수 있는 1개를 보낸다.
+## 요청 보호 물건은 자동으로 고르지 않는다 (DEC-18). 플레이어가 직접 클릭한 물건은 _click_pick 이 그대로 보낸다
 func _direct_ship_nearest() -> bool:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("C06")):
 		return false
 	var cands: Array = []
 	for v: ItemView in views.values():
-		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(v.item):
 			cands.append(v.item)
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
 	for it: ItemInstance in cands:
