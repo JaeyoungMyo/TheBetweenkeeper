@@ -28,7 +28,8 @@ const DIM := Color(0.6, 0.57, 0.7)
 const LOCKED_DESC := "진엔딩을 처음 달성하면 열립니다."
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "재료", "주문서"]
-const RARITY := {"normal": ["노말", Color(0.75, 0.75, 0.8)], "rare": ["레어", Color(0.45, 0.7, 1.0)], "epic": ["에픽", Color(0.85, 0.5, 1.0)]}
+const OfferCard := preload("res://scripts/ui/augment_offer_card.gd")
+const RARITY := {"normal": ["일반", Color(0.75, 0.75, 0.8)], "rare": ["희귀", Color(0.45, 0.7, 1.0)], "epic": ["전설", Color(0.85, 0.5, 1.0)]}
 
 var _tab := 0
 var _sel := 0
@@ -298,7 +299,7 @@ func _build_entries() -> Array:
 				var id := str(a["id"])
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
-					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
+					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": OfferCard.keep_words(str(a.get("desc", ""))), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
 		STORY_TAB:
 			# 프롤로그 1 → 엔딩 8종 → 에필로그 1 (이야기 묶음). 아공간 조각 5종은 뒤에 따로 묶는다. 조회만 한다 (지급 · 수집 없음)
 			out.append({"kind": "prologue", "id": PROLOGUE_ID, "key": PROLOGUE_ID, "got": true, "group": STORY_GROUP, "name": "프롤로그",

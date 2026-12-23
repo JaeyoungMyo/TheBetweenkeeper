@@ -11,6 +11,15 @@ const FRAMES := {
 	"epic": preload("res://assets/art/ui/augment/epic.png"),
 }
 const ICON_DIR := "res://assets/art/icons/augment/"
+const DESC_RECT := Rect2(42, 293, 204, 71)
+const DESC_FONT_MAX := 19
+const DESC_FONT_MIN := 15
+## 설명 줄바꿈 기준: 조건을 맺는 말 (앞말에 붙고 뒤에서 끊는다) / 앞말에 붙는 말 / 조건이 끝나는 어미 / 조사 / 뒷말을 꾸미는 말
+const CLAUSE_WORDS := ["시", "후", "때", "내", "속", "동안"]
+const BOUND_WORDS := ["이상", "이하", "이상이면", "이상인", "종류", "범위", "거리", "속도", "획득", "방지", "있는"]
+const CLAUSE_ENDS := ["면", "며", "차도", "마다"]
+const PARTICLES := ["을", "를", "이", "가", "에", "로", "서", "의", "간", "만", "과"]
+const MODIFIER_ENDS := ["은", "른", "는", "된", "든", "진", "한", "긴", "새", "요청", "원격"]
 ## 증강 그림이 없을 때 쓰는 스킬 그림 (스킬 ID, 경로는 SkillPanel.icon_path 가 정한다)
 const ICONS := {
 	"M02": "speed", "M03": "dash", "C01": "pickup_skill",
@@ -55,66 +64,140 @@ func setup(card: Dictionary, grade: String) -> void:
 	_description.bbcode_enabled = true
 	_description.add_theme_color_override("default_color", Color("#fbf2df"))
 	FontService.use_light(_description, "normal_font")
-	# FONT-07-03 (설백 P2): 강조 수치는 Bold. Bold 원본이 없으면 굵기 없이 색만 유지한다.
-	if FontService.bold != null:
-		_description.add_theme_font_override("bold_font", FontService.bold)
-	_place(_description, Rect2(42, 293, 204, 71))
-	var amount_pattern := "[0-9]+(?:[.,][0-9]+)?(?:%|초|개|배|회)?|두 배|한 번"
-	var amounts := RegEx.create_from_string(amount_pattern)
-	var joined_units := RegEx.create_from_string("(?>%s)(?=[가-힣])" % amount_pattern)
-	# 수치와 바로 뒤에 붙는 조사·어미가 서로 다른 줄로 갈라지지 않게 한다.
-	var effect := joined_units.sub(str(card["desc"]), "$0\u2060", true)
-	var keep_markup := _effect_markup(effect, amounts, true)
-	var plain_markup := _effect_markup(effect, amounts, false)
-	# 어절 묶기로 15px 에 안 들어가는 장문은 묶지 않은 표시로 되돌린다 (잘림 없이 줄바꿈 우선, 설백 P2).
-	var chosen := keep_markup if _fits_at(keep_markup, 15) else plain_markup
-	# FONT-07-05-R01: 어절 묶음과 금색 Bold 수치를 항상 유지한다. 원래 표시로 되돌리는 경로는 제거 (A07 이 그 경로로 빠져 어절 끊김·Bold 누락이 났음).
-	var font_size := _fit_description(chosen, 19)
-	_description.text = chosen
+	_place(_description, DESC_RECT)
+	_layout_description(str(card["desc"]))
+
+
+## 설명을 의미 단위로 나눠 보여 준다 (문구는 바꾸지 않고 줄이 갈리는 자리만 정한다).
+## 큰 글자부터 맞춰 보고, 한 줄로 묶을 띄어쓰기에는 단어 결합 기호를 붙인다. 칸 너비를 가장 긴 줄에 맞춰 정한 자리에서만 줄이 갈린다.
+func _layout_description(desc: String) -> void:
+	var words := desc.split(" ")
+	var font := _description.get_theme_font("normal_font")
+	var lines: Array = []
+	var font_size := DESC_FONT_MAX
+	while font_size >= DESC_FONT_MIN:
+		lines = _best_lines(words, font, font_size)
+		if not lines.is_empty():
+			break
+		font_size -= 1
+	font_size = maxi(font_size, DESC_FONT_MIN)
 	_description.add_theme_font_size_override("normal_font_size", font_size)
+	if lines.is_empty():  # 하한에서도 의미 단위로 못 나누는 장문: 어절만 묶어 보여 주고 text_fits() 로 검수한다
+		_description.text = "[center]%s[/center]" % _markup(words, " ")
+		return
+	var widest := 0.0
+	var parts := PackedStringArray()
+	for line: PackedStringArray in lines:
+		widest = maxf(widest, _text_width(font, font_size, " ".join(line)))
+		parts.append(_markup(line, " \u2060"))
+	var width := minf(ceilf(widest) + 2.0, DESC_RECT.size.x)
+	_description.position.x = DESC_RECT.position.x + (DESC_RECT.size.x - width) / 2.0
+	_description.size.x = width
+	_description.text = "[center]%s[/center]" % " ".join(parts)
 
 
-## 수치는 금색 Bold, 나머지 문장은 어절 묶음 (keep) 여부에 따라 표시 문자열을 만든다
-func _effect_markup(effect: String, amounts: RegEx, keep: bool) -> String:
-	var markup := ""
-	var cursor := 0
-	for amount in amounts.search_all(effect):
-		var gap := effect.substr(cursor, amount.get_start() - cursor)
-		markup += _keep_words(gap) if keep else gap
-		# 숫자만 금색 (굵기 없음), 단위 글자는 일반 글꼴 · 일반 색
-		var text := amount.get_string()
-		var num := RegEx.create_from_string("^[0-9]+(?:[.,][0-9]+)?").search(text)
-		var digits := num.get_string() if num != null else ""
-		markup += "[color=#ffdf88]%s[/color]%s" % ["\u2060".join(digits.split("")), text.substr(digits.length())]
-		cursor = amount.get_end()
-	var tail := effect.substr(cursor)
-	return "[center]%s%s[/center]" % [markup, _keep_words(tail) if keep else tail]
+## 어절들을 칸 안에 들어가는 줄로 나누는 모든 방법 중 가장 읽기 좋은 것. 없으면 빈 배열
+static func _best_lines(words: PackedStringArray, font: Font, font_size: int) -> Array:
+	var max_lines := int(DESC_RECT.size.y / font.get_height(font_size))
+	var best: Array = []
+	var best_cost := INF
+	var stack: Array = [[0, [], 0.0]]  # [다음 어절, 지금까지의 줄, 끊은 자리 점수]
+	while not stack.is_empty():
+		var top: Array = stack.pop_back()
+		var from: int = top[0]
+		if from == words.size():
+			var cost: float = top[2] + _shape_cost(top[1], font, font_size)
+			if cost < best_cost:
+				best_cost = cost
+				best = top[1]
+			continue
+		if top[1].size() >= max_lines:
+			continue
+		for to in range(from + 1, words.size() + 1):
+			var line := words.slice(from, to)
+			if _text_width(font, font_size, " ".join(line)) > DESC_RECT.size.x - 2.0:
+				break
+			var lines: Array = top[1].duplicate()
+			lines.append(line)
+			stack.append([to, lines, top[2] + (_break_cost(words, to) if to < words.size() else 0.0)])
+	return best
 
 
-## 지정 글자 크기로 본문이 칸 안에 들어가는지
-func _fits_at(markup: String, font_size: int) -> bool:
-	_description.text = markup
-	_description.add_theme_font_size_override("normal_font_size", font_size)
-	return _description.get_content_height() <= _description.size.y
+## 줄 모양 점수: 줄 수가 적고 길이가 고를수록 좋다. 이웃한 두 줄이 한 줄에 들어가면 그 자리에서 갈리지 않으므로 쓰지 않는다
+static func _shape_cost(lines: Array, font: Font, font_size: int) -> float:
+	var widths: Array[float] = []
+	for line: PackedStringArray in lines:
+		widths.append(_text_width(font, font_size, " ".join(line)))
+	var widest: float = widths.max()
+	var cost := lines.size() * 0.5
+	for i in widths.size():
+		cost += pow((widest - widths[i]) / DESC_RECT.size.x, 2.0) * 3.0
+		if i > 0 and widths[i - 1] + widths[i] <= widest + 2.0:
+			return INF
+		for j in lines[i].size() - 1:
+			if lines[i][j].ends_with("면") or lines[i][j] == "시":
+				cost += 0.6  # 조건이 줄 가운데에서 끝난다
+	return cost
 
 
-## FONT-07-03 (설백 P2): 어절 중간에서 줄이 갈리지 않게 글자 사이에 단어 결합 기호 (U+2060) 를 넣는다. 띄어쓰기는 줄바꿈 자리로 남긴다.
-static func _keep_words(text: String) -> String:
-	var words := text.split(" ")
+## words[at] 앞에서 줄을 끊을 때의 어색함 (0 이면 자연스럽다)
+static func _break_cost(words: PackedStringArray, at: int) -> float:
+	var prev := words[at - 1]
+	var next := words[at]
+	var before := " ".join(words.slice(0, at))
+	if before.count("(") > before.count(")"):
+		return 3.0  # 괄호 안
+	if next in CLAUSE_WORDS or next in BOUND_WORDS:
+		return 3.0  # 보관 시, 70% 이상, 줍기 범위
+	if next.begins_with("("):
+		return 0.0  # 덧붙인 설명은 새 줄에서 시작해도 자연스럽다
+	if prev in ["같은", "다른", "새"]:
+		return 3.0
+	if prev in CLAUSE_WORDS or _ends_with_any(prev, CLAUSE_ENDS):
+		return 0.0
+	if _ends_with_any(prev, MODIFIER_ENDS):
+		return 2.0  # 같은 종류, 표시된 선반
+	if _ends_with_any(prev, PARTICLES):
+		return 0.4
+	if next.left(1) in "+-0123456789":
+		return 3.0  # 최대 10개, 이동 속도 +25%, 대기시간 60초
+	return 1.0
+
+
+static func _ends_with_any(word: String, ends: Array) -> bool:
+	return ends.any(func(e: String) -> bool: return word.ends_with(e))
+
+
+static func _text_width(font: Font, font_size: int, text: String) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## 숫자만 금색, 나머지는 일반 글꼴 · 일반 색. 어절 안에서는 (숫자와 단위 사이도) 줄이 갈리지 않는다
+static func _markup(words: PackedStringArray, space: String) -> String:
+	var number := RegEx.create_from_string("[0-9]+(?:[.,][0-9]+)?")
 	var out := PackedStringArray()
-	for w in words:
-		out.append("\u2060".join(w.split("")))
-	return " ".join(out)
+	for word in words:
+		var spans := PackedStringArray()
+		var cursor := 0
+		for m in number.search_all(word):
+			if m.get_start() > cursor:
+				spans.append(_join(word.substr(cursor, m.get_start() - cursor)))
+			spans.append("[color=#ffdf88]%s[/color]" % _join(m.get_string()))
+			cursor = m.get_end()
+		if cursor < word.length():
+			spans.append(_join(word.substr(cursor)))
+		out.append("\u2060".join(spans))
+	return space.join(out)
 
 
-func _fit_description(markup: String, max_size: int) -> int:
-	_description.text = markup
-	# FONT-07-03: 일반 글자 하한 15px (기존 14px). 하한에서도 안 맞으면 15px 로 표시하고 text_fits() 로 검수한다.
-	for font_size in range(max_size, 14, -1):
-		_description.add_theme_font_size_override("normal_font_size", font_size)
-		if _description.get_content_height() <= _description.size.y:
-			return font_size
-	return 15
+## 띄어쓰기 자리에서만 줄이 갈리게 한다 (도감 설명에서도 쓴다)
+static func keep_words(text: String) -> String:
+	return " ".join(Array(text.split(" ")).map(_join))
+
+
+## 글자 사이에 단어 결합 기호 (U+2060) 를 넣어 어절 중간에서 줄이 갈리지 않게 한다
+static func _join(text: String) -> String:
+	return "\u2060".join(text.split(""))
 
 
 func text_fits() -> bool:
