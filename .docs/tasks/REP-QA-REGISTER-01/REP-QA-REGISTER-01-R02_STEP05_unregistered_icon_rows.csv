@@ -1,0 +1,28 @@
+스킬 ID,표시명,관리대장 등록 여부,데이터 존재 (skills.json),비고
+sp_gain,획득 SP 증가,미등록,예,
+speed,이동 속도,미등록,예,
+dash,대시 (Shift),미등록,예,
+pickup_skill,줍기 범위,미등록,예,
+find_same,같은 아이템 찾기 (1),미등록,예,
+quest_mark,요청 물건 표시,미등록,예,
+light_step,경쾌한 발걸음,미등록,예,
+swift_delivery,신속한 배달,미등록,예,
+fail_limit,쓰러짐 피해 감소,미등록,예,
+time_bonus,요청 제한시간 증가,미등록,예,
+floor_skill,게임오버 완화,미등록,예,
+sleep_time,수면 시간 증가,미등록,예,
+boss_time,보스 요청 시간 증가,미등록,예,
+guard,기적의 보호막,미등록,예,
+time_stop,시간 정지,미등록,예,
+bag_skill,가방 확장,미등록,예,
+shelf_skill,선반 추가,미등록,예,
+slot_skill,선반 칸 추가,미등록,예,
+sort_master,정리의 달인,미등록,예,
+auto_sort,자동 정리,미등록,예,
+auto_sort_cd,자동 정리 쿨타임,미등록,아니오,폐기 후보 (데이터 없음)
+temp_store,임시 보관함,미등록,예,
+auto_pick,자동 줍기,미등록,예,
+auto_pick_count,자동 줍기 개수,미등록,아니오,폐기 후보 (데이터 없음)
+auto_pick_cd,자동 줍기 쿨타임,미등록,아니오,폐기 후보 (데이터 없음)
+sell_auto,판매 자동화,미등록,예,
+reroll_free,리롤 무료,미등록,예,
