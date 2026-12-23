@@ -76,3 +76,13 @@
 - 자동 테스트 실행은 변경 영향 범위의 관련 테스트만 수행한다 (`TEST_ONLY=<파일 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`).
 - 전체 검증은 master 병합 직전 `tools/verify_all.sh` 에서 수행한다.
 - 이번 업무에서는 자동 테스트를 실행하지 않았다.
+
+## 7. AUTO-01 진행 기록 (2026-12-24, 기준 8e64afd3 · 0.43.0)
+
+- 구현: A-1 던전 데이터 불변 조건 테스트 `tests/unit/test_dungeon_data_invariants.gd` (5개 PASS). 러너 `TEST_FILES` 에 등록.
+- 기존 충분: A-4 (`test_codex.gd`), A-9 (`test_settings.gd`).
+- 보류: A-2 (상수 미확인), A-5 (스킬 수량 기준 미확정).
+- 추가 필요 (미구현): A-3 (판매 SP 로직이 장면 코드에 있음), A-7 (수면 중 저장 재개 assertion 미확인).
+- AI 실기 전환: A-6 (마우스 입력).
+- 미실행: A-8 (장시간 안정성).
+- 결과 상세: `.docs/tasks/INTEGRATED-QA-01/INTEGRATED-QA-01-AUTO-01_result.md`
