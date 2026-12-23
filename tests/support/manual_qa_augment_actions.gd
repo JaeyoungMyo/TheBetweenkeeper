@@ -204,7 +204,8 @@ func _delivery_and_storage() -> void:
 	for it in items:
 		I.try_pick_up(it,it.world_position)
 	var result_drop: Dictionary = room._inventory_drop("shelf:0",{"from":"bag","ids":[items[0].instance_id]})
-	_record("C07",result_drop["moved"]==1 and I.carried_ids.size()==1 and st.total_items()==1 and E.v22_counts["store"]==1)
+	# 다른 선반이 모두 비어 있어 나누지 않는다 (P04-R02)
+	_record("C07",result_drop["moved"]==1 and I.carried_ids.size()==9 and st.total_items()==1 and E.v22_counts["store"]==1)
 	_fresh({"R04":1})
 	items=_spawn(6)
 	for j in items.size():

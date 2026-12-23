@@ -1659,7 +1659,7 @@ func _v22_try_place(id: int, fac: FacilityState, slot: int) -> bool:
 	return ItemManager.place_carried(id, fac, slot).get("ok", false)
 
 
-## 대상 선반들에 아이템 하나를 넣는다: 같은 종류만 든 칸 → 빈칸 순. 다른 종류가 든 칸에는 넣지 않는다
+## 같은 종류가 있는 대상 선반에 아이템 하나를 넣는다: 같은 종류만 든 칸 → 빈칸 순. 다른 종류가 든 칸에는 넣지 않는다
 var _v22_last_fac: FacilityState = null  # P05: 마지막으로 배치에 성공한 선반 (연출 목적지)
 
 
@@ -1667,7 +1667,7 @@ func _v22_place_in_targets(id: int, targets: Array) -> bool:
 	var kind := str(ItemManager.items[id].data.item_id)
 	for pass_same in [true, false]:
 		for fac: FacilityState in targets:
-			var slot := _clean_slot(fac, kind)
+			var slot := _sort_slot(fac, kind)
 			if slot < 0 or (pass_same and fac.slot_items[slot].is_empty()):
 				continue
 			if _v22_try_place(id, fac, slot):
@@ -1693,11 +1693,11 @@ func _v22_fill_from_bag(targets: Array, n: int, pred: Callable = Callable(), ori
 	return placed
 
 
-## 선반 가까운 순 (자기 제외) 최대 count 곳
-func _v22_nearest_shelves(from_shelf: StorageFacility, count: int) -> Array:
+## 조건에 맞는 선반 가까운 순 (자기 제외) 최대 count 곳
+func _v22_nearest_shelves(from_shelf: StorageFacility, count: int, pred: Callable) -> Array:
 	var others: Array = []
 	for s in shelves:
-		if s != from_shelf:
+		if s != from_shelf and pred.call(s):
 			others.append(s)
 	var c := from_shelf.bounds().get_center()
 	others.sort_custom(func(a: StorageFacility, b: StorageFacility) -> bool: return a.bounds().get_center().distance_to(c) < b.bounds().get_center().distance_to(c))
@@ -1828,13 +1828,10 @@ func v22_sort_bag() -> void:
 	_refresh()
 
 
-## D04 · A05 · A07: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
+## D04 · A05 · A07 · C07: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
 func _sort_slot(state: FacilityState, kind: String) -> int:
-	return _clean_slot(state, kind) if _shelf_kinds(state).has(kind) else -1
-
-
-## 섞이지 않게 넣을 칸 (C07 도 쓴다): 같은 종류만 든 칸 → 빈칸. 없으면 -1
-func _clean_slot(state: FacilityState, kind: String) -> int:
+	if not _shelf_kinds(state).has(kind):
+		return -1
 	var empty := -1
 	for slot in state.slot_count:
 		var held: Array = state.slot_items[slot]
@@ -1846,11 +1843,13 @@ func _clean_slot(state: FacilityState, kind: String) -> int:
 	return empty
 
 
-## 적재 직후 보조 처리: C07 (하역장). 지금 요청에 필요한 물건은 보자기에 남긴다
+## 적재 직후 보조 처리: C07 (하역장). 지금 요청에 필요한 물건은 보자기에 남긴다.
+## 나눌 물건과 같은 종류가 이미 있고 넣을 칸도 있는 선반만 대상이다 (빈 선반 · 다른 종류만 있는 선반 · 자리 없는 선반 제외)
 func _v22_store_extras(dest: StorageFacility, bag_was_full: bool) -> void:
 	if EconomyManager.v22_mode and EconomyManager.augments.has("C07") and bag_was_full:
 		var free := func(it: ItemInstance) -> bool: return not (keep_for_quest.is_valid() and keep_for_quest.call(it))
-		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, free, dest.bounds().get_center())
+		var fits := func(s: StorageFacility) -> bool: return ItemManager.carried_items().any(func(it: ItemInstance) -> bool: return free.call(it) and _sort_slot(s.state, str(it.data.item_id)) >= 0)
+		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2, fits)), 8, free, dest.bounds().get_center())
 
 ## R04 긴급 복구: 방금 쓰러져 떨어지는 물건을 관리인과 가까운 것부터 최대 5개 보자기로 바로 담는다 (거리 제한 없음, 보조 처리).
 ## fallen = [[물건, 선반 위치], ...]. 담지 못한 물건은 바닥에 그대로 남는다
