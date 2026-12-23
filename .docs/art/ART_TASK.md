@@ -60,7 +60,7 @@ H02 목표는 4컷 연속성 검수와 납품이다. STEP 06~13은 선행 제작
 | --- | --- |
 | player_sheet.png (삭제, 정보만 보존: 구형 관리인 시트) | 관리인 기본 외형 및 픽셀 아트 |
 | [guide.png](../../assets/art/characters/keeper/guide/guide.png) | 치비 외형 |
-| [main_bg.png](art/main_bg/main_bg.png) | 기존 배경 참고 |
+| [main_bg.png](../../assets/art/ui/main_menu/background/main_bg.png) | 기존 배경 참고 |
 | [n00/cut_01.png](../../assets/art/illustrations/ending/n00/cut_01.png) | 엔딩 화풍, 용사, N00 CUT01 (일반·특별 공용, 2026-12-17 이동) |
 | [n00/cut_02_special.png](../../assets/art/illustrations/ending/n00/cut_02_special.png) | N00 특별판 CUT02, 가이드 노출 (2026-12-17 이동) |
 | (삭제) cut_3.png | 미사용 확인 후 2026-12-17 삭제. 공용 CUT03 은 n00/cut_03.png |
