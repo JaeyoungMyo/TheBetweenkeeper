@@ -52,6 +52,7 @@ var _d_name: Label
 var _d_tag: Label
 var _d_tag_box: PanelContainer
 var _d_desc: Label
+var _d_desc_rich: RichTextLabel  # 증강 탭에서 발견한 증강의 설명 (숫자 금색). 다른 표시는 _d_desc
 ## 다시 보기 (메인 메뉴에서만 켠다: 게임 중 도감은 판 상태를 두고 나갈 수 없다)
 var allow_replay := false
 var _replay_btn: Button
@@ -169,6 +170,17 @@ func _ready() -> void:
 	_d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_d_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	d.add_child(_d_desc)
+	_d_desc_rich = RichTextLabel.new()
+	_d_desc_rich.bbcode_enabled = true
+	_d_desc_rich.scroll_active = false
+	_d_desc_rich.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_d_desc_rich.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_d_desc_rich.add_theme_font_size_override("normal_font_size", 18)
+	_d_desc_rich.add_theme_color_override("default_color", LAVENDER)
+	_d_desc_rich.visible = false
+	d.add_child(_d_desc_rich)
+	# 줄 간격은 기존 설명 칸과 같게 (RichTextLabel 기본값은 더 좁다)
+	_d_desc_rich.add_theme_constant_override("line_separation", _d_desc.get_theme_constant("line_spacing"))
 	_replay_btn = _replay_button("다시 보기", false)
 	d.add_child(_replay_btn)
 	_replay_special_btn = _replay_button("특별판 다시 보기", true)
@@ -299,7 +311,7 @@ func _build_entries() -> Array:
 				var id := str(a["id"])
 				var r: Array = RARITY.get(str(a.get("rarity", "normal")), RARITY["normal"])
 				out.append({"key": id, "got": id in MetaService.codex_augments, "group": "", "name": str(a["name"]),
-					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": OfferCard.keep_words(str(a.get("desc", ""))), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
+					"tag": "증강 · %s" % r[0], "tag_color": r[1], "desc": str(a.get("desc", "")), "markup": OfferCard.highlight_numbers(str(a.get("desc", ""))), "tex": _augment_tex(id), "drawn": "", "name_only": _augment_tex(id) == null, "edge": r[1]})
 		STORY_TAB:
 			# 프롤로그 1 → 엔딩 8종 → 에필로그 1 (이야기 묶음). 아공간 조각 5종은 뒤에 따로 묶는다. 조회만 한다 (지급 · 수집 없음)
 			out.append({"kind": "prologue", "id": PROLOGUE_ID, "key": PROLOGUE_ID, "got": true, "group": STORY_GROUP, "name": "프롤로그",
@@ -464,6 +476,10 @@ func _scroll_to(cell: Control) -> void:
 
 
 func _show_detail(e: Dictionary) -> void:
+	var rich: bool = e.get("got", false) and e.has("markup")
+	_d_desc.visible = not rich
+	_d_desc_rich.visible = rich
+	_d_desc_rich.text = str(e["markup"]) if rich else ""
 	if _tab == STORY_TAB:
 		match str(e.get("kind", "")):
 			"prologue":

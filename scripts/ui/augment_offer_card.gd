@@ -190,9 +190,9 @@ static func _markup(words: PackedStringArray, space: String) -> String:
 	return space.join(out)
 
 
-## 띄어쓰기 자리에서만 줄이 갈리게 한다 (도감 설명에서도 쓴다)
-static func keep_words(text: String) -> String:
-	return " ".join(Array(text.split(" ")).map(_join))
+## 도감의 증강 설명 (BBCode): 카드와 같은 숫자 금색 강조, 띄어쓰기 자리에서만 줄이 갈린다
+static func highlight_numbers(text: String) -> String:
+	return _markup(text.split(" "), " ")
 
 
 ## 글자 사이에 단어 결합 기호 (U+2060) 를 넣어 어절 중간에서 줄이 갈리지 않게 한다
