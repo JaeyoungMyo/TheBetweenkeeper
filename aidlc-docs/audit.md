@@ -7748,3 +7748,7 @@ git diff --check 실행.
 ## 2026-12-23 COVERAGE-IMPROVE-03-R01 master 병합 승인
 **User Input**: "master 병합해줘 / 02도 병합했지?"
 **AI Response**: `tools/ship.sh --master` 로 병합. COVERAGE-IMPROVE-02 는 9d169249 로 이미 병합됨.
+
+## 2026-12-23 CAMP-ATMOSPHERE-01-STEP05-FIX 야간 조명 회귀 4건 수정
+**User Input**: "결함 4건 수정하고 verify_all.sh 다시 돌려줘"
+**AI Response**: 0.42.1. 전달 영역 바닥 층 순서 복구 (황금 포탈 · 관리인 가림), 외곽선 그리기를 기존 코드로 복구 (`test_quest_outline_visual.gd` 18건 재실행), 이어하기 뒤 선반 조명 중복 제거. 회귀 테스트 5건 추가. 최신 master (4bbcad7c) 병합 중 `aidlc-state.md` 한 줄 충돌은 버전 0.42.0 과 테스트 수 995 를 함께 남겨 해결. master 병합은 하지 않음.

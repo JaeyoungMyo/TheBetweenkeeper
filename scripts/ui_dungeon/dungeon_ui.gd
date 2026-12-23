@@ -83,6 +83,7 @@ var _village_pending := 0.0
 var _start_kit_pending := false  # 디버그 던전: 자동 이벤트가 꺼진 채 시작된 던전의 시작 입고 · 첫 전투 보류
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _zone_floor: TextureRect
+var _zone_cutout: TextureRect  # 야간 덮개에서 전달 영역 모양을 뺀다 (포탈 밝기 유지)
 const ZONE_OPEN_TEX := preload("res://assets/art/environment/floor/delivery_zone/open.png")
 const ZONE_CLOSED_TEX := preload("res://assets/art/environment/floor/delivery_zone/closed.png")
 var _guard_open := true
@@ -1306,6 +1307,7 @@ func _set_zone_floor(open: bool) -> void:
 	var r := WorldView.zone_floor_rect(tex.get_size())
 	_zone_floor.size = r.size
 	_zone_floor.position = r.position
+	room.night.set_cutout(_zone_cutout, tex, r)
 
 
 func _build_zone() -> void:
@@ -1321,8 +1323,9 @@ func _build_zone() -> void:
 	_zone_floor.stretch_mode = TextureRect.STRETCH_SCALE
 	_zone_floor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone_floor.z_index = StorageRoom.FX_Z  # 전달 영역 (포탈) 은 야간 덮개 밖 (STEP03)
-	room.add_child(_zone_floor)
+	# 바닥 그림이므로 관리인 · 아이템 · 마지막 요청 포탈보다 아래에 둔다. 야간에도 원래 밝기인 것은 마스크 (_zone_cutout) 가 맡는다
+	room.world.add_child(_zone_floor)
+	_zone_cutout = room.night.add_cutout()
 	_set_zone_floor(_guard_open)
 	_zone_glow = Panel.new()
 	_zone_glow.name = "delivery-glow"
@@ -1336,8 +1339,7 @@ func _build_zone() -> void:
 	_zone_glow.add_theme_stylebox_override("panel", glow_style)
 	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_glow.visible = false
-	_zone_glow.z_index = StorageRoom.FX_Z
-	room.add_child(_zone_glow)
+	room.world.add_child(_zone_glow)
 
 
 ## 큰 글씨 알림 (약 2초 표시 후 사라짐). 퀘스트 발생을 놓치지 않도록 한다

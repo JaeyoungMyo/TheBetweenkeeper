@@ -21,6 +21,15 @@ void fragment() {
 }
 """
 
+## 마스크에 그림의 불투명한 부분만 흰색으로 더한다
+const CUTOUT_CODE := """
+shader_type canvas_item;
+render_mode blend_add;
+void fragment() {
+	COLOR = vec4(vec3(1.0), texture(TEXTURE, UV).a);
+}
+"""
+
 var _cover: ColorRect
 var _mask: SubViewport
 var _mask_root: Node2D
@@ -73,6 +82,33 @@ func add_rect(rect: Rect2, margin_px: float) -> Sprite2D:
 	NightLights.set_rect(s, rect, margin_px / _zoom)
 	_mask_root.add_child(s)
 	return s
+
+
+## 그림 모양 그대로 덮개를 뚫는다 (전달 영역 포탈). 그림 층은 바꾸지 않고 밝기만 원래대로 둔다. 텍스처 · 위치는 set_cutout 이 맞춘다
+func add_cutout() -> TextureRect:
+	var c := TextureRect.new()
+	c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	c.stretch_mode = TextureRect.STRETCH_SCALE
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = CUTOUT_CODE
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	c.material = mat
+	_mask_root.add_child(c)
+	return c
+
+
+func set_cutout(c: TextureRect, tex: Texture2D, rect: Rect2) -> void:
+	c.texture = tex
+	c.position = rect.position
+	c.size = rect.size
+	refresh_mask()
+
+
+## 마스크 안에 그리는 노드 (외곽선). 월드 좌표를 그대로 쓴다
+func add_mask_node(n: Node2D) -> void:
+	_mask_root.add_child(n)
 
 
 ## 휴식 진행률에 따라 덮개 세기를 맞춘다. 0 이면 덮개와 마스크 그리기를 모두 끈다 (평상시 비용 0)

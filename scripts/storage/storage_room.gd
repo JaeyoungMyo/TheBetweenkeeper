@@ -20,14 +20,15 @@ var player: PlayerController
 ## 아공간 월드 (바닥 · 벽 · 선반 · 아이템 · 관리인). 야간 밝기는 이 노드에만 건다 (HUD · 용사 패널 · 말풍선은 밖에 둔다)
 var world: Node2D
 ## 야간 덮개 (STEP03): 월드 안 (NIGHT_Z) 에서 바닥 · 선반 · 아이템 · 관리인을 덮는다. 조명 마스크가 있는 곳은 덮개를 걷는다.
-## 화면 덮개는 아래에 있는 모든 것을 덮으므로, 덮지 않을 방 직속 노드 (FX · 관리인 말풍선 · 전달 영역 바닥) 는 FX_Z 를 쓴다
+## 화면 덮개는 아래에 있는 모든 것을 덮는다. 전달 영역 (포탈) · 외곽선은 층을 올리지 않고 마스크로 밝기를 유지한다 (STEP05-FIX:
+## 층을 올리면 관리인과 마지막 요청의 황금 포탈을 가린다). SP 연출 · 말풍선은 원래 이 값보다 위에 있다
 const NIGHT_Z := 10
-const FX_Z := 11
-const OUTLINE_Z := 12
 var night: NightOverlay
 var _player_light: Sprite2D
 var _player_radius_px := 0.0
-## 찾기 · 긴급 요청 외곽선 (z 3). 야간 덮개 위에 그려 밝기 변화에서 뺀다
+## 선반 조명 (선반과 같은 순서). 선반을 다시 만들면 같이 다시 만든다
+var _shelf_lights: Array[Sprite2D] = []
+## 찾기 · 긴급 요청 외곽선의 밝기 유지 (마스크 안)
 var outline_layer: OutlineLayer
 var growth: GrowthUi
 ## 마지막으로 다가간 선반
@@ -77,9 +78,8 @@ func _ready() -> void:
 	_player_light = night.add_circle(Vector2.ZERO, NightDim.player_radius_px())
 	outline_layer = OutlineLayer.new()
 	outline_layer.name = "OutlineLayer"
-	outline_layer.z_index = OUTLINE_Z
 	outline_layer.room = self
-	world.add_child(outline_layer)
+	night.add_mask_node(outline_layer)
 	_build_room()
 	_setup_trial_camera()
 	ItemManager.floor_bounds = WorldView.play_floor()
@@ -279,6 +279,7 @@ func restore_layout(rows: Array) -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state != ItemInstance.State.SOLD:
 			attach_item(item)
+	_rebuild_shelf_lights()
 	# 새로 만든 선반을 가리키도록 다시 잡는다 (해제된 옛 선반을 들고 있으면 E 에서 오류가 난다)
 	shelf = shelves[0] if not shelves.is_empty() else null
 	refresh()
@@ -374,11 +375,9 @@ func _build_ui() -> void:
 	# P04: 왼쪽 아래 보자기 아이콘은 제거했다. 열기는 E 키 · 마우스 우클릭 (P05), 닫기는 창의 닫기 버튼 · E · 우클릭
 	sp_fx = SpGainFx.new()
 	sp_fx.name = "SpGainFx"
-	sp_fx.z_index = FX_Z
 	add_child(sp_fx)
 	keeper = KeeperBubble.new()  # STEP-03: 뚱냥이 말풍선 (SP 연출 위 레이어)
 	keeper.name = "KeeperBubble"
-	keeper.z_index = FX_Z
 	add_child(keeper)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
@@ -1818,7 +1817,17 @@ func _follow_lights() -> void:
 
 ## 선반 고정 조명 (활성 선반마다 하나). 선반 몸통 범위 + 외곽 추가 범위
 func _add_shelf_light(s: StorageFacility) -> void:
-	night.add_rect(s.bounds(), NightDim.SHELF_MARGIN_PX)
+	_shelf_lights.append(night.add_rect(s.bounds(), NightDim.SHELF_MARGIN_PX))
+
+
+## 저장을 불러와 선반을 다시 만든 뒤: 이전 선반의 조명을 지우고 현재 선반 위치로 다시 놓는다 (조명이 겹쳐 밝아지지 않게)
+func _rebuild_shelf_lights() -> void:
+	for l in _shelf_lights:
+		l.free()
+	_shelf_lights.clear()
+	for s in shelves:
+		_add_shelf_light(s)
+	night.refresh_mask()
 
 
 ## D안 카메라. 월드 논리 크기는 맵 영역 ÷ 배율 (WorldView.room) 이고, 카메라 배율로 화면 맵 영역 (24,24 · 1232 x 488) 에 맞춘다.
