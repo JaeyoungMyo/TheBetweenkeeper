@@ -111,3 +111,58 @@ func test_hero_collapse_shakes_the_room_then_settles() -> void:
 	expect(room.position == Vector2.ZERO, "room returns to its place after the shake")
 	room.free()
 	tree.root.get_node("ItemManager").reset_run()
+
+
+## V2.2 R06 8초를 넘기면 패배: 신호 · 정산 · G00 엔딩 요청이 한 번만 일어나고 던전이 멈춘다 (COVERAGE-IMPROVE-01)
+func test_r06_timeout_defeats_once_and_stops_the_run() -> void:
+	var dm = tree.root.get_node("DungeonManager")
+	var im = tree.root.get_node("ItemManager")
+	var room = load("res://scenes/game/game.tscn").instantiate()
+	tree.root.add_child(room)
+	await tree.process_frame
+	var ui = room.find_child("DungeonUi", true, false)
+	ui.scene_transitions_enabled = false
+	EconomyManager.augments = {"R06": 1}
+	EconomyManager.set_run_sp(30)
+	EconomyManager.run_rebirth = 5
+	var points_before: int = MetaService.points
+	var ended: Array = []
+	var overflowed: Array = []
+	var on_ended := func(survived: bool) -> void: ended.append(survived)
+	var on_overflow := func(count: int) -> void: overflowed.append(count)
+	dm.last_chance_ended.connect(on_ended)
+	dm.floor_overflow_reached.connect(on_overflow)
+	dm.no_failures = false
+	var data := load("res://data/items/potion_hp.tres")
+	while dm.floor_count() <= dm.floor_limit():
+		im.create_item(data, 0).state = ItemInstance.State.INCOMING
+
+	dm._process(0.1)
+	expect(EconomyManager.v22_r06_active and dm.flow.state != DungeonFlow.State.GAME_OVER, "precondition: last chance started")
+	dm._process(7.9)
+	expect(EconomyManager.v22_r06_active and ended.is_empty() and overflowed.is_empty(), "still alive just before the limit")
+	dm._process(0.2)
+	expect(not EconomyManager.v22_r06_active and dm.flow.state == DungeonFlow.State.GAME_OVER, "time out is a defeat")
+	expect(ended == [false], "last chance ends once as not survived: %s" % str(ended))
+	expect(overflowed == [dm.floor_count()], "defeat is signalled once with the floor count: %s" % str(overflowed))
+	expect(EndingPlayback.request.get("id", "") == "G00" and EndingPlayback.request.get("source", "") == "gameover", "failure ending requested: %s" % str(EndingPlayback.request))
+	expect(ui._settled and MetaService.points == points_before + 35 and EconomyManager.run_sp == 0, "run settled: %d -> %d" % [points_before, MetaService.points])
+	expect(not ui._game_over.visible and not tree.paused, "no overlay and no pause left behind")
+
+	var items: int = im.items.size()
+	var request: Dictionary = EndingPlayback.request.duplicate()
+	for i in 20:
+		dm._process(1.0)
+		ui._process(1.0)
+	await tree.process_frame
+	expect(ended.size() == 1 and overflowed.size() == 1, "no repeated defeat on later ticks")
+	expect(MetaService.points == points_before + 35 and EndingPlayback.request == request, "no second settlement or ending request")
+	expect(dm.flow.state == DungeonFlow.State.GAME_OVER and not ui._running and im.items.size() == items, "dungeon stays stopped, no more intake")
+
+	dm.last_chance_ended.disconnect(on_ended)
+	dm.floor_overflow_reached.disconnect(on_overflow)
+	EndingPlayback.request = {}
+	room.free()
+	dm.reset_run()
+	im.reset_run()
+	EconomyManager.reset_run()

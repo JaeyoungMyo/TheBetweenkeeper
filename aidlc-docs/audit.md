@@ -7724,3 +7724,7 @@ git diff --check 실행.
 ## D10-CLEAR-TEXT-01-STEP02-R01 크레딧 · 조작 안내 겹침 수정
 **User Input**: STEP02-R01 지시서 (크레딧과 오른쪽 아래 조작 안내 겹침만 수정, 공식 전체 검증 후 master 병합 승인 완료).
 **AI Response**: 0.38.1. 크레딧이 보이는 영역을 조작 안내 위까지로 줄였다. 스크롤 위치 · 속도 변경 없음. D10-CT-01~04 는 미검증 유지.
+
+## 2026-12-23 COVERAGE-IMPROVE-01 R06 시간 초과 패배 처리 검증
+**User Input**: 중앙 지시서 COVERAGE-IMPROVE-01 (대표 재영 승인. R06 시간 초과 패배 분기 테스트 보강, 제품 코드 · 도구 · 버전 변경 금지, master 병합 금지).
+**AI Response**: `tests/integration/test_game_over_flow.gd` 에 1건 추가 (착수 e8cce541). verify_all 통과 (일반 994 · 저장 안전 104 · 재시작 6 · 장면 체인 19, 실패 0). 결함 발견 없음. 작업 브랜치만 push.
