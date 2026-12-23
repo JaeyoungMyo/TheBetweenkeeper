@@ -415,12 +415,13 @@ func try_guard() -> bool:
 	return true
 
 
-## 보호 대상: 지금 진행 중인 긴급 요청에 필요한 물건 (자동 줍기 · 자동 판매 · 임시 보관에서 제외)
+## 보호 대상: 지금 진행 중인 긴급 요청의 줄에 맞는 물건 (자동 줍기 · 자동 판매 · 임시 보관 · 증강 추가 줍기에서 제외).
+## 전달 판정과 같은 QuestRules.line_matches 를 쓴다 (분류 줄은 분류, 회복약 줄은 아이템 id). 보호 여부는 이 함수로만 묻는다
 func is_protected(item: ItemInstance) -> bool:
 	if not quests.is_active():
 		return false
 	for line in quests.quest.lines:
-		if line["item_kind"] == item.data.item_id:
+		if QuestRules.line_matches(str(line["item_kind"]), item.data):
 			return true
 	return false
 
@@ -433,13 +434,9 @@ func temp_ready() -> bool:
 func try_temp_store() -> bool:
 	if not temp_ready():
 		return false
-	var protected := {}
-	if quests.is_active():
-		for line in quests.quest.lines:
-			protected[line["item_kind"]] = true
 	var cands: Array[ItemInstance] = []
 	for item: ItemInstance in ItemManager.items.values():
-		if item.state == ItemInstance.State.INCOMING and not protected.has(item.data.item_id):
+		if item.state == ItemInstance.State.INCOMING and not is_protected(item):
 			cands.append(item)
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.instance_id < b.instance_id)
 	var n := mini(int(MetaService.value("temp_store")), cands.size())

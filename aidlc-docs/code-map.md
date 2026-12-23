@@ -11,7 +11,7 @@
 | 마을 판매 (시간, 최소 수량) | `data/village/village.json` (`sell_reserve_by_dungeon`) |
 | 스킬 · 판 포인트 | `data/skills/skills.json` |
 | 증강 · 등급 · 가격 | `data/augments/augments.json`, `rarity.json`, `data/economy/economy.json` |
-| 아이템 46종 (이름 · 분류) · 그림 · 옛 id 표 | `data/items/*.tres` · `assets/art/items/<분류>/*.png` (256×256, 표시 `ItemData.WORLD_SCALE` · `FILTER`) · `SaveData.LEGACY_ITEM_IDS` |
+| 아이템 46종 (이름 · 분류) · 그림 | `data/items/*.tres` · `assets/art/items/<분류>/*.png` (256×256, 표시 `ItemData.WORLD_SCALE` · `FILTER`) |
 | 값 표 문서 다시 만들기 | `python3 aidlc-docs/balance/generate.py` |
 
 ## 흐름별 위치
@@ -21,6 +21,7 @@
 | 던전 진행 (전투 · 쉬는 시간 · 보스 · 수면) | `DungeonRules` (`midboss_battles`, `spawn_battles_in`, `ensure_potion`, `potion_for`) | `DungeonFlow` (`start`, `begin_battle`, `finish_battle`, `battle_seconds`, `boss_quest_times`, `boss_quest_spec`, `quest_spec`, `potions_needed_next`, `intake_potions`, `begin_sleep` · `tick_sleep`) / `DungeonManager` (`start_dungeon`, `start_battle`, `boss_tick`, `finish_battle`, `_process` = 바닥 게임오버 · 요청 시간 · 수면) | `dungeon_ui.gd`: `_start_dungeon`, `_begin_battle`, `_process` (요청 중이면 시간 멈춤) |
 | 입고 | `DungeonRules.ensure_potion`, `ScrollEffects.is_scroll_roll` | `DungeonFlow.intake_pool`, `fixed_intake_kinds`, `start_drop` | `dungeon_ui._on_intake` (회복약 보장 · 주문서 1.5%) |
 | 자동 낙하 영역 (ITEM-DROP-AREA-01, 0.33.1) | `WorldView.auto_drop_zone(item_half)` (바닥 페이드 안쪽, 좌·우·하만 축소) | `ItemManager.auto_drop_position` (자동 낙하 전용 · `auto_drop_bounds`), `floor_position` (수동 · 기존 한계), `drop_stored(..., auto)` | `storage_room.add_item(..., auto)` · `grant_shelf`, `dungeon_ui` 입고 · 흩기 · 쓰러짐 · `_place_floor`. 튜토리얼 고정 좌표와 수동 배치는 그대로 |
+| 요청 물건 보호 (0.43.1) | `DungeonManager.is_protected` (전달과 같은 `QuestRules.line_matches`) | 자동 줍기 · 임시 보관 `try_temp_store` · 판매 자동화 `_auto_sell` · 증강 `_v22_pick_extra` (O02 · A02 · D02 · D07 · M04 · R02) · `_v22_m06_extra` · `_v22_a05_extra` · `_v22_remote_pick` (A06) |
 | 긴급 요청 | `QuestRules.build_lines_from_items` (회복약 1 + 회복약 · 무기 · 방어구 · 장신구 · 음식 무작위, `keep_potions`, 그 던전에 없는 분류 제외 `categories`) | `QuestController` (`spawn`, `_start` = short 판정 · `before_start` 흩기 · `_evaluate`, `activate_pending`), `Quest`, `DeliverySpace` / `DungeonManager._quest_items` (선반 · 바닥 · 손 · 포탈), `_outcome` · `_handle` | `dungeon_ui`: `deliver_ids` (끝나면 `room.close_inventory()` 자동), `_quest_needs_met`, `wants_for_quest`, `_on_quest_result`; `item_view.gd` `sync` (전달된 것은 바닥에서 숨김) |
 | 쓰러짐 | `MetaService.collapse_drop_ratio` | `FailureCounter`, `DungeonManager._handle` → `hero_collapsed` | `dungeon_ui._on_hero_collapsed` (선반 → 바닥) |
 | 게임오버 · 판 끝 | `DungeonManager.floor_limit` | `DungeonManager._process` → `floor_overflow_reached` / `run_cleared` | `dungeon_ui._show_game_over`, `_on_run_cleared`, `_bank_run` |

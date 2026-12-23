@@ -524,21 +524,268 @@ func test_stacked_effects_neither_repeat_nor_drop() -> void:
 	_teardown()
 
 
-## 옛 저장 불러오기: 바뀐 id 는 지금 아이템으로, 개수 · 자리 · 진행도는 그대로. 옛 id 표는 전부 있는 아이템을 가리킨다
-func test_old_save_ids_load_without_loss() -> void:
+## ---- R02: 요청 보호 (DungeonManager.is_protected) · 마을 보관 수량 ----
+
+## 이 아이템을 포탈에 넣으면 실제로 세는 요청 줄이 있는가 (전달 판정 그대로)
+func _deliverable(it: ItemInstance) -> bool:
+	var space := DeliverySpace.new()
+	space.items.append(it)
+	var c := space.counts()
+	return DungeonManager.quests.quest.lines.any(func(l: Dictionary) -> bool: return int(c.get(l["item_kind"], 0)) > 0)
+
+
+func _protected_ids(ids: Array) -> Array:
+	return ids.filter(func(id: String) -> bool: return DungeonManager.is_protected(ItemInstance.new(0, _data(id), 0)))
+
+
+func _all_on(items: Array, state: ItemInstance.State) -> bool:
+	return items.all(func(i: ItemInstance) -> bool: return i.state == state)
+
+
+## 요청 분류별 [줄 종류, 보호될 물건들, 보호되지 않는 물건들]. 회복약은 아이템 id 단위라 다른 단계는 보호하지 않는다
+func _protect_cases() -> Dictionary:
+	var out := {}
+	for c: String in REQUEST_CATS:
+		out[c] = ["cat:" + c, PAIRS[c], ["herb"]]
+	out["물약"] = ["potion_hp_m", ["potion_hp_m"], ["potion_hp", "herb"]]
+	return out
+
+
+## 보호 판정 = 전달 판정 (46종 전부, 자연 발생 요청 포함), 요청이 끝나면 풀린다
+func test_protection_equals_what_the_request_accepts() -> void:
 	_setup()
-	for old in SaveData.LEGACY_ITEM_IDS:
-		expect(not ResourceLoader.exists("res://data/items/%s.tres" % old), "%s is really gone" % old)
-		expect(ResourceLoader.exists("res://data/items/%s.tres" % SaveData.current_item_id(old)), "%s maps to a real item" % old)
-	var a := _on_shelf("copper_ring", 1)
-	var b := _spawn("potion_hp")
-	var states: Array = []
-	for s in room.shelves:
-		states.append(s.state)
-	var d := SaveData.capture(states, "dungeon_clear", true, 1)
-	for row: Dictionary in d["items"]:
-		if int(row["id"]) == a.instance_id:
-			row["kind"] = "medal"
-	SaveData.restore(d)
-	_check("SAVE-OLD", ["copper_ring", "potion_hp", 2, 1], [ItemManager.items[a.instance_id].data.item_id, ItemManager.items[b.instance_id].data.item_id, ItemManager.items.size(), ItemManager.items[a.instance_id].slot_index])
+	var cases := _protect_cases()
+	for c: String in cases:
+		for ending in ["성공", "시간 초과", "던전 종료", "판 초기화"]:
+			_fresh()
+			var target := _bag(cases[c][1][0])
+			_quest(cases[c][0])
+			var wrong := []
+			for id: String in room.ITEM_IDS:
+				var it := ItemInstance.new(0, _data(id), 0)
+				if DungeonManager.is_protected(it) != _deliverable(it):
+					wrong.append(id)
+			match ending:
+				"성공":
+					DungeonManager.put_in_delivery(target)
+				"시간 초과":
+					DungeonManager.quests.tick(999.0)
+				"던전 종료":
+					DungeonManager.quests.fail_active()
+				"판 초기화":
+					DungeonManager.reset_run()
+			_check("PROT-MATCH-%s-%s" % [c, ending], [[], []], [wrong, _protected_ids(room.ITEM_IDS)])
+	for no in range(1, 11):
+		_natural_request(no, no * 7000)
+		var bad := ItemManager.items.values().filter(func(it: ItemInstance) -> bool: return DungeonManager.is_protected(it) != _deliverable(it))
+		_check("PROT-NATURAL-D%02d" % no, [true, 0], [DungeonManager.quests.is_active(), bad.size()])
+	# 여러 줄 요청: 줄마다 보호. 대기 중인 요청은 시작한 뒤부터 보호
+	_fresh()
+	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": "potion_hp", "required": 1}, {"item_kind": "cat:무기", "required": 2}, {"item_kind": "cat:음식", "required": 1}], "time_limit": 20.0, "sp": 3})
+	_check("PROT-LINES", ["potion_hp", "iron_sword", "camp_stew"], _protected_ids(["potion_hp", "potion_hp_m", "iron_sword", "iron_helmet", "ruby_ring", "camp_stew", "herb", "scroll"]))
+	_fresh()
+	_quest("cat:무기")
+	_quest("cat:음식")
+	var before := _protected_ids(["iron_sword", "camp_stew"])
+	DungeonManager.quests.tick(999.0)
+	DungeonManager.quests.activate_pending([], DungeonManager.rng)
+	_check("PROT-QUEUE", [["iron_sword"], ["camp_stew"]], [before, _protected_ids(["iron_sword", "camp_stew"])])
+	_teardown()
+
+
+## 자동 줍기 · 임시 보관 · 판매 자동화: 요청 물건은 남기고, 나머지는 그대로 처리하고, 요청이 끝나면 다시 다룬다
+func test_auto_skills_leave_requested_items_alone() -> void:
+	_setup()
+	var cases := _protect_cases()
+	for c: String in cases:
+		for skill in ["auto_pick", "temp_store"]:
+			_fresh()
+			MetaService.levels = {"auto_pick": 3, "temp_store": 1}
+			var kept: Array = cases[c][1].map(func(id: String) -> ItemInstance: return _spawn(id))
+			var free: Array = cases[c][2].map(func(id: String) -> ItemInstance: return _spawn(id))
+			var run := func() -> void:
+				if skill == "auto_pick":
+					room.auto_pick()
+				else:
+					DungeonManager.temp_cd = 0.0
+					DungeonManager.try_temp_store()
+			var done := ItemInstance.State.CARRIED if skill == "auto_pick" else ItemInstance.State.TEMP
+			_quest(cases[c][0])
+			run.call()
+			_check("SKL-%s-PROT-%s" % [skill, c], [true, true], [_all_on(kept, ItemInstance.State.INCOMING), _all_on(free, done)])
+			DungeonManager.quests.fail_active()
+			DungeonManager._return_temp()
+			run.call()
+			_check("SKL-%s-END-%s" % [skill, c], true, _all_on(kept, done))
+		_fresh()
+		DungeonManager.start_dungeon(4)
+		MetaService.levels = {"sell_auto": 3}
+		var reserve := int(VillageRules.reserve_for(VillageRules.load_config(4), ItemInstance.new(0, _data(cases[c][1][0]), 0)))
+		var req: Array = []
+		for i in reserve + 2:
+			req.append(_spawn(cases[c][1][i % cases[c][1].size()]))
+		var junk := [_spawn("herb"), _spawn("cactus")]
+		_quest(cases[c][0])
+		ui._open_village()
+		_check("SKL-sell_auto-PROT-%s" % c, [true, true, 2], [_all_on(req, ItemInstance.State.INCOMING), _all_on(junk, ItemInstance.State.SOLD), ui.village.sold])
+		DungeonManager.quests.fail_active()
+		ui.village = null
+		ui._open_village()
+		_check("SKL-sell_auto-END-%s" % c, [2, reserve], [ui.village.sold, req.filter(func(i: ItemInstance) -> bool: return i.state != ItemInstance.State.SOLD).size()])
+		ui._village_active = false
+		ui.village = null
+	MetaService.levels = {}
+	_teardown()
+
+
+## 추가 줍기 증강 7종: 요청 물건은 건너뛰고 충전을 아끼며, 요청이 끝나면 줍고 한 번만 소모한다
+func test_extra_pick_augments_leave_requested_items_alone() -> void:
+	_setup()
+	var E := EconomyManager
+	var arm := {
+		"O02": [func() -> void: E.v22_o02_charge = true, func() -> bool: return E.v22_o02_charge],
+		"A02": [func() -> void: E.v22_a02_charge = true, func() -> bool: return E.v22_a02_charge],
+		"D02": [func() -> void: E.v22_d02_charge = 3, func() -> bool: return E.v22_d02_charge > 0],
+		"D07": [func() -> void: E.v22_d07_pick = 6, func() -> bool: return E.v22_d07_pick > 0],
+		"M04": [func() -> void: E.v22_walk_sec = 0.5, Callable()],
+		"M06": [func() -> void: E.v22_record_path(room.player.position, 0.1), Callable()],
+		"R02": [func() -> void: pass, Callable()],
+	}
+	var cases := _protect_cases()
+	for id: String in arm:
+		var charged: Callable = arm[id][1]
+		for c: String in cases:
+			var tagged := func(kind: String) -> ItemInstance:
+				var it := _spawn(kind)
+				it.incident_id = 1
+				return it
+			# 요청 물건 + 다른 물건: 다른 물건만 더 줍는다
+			_fresh({id: 1})
+			_quest(cases[c][0])
+			(arm[id][0] as Callable).call()
+			var kept: Array = cases[c][1].map(tagged)
+			var free: ItemInstance = tagged.call("cactus")
+			room._click_pick(tagged.call("herb"))
+			_check("AUG-%s-PROT-%s" % [id, c], [true, ItemInstance.State.CARRIED, 1, false], [_all_on(kept, ItemInstance.State.INCOMING), free.state, E.v22_counts["pick"], charged.is_valid() and charged.call()])
+			# 요청 물건만 있으면 더 줍지 않고 충전이 남는다 → 요청이 끝난 다음 줍기에서 쓴다
+			_fresh({id: 1})
+			_quest(cases[c][0])
+			(arm[id][0] as Callable).call()
+			kept = cases[c][1].map(tagged)
+			room._click_pick(tagged.call("herb"))
+			var only := [ItemManager.carried_ids.size(), not charged.is_valid() or charged.call()]
+			DungeonManager.quests.fail_active()
+			room._click_pick(tagged.call("herb"))
+			_check("AUG-%s-END-%s" % [id, c], [[1, true], true, false], [only, _all_on(kept, ItemInstance.State.CARRIED), charged.is_valid() and charged.call()])
+			if charged.is_valid():  # 충전을 쓴 뒤에는 한 개씩만
+				var n := ItemManager.carried_ids.size()
+				tagged.call("cactus")
+				room._click_pick(tagged.call("herb"))
+				_check("AUG-%s-ONCE-%s" % [id, c], 1, ItemManager.carried_ids.size() - n)
+	_teardown()
+
+
+## A05 (선반 둘레 정리) · A06 (원격 줍기): 같은 보호 규칙, 요청 물건만 있으면 충전 유지
+func test_shelf_and_remote_augments_leave_requested_items_alone() -> void:
+	_setup()
+	var E := EconomyManager
+	var near := Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y + 12.0)
+	var cases := _protect_cases()
+	for c: String in cases:
+		var put_near := func(id: String) -> ItemInstance: return room.add_item(_data(id), near)
+		_fresh({"A05": 1})
+		E.v22_a05_armed = true
+		_quest(cases[c][0])
+		var kept: Array = cases[c][1].map(put_near)
+		_store(_bag("cactus"))
+		var only := [_all_on(kept, ItemInstance.State.INCOMING), E.v22_a05_armed]
+		var free: ItemInstance = put_near.call("herb")
+		_store(_bag("cactus"))
+		_check("AUG-A05-PROT-%s" % c, [[true, true], true, ItemInstance.State.STORED, false], [only, _all_on(kept, ItemInstance.State.INCOMING), free.state, E.v22_a05_armed])
+		DungeonManager.quests.fail_active()
+		E.v22_a05_armed = true
+		_store(_bag("cactus"))
+		_check("AUG-A05-END-%s" % c, [true, false], [_all_on(kept, ItemInstance.State.STORED), E.v22_a05_armed])
+		var far := Vector2(-150, 0)
+		_fresh({"A06": 1})
+		E.v22_a06_armed = true
+		_quest(cases[c][0])
+		var asked: Array = [_spawn(cases[c][1][0], far), _spawn(cases[c][1][0], far)]
+		room._click_pick(asked[0])
+		only = [_all_on(asked, ItemInstance.State.INCOMING), E.v22_a06_armed]
+		var others: Array = [_spawn("herb", far), _spawn("herb", far)]
+		room._click_pick(others[0])
+		_check("AUG-A06-PROT-%s" % c, [[true, true], true, false], [only, _all_on(others, ItemInstance.State.CARRIED), E.v22_a06_armed])
+		DungeonManager.quests.fail_active()
+		E.v22_a06_armed = true
+		room._click_pick(asked[0])
+		_check("AUG-A06-END-%s" % c, [true, false], [_all_on(asked, ItemInstance.State.CARRIED), E.v22_a06_armed])
+		# 영구 스킬과 추가 줍기 증강을 함께: 요청 물건은 아무도 건드리지 않고, 나머지는 정해진 합만큼
+		_fresh({"O02": 1, "A02": 1, "M04": 1, "D02": 1})
+		MetaService.levels = {"auto_pick": 1, "temp_store": 1}
+		_quest(cases[c][0])
+		E.v22_o02_charge = true
+		E.v22_a02_charge = true
+		E.v22_d02_charge = 3
+		E.v22_walk_sec = 0.5
+		kept = cases[c][1].map(func(id: String) -> ItemInstance: return _spawn(id))
+		for i in 20:
+			_spawn("herb")
+		var auto := room.auto_pick()
+		room._click_pick(_spawn("cactus"))
+		DungeonManager.try_temp_store()
+		_check("MIX-PROT-%s" % c, [true, mini(auto + 11, CarryRules.MAX_BAG), 5, 1], [_all_on(kept, ItemInstance.State.INCOMING), ItemManager.carried_ids.size(), DungeonManager.temp_ids.size(), E.v22_counts["pick"]])
+		MetaService.levels = {}
+	_teardown()
+
+
+## 마을 보관 수량 (DEC-14): 음식 1개, 장신구 1개 (던전 4부터), 나머지 분류는 그대로. 실제 판매 흐름 · SP 정산
+func test_village_keeps_one_food_and_one_accessory_from_dungeon_4() -> void:
+	_setup()
+	var want := [[2, 1, 1, 0], [2, 2, 2, 0], [3, 2, 2, 0], [3, 3, 2, 0], [4, 3, 3, 0], [4, 4, 3, 1], [5, 4, 4, 1], [5, 5, 4, 1], [6, 5, 5, 2], [6, 5, 5, 2]]
+	for no in range(1, 11):
+		var cfg := VillageRules.load_config(no)
+		var got := ["물약", "무기", "방어구", "주문서", "음식", "장신구"].map(func(c: String) -> int: return int(cfg["sell_reserve_by_category"].get(c, 0)))
+		var junk := JUNK.map(func(id: String) -> int: return VillageRules.reserve_for(cfg, ItemInstance.new(0, _data(id), 0)))
+		_check("SELL-TABLE-D%02d" % no, [want[no - 1] + [1, 1 if no >= 4 else 0], [0, 0, 0]], [got, junk])
+	for no in [3, 4]:
+		for c in ["음식", "장신구"]:
+			var reserve := 1 if c == "음식" or no >= 4 else 0
+			for n in [0, 1, 2, 3, 6]:
+				for auto in [false, true]:
+					_fresh()
+					DungeonManager.start_dungeon(no)
+					MetaService.levels = {"sell_auto": 3} if auto else {}
+					var items: Array = []
+					for i in n:  # 같은 분류의 다른 종류를 섞는다
+						items.append(_spawn(PAIRS[c][i % 2]))
+					var sp := EconomyManager.run_sp
+					ui._open_village()
+					if not auto:
+						for it: ItemInstance in items:
+							if ui.village.state == VillageFlow.State.SELL:
+								DungeonManager.put_in_delivery(it)
+								ui.village.on_output_changed()
+					var sold := maxi(0, n - reserve)
+					_check("SELL-D%02d-%s-%d개-%s" % [no, c, n, "자동" if auto else "직접"], [sold, n - sold, sold / 5, VillageFlow.State.DONE],
+						[ui.village.sold, items.filter(func(i: ItemInstance) -> bool: return i.state != ItemInstance.State.SOLD).size(), EconomyManager.run_sp - sp, ui.village.state])
+					ui._village_active = false
+					ui.village = null
+	MetaService.levels = {}
+	_teardown()
+
+
+## 지금 아이템 46종을 저장하고 그대로 불러온다 (종류 · 개수 · 선반 자리)
+func test_current_items_survive_save_and_load() -> void:
+	_setup()
+	var want := {}
+	for id: String in room.ITEM_IDS:
+		want[_spawn(id).instance_id] = id
+	var ring := _on_shelf("copper_ring", 1)
+	want[ring.instance_id] = "copper_ring"
+	SaveData.restore(SaveData.capture(room.shelves.map(func(s: StorageFacility) -> FacilityState: return s.state), "dungeon_clear", true, 1))
+	var got := {}
+	for id in ItemManager.items:
+		got[id] = String(ItemManager.items[id].data.item_id)
+	_check("SAVE-46", [47, true, 1], [got.size(), got == want, ItemManager.items[ring.instance_id].slot_index])
 	_teardown()

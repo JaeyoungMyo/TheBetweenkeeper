@@ -37,8 +37,7 @@ static func meta_is_progress(points: int, rebirths: int, codex_items: Array, cod
 		return true
 	var tutorial_ids: Array = load("res://scripts/storage/tutorial_storage.gd").TUTORIAL_IDS
 	for id in codex_items:
-		# 아이템 교체 전 (0.42 이하) 튜토리얼 물건 기록도 지금 id 로 바꿔 본다
-		if not (SaveData.current_item_id(str(id)) in tutorial_ids):
+		if not (str(id) in tutorial_ids):
 			return true
 	return false
 
