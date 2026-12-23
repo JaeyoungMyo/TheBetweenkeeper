@@ -1675,22 +1675,19 @@ func v22_sort_bag() -> void:
 	_refresh()
 
 
-## 같은 종류가 있는 선반에서 넣을 칸: 같은 종류 칸 → 빈칸 → 자리가 남은 칸. 같은 종류가 없거나 자리가 없으면 -1
+## D04 전용: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
 func _sort_slot(state: FacilityState, kind: String) -> int:
 	if not _shelf_kinds(state).has(kind):
 		return -1
 	var empty := -1
-	var spare := -1
 	for slot in state.slot_count:
-		if state.slot_items[slot].size() >= state.slot_limit:
-			continue
-		if ItemManager._slot_has_item_kind(state, slot, kind):
+		var held: Array = state.slot_items[slot]
+		if held.is_empty():
+			if empty < 0:
+				empty = slot
+		elif held.size() < state.slot_limit and held.all(func(id: int) -> bool: return str(ItemManager.items[id].data.item_id) == kind):
 			return slot
-		if empty < 0 and state.slot_items[slot].is_empty():
-			empty = slot
-		if spare < 0:
-			spare = slot
-	return empty if empty >= 0 else spare
+	return empty
 
 
 ## 적재 직후 보조 처리: C07 (하역장), A07 · R05 · R04
