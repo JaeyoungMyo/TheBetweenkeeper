@@ -13,7 +13,7 @@ const ROW_SIZE := Vector2(276, 48)
 const ITEM_SIZE := Vector2(100, 50)
 const ITEMS := ["continue", "new_game", "skill", "collection", "tutorial", "settings", "exit"]
 const TEXTS := ["이어하기", "새 게임", "", "도감", "", "설정", "게임 종료"]
-# docs/design/main_menu/layout.json의 1280×720 표시 좌표.
+# .docs/design/main_menu/layout.json의 1280×720 표시 좌표.
 const ITEM_BOTTOM := [209, 281, 349, 412, 476, 536, 604]
 const BUTTON_CENTER_Y := [179, 253, 322, 388, 451, 512, 577]
 const LOGO_RECT := Rect2(408, 0, 464, 142)

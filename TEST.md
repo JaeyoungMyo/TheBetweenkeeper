@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.42.3)
+# 테스트 목록 (버전 0.42.4)
 
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
@@ -72,10 +72,10 @@
 - 실행 근거로 완료한 원문 ID 83개. B-12는 전체 133개 중 60개 완료, 11개 과거 결정 제외.
 - 사람에게 남긴 직접 확인 23개 (배포 PC 1개 포함). 개발자 후속 104개 (부분·차단·실패·미실행, 배포 PC 중복 제외).
 - 기존 회귀 372/0, 이번 전체 380/0, 증강 67/0. 증강과 새 테스트는 전체 집합에 포함된다. 2차 QA 후 전체 394/0 (재고 판정 신규 14개 포함), 증강 67/0. UI 렌더링은 실제 Godot 창에서 수행했다.
-- [전체 ID별 증거·남은 조건](docs/qa/manual-v019-mapping.md) · [재현 방법·오류](docs/qa/manual-v019-evidence.md).
+- [전체 ID별 증거·남은 조건](.docs/qa/manual-v019-mapping.md) · [재현 방법·오류](.docs/qa/manual-v019-evidence.md).
 - 예상 소요 시간: 배포 빌드와 기본 입력 15~25분, 일반 플레이 1~2판 및 기록을 포함하면 60~105분.
 - 기획자 결정 대기 6건 (PLAN-01~06): [기획자 플레이 후 결정할 사항](#기획자-플레이-후-결정할-사항). 체크 수량에는 넣지 않는다.
-- 독립 2차 QA (claude/manual-qa-phase2-v019): [상세 보고서](docs/qa/manual-v019-phase2.md). 재고 판정 자동 테스트 신규 추가 (`tests/unit/test_quest_stock_phase2.gd`).
+- 독립 2차 QA (claude/manual-qa-phase2-v019): [상세 보고서](.docs/qa/manual-v019-phase2.md). 재고 판정 자동 테스트 신규 추가 (`tests/unit/test_quest_stock_phase2.gd`).
 
 ## 기획자가 PC에서 직접 확인할 항목
 
@@ -157,7 +157,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1022개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1029개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -1654,9 +1654,9 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 판정: HUMAN_REQUIRED (위 항목 미검증)
 
 ### DEBUG-DUNGEON-01 실제 GUI 점검 (AGENT_PASS, 가상 화면 Xvfb · 실제 게임 루프)
-- 실행: `tools/isolated_run.sh xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s res://tools/debug_gui_check.gd -- --out=aidlc-docs/reports/DEBUG-DUNGEON-01`
+- 실행: `tools/isolated_run.sh xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s res://tools/debug_gui_check.gd -- --out=.docs/reports/DEBUG-DUNGEON-01`
 - 결과 10/10 PASS: G01 기본 정지, G02 정지 6초 동안 전투·단계 변화 없음, G03 F1 열림, G04 메뉴 버튼으로 재개·자동 이벤트 켬, G05 ESC 닫힘, G06 전체 pause 없음, G07 재개 후 전투 시계 흐름, G08 '일반 입고' 버튼 → 아이템 증가, G09 '긴급 요청 발생' 버튼 → 요청 진행, G10 '요청 성공 연출 확인' → 요청 종료
-- 캡처: `aidlc-docs/reports/DEBUG-DUNGEON-01/gui_*.png` (F1 메뉴는 01 게임 진행 · 02 아이템 및 요청 카테고리에 배치)
+- 캡처: `.docs/reports/DEBUG-DUNGEON-01/gui_*.png` (F1 메뉴는 01 게임 진행 · 02 아이템 및 요청 카테고리에 배치)
 - 자동 통합 테스트: `tests/integration/test_debug_dungeon_time.gd` 6개 PASS (T01 60초 정지, T03 입고, T04 요청 중복 차단·연출, T05 재개·자동 이벤트 게이트, T10 일반 던전 시계 정상)
 - 전체 자동 테스트: 854 tests, failed=0
 - 판정: T01 · T03 · T04 · T05 · T10 는 자동 + 가상 GUI 기준 PASS. 실제 PC 화면 (창 크기 · 입력 체감) 은 HUMAN_REQUIRED. T02 · T06 · T07 · T08 · T09 는 여전히 미수행.
@@ -1845,3 +1845,11 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 |---|---|---|
 | PF04R-01 | 실제 1920×1080 전체화면 미실행 (PARTIAL: 가상 화면은 1536×864 로 적용) | 마지막 요청에서 황금 포탈이 일반 포탈과 같은 크기 · 자리인지 본다 |
 | PF04R-02 | 금빛 번짐의 보이는 모양은 사람 판단 필요 (옅은 금색 사각형) | 마지막 요청 화면에서 번짐이 의도한 모습인지 본다 |
+
+## URGENT-SOUND-01 긴급 퀘스트 알람 (0.42.4, 2026-12-23, 작업 브랜치 · master 미병합)
+
+### 자동 검증
+- `test_urgent_alarm.gd` Q01~Q07 (로직): 발생 1회, 20% 임박 1회, 최대 2회, 중첩 시 임박 취소, 완료 · 실패 즉시 중단, 요청 간 초기화, SFX 버스 연동. 통과.
+
+### 사람 확인 (HUMAN_REQUIRED, 미검증 → QA 이관)
+- Q08: 실제 플레이 중 배경음과의 조화, 알림 식별성, 청각 피로도. 청취 불가 환경이라 미검증. 대표 승인 후 QA 에서 확인.

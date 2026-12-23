@@ -10,10 +10,8 @@ credentials.json
 # Godot 리소스 설정 · 식별자 (.import, .uid) 는 공유한다 (2026-12-21 대표 결정).
 # 변환 결과물 (.godot/) 은 각자 생성한다 (위 규칙).
 # 문서 · 캡처 폴더의 파일은 게임 리소스가 아니므로 그 메타데이터는 공유하지 않는다
-/aidlc-docs/**/*.import
-/aidlc-docs/**/*.uid
-/docs/**/*.import
-/docs/**/*.uid
+/.docs/**/*.import
+/.docs/**/*.uid
 /screenshots/**/*.import
 # 구 아트 폴더 art/ 는 assets/art/ 로 옮겨 없어졌다 (ART-CLEANUP-01). 예전 작업 공간에 남은 메타데이터가 다시 커밋되지 않게 막는다
 /art/
