@@ -26,6 +26,7 @@ const FX_Z := 11
 const OUTLINE_Z := 12
 var night: NightOverlay
 var _player_light: Sprite2D
+var _player_radius_px := 0.0
 ## 찾기 · 긴급 요청 외곽선 (z 3). 야간 덮개 위에 그려 밝기 변화에서 뺀다
 var outline_layer: OutlineLayer
 var growth: GrowthUi
@@ -1802,7 +1803,15 @@ func set_night_progress(progress: float) -> void:
 
 ## 관리인 조명을 관리인 위치에 붙인다 (이동 · 대시 중에도 매 프레임)
 func _follow_lights() -> void:
-	if player != null and _player_light != null and _player_light.position != player.position:
+	if _player_light == null:
+		return
+	# 관리인 조명 반경 (영구 스킬 레벨 · 비교 인자): 바뀔 때만 크기를 고친다. 선반 조명은 영향 없음
+	var radius := NightDim.player_radius_px()
+	if not is_equal_approx(radius, _player_radius_px):
+		_player_radius_px = radius
+		NightLights.set_circle(_player_light, radius / WorldView.zoom())
+		night.refresh_mask()
+	if player != null and _player_light.position != player.position:
 		_player_light.position = player.position
 		night.refresh_mask()
 

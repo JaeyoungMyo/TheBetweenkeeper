@@ -23,6 +23,7 @@ var _progress := -1.0
 var _shelves := 3
 var _layout := ""
 var _rest_end := false
+var _magic_level := -1  # --magic-level=N : 마력 조명 (영구 스킬) 레벨을 N 으로 둔다 (구매 없이 성장 연결만 확인)
 var _outline := false  # --outline : 조명 밖 바닥 아이템 두 개에 찾기 · 긴급 요청 외곽선을 켠다 (밝기 제외 확인)
 var _wake := false  # --wake : Enter 로 휴식을 조기 종료 (wake_up) 한 뒤 마을로 넘어가는지 확인
 var _player_px := Vector2(640, 300)
@@ -47,6 +48,8 @@ func _initialize() -> void:
 			_wake = true
 		elif a == "--outline":
 			_outline = true
+		elif a.begins_with("--magic-level="):
+			_magic_level = a.substr(14).to_int()
 		elif a.begins_with("--player="):
 			var xy := a.substr(9).split(",")
 			_player_px = Vector2(float(xy[0]), float(xy[1]))
@@ -60,6 +63,8 @@ func _process(_delta: float) -> bool:
 		return false
 	var dm := root.get_node("/root/DungeonManager")
 	if _frames == 5:
+		if _magic_level >= 0:
+			root.get_node("/root/MetaService").levels[NightDim.LIGHT_SKILL_ID] = _magic_level
 		_setup_room()
 	if _progress >= 0.0 and _frames >= 15:
 		if _flow == null:

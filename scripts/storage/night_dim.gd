@@ -15,9 +15,12 @@ const NIGHT_RATIO := Color(0.84, 0.72, 1.0)
 const ARG_PREFIX := "--night-dark="
 const MAX_ALLOWED_DARK := 0.9
 
-## 관리인 조명 반경 (1280x720 화면 px). 기본 90px. 130 · 180 은 향후 스킬 단계 비교용 (실행 인자 --light-radius=)
-const PLAYER_RADIUS_PRESETS := [90.0, 130.0, 180.0]
-const DEFAULT_PLAYER_RADIUS := 90.0
+## 관리인 조명 반경 성장 (STEP04). 화면 기준 px (1280x720). 레벨 0 = 기본 90px, 최대 레벨 5. 수치는 이 배열 한 곳에서만 바꾼다.
+## 레벨은 LIGHT_SKILL_ID 영구 스킬의 레벨을 읽는다. 이 스킬은 아직 스킬 목록에 없어 항상 0 이다 (구매 기능 미활성)
+const LIGHT_RADII := [90.0, 130.0, 180.0, 230.0, 280.0, 330.0]
+const MAX_LIGHT_LEVEL := 5
+const LIGHT_SKILL_ID := "magic_light"
+## 비교 검수용 실행 인자 (허용 값은 LIGHT_RADII 만). 있으면 레벨보다 우선한다
 const ARG_RADIUS := "--light-radius="
 ## 선반 조명 외곽 추가 범위 (화면 px, 임시 기준 30px). 관리인 조명 성장과 분리한다
 const SHELF_MARGIN_PX := 30.0
@@ -47,11 +50,26 @@ static func dark_for(progress: float, dark := -1.0) -> float:
 	return d * level(progress)
 
 
-## 관리인 조명 반경 (화면 px). 실행 인자 값이 허용 목록에 있으면 그 값
+## 레벨 → 관리인 조명 반경 (화면 px). 범위 밖 레벨은 0 ~ MAX 로 맞춘다
+static func radius_for_level(level: int) -> float:
+	return LIGHT_RADII[clampi(level, 0, MAX_LIGHT_LEVEL)]
+
+
+## 지금 적용할 관리인 조명 반경. 허용 실행 인자 (--light-radius=) 가 있으면 그 값, 없으면 영구 스킬 레벨
 static func player_radius_px() -> float:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with(ARG_RADIUS):
 			var v := a.substr(ARG_RADIUS.length()).to_float()
-			if PLAYER_RADIUS_PRESETS.has(v):
+			if LIGHT_RADII.has(v):
 				return v
-	return DEFAULT_PLAYER_RADIUS
+	return radius_for_level(skill_level())
+
+
+## 영구 스킬 레벨 (MetaService). 자동로드 이름을 컴파일 시점에 쓰지 않고 트리에서 찾는다 (-s 도구의 컴파일 순서 문제 회피).
+## 없거나 미등록이면 0
+static func skill_level() -> int:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return 0
+	var meta: Node = (loop as SceneTree).root.get_node_or_null("MetaService")
+	return meta.level(LIGHT_SKILL_ID) if meta != null else 0

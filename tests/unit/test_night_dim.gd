@@ -47,10 +47,25 @@ func test_night_color_is_cool_and_never_black() -> void:
 	expect(c.r > 0.0 and c.g > 0.0 and c.b > 0.0, "no channel is zero, so the cover never reaches full black")
 
 
-func test_player_radius_default_is_90_and_presets_are_90_130_180() -> void:
-	expect(is_equal_approx(NightDim.DEFAULT_PLAYER_RADIUS, 90.0), "default manager radius is 90px")
-	expect(NightDim.PLAYER_RADIUS_PRESETS == [90.0, 130.0, 180.0], "presets are 90 / 130 / 180 px")
-	expect(is_equal_approx(NightDim.player_radius_px(), 90.0), "without an argument the radius is 90px")
+func test_player_radius_table_is_six_steps_from_90_to_330() -> void:
+	expect(NightDim.LIGHT_RADII == [90.0, 130.0, 180.0, 230.0, 280.0, 330.0], "six radii: 90 / 130 / 180 / 230 / 280 / 330 px")
+	expect(NightDim.MAX_LIGHT_LEVEL == 5, "max skill level is 5")
+	expect(is_equal_approx(NightDim.radius_for_level(0), 90.0), "level 0 (not bought) is 90px")
+	expect(is_equal_approx(NightDim.radius_for_level(5), 330.0), "level 5 is 330px")
+	expect(is_equal_approx(NightDim.radius_for_level(9), 330.0), "levels above max clamp to 330px")
+	expect(is_equal_approx(NightDim.radius_for_level(-2), 90.0), "negative levels clamp to 90px")
+
+
+func test_player_radius_follows_magic_light_level_when_registered() -> void:
+	var meta: Node = Engine.get_main_loop().root.get_node("MetaService")
+	var saved: Dictionary = meta.levels.duplicate()
+	meta.levels.erase(NightDim.LIGHT_SKILL_ID)
+	expect(NightDim.skill_level() == 0, "unregistered or unbought skill reads level 0")
+	expect(is_equal_approx(NightDim.player_radius_px(), 90.0), "without a level the radius is 90px")
+	meta.levels[NightDim.LIGHT_SKILL_ID] = 3
+	expect(NightDim.skill_level() == 3, "skill level is read from MetaService")
+	expect(is_equal_approx(NightDim.player_radius_px(), 230.0), "level 3 gives 230px")
+	meta.levels = saved
 
 
 func test_shelf_margin_is_separate_temporary_30px() -> void:

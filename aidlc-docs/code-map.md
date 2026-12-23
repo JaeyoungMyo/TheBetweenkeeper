@@ -158,3 +158,10 @@
 | 원형 · 사각형 마스크 스프라이트 | `scripts/storage/night_lights.gd` (`NightLights`) |
 | 찾기 · 긴급 요청 외곽선 (덮개 위, 밝기 제외) | `scripts/storage/outline_layer.gd` (`OutlineLayer`), 선반 `find_outline_rects` |
 | z 순서: 월드 0~1, 덮개 10 (`NIGHT_Z`), FX · 말풍선 · 전달 영역 11 (`FX_Z`), 외곽선 12 (`OUTLINE_Z`) | `storage_room.gd` 상단 상수, `dungeon_ui.gd` `_build_zone` |
+
+### STEP04-P01 (0.41.0) 관리인 조명 반경 성장
+| 항목 | 위치 |
+|---|---|
+| 반경 6단계 (90 · 130 · 180 · 230 · 280 · 330 px, 레벨 0~5) · 스킬 id `magic_light` · 레벨 읽기 | `scripts/storage/night_dim.gd` (`LIGHT_RADII`, `MAX_LIGHT_LEVEL`, `LIGHT_SKILL_ID`, `radius_for_level`, `player_radius_px`, `skill_level`) |
+| 반경 변화 반영 (바뀔 때만 크기 · 마스크 갱신) | `scripts/storage/storage_room.gd` `_follow_lights` |
+| 비교 인자 `--light-radius=`, 레벨 확인 `--magic-level=` | `tools/capture_night.gd` |
