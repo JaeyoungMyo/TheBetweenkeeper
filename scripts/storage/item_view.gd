@@ -23,6 +23,7 @@ var _quest_t := 0.0
 func _ready() -> void:
 	# BUG-C01: 씬 트리 진입 시 Node 가 처리 루프를 다시 켜므로, 진입 뒤에 현재 강조 상태와 맞춘다
 	set_process(quest_outline)
+	add_to_group("night_outline")  # 야간 밝기가 바뀌면 외곽선을 다시 그린다 (NightDim.lift 보정)
 
 
 func set_find_outline(on: bool) -> void:
@@ -54,9 +55,9 @@ func _draw() -> void:
 	if quest_outline:
 		var wave := 0.5 + 0.5 * sin(_quest_t * TAU / QUEST_PULSE_SEC)
 		var alpha := lerpf(QUEST_PULSE_MIN, 1.0, wave)
-		draw_rect(rect, Color(QUEST_OUTLINE_COLOR, alpha), false, FIND_OUTLINE_WIDTH)
+		draw_rect(rect, NightDim.lift(Color(QUEST_OUTLINE_COLOR, alpha)), false, FIND_OUTLINE_WIDTH)
 	elif find_outline:
-		draw_rect(rect, FIND_OUTLINE_COLOR, false, FIND_OUTLINE_WIDTH)
+		draw_rect(rect, NightDim.lift(FIND_OUTLINE_COLOR), false, FIND_OUTLINE_WIDTH)
 
 
 func setup(instance: ItemInstance) -> void:

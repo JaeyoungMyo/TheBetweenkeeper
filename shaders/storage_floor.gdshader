@@ -16,8 +16,10 @@ void vertex() {
 }
 
 void fragment() {
+	// 들어온 색 (야간 밝기의 modulate 포함) 을 곱한다. 기본은 흰색이라 평소 그림은 그대로다 (CAMP-ATMOSPHERE-01)
+	vec4 tint = COLOR;
 	vec3 c = texture(floor_tex, local_pos / tile_size).rgb;
 	float d = min(min(local_pos.x, area_size.x - local_pos.x), min(local_pos.y, area_size.y - local_pos.y));
 	float f = intensity * (1.0 - smoothstep(0.0, fade_w, d));
-	COLOR = vec4(c * (1.0 - f), 1.0);
+	COLOR = vec4(c * (1.0 - f) * tint.rgb, tint.a);
 }

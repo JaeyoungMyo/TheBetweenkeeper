@@ -130,3 +130,13 @@
 | 시험 카메라 (zoom 1.5) | `scripts/storage/storage_room.gd` `_setup_trial_camera` |
 | 캡처 도구 | `tools/capture_dlayout.gd` |
 | 보고서 · 캡처 | `docs/reports/MAP-LAYOUT-01_STEP04-R01_STEP05_보고서.md`, `screenshots/map-layout-01/` |
+
+## 아공간 야간 밝기 (CAMP-ATMOSPHERE-01 STEP01, 0.39.0)
+| 항목 | 위치 |
+|---|---|
+| 진행률 → 밝기 곡선 · 최대 어두움 (기본 45%, `--night-dark=` 실행 인자) · 테두리 보정 `lift` | `scripts/storage/night_dim.gd` (`NightDim`) |
+| 월드 컨테이너 `world` (바닥 · 벽 · 선반 · 아이템 · 관리인) 과 밝기 적용 `set_night_progress` | `scripts/storage/storage_room.gd` |
+| 휴식 진행률 계산 (수면 상태일 때만, 그 밖에는 0) `_night_progress` | `scripts/ui_dungeon/dungeon_ui.gd` `_sync_stage` |
+| 바닥 셰이더 (들어온 색 곱) | `shaders/storage_floor.gdshader` |
+| 찾기 · 긴급 요청 외곽선 보정 | `item_view.gd` `_draw`, `storage_facility.gd` `_draw_find_outlines` (그룹 `night_outline`) |
+| 검수 캡처 | `tools/capture_night.gd` |

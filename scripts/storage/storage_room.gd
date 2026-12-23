@@ -17,6 +17,8 @@ const START_SHELVES := 3
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
 
 var player: PlayerController
+## 아공간 월드 (바닥 · 벽 · 선반 · 아이템 · 관리인). 야간 밝기는 이 노드에만 건다 (HUD · 용사 패널 · 말풍선은 밖에 둔다)
+var world: Node2D
 var growth: GrowthUi
 ## 마지막으로 다가간 선반
 var shelf: StorageFacility
@@ -54,6 +56,10 @@ func _ready() -> void:
 	# P05-02: 액티브 스킬 HUD 판 (화면 고정, 최대 5종 기준) 위에는 아이템이 떨어지지 않게 한다
 	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
+	NightDim.current = Color.WHITE
+	world = Node2D.new()
+	world.name = "World"
+	add_child(world)
 	_build_room()
 	_setup_trial_camera()
 	ItemManager.floor_bounds = WorldView.play_floor()
@@ -181,7 +187,7 @@ func _build_last_request_layer() -> void:
 
 func _build_room() -> void:
 	# 바닥 레이어 (창고 전체 영역). 텍스처 반복 + 외곽 검은 페이드 (셰이더는 이 노드에만 붙는다)
-	add_child(StorageFloor.build(WorldView.floor_area()))
+	world.add_child(StorageFloor.build(WorldView.floor_area()))
 	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
 	var t := WorldView.wall_t()
 	var r := WorldView.room()
@@ -198,7 +204,7 @@ func _build_room() -> void:
 	player = preload("res://scenes/storage/player.tscn").instantiate()
 	player.position = WorldView.player_start()
 	player.z_index = 1
-	add_child(player)
+	world.add_child(player)
 
 
 func _initial_shelf_count() -> int:
@@ -264,7 +270,7 @@ func add_shelf() -> void:
 	s.data = load("res://data/facilities/shelf_basic.tres")
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)
 	s.position = WorldView.shelf_positions()[shelves.size()]
-	add_child(s)
+	world.add_child(s)
 	# 칸 스킬: 선반당 시작 칸을 늘린다 (최대 6칸)
 	for k in mini(skill_slots(), 6 - s.state.slot_count):
 		s.state.add_slot()
@@ -319,7 +325,7 @@ func _wall(r: Rect2) -> void:
 	box.size = r.size
 	shape.shape = box
 	body.add_child(shape)
-	add_child(body)
+	world.add_child(body)
 
 
 func _build_ui() -> void:
@@ -401,7 +407,7 @@ func add_item(data: ItemData, pos: Vector2, drop_in := false, auto := false) -> 
 ## from_world 가 INF 가 아니면 그 위치에서 떨어져 내려오는 연출을 한다
 func attach_item(item: ItemInstance, from_world := Vector2.INF) -> void:
 	var view: ItemView = preload("res://scenes/storage/item.tscn").instantiate()
-	add_child(view)
+	world.add_child(view)
 	view.setup(item)
 	if from_world != Vector2.INF:
 		view.play_drop(from_world)
@@ -1763,6 +1769,17 @@ func _on_capacity_changed(_capacity: int) -> void:
 	_refresh()
 
 
+
+
+## 야간 밝기 (CAMP-ATMOSPHERE-01): 휴식 진행률 0~1 을 월드에만 건다. 0 이면 기본 밝기 (흰색)
+## 바뀔 때만 월드 색을 고치고, 테두리 보정 (NightDim.lift) 을 위해 외곽선을 다시 그린다
+func set_night_progress(progress: float) -> void:
+	var c := NightDim.color_for(progress)
+	if c.is_equal_approx(world.modulate):
+		return
+	world.modulate = c
+	NightDim.current = c
+	get_tree().call_group("night_outline", "queue_redraw")
 
 
 ## D안 카메라. 월드 논리 크기는 맵 영역 ÷ 배율 (WorldView.room) 이고, 카메라 배율로 화면 맵 영역 (24,24 · 1232 x 488) 에 맞춘다.

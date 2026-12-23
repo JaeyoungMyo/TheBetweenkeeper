@@ -259,6 +259,7 @@ func _add_find_layer() -> void:
 	_find_layer = Node2D.new()
 	_find_layer.z_index = 1
 	_find_layer.draw.connect(_draw_find_outlines)
+	_find_layer.add_to_group("night_outline")  # 야간 밝기 보정 (NightDim.lift)
 	body.add_child(_find_layer)
 
 
@@ -266,4 +267,4 @@ func _draw_find_outlines() -> void:
 	for id in _find_ids.keys():
 		if _item_rects.has(id):
 			var r: Rect2 = _item_rects[id]
-			_find_layer.draw_rect(r.grow(2.0), FIND_OUTLINE_COLOR, false, FIND_OUTLINE_WIDTH)
+			_find_layer.draw_rect(r.grow(2.0), NightDim.lift(FIND_OUTLINE_COLOR), false, FIND_OUTLINE_WIDTH)

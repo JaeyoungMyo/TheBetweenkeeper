@@ -320,7 +320,19 @@ func _sync_stage(delta: float) -> void:
 		"battle_index": flow.battle_index, "battle_total": flow.battle_total, "midboss": flow.is_midboss_battle(),
 		"quest": DungeonManager.quests.is_active(),
 		"frozen": DungeonManager.time_stopped() or EconomyManager.v22_r06_active}, delta)
+	if room != null:
+		room.set_night_progress(_night_progress(flow))
 	_apply_stage_visibility()
+
+
+## 휴식 진행률 (0~1). 수면 상태일 때만 잰다. 그 밖의 상태 (정리 · 마을 · 전투 · 게임 오버) 는 0 이라 기본 밝기로 돌아간다
+func _night_progress(flow: DungeonFlow) -> float:
+	if flow.state != DungeonFlow.State.SLEEP:
+		return 0.0
+	var total := flow.sleep_total()
+	if total <= 0.0:
+		return 0.0
+	return clampf(1.0 - flow.sleep_left / total, 0.0, 1.0)
 
 
 ## 무대가 보이면 진행 바는 그리지 않는다. 튜토리얼의 진행 바 표시는 튜토리얼이 정한다
