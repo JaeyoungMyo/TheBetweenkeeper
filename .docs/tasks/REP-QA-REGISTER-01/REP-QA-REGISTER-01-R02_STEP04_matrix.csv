@@ -1,0 +1,53 @@
+RQA ID,체크리스트 번호,검수 목적(요약),현행 기능 유효성,기획·구현 근거,기존 테스트 함수 (파일),실제 검증 조건,미검증 조건,기존 검수 이력,권장 검수 주체,잔여 검수 필요 여부,판단 근거
+RQA-0002,—,긴급 퀘스트 알람 (중앙),근거 부분,scripts/dungeon/quest_controller.gd (알람 조건),tests/integration/test_urgent_alarm.gd (본문 미확인),알람 존재 · 조건,청취 체감,중앙 PASS (근거 미확인),대표 직접 (사운드),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0003,—,황금 포탈 연출 (중앙),근거 부분,scripts/ending/last_request_mode.gd,tests/integration/test_last_request_*.gd (6개),요청 모드 상태 · 입력,연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 다수, 본문 미확인"
+RQA-0116,5-02,요청에 물약 1개 포함 · 잡템 제외,근거 부분,scripts/dungeon/quest_rules.gd · quest_supply,tests/unit/test_quest_supply.gd (본문 미확인),요청 구성,—,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0117,5-03,던전 끝 직전 요청 시작 안 함,근거 부분,scripts/dungeon/quest_rules.gd 타이밍,tests/unit/test_quest_timing.gd (본문 미확인),타이밍 규칙,—,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0118,5-04,"긴급 창 오른쪽 위, 선반·전달 창과 안 겹침",근거 미조사,—,—,—,화면 실측,없음,대표 직접 (UI),예,근거 미조사
+RQA-0119,5-05,"포탈에 필요한 것만 흡수, 나머지는 뱉음",근거 부분,scripts/dungeon/delivery_space.gd,tests/unit/test_urgent_category_delivery.gd (본문 미확인),흡수 · 거부 분기,연출 실측,없음,AI 실기 검수 (입력),예,관련 테스트 존재
+RQA-0120,5-06,요청 시작 시 전달 영역 아이템 흩어짐 + 문구 N개,근거 미조사,문구 '흩어졌어요' 소스 확인 안 함,—,—,문구 · 흩어짐 실측,없음,AI 실기 검수,예,근거 미조사
+RQA-0121,5-07,"제한 시간 내 전달 시 SP, 초과 시 쓰러짐 (게임오버 아님)",근거 부분,scripts/dungeon/quest_rules.gd · quest_progress,tests/unit/test_quest_progress.gd · tests/integration/test_settle_failure_flow.gd,보상 · 실패 분기,—,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0122,5-08,후보 부족 시 요청 대기 (재고 판정),근거 부분,scripts/dungeon/quest_rules.gd · test_quest_stock_phase2,tests/unit/test_quest_stock_phase2.gd,재고 판정,재현 (V019-QA-02 FAIL 기록),TEST.md V019-QA-02 FAIL (PLAN-02),AI 실기 검수 (재고 1~12 재현),예 (기존 FAIL 연결),기존 FAIL 기록 존재 → 재현 필요
+RQA-0123,5-09,긴급 요청 수량 3·3·6·6·8·9·11·12·14·20,조건 갱신 필요,"data/dungeons/dungeons.json quest_quantity = 3,3,4,4,6,6,7,7,8,8",—,데이터 값 대조 완료,—,없음,—,아니오 (기대 갱신 대상),데이터와 기대 값이 다름 (2~5던전 · 9~10던전 차이)
+RQA-0124,5-10,제한 시간 = 기본 + 초과분 · 스킬 · 증강,근거 부분,"dungeons.json quest_time_limit_sec = 20,20,20,20,18,18,17,17,16,16",tests/unit/test_quest_timing.gd (본문 미확인),기본값 데이터,공식 (초과분 2초 · 증강 +5초) 미확인,없음,AI 실기 검수,예,데이터 확인. 공식은 미확인
+RQA-0125,5-11,쓰러짐 낙하 기본 50%,근거 미조사,낙하 비율 상수 미발견 (scripts/dungeon · storage 검색),—,—,비율 실측,없음,AI 실기 검수,예,구현 위치 미확인
+RQA-0126,5-12,"전투마다 입고 있음, 물약 최소 1",현행 유효,"scripts/dungeon/dungeon_flow.gd 물약 최소 1 (maxi(1, ...))",tests/unit/test_dungeon_rules.gd (본문 미확인),최소 1 규칙 (정적 확인),입고 실측,없음,AI 실기 검수 (부분),예 (부분),정적 코드 확인
+RQA-0127,5-13,던전 1 첫 전투 고정 입고,근거 부분,dungeons.json fixed_intake_battle1 필드 존재,—,필드 존재 (정적),고정 목록 내용 실측,없음,AI 실기 검수,예,필드만 확인
+RQA-0128,5-14,바닥 35개 초과 → 게임오버,근거 미조사,35 기준 상수 미발견 (BOSS_TIME_CAP 35 는 별개),—,—,실측 · 기준 확인,없음,AI 실기 검수,예,구현 근거 미발견
+RQA-0129,5-15,긴급 실패로 게임오버 없음,근거 부분,scripts/dungeon/failure_counter.gd,tests/integration/test_settle_failure_flow.gd · test_game_over_flow.gd,실패 후 진행,—,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0130,5-16,쓰러짐 아이템 포물선 낙하,근거 미조사,—,—,—,연출 실측,없음,대표 직접 (연출),예,근거 미조사
+RQA-0131,5-17,"낙하 비율 기본 50%, 최소 20%",근거 미조사,낙하 비율 상수 미발견 (RQA-0125 와 동일),—,—,비율 · 하한 실측,없음,AI 실기 검수,예,구현 근거 미발견
+RQA-0132,6-01,ESC 메뉴 항목 (계속·설정·도감·메인·환생),근거 부분,scripts/ui/pause_menu.gd,tests/integration/test_pause.gd (본문 미확인),메뉴 구성 (정적 확인 전),환생 항목 조건 · 표시,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0133,6-02,메인 메뉴로 → 마지막 저장 이어하기 안내,근거 미조사,—,—,—,안내 문구 실측,없음,AI 실기 검수,예,근거 미조사
+RQA-0134,6-03,환생 두 번 눌러 확정 (던전 2 이상),근거 미조사,환생 구현 위치 미확인,—,—,두 번 확정 실측,없음,AI 실기 검수,예,근거 미조사
+RQA-0135,6-04,던전 종료 판매 창 (남은 시간 · 목록 · 판매 끝내기),근거 부분,scripts/village/village_flow.gd,tests/integration/test_village_flow.gd (본문 미확인),판매 흐름,창 구성 · 문구 실측,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0136,6-05,목록 분류 판매 · 줄 감소,근거 부분,scripts/village/village_rules.gd,tests/unit/test_village_rules.gd (본문 미확인),판매 규칙,—,없음,AI 실기 검수 (입력),예,관련 테스트 존재
+RQA-0137,6-06,목록 외 아이템 → '이건 아니잖아!' 뱉음,근거 미조사,문구 소스 미확인,—,—,실측,없음,AI 실기 검수,예,근거 미조사
+RQA-0138,6-07,목록을 다 비우면 판매 즉시 종료,근거 부분,village_flow.gd,tests/integration/test_village_flow.gd (본문 미확인),종료 조건,—,없음,AI 실기 검수,예,관련 테스트 존재
+RQA-0139,6-08,최소 수량 표 (던전 1~2: 물약2·무기1·방어구1 …),조건 갱신 필요,"data/village/village.json sell_reserve_by_dungeon. 던전 1 일치, 던전 2 = 물약2·무기2·방어구2, 던전 4 = 물약3·무기3·방어구2",—,데이터 대조 완료,—,없음,—,아니오 (기대 갱신 대상),던전 2·4 가 기대 표와 다름
+RQA-0140,6-09,판매 5개마다 SP 1,근거 부분,village.json sell_items_per_sp = 5 (데이터 확인). 적용 로직 미확인,—,데이터 값,적용 로직 · 실측,없음,AI 실기 검수,예,데이터만 확인
+RQA-0141,6-10,제한 시간 끝 → 판매 종료,근거 부분,village_rules.gd sale time (sell_min_time 30 · 시간 공식),tests/unit/test_village_rules.gd (본문 미확인),시간 계산,종료 실측,없음,AI 실기 검수,예,시간 계산 관련 테스트 존재
+RQA-0142,6-11,'판매 끝내기' 마우스로 여기까지 판매,근거 미조사,—,—,—,버튼 실측,없음,AI 실기 검수 (마우스),예,근거 미조사
+RQA-0143,6-12,마을 종료 후 재실행 → 다음 던전부터,근거 부분,village_flow.gd · 저장 흐름,tests/integration/test_village_flow.gd,다음 던전 진입,재실행 실측,없음,AI 실기 검수 (저장),예,관련 테스트 존재
+RQA-0414,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0415,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0416,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0417,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0418,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0419,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0420,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0421,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0422,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0423,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0424,—,용사 및 던전 연출 (중앙),근거 부분,scripts/ui_dungeon/hero_stage.gd,tests/unit/test_hero_stage.gd (본문 미확인),중앙 기록 항목 대응 (정적),시각 · 연출 체감,중앙 PASS (근거 미확인),대표 직접 (연출),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0425,—,조우 직후 긴급 발생 (중앙 NOT RUN),근거 미조사,—,—,—,실측,중앙 NOT RUN,AI 실기 검수,예,중앙 기록상 NOT RUN
+RQA-0426,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0427,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0428,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0429,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0430,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0431,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0432,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0433,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0434,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
+RQA-0435,—,마을 판매 및 휴식 · 야간 조명 (중앙),근거 부분,scripts/storage/night_dim.gd · night_lights.gd · night_overlay.gd,tests/unit/test_night_dim.gd · tests/integration/test_night_lighting.gd (본문 미확인),조명 규칙 (정적),밝기 · 눈부심 체감,중앙 PASS (근거 미확인),대표 직접 (조명 체감),아니오 (기 판정),"관련 테스트 존재, 본문 미확인"
