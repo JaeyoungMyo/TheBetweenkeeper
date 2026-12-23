@@ -189,12 +189,12 @@
 | **최종** | 13340/14923 (89.4%) | 3131/4095 (76.5%) | 1389/1488 (93.3%) | 983 / 105 / 6 / 19 (실패 0) |
 
 - 두 측정은 제품 코드 · 측정 대상이 달라, 차이를 테스트 개선 효과로만 볼 수 없다.
-- 적중 0 파일: `scripts/ui/key_scroll_bar.gd`.
+- 적중 0 파일 (측정 당시): `scripts/ui/key_scroll_bar.gd` — COVERAGE-IMPROVE-03-R01 에서 삭제.
 - 변이 검증: 유효 32/32 (동등 변이 1 제외), STEP06 `8002c752` 기준 (게임 0.33.2 병합 상태).
 
 #### 후속 과제 (미착수, 별도 승인 필요)
 
-Windows 커버리지 실행 검증 · Xvfb 좌클릭 좌표 검증 · 튜토리얼 지연 이벤트와 재진입 검증 · 잔여 ObjectDB / 리소스 경고 · `dungeon_rules.gd` 분기 재현성 · 미사용 `key_scroll_bar.gd` · augments 저장 자료형 검증 결함 · `ship.sh` 로그와 Godot import 개선.
+Windows 커버리지 실행 검증 · Xvfb 좌클릭 좌표 검증 · 튜토리얼 지연 이벤트와 재진입 검증 · 잔여 ObjectDB / 리소스 경고 · `dungeon_rules.gd` 분기 재현성 · augments 저장 자료형 검증 결함 · `ship.sh` 로그와 Godot import 개선.
 
 
 ### A-0. 실행
