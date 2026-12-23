@@ -81,7 +81,9 @@ restart_probe() {
   return $rc
 }
 
-if ! run_stage general "PBT seed=[0-9]* tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/run_tests.gd; then
+# 일반 회귀: 파일을 워커로 나눠 병렬 실행하고 파일 대조 · 결과 줄 수 · 워커별 판정을 모두 통과해야 성공 (tools/verify_parallel.sh).
+# VERIFY_WORKERS=1 이면 기존 순차와 같은 한 프로세스다.
+if ! tools/verify_parallel.sh "$work/general.summary"; then
   echo "VERIFY FAILED: 일반 회귀 단계에서 멈춤 (뒤 단계 실행 안 함)"; exit 1
 fi
 if ! run_stage save_safety "SAVE_SAFETY tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/save_safety/run_save_safety.gd; then

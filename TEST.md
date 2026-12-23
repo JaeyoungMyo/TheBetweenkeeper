@@ -207,6 +207,7 @@ tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 - 성공 기준: 전체 실행 요약 `PBT seed=<seed> tests=<n> failed=0`, `SCRIPT ERROR` 없음. 건수 `<n>` 은 테스트 추가에 따라 변하므로 고정값으로 보지 않고 해당 실행의 요약 줄을 기준으로 한다 (정정: 이전 `394` 는 과거 실측이다).
 - 일부 파일만: `TEST_ONLY=<경로 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
+- 공식 검증 (`tools/verify_all.sh`) 의 일반 회귀 단계는 `tools/verify_parallel.sh` 가 파일을 워커로 나눠 병렬 실행한다 (QA-PERF-01). 워커 수는 `VERIFY_WORKERS` (1~8, 기본 4). 배정은 `tools/verify_weights.tsv` 의 실측 시간 (LPT) 기준이다. 통과 조건: 워커별 종료 코드 0 · `failed=0` · 파일 대조 (누락 · 중복 · 추가 실행 0) · 테스트 결과 줄 수 일치. `VERIFY_WORKERS=1` 은 기존 순차와 같은 한 프로세스 (진단 · 비교용) 이며 전체 테스트를 그대로 돈다. 판정 시험은 `tools/tests/parallel_verify_test.sh`.
 - 격리 보호 범위: 루트 안의 세이브 (`save.dat`), 정산 기록 (`settlement.cfg`), 메타 (`meta.cfg`), 설정 (`settings.cfg`) 과 그 복구 후보 (`.bak`, `.old`, `.tmp`, `.writing`, `.copying`, 번호 슬롯). 엔진 로그와 캐시는 루트 안에서만 생성되는 것을 허용한다. 실행은 `tools/isolated_run.sh` (Linux) 또는 `tools/isolated_run.cmd` · `tools/run_tests.cmd` (Windows) 로만 한다. 직접 실행은 가드가 막는다.
 
 #### 튜토리얼만 실행 (전체 394개 중 12개)

@@ -25,6 +25,11 @@
 | `audio/` | 음악 및 효과음 설계 | `audio/sound/` 사운드 수정 · 검증 보고서 |
 | `qa/` | 테스트 계획 · 검수 기준 · 보존 결과 | `qa/verification/`, `qa/play/`, `qa/review/`, 수동 검증 근거 |
 
+## 공식 검증 (QA-PERF-01)
+
+- 병렬 검증 결과 · 기본 워커 수 (4) 근거 · 격리 · 동등성: [tasks/QA-PERF-01/QA-PERF-01_result.md](tasks/QA-PERF-01/QA-PERF-01_result.md)
+- 일반 회귀 병렬 실행기: `tools/verify_parallel.sh` (`VERIFY_WORKERS`, 기본 4). 공식 게이트는 `tools/verify_all.sh` 이며 판정 시험은 `tools/tests/parallel_verify_test.sh`
+
 ## 통합 QA (현행 기준)
 
 - 통합 테스트 케이스 (현행 게임, 158건): [qa/integrated/test_cases.md](qa/integrated/test_cases.md)

@@ -2,6 +2,7 @@
 # 실행: godot --headless --path . --import
 #       godot --headless --path . -s res://tests/run_tests.gd
 #       TEST_ONLY=test_inventory godot --headless --path . -s res://tests/run_tests.gd  (일부 파일만)
+#       TEST_FILE_LIST=res://a.gd,res://b.gd ... (병렬 워커용 파일 목록. tools/verify_parallel.sh 가 쓴다)
 extends SceneTree
 
 const TEST_FILES := [
@@ -197,6 +198,8 @@ func _run() -> void:
 	var report_leaks := OS.get_environment("TEST_LEAK") == "1"
 	# TEST_ONLY=<경로 일부> 를 주면 그 문자열이 들어간 테스트 파일만 돌린다 (빠른 확인용)
 	var only := OS.get_environment("TEST_ONLY")
+	# TEST_FILE_LIST=<res 경로,...> 은 병렬 워커가 맡은 파일만 돌린다 (tools/verify_parallel.sh). 비어 있으면 전체
+	var pick := OS.get_environment("TEST_FILE_LIST").split(",", false)
 	# TEST_ORDER=reverse | shuffle:<시드> 는 순서 의존성 확인용. 비어 있으면 (공식 검증) 목록 순서 그대로
 	var order := OS.get_environment("TEST_ORDER")
 	if order != "":
@@ -204,12 +207,15 @@ func _run() -> void:
 	for path in _ordered(TEST_FILES.duplicate(), order):
 		if only != "" and not (only in path):
 			continue
+		if not pick.is_empty() and not (path in pick):
+			continue
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			print("FAIL cannot load %s" % path)
 			failed += 1
 			continue
 		var obj = script.new()
+		var file_t0 := Time.get_ticks_msec()
 		if "tree" in obj:
 			obj.tree = self
 		for m in _ordered(script.get_script_method_list(), order):
@@ -232,6 +238,14 @@ func _run() -> void:
 				dbg_hub.menu._v22_panel.hide()
 				dbg_hub.menu._reset_dialog.hide()
 				dbg_hub.menu._sync_pause()
+			# 앞 테스트가 남긴 전역 흐름 상태를 비운다 (reset_run 은 흐름 상태를 되돌리지 않는다).
+			# 바닥 넘침 시험이 남긴 게임 오버가 다음 테스트의 요청 발생을 막던 누수가 있었다 (tests/integration/test_active_skill_hud_drop.gd).
+			var dungeon_flow = root.get_node("DungeonManager").flow
+			dungeon_flow.state = dungeon_flow.State.READY  # DungeonFlow 클래스를 직접 적으면 러너 컴파일 때 자동 로드보다 먼저 읽힌다
+			# 앞 테스트가 call_deferred 로 예약한 포커스 요청 (예: 디버그 메뉴 첫 버튼) 이 다음 테스트 도중 실행되는 누수를 막는다.
+			# 지연 호출은 그 프레임 끝에 실행되므로 한 프레임을 흘린 뒤 포커스를 푼다
+			await process_frame
+			root.get_viewport().gui_release_focus()
 			await obj.call(method_name)
 			var left: PackedStringArray = env.restore()
 			if report_leaks and not left.is_empty():
@@ -239,6 +253,9 @@ func _run() -> void:
 			if obj.failures.size() > 0:
 				failed += 1
 				print("FAIL %s::%s -> %s" % [path, method_name, ", ".join(obj.failures)])
+			# 검증 동등성 대조용 (판정에는 쓰지 않는다): 테스트마다 결과 한 줄
+			print("RESULT %s %s::%s" % ["FAIL" if obj.failures.size() > 0 else "PASS", path, method_name])
+		print("FILE_DONE %s ms=%d" % [path, Time.get_ticks_msec() - file_t0])
 	root.get_node("SaveService").delete_save()
 	print("PBT seed=%d tests=%d failed=%d" % [load("res://tests/support/pbt.gd").base_seed(), total, failed])
 	if category != "" and total == 0:
