@@ -301,10 +301,10 @@ func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 	expect(junk == 55 and bad.is_empty(), "55 junk kinds, no weight field (got %d, with weight %s)" % [junk, str(bad)])
 
 
-## AC-25-3: 스킬 종류 수 (현행 24종)
+## AC-25-3: 스킬 종류 수 (현행 25종, 마력 조명 추가)
 func test_ac_25_3_twelve_skills() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/skills/skills.json"))
-	expect(d is Dictionary and (d["skills"] as Array).size() == 24, "24 skills (v2 27종에서 3종 통합, DOC-07 · 08)")
+	expect(d is Dictionary and (d["skills"] as Array).size() == 25, "25 skills (v2 27종에서 3종 통합 후 마력 조명 추가)")
 
 
 ## AC-12-3: 10번째 던전을 클리어하면 수면 · 마을 없이 판이 끝나고, SP 를 적립하고 저장을 지운다 (FR-31)

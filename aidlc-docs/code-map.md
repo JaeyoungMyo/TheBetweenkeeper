@@ -130,3 +130,49 @@
 | 시험 카메라 (zoom 1.5) | `scripts/storage/storage_room.gd` `_setup_trial_camera` |
 | 캡처 도구 | `tools/capture_dlayout.gd` |
 | 보고서 · 캡처 | `docs/reports/MAP-LAYOUT-01_STEP04-R01_STEP05_보고서.md`, `screenshots/map-layout-01/` |
+
+## 아공간 야간 밝기 (CAMP-ATMOSPHERE-01 STEP01, 0.39.0)
+| 항목 | 위치 |
+|---|---|
+| 진행률 → 밝기 곡선 · 최대 어두움 (기본 45%, `--night-dark=` 실행 인자) · 테두리 보정 `lift` | `scripts/storage/night_dim.gd` (`NightDim`) |
+| 월드 컨테이너 `world` (바닥 · 벽 · 선반 · 아이템 · 관리인) 과 밝기 적용 `set_night_progress` | `scripts/storage/storage_room.gd` |
+| 휴식 진행률 계산 (수면 상태일 때만, 그 밖에는 0) `_night_progress` | `scripts/ui_dungeon/dungeon_ui.gd` `_sync_stage` |
+| 바닥 셰이더 (들어온 색 곱) | `shaders/storage_floor.gdshader` |
+| 찾기 · 긴급 요청 외곽선 보정 | `item_view.gd` `_draw`, `storage_facility.gd` `_draw_find_outlines` (그룹 `night_outline`) |
+| 검수 캡처 | `tools/capture_night.gd` |
+
+## 아공간 야간 조명 (CAMP-ATMOSPHERE-01 STEP02, 0.40.0 → STEP03 0.40.1 에서 마스크 방식으로 교체)
+| 항목 | 위치 |
+|---|---|
+| 조명 범위 R1/R2/R3 (화면 px 1280x720 기준) · 임시 기본 R2 · `--light-range=` · 조명 세기 | `scripts/storage/night_dim.gd` (`LIGHT_RANGES`, `DEFAULT_LIGHT`, `PLAYER_STRENGTH`, `SHELF_STRENGTH`) |
+| 그라데이션 텍스처 · 덧셈 블렌드 스프라이트 · 원형 · 사각형(선반) 배치 | `scripts/storage/night_lights.gd` (`NightLights`) |
+| 조명 층 `light_layer` (월드 위, 밝기 곱셈 밖), 관리인 조명 추종 `_follow_lights`, 선반 조명 `_add_shelf_light`, 세기 = 어두움 세기 | `scripts/storage/storage_room.gd` |
+| 기존 휴식 어둡게 깔기 (50%) 는 투명 처리 (야간 밝기와 중복 제거) | `scripts/ui_dungeon/dungeon_ui.gd` `_build_sleep` |
+| 검수 캡처 (조명 비교 배치, 강제 휴식 종료 `--rest-end`) | `tools/capture_night.gd` |
+
+### STEP03 (0.40.1) 현재 구조
+| 항목 | 위치 |
+|---|---|
+| 야간 덮개 (화면 아래를 읽어 차가운 회청으로, 조명 마스크 밖만. 마스크 SubViewport · 조명 스프라이트) | `scripts/storage/night_overlay.gd` (`NightOverlay`) |
+| 밝기 계산 (진행률 곡선 · 최대 어두움 65% · 색비 · 관리인 반경 90/130/180) | `scripts/storage/night_dim.gd` (`NightDim`) |
+| 원형 · 사각형 마스크 스프라이트 | `scripts/storage/night_lights.gd` (`NightLights`) |
+| 찾기 · 긴급 요청 외곽선 밝기 유지 (0.42.1: 그리기는 기존 `item_view.gd` `_draw` · `storage_facility.gd` `_draw_find_outlines`, 마스크에만 같은 테두리) | `scripts/storage/outline_layer.gd` (`OutlineLayer`), 선반 `find_outline_rects` |
+| 전달 영역 (포탈) 밝기 유지 (0.42.1: 층은 바닥 그대로, 마스크에 그림 모양을 뚫음) | `night_overlay.gd` `add_cutout` · `set_cutout`, `dungeon_ui.gd` `_set_zone_floor` |
+| 이어하기 뒤 선반 조명 다시 놓기 (0.42.1) | `storage_room.gd` `_rebuild_shelf_lights` (`restore_layout`) |
+| z 순서: 월드 0~1 (전달 영역 바닥 0), 덮개 10 (`NIGHT_Z`), SP 연출 22, 말풍선 40. 밝기를 유지하려고 층을 올리지 않는다 (회귀 테스트 `test_night_lighting.gd`) | `storage_room.gd` 상단 상수 |
+
+### STEP04-P01 (0.41.0) 관리인 조명 반경 성장
+| 항목 | 위치 |
+|---|---|
+| 반경 6단계 (90 · 130 · 180 · 230 · 280 · 330 px, 레벨 0~5) · 스킬 id `magic_light` · 레벨 읽기 | `scripts/storage/night_dim.gd` (`LIGHT_RADII`, `MAX_LIGHT_LEVEL`, `LIGHT_SKILL_ID`, `radius_for_level`, `player_radius_px`, `skill_level`) |
+| 반경 변화 반영 (바뀔 때만 크기 · 마스크 갱신) | `scripts/storage/storage_room.gd` `_follow_lights` |
+| 비교 인자 `--light-radius=`, 레벨 확인 `--magic-level=` | `tools/capture_night.gd` |
+
+### STEP04-P04 (0.42.0) 마력 조명 영구 스킬
+| 항목 | 위치 |
+|---|---|
+| 스킬 데이터 (id `magic_light`, sp_gain 선행, (-1,1), 4·8·16·32·64 SP, 130~330px) | `data/skills/skills.json` |
+| 트리 좌표 (108, 330) · 아이콘 번호 20 | `scripts/ui/skill_panel.gd` `POS`, `ICON_NUMBERS` |
+| 아이콘 원본 | `assets/art/icons/skill/node20.png` (+ `.import`) |
+| 반경 연결 (레벨 → 반경) | `scripts/storage/night_dim.gd` `LIGHT_SKILL_ID`, `radius_for_level` |
+| 검수 캡처 | `tools/capture_skill.gd` (스킬 화면), `tools/capture_night.gd --magic-level=N` (실제 구매) |

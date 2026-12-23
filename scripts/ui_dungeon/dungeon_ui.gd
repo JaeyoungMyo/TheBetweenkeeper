@@ -85,6 +85,7 @@ var _village_pending := 0.0
 var _start_kit_pending := false  # 디버그 던전: 자동 이벤트가 꺼진 채 시작된 던전의 시작 입고 · 첫 전투 보류
 ## 전달 영역 가드: 마을 판매나 긴급 요청 중에만 열린다. 닫혀 있으면 들어갈 수 없고 아이템도 넣을 수 없다
 var _zone_floor: TextureRect
+var _zone_cutout: TextureRect  # 야간 덮개에서 전달 영역 모양을 뺀다 (포탈 밝기 유지)
 const ZONE_OPEN_TEX := preload("res://assets/art/environment/floor/delivery_zone/open.png")
 const ZONE_CLOSED_TEX := preload("res://assets/art/environment/floor/delivery_zone/closed.png")
 var _guard_open := true
@@ -325,7 +326,19 @@ func _sync_stage(delta: float) -> void:
 		"battle_index": flow.battle_index, "battle_total": flow.battle_total, "midboss": flow.is_midboss_battle(),
 		"quest": DungeonManager.quests.is_active(),
 		"frozen": DungeonManager.time_stopped() or EconomyManager.v22_r06_active}, delta)
+	if room != null:
+		room.set_night_progress(_night_progress(flow))
 	_apply_stage_visibility()
+
+
+## 휴식 진행률 (0~1). 수면 상태일 때만 잰다. 그 밖의 상태 (정리 · 마을 · 전투 · 게임 오버) 는 0 이라 기본 밝기로 돌아간다
+func _night_progress(flow: DungeonFlow) -> float:
+	if flow.state != DungeonFlow.State.SLEEP:
+		return 0.0
+	var total := flow.sleep_total()
+	if total <= 0.0:
+		return 0.0
+	return clampf(1.0 - flow.sleep_left / total, 0.0, 1.0)
 
 
 ## 무대가 보이면 진행 바는 그리지 않는다. 튜토리얼의 진행 바 표시는 튜토리얼이 정한다
@@ -1382,7 +1395,7 @@ func _build_intake_hold() -> void:
 	_hold_label.position = Vector2(-90, -radius - 26)
 	_hold_label.size = Vector2(180, 22)
 	_hold_ring.add_child(_hold_label)
-	room.add_child(_hold_ring)
+	room.world.add_child(_hold_ring)
 
 
 ## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 캐릭터는 열림 · 닫힘과 상관없이 지나갈 수 있다 (물리 벽 없음)
@@ -1402,6 +1415,7 @@ func _set_zone_floor(open: bool) -> void:
 	var r := WorldView.zone_floor_rect(tex.get_size())
 	_zone_floor.size = r.size
 	_zone_floor.position = r.position
+	room.night.set_cutout(_zone_cutout, tex, r)
 
 
 func _build_zone() -> void:
@@ -1417,7 +1431,9 @@ func _build_zone() -> void:
 	_zone_floor.stretch_mode = TextureRect.STRETCH_SCALE
 	_zone_floor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	room.add_child(_zone_floor)
+	# 바닥 그림이므로 관리인 · 아이템 · 마지막 요청 포탈보다 아래에 둔다. 야간에도 원래 밝기인 것은 마스크 (_zone_cutout) 가 맡는다
+	room.world.add_child(_zone_floor)
+	_zone_cutout = room.night.add_cutout()
 	_set_zone_floor(_guard_open)
 	_zone_glow = Panel.new()
 	_zone_glow.name = "delivery-glow"
@@ -1431,7 +1447,7 @@ func _build_zone() -> void:
 	_zone_glow.add_theme_stylebox_override("panel", glow_style)
 	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_glow.visible = false
-	room.add_child(_zone_glow)
+	room.world.add_child(_zone_glow)
 	_build_intake_hold()
 
 
@@ -1537,7 +1553,8 @@ func _build_hud() -> void:
 func _build_sleep() -> void:
 	# 전체 화면 어둡기 (검은색 0.5). 클릭은 통과시킨다
 	_sleep = ColorRect.new()
-	_sleep.color = Color(0, 0, 0, 0.5)
+	# CAMP-ATMOSPHERE-01 STEP02: 기존 휴식 어둡게 깔기 (50%) 는 야간 밝기 (NightDim) 와 겹치므로 끈다. 노드와 visible 은 패널 표시에 그대로 쓴다
+	_sleep.color = Color(0, 0, 0, 0.0)
 	_sleep.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sleep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep.visible = false

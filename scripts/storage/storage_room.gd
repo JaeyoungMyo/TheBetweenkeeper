@@ -17,6 +17,19 @@ const START_SHELVES := 3
 const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
 
 var player: PlayerController
+## 아공간 월드 (바닥 · 벽 · 선반 · 아이템 · 관리인). 야간 밝기는 이 노드에만 건다 (HUD · 용사 패널 · 말풍선은 밖에 둔다)
+var world: Node2D
+## 야간 덮개 (STEP03): 월드 안 (NIGHT_Z) 에서 바닥 · 선반 · 아이템 · 관리인을 덮는다. 조명 마스크가 있는 곳은 덮개를 걷는다.
+## 화면 덮개는 아래에 있는 모든 것을 덮는다. 전달 영역 (포탈) · 외곽선은 층을 올리지 않고 마스크로 밝기를 유지한다 (STEP05-FIX:
+## 층을 올리면 관리인과 마지막 요청의 황금 포탈을 가린다). SP 연출 · 말풍선은 원래 이 값보다 위에 있다
+const NIGHT_Z := 10
+var night: NightOverlay
+var _player_light: Sprite2D
+var _player_radius_px := 0.0
+## 선반 조명 (선반과 같은 순서). 선반을 다시 만들면 같이 다시 만든다
+var _shelf_lights: Array[Sprite2D] = []
+## 찾기 · 긴급 요청 외곽선의 밝기 유지 (마스크 안)
+var outline_layer: OutlineLayer
 var growth: GrowthUi
 ## 마지막으로 다가간 선반
 var shelf: StorageFacility
@@ -54,6 +67,19 @@ func _ready() -> void:
 	# P05-02: 액티브 스킬 HUD 판 (화면 고정, 최대 5종 기준) 위에는 아이템이 떨어지지 않게 한다
 	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
+	world = Node2D.new()
+	world.name = "World"
+	add_child(world)
+	night = NightOverlay.new()
+	night.name = "NightOverlay"
+	night.z_index = NIGHT_Z
+	world.add_child(night)
+	night.setup(WorldView.floor_area(), WorldView.zoom())
+	_player_light = night.add_circle(Vector2.ZERO, NightDim.player_radius_px())
+	outline_layer = OutlineLayer.new()
+	outline_layer.name = "OutlineLayer"
+	outline_layer.room = self
+	night.add_mask_node(outline_layer)
 	_build_room()
 	_setup_trial_camera()
 	ItemManager.floor_bounds = WorldView.play_floor()
@@ -181,7 +207,7 @@ func _build_last_request_layer() -> void:
 
 func _build_room() -> void:
 	# 바닥 레이어 (창고 전체 영역). 텍스처 반복 + 외곽 검은 페이드 (셰이더는 이 노드에만 붙는다)
-	add_child(StorageFloor.build(WorldView.floor_area()))
+	world.add_child(StorageFloor.build(WorldView.floor_area()))
 	# 충돌 벽: 투명 경계 (그림 없음). 두께 t 는 기존 충돌 값 유지
 	var t := WorldView.wall_t()
 	var r := WorldView.room()
@@ -198,7 +224,7 @@ func _build_room() -> void:
 	player = preload("res://scenes/storage/player.tscn").instantiate()
 	player.position = WorldView.player_start()
 	player.z_index = 1
-	add_child(player)
+	world.add_child(player)
 
 
 ## A03 마법 자석: 콤보 중 실제 줍기 범위 (옅은 원) 와 남은 시간 (위에서부터 줄어드는 테두리). 입력을 받지 않는다
@@ -316,6 +342,7 @@ func restore_layout(rows: Array) -> void:
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state != ItemInstance.State.SOLD:
 			attach_item(item)
+	_rebuild_shelf_lights()
 	# 새로 만든 선반을 가리키도록 다시 잡는다 (해제된 옛 선반을 들고 있으면 E 에서 오류가 난다)
 	shelf = shelves[0] if not shelves.is_empty() else null
 	refresh()
@@ -327,7 +354,8 @@ func add_shelf() -> void:
 	s.data = load("res://data/facilities/shelf_basic.tres")
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)
 	s.position = WorldView.shelf_positions()[shelves.size()]
-	add_child(s)
+	world.add_child(s)
+	_add_shelf_light(s)
 	# 칸 스킬: 선반당 시작 칸을 늘린다 (최대 6칸)
 	for k in mini(skill_slots(), 6 - s.state.slot_count):
 		s.state.add_slot()
@@ -382,7 +410,7 @@ func _wall(r: Rect2) -> void:
 	box.size = r.size
 	shape.shape = box
 	body.add_child(shape)
-	add_child(body)
+	world.add_child(body)
 
 
 func _build_ui() -> void:
@@ -466,7 +494,7 @@ func add_item(data: ItemData, pos: Vector2, drop_in := false, auto := false) -> 
 ## from_world 가 INF 가 아니면 그 위치에서 떨어져 내려오는 연출을 한다
 func attach_item(item: ItemInstance, from_world := Vector2.INF) -> void:
 	var view: ItemView = preload("res://scenes/storage/item.tscn").instantiate()
-	add_child(view)
+	world.add_child(view)
 	view.setup(item)
 	if from_world != Vector2.INF:
 		view.play_drop(from_world)
@@ -592,6 +620,7 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	_follow_lights()
 	_keeper_tick()
 	_update_a03_ring()
 	_update_a06_ring()
@@ -2129,6 +2158,42 @@ func _on_capacity_changed(_capacity: int) -> void:
 	_refresh()
 
 
+
+
+## 야간 밝기 (CAMP-ATMOSPHERE-01 STEP03): 휴식 진행률 0~1 을 야간 덮개 세기에 건다. 0 이면 덮개를 끈다
+func set_night_progress(progress: float) -> void:
+	night.set_progress(progress)
+	night.refresh_mask()
+
+
+## 관리인 조명을 관리인 위치에 붙인다 (이동 · 대시 중에도 매 프레임)
+func _follow_lights() -> void:
+	if _player_light == null:
+		return
+	# 관리인 조명 반경 (영구 스킬 레벨 · 비교 인자): 바뀔 때만 크기를 고친다. 선반 조명은 영향 없음
+	var radius := NightDim.player_radius_px()
+	if not is_equal_approx(radius, _player_radius_px):
+		_player_radius_px = radius
+		NightLights.set_circle(_player_light, radius / WorldView.zoom())
+		night.refresh_mask()
+	if player != null and _player_light.position != player.position:
+		_player_light.position = player.position
+		night.refresh_mask()
+
+
+## 선반 고정 조명 (활성 선반마다 하나). 선반 몸통 범위 + 외곽 추가 범위
+func _add_shelf_light(s: StorageFacility) -> void:
+	_shelf_lights.append(night.add_rect(s.bounds(), NightDim.SHELF_MARGIN_PX))
+
+
+## 저장을 불러와 선반을 다시 만든 뒤: 이전 선반의 조명을 지우고 현재 선반 위치로 다시 놓는다 (조명이 겹쳐 밝아지지 않게)
+func _rebuild_shelf_lights() -> void:
+	for l in _shelf_lights:
+		l.free()
+	_shelf_lights.clear()
+	for s in shelves:
+		_add_shelf_light(s)
+	night.refresh_mask()
 
 
 ## D안 카메라. 월드 논리 크기는 맵 영역 ÷ 배율 (WorldView.room) 이고, 카메라 배율로 화면 맵 영역 (24,24 · 1232 x 488) 에 맞춘다.

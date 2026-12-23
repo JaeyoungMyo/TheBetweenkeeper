@@ -293,6 +293,16 @@ func _add_find_layer() -> void:
 	body.add_child(_find_layer)
 
 
+## 찾기 외곽선 범위 (월드 좌표). 야간 덮개가 이 테두리를 어둡게 하지 않도록 OutlineLayer 가 읽는다
+func find_outline_rects() -> Array:
+	var out: Array = []
+	for id in _find_ids.keys():
+		if _item_rects.has(id):
+			var r: Rect2 = _item_rects[id]
+			out.append(Rect2(body.to_global(r.position), r.size).grow(2.0))
+	return out
+
+
 func _draw_find_outlines() -> void:
 	for id in _find_ids.keys():
 		if _item_rects.has(id):

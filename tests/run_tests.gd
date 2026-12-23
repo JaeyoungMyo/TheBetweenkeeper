@@ -7,6 +7,9 @@ extends SceneTree
 const TEST_FILES := [
 	"res://tests/unit/test_slot_rules.gd",
 	"res://tests/unit/test_world_view.gd",
+	"res://tests/unit/test_night_dim.gd",
+	"res://tests/unit/test_magic_light.gd",
+	"res://tests/integration/test_night_lighting.gd",
 	"res://tests/unit/test_hero_stage.gd",
 	"res://tests/unit/test_sp_gain_fx.gd",
 	"res://tests/unit/test_keeper_bubble.gd",
