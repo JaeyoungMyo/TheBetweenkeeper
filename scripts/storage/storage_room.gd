@@ -1402,12 +1402,15 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		var k := int(target.get_slice(":", 1))
 		reason = "칸이 가득 찼어요"
 		var a06_was_on := EconomyManager.v22_a06_frac() > 0.0
+		var bag_was_full := not ItemManager.has_room()
+		var bag_before: Array = ItemManager.carried_ids.duplicate()
+		var c05_seen := {}
+		var stored: Array = []  # 직접 보관에 성공한 물건: [선반, 칸, 종류, C05 발동, A05 발동]
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
 				if not _store_ok(item, shelf):
 					continue
-				var bag_was_full := not ItemManager.has_room()
 				var dest := shelf
 				var dest_k := k
 				var placed := false
@@ -1429,16 +1432,21 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 						player.note_direct_placement()
 					moved += 1
 					item.incident_id = 0
-					# V2.2: 원 행동 완료 뒤 C05 (같은 품목 추가 적재) 를 판정한다. O02 는 ItemManager 가 보관마다 본다
-					_v22_c05_extra(dest.state, dest_k, str(item.data.item_id))
-					_v22_a05_extra(dest)
-					_v22_store_extras(dest, bag_was_full)
+					stored.append([dest, dest_k, str(item.data.item_id), _v22_c05_fires(id, dest.state, dest_k, bag_before, c05_seen), EconomyManager.v22_a05_fire])
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다
 			elif not _take_ok(shelf, item):
 				continue
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
+		# V2.2: 고른 물건을 모두 직접 보관한 뒤 자동 보관을 처리한다 (C05 → A05 → C07). O02 는 ItemManager 가 보관마다 본다
+		for e: Array in stored:
+			if e[3]:
+				_v22_c05_extra(e[0].state, e[1], e[2])
+			EconomyManager.v22_a05_fire = e[4]
+			_v22_a05_extra(e[0])
+		if not stored.is_empty():
+			_v22_store_extras(stored[0][0], bag_was_full)
 		if not a06_was_on and EconomyManager.v22_a06_frac() > 0.0:
 			EconomyManager.v22_a06_hold = inventory_open()
 	elif target == "zone":
@@ -1578,6 +1586,27 @@ func _v22_pick_extra(n: int, pred: Callable = Callable()) -> int:
 	return got
 
 
+## C05 발동 횟수 유지: 여러 개를 골라 보관할 때, 앞선 발동의 추가 보관 몫 (최대 4개) 에 드는 고른 물건은 C05 를 다시 발동시키지 않는다.
+## 물건을 하나씩 처리하던 때와 발동 횟수가 같아 추가 보관 수량이 늘지 않는다. bag_ids = 보관 시작 때의 보자기, seen = 한 번의 보관 동안 쓰는 기록
+func _v22_c05_fires(id: int, facility: FacilityState, slot: int, bag_ids: Array, seen: Dictionary) -> bool:
+	var key := "%s:%d" % [facility.facility_id, slot]
+	if not seen.has(key):
+		seen[key] = facility.slot_limit - facility.slot_items[slot].size() + 1  # 이 물건을 넣기 전의 남은 자리
+	if seen.has(id) or seen[key] <= 0:
+		return false
+	seen[id] = true
+	var share := mini(AugmentV22Effects.C05_EXTRA, facility.max_items() - facility.total_items())
+	var n := 0
+	for other: int in bag_ids:
+		if n >= share:
+			break
+		if not seen.has(other) and ItemManager.items[other].data.item_id == ItemManager.items[id].data.item_id:
+			seen[other] = true
+			n += 1
+	seen[key] -= 1 + n
+	return true
+
+
 ## V2.2 C05 일괄 하역: 방금 적재한 품목과 같은 가방 물건을 같은 선반에 최대 4개 더 넣는다 (보조 처리, 직접 집계 제외)
 func _v22_c05_extra(facility: FacilityState, slot: int, kind_id: String) -> void:
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C05"):
@@ -1630,7 +1659,7 @@ func _v22_try_place(id: int, fac: FacilityState, slot: int) -> bool:
 	return ItemManager.place_carried(id, fac, slot).get("ok", false)
 
 
-## 대상 칸들에 아이템 하나를 넣는다: 같은 품목 칸 → 나머지 칸 순. 적합성은 place 가 검사한다
+## 대상 선반들에 아이템 하나를 넣는다: 같은 종류만 든 칸 → 빈칸 순. 다른 종류가 든 칸에는 넣지 않는다
 var _v22_last_fac: FacilityState = null  # P05: 마지막으로 배치에 성공한 선반 (연출 목적지)
 
 
@@ -1638,14 +1667,12 @@ func _v22_place_in_targets(id: int, targets: Array) -> bool:
 	var kind := str(ItemManager.items[id].data.item_id)
 	for pass_same in [true, false]:
 		for fac: FacilityState in targets:
-			for slot in fac.slot_count:
-				if fac.slot_items[slot].size() >= fac.slot_limit:
-					continue
-				if pass_same and not ItemManager._slot_has_item_kind(fac, slot, kind):
-					continue
-				if _v22_try_place(id, fac, slot):
-					_v22_last_fac = fac
-					return true
+			var slot := _clean_slot(fac, kind)
+			if slot < 0 or (pass_same and fac.slot_items[slot].is_empty()):
+				continue
+			if _v22_try_place(id, fac, slot):
+				_v22_last_fac = fac
+				return true
 	return false
 
 
@@ -1803,8 +1830,11 @@ func v22_sort_bag() -> void:
 
 ## D04 · A05 · A07: 같은 종류가 있는 선반에서 넣을 칸. 같은 종류만 든 칸 → 빈칸. 다른 종류가 든 칸에는 섞어 넣지 않는다. 없으면 -1
 func _sort_slot(state: FacilityState, kind: String) -> int:
-	if not _shelf_kinds(state).has(kind):
-		return -1
+	return _clean_slot(state, kind) if _shelf_kinds(state).has(kind) else -1
+
+
+## 섞이지 않게 넣을 칸 (C07 도 쓴다): 같은 종류만 든 칸 → 빈칸. 없으면 -1
+func _clean_slot(state: FacilityState, kind: String) -> int:
 	var empty := -1
 	for slot in state.slot_count:
 		var held: Array = state.slot_items[slot]
@@ -1816,10 +1846,11 @@ func _sort_slot(state: FacilityState, kind: String) -> int:
 	return empty
 
 
-## 적재 직후 보조 처리: C07 (하역장)
+## 적재 직후 보조 처리: C07 (하역장). 지금 요청에 필요한 물건은 보자기에 남긴다
 func _v22_store_extras(dest: StorageFacility, bag_was_full: bool) -> void:
 	if EconomyManager.v22_mode and EconomyManager.augments.has("C07") and bag_was_full:
-		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, Callable(), dest.bounds().get_center())
+		var free := func(it: ItemInstance) -> bool: return not (keep_for_quest.is_valid() and keep_for_quest.call(it))
+		_v22_fill_from_bag(_v22_states(_v22_nearest_shelves(dest, 2)), 8, free, dest.bounds().get_center())
 
 ## R04 긴급 복구: 방금 쓰러져 떨어지는 물건을 관리인과 가까운 것부터 최대 5개 보자기로 바로 담는다 (거리 제한 없음, 보조 처리).
 ## fallen = [[물건, 선반 위치], ...]. 담지 못한 물건은 바닥에 그대로 남는다

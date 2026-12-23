@@ -5,7 +5,7 @@ extends RefCounted
 const PICKUP_RANGE := 24.0
 
 ## 줍기 범위 = 기본 x (1 + 스킬 비율 + 줍기 범위 증강 비율). 스킬 최대 +100%, 증강 노말 +50% · 레어 +100% (각 한 번씩)
-## 줍기 범위 배율 상한 (기본값 대비 3.3배, 명세 3). 현행 기본은 24px 이라 상한은 79.2px
+## 스킬 + 증강 합산부의 줍기 범위 배율 상한 (기본값 대비 3.3배, 명세 3). 현행 기본은 24px 이라 상한은 79.2px
 const PICKUP_MAX_MUL := 3.3
 
 
@@ -14,8 +14,12 @@ static func pickup_multiplier() -> float:
 	return 1.0 + MetaService.pickup_bonus() + EconomyManager.augment_bonus("pickup_range") + EconomyManager.augment_bonus("pickup_range_rare") + EconomyManager.v22_pickup_bonus()
 
 
-static func pickup_range() -> float:
-	return PICKUP_RANGE * minf(pickup_multiplier(), PICKUP_MAX_MUL) * MagicService.pickup_mul() * EconomyManager.v22_pickup_mul()
+## 모든 증가분은 기본 1배에 더한다 (곱하지 않는다). 3.3배 상한은 스킬 + 증강 합산부에만 걸리고 주문서 · A03 · C04 는 그 위에 더한다
+## item_mul: 이 물건에만 걸리는 배율 (C04, 없으면 1)
+static func pickup_range(item_mul: float = 1.0) -> float:
+	return PICKUP_RANGE * (minf(pickup_multiplier(), PICKUP_MAX_MUL) + (MagicService.pickup_mul() - 1.0) + (EconomyManager.v22_pickup_mul() - 1.0) + (item_mul - 1.0))
+
+
 const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 
@@ -26,7 +30,7 @@ static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool)
 	if item.state != ItemInstance.State.INCOMING:
 		return false
 	var kind_mul := EconomyManager.v22_item_pick_mul(item) if ItemManager.action_source == "direct" else 1.0
-	return item.world_position.distance_to(player_pos) <= pickup_range() * kind_mul
+	return item.world_position.distance_to(player_pos) <= pickup_range(kind_mul)
 
 
 ## 선반 테두리까지의 거리로 "선반 앞" 을 판정
