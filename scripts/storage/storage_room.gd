@@ -1200,6 +1200,7 @@ func open_inventory(allow_o06 := true) -> void:
 
 func close_inventory() -> void:
 	_clear_window_limit()
+	EconomyManager.v22_a06_hold = false  # A06: 창을 닫는 때부터 시간이 줄어든다
 	if inventory != null:
 		inventory.visible = false
 	if EconomyManager.v22_m07_remote:
@@ -1338,6 +1339,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 	elif target.begins_with("shelf:"):
 		var k := int(target.get_slice(":", 1))
 		reason = "칸이 가득 찼어요"
+		var a06_was_on := EconomyManager.v22_a06_frac() > 0.0
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
@@ -1381,6 +1383,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 				continue
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
+		if not a06_was_on and EconomyManager.v22_a06_frac() > 0.0:
+			EconomyManager.v22_a06_hold = inventory_open()
 	elif target == "zone":
 		# 포탈에 넣기: 전달할 것은 빨려 들어가고, 아닌 것은 맵으로 튀어 나간다 (INV-22)
 		var r: Dictionary = zone_deliver.call(ids) if zone_deliver.is_valid() else {}
@@ -1882,9 +1886,9 @@ func _v22_direct_ship(item: ItemInstance) -> bool:
 	return false
 
 
-## A06 마법 도서관: 활성 중 클릭한 바닥 물건 1개를 거리와 관계없이 줍는다 (빈칸 · 요청 보호 조건은 그대로)
+## A06 마법 도서관: 활성 중 클릭한 바닥 물건 1개를 거리와 관계없이 줍는다 (요청 물건 포함. 빈칸 조건은 그대로)
 func _v22_remote_pick(item: ItemInstance) -> bool:
-	if item.state != ItemInstance.State.INCOMING or DungeonManager.is_protected(item):
+	if item.state != ItemInstance.State.INCOMING:
 		return false
 	var from := item.world_position
 	if not ItemManager.try_pick_up(item, from):

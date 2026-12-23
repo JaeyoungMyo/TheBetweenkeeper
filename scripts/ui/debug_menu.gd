@@ -696,6 +696,8 @@ func _v22_reason(id: String) -> String:
 			return "필요 조건: 대시 외 수동 쿨타임 스킬 1개 이상"
 		"A04":
 			return "필요 조건: 수동 스킬 2종 이상 (대시 제외)"
+		"A07":
+			return "필요 조건: 마법 1종 이상 (대시 제외)"
 	return "필요 조건 미충족"
 
 

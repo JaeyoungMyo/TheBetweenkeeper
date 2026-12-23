@@ -206,6 +206,7 @@ var v22_a05_fire := false
 ## A06 마법 도서관: 신규 직접 적재 10개마다 원격 줍기 시작. 남은 시간은 v22_timers["A06"] (활성 중에는 세지 않는다)
 const A06_SECONDS := 5.0
 var v22_a06_progress := 0
+var v22_a06_hold := false  # 선반창을 연 채 발동하면 그 창을 닫을 때까지 시간을 줄이지 않는다 (저장하지 않는다)
 var v22_a04_last := ""
 var v22_cd_cut := {}
 ## D03 업무 복귀: 배달 성공으로 준비되고, 다음 직접 줍기에서 1개 이상 더 주우면 소모한다 (누적 없음)
@@ -285,6 +286,7 @@ func _v22_store_new(sid: String) -> void:
 		if v22_a06_progress >= 10:
 			v22_a06_progress = 0
 			v22_timers["A06"] = A06_SECONDS
+			v22_a06_hold = false
 			v22_a06_check_full()
 	# M02 가벼운 발걸음: 새 물건을 적재하면 2초간 +20%
 	if augments.has("M02"):
@@ -331,6 +333,8 @@ func v22_on_quest_failed() -> void:
 ## 매 틱: 남은 시간을 줄인다 (선택 · 메뉴 정지는 플레이어 틱이 멈출 때 같이 멈춘다)
 func v22_tick(delta: float) -> void:
 	for k in v22_timers.keys():
+		if k == "A06" and v22_a06_hold:
+			continue
 		v22_timers[k] = float(v22_timers[k]) - delta
 		if float(v22_timers[k]) <= 0.0:
 			v22_timers.erase(k)
@@ -583,6 +587,7 @@ func _v22_reset_run_state() -> void:
 	v22_a05_progress = 0
 	v22_a05_fire = false
 	v22_a06_progress = 0
+	v22_a06_hold = false
 	v22_timers.erase("A06")
 	v22_a04_last = ""
 	v22_cd_cut = {}
@@ -661,7 +666,7 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_last_direct_shelf = str(d.get("last_direct_shelf", ""))
 
 
-## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만)
+## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만, A07: 마법 없음 (대시 제외))
 func v22_blocked() -> Array:
 	var skills := 0
 	if MetaService.has_find_same():
@@ -675,6 +680,7 @@ func v22_blocked() -> Array:
 	var out: Array = []
 	if skills < 1:
 		out.append("A01")
+		out.append("A07")
 	if skills < 2:
 		out.append("A04")
 	return out
