@@ -28,7 +28,9 @@
 
 - 작업을 커밋 · push 한 뒤에는 **항상 master 에도 합친다** (사용자 요청, 2026-12-08). 작업 브랜치에만 두고 끝내지 않는다.
 - 순서: `git fetch origin master` → 작업 브랜치에 `git merge origin/master` → 테스트 통과 확인 → `git push origin HEAD:master` (fast-forward). master 가 앞서 있어 fast-forward 가 안 되면 다시 받아 합친 뒤 push 한다. 강제 push 는 하지 않는다.
-- **개발 중** (QA-POLICY-01, 2026-12-22): `tools/ship.sh "<커밋 메시지>"` 는 최신 master 를 받고 일반 테스트만 돌린 뒤 **작업 브랜치에만** commit · push 한다. master 는 건드리지 않는다. 코드 변경이 없으면 테스트를 건너뛴다. TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동. audit.md 기록은 그 전에 붙인다.
+- **개발 중 (STEP별)** (QA-POLICY-01, 2026-12-23 개정, 신규 · 진행 중인 모든 업무): 전체 검증은 의무가 아니다. 변경 기능의 단위 테스트 · 관련 통합 테스트 · 영향 범위의 회귀 테스트만 `TEST_ONLY=<파일 이름 일부>` 로 돌리고, 통과하면 **작업 브랜치에만** 직접 commit · push 한 뒤 다음 STEP 으로 간다. 코드 변경이 없으면 테스트를 건너뛴다. STEP 보고에는 실행한 테스트 범위 · 결과 · 미검증 범위를 적는다.
+- `tools/ship.sh "<커밋 메시지>"` (`--master` 없이) 는 일반 테스트를 모두 돌린 뒤 작업 브랜치에 올린다. 일반 테스트 전체가 필요할 때만 쓴다. master 는 건드리지 않는다. TEST.md · aidlc-state.md 테스트 수 자동 갱신, Co-Authored-By 줄 자동. audit.md 기록은 그 전에 붙인다.
+- 같은 SHA 의 전체 검증은 불필요하게 되풀이하지 않는다. 다만 master 병합의 공식 검증은 우회하지 않는다. 테스트 삭제 · 검증 기준 완화 · 허위 PASS 처리는 금지한다.
 - **master 병합 (최종)**: `tools/ship.sh --master "<커밋 메시지>"` 만 쓴다. 최신 master 반영 → `tools/verify_all.sh` 전체 (일반 · 저장 안전 · 재시작 · 장면 체인) → 검증 SHA 를 커밋 본문에 기록 → 검증 뒤 바뀐 파일이 기록 문서 2개뿐인지 확인 → master fast-forward push. 검증 중 master 가 바뀌면 다시 받아 재검증한다 (최대 3회). 전체 검증이 통과하지 않으면 master 에 올리지 않는다. 문서만 바뀐 경우도 예외 없이 전체 검증한다.
 - 예외 병합은 대표의 명시적 승인 없이 금지한다. 검증을 실행할 수 없는 환경에서는 미실행을 PASS 로 처리하지 않고 실행 가능한 환경으로 넘긴다.
 - 병합 게이트 시나리오 (Q01~Q10) 는 `tools/tests/ship_gate_test.sh` 로 모의 저장소에서 확인한다 (실제 master 와 무관).
