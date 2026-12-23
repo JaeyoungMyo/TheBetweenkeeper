@@ -102,7 +102,9 @@ func floor_to_shelves(facilities: Array) -> int:
 					if pass_same and not _slot_has_item_kind(facility, slot, item.data.item_id):
 						continue
 					item.state = ItemInstance.State.CARRIED  # place_into_facility 는 들고 있는 아이템만 받는다
+					var was_full: bool = facility.total_items() >= facility.max_items()
 					if StorageService.place_into_facility(item, facility, slot)["ok"]:
+						EconomyManager.v22_on_shelf_filled(id, was_full, facility)
 						placed = true
 						break
 					item.state = ItemInstance.State.INCOMING
@@ -213,7 +215,15 @@ func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
 	if action_source == "direct":
 		_play_sfx("pickup")
 		EconomyManager.v22_on_direct_pick(item.instance_id, not has_room())
+	else:
+		_check_bag_full()
 	return true
+
+
+## 보자기에 1개가 들어온 직후에 부른다 (가득 차 있으면 더 들어올 수 없어 한 번만 걸린다)
+func _check_bag_full() -> void:
+	if not has_room():
+		EconomyManager.v22_on_bag_full()
 
 
 ## 승인 효과음 (BgmService). 자동 처리 경로는 호출하지 않는다
@@ -241,12 +251,14 @@ func place_carried(item_id: int, facility: FacilityState, slot: int) -> Dictiona
 	if item_id not in carried_ids:
 		return {"ok": false, "reason": "not_carried"}
 	var item: ItemInstance = items[item_id]
+	var was_full: bool = facility != null and facility.total_items() >= facility.max_items()
 	var result := StorageService.place_into_facility(item, facility, slot)
 	if not result["ok"]:
 		if result["reason"] == "slot_full":
 			store_rejected.emit(facility.facility_id, REJECT_MESSAGE)
 		return result
 	carried_ids.erase(item_id)
+	EconomyManager.v22_on_shelf_filled(item_id, was_full, facility)  # 직접 적재 집계보다 먼저 (첫 보관 판정)
 	item_state_changed.emit(item_id, item.state)
 	item_stored.emit(item)
 	if action_source == "direct":
@@ -260,7 +272,9 @@ func floor_into(item: ItemInstance, facility: FacilityState, slot: int) -> bool:
 	if item.state != ItemInstance.State.INCOMING:
 		return false
 	item.state = ItemInstance.State.CARRIED
+	var was_full: bool = facility.total_items() >= facility.max_items()
 	if StorageService.place_into_facility(item, facility, slot)["ok"]:
+		EconomyManager.v22_on_shelf_filled(item.instance_id, was_full, facility)
 		item_state_changed.emit(item.instance_id, item.state)
 		return true
 	item.state = ItemInstance.State.INCOMING
@@ -272,6 +286,7 @@ func take_out(item: ItemInstance, facility: FacilityState) -> bool:
 		return false
 	carried_ids.append(item.instance_id)
 	item_state_changed.emit(item.instance_id, item.state)
+	_check_bag_full()
 	return true
 
 

@@ -558,6 +558,7 @@ func take_back_ids(ids: Array) -> int:
 		item.state = ItemInstance.State.CARRIED
 		ItemManager.carried_ids.append(item.instance_id)
 		ItemManager.item_state_changed.emit(item.instance_id, item.state)
+		ItemManager._check_bag_full()
 		n += 1
 	if n > 0:
 		_layout_delivery()
@@ -594,6 +595,7 @@ func _take_from_zone() -> bool:
 	item.state = ItemInstance.State.CARRIED
 	ItemManager.carried_ids.append(item.instance_id)
 	ItemManager.item_state_changed.emit(item.instance_id, item.state)
+	ItemManager._check_bag_full()
 	_layout_delivery()
 	room.refresh()
 	# R09: 전달 영역 회수 성공 안내 제거

@@ -157,8 +157,14 @@ func v22_store_range_mul() -> float:
 	return AugmentV22Effects.store_range_mul(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
 
 
-## V2.2 O02 진열 완료 충전 (이번 판). 빈칸 0 이 된 직접 적재 뒤 켜지고, 다음 직접 줍기 뒤 2개를 더 줍고 꺼진다
+## V2.2 O02 진열 완료 충전 (이번 판). 보관 (경로 무관) 으로 선반이 가득 차면 켜지고, 다음 직접 줍기 뒤 2개를 더 줍고 꺼진다
 var v22_o02_charge := false
+
+
+## O02: 방금 item_id 를 보관해 선반이 가득 차지 않은 상태에서 가득 찬 상태가 됐다. 직접 보관한 적 있는 물건으로는 다시 충전하지 않는다
+func v22_on_shelf_filled(item_id: int, was_full: bool, state: FacilityState) -> void:
+	if not was_full and state.total_items() >= state.max_items() and not v22_first_store.has(item_id):
+		v22_on_shelves_full()
 
 
 func v22_on_shelves_full() -> void:
@@ -248,8 +254,13 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
 				v22_timers["A03"] = A03_SECONDS
-	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
-	if full_now and v22_mode and augments.has("M07") and not v22_m07_remote:
+	if full_now:
+		v22_on_bag_full()
+
+
+## M07 공간 도약: 보자기가 가득 차는 순간 (획득 경로 무관) 마지막 직접 적재 선반을 대상으로 잡는다. 원격 창 사용 중에는 바꾸지 않는다
+func v22_on_bag_full() -> void:
+	if v22_mode and augments.has("M07") and not v22_m07_remote:
 		v22_m07_shelf = v22_last_direct_shelf
 
 

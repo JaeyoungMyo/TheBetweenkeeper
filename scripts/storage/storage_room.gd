@@ -652,9 +652,10 @@ func _process(_d: float) -> void:
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
 	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
+		_shipped = false
 		interact()
-		# 줍지 못한 누름만 잠깐 기다린다 (달리는 중에 범위에 들어올 때까지). 한 번 누름에 한 개만 줍는다
-		_pick_buffer = PICK_BUFFER_SEC if ItemManager.carried_ids.size() == carried_before else 0.0
+		# 줍지 못한 누름만 잠깐 기다린다 (달리는 중에 범위에 들어올 때까지). 한 번 누름에 한 개만 줍는다 (C06 직송도 1개)
+		_pick_buffer = PICK_BUFFER_SEC if ItemManager.carried_ids.size() == carried_before and not _shipped else 0.0
 	elif _pick_buffer > 0.0:
 		_pick_buffer = maxf(0.0, _pick_buffer - _d)
 		if not (inventory_open() and InventoryMode.locks_player(inventory.mode)) and _pick_nearest():
@@ -1131,6 +1132,7 @@ var pickup_override: Callable
 ## Space 를 누른 뒤 줍기 범위에 들어오면 줍는 시간 (초). 이동 중 누르면 몇 걸음 안에 들어올 때 줍는다
 const PICK_BUFFER_SEC := 0.25
 var _pick_buffer := 0.0
+var _shipped := false  # 이번 Space 누름이 C06 직송을 했는지 (보자기 수가 그대로라 따로 알린다)
 
 
 ## 마우스 클릭: 바닥 아이템 줍기 · 선반 / 전달 영역 클릭으로 창 열기 (player 이동 · 키 조작과 같은 규칙)
@@ -1402,7 +1404,6 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			if from == "bag":
 				if not _store_ok(item, shelf):
 					continue
-				var full_before: bool = shelf.state.total_items() >= shelf.state.max_items()
 				var bag_was_full := not ItemManager.has_room()
 				var dest := shelf
 				var dest_k := k
@@ -1413,7 +1414,6 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 					var alt := _v22_o07_alt(item, shelf)
 					if not alt.is_empty():
 						var alt_state: FacilityState = alt[0].state
-						full_before = alt_state.total_items() >= alt_state.max_items()
 						if ItemManager.place_carried(id, alt_state, alt[1]).get("ok", false):
 							placed = true
 							dest = alt[0]
@@ -1426,9 +1426,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 						player.note_direct_placement()
 					moved += 1
 					item.incident_id = 0
-					# V2.2: 원 행동 완료 뒤, 보조 처리 전에 O02 (빈칸 0 전환) 와 C05 (같은 품목 추가 적재) 를 판정한다
-					if EconomyManager.v22_new_store and not full_before and dest.state.total_items() >= dest.state.max_items():
-						EconomyManager.v22_on_shelves_full()
+					# V2.2: 원 행동 완료 뒤 C05 (같은 품목 추가 적재) 를 판정한다. O02 는 ItemManager 가 보관마다 본다
 					_v22_c05_extra(dest.state, dest_k, str(item.data.item_id))
 					_v22_a05_extra(dest)
 					_v22_store_extras(dest, bag_was_full)
@@ -1501,7 +1499,7 @@ func _pick_nearest() -> bool:
 			if best == null or v.item.world_position.distance_to(player.position) < best.world_position.distance_to(player.position):
 				best = v.item
 	if best == null:
-		return false
+		return not ItemManager.has_room() and _direct_ship_nearest()
 	var from_world := best.world_position
 	var tag := best.incident_id
 	if not ItemManager.try_pick_up(best, player.position):
@@ -1916,7 +1914,23 @@ func _v22_express(item: ItemInstance, from: StorageFacility) -> bool:
 	return _v22_can_express(item) and bool(express_deliver.call(item, from))
 
 
-## C06 직송 계약: 만차에서 바닥 물건을 직접 클릭하면 같은 품목을 가진 선반 빈칸으로 (정상 줍기 거리)
+## C06 직송 계약 (Space): 가까운 바닥 물건부터 보아 처음으로 보낼 수 있는 1개를 보낸다
+func _direct_ship_nearest() -> bool:
+	if not (EconomyManager.v22_mode and EconomyManager.augments.has("C06")):
+		return false
+	var cands: Array = []
+	for v: ItemView in views.values():
+		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+			cands.append(v.item)
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
+	for it: ItemInstance in cands:
+		if _v22_direct_ship(it):
+			_shipped = true
+			return true
+	return false
+
+
+## C06 직송 계약: 만차에서 바닥 물건을 직접 클릭하거나 Space 를 누르면 같은 품목을 가진 선반 빈칸으로 (정상 줍기 거리)
 func _v22_direct_ship(item: ItemInstance) -> bool:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("C06")) or item.state != ItemInstance.State.INCOMING:
 		return false
