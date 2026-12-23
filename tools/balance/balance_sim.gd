@@ -47,6 +47,11 @@ var cur_qtype := ""
 var S := {}
 var run_log: Array = []
 
+## 증강 V2.2 의 화면 쪽 처리 (FINAL-04)
+var aug: RefCounted = load("res://tools/balance/sim_augments.gd").new(self)
+## 증강을 어떻게 얻는지: "natural" (게임 회차 · 후보에서 선택, 기본) · "none" (선택하지 않음) · "forced" (forced 목록을 판 시작 때 부여, 검증용)
+var aug_mode := "natural"
+var forced: Array = []
 
 func setup(persona: Dictionary) -> void:
 	P = persona
@@ -57,6 +62,9 @@ func setup(persona: Dictionary) -> void:
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.run_cleared.connect(func() -> void: MagicService.clear(); _end_run("cleared"))
 	DungeonManager.quest_started.connect(_on_quest_started)
+	DungeonManager.last_chance_started.connect(func(_sec: float) -> void: _stat("aug_R06"))
+	DungeonManager.last_chance_ended.connect(func(ok: bool) -> void: _stat("r06_survived" if ok else "r06_lost"))
+	DungeonManager.quest_opened.connect(aug.on_quest_opened)  # D02 · D07 (dungeon_ui 와 같은 신호)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.sp_granted.connect(_on_sp_granted)
 	DungeonManager.boss_started.connect(func() -> void: tidy_ops += 1)
@@ -355,13 +363,18 @@ func _run_one(seed_value: int) -> Dictionary:
 	auto_cd = 0.0
 	sort_cd = 0.0
 	run_clock = 0.0
+	floor_max = 0
+	aug.reset(seed_value + 3)
+	if aug_mode == "forced":
+		for id in forced:
+			EconomyManager.choose_augment(str(id), ItemManager, self)
 	phase = "dungeon"
 	_start_dungeon(1)
 	while phase != "over" and phase != "cleared" and run_clock < MAX_RUN_SECONDS:
 		_tick()
 	if phase != "over" and phase != "cleared":
 		phase = "over"
-	return {"result": phase, "dungeon": DungeonManager.flow.dungeon_no, "sec": run_clock, "k": k, "battle": DungeonManager.flow.battle_index, "boss": DungeonManager.flow.is_any_boss_battle()}
+	return {"result": phase, "dungeon": DungeonManager.flow.dungeon_no, "sec": run_clock, "k": k, "battle": DungeonManager.flow.battle_index, "boss": DungeonManager.flow.is_any_boss_battle(), "floor_max": floor_max, "held": EconomyManager.held_ids()}
 
 
 func _end_run(result: String) -> void:
@@ -372,6 +385,9 @@ func _end_run(result: String) -> void:
 		_stat("over_d%d" % DungeonManager.flow.dungeon_no)
 
 
+var floor_max := 0
+
+
 func _tick() -> void:
 	run_clock += DT
 	auto_cd = maxf(0.0, auto_cd - DT)
@@ -379,13 +395,12 @@ func _tick() -> void:
 	_player(DT)
 	if phase == "over" or phase == "cleared":
 		return
-	# R05 · R07 대기시간 (게임은 플레이어 틱의 v22_tick 이 줄인다). 줄이지 않으면 R05 의 입고 정지가 끝나지 않는다
-	for k in ["R05", "R05_CD", "R07_CD"]:
-		if EconomyManager.v22_timers.has(k):
-			EconomyManager.v22_timers[k] -= DT
-			if EconomyManager.v22_timers[k] <= 0.0:
-				EconomyManager.v22_timers.erase(k)
+	EconomyManager.v22_tick(DT)  # 증강 지속시간 · 대기시간 전체 (게임은 플레이어 틱이 부른다)
+	floor_max = maxi(floor_max, DungeonManager.floor_count())
+	var r05 := EconomyManager.v22_r05_left() > 0.0
 	DungeonManager._process(DT)
+	if not r05 and EconomyManager.v22_r05_left() > 0.0:
+		_stat("aug_R05")
 	MagicService._process(DT)
 	if phase == "over" or phase == "cleared":
 		return
@@ -452,7 +467,7 @@ func _on_intake(count: int, kinds: Array) -> void:
 	var intake_ids: Array = DungeonRules.ensure_potion(ids, DungeonRules.potion_for(flow.dungeon_no), flow.intake_potions(ids.size()))
 	EconomyManager.stat_add("intake", intake_ids.size())
 	for id in intake_ids:
-		ItemManager.create_item(_item_data(id), flow.dungeon_no)
+		ItemManager.create_item(_item_data(id), flow.dungeon_no).world_position = aug.spot()
 	tidy_ops = mini(tidy_ops + 1, int(P["tidy_cap"]))
 
 
@@ -469,15 +484,23 @@ func _on_collapsed(_count: int) -> void:
 	_shuffle(stored)
 	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
 	if n > 0 and EconomyManager.v22_r07_try():
+		_stat("aug_R07")
 		return  # R07 (dungeon_ui 와 같음)
+	var fallen: Array = []
 	var skip := int(floor(n * float(P["collapse_skip"])))
 	for i in n:
 		var item: ItemInstance = stored[i]
 		if StorageService.take_out(item, shelf_of(item)):
-			StorageService.drop_at_feet(item, Vector2.ZERO)
+			StorageService.drop_at_feet(item, aug.spot())
+			item.incident_id = DungeonManager.failures.count  # R02 사고 표시 (dungeon_ui 와 같음)
+			fallen.append(item)
 			_stat("collapse_items")
 			if i < skip:
 				reserved[item.instance_id] = true
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING:
+			item.world_position = aug.spot()  # 바닥 전체를 다시 섞는다 (dungeon_ui 와 같음)
+	aug.rescue(fallen)  # R04
 
 
 func _on_village_visit() -> void:
@@ -489,7 +512,8 @@ func _on_village_visit() -> void:
 func _on_dungeon_completed(_no: int) -> void:
 	MagicService.clear()
 	reserved = {}
-	_buy_augment()
+	if aug_mode == "natural":
+		_buy_augment()
 
 
 ## 신규 스킬 호출은 게임 빌드에 함수가 있을 때만 (기준 빌드와 같은 시뮬레이터를 쓰기 위함)
@@ -510,6 +534,7 @@ func _on_quest_started() -> void:
 	# 시간 정지: 요청이 시작될 때 persona 확률로 쓴다 (쿨타임 · 보스 절반은 DungeonManager 가 적용)
 	if _has_time_stop() and rng.randf() < float(P.get("time_stop_use", 0.0)) and DungeonManager.use_time_stop():
 		_stat("time_stop")
+		aug.after_cast("time_stop")
 	cur_qtype = "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
 	_stat("q_%s" % cur_qtype)
 	var pot := DungeonRules.potion_for(flow.dungeon_no)
@@ -534,6 +559,8 @@ func _on_sp_granted(n: int) -> void:
 func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "success":
 		_src("quest_%s" % cur_qtype, int(r["sp"]))
+		if r.get("fast", false) and aug.has("D04"):
+			aug.sort_bag()  # D04 (dungeon_ui 와 같은 시점: 다음 요청이 시작되기 전)
 	if r.get("short", false):
 		var flow := DungeonManager.flow
 		var t := "boss" if flow.is_boss_battle() else ("midboss" if flow.is_midboss_battle() else "normal")
@@ -567,8 +594,7 @@ func _buy_augment() -> void:
 		_stat("augments")
 
 
-## V2.2 (BAL-01-03-R01): 구형 우선순위 목록 (augment_order) 과 가격 기준을 쓰지 않는다. 항상 -1 → _choose_any 가 무작위 선택
-## 가정: V2.2 선택 전략은 승인 전 임시로 무작위 (명시적 가정, 대표 승인 대상)
+## 꼭 집어 고르는 후보는 없다 (항상 -1). 실제 선택은 _choose_any 의 승인 정책 (BAL-01-04) 이 한다
 func _choose_offer() -> int:
 	return -1
 
@@ -734,10 +760,12 @@ func _note_placement() -> void:
 		_sort_until = run_clock + MetaService.SORT_WINDOW
 
 
-func _speed_div() -> float:
+## 이동 속도 배율. 게임 player_controller.current_speed 와 같은 식: (1 + 스킬 + 증강) 합연산 x 주문서
+## 증강 (v22) 은 이동하는 동안 틱마다 다시 계산한다 (sim_augments.rate)
+func _speed_div(v22 := 0.0) -> float:
 	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until, "dash_recent": run_clock < _light_until}
 	var bonus: float = MetaService.move_bonus(ctx) if MetaService.has_method("move_bonus") else MetaService.speed_bonus()
-	return (1.0 + EconomyManager.augment_bonus("speed") + bonus) * MagicService.speed_mul()
+	return (1.0 + EconomyManager.augment_bonus("speed") + bonus + v22) * MagicService.speed_mul()
 
 
 ## 조작 한 번 (실수면 시간 추가)
@@ -749,8 +777,21 @@ func _op(base: float) -> float:
 	return t
 
 
-func _act(t: float, fn: Callable = Callable()) -> void:
-	queue.append({"t": t, "fn": fn})
+func _act(t: float, fn: Callable = Callable(), meta: Dictionary = {}) -> void:
+	queue.append({"t": t, "fn": fn, "meta": meta})
+
+
+## 줍기 동작. item 이 있으면 정해진 물건, 없으면 실행할 때 고른다
+func _act_pick(t: float, fn: Callable, item: ItemInstance = null) -> void:
+	_act(t, fn, {"kind": "pick"} if item == null else {"kind": "pick", "item": item})
+
+
+## 보관 끌기 n 개. 여러 개 고르기는 전체가 보관 한 번이고, 하나씩이면 끌기마다 보관 한 번이다 (C05 · C07 처리 단위)
+func _act_stores(n: int, fn: Callable) -> void:
+	var ts := _drag_times(n)
+	for i in n:
+		var meta := {"kind": "store", "open": i == 0 or not _multi, "close": i == n - 1 or not _multi, "end": i == n - 1}
+		_act(ts[i], aug.store_act.bind(fn, meta), meta)
 
 
 ## 대시 행동 (BAL-01-03-R01 승인). 이동 시작 때 1회 판정 (틱마다 반복 아님).
@@ -769,23 +810,29 @@ func _try_dash() -> void:
 		return
 	_stat("dash_ok")
 	_dash_ready_at = run_clock + MetaService.dash_cooldown()
+	aug.after_cast("dash")
 	# 경쾌한 발걸음: 실제 대시 성공 시에만. 지속 시간은 게임 레벨 표 (2 / 3 s). 이동 시간 단축은 추가하지 않는다 (중복 계산 방지)
 	if MetaService.level("light_step") > 0:
 		_light_until = run_clock + MetaService.light_step_seconds()
 
 
-func _move(to: String) -> void:
+## takes: 선반에서 꺼내려고 갈 때 꺼낼 물건 (O05 · R03 거리 판정). 비어 있으면 보관하러 간다
+func _move(to: String, takes: Array = []) -> void:
 	if _plan_loc == to:
 		return
 	_plan_loc = to
 	_try_dash()
-	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to)
+	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to, {"kind": "move", "to": to, "takes": takes, "base": _speed_div() / MagicService.speed_mul()})
 
 
 ## 끌기 m 개: 여러 개 고르기를 쓰면 (개당 multi_per + 끌기 1회) 를 나눠 쓴다
+var _multi := false  # 직전 _drag_times 가 여러 개 고르기였는지
+
+
 func _drag_times(m: int) -> Array:
 	var out: Array = []
 	var multi := m >= 2 and rng.randf() < float(P["multi_prob"])
+	_multi = multi
 	for i in m:
 		var t: float = ((m * float(P["multi_per"]) + float(P["multi_drag"])) / m) * _mul() if multi else _op(float(P["drag"]))
 		out.append(t)
@@ -799,6 +846,7 @@ func _drop_plan() -> void:
 	if trip == "tidy" and not trip_stored:
 		tidy_ops += 1
 	trip = ""
+	aug.reset_plan()
 
 
 func _player(dt: float) -> void:
@@ -812,21 +860,28 @@ func _player(dt: float) -> void:
 				if queue.is_empty():
 					return
 			cur = queue.pop_front()
-		var t: float = cur["t"]
+			aug.on_start(cur)
+		var rate: float = aug.rate(cur)  # 이동 증강 배율 (이동이 아니거나 증강이 없으면 1)
+		var t: float = float(cur["t"]) / rate
 		if t > left:
-			cur["t"] = t - left
+			cur["t"] = (t - left) * rate
+			cur["el"] = float(cur.get("el", 0.0)) + left
 			return
 		left -= t
+		cur["el"] = float(cur.get("el", 0.0)) + t
+		aug.on_done(cur)
 		var fn: Callable = cur["fn"]
 		cur = {}
 		if fn.is_valid():
 			fn.call()
+		left += aug.take_refund()
 		if phase == "over" or phase == "cleared":
 			return
 
 
 func _plan() -> void:
 	_plan_loc = loc
+	aug.reset_plan()
 	trip = ""
 	trip_stored = false
 	if phase == "village" and village.state == VillageFlow.State.SELL:
@@ -835,6 +890,9 @@ func _plan() -> void:
 	if phase != "dungeon" and phase != "village_pending":
 		return
 	var flow := DungeonManager.flow
+	# R06 유예 중에는 요청 시간도 멈추므로 바닥 정리를 먼저 한다 (가정: 모든 패르소나가 유예 안내를 보고 정리한다)
+	if EconomyManager.v22_r06_active and _plan_tidy(true):
+		return
 	if DungeonManager.quests.is_active():
 		_plan_quest()
 		return
@@ -875,14 +933,16 @@ func _plan_tidy(sleeping: bool) -> bool:
 	if carried.is_empty() and (n <= 0 or (cands.is_empty() and scrolls.is_empty())):
 		return false
 	var picks := mini(n, cands.size())
-	if picks > 0 or not scrolls.is_empty():
+	var clicks: int = _plan_remote_clicks(picks, sleeping)  # A06: 걷지 않고 클릭으로 줍는다
+	if picks - clicks > 0 or not scrolls.is_empty():
 		_move("floor")
 		var a := 0
-		if picks > 0 and MetaService.has_auto_pick() and auto_cd <= 0.0 and rng.randf() < _p_auto():
-			a = mini(picks, MetaService.auto_pick_count())
+		if picks - clicks > 0 and MetaService.has_auto_pick() and auto_cd <= 0.0 and rng.randf() < _p_auto():
+			a = mini(picks - clicks, MetaService.auto_pick_count())
 			_act(0.5 * _mul(), func() -> void: _auto_pick(a, sleeping))
-		for i in picks - a:
-			_act(_op(float(P["pick"])), func() -> void: _pick_floor(sleeping))
+		for i in picks - clicks - a:
+			_act_pick(_op(float(P["pick"])), func() -> void: _pick_floor(sleeping))
+		_plan_ships(cands, carried.size() + picks)
 		for i in mini(2, scrolls.size()):
 			_act(_op(float(P["pick"])), _pick_scroll)
 	var total := carried.size() + picks
@@ -892,9 +952,32 @@ func _plan_tidy(sleeping: bool) -> bool:
 		return true
 	_move("shelf")
 	_act(_op(float(P["e_open"])))
-	for t in _drag_times(total):
-		_act(t, _store_one)
+	_act_stores(total, _store_one)
 	return true
+
+
+## A06 이 켜진 동안 원격 클릭으로 주울 개수를 계획한다. 클릭 1회 시간은 여러 개 고르기의 개당 시간 (multi_per) 을 쓴다 (가정)
+func _plan_remote_clicks(picks: int, sleeping: bool) -> int:
+	if EconomyManager.v22_a06_frac() <= 0.0:
+		return 0
+	var t := float(P["multi_per"]) * _mul()
+	var n := mini(picks, int(float(EconomyManager.v22_timers["A06"]) / t))
+	for i in n:
+		_act(t, func() -> void:
+			if EconomyManager.v22_a06_frac() > 0.0:
+				_pick_floor(sleeping, true))
+	return n
+
+
+## C06: 이 줍기로 보자기가 가득 차면, 같은 종류가 든 칸이 있는 남은 바닥 물건을 이어서 직송한다 (1개마다 줍기 시간)
+func _plan_ships(cands: Array, bag: int) -> void:
+	if not aug.has("C06") or bag < ItemManager.capacity():
+		return
+	var able: int = cands.filter(func(it: ItemInstance) -> bool: return not aug.can_ship(it).is_empty()).size()
+	for i in mini(able, mini(cands.size() + ItemManager.carried_ids.size() - bag, _shelf_free() - bag)):
+		_act(_op(float(P["pick"])), func() -> void:
+			if not aug.ship_one():
+				aug.refund += aug.last_t)  # 보낼 물건이 없으면 하지 않는다
 
 
 ## 자동 정리 (키 3): 옮길 물건 total 개가 선반에 들어갈 자리가 있고 쿨타임이 끝났으면 확률로 쓴다. 넣은 것이 있을 때만 쿨타임을 쓴다. 행동을 queue 에 넣었으면 true
@@ -911,11 +994,15 @@ func _auto_sort() -> void:
 	var states: Array = []
 	for fs: FacilityState in shelves:
 		states.append(fs)
+	ItemManager.action_source = "auto"  # 직접 보관으로 세지 않는다 (storage_room.auto_sort)
 	var moved: Array = ItemManager.bag_to_shelves(states, Callable(self, "_quest_wants"))
+	ItemManager.action_source = "direct"
 	if moved.is_empty():
 		return
 	sort_cd = MetaService.auto_sort_cooldown()
 	_stat("auto_sort")
+	_stat("store_auto", moved.size())
+	aug.after_cast("auto_sort")
 	trip_stored = true
 
 
@@ -933,18 +1020,28 @@ func _quest_wants(item: ItemInstance) -> bool:
 func _auto_pick(a: int, include_reserved: bool) -> void:
 	auto_cd = MetaService.auto_pick_cooldown()
 	_stat("auto_pick")
+	var before := ItemManager.carried_ids.size()
+	ItemManager.action_source = "auto"  # 직접 줍기로 세지 않는다 (storage_room.auto_pick)
 	for i in a:
 		_pick_floor(include_reserved)
+	ItemManager.action_source = "direct"
+	if ItemManager.carried_ids.size() > before:
+		_stat("pick_auto", ItemManager.carried_ids.size() - before)
+		aug.after_cast("auto_pick")
 
 
-func _pick_floor(include_reserved: bool) -> void:
+## click: A06 원격 클릭 (걷지 않는다)
+func _pick_floor(include_reserved: bool, click := false) -> void:
 	if not ItemManager.has_room():
 		return
 	var cands := _floor_items(include_reserved)
 	if cands.is_empty():
 		return
 	var it: ItemInstance = cands[rng.randi_range(0, cands.size() - 1)]
-	ItemManager.try_pick_up(it, it.world_position)
+	if ItemManager.action_source == "auto":
+		ItemManager.try_pick_up(it, it.world_position)
+	else:
+		aug.skip_pick += aug.direct_pick(it, aug.last_t, click)
 
 
 func _pick_scroll() -> void:
@@ -973,18 +1070,20 @@ func _store_one() -> void:
 		return
 	var id: int = ItemManager.carried_ids[0]
 	trip_stored = true
-	for fs: FacilityState in shelves:
+	for fs: FacilityState in aug.store_targets(ItemManager.items[id]):
 		for slot in fs.slot_count:
-			if ItemManager.place_carried(id, fs, slot)["ok"]:
+			if aug.place(id, fs, slot):
 				_note_placement()
 				return
+	if aug.remote:
+		return  # 원격 보관은 자리가 없으면 보자기에 남긴다
 	_drop_carried(id)
 
 
 func _drop_carried(id: int) -> void:
 	var item: ItemInstance = ItemManager.items[id]
 	ItemManager.carried_ids.erase(id)
-	StorageService.drop_at_feet(item, Vector2.ZERO)
+	StorageService.drop_at_feet(item, aug.pos)
 
 
 ## 긴급 요청: 물약 줄 먼저, 나머지는 필요 수량 순. 바닥 먼저, 모자라면 선반 (줄마다 한 번 찾기)
@@ -1034,12 +1133,12 @@ func _plan_quest() -> void:
 		else:
 			other.append(it)
 	var room := ItemManager.capacity() - carried.size()
-	if not other.is_empty() and room < total_need - keep:
+	var express: bool = aug.has("D06")  # 선반의 요청 물건은 보자기를 거치지 않는다: 빈자리는 바닥 물건 몫만 필요하다
+	if not other.is_empty() and room < (total_need - keep if not express else mini(total_need - keep, _floor_wanted(need))):
 		if _shelf_free() >= other.size():
 			_move("shelf")
 			_act(_op(float(P["e_open"])))
-			for t in _drag_times(other.size()):
-				_act(t, _store_other)
+			_act_stores(other.size(), _store_other)
 		else:
 			for it: ItemInstance in other:
 				_act(_op(2.0), _drop_if_carried.bind(it))
@@ -1067,7 +1166,7 @@ func _plan_quest() -> void:
 				_act(DT)
 				return
 			for it: ItemInstance in ItemManager.items.values():
-				if r <= 0 or room <= 0:
+				if r <= 0 or (room <= 0 and not express):
 					break
 				if it.state == ItemInstance.State.STORED and QuestRules.line_matches(kind, it.data):
 					shelf_takes.append(it)
@@ -1076,14 +1175,16 @@ func _plan_quest() -> void:
 	if not floor_picks.is_empty():
 		_move("floor")
 		for it: ItemInstance in floor_picks:
-			_act(_op(float(P["pick"])), _pick_item.bind(it))
+			_act_pick(_op(float(P["pick"])), _pick_item.bind(it), it)
 	if not shelf_takes.is_empty():
-		_move("shelf")
+		_move("shelf", shelf_takes)
 		_act(_op(float(P["e_open"])))
 		var ts := _drag_times(shelf_takes.size())
 		for i in shelf_takes.size():
 			var it: ItemInstance = shelf_takes[i]
 			_act(ts[i], _take_item.bind(it))
+		if express:
+			_act(0.0, _after_express)
 	var deliver := keep + floor_picks.size() + shelf_takes.size()
 	if deliver <= 0:
 		_act(DT)
@@ -1094,14 +1195,34 @@ func _plan_quest() -> void:
 		_act(t, _deliver_one)
 
 
+## 바닥에 있는 요청 물건 가운데 아직 필요한 수
+func _floor_wanted(need: Dictionary) -> int:
+	var n := 0
+	for kind in need:
+		var on_floor := 0
+		for it: ItemInstance in ItemManager.items.values():
+			if it.state == ItemInstance.State.INCOMING and QuestRules.line_matches(kind, it.data):
+				on_floor += 1
+		n += mini(int(need[kind]), on_floor)
+	return n
+
+
+## D06 이 모두 전달해 들고 갈 물건이 없으면 포탈까지 가지 않는다
+func _after_express() -> void:
+	if aug.expressed and not ItemManager.carried_items().any(_wanted):
+		queue = []
+
+
 func _store_other() -> void:
 	for id in ItemManager.carried_ids:
 		var item: ItemInstance = ItemManager.items[id]
 		if not _wanted(item):
-			for fs: FacilityState in shelves:
+			for fs: FacilityState in aug.store_targets(item):
 				for slot in fs.slot_count:
-					if ItemManager.place_carried(id, fs, slot)["ok"]:
+					if aug.place(id, fs, slot):
 						return
+			if aug.remote:
+				return
 			_drop_carried(id)
 			return
 
@@ -1130,9 +1251,9 @@ func _confuse_roll() -> void:
 				break
 			if pick == null:
 				pick = it
-	queue.push_front({"t": float(P["confuse_cost"]) * _mul(), "fn": Callable()})
+	queue.push_front({"t": float(P["confuse_cost"]) * _mul(), "fn": Callable(), "meta": {}})
 	if pick != null and StorageService.take_out(pick, shelf_of(pick)):
-		StorageService.drop_at_feet(pick, Vector2.ZERO)
+		StorageService.drop_at_feet(pick, aug.spot())
 
 
 func _deliver_one() -> void:
@@ -1140,6 +1261,7 @@ func _deliver_one() -> void:
 		var item: ItemInstance = ItemManager.items[id]
 		if _wanted(item):
 			ItemManager.carried_ids.erase(id)
+			_stat("deliver_direct")
 			DungeonManager.put_in_delivery(item)
 			return
 
@@ -1161,8 +1283,7 @@ func _plan_sell() -> void:
 	if not other.is_empty():
 		_move("shelf")
 		_act(_op(float(P["e_open"])))
-		for t in _drag_times(other.size()):
-			_act(t, _store_unsold)
+		_act_stores(other.size(), _store_unsold)
 	var room := ItemManager.capacity() - keep
 	var floor_picks: Array = []
 	var shelf_takes: Array = []
@@ -1186,12 +1307,15 @@ func _plan_sell() -> void:
 		if MetaService.has_auto_pick() and auto_cd <= 0.0 and rng.randf() < _p_auto():
 			a = mini(floor_picks.size(), MetaService.auto_pick_count())
 			auto_cd = MetaService.auto_pick_cooldown()
-			_act(0.5 * _mul())
+			_act(0.5 * _mul(), aug.after_cast.bind("auto_pick"))
 		for i in floor_picks.size():
 			var it: ItemInstance = floor_picks[i]
-			_act(0.0 if i < a else _op(float(P["pick"])), _pick_item.bind(it))
+			if i < a:
+				_act(0.0, _pick_item.bind(it, "auto"))
+			else:
+				_act_pick(_op(float(P["pick"])), _pick_item.bind(it), it)
 	if not shelf_takes.is_empty():
-		_move("shelf")
+		_move("shelf", shelf_takes)
 		_act(_op(float(P["e_open"])))
 		var ts := _drag_times(shelf_takes.size())
 		for i in shelf_takes.size():
@@ -1207,10 +1331,12 @@ func _store_unsold() -> void:
 	for id in ItemManager.carried_ids:
 		var item: ItemInstance = ItemManager.items[id]
 		if int(sell_left.get(VillageRules.sell_key(village.config, item), 0)) <= 0:
-			for fs: FacilityState in shelves:
+			for fs: FacilityState in aug.store_targets(item):
 				for slot in fs.slot_count:
-					if ItemManager.place_carried(id, fs, slot)["ok"]:
+					if aug.place(id, fs, slot):
 						return
+			if aug.remote:
+				return
 			_drop_carried(id)
 			return
 
@@ -1231,13 +1357,22 @@ func _sell_one() -> void:
 			return
 
 
-func _pick_item(it: ItemInstance) -> void:
-	if it.state == ItemInstance.State.INCOMING:
+func _pick_item(it: ItemInstance, source := "direct") -> void:
+	if it.state != ItemInstance.State.INCOMING:
+		return
+	if source == "auto":
+		ItemManager.action_source = "auto"
 		ItemManager.try_pick_up(it, it.world_position)
+		ItemManager.action_source = "direct"
+	else:
+		aug.direct_pick(it, aug.last_t)
 
 
 func _take_item(it: ItemInstance) -> void:
 	if it.state == ItemInstance.State.STORED:
+		if aug.has("D06") and _quest_wants(it) and aug.deliver_stored("D06", it):
+			aug.expressed = true
+			return
 		ItemManager.take_out(it, shelf_of(it))
 
 
@@ -1255,6 +1390,26 @@ func _median(a: Array) -> float:
 	b.sort()
 	var n := b.size()
 	return float(b[n / 2]) if n % 2 == 1 else (float(b[n / 2 - 1]) + float(b[n / 2])) / 2.0
+
+
+## 증강 V2.2 요약: 얻은 방법 · 판별 바닥 최대 · 경로별 수량 · 증강별 발동 (실제로 처리한 때만 셈, 괄호는 처리한 물건 수)
+func _augment_report(agg: Dictionary, results: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	var maxes: Array = []
+	for r: Dictionary in results:
+		for x: Dictionary in r["log"]:
+			maxes.append(int(x.get("floor_max", 0)))
+	var n := func(key: String) -> int: return int(agg.get(key, 0))
+	out.append("- 증강 획득 방식: %s" % {"natural": "게임 회차 후보에서 선택", "none": "없음", "forced": "강제 부여 (검증용): %s" % ", ".join(PackedStringArray(forced))}[aug_mode])
+	out.append("- 이동 %.1f분, 작업 %.1f분, 거리 확장으로 줄인 시간 %.1f분, 마법 대기 단축 %.1f분, 판별 바닥 최대 중앙값 %.0f" % [n.call("ms_move") / 60000.0, n.call("ms_work") / 60000.0, n.call("range_saved_ms") / 60000.0, n.call("cd_cut_ms") / 60000.0, _median(maxes)])
+	out.append("- 줍기 직접 %d · 자동 줍기 %d · 증강 %d, 보관 직접 %d · 자동 정리 %d · 증강 %d, 전달 직접 %d · 증강 %d" % [n.call("pick_direct"), n.call("pick_auto"), n.call("pick_aug"), n.call("store_direct"), n.call("store_auto"), n.call("store_aug"), n.call("deliver_direct"), n.call("deliver_aug")])
+	var fired := PackedStringArray()
+	for c: Dictionary in AugmentV22Round.cards():
+		var key := "aug_%s" % c["id"]
+		if agg.has(key):
+			fired.append("%s %d%s" % [c["id"], n.call(key), " (%d개)" % n.call(key + "_n") if agg.has(key + "_n") else ""])
+	out.append("- 증강별 발동: %s" % (" · ".join(fired) if not fired.is_empty() else "없음"))
+	return out
 
 
 func report(results: Array, seed_base: int) -> String:
@@ -1294,6 +1449,7 @@ func report(results: Array, seed_base: int) -> String:
 		pr.append("%d개 %d" % [n, int(agg.get("potion_req_%d" % n, 0))])
 	out.append("- 요청의 회복약 줄 수량: %s" % " · ".join(pr))
 	out.append("- 쓰러짐 %d회 (떨어진 아이템 %d), 찾기 실패로 포기 %d, 헷갈림 %d, 조작 실수 %d, 주문서 %d, 자동 줍기 %d, 자동 정리 %d, 판매 %d, 증강 %d" % [int(agg.get("collapse", 0)), int(agg.get("collapse_items", 0)), int(agg.get("gave_up", 0)), int(agg.get("confused", 0)), int(agg.get("mistakes", 0)), int(agg.get("scrolls", 0)), int(agg.get("auto_pick", 0)), int(agg.get("auto_sort", 0)), int(agg.get("sold", 0)), int(agg.get("augments", 0))])
+	out.append_array(_augment_report(agg, results))
 	var ef_hours := {}
 	for res in results:
 		for e in (res.get("endings_first", {}) as Dictionary).keys():
