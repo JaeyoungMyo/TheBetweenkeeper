@@ -920,17 +920,33 @@ func _near_inventory_shelf(target: StorageFacility) -> bool:
 	return _ext_store_ok(target) or _ext_take_ok(target) or _r03_take_ok(target)
 
 
-## P12 R03: 두 배 거리에서 요청 물건을 실제로 꺼낼 수 있는지 (보자기 여유 + 요청 물건이 든 선반)
+## P12 R03: 두 배 거리에서 요청 물건을 실제로 꺼낼 수 있는지
 func _r03_take_ok(s: StorageFacility) -> bool:
-	return ItemManager.has_room() and StorageService.near_rect(player.global_position, s.bounds(), 2.0) and _r03_holds(s)
+	return StorageService.near_rect(player.global_position, s.bounds(), 2.0) and _r03_holds(s)
 
 
+## P12-R01: 이 물건을 꺼낼 자리가 있는지. 보자기가 가득 차도 D06 이 바로 전달할 요청 물건이면 된다
+func _can_receive(item: ItemInstance) -> bool:
+	return ItemManager.has_room() or _v22_can_express(item)
+
+
+func _can_receive_any(s: StorageFacility) -> bool:
+	if ItemManager.has_room():
+		return true
+	for slot in s.state.slot_items:
+		for id in slot:
+			if _v22_can_express(ItemManager.items[id]):
+				return true
+	return false
+
+
+## R03 거리가 적용되고 지금 꺼낼 수 있는 요청 물건이 이 선반에 있는지
 func _r03_holds(s: StorageFacility) -> bool:
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("R03"):
 		return false
 	for slot in s.state.slot_items:
 		for id in slot:
-			if EconomyManager.v22_r03_mul(ItemManager.items[id]) > 1.0:
+			if EconomyManager.v22_r03_mul(ItemManager.items[id]) > 1.0 and _can_receive(ItemManager.items[id]):
 				return true
 	return false
 
@@ -965,10 +981,10 @@ func _window_limit_mul_for(s: StorageFacility) -> float:
 	if _o06_remote_ok(s):
 		return INF  # P07 O06: 원격 보관은 거리 제한이 없다
 	var mul := maxf(1.0, _shelf_mul(s, "gate", ""))
-	if ItemManager.has_room():
+	if _can_receive_any(s):
 		mul = maxf(mul, _shelf_mul(s, "take", ""))
-		if _r03_holds(s):
-			mul = maxf(mul, 2.0)
+	if _r03_holds(s):
+		mul = maxf(mul, 2.0)
 	if _has_free_slot(s.state):
 		for id in ItemManager.carried_ids:
 			mul = maxf(mul, _shelf_mul(s, "store", str(ItemManager.items[id].data.item_id)))
@@ -1006,12 +1022,12 @@ func _ext_store_ok(s: StorageFacility) -> bool:
 	return false
 
 
-## P07 O05: 확장 거리에서 실제로 꺼낼 수 있는지 (보자기 여유 + 한 종류만 2개 이상)
+## P07 O05: 확장 거리에서 실제로 꺼낼 수 있는지 (보자기 여유 또는 D06 전달 + 한 종류만 2개 이상)
 func _ext_take_ok(s: StorageFacility) -> bool:
-	if not EconomyManager.v22_mode or not ItemManager.has_room():
+	if not EconomyManager.v22_mode:
 		return false
 	var mul := _shelf_mul(s, "take", "")
-	return mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul)
+	return mul > 1.0 and StorageService.near_rect(player.global_position, s.bounds(), mul) and _can_receive_any(s)
 
 
 ## P07-R01: 지금 원격 보관이 가능한 선반 중 플레이어와 가장 가까운 곳 (같은 거리면 선반 순서)

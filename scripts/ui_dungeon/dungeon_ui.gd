@@ -421,8 +421,9 @@ func _deliver_stored(item: ItemInstance, from: StorageFacility, close_on_success
 	item.slot_index = -1
 	var before := _delivery_success_count
 	_send_to_zone(item, from.bounds().get_center())
-	# TUT-PLAY-01-02 T04: 직접 꺼내 요청이 성공했고 창이 열려 있으면 닫는다 (D06)
-	if close_on_success and _delivery_success_count > before and room.inventory_open():
+	# TUT-PLAY-01-02 T04: 직접 꺼내 요청이 성공했고 창이 열려 있으면 닫는다 (D06).
+	# P12-R01: 기본 거리 밖에서 꺼냈으면 닫지 않고 공용 선반창 유지 거리를 따른다
+	if close_on_success and StorageService.near_rect(room.player.global_position, from.bounds(), 1.0) and _delivery_success_count > before and room.inventory_open():
 		room.close_inventory()
 	return true
 
