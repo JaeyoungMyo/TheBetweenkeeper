@@ -1,7 +1,8 @@
 # 배경음 (오토로드). 곡은 하나 (MIDI) 이고 상황 (메인 · 던전 · 수면 · 긴급 · 엔딩) 이 바뀌면 악기 구성만 바뀐다.
 # tools/render_bgm.py 가 같은 MIDI 를 장면별 악기 배치로 렌더링한 OGG 5개 (길이 같음) 를 동시에 반복 재생하고,
 # 지금 장면의 것만 들리게 음량을 FADE_SEC 동안 교차한다 (박자 · 위치가 그대로 이어진다). 음량은 설정의 BGM 버스 음량
-# 긴급 요청이 진행 중이면 사이렌 (2.9초 주기 × 4 = 11.6초, 이음새 없이 자른 것) 을 배경음 위에 겹쳐 반복한다
+# 긴급 요청 알람 (URGENT-SOUND-01): 요청 발생 시 1회, 남은 시간이 최초 제한시간의 20% 이하에 처음 도달하면 1회 더 재생한다.
+# 퀘스트당 최대 2회, 반복 없음. 두 번째 재생은 첫 재생이 끝난 뒤에 한다 (중첩 금지). 완료 · 실패 시 즉시 멈춘다
 extends Node
 
 ## 장면별 악기 구성 (audio/bgm/source/README.md 의 배치 표)
@@ -12,7 +13,11 @@ const SCENE_PATHS := {
 	"urgent": "res://audio/bgm/theme_urgent.ogg",
 	"ending": "res://audio/bgm/theme_ending.ogg",
 }
-const SIREN_PATH := "res://audio/bgm/emergency_siren.ogg"
+## 긴급 요청 알람 (URGENT-SOUND-01 신규). 기존 사이렌 (audio/bgm/emergency_siren.ogg) 은 비교용으로 남겨 두고 재생하지 않는다
+const ALARM_PATH := "res://audio/alarm/urgent_alarm.ogg"
+## 임박 알림을 울리는 남은 시간 비율 (최초 제한시간 대비)
+const ALARM_WARN_RATIO := 0.2
+const ALARM_MAX_PER_QUEST := 2
 ## 악기 구성을 바꿀 때 교차 시간 (초)
 const FADE_SEC := 1.0
 const SILENT := 0.0001
@@ -29,14 +34,19 @@ const SFX_EVENTS := {
 }
 ## SOUND-FIX-01-02 (청취용 후보). 실패 플레이어는 나쁜 주문서 경고와 공유한다. 목표 dB 절대값 (중복 가산 없음)
 const FAIL_DB := -3.0
-const SIREN_DB := -6.0
+const ALARM_DB := -6.0
 
 ## 장면 → 플레이어. 모두 같이 재생하고 음량만 바꾼다
 var _players := {}
 ## 장면 → 지금 음량 (0 ~ 1)
 var _levels := {}
 var _scene := "main"
-var _siren: AudioStreamPlayer
+var _alarm: AudioStreamPlayer
+## 알람 상태 (퀘스트 객체 단위로 초기화된다). 재생 횟수 · 임박 알림 대기 · 지금 추적 중인 퀘스트
+var _alarm_quest: Quest = null
+var _alarm_count := 0
+var _alarm_warn_pending := false
+var _alarm_warned := false
 var _fail: AudioStreamPlayer
 ## 승인 효과음: 이벤트 → 음성 풀 · 마지막 재생 시각 (ms)
 var _sfx_pool := {}
@@ -53,10 +63,13 @@ func _ready() -> void:
 		_players[key] = p
 		_levels[key] = 1.0 if key == _scene else 0.0
 		p.volume_db = linear_to_db(maxf(_levels[key], SILENT))
-	# 사이렌은 게임이 멈추면 (메뉴 · 증강 선택) 같이 멈춘다
-	_siren = _make_player(SIREN_PATH, "SFX")
-	_siren.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_siren.volume_db = SIREN_DB
+	# 알람은 게임이 멈추면 (메뉴 · 증강 선택) 같이 멈춘다. 반복하지 않는다 (loop 끔)
+	_alarm = AudioStreamPlayer.new()
+	_alarm.bus = "SFX"
+	_alarm.volume_db = ALARM_DB
+	_alarm.stream = load(ALARM_PATH) as AudioStream
+	_alarm.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_alarm)
 	_fail = AudioStreamPlayer.new()
 	_fail.bus = "SFX"
 	_fail.volume_db = FAIL_DB
@@ -76,8 +89,9 @@ func play_warning() -> void:
 		_fail.play()
 
 
-## 긴급 요청이 실패하면 쏟아지는 소리를 낸다 (사이렌은 _process 가 끈다)
+## 긴급 요청이 끝나면 알람을 즉시 멈추고, 실패면 쏟아지는 소리를 낸다
 func on_quest_result(r: Dictionary) -> void:
+	stop_alarm()
 	if str(r.get("result", "")) == "failed":
 		_fail.play()
 	elif str(r.get("result", "")) == "success":
@@ -149,12 +163,53 @@ func _make_player(path: String, bus: String) -> AudioStreamPlayer:
 
 func _process(delta: float) -> void:
 	var want := quest_active()
-	if want and not _siren.playing:
-		_siren.play()
-	elif not want and _siren.playing:
-		_siren.stop()
+	_update_alarm()
 	set_scene(_detect_scene(want))
 	_update_mix(delta)
+
+
+## 알람 규칙 (URGENT-SOUND-01). 요청 발생 시 1회, 20% 임박 시 1회, 퀘스트당 최대 2회, 중첩 금지, 종료 시 중단
+func _update_alarm() -> void:
+	var q := _current_alarm_quest()
+	if q == null:
+		stop_alarm()
+		_alarm_quest = null
+		return
+	if q != _alarm_quest:
+		# 새 긴급 요청: 상태를 초기화하고 최초 알림을 울린다 (이전 요청의 알람은 위에서 이미 멈췄다)
+		stop_alarm()
+		_alarm_quest = q
+		_alarm_count = 0
+		_alarm_warn_pending = false
+		_alarm_warned = false
+		_play_alarm()
+	# 임박 알림: 남은 시간이 20% 이하에 처음 도달한 순간 1회만 예약한다 (remaining 은 줄어들기만 한다)
+	if not _alarm_warned and q.time_limit > 0.0 and q.remaining <= q.time_limit * ALARM_WARN_RATIO:
+		_alarm_warned = true
+		_alarm_warn_pending = true
+	# 첫 재생이 끝난 뒤에만 임박 알림을 울린다 (중첩 금지). 퀘스트당 최대 횟수는 _play_alarm 이전에 지킨다
+	if _alarm_warn_pending and not _alarm.playing and _alarm_count < ALARM_MAX_PER_QUEST:
+		_alarm_warn_pending = false
+		_play_alarm()
+
+
+func _play_alarm() -> void:
+	_alarm_count += 1
+	_alarm.play()
+
+
+## 재생 중인 알람을 즉시 멈추고 임박 대기도 지운다 (완료 · 실패 · 요청 종료)
+func stop_alarm() -> void:
+	if _alarm != null:
+		_alarm.stop()
+	_alarm_warn_pending = false
+
+
+## 알람 대상 진행 중 요청 (없으면 null)
+func _current_alarm_quest() -> Quest:
+	if not quest_active():
+		return null
+	return get_node("/root/DungeonManager").quests.quest
 
 
 ## 지금 상황에 맞는 악기 구성. 엔딩 화면 > 게임 밖 (메인 메뉴 등) > 긴급 요청 > 수면 > 던전 (마을 포함)
@@ -188,8 +243,8 @@ func set_scene(key: String) -> void:
 func set_suspended(on: bool) -> void:
 	for key in _players:
 		_players[key].stream_paused = on
-	if _siren != null:
-		_siren.stream_paused = on
+	if _alarm != null:
+		_alarm.stream_paused = on
 
 
 func current_scene() -> String:
@@ -223,6 +278,11 @@ func is_playing() -> bool:
 	return _players.has(_scene) and _players[_scene].playing
 
 
-func siren_playing() -> bool:
-	return _siren != null and _siren.playing
+func alarm_playing() -> bool:
+	return _alarm != null and _alarm.playing
+
+
+## 지금 퀘스트에서 알람을 울린 횟수 (테스트 · 검증용)
+func alarm_count() -> int:
+	return _alarm_count
 

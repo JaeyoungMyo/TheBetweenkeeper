@@ -7764,3 +7764,10 @@ git diff --check 실행.
 ## 2026-12-23 PLAY-FIX-04-R01 황금 포탈 최종 보완 및 병합
 **User Input**: 중앙 지시서 PLAY-FIX-04-R01 (대표 재영 승인). P04 주문서는 현행 유지. 전체 검증 통과 시 master 병합.
 **AI Response**: 0.42.3. 황금 포탈을 일반 열림 포탈과 같은 크기 · 중심으로 (176×173 → 220×217 px, 1920×1080), 금빛 번짐 z -1 → 0 (바닥에 가려지던 결함). P04 관련 코드 변경 없음. 병합은 `tools/ship.sh --master`.
+
+## 2026-12-23 URGENT-SOUND-01 긴급 퀘스트 알람 개선 (0.42.4)
+- 지시서: 음원 `audio/alarm/urgent_alarm.ogg` (원본 WAV `audio/alarm/source/urgent_alarm_source.wav` 동봉), 기존 사이렌 `audio/bgm/emergency_siren.ogg` 비교용 보존.
+- 구현: `autoload/bgm_service.gd` 반복 사이렌 제거 → 요청 발생 1회, 남은 시간 20% 최초 도달 시 1회, 퀘스트당 최대 2회, 첫 알림 종료 후에만 임박 알림 (중첩 금지), 완료 · 실패 시 즉시 중단, 요청 객체 단위 상태 초기화. SFX 버스로 음량 설정 연동.
+- 테스트: `tests/integration/test_urgent_alarm.gd` (Q01~Q07 로직), `test_sfx_events.gd` 이름 갱신. `test_settings`, `test_quest_timing` 회귀 통과.
+- 미검증: Q08 (실제 플레이 중 배경음 조화 · 식별성 · 청각 피로도) 은 실제 청취 불가 환경이므로 대표 인게임 검수 필요.
+- 병합: 대표 인게임 검수 · 승인 전 master 병합 금지 (지시서).
