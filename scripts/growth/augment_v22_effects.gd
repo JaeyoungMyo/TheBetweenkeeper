@@ -1,6 +1,6 @@
 # 증강 V2.2 효과 처리기 (순수 함수). 보유 ID 와 현재 상태 (ctx)를 받아 보너스 값을 돌려준다.
 # 게임 객체를 직접 건드리지 않는다. 이동 · 줍기 계산에서 호출한다.
-# 구현 상태: 기동 계열 중 M01 · M03 만 구현. 나머지는 IMPLEMENTED 에 없으므로 효과가 0 이다 (보유해도 무효).
+# 구현 상태: 42종 모두 구현 (IMPLEMENTED).
 class_name AugmentV22Effects
 extends RefCounted
 
@@ -12,15 +12,14 @@ const R01_MOVE_BONUS := 0.25
 ## O03 정리의 리듬 (+25%), D01 긴급 출동 (+35%)
 const O03_MOVE_BONUS := 0.25
 const D01_MOVE_BONUS := 0.35
-const D03_PICK_BONUS := 0.6
 const D05_MOVE_BONUS := 0.45
 ## O02 진열 완료: 추가로 줍는 개수
 const O02_EXTRA := 2
 const A02_EXTRA := 3
 ## C05 일괄 하역: 추가로 넣는 최대 개수
 const C05_EXTRA := 4
-## C02 만차 출발: 가방을 채우면 5초간 +30%
-const C02_MOVE_BONUS := 0.3
+## C02 만차 출발: 보자기 가득 찬 상태에서 +20% (상시, 타이머 없음)
+const C02_MOVE_BONUS := 0.2
 ## 증강 이동 보너스 합 상한 (기획: +60%p)
 const MOVE_BONUS_CAP := 0.6
 ## M03: 이만큼 계속 걸어야 발동
@@ -35,7 +34,7 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 	# M01 빈손의 자유: 가방 실제 수량 0 인 동안만 +25%
 	if held.has("M01") and int(ctx.get("carried_count", 0)) == 0:
 		total += 0.25
-	# C02 만차 출발: 가방을 채운 뒤 5초 동안 +30% (타이머는 EconomyManager 가 관리)
+	# C02 만차 출발: 보자기가 가득 찬 동안 +20% (c02_active 는 EconomyManager 가 가득 찬 상태로 넘긴다)
 	if held.has("C02") and bool(ctx.get("c02_active", false)):
 		total += C02_MOVE_BONUS
 	if held.has("O03") and bool(ctx.get("o03_active", false)):
@@ -60,9 +59,6 @@ static func pickup_bonus(held: Array, ctx: Dictionary) -> float:
 	# M03 도움닫기: 2초 이상 계속 걸으면 줍기 범위 +50%
 	if held.has("M03") and float(ctx.get("walk_sec", 0.0)) >= M03_WALK_SEC:
 		total += M03_PICK_BONUS
-	# D03 업무 복귀: 배달 성공 뒤 5초간 줍기 범위 +60%
-	if held.has("D03") and bool(ctx.get("d03_active", false)):
-		total += D03_PICK_BONUS
 	return total
 
 

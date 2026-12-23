@@ -643,7 +643,7 @@ func _open_base() -> void:
 ## ---- V2.2 증강 테스트 창 (디버그 빌드 전용, 기능 위주) ----
 const V22_FAMILY_ORDER := ["move", "carry", "sort", "deliver", "magic", "crisis"]
 const V22_FAMILY_NAMES := {"move": "이동", "carry": "운반", "sort": "정리", "deliver": "배송", "magic": "마법", "crisis": "위기"}
-const V22_RARITY_NAMES := {"normal": "일반", "rare": "레어", "epic": "에픽"}
+const V22_RARITY_NAMES := {"normal": "일반", "rare": "희귀", "epic": "전설"}
 const V22_RARITY_COLORS := {"normal": Color(0.9, 0.9, 0.9), "rare": Color(0.4, 0.7, 1.0), "epic": Color(0.8, 0.5, 1.0)}
 
 var _v22_panel := PanelContainer.new()
@@ -696,6 +696,8 @@ func _v22_reason(id: String) -> String:
 			return "필요 조건: 대시 외 수동 쿨타임 스킬 1개 이상"
 		"A04":
 			return "필요 조건: 수동 스킬 2종 이상 (대시 제외)"
+		"A07":
+			return "필요 조건: 마법 1종 이상 (대시 제외)"
 	return "필요 조건 미충족"
 
 

@@ -98,7 +98,7 @@ func test_quest_alarm_defaults_to_on_for_formal_requests() -> void:
 	expect(q.alarm, "a quest without an explicit flag is an alarm quest (formal policy kept)")
 
 
-func test_non_alarm_quest_does_not_drive_siren_or_urgent_bgm() -> void:
+func test_non_alarm_quest_does_not_drive_alarm_or_urgent_bgm() -> void:
 	var dm = _dm()
 	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "traveler_bread", "required": 1}], "time_limit": 30.0, "sp": 2, "alarm": false})
 	expect(dm.quests.is_active(), "non-alarm quest is active")
@@ -106,12 +106,12 @@ func test_non_alarm_quest_does_not_drive_siren_or_urgent_bgm() -> void:
 	_reset(dm)
 
 
-func test_alarm_quest_drives_siren() -> void:
+func test_alarm_quest_drives_alarm() -> void:
 	var dm = _dm()
 	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "potion_hp", "required": 1}], "time_limit": 30.0, "sp": 2})
 	expect(_bgm().quest_active(), "default quest counts as an alarm")
 	_reset(dm)
-	expect(not _bgm().quest_active(), "siren condition ends with the quest")
+	expect(not _bgm().quest_active(), "alarm condition ends with the quest")
 
 
 func test_tutorial_has_no_alarm_bread_request_in_source() -> void:
@@ -129,7 +129,7 @@ func test_individual_gains_match_fix_02_targets() -> void:
 	for key in want:
 		expect(is_equal_approx(float(bgm.SFX_EVENTS[key]["db"]), float(want[key])), "%s target dB = %s" % [key, want[key]])
 	expect(is_equal_approx(bgm.FAIL_DB, -3.0), "fail (shared with bad-order warning) target dB = -3")
-	expect(is_equal_approx(bgm.SIREN_DB, -6.0), "siren target dB = -6")
+	expect(is_equal_approx(bgm.ALARM_DB, -6.0), "alarm target dB = -6")
 
 
 ## SOUND-FIX-01-02: 실제 플레이어에 목표값이 한 번만 적용된다 (실패 · 사이렌 플레이어 포함)
@@ -140,6 +140,6 @@ func test_gains_applied_to_players_once() -> void:
 	expect(is_equal_approx(bgm._sfx_pool["pickup"][0].volume_db, 3.0), "pickup player volume_db is 3 dB")
 	bgm.play_warning()
 	expect(is_equal_approx(bgm._fail.volume_db, bgm.FAIL_DB), "fail player volume_db is FAIL_DB")
-	expect(is_equal_approx(bgm._siren.volume_db, bgm.SIREN_DB), "siren player volume_db is SIREN_DB")
+	expect(is_equal_approx(bgm._alarm.volume_db, bgm.ALARM_DB), "alarm player volume_db is ALARM_DB")
 	bgm._fail.stop()
 	_quiet_sfx()

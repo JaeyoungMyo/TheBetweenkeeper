@@ -20,6 +20,8 @@ signal run_cleared()
 signal dungeon_completed(dungeon_no: int)
 signal delivery_changed()
 signal quest_started()
+## quest_started 를 받은 쪽이 모두 처리한 뒤 1회 (V2.2 D02 · D07 자동 전달: 시작과 동시에 완료돼도 신호 순서가 맞게)
+signal quest_opened()
 ## 보스전 (던전의 마지막 전투) 이 시작됐다
 signal boss_started()
 ## 중간 보스전이 시작될 때 (0.10.0)
@@ -67,6 +69,8 @@ func reset_run() -> void:
 	temp_ids.clear()
 	temp_left = 0.0
 	temp_cd = 0.0
+	intake_lag = 0.0
+	intake_due.clear()
 
 
 ## 지정한 퀘스트를 바로 발생 (튜토리얼용)
@@ -104,26 +108,9 @@ func debug_force_quest(kind: String) -> String:
 
 ## 요청이 시작될 때: 알림 (흩기는 판정 전에 QuestController.before_start 로 먼저 한다)
 func _begin_quest() -> void:
-	EconomyManager.v22_on_quest_started(_carried_covers_quest())  # V2.2 D01 · D02: 요청 시작 시 1회
+	EconomyManager.v22_on_quest_started()  # V2.2 D01: 요청 시작 시 1회
 	quest_started.emit()
-
-
-## V2.2 D02: 요청 물건을 이미 전부 들고 있는지
-func _carried_covers_quest() -> bool:
-	var q: Quest = quests.quest
-	if q == null or q.lines.is_empty():
-		return false
-	var have := {}
-	for id in ItemManager.carried_ids:
-		var data: ItemData = ItemManager.items[id].data
-		var kind := QuestRules.line_kind(data)
-		have[kind] = int(have.get(kind, 0)) + 1
-		if kind != data.item_id:
-			have[data.item_id] = int(have.get(data.item_id, 0)) + 1
-	for line in q.lines:
-		if int(have.get(str(line["item_kind"]), 0)) < int(line["required"]):
-			return false
-	return true
+	quest_opened.emit()
 
 
 ## 전달 영역 아이템을 맵에 흩뿌린다 (미리 가져다 둔 물건 · 앞 요청에 넣고 남은 물건으로 요청을 채우지 못하게)
@@ -231,7 +218,7 @@ func finish_battle() -> void:
 		var before := _count_states()
 		EconomyManager.ending.record_final_tail(before.floor, before.bag, before.temp, before.portal)
 	var r := flow.finish_battle()
-	intake_ready.emit(int(r["intake"]), r["fixed_kinds"])
+	request_intake(int(r["intake"]), r["fixed_kinds"])
 	var battle_sp: int = MetaService.point_rule("battle_finished")
 	EconomyManager.add_run_sp(battle_sp)
 	if battle_sp > 0:
@@ -258,6 +245,38 @@ func finish_battle() -> void:
 		EconomyManager.v22_mark_pending(flow.dungeon_no)
 		SaveService.save_point("dungeon_clear")
 		dungeon_completed.emit(flow.dungeon_no)
+
+
+## ---- V2.2 R05: 신규 입고만 멈춘다 ----
+## 입고는 전투가 끝날 때 들어온다. 전투는 그대로 두고 입고 시계만 멈추므로, 멈춘 시간만큼 (intake_lag) 그 입고가 전투 종료보다 늦게 들어온다
+var intake_lag := 0.0
+var intake_due: Array = []  # 늦춰진 입고 [{count, kinds, left}], 앞에서부터 한 번에 하나
+
+
+## 자동 입고 1회 (전투 종료 · 던전 시작). 멈춰 있거나 밀린 시간이 있으면 그만큼 늦춘다
+func request_intake(count: int, kinds: Array) -> void:
+	if intake_lag > 0.0 or EconomyManager.v22_r05_left() > 0.0:
+		intake_due.append({"count": count, "kinds": kinds, "left": intake_lag})
+		intake_lag = 0.0
+	else:
+		intake_ready.emit(count, kinds)
+
+
+## 입고 시계 (DungeonUi 가 전투 · 휴식 시계와 같은 조건에서 부른다: 요청 · 시간 정지 · R06 중에는 부르지 않는다)
+func intake_tick(delta: float) -> void:
+	var held := EconomyManager.v22_r05_left() > 0.0
+	if intake_due.is_empty():
+		if held and (flow.state == DungeonFlow.State.IN_BATTLE or flow.state == DungeonFlow.State.READY):
+			intake_lag += delta
+		return
+	if held:
+		return
+	intake_due[0]["left"] = float(intake_due[0]["left"]) - delta
+	if float(intake_due[0]["left"]) <= 0.0:
+		var due: Dictionary = intake_due.pop_front()
+		if not intake_due.is_empty():
+			intake_due[0]["left"] = maxf(float(intake_due[0]["left"]), 2.0)  # 두 입고가 한꺼번에 쏟아지지 않게
+		intake_ready.emit(int(due["count"]), due["kinds"])
 
 
 ## 전달 공간에 아이템을 올린다 (선반 · 바닥에서 빼는 처리는 UI 단계에서 연결)
@@ -309,11 +328,13 @@ func _process(delta: float) -> void:
 		_r06_tick(delta)
 	elif not no_failures and flow.state != DungeonFlow.State.GAME_OVER and floor_count() > floor_limit():
 		if not (try_temp_store() and floor_count() <= floor_limit()):
-			if EconomyManager.v22_r06_start():  # V2.2 R06: 판당 1회, 8초 정리 기회
+			if EconomyManager.v22_r06_start():  # V2.2 R06: 판당 1회, 15초 유예
 				last_chance_started.emit(EconomyManager.v22_r06_left)
 			else:
 				flow.game_over()
 				floor_overflow_reached.emit(floor_count())
+	if flow.state == DungeonFlow.State.IN_BATTLE:
+		EconomyManager.v22_r05_check(floor_count(), floor_limit())  # V2.2 R05: 전투 중에만 새로 발동 (휴식 · 마을에서는 대기도 쓰지 않는다)
 	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다. 디버그 던전은 요청 제한시간만 따로 흐르게 할 수 있다 (D06)
 	if time_stopped():
 		if DebugClock.quest_running() and flow.is_ticking_quests() and quests.is_active():
@@ -356,17 +377,16 @@ func _count_states() -> Dictionary:
 	return {"floor": floor_n, "bag": ItemManager.carried_ids.size(), "temp": temp_n, "portal": portal_n}
 
 
-## V2.2 R06: 남은 시간을 줄이고, 바닥이 기준 이하이면서 직접 적재가 1번 있었으면 생존, 시간이 다 되면 패배
+## V2.2 R06: 15초를 끝까지 준 뒤, 끝나는 순간의 바닥 수로만 판정한다 (한계 이하면 생존, 넘으면 패배)
 func _r06_tick(delta: float) -> void:
 	var E := EconomyManager
-	if E.v22_r06_stored and floor_count() <= floor_limit():
-		E.v22_r06_active = false
-		last_chance_ended.emit(true)
-		return
 	E.v22_r06_left -= delta
 	if E.v22_r06_left <= 0.0:
 		E.v22_r06_active = false
-		last_chance_ended.emit(false)
+		var survived := floor_count() <= floor_limit()
+		last_chance_ended.emit(survived)
+		if survived:
+			return
 		flow.game_over()
 		floor_overflow_reached.emit(floor_count())
 
@@ -473,7 +493,8 @@ func _tick_skill_timers(delta: float) -> void:
 ## 저장 (SaveData) 에 함께 쓰는 판 추가 상태
 func ext_capture() -> Dictionary:
 	return {"stop_left": stop_left, "stop_cd": stop_cd, "guard_used": guard_used,
-		"temp_ids": temp_ids.duplicate(), "temp_left": temp_left, "temp_cd": temp_cd}
+		"temp_ids": temp_ids.duplicate(), "temp_left": temp_left, "temp_cd": temp_cd,
+		"intake_lag": intake_lag, "intake_due": intake_due.duplicate(true)}
 
 
 func ext_restore(d: Dictionary) -> void:
@@ -485,6 +506,11 @@ func ext_restore(d: Dictionary) -> void:
 		temp_ids.append(int(id))
 	temp_left = float(d.get("temp_left", 0.0))
 	temp_cd = float(d.get("temp_cd", 0.0))
+	intake_lag = float(d.get("intake_lag", 0.0))
+	intake_due.clear()
+	for e in d.get("intake_due", []):
+		if e is Dictionary:
+			intake_due.append({"count": int(e.get("count", 0)), "kinds": e.get("kinds", []), "left": float(e.get("left", 0.0))})
 
 
 ## spawn 결과 중 끝난 퀘스트 결과만 꺼낸다. 물건이 모자라 요청을 못 낸 것 (short) 은 실패 (0.11.0)
@@ -502,7 +528,8 @@ func _handle(r: Dictionary) -> void:
 		EconomyManager.stat_add("quest_success")
 		EconomyManager.add_run_sp(int(r["sp"]))
 		var q: Quest = quests.quest
-		EconomyManager.v22_on_delivery_success(q != null and q.remaining >= q.time_limit * 0.5)
+		r["fast"] = q != null and q.remaining >= q.time_limit * 0.5  # V2.2 D04: 제한시간이 절반 이상 남음 (정확히 절반 포함)
+		EconomyManager.v22_on_delivery_success()
 	elif r["result"] == "failed":
 		EconomyManager.stat_add("quest_failed")
 		EconomyManager.v22_on_quest_failed()

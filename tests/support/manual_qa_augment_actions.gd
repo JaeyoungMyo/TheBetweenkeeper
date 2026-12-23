@@ -75,22 +75,22 @@ func _run() -> void:
 	room._click_pick(clickset[0])
 	_record("R02",I.carried_ids.size()==4 and E.v22_counts["pick"]==1)
 	_fresh({"A03":1,"M04":1})
-	E.v22_a03_armed = true
+	E.v22_timers["A03"] = 1.0
 	var far := _spawn(1,Vector2(170,0))
 	room._click_pick(far[0])
-	_record("A03_fail_keeps_charge", E.v22_a03_armed and I.carried_ids.is_empty())
+	_record("A03_fail_keeps_charge", E.v22_timers["A03"] == 1.0 and I.carried_ids.is_empty())
 	var r: float = room.player.position.distance_to(far[0].world_position)
 	var auto_got: int = room.auto_pick()
-	_record("auto_pick_distance_source",auto_got == 1 and E.v22_a03_armed and E.v22_counts["pick"]==0, "legacy auto pickup global dist=%.1f" % r)
+	_record("auto_pick_distance_source",auto_got == 1 and E.v22_timers["A03"] == 1.0 and E.v22_counts["pick"]==0, "legacy auto pickup global dist=%.1f" % r)
 	var nearby := _spawn(1)
 	room._click_pick(nearby[0])
-	_record("A03_success_spends",not E.v22_a03_armed and E.v22_counts["pick"]==1)
+	_record("A03_success_refreshes",E.v22_timers["A03"] == 3.0 and E.v22_counts["pick"]==1)
 	_fresh({"A06":1,"A03":1})
-	E.v22_a06_armed = true
+	E.v22_timers["A06"] = 5.0
 	clickset = _spawn(8,Vector2(140,0))
 	room._click_pick(clickset[0])
-	_record("A06",I.carried_ids.size()==6 and not E.v22_a06_armed, "direct count=%d" % E.v22_counts["pick"])
-	_record("A06_a03_aux_recharge",not E.v22_a03_armed, "armed=%s direct count=%d" % [E.v22_a03_armed,E.v22_counts["pick"]])
+	_record("A06",I.carried_ids.size()==1 and E.v22_timers.has("A06"), "direct count=%d" % E.v22_counts["pick"])
+	_record("A06_a03_aux_recharge",not E.v22_timers.has("A03"), "combo=%s direct count=%d" % [E.v22_timers.has("A03"),E.v22_counts["pick"]])
 	_fresh({"M07":1})
 	I.bag_size=2
 	room.shelf = room.shelves[0]
@@ -102,8 +102,10 @@ func _run() -> void:
 	I.try_pick_up(pack[2],pack[2].world_position)
 	var target: String = E.v22_m07_shelf
 	room.player.position += Vector2(230,0)
+	E.v22_m07_remote = true  # 원격 창을 연 상태
 	var p: Dictionary = room._inventory_drop("shelf:0",{"from":"bag","ids":[pack[1].instance_id]})
-	_record("M07",target == st.facility_id and p["moved"]==1 and E.v22_m07_shelf=="")
+	_record("M07",target == st.facility_id and p["moved"]==1 and E.v22_m07_shelf==target)  # 보관으로는 소모하지 않는다
+	E.v22_m07_done()  # 창을 닫으면 소모
 	_fresh({"R05":1,"A01":1,"A05":1,"A06":1})
 	room.player.position = room.shelf.global_position
 	_spawn(26)
@@ -111,7 +113,7 @@ func _run() -> void:
 	for it in pack:
 		I.try_pick_up(it,it.world_position)
 	p = room._inventory_drop("shelf:0",{"from":"bag","ids":[pack[0].instance_id]})
-	_record("R05_no_recursion",p["moved"]==1 and st.total_items()==4 and I.carried_ids.size()==3 and E.v22_counts["store"]==1 and E.v22_a05_progress==1,"stored=%d bag=%d direct=%d" % [st.total_items(),I.carried_ids.size(),E.v22_counts["store"]])
+	_record("R05_no_recursion",p["moved"]==1 and st.total_items()==1 and I.carried_ids.size()==6 and E.v22_counts["store"]==1 and E.v22_a05_progress==1,"stored=%d bag=%d direct=%d" % [st.total_items(),I.carried_ids.size(),E.v22_counts["store"]])
 	_fresh({"C05":1})
 	pack = _spawn(7)
 	for it in pack:
@@ -126,7 +128,7 @@ func _run() -> void:
 	clickset[0].origin_facility=st.facility_id
 	clickset[0].origin_slot=0
 	room._click_pick(clickset[0])
-	_record("R07",st.total_items()==1 and I.carried_ids.is_empty() and E.v22_r07_count.get(12,0)==1)
+	_record("R07",st.total_items()==0 and I.carried_ids.size()==1 and clickset[0].incident_id==12)
 	_more()
 	_delivery_and_storage()
 	quit(0 if not result.values().has(false) else 1)
@@ -136,15 +138,16 @@ func _more() -> void:
 	var dest = room.shelves[0]
 	var st: FacilityState = dest.state
 	st.slot_limit = 6
-	var items := _spawn(4)
+	var items := _spawn(5)
 	I.floor_into(items[0],st,0)
 	_record("O01_range",is_equal_approx(room._shelf_mul(dest,"store","battle_hammer"),1.5))
 	I.floor_into(items[1],st,0)
 	_record("O04_range",is_equal_approx(room._shelf_mul(dest,"store","battle_hammer"),2.0))
 	_record("O05_range",is_equal_approx(room._shelf_mul(dest,"take",""),2.0))
 	I.floor_into(items[2],st,0)
+	I.floor_into(items[3],st,0)
 	room.player.position += Vector2(500,0)
-	_record("O06_remote",room._store_ok(items[3],dest))
+	_record("O06_remote",room._store_ok(items[4],dest))
 	room.player.position = dest.global_position
 	_fresh({"O07":1})
 	room.shelf = room.shelves[0]
@@ -201,14 +204,15 @@ func _delivery_and_storage() -> void:
 	for it in items:
 		I.try_pick_up(it,it.world_position)
 	var result_drop: Dictionary = room._inventory_drop("shelf:0",{"from":"bag","ids":[items[0].instance_id]})
-	_record("C07",result_drop["moved"]==1 and I.carried_ids.size()==1 and st.total_items()==1 and E.v22_counts["store"]==1)
+	# 다른 선반이 모두 비어 있어 나누지 않는다 (P04-R02)
+	_record("C07",result_drop["moved"]==1 and I.carried_ids.size()==9 and st.total_items()==1 and E.v22_counts["store"]==1)
 	_fresh({"R04":1})
 	items=_spawn(6)
 	for j in items.size():
 		items[j].incident_id = 2 if j<5 else 3
 		I.try_pick_up(items[j],items[j].world_position)
 	result_drop = room._inventory_drop("shelf:0",{"from":"bag","ids":[items[0].instance_id]})
-	_record("R04",result_drop["moved"]==1 and st.total_items()==4 and I.carried_ids.size()==2 and items[5].state==ItemInstance.State.CARRIED)
+	_record("R04",result_drop["moved"]==1 and st.total_items()==1 and I.carried_ids.size()==5 and items[5].state==ItemInstance.State.CARRIED)
 	_fresh({"A05":1})
 	items=_spawn(8)
 	for j in 7:
@@ -222,7 +226,7 @@ func _delivery_and_storage() -> void:
 		print("A05 floor dist ", near_item.world_position.distance_to(origin))
 	I.try_pick_up(items[7],items[7].world_position)
 	result_drop = room._inventory_drop("shelf:1",{"from":"bag","ids":[items[7].instance_id]})
-	_record("A05",result_drop["moved"]==1 and st.total_items()==11 and not E.v22_a05_armed and E.v22_counts["store"]==8,"stored=%d" % st.total_items())
+	_record("A05",result_drop["moved"]==1 and st.total_items()==12 and E.v22_a05_progress==0 and E.v22_counts["store"]==8,"stored=%d" % st.total_items())
 	_fresh({"D05":1,"D06":1,"R03":1})
 	D.start_dungeon(2)
 	D.flow.battle_index=1
@@ -251,4 +255,4 @@ func _delivery_and_storage() -> void:
 	D.quests.quest=q
 	I.floor_into(items[0],st,0)
 	result_drop=room._inventory_drop("bag",{"from":"shelf:0","ids":[items[0].instance_id]})
-	_record("D06_boss_excluded",result_drop["moved"]==1 and items[0].state==ItemInstance.State.CARRIED)
+	_record("D06_boss",result_drop["moved"]==1 and items[0].state==ItemInstance.State.SOLD)

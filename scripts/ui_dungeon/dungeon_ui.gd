@@ -46,10 +46,14 @@ var _stage: HeroStage  # 용사 패널 (D01). 보일 때는 진행 바 대신 �
 var _progress_shown := true  # 증강 선택 화면이 하단 표시를 숨겼는지
 var _zone_glow: Panel
 var _zone_glow_tw: Tween
+var _hold_ring: Node2D  # R05 입고 정지 표시
+var _hold_label: Label
 ## 튜토리얼이 전달 영역을 알려 줄 때: 영역을 열고 테두리를 깜빡인다
 var _zone_guide := false
 var _sleep: ColorRect
 var _sleep_panel: PanelContainer
+var _r06_panel: PanelContainer  # R06 최후의 야근 남은 시간
+var _r06_gauge: ProgressBar
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
@@ -95,13 +99,14 @@ func _ready() -> void:
 	_build_zone()
 	_build_hud()
 	_build_sleep()
+	_build_r06()
 	move_child(_stage, _sleep.get_index() + 1)  # 야영지의 밤 배경은 휴식 어둡게 깔기 위에 (창고만 어둡다)
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
-	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("최후의 야근! %d초 안에 바닥을 정리하고 선반에 넣으세요" % ceili(sec), Color(1, 0.8, 0.3)))
+	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("%d초 안에 바닥 물건을 한계 이하로 줄이세요!" % ceili(sec), Color(1, 0.8, 0.3)))
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	DungeonManager.hero_collapsed.connect(func(_count: int) -> void: _stage.defeat())  # 보호막으로 낙하를 막아도 실패 연출은 한다
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
@@ -110,6 +115,7 @@ func _ready() -> void:
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	DungeonManager.quest_opened.connect(_on_quest_opened)
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
@@ -119,7 +125,7 @@ func _ready() -> void:
 	room.zone_click_rect = WorldView.delivery_zone()  # 전달 영역 클릭 (마우스)
 	room.keep_for_quest = Callable(self, "wants_for_quest")
 	room.zone_deliver = Callable(self, "deliver_ids")
-	room.express_deliver = Callable(self, "_express_deliver")
+	room.express_deliver = Callable(self, "_deliver_stored")
 	room.zone_take_back = Callable(self, "take_back_ids")
 
 
@@ -148,7 +154,7 @@ func _enter_first_battle() -> void:
 		var kit: Array = DungeonFlow.start_drop(no)
 		var count := DungeonFlow.start_drop_count(no)
 		if count > 0:
-			_on_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
+			DungeonManager.request_intake(count, kit)  # 고정 아이템 다음 자리는 입고 풀에서 무작위 (던전 1 = 3 + 2)
 	_begin_battle()
 
 
@@ -241,6 +247,7 @@ func _process(delta: float) -> void:
 	_refresh_hud()
 	_sync_stage(delta)
 	_update_guard()
+	_update_intake_hold()
 	if _village_pending > 0.0:
 		_village_pending -= delta
 		if _village_pending <= 0.0:
@@ -259,9 +266,10 @@ func _process(delta: float) -> void:
 	# 긴급 요청 중에는 전투 · 쉬는 시간 (보스전 시계 포함) 이 멈춘다. 요청이 끝나면 다시 흐른다 (0.9.0)
 	if DungeonManager.quests.is_active() or DungeonManager.time_stopped():
 		return
-	# V2.2 R06 최후의 야근: 8초 동안 전투 · 쉬는 시간 · 전투 종료 입고를 멈춘다 (이동 · 창고 조작은 그대로)
+	# V2.2 R06 최후의 야근: 15초 동안 전투 · 쉬는 시간 · 전투 종료 입고를 멈춘다 (이동 · 창고 조작은 그대로)
 	if EconomyManager.v22_r06_active:
 		return
+	DungeonManager.intake_tick(delta)  # V2.2 R05: 전투 · 휴식은 그대로 흐르고 신규 입고 시계만 멈춘다
 	match flow.state:
 		DungeonFlow.State.IN_BATTLE:
 			_battle_timer -= delta
@@ -302,6 +310,7 @@ func _refresh_hud() -> void:
 	_sleep_was_visible = _sleep.visible
 	_refresh_progress(flow)
 	_refresh_quest()
+	_refresh_r06()
 
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
@@ -411,11 +420,7 @@ func _deliver_item(id: int) -> void:
 	room.refresh()
 
 
-## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다.
-## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
-## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
-## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
-## V2.2 D06 아공간 택배망: 선반에서 꺼낸 일반 요청 물건을 바로 전달 (정산 경로는 전달 영역과 같다)
+## D02: 보자기의 요청 물건 1개를 전달한다 (정산 경로는 전달 영역과 같다). 플레이어가 한 행동이 아니라서 열어 둔 창은 닫지 않는다
 func _express_deliver(id: int) -> bool:
 	if not ItemManager.carried_ids.has(id) or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER:
 		return false
@@ -423,15 +428,80 @@ func _express_deliver(id: int) -> bool:
 	if not wants_for_quest(item):
 		return false
 	ItemManager.carried_ids.erase(id)
-	var before := _delivery_success_count
-	DungeonManager.put_in_delivery(item)
-	# TUT-PLAY-01-02 T04: 직접 전달로 요청이 성공했고 보자기가 열려 있으면 같은 정책으로 닫는다 (소지품은 그대로)
-	if _delivery_success_count > before and room.inventory_open():
-		room.close_inventory()
-	_layout_delivery()
+	_send_to_zone(item, room.player.bag_world_position())
 	return true
 
 
+## D06 · D07: 선반의 요청 물건 1개를 보자기를 거치지 않고 전달한다.
+## P12-R02: 이 전달로 요청이 끝나도 선반창은 닫지 않는다 (공용 유지 거리 · 수동 닫기를 따른다)
+func _deliver_stored(item: ItemInstance, from: StorageFacility) -> bool:
+	if item.state != ItemInstance.State.STORED or DungeonManager.flow.state == DungeonFlow.State.GAME_OVER or not wants_for_quest(item):
+		return false
+	if not from.state.remove(item):
+		return false
+	item.facility_id = ""
+	item.slot_index = -1
+	_send_to_zone(item, from.bounds().get_center())
+	return true
+
+
+## 자동 전달 공용: 실제 전달은 즉시, 이동 그림과 안내 수량은 따로
+func _send_to_zone(item: ItemInstance, from_world: Vector2) -> void:
+	room.note_delivery()
+	room._fly_icon(item, from_world, WorldView.delivery_zone().get_center())
+	DungeonManager.put_in_delivery(item)
+	_layout_delivery()
+	room.refresh()
+
+
+## 요청이 시작된 순간 1회: D02 (보자기 1개) → D07 (선반에서 시작 시점의 연속 성공 - 1 개).
+## 자동 전달로 요청이 끝나면 다음 대기 요청이 곧바로 시작될 수 있으므로, 이 요청 (quest) 에만 전달한다
+func _on_quest_opened() -> void:
+	if not EconomyManager.v22_mode or not DungeonManager.quests.is_active():
+		return
+	var quest: Quest = DungeonManager.quests.quest
+	var from_shelves := EconomyManager.v22_d07_allowance()  # D02 가 요청을 끝내면 연속 성공이 늘어나므로 먼저 정한다
+	if EconomyManager.augments.has("D02"):
+		_d02_auto_deliver(quest)
+	if from_shelves > 0:
+		_d07_auto_deliver(quest, from_shelves)
+	room._flush_transfer_notice()
+
+
+## 요청 줄 순서, 같은 줄이면 보자기 순서
+func _d02_auto_deliver(quest: Quest) -> void:
+	for line: Dictionary in quest.lines:
+		for id: int in ItemManager.carried_ids:
+			if QuestRules.line_matches(str(line["item_kind"]), ItemManager.items[id].data):
+				_express_deliver(id)
+				return
+
+
+## 요청 줄 순서, 같은 줄이면 가까운 선반부터
+func _d07_auto_deliver(quest: Quest, left: int) -> void:
+	var near: Array = room.shelves_by_distance()
+	for line: Dictionary in quest.lines:
+		while left > 0 and quest.status == Quest.Status.ACTIVE and int(line["delivered"]) < int(line["required"]):
+			var hit := _first_stored(near, str(line["item_kind"]))
+			if hit.is_empty() or not _deliver_stored(hit[0], hit[1]):
+				break
+			left -= 1
+
+
+## near 순서로 처음 만나는 요청 물건: [아이템, 선반] 또는 []
+func _first_stored(near: Array, kind: String) -> Array:
+	for s: StorageFacility in near:
+		for slot: Array in s.state.slot_items:
+			for id: int in slot:
+				if QuestRules.line_matches(kind, ItemManager.items[id].data):
+					return [ItemManager.items[id], s]
+	return []
+
+
+## E 창 전달 모드: 보자기에서 끌어 온 아이템을 넣는다 (INV-22). _deliver_item 을 거쳐 판매 · 요청 판정이 같다.
+## 긴급 요청에 아직 필요한 아이템이면 포탈로 빨려 들어가고 (sucked), 아니면 맵으로 튀어 나간다 (spat).
+## 마을 판매 중에는 판매 목록이 판정한다 (목록에 없으면 용사가 맵으로 던진다).
+## 결과: {"sucked": [id], "spat": [{"id", "to"}], "reason": 문구}
 func deliver_ids(ids: Array) -> Dictionary:
 	var out := {"sucked": [], "spat": [], "reason": ""}
 	var before := _delivery_success_count
@@ -488,6 +558,7 @@ func take_back_ids(ids: Array) -> int:
 		item.state = ItemInstance.State.CARRIED
 		ItemManager.carried_ids.append(item.instance_id)
 		ItemManager.item_state_changed.emit(item.instance_id, item.state)
+		ItemManager._check_bag_full()
 		n += 1
 	if n > 0:
 		_layout_delivery()
@@ -524,6 +595,7 @@ func _take_from_zone() -> bool:
 	item.state = ItemInstance.State.CARRIED
 	ItemManager.carried_ids.append(item.instance_id)
 	ItemManager.item_state_changed.emit(item.instance_id, item.state)
+	ItemManager._check_bag_full()
 	_layout_delivery()
 	room.refresh()
 	# R09: 전달 영역 회수 성공 안내 제거
@@ -671,6 +743,8 @@ func _on_quest_result(r: Dictionary) -> void:
 	if r["result"] == "success":
 		_delivery_success_count += 1
 		room.sp_grant(int(r["sp"]))  # STEP-04: 퀘스트 성공 SP 는 공통 연출 (기존 문구 대체)
+		if r.get("fast", false) and EconomyManager.v22_mode and EconomyManager.augments.has("D04"):
+			room.v22_sort_bag()  # D04 정시 배송: 완료 처리 직후 (다음 요청이 시작되기 전)
 	elif r.get("short", false):
 		room.keeper_say("hero_down")
 	else:
@@ -688,7 +762,10 @@ func _on_hero_collapsed(count: int) -> void:
 			stored.append(item)
 	stored.shuffle()
 	var n := int(round(stored.size() * MetaService.collapse_drop_ratio()))
-	var dropped := 0
+	# V2.2 R07 재난 복구 매뉴얼: 실제로 떨어질 물건이 있을 때만 막고, 막았으면 사고 자체가 없던 것으로 끝낸다 (R04 · 사고 태그 없음)
+	if n > 0 and EconomyManager.v22_r07_try():
+		room.v22_r07_shield()
+		return
 	var flying: Array = []
 	for i in n:
 		var item := stored[i]
@@ -697,26 +774,30 @@ func _on_hero_collapsed(count: int) -> void:
 		var origin := room.shelf_of(item)
 		var origin_slot := item.slot_index
 		if ItemManager.drop_stored(item, origin, spot, true):
-			item.incident_id = DungeonManager.failures.count  # V2.2 R02 · R04 · R07: 사고 태그
+			item.incident_id = DungeonManager.failures.count  # V2.2 R02: 사고 태그
 			item.origin_facility = origin.facility_id
 			item.origin_slot = origin_slot
-			dropped += 1
 			flying.append([item, from])
 	# 바닥의 모든 아이템 위치를 무작위로 섞는다 (정리 순서를 다시 생각하게 한다)
-	# 기존 바닥 아이템도 옛 자리에서 새 자리로 낮게 튀어 날아간다 (순간이동하지 않도록)
+	var moved: Array = []
 	for item: ItemInstance in ItemManager.items.values():
 		if item.state == ItemInstance.State.INCOMING:
-			var old_pos := item.world_position
-			var spot := intake_spot()
-			item.world_position = ItemManager.auto_drop_position(spot)
-			_fly_item(item, old_pos, randf() * 0.2, 14.0 + randf() * 16.0)
+			moved.append([item, item.world_position])
+			item.world_position = ItemManager.auto_drop_position(intake_spot())
+	# V2.2 R04 긴급 복구: 떨어질 자리가 정해진 뒤 가까운 것부터 보자기로 담는다. 담긴 물건은 바닥에 떨어지지 않는다
+	room.v22_r04_rescue(flying)
+	flying = flying.filter(func(e: Array) -> bool: return e[0].state == ItemInstance.State.INCOMING)
+	# 기존 바닥 아이템도 옛 자리에서 새 자리로 낮게 튀어 날아간다 (순간이동하지 않도록)
+	for e: Array in moved:
+		if e[0].state == ItemInstance.State.INCOMING:
+			_fly_item(e[0], e[1], randf() * 0.2, 14.0 + randf() * 16.0)
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
 		_fly_item(flying[k][0], flying[k][1], k * 0.06)
 	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
 	if room.has_method("shake"):
 		room.shake(14.0, 0.55)  # 화면 흔들림 (방만 흔들고 HUD 는 그대로)
-	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % dropped)
+	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % flying.size())
 
 
 ## 선반 (FacilityState) 그림의 가운데. 못 찾으면 방 가운데
@@ -804,6 +885,9 @@ const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 
 ## 던전이 끝나면 (수면 전) 증강 제안을 연다. 고르거나 넘기면 수면이 이어진다. 제안할 증강이 없으면 아무 일도 없다
 func _on_dungeon_completed(_dungeon_no: int) -> void:
+	# QA-16 · QA-23: 열린 창 (선반 · M07 · O06 · 보자기 · 전달) 은 증강 선택 전에 닫는다. M07 원격 창은 기존 닫기 규칙대로 소모된다
+	if room != null and room.inventory_open():
+		room.close_inventory()
 	if room != null and room.growth != null:
 		room.growth.open_run_end(Callable())
 
@@ -1290,6 +1374,43 @@ func set_zone_guide(on: bool) -> void:
 	_update_guard()
 
 
+## V2.2 R05: 신규 입고가 멈춘 동안 입고 포탈 테두리에 남은 시간 고리와 "입고 정지 n초" 를 보인다
+func _update_intake_hold() -> void:
+	var left := EconomyManager.v22_r05_left()
+	_hold_ring.visible = left > 0.0
+	if _hold_ring.visible:
+		_hold_ring.z_index = room.night_mark_z()
+		_hold_label.text = "입고 정지 %d초" % ceili(left)
+		_hold_ring.queue_redraw()
+
+
+func _build_intake_hold() -> void:
+	_hold_ring = Node2D.new()
+	_hold_ring.name = "intake-hold"
+	var zone := WorldView.delivery_zone()
+	_hold_ring.position = zone.get_center()
+	_hold_ring.visible = false
+	var radius := zone.size.x / 2.0 + 4.0
+	_hold_ring.draw.connect(func() -> void:
+		var frac := clampf(EconomyManager.v22_r05_left() / EconomyManager.R05_SECONDS, 0.0, 1.0)
+		_hold_ring.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color(1.0, 0.45, 0.3, 0.3), 3.0, true)
+		_hold_ring.draw_arc(Vector2.ZERO, radius, -PI / 2.0, -PI / 2.0 + TAU * frac, 64, Color(1.0, 0.45, 0.3, 0.95), 4.0, true))
+	_hold_label = Label.new()
+	_hold_label.add_theme_font_size_override("font_size", 16)
+	_hold_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.6))
+	_hold_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_hold_label.add_theme_constant_override("outline_size", 5)
+	_hold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hold_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hold_label.position = Vector2(-90, -radius - 26)
+	_hold_label.size = Vector2(180, 22)
+	# VIS-06: 글자는 관리인 · 바닥 물건에 가리지 않게 항상 야간 덮개 바로 위 층에 둔다
+	_hold_label.z_as_relative = false
+	_hold_label.z_index = StorageRoom.NIGHT_Z + 1
+	_hold_ring.add_child(_hold_label)
+	room.world.add_child(_hold_ring)
+
+
 ## 전달 영역 바닥 그림을 열림 / 닫힘에 맞춘다. 캐릭터는 열림 · 닫힘과 상관없이 지나갈 수 있다 (물리 벽 없음)
 func _update_guard() -> void:
 	var open := zone_open()
@@ -1340,6 +1461,7 @@ func _build_zone() -> void:
 	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_glow.visible = false
 	room.world.add_child(_zone_glow)
+	_build_intake_hold()
 
 
 ## 큰 글씨 알림 (약 2초 표시 후 사라짐). 퀘스트 발생을 놓치지 않도록 한다
@@ -1484,6 +1606,37 @@ func _build_sleep() -> void:
 		wake.add_theme_stylebox_override(state, btn_style)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
 	column.add_child(wake)
+
+
+## V2.2 R06 최후의 야근 남은 시간: 긴급 요청 · 휴식 패널과 같은 자리 · 모양. 그 패널이 떠 있으면 바로 아래에 둔다
+func _build_r06() -> void:
+	_r06_panel = _hud_panel()
+	_r06_panel.name = "last-chance-panel"
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := Label.new()
+	title.text = "최후의 야근"
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_title_box(title, TITLE_RED))
+	_r06_gauge = _make_gauge()
+	column.add_child(_r06_gauge)
+	_r06_panel.add_child(column)
+	add_child(_r06_panel)
+
+
+## 따로 시간을 재지 않고 실제 유예 시간 (v22_r06_left) 을 그대로 보여 준다
+func _refresh_r06() -> void:
+	_r06_panel.visible = EconomyManager.v22_r06_active
+	if not _r06_panel.visible:
+		return
+	var y := 84.0
+	for other: PanelContainer in [_quest_box, _sleep_panel]:
+		if other.visible:
+			y = maxf(y, other.position.y + other.size.y + 8.0)
+	_r06_panel.position.y = y
+	(_r06_gauge.get_child(0) as Label).text = "%d초" % ceili(EconomyManager.v22_r06_left)
+	_set_gauge(_r06_gauge, EconomyManager.v22_r06_left, EconomyManager.R06_SECONDS)
 
 
 func _show_head(title: String, timer_text: String, bg: Color) -> void:

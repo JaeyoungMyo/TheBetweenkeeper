@@ -23,9 +23,9 @@ func test_unimplemented_cards_have_no_effect_yet() -> void:
 	expect(AugmentV22Effects.move_bonus(["ZZ99"], {"carried_count": 0}) == 0.0, "unimplemented ZZ99 adds nothing")
 
 
-func test_c02_bonus_only_while_timer_active() -> void:
-	expect(is_equal_approx(AugmentV22Effects.move_bonus(["C02"], {"c02_active": true}), 0.3), "C02 +30% while active")
-	expect(AugmentV22Effects.move_bonus(["C02"], {"c02_active": false}) == 0.0, "C02 off after timer")
+func test_c02_bonus_only_while_bag_full() -> void:
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["C02"], {"c02_active": true}), 0.2), "C02 +20% while the bag is full")
+	expect(AugmentV22Effects.move_bonus(["C02"], {"c02_active": false}) == 0.0, "C02 off when the bag has room")
 	expect(AugmentV22Effects.is_implemented("C02"), "C02 implemented")
 
 
@@ -76,8 +76,8 @@ func test_o03_and_d01_move_bonus_while_active() -> void:
 	expect(AugmentV22Effects.move_bonus(["O03"], {"o03_active": false}) == 0.0, "O03 off")
 	expect(is_equal_approx(AugmentV22Effects.move_bonus(["D01"], {"d01_active": true}), 0.35), "D01 +35% active")
 	expect(AugmentV22Effects.move_bonus(["D01"], {"d01_active": false}) == 0.0, "D01 off")
-	expect(is_equal_approx(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": true}), 0.6), "D03 +60% after delivery")
-	expect(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": false}) == 0.0, "D03 off")
+	expect(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": true}) == 0.0, "D03 no longer widens the pickup range")
+	expect(is_equal_approx(AugmentV22Effects.pickup_bonus(["D03", "M03"], {"walk_sec": 2.0}), 0.5), "other range cards keep their bonus next to D03")
 	expect(AugmentV22Effects.A02_EXTRA == 3 and AugmentV22Effects.is_implemented("A02"), "A02 +3 picks, implemented")
 	expect(AugmentV22Effects.move_bonus(["M01", "O03", "D01"], {"carried_count": 0, "o03_active": true, "d01_active": true}) == 0.6, "combined move bonus capped at 60%p")
 
@@ -140,7 +140,7 @@ func test_r06_last_chance_once_per_run() -> void:
 	e.v22_r06_used = false
 	e.v22_r06_active = false
 	expect(e.v22_r06_start(), "R06 starts once")
-	expect(e.v22_r06_active and is_equal_approx(e.v22_r06_left, 8.0), "R06 lasts 8 seconds")
+	expect(e.v22_r06_active and is_equal_approx(e.v22_r06_left, 15.0), "R06 lasts 15 seconds")
 	e.v22_r06_active = false
 	expect(not e.v22_r06_start(), "R06 does not start a second time in the same run")
 	e.v22_mode = saved_mode

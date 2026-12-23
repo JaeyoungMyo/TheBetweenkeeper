@@ -127,6 +127,11 @@ func _run() -> void:
 			return
 	var sim: Node = load("res://tools/balance/balance_sim.gd").new()
 	sim.setup(personas[persona_id])
+	# AUGMENTS: 비우면 게임 회차대로 얻는다. none = 고르지 않음, ID 목록 (M02,C05) = 판 시작 때 강제 부여 (검증용, 플레이 예측 아님)
+	var augments := _env("AUGMENTS", "")
+	if augments != "":
+		sim.aug_mode = "none" if augments == "none" else "forced"
+		sim.forced = [] if augments == "none" else Array(augments.split(","))
 	var results: Array = []
 	for c in range(1, campaigns + 1):
 		sim.mode = _env("MODE", "first")

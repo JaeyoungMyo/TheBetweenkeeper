@@ -1,5 +1,5 @@
 {
-  "_note": "패르소나 행동 값 (aidlc-docs/balance/persona-rules.md · beginner-behavior-rules.md 를 옮긴 것). 시간은 초, 확률은 0~1. 숙련도 k = 이번 캠페인의 환생 횟수",
+  "_note": "패르소나 행동 값 (.docs/balance/persona-rules.md · beginner-behavior-rules.md 를 옮긴 것). 시간은 초, 확률은 0~1. 숙련도 k = 이번 캠페인의 환생 횟수",
   "beginner": {
     "name": "초보",
     "pick": 2.5,
@@ -24,8 +24,6 @@
     "collapse_skip": 0.5,
     "sell_time": 0.7,
     "sell_frac": 0.5,
-    "augment": "cheapest",
-    "augment_order": [],
     "reroll": false,
     "buy_policy": "cheapest",
     "skills": [
@@ -79,12 +77,6 @@
     "collapse_skip": 0.5,
     "sell_time": 0.75,
     "sell_frac": 0.5,
-    "augment": "priority",
-    "augment_order": [
-      "floor_add",
-      "quest_time_add",
-      "boss_time_add"
-    ],
     "reroll": false,
     "buy_policy": "balanced",
     "skills": [
@@ -145,14 +137,6 @@
     "collapse_skip": 0.5,
     "sell_time": 0.85,
     "sell_frac": 0.6,
-    "augment": "priority",
-    "augment_order": [
-      "floor_add",
-      "quest_time_add",
-      "boss_time_add",
-      "collapse_add",
-      "speed"
-    ],
     "reroll": true,
     "buy_policy": "efficient",
     "skills": [

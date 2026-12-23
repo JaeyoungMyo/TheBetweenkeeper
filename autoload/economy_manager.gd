@@ -71,7 +71,6 @@ func reset_run(enable_v22 := false) -> void:
 	v22_walk_sec = 0.0
 	v22_counts = {"pick": 0, "store": 0}
 	v22_timers = {}
-	v22_c02_armed = true
 	v22_o02_charge = false
 	v22_a02_charge = false
 	_v22_reset_run_state()
@@ -131,7 +130,7 @@ func v22_move_bonus() -> float:
 		return 0.0
 	return AugmentV22Effects.move_bonus(held_ids(), {
 		"carried_count": ItemManager.carried_ids.size(),
-		"c02_active": v22_timers.has("C02"),
+		"c02_active": v22_c02_on(),
 		"o03_active": v22_timers.has("O03"),
 		"d01_active": v22_timers.has("D01"),
 		"m02_active": v22_timers.has("M02"),
@@ -139,6 +138,11 @@ func v22_move_bonus() -> float:
 		"d05_active": v22_d05_active(),
 		"floor_high": v22_floor_high(),
 	})
+
+
+## C02 만차 출발: 보자기가 가득 찬 동안 (타이머 · 재무장 없음)
+func v22_c02_on() -> bool:
+	return not ItemManager.has_room()
 
 
 ## R01 판정: 바닥 물건이 한계의 70% 이상
@@ -153,8 +157,20 @@ func v22_store_range_mul() -> float:
 	return AugmentV22Effects.store_range_mul(held_ids(), {"carried_count": ItemManager.carried_ids.size()})
 
 
-## V2.2 O02 진열 완료 충전 (이번 판). 빈칸 0 이 된 직접 적재 뒤 켜지고, 다음 직접 줍기 뒤 2개를 더 줍고 꺼진다
+## V2.2 O02 진열 완료 충전 (이번 판). 보관 (경로 무관) 으로 선반이 가득 차면 켜지고, 다음 직접 줍기 뒤 2개를 더 줍고 꺼진다
 var v22_o02_charge := false
+
+
+## O02 전용: 선반에 보관된 적 있는 물건 (개별 ID, 직접 · 자동 구분 없음). 다른 증강의 직접 보관 집계 (v22_first_store) 와 별개다
+var v22_stored_ever := {}
+
+
+## 보관에 성공할 때마다 부른다. O02: 선반이 가득 차지 않은 상태에서 가득 찬 상태가 됐다. 보관된 적 있는 물건으로는 다시 충전하지 않는다
+func v22_on_shelf_filled(item_id: int, was_full: bool, state: FacilityState) -> void:
+	var again := v22_stored_ever.has(item_id) or v22_first_store.has(item_id)
+	v22_stored_ever[item_id] = true
+	if not again and not was_full and state.total_items() >= state.max_items():
+		v22_on_shelves_full()
 
 
 func v22_on_shelves_full() -> void:
@@ -187,41 +203,47 @@ func v22_a02_done() -> void:
 
 ## V2.2 직접 행동 집계 (이번 판). 자동 줍기 · 자동 정리는 들어오지 않는다
 var v22_counts := {"pick": 0, "store": 0}
-## 남은 시간(초)이 있는 효과 (예: C02 만차 출발). 저장하지 않는다
+## 남은 시간(초)이 있는 효과 (예: A03 콤보, R05 입고 정지). 판 저장에는 v22_run_to_dict 에 적은 것만 남는다
 var v22_timers: Dictionary = {}
-## C02 를 다시 쓸 수 있는지 (가방이 절반 이하로 줄어야 재준비)
-var v22_c02_armed := true
 var v22_a02_charge := false
-var v22_d02_pending := false
-var v22_r07_count := {}
 var v22_clock := 0.0
 var v22_path: Array = []  # [시각, 위치] (3초 경로, 저장하지 않는다)
 var v22_first_pick := {}
 var v22_first_store := {}
 var v22_new_store := false
+## A05 마법진 각인: 신규 직접 적재 8개마다 발동. fire 는 방금 한 직접 적재가 8번째였는지 (바로 쓰고 이월 · 저장하지 않는다)
 var v22_a05_progress := 0
-var v22_a05_armed := false
+var v22_a05_fire := false
+## A06 마법 도서관: 신규 직접 적재 10개마다 원격 줍기 시작. 남은 시간은 v22_timers["A06"] (활성 중에는 세지 않는다)
+const A06_SECONDS := 5.0
 var v22_a06_progress := 0
-var v22_a06_armed := false
+var v22_a06_hold := false  # 선반창을 연 채 발동하면 그 창을 닫을 때까지 시간을 줄이지 않는다 (저장하지 않는다)
 var v22_a04_last := ""
 var v22_cd_cut := {}
-var v22_d02_charge := 0
-var v22_d04_charge := 0
+## D03 업무 복귀: 배달 성공으로 준비되고, 다음 직접 줍기에서 1개 이상 더 주우면 소모한다 (누적 없음)
+var v22_d03_ready := false
+## D07 단골 용사: 연속 배달 성공 횟수 (실패하면 0)
 var v22_d07_streak := 0
-var v22_d07_pick := 0
-var v22_d07_store := 0
-var v22_a07_charge := false
+## A07 아공간 공명: 성공한 마법 사용 횟수 (대시 제외, 5회마다 발동)
+var v22_a07_casts := 0
 var v22_m07_shelf := ""
+## M07 공간 도약: 원격 창이 열려 있는지 (저장하지 않는다)
+var v22_m07_remote := false
 var v22_r06_used := false
 var v22_r06_active := false
 var v22_r06_left := 0.0
-var v22_r06_stored := false
+const R06_SECONDS := 15.0
+## R05 비상 정리반: 바닥이 한계의 80% 에 닿으면 10초간 신규 입고 정지. v22_timers["R05"] = 남은 정지 시간, ["R05_CD"] = 재사용 대기 (발동부터 60초)
+const R05_SECONDS := 10.0
+const R05_COOLDOWN := 60.0
+## R07 재난 복구 매뉴얼: 쓰러짐을 막은 때부터 60초 대기. 선반 전체가 v22_timers["R07_CD"] 하나를 같이 쓴다
+const R07_COOLDOWN := 60.0
 ## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
 var v22_a01_progress := 0
 var v22_a01_bonus := 0
-## A03 마법 자석: 신규 직접 수거 6개마다 armed, 다음 직접 수거 성공 시 소모
+## A03 마법 자석: 신규 직접 수거 6개마다 콤보 시작. 콤보 남은 시간은 v22_timers["A03"] (신규 직접 수거마다 다시 채움)
+const A03_SECONDS := 3.0
 var v22_a03_progress := 0
-var v22_a03_armed := false
 
 
 ## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지
@@ -230,21 +252,22 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 	var first := not v22_first_pick.has(item_id)
 	if first:
 		v22_first_pick[item_id] = true  # 아이템별 첫 직접 수거만 '신규'
-	if v22_mode and augments.has("A03"):
-		if v22_a03_armed:
-			v22_a03_armed = false  # 직접 수거 성공 시 소모
-		elif first:
+	if first and v22_mode and augments.has("A03"):  # 내려놓았다 다시 주운 물건은 발동에도 갱신에도 세지 않는다
+		if v22_timers.has("A03"):
+			v22_timers["A03"] = A03_SECONDS  # 콤보 중에는 갱신만 하고 다음 발동 횟수로 세지 않는다
+		else:
 			v22_a03_progress += 1
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
-				v22_a03_armed = true
-	if first and full_now and v22_mode and v22_c02_armed and augments.has("C02"):
-		v22_timers["C02"] = 5.0
-		v22_c02_armed = false
-	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
-	if full_now and v22_mode and augments.has("M07"):
+				v22_timers["A03"] = A03_SECONDS
+	if full_now:
+		v22_on_bag_full()
+
+
+## M07 공간 도약: 보자기가 가득 차는 순간 (획득 경로 무관) 마지막 직접 적재 선반을 대상으로 잡는다. 원격 창 사용 중에는 바꾸지 않는다
+func v22_on_bag_full() -> void:
+	if v22_mode and augments.has("M07") and not v22_m07_remote:
 		v22_m07_shelf = v22_last_direct_shelf
-	_v22_rearm()
 
 
 ## 직접 적재 1회. sid: 적재한 선반 ID (같은 선반 연속 적재 판정에 쓴다)
@@ -256,15 +279,13 @@ var v22_streak := 0
 func v22_on_direct_store(item_id: int, sid: String = "") -> void:
 	v22_counts["store"] += 1
 	v22_last_direct_shelf = sid
-	if v22_r06_active:
-		v22_r06_stored = true  # 최후의 야근 중 직접 적재
+	v22_a05_fire = false
 	var first := not v22_first_store.has(item_id)
 	v22_new_store = first
 	if first:
 		v22_first_store[item_id] = true  # 아이템별 첫 직접 적재만 '신규'
 		if v22_mode:
 			_v22_store_new(sid)
-	_v22_rearm()
 
 
 ## 신규 직접 적재 1회 (UNIQUE 는 호출 전에 걸러진다)
@@ -278,12 +299,14 @@ func _v22_store_new(sid: String) -> void:
 		v22_a05_progress += 1
 		if v22_a05_progress >= 8:
 			v22_a05_progress = 0
-			v22_a05_armed = true
-	if augments.has("A06"):
+			v22_a05_fire = true
+	if augments.has("A06") and not v22_timers.has("A06"):
 		v22_a06_progress += 1
 		if v22_a06_progress >= 10:
 			v22_a06_progress = 0
-			v22_a06_armed = true
+			v22_timers["A06"] = A06_SECONDS
+			v22_a06_hold = false
+			v22_a06_check_full()
 	# M02 가벼운 발걸음: 새 물건을 적재하면 2초간 +20%
 	if augments.has("M02"):
 		v22_timers["M02"] = 2.0
@@ -300,63 +323,80 @@ func _v22_store_new(sid: String) -> void:
 		v22_timers["O03"] = 3.0
 
 
-## V2.2: 배달 성공 시 1회 (D03 업무 복귀: 5초간 줍기 범위 +60%)
-func v22_on_delivery_success(fast: bool) -> void:
+## V2.2: 배달 성공 시 1회 (D03 준비, D07 연속 성공). D04 는 완료 직후 DungeonUi 가 처리한다
+func v22_on_delivery_success() -> void:
 	if not v22_mode:
 		return
 	if augments.has("D03"):
-		v22_timers["D03"] = 5.0  # D03 업무 복귀
-	if v22_d02_pending:
-		v22_d02_charge = 3  # D02 선배송: 다음 줍기 +3
-		v22_d02_pending = false
-	if augments.has("D04") and fast:
-		v22_d04_charge = 4  # D04 정시 배송: 다음 적재 +4
+		v22_d03_ready = true  # D03 업무 복귀: 다음 직접 줍기 때 보자기를 채운다
 	if augments.has("D07"):
 		v22_d07_streak += 1
-		if v22_d07_streak >= 2:
-			v22_d07_streak = 0
-			v22_d07_pick = 6  # D07 단골 용사: 다음 줍기 +6, 다음 적재 +6 (별개 충전)
-			v22_d07_store = 6
-	if augments.has("A07"):
-		v22_a07_charge = true  # A07 아공간 공명: 다음 적재에서 가방 물건 최대 6개
 
 
-## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%)
-func v22_on_quest_started(covered: bool) -> void:
+## 요청이 올 때 1회 (D01 긴급 출동: 4초간 +35%). D02 자동 전달은 DungeonUi 가 quest_opened 에서 처리한다
+func v22_on_quest_started() -> void:
 	if v22_mode and augments.has("D01"):
 		v22_timers["D01"] = 4.0
-	if v22_mode and augments.has("D02") and covered:
-		v22_d02_pending = true  # 요청 시작 시 이미 들고 있었다: 배달 성공하면 충전
 
-## V2.2 요청 실패: 연속 배달 기록과 선배송 대기를 끊는다
+
+## D07: 지금 시작하는 요청에 선반에서 자동 전달할 수 있는 개수 (연속 성공 - 1, 상한 없음)
+func v22_d07_allowance() -> int:
+	return maxi(v22_d07_streak - 1, 0) if v22_mode and augments.has("D07") else 0
+
+
+## V2.2 요청 실패: 연속 배달 기록을 끊는다
 func v22_on_quest_failed() -> void:
 	v22_d07_streak = 0
-	v22_d02_pending = false
-
-
-func _v22_rearm() -> void:
-	if ItemManager.carried_ids.size() * 2 <= ItemManager.capacity():
-		v22_c02_armed = true
 
 
 ## 매 틱: 남은 시간을 줄인다 (선택 · 메뉴 정지는 플레이어 틱이 멈출 때 같이 멈춘다)
 func v22_tick(delta: float) -> void:
 	for k in v22_timers.keys():
+		if k == "A06" and v22_a06_hold:
+			continue
 		v22_timers[k] = float(v22_timers[k]) - delta
 		if float(v22_timers[k]) <= 0.0:
 			v22_timers.erase(k)
+	v22_a06_check_full()
 
 
-## V2.2 A03: 줍기 범위 배율 (armed 이면 3배, 아니면 1)
+## A06 원격 줍기 남은 비율 (0 이면 꺼짐)
+func v22_a06_frac() -> float:
+	return clampf(float(v22_timers.get("A06", 0.0)) / A06_SECONDS, 0.0, 1.0) if v22_mode and augments.has("A06") else 0.0
+
+
+## A06: 보자기가 가득 차면 바로 끝난다 (다시 비워도 돌아오지 않는다)
+func v22_a06_check_full() -> void:
+	if v22_timers.has("A06") and not ItemManager.has_room():
+		v22_timers.erase("A06")
+
+
+## A07: 마법 (대시 제외) 을 성공적으로 쓸 때마다 1회. 5회째면 true (횟수는 0 으로)
+func v22_a07_on_cast() -> bool:
+	if not (v22_mode and augments.has("A07")):
+		return false
+	v22_a07_casts += 1
+	if v22_a07_casts < 5:
+		return false
+	v22_a07_casts = 0
+	return true
+
+
+## A03 콤보 남은 비율 (0 이면 꺼짐, 1 이면 막 시작했거나 갱신됨)
+func v22_a03_frac() -> float:
+	return clampf(float(v22_timers.get("A03", 0.0)) / A03_SECONDS, 0.0, 1.0) if v22_mode and augments.has("A03") else 0.0
+
+
+## V2.2 A03: 줍기 범위 배율 (콤보 중이면 3배, 아니면 1)
 func v22_pickup_mul() -> float:
-	return 3.0 if (v22_mode and augments.has("A03") and v22_a03_armed and ItemManager.action_source == "direct") else 1.0
+	return 3.0 if v22_a03_frac() > 0.0 and ItemManager.action_source == "direct" else 1.0
 
 
 ## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)
 func v22_pickup_bonus() -> float:
 	if not v22_mode:
 		return 0.0
-	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec, "d03_active": v22_timers.has("D03")})
+	return AugmentV22Effects.pickup_bonus(held_ids(), {"walk_sec": v22_walk_sec})
 
 
 ## V2.2: 클리어 확정 (수면 전 저장 직전에 부른다). 후보는 아직 뽑지 않는다
@@ -559,49 +599,48 @@ func _v22_reset_run_state() -> void:
 	v22_a01_progress = 0
 	v22_a01_bonus = 0
 	v22_a03_progress = 0
-	v22_a03_armed = false
+	v22_timers.erase("A03")
 	v22_first_pick = {}
 	v22_first_store = {}
+	v22_stored_ever = {}
 	v22_new_store = false
 	v22_a05_progress = 0
-	v22_a05_armed = false
+	v22_a05_fire = false
 	v22_a06_progress = 0
-	v22_a06_armed = false
+	v22_a06_hold = false
+	v22_timers.erase("A06")
 	v22_a04_last = ""
 	v22_cd_cut = {}
-	v22_d02_charge = 0
-	v22_d04_charge = 0
+	v22_d03_ready = false
 	v22_d07_streak = 0
-	v22_d07_pick = 0
-	v22_d07_store = 0
-	v22_a07_charge = false
+	v22_a07_casts = 0
 	v22_m07_shelf = ""
+	v22_m07_remote = false
 	v22_r06_used = false
 	v22_r06_active = false
 	v22_r06_left = 0.0
-	v22_r06_stored = false
+	v22_timers.erase("R05")
+	v22_timers.erase("R05_CD")
+	v22_timers.erase("R07_CD")
 	v22_last_direct_shelf = ""
-	v22_d02_pending = false
-	v22_r07_count = {}
 	v22_clock = 0.0
 	v22_path = []
 
 
 func v22_run_to_dict() -> Dictionary:
 	return {
-		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(),
+		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(), "stored_ever": v22_stored_ever.keys(),
 		"a01_progress": v22_a01_progress, "a01_bonus": v22_a01_bonus,
-		"a03_progress": v22_a03_progress, "a03_armed": v22_a03_armed,
-		"a05_progress": v22_a05_progress, "a05_armed": v22_a05_armed,
-		"a06_progress": v22_a06_progress, "a06_armed": v22_a06_armed,
+		"a03_progress": v22_a03_progress, "a03_left": v22_timers.get("A03", 0.0),
+		"a05_progress": v22_a05_progress,
+		"a06_progress": v22_a06_progress, "a06_left": v22_timers.get("A06", 0.0),
 		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
-		"d02_charge": v22_d02_charge, "d04_charge": v22_d04_charge,
-		"d07_streak": v22_d07_streak, "d07_pick": v22_d07_pick, "d07_store": v22_d07_store,
-		"a07_charge": v22_a07_charge, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
-		"r06_active": v22_r06_active, "r06_left": v22_r06_left, "r06_stored": v22_r06_stored,
-		"d02_pending": v22_d02_pending, "r07_count": v22_r07_count,
-		"d01_left": v22_timers.get("D01", 0.0), "d03_left": v22_timers.get("D03", 0.0),
-		"c02_armed": v22_c02_armed, "o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
+		"d03_ready": v22_d03_ready, "d07_streak": v22_d07_streak,
+		"a07_casts": v22_a07_casts, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
+		"r06_active": v22_r06_active, "r06_left": v22_r06_left,
+		"r05_left": v22_timers.get("R05", 0.0), "r05_cd": v22_timers.get("R05_CD", 0.0), "r07_cd": v22_timers.get("R07_CD", 0.0),
+		"d01_left": v22_timers.get("D01", 0.0),
+		"o02_charge": v22_o02_charge, "a02_charge": v22_a02_charge,
 		"streak": v22_streak, "last_shelf": v22_last_shelf, "last_direct_shelf": v22_last_direct_shelf,
 	}
 
@@ -614,37 +653,39 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_first_store = {}
 	for id in d.get("first_store", []):
 		v22_first_store[int(id)] = true
+	v22_stored_ever = {}
+	for id in d.get("stored_ever", []):
+		v22_stored_ever[int(id)] = true
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.STORED:
+			v22_stored_ever[it.instance_id] = true  # 이력이 없는 옛 저장: 선반에 있는 물건은 보관된 적이 있다
 	v22_a01_progress = int(d.get("a01_progress", 0))
 	v22_a01_bonus = int(d.get("a01_bonus", 0))
 	v22_a03_progress = int(d.get("a03_progress", 0))
-	v22_a03_armed = bool(d.get("a03_armed", false))
+	var a03_left := float(d.get("a03_left", 0.0))  # 옛 저장의 a03_armed 는 읽지 않는다
+	if a03_left > 0.0 and augments.has("A03"):
+		v22_timers["A03"] = minf(a03_left, A03_SECONDS)
 	v22_a05_progress = int(d.get("a05_progress", 0))
-	v22_a05_armed = bool(d.get("a05_armed", false))
 	v22_a06_progress = int(d.get("a06_progress", 0))
-	v22_a06_armed = bool(d.get("a06_armed", false))
+	var a06_left := float(d.get("a06_left", 0.0))  # 옛 저장의 a05_armed · a06_armed · a07_charge 는 읽지 않는다
+	if a06_left > 0.0 and augments.has("A06"):
+		v22_timers["A06"] = minf(a06_left, A06_SECONDS)
 	v22_a04_last = str(d.get("a04_last", ""))
 	v22_cd_cut = d.get("cd_cut", {})
-	v22_d02_charge = int(d.get("d02_charge", 0))
-	v22_d04_charge = int(d.get("d04_charge", 0))
-	v22_d07_streak = int(d.get("d07_streak", 0))
-	v22_d07_pick = int(d.get("d07_pick", 0))
-	v22_d07_store = int(d.get("d07_store", 0))
-	v22_a07_charge = bool(d.get("a07_charge", false))
+	v22_d03_ready = bool(d.get("d03_ready", false))  # 옛 저장의 d02_charge · d02_pending · d03_left 는 읽지 않는다
+	v22_d07_streak = int(d.get("d07_streak", 0))  # 옛 저장의 d04_charge · d07_pick · d07_store 는 읽지 않는다
+	v22_a07_casts = int(d.get("a07_casts", 0))
 	v22_m07_shelf = str(d.get("m07_shelf", ""))
 	v22_r06_used = bool(d.get("r06_used", false))
 	v22_r06_active = bool(d.get("r06_active", false))
-	v22_r06_left = float(d.get("r06_left", 0.0))
-	v22_r06_stored = bool(d.get("r06_stored", false))
-	v22_d02_pending = bool(d.get("d02_pending", false))
-	var saved_timers := {"D01": "d01_left", "D03": "d03_left"}
-	for card in saved_timers:
-		var seconds := float(d.get(saved_timers[card], 0.0))
-		if seconds > 0.0 and augments.has(card):
-			v22_timers[card] = seconds
-	v22_r07_count = {}
-	for k in d.get("r07_count", {}):
-		v22_r07_count[int(k)] = int(d["r07_count"][k])
-	v22_c02_armed = bool(d.get("c02_armed", true))
+	v22_r06_left = minf(float(d.get("r06_left", 0.0)), R06_SECONDS)  # 옛 저장의 r06_stored · r07_count 는 읽지 않는다
+	for e in [["R05", "R05", "r05_left", R05_SECONDS], ["R05", "R05_CD", "r05_cd", R05_COOLDOWN], ["R07", "R07_CD", "r07_cd", R07_COOLDOWN]]:
+		var left := float(d.get(e[2], 0.0))
+		if left > 0.0 and augments.has(e[0]):
+			v22_timers[e[1]] = minf(left, e[3])
+	var d01_left := float(d.get("d01_left", 0.0))
+	if d01_left > 0.0 and augments.has("D01"):
+		v22_timers["D01"] = d01_left
 	v22_o02_charge = bool(d.get("o02_charge", false))
 	v22_a02_charge = bool(d.get("a02_charge", false))
 	v22_streak = int(d.get("streak", 0))
@@ -652,7 +693,7 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_last_direct_shelf = str(d.get("last_direct_shelf", ""))
 
 
-## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만)
+## V2.2 바닥 · 가방 상태로 막는 증강 (A01: 쿨타임 스킬 없음 (대시 제외), A04: 수동 스킬 2종 미만, A07: 마법 없음 (대시 제외))
 func v22_blocked() -> Array:
 	var skills := 0
 	if MetaService.has_find_same():
@@ -666,6 +707,7 @@ func v22_blocked() -> Array:
 	var out: Array = []
 	if skills < 1:
 		out.append("A01")
+		out.append("A07")
 	if skills < 2:
 		out.append("A04")
 	return out
@@ -722,9 +764,9 @@ func v22_item_pick_mul(item: ItemInstance) -> float:
 	return 1.0
 
 
-## O06 완벽한 진열: 한 품목만 3개 이상 든 선반 (칸 용량 4 이상) 에는 어디서든 같은 품목을 넣는다
+## O06 완벽한 진열: 선반 전체에 한 품목만 4개 이상이면 어디서든 같은 품목을 넣는다 (칸 용량 무관)
 func v22_o06_ok(state: FacilityState, kind: String) -> bool:
-	if not (v22_mode and augments.has("O06")) or state.slot_limit < 4:
+	if not (v22_mode and augments.has("O06")):
 		return false
 	var kinds := {}
 	var count := 0
@@ -732,20 +774,22 @@ func v22_o06_ok(state: FacilityState, kind: String) -> bool:
 		for id in slot:
 			kinds[str(ItemManager.items[id].data.item_id)] = true
 			count += 1
-	return kinds.size() == 1 and kinds.has(kind) and count >= 3
+	return kinds.size() == 1 and kinds.has(kind) and count >= 4
 
 
-## M07: 원격 적재 대상 선반인지 (만차인 동안만, 가방이 비면 종료)
-func v22_m07_applies(facility_id: String) -> bool:
-	if not v22_mode or v22_m07_shelf == "":
-		return false
-	if ItemManager.has_room():
-		v22_m07_shelf = ""
-		return false
-	return facility_id == v22_m07_shelf
+## M07 공간 도약: 표시 조건 (만차 또는 원격 창 사용 중)
+func v22_m07_ready(facility_id: String) -> bool:
+	return v22_mode and v22_m07_shelf != "" and facility_id == v22_m07_shelf and (v22_m07_remote or not ItemManager.has_room())
 
 
+## M07: 원격 창을 연 동안 그 선반 (거리 무시, 꺼내기 가능)
+func v22_m07_session(facility_id: String) -> bool:
+	return v22_mode and v22_m07_remote and facility_id == v22_m07_shelf
+
+
+## M07: 원격 창을 닫을 때 한 번 소모한다. 다시 가득 차면 재발동
 func v22_m07_done() -> void:
+	v22_m07_remote = false
 	v22_m07_shelf = ""
 
 
@@ -772,20 +816,36 @@ func v22_path_points() -> Array:
 	return out
 
 
-## V2.2 R06 최후의 야근: 판당 1회. 시작하면 true (패배 대신 8초)
+## R05 비상 정리반: 바닥 수가 한계의 80% 이상이고 대기가 끝났으면 바로 발동한다 (활성 중 · 대기 중에는 아무 일도 없다)
+func v22_r05_check(floor_n: int, limit: int) -> bool:
+	if not (v22_mode and augments.has("R05")) or v22_timers.has("R05") or v22_timers.has("R05_CD") or floor_n * 10 < limit * 8:
+		return false
+	v22_timers["R05"] = R05_SECONDS
+	v22_timers["R05_CD"] = R05_COOLDOWN
+	return true
+
+
+## R05 로 신규 입고가 멈춘 남은 시간 (0 이면 정지 아님)
+func v22_r05_left() -> float:
+	return float(v22_timers.get("R05", 0.0)) if v22_mode and augments.has("R05") else 0.0
+
+
+## R07 재난 복구 매뉴얼: 지금 쓰러짐을 막을 수 있으면 대기를 시작하고 true
+func v22_r07_try() -> bool:
+	if not (v22_mode and augments.has("R07")) or v22_timers.has("R07_CD"):
+		return false
+	v22_timers["R07_CD"] = R07_COOLDOWN
+	return true
+
+
+## V2.2 R06 최후의 야근: 판당 1회. 시작하면 true (패배 대신 15초)
 func v22_r06_start() -> bool:
 	if not (v22_mode and augments.has("R06")) or v22_r06_used:
 		return false
 	v22_r06_used = true
 	v22_r06_active = true
-	v22_r06_left = 8.0
-	v22_r06_stored = false
+	v22_r06_left = R06_SECONDS
 	return true
-
-
-## V2.2 R06 테스트 · 개발자용 확인: 판당 1회 제한
-func v22_r06_test_state() -> Dictionary:
-	return {"used": v22_r06_used, "active": v22_r06_active, "left": v22_r06_left}
 
 
 ## ---- V2.2 개발자 테스트 (디버그 빌드 전용) ----
@@ -813,4 +873,6 @@ func debug_v22_clear() -> void:
 	DebugPlay.enter()
 	augments.clear()
 	v22_timers = {}
+	v22_o02_charge = false  # 지운 O02 · A02 의 추가 줍기 준비가 남아 다시 얻었을 때 발동하지 않게 한다
+	v22_a02_charge = false
 	_v22_reset_run_state()

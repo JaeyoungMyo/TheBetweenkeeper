@@ -113,7 +113,7 @@ func test_hero_collapse_shakes_the_room_then_settles() -> void:
 	tree.root.get_node("ItemManager").reset_run()
 
 
-## V2.2 R06 8초를 넘기면 패배: 신호 · 정산 · G00 엔딩 요청이 한 번만 일어나고 던전이 멈춘다 (COVERAGE-IMPROVE-01)
+## V2.2 R06 15초를 넘기면 패배: 신호 · 정산 · G00 엔딩 요청이 한 번만 일어나고 던전이 멈춘다 (COVERAGE-IMPROVE-01)
 func test_r06_timeout_defeats_once_and_stops_the_run() -> void:
 	var dm = tree.root.get_node("DungeonManager")
 	var im = tree.root.get_node("ItemManager")
@@ -139,7 +139,7 @@ func test_r06_timeout_defeats_once_and_stops_the_run() -> void:
 
 	dm._process(0.1)
 	expect(EconomyManager.v22_r06_active and dm.flow.state != DungeonFlow.State.GAME_OVER, "precondition: last chance started")
-	dm._process(7.9)
+	dm._process(14.9)
 	expect(EconomyManager.v22_r06_active and ended.is_empty() and overflowed.is_empty(), "still alive just before the limit")
 	dm._process(0.2)
 	expect(not EconomyManager.v22_r06_active and dm.flow.state == DungeonFlow.State.GAME_OVER, "time out is a defeat")
@@ -168,7 +168,7 @@ func test_r06_timeout_defeats_once_and_stops_the_run() -> void:
 	EconomyManager.reset_run()
 
 
-## 쓰러짐 사고: 낙하 물건의 사고 태그 · 원래 자리 기록, 회수 (직접 적재 · R07 복귀) 와 정산까지 유실 · 중복이 없다 (COVERAGE-IMPROVE-02)
+## 쓰러짐 사고: 낙하 물건의 사고 태그 · 원래 자리 기록, 회수 (직접 적재) 와 정산까지 유실 · 중복이 없다 (COVERAGE-IMPROVE-02)
 func test_collapse_tags_fallen_items_and_none_are_lost_through_recovery() -> void:
 	var dm = tree.root.get_node("DungeonManager")
 	var im = tree.root.get_node("ItemManager")
@@ -212,14 +212,9 @@ func test_collapse_tags_fallen_items_and_none_are_lost_through_recovery() -> voi
 			expect(im.items[id].incident_id == 0 and [im.items[id].facility_id, im.items[id].slot_index] == home[id], "items that stayed are untouched")
 	expect(floor_before.all(func(x: ItemInstance) -> bool: return x.state == ItemInstance.State.INCOMING and x.incident_id == 0), "items already on the floor are not tagged")
 
-	# 회수 1: 첫 번째는 R07 로 원래 칸에 바로 복귀, 나머지는 주워서 선반에 넣는다
+	# 회수: R07 이 있어도 떨어진 물건은 평소처럼 주워서 선반에 넣는다 (원래 칸 자동 복귀 없음)
 	EconomyManager.augments = {"R07": 1}
-	var first: ItemInstance = fallen[0]
-	room.player.position = first.world_position
-	room._click_pick(first)
-	expect(first.state == ItemInstance.State.STORED and [first.facility_id, first.slot_index] == home[first.instance_id] and first.incident_id == 0, "restored to its own slot")
-	EconomyManager.augments = {}
-	for i in [1, 2]:
+	for i in [0, 1, 2]:
 		var it: ItemInstance = fallen[i]
 		room.player.position = it.world_position
 		room._click_pick(it)

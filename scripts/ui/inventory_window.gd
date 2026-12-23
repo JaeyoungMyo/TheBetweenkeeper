@@ -53,6 +53,8 @@ const SPIT_SECONDS := 0.6
 var mode: InventoryMode.Mode = InventoryMode.Mode.BAG
 ## 보자기 아래 닫기 버튼을 눌렀을 때 (창을 닫는 일은 방이 맡는다)
 signal close_requested
+## 판 · 칸 · 닫기 버튼 위에서 우클릭했을 때 (판이 먼저 받아 방의 _unhandled_input 까지 가지 않는다, UI-09)
+signal right_clicked
 var _bag_panel: PanelContainer
 var _title: Label
 var _mode_label: Label
@@ -123,6 +125,43 @@ func _style(color: Color, margin := 16) -> StyleBoxFlat:
 	return s
 
 
+## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (선반 패널 오른쪽, 입력을 받지 않는다). 새 안내는 이전 것을 대체한다
+const NOTICE_SECONDS := 2.5
+var _notice: PanelContainer
+var _notice_label: Label
+var _notice_tween: Tween
+
+
+func show_notice(text: String) -> void:
+	if _notice == null:
+		_notice = PanelContainer.new()
+		_notice.name = "TransferNotice"
+		_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_notice.add_theme_stylebox_override("panel", _style(Color(0.20, 0.15, 0.10, 0.92)))
+		_notice_label = _label("", 20)
+		_notice_label.add_theme_color_override("font_color", Color(1.0, 0.87, 0.53))
+		_notice.add_child(_notice_label)
+		add_child(_notice)
+	_notice_label.text = text
+	_notice.position = _shelf_panel.position + Vector2(SHELF_RECT.size.x + 12, 0)
+	_notice.reset_size()
+	_notice.visible = true
+	if _notice_tween != null:
+		_notice_tween.kill()
+	_notice_tween = _notice.create_tween()
+	_notice_tween.tween_interval(NOTICE_SECONDS)
+	_notice_tween.tween_callback(hide_notice)
+
+
+func hide_notice() -> void:
+	if _notice != null:
+		_notice.visible = false
+
+
+func notice_text() -> String:
+	return _notice_label.text if _notice != null and _notice.visible else ""
+
+
 func _label(text: String, font_size := 0) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -143,6 +182,14 @@ func set_tutorial_shift(dx: float) -> void:
 		frame.position = PANEL_RECT.position + off
 
 
+## 마우스를 받는 판 · 칸 · 버튼의 우클릭만 방에 알린다. 좌클릭 · 끌기는 건드리지 않는다
+func _watch_right_click(control: Control) -> void:
+	control.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+			control.accept_event()
+			right_clicked.emit())
+
+
 func _build_bag_panel() -> void:
 	_bag_panel = PanelContainer.new()
 	_bag_panel.name = "BagPanel"
@@ -150,10 +197,12 @@ func _build_bag_panel() -> void:
 	_bag_panel.custom_minimum_size = PANEL_RECT.size
 	_bag_panel.add_theme_stylebox_override("panel", _style(Color(0.16, 0.12, 0.10, 0.92)))
 	add_child(_bag_panel)
+	_watch_right_click(_bag_panel)
 	# 보자기 빈 곳: 다른 곳 (선반 · 포탈) 에서 끌어 온 아이템을 놓는 자리. 빈 곳 클릭은 고르기 해제
 	_bag_drop = DropArea.new()
 	_bag_drop.setup(self, "bag")
 	_bag_panel.add_child(_bag_drop)
+	_watch_right_click(_bag_drop)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -190,6 +239,7 @@ func _build_bag_panel() -> void:
 	close_btn.offset_top = -36
 	close_btn.offset_bottom = 0
 	frame.add_child(close_btn)
+	_watch_right_click(close_btn)
 
 
 func _build_zone_panel() -> void:
@@ -200,10 +250,12 @@ func _build_zone_panel() -> void:
 	_zone_panel.add_theme_stylebox_override("panel", _style(Color(0.12, 0.08, 0.18, 0.92)))
 	_zone_panel.visible = false
 	add_child(_zone_panel)
+	_watch_right_click(_zone_panel)
 	# 포탈 전체가 놓는 자리 (INV-22). 위에 제목, 그 아래 맵의 전달구역 그림. 넣어 둔 아이템은 포탈 위에 작게 (되찾기는 끌어서 보자기로)
 	_zone_drop = DropArea.new()
 	_zone_drop.setup(self, "zone")
 	_zone_panel.add_child(_zone_drop)
+	_watch_right_click(_zone_drop)
 	_zone_label = _label("", 20)
 	_zone_drop.add_child(_zone_label)
 	_portal = TextureRect.new()
@@ -227,6 +279,7 @@ func _build_zone_panel() -> void:
 
 
 func set_mode(m: InventoryMode.Mode, zone_open := false) -> void:
+	hide_notice()
 	mode = m
 	_zone_panel.visible = m == InventoryMode.Mode.ZONE
 	_map_drop.visible = m == InventoryMode.Mode.BAG  # 맵에 버리기는 보자기 모드에서만
@@ -256,6 +309,7 @@ func refresh(items: Array, capacity: int) -> void:
 	for i in maxi(capacity, items.size()):
 		var slot := ItemSlot.new()
 		_grid.add_child(slot)
+		_watch_right_click(slot)
 		slot.bare = true  # 보자기 칸은 상시 테두리 없음 (고르거나 막혔을 때만 색이 보인다)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i, SLOT_SIZE)
 	_bag_panel.reset_size()  # 판 크기는 오른쪽 판과 같게 고정 (칸이 많아도 6열 3줄 안)
@@ -281,6 +335,7 @@ func show_zone(items: Array, open: bool) -> void:
 		var cell := ItemSlot.new()
 		cell.bare = true
 		_zone_grid.add_child(cell)
+		_watch_right_click(cell)
 		cell.setup(self, "zone", items[i], i, ZONE_CELL)
 		ids.append(items[i].instance_id)
 	if _selected_from == "zone":
@@ -319,6 +374,7 @@ func _build_shelf_panel() -> void:
 	_shelf_panel.add_theme_stylebox_override("panel", _style(Color(0.20, 0.15, 0.10, 0.92)))
 	_shelf_panel.visible = false
 	add_child(_shelf_panel)
+	_watch_right_click(_shelf_panel)
 	var box := Control.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shelf_panel.add_child(box)
@@ -389,6 +445,7 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 		drop.position = area.position
 		drop.size = area.size
 		_shelf_rows.add_child(drop)
+		_watch_right_click(drop)
 		var tint := ColorRect.new()
 		tint.name = "Tint"
 		tint.color = Color(0.85, 0.15, 0.12, 0.45)
@@ -414,6 +471,7 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			var cell := ItemSlot.new()
 			cell.bare = true
 			drop.add_child(cell)
+			_watch_right_click(cell)
 			var r: Rect2 = rects[i]
 			cell.setup(self, "shelf:%d" % k, item, i, r.size * SHELF_SCALE)
 			cell.position = r.position * SHELF_SCALE - area.position

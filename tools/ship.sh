@@ -34,10 +34,9 @@ push_branch() {
 # 테스트 출력에서 "PBT seed=.. tests=N failed=M" 의 마지막 줄
 count_line() { echo "$1" | grep -o 'PBT seed=[0-9]* tests=[0-9]* failed=[0-9]*' | tail -1 || true; }
 
-# TEST.md · aidlc-state.md 의 테스트 수 갱신
+# TEST.md 의 테스트 수 갱신
 update_counts() {
   sed -i -E "s/\*\*[0-9]+개 통과, failed=0/**${1}개 통과, failed=0/" TEST.md
-  sed -i -E "s/자동 테스트 [0-9]+개 통과/자동 테스트 ${1}개 통과/" aidlc-docs/aidlc-state.md
 }
 
 # 코드 · 데이터 변경이 있는지 (문서 · 스크립트 · 이미지만 바뀌었으면 false)
@@ -86,8 +85,8 @@ for attempt in 1 2 3; do
     echo "검증 중 master 가 바뀜: 최신 master 를 받아 재검증 ($attempt/3)"
     continue
   fi
-  # 검증 뒤 추가된 변경은 기록 문서 (TEST.md · aidlc-state.md) 뿐이어야 한다. 실행 코드가 바뀌었으면 재검증
-  bad="$(git diff --name-only "$verified" HEAD | grep -vxE 'TEST.md|aidlc-docs/aidlc-state.md' || true)"
+  # 검증 뒤 추가된 변경은 기록 문서 (TEST.md) 뿐이어야 한다. 실행 코드가 바뀌었으면 재검증
+  bad="$(git diff --name-only "$verified" HEAD | grep -vxE 'TEST.md' || true)"
   if [ -n "$bad" ]; then
     echo "검증 뒤 실행 코드 변경 ($bad): 재검증 ($attempt/3)"
     continue

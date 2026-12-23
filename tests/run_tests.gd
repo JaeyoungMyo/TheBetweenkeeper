@@ -43,6 +43,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_tutorial_fix02.gd",
 	"res://tests/integration/test_tutorial_guide_pose.gd",
 	"res://tests/integration/test_sfx_events.gd",
+	"res://tests/integration/test_urgent_alarm.gd",
 	"res://tests/integration/test_fragment_grant.gd",
 	"res://tests/integration/test_game_over_flow.gd",
 	"res://tests/integration/test_active_skills.gd",
@@ -194,6 +195,8 @@ func _run() -> void:
 	var total := 0
 	var failed := 0
 	var env = load("res://tests/support/test_env.gd").new(self)
+	var watch = load("res://tests/support/script_error_watch.gd").new()
+	OS.add_logger(watch)
 	var report_leaks := OS.get_environment("TEST_LEAK") == "1"
 	# TEST_ONLY=<경로 일부> 를 주면 그 문자열이 들어간 테스트 파일만 돌린다 (빠른 확인용)
 	var only := OS.get_environment("TEST_ONLY")
@@ -201,7 +204,9 @@ func _run() -> void:
 	var order := OS.get_environment("TEST_ORDER")
 	if order != "":
 		print("TEST_ORDER=" + order)
-	for path in _ordered(TEST_FILES.duplicate(), order):
+	# RUNNER_SELFCHECK=1: 러너 자신의 오류 검출 확인 (tools/tests/runner_error_test.sh)
+	var files: Array = ["res://tests/fixtures/runner_selfcheck.gd"] if OS.get_environment("RUNNER_SELFCHECK") == "1" else TEST_FILES.duplicate()
+	for path in _ordered(files, order):
 		if only != "" and not (only in path):
 			continue
 		var script = load(path)
@@ -233,6 +238,9 @@ func _run() -> void:
 				dbg_hub.menu._reset_dialog.hide()
 				dbg_hub.menu._sync_pause()
 			await obj.call(method_name)
+			# 스크립트 오류가 나면 함수가 그 줄에서 끊겨 남은 expect 를 건너뛴다. 통과로 두지 않는다
+			for e: String in watch.take():
+				obj.failures.append("SCRIPT ERROR " + e)
 			var left: PackedStringArray = env.restore()
 			if report_leaks and not left.is_empty():
 				print("LEAK %s::%s -> %s" % [path, method_name, ", ".join(left)])
@@ -241,7 +249,13 @@ func _run() -> void:
 				print("FAIL %s::%s -> %s" % [path, method_name, ", ".join(obj.failures)])
 	root.get_node("SaveService").delete_save()
 	print("PBT seed=%d tests=%d failed=%d" % [load("res://tests/support/pbt.gd").base_seed(), total, failed])
-	if category != "" and total == 0:
+	var late: Array = watch.take()  # 테스트 사이 (파일 읽기 · 정리) 에 난 오류
+	OS.remove_logger(watch)
+	if not late.is_empty():
+		push_error("script errors outside tests: " + ", ".join(late))
+		quit(1)
+		return
+	if total == 0:
 		push_error("No tests matched TEST_CATEGORY and TEST_ONLY")
 		quit(2)
 		return

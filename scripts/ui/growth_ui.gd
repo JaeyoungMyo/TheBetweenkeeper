@@ -575,7 +575,7 @@ func _reroll() -> void:
 
 
 func _rarity_name(r: String) -> String:
-	return {"normal": "노말", "rare": "레어", "epic": "에픽"}.get(r, r)
+	return {"normal": "일반", "rare": "희귀", "epic": "전설"}.get(r, r)
 
 
 ## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다

@@ -227,6 +227,12 @@ func _sort_room():
 	return room
 
 
+func _clear_shelves(room) -> void:
+	for shelf in room.shelves:
+		for slot in shelf.state.slot_count:
+			shelf.state.slot_items[slot].clear()
+
+
 func _carry(room, path: String):
 	var it = room.add_item(load(path), room.player.position)
 	expect(ItemManager.try_pick_up(it, it.world_position), "picked %s" % path)
@@ -274,7 +280,7 @@ func test_auto_sort_same_category_slot_when_kind_differs() -> void:
 	var before: int = im.carried_ids.size()
 	room.use_active_skill("auto_sort")
 	expect(st.slot_items[1].has(sword.instance_id), "sword (무기) joined the dagger (무기) slot")
-	expect(st.slot_items[0].has(bread.instance_id), "bread (재료) goes to the first empty slot (R01 priority 4)")
+	expect(st.slot_items[0].has(bread.instance_id), "bread (음식) goes to the first empty slot (R01 priority 4)")
 	expect(im.carried_ids.size() == before - 2, "sword and bread moved (%d -> %d)" % [before, im.carried_ids.size()])
 	expect(st.slot_items[1].size() == 2 and st.slot_items[1].has(stored_dagger.instance_id), "uid of the stored dagger kept")
 	room.free()
@@ -344,35 +350,36 @@ func test_auto_sort_adjacent_empty_slot_before_other_empty_slots() -> void:
 	MetaService.reset_all()
 
 
-func test_auto_sort_a07_path_never_uses_empty_slots() -> void:
-	# A07 (증강 동일 종류 적재) 는 빈칸 배정 금지 정책 유지: same_kind_only 는 빈 선반에 [] 를 돌려준다
+func test_a07_leaves_floor_items_without_a_same_kind_shelf() -> void:
+	# A07 아공간 공명은 같은 종류가 있는 선반에만 보관한다: 빈 선반에는 넣지 않는다 (마법 3 자동 정리는 빈칸도 쓴다)
 	var room = await _sort_room()
 	var im = tree.root.get_node("ItemManager")
 	var st: FacilityState = room.shelves[0].state
-	for slot in st.slot_count:
-		st.slot_items[slot].clear()
-	var bread = _carry(room, "res://data/items/traveler_bread.tres")
-	var states: Array = [st]
-	expect(im._sort_target(states, im.items[bread.instance_id].data, true).is_empty(), "A07 path: no empty slot for bread")
-	expect(not im._sort_target(states, im.items[bread.instance_id].data).is_empty(), "magic 3 path: empty slot for bread")
+	_clear_shelves(room)
+	var bread = room.add_item(load("res://data/items/traveler_bread.tres"), room.player.position)
+	room._v22_a07_resonate()
+	expect(st.total_items() == 0 and bread.state == ItemInstance.State.INCOMING, "A07: bread stays on the floor when every shelf is empty")
+	expect(not im._sort_target([st], bread.data).is_empty(), "magic 3 path: empty slot for bread")
+	var twin = _carry(room, "res://data/items/traveler_bread.tres")
+	im.place_carried(twin.instance_id, st, 0)
+	room._v22_a07_resonate()
+	expect(st.total_items() == 2 and bread.state == ItemInstance.State.STORED, "A07: bread goes to the shelf that holds bread")
 	room.free()
 	MetaService.reset_all()
 
 
-func test_auto_sort_a07_rejects_same_category_different_kind() -> void:
-	# P18-QA-01: A07 (same_kind_only) 은 같은 종류만. 같은 카테고리 (무기) 의 다른 종류 칸에는 넣지 않는다
+func test_a07_rejects_same_category_different_kind() -> void:
+	# P18-QA-01: A07 은 같은 종류만. 같은 카테고리 (무기) 의 다른 종류만 있는 선반에는 넣지 않는다
 	var room = await _sort_room()
 	var im = tree.root.get_node("ItemManager")
 	var st: FacilityState = room.shelves[0].state
-	for slot in st.slot_count:
-		st.slot_items[slot].clear()
+	_clear_shelves(room)
 	var d = _carry(room, "res://data/items/iron_sword.tres")
 	im.place_carried(d.instance_id, st, 0)
-	var sword = _carry(room, "res://data/items/wooden_sword.tres")
-	var states: Array = [st]
-	var sdata = im.items[sword.instance_id].data
-	expect(im._sort_target(states, sdata, true).is_empty(), "A07 path: sword not sent to dagger (same category) slot")
-	expect(not im._sort_target(states, sdata).is_empty(), "magic 3 path: sword goes to the dagger slot")
+	var sword = room.add_item(load("res://data/items/wooden_sword.tres"), room.player.position)
+	room._v22_a07_resonate()
+	expect(st.total_items() == 1 and sword.state == ItemInstance.State.INCOMING, "A07: sword is not sent to a dagger (same category) shelf")
+	expect(im._sort_target([st], sword.data) == [st, 0], "magic 3 path: sword goes to the dagger slot")
 	room.free()
 	MetaService.reset_all()
 

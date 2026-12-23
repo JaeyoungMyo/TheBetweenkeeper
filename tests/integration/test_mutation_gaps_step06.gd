@@ -93,34 +93,38 @@ func test_step06_a_v22_card_cannot_be_taken_twice() -> void:
 
 
 # G10
-func test_step06_o06_needs_three_of_one_kind_on_a_roomy_shelf() -> void:
+func test_step06_o06_needs_four_of_one_kind() -> void:
 	EconomyManager.reset_run(true)
 	EconomyManager.augments = {"O06": 1}
 	var state := FacilityState.new("A", 1, 4)
 	var kind := str(SWORD.item_id)
-	for i in 2:
+	for i in 3:
 		state.slot_items[0].append(ItemManager.create_item(SWORD, 0).instance_id)
-	expect(not EconomyManager.v22_o06_ok(state, kind), "two are not enough")
+	expect(not EconomyManager.v22_o06_ok(state, kind), "three are not enough")
 	state.slot_items[0].append(ItemManager.create_item(SWORD, 0).instance_id)
-	expect(EconomyManager.v22_o06_ok(state, kind), "three open the shelf")
+	expect(EconomyManager.v22_o06_ok(state, kind), "four open the shelf")
 	expect(not EconomyManager.v22_o06_ok(state, str(AXE.item_id)), "other kinds stay out")
 	state.slot_limit = 3
-	expect(not EconomyManager.v22_o06_ok(state, kind), "needs a slot capacity of four")
+	expect(EconomyManager.v22_o06_ok(state, kind), "slot capacity no longer matters")
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 
 
 # G11
-func test_step06_m07_ends_as_soon_as_the_bag_has_room() -> void:
+func test_step06_m07_is_ready_only_while_full_or_remote_window_open() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run(true)
 	ItemManager.bag_size = 1
 	var held := ItemManager.create_item(SWORD, 0)
 	ItemManager.carried_ids.append(held.instance_id)
 	EconomyManager.v22_m07_shelf = "A"
-	expect(EconomyManager.v22_m07_applies("A") and not EconomyManager.v22_m07_applies("B"), "full bag: only the fixed shelf")
+	expect(EconomyManager.v22_m07_ready("A") and not EconomyManager.v22_m07_ready("B"), "full bag: only the marked shelf")
 	ItemManager.carried_ids.clear()
-	expect(not EconomyManager.v22_m07_applies("A") and EconomyManager.v22_m07_shelf == "", "room in the bag ends it")
+	expect(not EconomyManager.v22_m07_ready("A"), "room in the bag ends it")
+	EconomyManager.v22_m07_remote = true
+	expect(EconomyManager.v22_m07_ready("A") and not EconomyManager.v22_m07_ready("B"), "an open remote window keeps the marked shelf even with room")
+	EconomyManager.v22_m07_done()
+	expect(EconomyManager.v22_m07_shelf == "" and not EconomyManager.v22_m07_ready("A"), "closing the remote window consumes it")
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 

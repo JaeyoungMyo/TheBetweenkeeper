@@ -1,4 +1,5 @@
 # ITEM-ASSET-01-STEP05-R01: 신규 카테고리와 긴급 요청 · 영구 스킬 · 런 증강 연계 검수.
+# 증강 기대값은 증강 V2.2 최신 사양 (0.43.0, AUGMENT-BALANCE-01) 이다 (STEP06 P01 갱신).
 # 실제 게임 씬 · 실제 입고 함수 · 실제 요청 생성 (전투 시작 → 조우) · 포탈 전달 경로를 쓴다.
 # AUDIT=1 이면 항목별 기대값 · 실제값을 "R01|ID|기대|실제|판정" 줄로 찍는다 (보고서용)
 extends TestBase
@@ -105,10 +106,25 @@ func _in_bag(items: Array) -> int:
 	return items.filter(func(i: ItemInstance) -> bool: return i.state == ItemInstance.State.CARRIED).size()
 
 
+## 실제 마법 (같은 아이템 찾기) 을 n 번 성공시킨다. 빈손이면 발동하지 않으므로 잠깐 물건을 든다
+func _cast_magic(n: int) -> void:
+	var levels: Dictionary = MetaService.levels
+	MetaService.levels = levels.merged({"find_same": 1})
+	var held := _bag("potion_hp_l")
+	for i in n:
+		room._find_cd = 0.0
+		room.use_active_skill("find_same")
+	room._clear_find_highlight()
+	ItemManager.carried_ids.erase(held.instance_id)
+	ItemManager.items.erase(held.instance_id)
+	MetaService.levels = levels
+
+
 ## 실제 입고 함수로 창고를 채우고, 전투 시작 → 조우 (실제 경로) 로 일반 요청을 낸다
 func _natural_request(no: int, seed_value: int) -> void:
 	_fresh()
 	seed(seed_value)
+	room._magic_rng.seed = seed_value  # 주문서 추첨도 고정해 매번 같은 결과가 나오게 한다
 	DungeonManager.rng.seed = seed_value
 	DungeonManager.start_dungeon(no)
 	for i in 3:
@@ -157,7 +173,10 @@ func test_natural_boss_requests_use_only_provided_categories() -> void:
 		var cats := DungeonTable.categories_for(no)
 		var got := {}
 		var bad := []
-		for t in 40:
+		# 보스 요청은 회복약만인 때가 많다. 40번 뒤에도 안 나온 분류가 있으면 나올 때까지 (최대 300번) 더 낸다
+		for t in 300:
+			if t >= 40 and cats.filter(func(c: String) -> bool: return c in QuestRules.QUEST_CATEGORIES).all(func(c: String) -> bool: return got.has(c)):
+				break
 			_natural_request(no, no * 5000 + t)
 			DungeonManager.start_dungeon(no)
 			DungeonManager.quests.quest = null
@@ -313,6 +332,8 @@ func test_same_kind_effects_in_every_category() -> void:
 		_check("AUG-O04-%s" % c, [2.0, 1.0], [room._shelf_mul(shelf, "store", a), room._shelf_mul(shelf, "store", b)])
 		_check("AUG-O05-%s" % c, 2.0, room._shelf_mul(shelf, "take", ""))
 		_on_shelf(a)
+		_check("AUG-O06-3-%s" % c, false, EconomyManager.v22_o06_ok(shelf.state, a))
+		_on_shelf(a)
 		_check("AUG-O06-%s" % c, [true, false], [EconomyManager.v22_o06_ok(shelf.state, a), EconomyManager.v22_o06_ok(shelf.state, b)])
 		_on_shelf(b)
 		_check("AUG-O05-O06-OFF-%s" % c, [1.0, false], [room._shelf_mul(shelf, "take", ""), EconomyManager.v22_o06_ok(shelf.state, a)])
@@ -321,20 +342,45 @@ func test_same_kind_effects_in_every_category() -> void:
 		_fresh({"O07": 1})
 		_on_shelf(a, 0, room.shelves[1])
 		_check("AUG-O07-%s" % c, [true, false], [not room._v22_o07_alt(_bag(a), shelf).is_empty(), not room._v22_o07_alt(_bag(b), shelf).is_empty()])
-		# A06 마법 도서관: 클릭한 품목만
+		# A06 마법 도서관: 5초 동안 클릭한 물건 1개씩 (같은 종류가 딸려 오지 않는다)
 		_fresh({"A06": 1})
-		EconomyManager.v22_a06_armed = true
-		set_a = [_spawn(a, Vector2(140, 0)), _spawn(a, Vector2(140, 0)), _spawn(a, Vector2(140, 0))]
+		EconomyManager.v22_timers["A06"] = EconomyManager.A06_SECONDS
+		set_a = [_spawn(a, Vector2(140, 0)), _spawn(a, Vector2(140, 0))]
 		set_b = [_spawn(b, Vector2(140, 0))]
 		room._click_pick(set_a[0])
-		_check("AUG-A06-%s" % c, [3, 0, false], [_in_bag(set_a), _in_bag(set_b), EconomyManager.v22_a06_armed])
-		# A07 아공간 공명: 같은 품목 선반만 찾아간다
+		_check("AUG-A06-%s" % c, [1, 0, true], [_in_bag(set_a), _in_bag(set_b), EconomyManager.v22_a06_frac() > 0.0])
+		# A07 아공간 공명: 5번째 마법에서 바닥 물건을 같은 품목이 든 선반으로만
 		_fresh({"A07": 1})
-		EconomyManager.v22_a07_charge = true
+		_on_shelf(a)
+		set_a = [_spawn(a, Vector2(140, 0)), _spawn(a, Vector2(140, 0))]
+		set_b = [_spawn(b, Vector2(140, 0))]
+		_cast_magic(4)
+		var early := shelf.state.total_items()
+		_cast_magic(1)
+		_check("AUG-A07-%s" % c, [1, 3, ItemInstance.State.INCOMING], [early, shelf.state.total_items(), set_b[0].state])
+		# A05 마법진 각인: 8번째 신규 보관에서 그 선반에 있는 품목만 (거리 제한 없음)
+		_fresh({"A05": 1})
+		set_a = [_spawn(a, Vector2(140, 0)), _spawn(a, Vector2(140, 0))]
+		set_b = [_spawn(b, Vector2(140, 0))]
+		EconomyManager.v22_a05_progress = 6
+		_store(_bag(a))
+		early = shelf.state.total_items()
+		_store(_bag(a))
+		_check("AUG-A05-%s" % c, [1, 4, ItemInstance.State.INCOMING], [early, shelf.state.total_items(), set_b[0].state])
+		# D04 정시 배송 · C07 하역장: 같은 품목이 이미 있는 선반에만
+		_fresh({"D04": 1})
+		_on_shelf(a, 0, room.shelves[1])
+		set_a = [_bag(a), _bag(a)]
+		set_b = [_bag(b)]
+		room.v22_sort_bag()
+		_check("AUG-D04-%s" % c, [3, 1], [room.shelves[1].state.total_items(), _in_bag(set_b)])
+		_fresh({"C07": 1})
+		_on_shelf(a, 0, room.shelves[1])
+		ItemManager.bag_size = 4
 		set_a = [_bag(a), _bag(a), _bag(a)]
 		set_b = [_bag(b)]
 		_store(set_a[0])
-		_check("AUG-A07-%s" % c, [3, 0, 1, false], [shelf.state.total_items(), _in_bag(set_a), _in_bag(set_b), EconomyManager.v22_a07_charge])
+		_check("AUG-C07-%s" % c, [1, 3, 1], [shelf.state.total_items(), room.shelves[1].state.total_items(), _in_bag(set_b)])
 		# 스킬: 같은 아이템 찾기
 		_fresh()
 		_bag(a)
@@ -367,7 +413,12 @@ func test_request_effects_in_every_requestable_category() -> void:
 			_fresh({"D02": 1})
 			_bag(id)
 			_quest(kind)
-			_check("AUG-D02-COVER-%s" % tag, hit, DungeonManager._carried_covers_quest())
+			_check("AUG-D02-%s" % tag, [ItemInstance.State.SOLD if hit else ItemInstance.State.CARRIED, not hit], [ItemManager.items.values()[-1].state, DungeonManager.quests.is_active()])
+			_fresh({"D07": 1})
+			EconomyManager.v22_d07_streak = 2
+			var on_shelf := _on_shelf(id)
+			_quest(kind)
+			_check("AUG-D07-%s" % tag, [ItemInstance.State.SOLD if hit else ItemInstance.State.STORED, not hit], [on_shelf.state, DungeonManager.quests.is_active()])
 			_fresh({"D05": 1, "R03": 1})
 			var held := _bag(id)
 			_check("AUG-D05-IDLE-%s" % tag, false, EconomyManager.v22_d05_active())
@@ -408,8 +459,7 @@ func test_category_neutral_extras_take_mixed_items_but_never_scrolls() -> void:
 	var arm := {
 		"O02": [2, func() -> void: EconomyManager.v22_o02_charge = true],
 		"A02": [3, func() -> void: EconomyManager.v22_a02_charge = true],
-		"D02": [3, func() -> void: EconomyManager.v22_d02_charge = 3],
-		"D07": [6, func() -> void: EconomyManager.v22_d07_pick = 6],
+		"D03": [8, func() -> void: EconomyManager.v22_d03_ready = true],
 		"M04": [2, func() -> void: EconomyManager.v22_walk_sec = 0.5],
 		"M06": [5, func() -> void: EconomyManager.v22_record_path(room.player.position, 0.1)],
 		"R02": [3, func() -> void: pass],
@@ -424,35 +474,38 @@ func test_category_neutral_extras_take_mixed_items_but_never_scrolls() -> void:
 		(arm[id][1] as Callable).call()
 		room._click_pick(first)
 		_check("AUG-%s-MIX" % id, [1 + arm[id][0], ItemInstance.State.INCOMING, 1], [ItemManager.carried_ids.size(), scroll.state, EconomyManager.v22_counts["pick"]])
-	var store_arm := {
-		"D04": [4, func() -> void: EconomyManager.v22_d04_charge = 4],
-		"D07": [6, func() -> void: EconomyManager.v22_d07_store = 6],
-		"C07": [7, func() -> void: ItemManager.bag_size = 8],
-		"R04": [3, func() -> void: pass],
-		"R05": [3, func() -> void: pass],
-	}
-	for id: String in store_arm:
+	# C07: 다른 두 선반에 있는 품목을 나눠 넣는다 (직접 보관은 1회로만 센다)
+	_fresh({"C07": 1})
+	var kinds: Array = PAIRS.values().map(func(p: Array) -> String: return p[0])
+	ItemManager.bag_size = 7
+	var held: Array = []
+	for i in 7:
+		held.append(_bag(kinds[i]))
+		if i > 0:
+			_on_shelf(kinds[i], (i - 1) % 3, room.shelves[1 + (i - 1) / 3])
+	_store(held[0])
+	_check("AUG-C07-MIX", [0, 1, 6, 6, 1], [ItemManager.carried_ids.size(), shelf.state.total_items(), room.shelves[1].state.total_items(), room.shelves[2].state.total_items(), EconomyManager.v22_counts["store"]])
+	# R04: 떨어진 물건 가운데 가까운 5개만 보자기로
+	_fresh({"R04": 1})
+	var fallen: Array = kinds.map(func(id: String) -> Array: return [_spawn(id), Vector2.ZERO])
+	room.v22_r04_rescue(fallen)
+	_check("AUG-R04-MIX", [5, 0], [ItemManager.carried_ids.size(), EconomyManager.v22_counts["pick"]])
+	# A05 · A07: 선반에 있는 품목 3종만, 주문서 제외
+	for id: String in ["A05", "A07"]:
 		_fresh({id: 1})
-		if id == "R05":
-			for i in ceili(DungeonManager.floor_limit() * 0.7):
-				_spawn("herb", Vector2(200, 0))
-		var held: Array = []
-		for c: String in PAIRS:
-			held.append(_bag(PAIRS[c][0]))
-			held[-1].incident_id = 1
-		(store_arm[id][1] as Callable).call()
-		_store(held[0])
-		_check("AUG-%s-STORE-MIX" % id, [7 - store_arm[id][0], 1], [ItemManager.carried_ids.size(), EconomyManager.v22_counts["store"]])
-	# A05 마법진 각인: 선반 둘레 바닥 물건 3개, 주문서 제외
-	_fresh({"A05": 1})
-	EconomyManager.v22_a05_armed = true
-	var put := _bag("herb")
-	var near := Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y + 12.0)
-	var s2: ItemInstance = room.add_item(_data("scroll"), near)
-	for c: String in PAIRS:
-		room.add_item(_data(PAIRS[c][0]), near)
-	_store(put)
-	_check("AUG-A05-MIX", [4, ItemInstance.State.INCOMING], [shelf.state.total_items(), s2.state])
+		_on_shelf("traveler_bread", 1)
+		_on_shelf("copper_ore", 2)
+		if id == "A07":
+			_on_shelf("herb", 0)
+		var scroll := _spawn("scroll")
+		for k: String in kinds:
+			_spawn(k, Vector2(140, 0))
+		if id == "A05":
+			EconomyManager.v22_a05_progress = 7
+			_store(_bag("herb"))
+		else:
+			_cast_magic(5)
+		_check("AUG-%s-MIX" % id, [6, ItemInstance.State.INCOMING], [shelf.state.total_items(), scroll.state])
 	_teardown()
 
 
@@ -491,25 +544,28 @@ func test_auto_skills_cover_every_category() -> void:
 func test_stacked_effects_neither_repeat_nor_drop() -> void:
 	_setup()
 	for c: String in PAIRS:
-		_fresh({"C01": 1, "O02": 1, "A02": 1, "M04": 1, "D02": 1})
+		_fresh({"C01": 1, "O02": 1, "A02": 1, "M04": 1})
 		EconomyManager.v22_o02_charge = true
 		EconomyManager.v22_a02_charge = true
-		EconomyManager.v22_d02_charge = 3
 		EconomyManager.v22_walk_sec = 0.5
 		var first := _spawn(PAIRS[c][0])
 		for i in 14:
 			_spawn(PAIRS[c][0])
 		room._click_pick(first)
-		_check("MIX-PICK-%s" % c, [12, 1, false, false, 0], [ItemManager.carried_ids.size(), EconomyManager.v22_counts["pick"], EconomyManager.v22_o02_charge, EconomyManager.v22_a02_charge, EconomyManager.v22_d02_charge])
-		_fresh({"C05": 1, "D04": 1, "A07": 1})
-		EconomyManager.v22_d04_charge = 4
-		EconomyManager.v22_a07_charge = true
+		# 직접 1 + O02 2 + A02 3 + C01 1 + M04 2
+		_check("MIX-PICK-%s" % c, [9, 1, false, false], [ItemManager.carried_ids.size(), EconomyManager.v22_counts["pick"], EconomyManager.v22_o02_charge, EconomyManager.v22_a02_charge])
+		_fresh({"C05": 1, "A05": 1, "C07": 1})
+		ItemManager.bag_size = CarryRules.MAX_BAG
+		_on_shelf(PAIRS[c][0], 0, room.shelves[1])
+		for i in 3:
+			_spawn(PAIRS[c][0], Vector2(140, 0))
+		EconomyManager.v22_a05_progress = 7
 		var held: Array = []
-		for i in 15:  # 가방 상한 (CarryRules.MAX_BAG)
+		for i in CarryRules.MAX_BAG:
 			held.append(_bag(PAIRS[c][0]))
 		_store(held[0])
-		# 원 적재 1 + C05 4 + D04 4 = 9 (칸 0 가득, 칸 1 에 3), A07 은 같은 품목 칸의 남은 자리 3 만 채운다
-		_check("MIX-STORE-%s" % c, [12, 1, 0, false], [shelf.state.total_items(), EconomyManager.v22_counts["store"], EconomyManager.v22_d04_charge, EconomyManager.v22_a07_charge])
+		# 이 선반: 직접 1 + C05 4 + A05 바닥 3. C07: 다른 선반에 최대 8개
+		_check("MIX-STORE-%s" % c, [8, 9, 2, 1, 0], [shelf.state.total_items(), room.shelves[1].state.total_items(), ItemManager.carried_ids.size(), EconomyManager.v22_counts["store"], EconomyManager.v22_a05_progress])
 	# O01 + O04 + C03 은 더하지 않고 큰 값만 (기존 정책)
 	_fresh({"O01": 1, "O04": 1, "C03": 1})
 	_on_shelf("copper_ring")
@@ -638,15 +694,14 @@ func test_auto_skills_leave_requested_items_alone() -> void:
 	_teardown()
 
 
-## 추가 줍기 증강 7종: 요청 물건은 건너뛰고 충전을 아끼며, 요청이 끝나면 줍고 한 번만 소모한다
+## 추가 줍기 증강 6종 (O02 · A02 · D03 · M04 · M06 · R02): 요청 물건은 건너뛰고 충전을 아끼며, 요청이 끝나면 줍고 한 번만 소모한다
 func test_extra_pick_augments_leave_requested_items_alone() -> void:
 	_setup()
 	var E := EconomyManager
 	var arm := {
 		"O02": [func() -> void: E.v22_o02_charge = true, func() -> bool: return E.v22_o02_charge],
 		"A02": [func() -> void: E.v22_a02_charge = true, func() -> bool: return E.v22_a02_charge],
-		"D02": [func() -> void: E.v22_d02_charge = 3, func() -> bool: return E.v22_d02_charge > 0],
-		"D07": [func() -> void: E.v22_d07_pick = 6, func() -> bool: return E.v22_d07_pick > 0],
+		"D03": [func() -> void: E.v22_d03_ready = true, func() -> bool: return E.v22_d03_ready],
 		"M04": [func() -> void: E.v22_walk_sec = 0.5, Callable()],
 		"M06": [func() -> void: E.v22_record_path(room.player.position, 0.1), Callable()],
 		"R02": [func() -> void: pass, Callable()],
@@ -685,56 +740,59 @@ func test_extra_pick_augments_leave_requested_items_alone() -> void:
 	_teardown()
 
 
-## A05 (선반 둘레 정리) · A06 (원격 줍기): 같은 보호 규칙, 요청 물건만 있으면 충전 유지
-func test_shelf_and_remote_augments_leave_requested_items_alone() -> void:
+## A05 · A07 (자동 보관) · R04 (낙하 회수) 는 요청 물건을 건드리지 않고, A06 (원격 줍기) 은 직접 고른 것이라 요청 물건도 줍는다 (최신 사양)
+func test_shelf_and_remote_augments_follow_their_own_protection_rule() -> void:
 	_setup()
 	var E := EconomyManager
-	var near := Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y + 12.0)
 	var cases := _protect_cases()
+	var far := Vector2(-150, 0)
 	for c: String in cases:
-		var put_near := func(id: String) -> ItemInstance: return room.add_item(_data(id), near)
-		_fresh({"A05": 1})
-		E.v22_a05_armed = true
-		_quest(cases[c][0])
-		var kept: Array = cases[c][1].map(put_near)
-		_store(_bag("cactus"))
-		var only := [_all_on(kept, ItemInstance.State.INCOMING), E.v22_a05_armed]
-		var free: ItemInstance = put_near.call("herb")
-		_store(_bag("cactus"))
-		_check("AUG-A05-PROT-%s" % c, [[true, true], true, ItemInstance.State.STORED, false], [only, _all_on(kept, ItemInstance.State.INCOMING), free.state, E.v22_a05_armed])
-		DungeonManager.quests.fail_active()
-		E.v22_a05_armed = true
-		_store(_bag("cactus"))
-		_check("AUG-A05-END-%s" % c, [true, false], [_all_on(kept, ItemInstance.State.STORED), E.v22_a05_armed])
-		var far := Vector2(-150, 0)
+		var want: Array = cases[c][1]
+		for id: String in ["A05", "A07"]:
+			_fresh({id: 1})
+			for i in want.size():
+				_on_shelf(want[i], i + 1)
+			_quest(cases[c][0])
+			var asked: Array = want.map(func(k: String) -> ItemInstance: return _spawn(k, far))
+			var free := _spawn("herb", far)
+			_on_shelf("herb", 0)
+			var fire := func() -> void:
+				if id == "A05":
+					E.v22_a05_progress = 7
+					_store(_bag("herb"))
+				else:
+					_cast_magic(5)
+			fire.call()
+			_check("AUG-%s-PROT-%s" % [id, c], [true, ItemInstance.State.STORED], [_all_on(asked, ItemInstance.State.INCOMING), free.state])
+			DungeonManager.quests.fail_active()
+			fire.call()
+			_check("AUG-%s-END-%s" % [id, c], true, _all_on(asked, ItemInstance.State.STORED))
 		_fresh({"A06": 1})
-		E.v22_a06_armed = true
+		E.v22_timers["A06"] = E.A06_SECONDS
 		_quest(cases[c][0])
-		var asked: Array = [_spawn(cases[c][1][0], far), _spawn(cases[c][1][0], far)]
-		room._click_pick(asked[0])
-		only = [_all_on(asked, ItemInstance.State.INCOMING), E.v22_a06_armed]
-		var others: Array = [_spawn("herb", far), _spawn("herb", far)]
-		room._click_pick(others[0])
-		_check("AUG-A06-PROT-%s" % c, [[true, true], true, false], [only, _all_on(others, ItemInstance.State.CARRIED), E.v22_a06_armed])
-		DungeonManager.quests.fail_active()
-		E.v22_a06_armed = true
-		room._click_pick(asked[0])
-		_check("AUG-A06-END-%s" % c, [true, false], [_all_on(asked, ItemInstance.State.CARRIED), E.v22_a06_armed])
+		var picked := [_spawn(want[0], far), _spawn("herb", far)]
+		for it: ItemInstance in picked:
+			room._click_pick(it)
+		_check("AUG-A06-ASKED-%s" % c, true, _all_on(picked, ItemInstance.State.CARRIED))
+		_fresh({"R04": 1})
+		_quest(cases[c][0])
+		var down: Array = (want + ["herb"]).map(func(k: String) -> Array: return [_spawn(k), Vector2.ZERO])
+		room.v22_r04_rescue(down)
+		_check("AUG-R04-PROT-%s" % c, [1, ItemInstance.State.CARRIED], [ItemManager.carried_ids.size(), down[-1][0].state])
 		# 영구 스킬과 추가 줍기 증강을 함께: 요청 물건은 아무도 건드리지 않고, 나머지는 정해진 합만큼
-		_fresh({"O02": 1, "A02": 1, "M04": 1, "D02": 1})
+		_fresh({"O02": 1, "A02": 1, "M04": 1})
 		MetaService.levels = {"auto_pick": 1, "temp_store": 1}
 		_quest(cases[c][0])
 		E.v22_o02_charge = true
 		E.v22_a02_charge = true
-		E.v22_d02_charge = 3
 		E.v22_walk_sec = 0.5
-		kept = cases[c][1].map(func(id: String) -> ItemInstance: return _spawn(id))
+		var kept: Array = want.map(func(id: String) -> ItemInstance: return _spawn(id))
 		for i in 20:
 			_spawn("herb")
 		var auto := room.auto_pick()
 		room._click_pick(_spawn("cactus"))
 		DungeonManager.try_temp_store()
-		_check("MIX-PROT-%s" % c, [true, mini(auto + 11, CarryRules.MAX_BAG), 5, 1], [_all_on(kept, ItemInstance.State.INCOMING), ItemManager.carried_ids.size(), DungeonManager.temp_ids.size(), E.v22_counts["pick"]])
+		_check("MIX-PROT-%s" % c, [true, mini(auto + 8, CarryRules.MAX_BAG), 5, 1], [_all_on(kept, ItemInstance.State.INCOMING), ItemManager.carried_ids.size(), DungeonManager.temp_ids.size(), E.v22_counts["pick"]])
 		MetaService.levels = {}
 	_teardown()
 
