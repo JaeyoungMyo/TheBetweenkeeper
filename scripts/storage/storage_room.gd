@@ -19,6 +19,10 @@ const FLY_SECONDS := 0.3  # 줍기 · 넣기 · 꺼내기 날아가는 시간
 var player: PlayerController
 ## 아공간 월드 (바닥 · 벽 · 선반 · 아이템 · 관리인). 야간 밝기는 이 노드에만 건다 (HUD · 용사 패널 · 말풍선은 밖에 둔다)
 var world: Node2D
+## 조명 층 (CAMP-ATMOSPHERE-01 STEP02): 월드 바로 위, 밝기 곱셈 밖. 덧셈 블렌드 조명만 둔다. 세기는 휴식 진행률을 따른다
+var light_layer: Node2D
+var _player_light: Sprite2D
+var _shelf_lights: Array[Sprite2D] = []
 var growth: GrowthUi
 ## 마지막으로 다가간 선반
 var shelf: StorageFacility
@@ -60,6 +64,13 @@ func _ready() -> void:
 	world = Node2D.new()
 	world.name = "World"
 	add_child(world)
+	light_layer = Node2D.new()
+	light_layer.name = "NightLights"
+	light_layer.visible = false
+	add_child(light_layer)
+	_player_light = NightLights.make_sprite(NightDim.PLAYER_STRENGTH)
+	NightLights.set_circle(_player_light, NightDim.player_radius(WorldView.zoom()))
+	light_layer.add_child(_player_light)
 	_build_room()
 	_setup_trial_camera()
 	ItemManager.floor_bounds = WorldView.play_floor()
@@ -271,6 +282,7 @@ func add_shelf() -> void:
 	s.facility_id = "shelf_%d" % (shelves.size() + 1)
 	s.position = WorldView.shelf_positions()[shelves.size()]
 	world.add_child(s)
+	_add_shelf_light(s)
 	# 칸 스킬: 선반당 시작 칸을 늘린다 (최대 6칸)
 	for k in mini(skill_slots(), 6 - s.state.slot_count):
 		s.state.add_slot()
@@ -533,6 +545,7 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	_follow_lights()
 	_keeper_tick()
 	if last_request != null and last_request.active:
 		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
@@ -1774,12 +1787,30 @@ func _on_capacity_changed(_capacity: int) -> void:
 ## 야간 밝기 (CAMP-ATMOSPHERE-01): 휴식 진행률 0~1 을 월드에만 건다. 0 이면 기본 밝기 (흰색)
 ## 바뀔 때만 월드 색을 고치고, 테두리 보정 (NightDim.lift) 을 위해 외곽선을 다시 그린다
 func set_night_progress(progress: float) -> void:
+	var level := NightDim.level(progress)
+	# 조명은 어두움 세기만큼 켜진다 (밤이 아니면 층 자체를 끈다)
+	light_layer.visible = level > 0.0
+	light_layer.modulate = Color(1, 1, 1, level)
 	var c := NightDim.color_for(progress)
 	if c.is_equal_approx(world.modulate):
 		return
 	world.modulate = c
 	NightDim.current = c
 	get_tree().call_group("night_outline", "queue_redraw")
+
+
+## 관리인 조명을 관리인 위치에 붙인다 (이동 · 대시 중에도 매 프레임)
+func _follow_lights() -> void:
+	if player != null and _player_light != null:
+		_player_light.position = player.position
+
+
+## 선반 고정 조명 (활성 선반마다 하나). 선반 몸통 범위 + 외곽 추가 범위
+func _add_shelf_light(s: StorageFacility) -> void:
+	var l := NightLights.make_sprite(NightDim.SHELF_STRENGTH)
+	NightLights.set_rect(l, s.bounds(), NightDim.shelf_margin(WorldView.zoom()))
+	light_layer.add_child(l)
+	_shelf_lights.append(l)
 
 
 ## D안 카메라. 월드 논리 크기는 맵 영역 ÷ 배율 (WorldView.room) 이고, 카메라 배율로 화면 맵 영역 (24,24 · 1232 x 488) 에 맞춘다.

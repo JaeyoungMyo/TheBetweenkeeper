@@ -1440,7 +1440,8 @@ func _build_hud() -> void:
 func _build_sleep() -> void:
 	# 전체 화면 어둡기 (검은색 0.5). 클릭은 통과시킨다
 	_sleep = ColorRect.new()
-	_sleep.color = Color(0, 0, 0, 0.5)
+	# CAMP-ATMOSPHERE-01 STEP02: 기존 휴식 어둡게 깔기 (50%) 는 야간 밝기 (NightDim) 와 겹치므로 끈다. 노드와 visible 은 패널 표시에 그대로 쓴다
+	_sleep.color = Color(0, 0, 0, 0.0)
 	_sleep.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sleep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep.visible = false

@@ -65,3 +65,26 @@ func test_lift_is_identity_without_dim() -> void:
 	NightDim.current = Color.WHITE
 	expect(NightDim.lift(Color(0.3, 1.0, 0.35)).is_equal_approx(Color(0.3, 1.0, 0.35)), "no dim: outline color unchanged")
 	NightDim.current = saved
+
+
+func test_light_default_is_r2_and_radius_scales_with_zoom() -> void:
+	expect(NightDim.DEFAULT_LIGHT == "R2", "temporary default light range is R2")
+	expect(NightDim.LIGHT_RANGES.keys().size() == 3, "three light range presets (R1, R2, R3)")
+	var r := NightDim.player_radius(1.35)
+	expect(is_equal_approx(r * 1.35, NightDim.LIGHT_RANGES[NightDim.light_key()]["player"]), "player radius converts screen px to world with zoom")
+	expect(NightDim.LIGHT_RANGES["R1"]["player"] < NightDim.LIGHT_RANGES["R2"]["player"], "R1 radius is smaller than R2")
+	expect(NightDim.LIGHT_RANGES["R2"]["player"] < NightDim.LIGHT_RANGES["R3"]["player"], "R3 radius is larger than R2")
+
+
+func test_light_sprite_scale_covers_requested_radius() -> void:
+	var s := NightLights.make_sprite(0.3)
+	NightLights.set_circle(s, 100.0)
+	expect(is_equal_approx(s.scale.x * NightLights.HALF, 100.0), "circle sprite reaches the requested radius")
+	NightLights.set_rect(s, Rect2(0, 0, 96, 85), 20.0)
+	expect(is_equal_approx(s.scale.x * NightLights.HALF * 2.0, 136.0), "shelf rect width is shelf width plus both margins")
+	expect(is_equal_approx(s.scale.y * NightLights.HALF * 2.0, 125.0), "shelf rect height is shelf height plus both margins")
+	s.free()
+
+
+func test_light_strength_is_low_enough_to_avoid_blowout() -> void:
+	expect(NightDim.PLAYER_STRENGTH + NightDim.SHELF_STRENGTH <= 0.7, "overlapping lights stay below full brightness")

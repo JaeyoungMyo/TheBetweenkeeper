@@ -18,6 +18,21 @@ const MAX_ALLOWED_DARK := 0.9
 ## 지금 월드에 걸린 곱셈색 (테두리 보정용). StorageRoom 이 바꾼다
 static var current := Color.WHITE
 
+## 조명 범위 (CAMP-ATMOSPHERE-01 STEP02). 값은 1280x720 화면 기준 px. 월드 단위로는 WorldView.zoom() 으로 나눈다
+## 관리인 반경 (player) 과 선반 외곽 추가 범위 (shelf, 선반 몸통 바깥으로 더 넓히는 길이)
+const LIGHT_RANGES := {
+	"R1": {"player": 90.0, "shelf": 15.0},
+	"R2": {"player": 130.0, "shelf": 30.0},
+	"R3": {"player": 180.0, "shelf": 50.0},
+}
+## 임시 기본 조명 범위 (최종 승인값 아님). 실행 인자 --light-range=R1|R2|R3 로 바꾼다
+const DEFAULT_LIGHT := "R2"
+const ARG_LIGHT := "--light-range="
+## 조명 색 (은은한 따뜻한 빛) 과 세기 (관리인 · 선반). 중첩 시 과하게 밝아지지 않게 낮게 둔다
+const LIGHT_COLOR := Color(1.0, 0.82, 0.55)
+const PLAYER_STRENGTH := 0.34
+const SHELF_STRENGTH := 0.28
+
 
 ## 실행 인자 값이 있으면 그 값, 없으면 임시 기본값
 static func max_dark() -> float:
@@ -42,6 +57,26 @@ static func color_for(progress: float, dark := -1.0) -> Color:
 	var d := max_dark() if dark < 0.0 else clampf(dark, 0.0, MAX_ALLOWED_DARK)
 	var full := Color(TINT.r * (1.0 - d), TINT.g * (1.0 - d), TINT.b * (1.0 - d), 1.0)
 	return Color.WHITE.lerp(full, level(progress))
+
+
+## 조명 범위 키 (R1/R2/R3). 잘못된 값이면 기본값
+static func light_key() -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(ARG_LIGHT):
+			var k := a.substr(ARG_LIGHT.length()).to_upper()
+			if LIGHT_RANGES.has(k):
+				return k
+	return DEFAULT_LIGHT
+
+
+## 관리인 반경 (월드 단위). 화면 px 를 현재 배율로 나눈다
+static func player_radius(zoom: float) -> float:
+	return float(LIGHT_RANGES[light_key()]["player"]) / zoom
+
+
+## 선반 외곽 추가 범위 (월드 단위)
+static func shelf_margin(zoom: float) -> float:
+	return float(LIGHT_RANGES[light_key()]["shelf"]) / zoom
 
 
 ## 테두리 보정: 월드가 곱해지는 만큼 미리 나눠, 찾기 · 긴급 요청 외곽선은 밝기 변화에서 빠진다

@@ -140,3 +140,12 @@
 | 바닥 셰이더 (들어온 색 곱) | `shaders/storage_floor.gdshader` |
 | 찾기 · 긴급 요청 외곽선 보정 | `item_view.gd` `_draw`, `storage_facility.gd` `_draw_find_outlines` (그룹 `night_outline`) |
 | 검수 캡처 | `tools/capture_night.gd` |
+
+## 아공간 야간 조명 (CAMP-ATMOSPHERE-01 STEP02, 0.40.0)
+| 항목 | 위치 |
+|---|---|
+| 조명 범위 R1/R2/R3 (화면 px 1280x720 기준) · 임시 기본 R2 · `--light-range=` · 조명 세기 | `scripts/storage/night_dim.gd` (`LIGHT_RANGES`, `DEFAULT_LIGHT`, `PLAYER_STRENGTH`, `SHELF_STRENGTH`) |
+| 그라데이션 텍스처 · 덧셈 블렌드 스프라이트 · 원형 · 사각형(선반) 배치 | `scripts/storage/night_lights.gd` (`NightLights`) |
+| 조명 층 `light_layer` (월드 위, 밝기 곱셈 밖), 관리인 조명 추종 `_follow_lights`, 선반 조명 `_add_shelf_light`, 세기 = 어두움 세기 | `scripts/storage/storage_room.gd` |
+| 기존 휴식 어둡게 깔기 (50%) 는 투명 처리 (야간 밝기와 중복 제거) | `scripts/ui_dungeon/dungeon_ui.gd` `_build_sleep` |
+| 검수 캡처 (조명 비교 배치, 강제 휴식 종료 `--rest-end`) | `tools/capture_night.gd` |
