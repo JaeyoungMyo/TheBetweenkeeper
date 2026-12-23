@@ -8,7 +8,7 @@
 
 **STEP 05 H02 「최고의 파트너」 · CUT03 「기다리고 있던 손」 제작 지시서 전달 단계**
 
-아트 디렉터는 CUT02의 병·끈과 [H01 CUT03](art/ending/h01/cut_03.png)의 용사 외형을 대조한다. 대표가 CUT03을 승인한 뒤에만 CUT04를 진행한다.
+아트 디렉터는 CUT02의 병·끈과 [H01 CUT03](../../assets/art/illustrations/ending/h01/cut_03.png)의 용사 외형을 대조한다. 대표가 CUT03을 승인한 뒤에만 CUT04를 진행한다.
 
 |STEP|신규 승인|아트 브랜치 등록|판정|
 |---|---:|---:|---|
@@ -59,12 +59,12 @@ H02 목표는 4컷 연속성 검수와 납품이다. STEP 06~13은 선행 제작
 | 확인한 파일 | 참고 용도 |
 | --- | --- |
 | player_sheet.png (삭제, 정보만 보존: 구형 관리인 시트) | 관리인 기본 외형 및 픽셀 아트 |
-| [guide.png](art/cat_guide/guide.png) | 치비 외형 |
+| [guide.png](../../assets/art/characters/keeper/guide/guide.png) | 치비 외형 |
 | [main_bg.png](art/main_bg/main_bg.png) | 기존 배경 참고 |
-| [n00/cut_01.png](art/ending/n00/cut_01.png) | 엔딩 화풍, 용사, N00 CUT01 (일반·특별 공용, 2026-12-17 이동) |
-| [n00/cut_02_special.png](art/ending/n00/cut_02_special.png) | N00 특별판 CUT02, 가이드 노출 (2026-12-17 이동) |
+| [n00/cut_01.png](../../assets/art/illustrations/ending/n00/cut_01.png) | 엔딩 화풍, 용사, N00 CUT01 (일반·특별 공용, 2026-12-17 이동) |
+| [n00/cut_02_special.png](../../assets/art/illustrations/ending/n00/cut_02_special.png) | N00 특별판 CUT02, 가이드 노출 (2026-12-17 이동) |
 | (삭제) cut_3.png | 미사용 확인 후 2026-12-17 삭제. 공용 CUT03 은 n00/cut_03.png |
-| [n00/cut_04_special.png](art/ending/n00/cut_04_special.png) | N00 특별판 CUT04, 가이드 노출 (2026-12-17 이동) |
+| [n00/cut_04_special.png](../../assets/art/illustrations/ending/n00/cut_04_special.png) | N00 특별판 CUT04, 가이드 노출 (2026-12-17 이동) |
 
 **플레이어 — 관리인.** 통통하고 둥근 고양이. 밀크티색 갈색 털, 크림색 입 주변, 짧은 다리, 진한 갈색 꼬리 끝, 청보라색 눈동자, 보라색 목 리본. 갈색 가죽 등짐에는 양쪽 수납 가방과 위에 가로로 말린 침낭이 있다. 회색 줄무늬 고양이로 바꾸거나 고글·마법사 모자를 추가하지 않는다. 기존 체형과 색상을 유지한다.
 
@@ -101,7 +101,7 @@ STEP 01~04의 체크는 원화 승인·납품·아트 브랜치 등록까지를 
 
 ## 6. STEP 01 프롤로그 상세 계획
 
-[프롤로그 7장](art/prologue/) 승인·납품·등록 완료.
+[프롤로그 7장](../../assets/art/illustrations/prologue/) 승인·납품·등록 완료.
 
 모험가를 꿈꾸던 고양이 수인이 용사 파티 모집 공고를 보고 계약하지만, 실제 업무가 아공간 창고 관리인이라는 반전이다. 동경 → 기대 → 당황 → 코미디 순으로 진행한다. 약 28초를 목표로 첫 새 게임에서 재생하고, 건너뛰기와 도감 다시 보기를 지원할 예정이다. 로고 뒤 튜토리얼로 연결한다.
 
@@ -138,11 +138,11 @@ STEP 01~04의 체크는 원화 승인·납품·아트 브랜치 등록까지를 
 
 ## 7. STEP 02 — G00 살려줘냥!
 
-일반 바닥 한도 초과 게임오버에 쓰는 4컷 코믹 엔딩이다. 최초 획득 시 전체 4컷, 반복 게임오버 시 마지막 1컷, 도감 다시 보기 시 전체 4컷을 표시할 예정이다. [G00 4장](art/ending/g00/) 승인·납품·등록 완료.
+일반 바닥 한도 초과 게임오버에 쓰는 4컷 코믹 엔딩이다. 최초 획득 시 전체 4컷, 반복 게임오버 시 마지막 1컷, 도감 다시 보기 시 전체 4컷을 표시할 예정이다. [G00 4장](../../assets/art/illustrations/ending/g00/) 승인·납품·등록 완료.
 
 ## 8. STEP 03 — N00 퇴사합니다!
 
-[일반판 및 공용 원화 3장](art/ending/n00/) 승인·납품·등록 완료. 2026-12-17 정리: cut_1 → n00/cut_01.png, cut_2 → n00/cut_02_special.png, cut_4 → n00/cut_04_special.png, n00/cut_03_common.png → n00/cut_03.png 로 이동. cut_3.png 는 미사용 확인 후 삭제. 원화 내용은 변경하지 않았다.
+[일반판 및 공용 원화 3장](../../assets/art/illustrations/ending/n00/) 승인·납품·등록 완료. 2026-12-17 정리: cut_1 → n00/cut_01.png, cut_2 → n00/cut_02_special.png, cut_4 → n00/cut_04_special.png, n00/cut_03_common.png → n00/cut_03.png 로 이동. cut_3.png 는 미사용 확인 후 삭제. 원화 내용은 변경하지 않았다.
 
 | 컷 | 계획 |
 | --- | --- |
@@ -163,7 +163,7 @@ STEP 01~04의 체크는 원화 승인·납품·아트 브랜치 등록까지를 
 | 07 | H04 이제 저 필요 없죠? | 자동 적재 중심 |
 | 08 | H05 아공간의 비밀 | 기억 조각 수집 및 진엔딩의 간접 복선 |
 
-- [x] STEP 04 H01 — [4컷](art/ending/h01/) 승인·납품·등록 완료.
+- [x] STEP 04 H01 — [4컷](../../assets/art/illustrations/ending/h01/) 승인·납품·등록 완료.
 
 ### STEP 05 H02 · 콘티 승인
 

@@ -1653,9 +1653,9 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 - 판정: HUMAN_REQUIRED (위 항목 미검증)
 
 ### DEBUG-DUNGEON-01 실제 GUI 점검 (AGENT_PASS, 가상 화면 Xvfb · 실제 게임 루프)
-- 실행: `tools/isolated_run.sh xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s res://tools/debug_gui_check.gd -- --out=.docs/reports/aidlc/DEBUG-DUNGEON-01`
+- 실행: `tools/isolated_run.sh xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s res://tools/debug_gui_check.gd -- --out=.docs/reports/DEBUG-DUNGEON-01`
 - 결과 10/10 PASS: G01 기본 정지, G02 정지 6초 동안 전투·단계 변화 없음, G03 F1 열림, G04 메뉴 버튼으로 재개·자동 이벤트 켬, G05 ESC 닫힘, G06 전체 pause 없음, G07 재개 후 전투 시계 흐름, G08 '일반 입고' 버튼 → 아이템 증가, G09 '긴급 요청 발생' 버튼 → 요청 진행, G10 '요청 성공 연출 확인' → 요청 종료
-- 캡처: `.docs/reports/aidlc/DEBUG-DUNGEON-01/gui_*.png` (F1 메뉴는 01 게임 진행 · 02 아이템 및 요청 카테고리에 배치)
+- 캡처: `.docs/reports/DEBUG-DUNGEON-01/gui_*.png` (F1 메뉴는 01 게임 진행 · 02 아이템 및 요청 카테고리에 배치)
 - 자동 통합 테스트: `tests/integration/test_debug_dungeon_time.gd` 6개 PASS (T01 60초 정지, T03 입고, T04 요청 중복 차단·연출, T05 재개·자동 이벤트 게이트, T10 일반 던전 시계 정상)
 - 전체 자동 테스트: 854 tests, failed=0
 - 판정: T01 · T03 · T04 · T05 · T10 는 자동 + 가상 GUI 기준 PASS. 실제 PC 화면 (창 크기 · 입력 체감) 은 HUMAN_REQUIRED. T02 · T06 · T07 · T08 · T09 는 여전히 미수행.

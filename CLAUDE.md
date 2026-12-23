@@ -11,6 +11,7 @@
 - 신규 문서를 만들기 전에 기존 문서를 확인하고, 저장소 루트나 소스 코드 디렉토리에 업무 문서를 임의로 만들지 않는다.
 - 기능을 바꾸면 해당 문서도 같이 고쳐 구현과 문서를 맞춘다.
 - 예외 경로 (`CLAUDE.md`, `TEST.md`, 라이선스 고지 등) 는 `.docs/README.md` 의 유지 사유를 따른다.
+- 공통 정책 (공식 등록): QA 검증 정책 [`.docs/policies/QA-POLICY-01.md`](.docs/policies/QA-POLICY-01.md), 밸런스 합연산 정책 [`.docs/policies/BALANCE-POLICY-01.md`](.docs/policies/BALANCE-POLICY-01.md). 개발 · 검증 · 밸런스 작업에는 최신 승인 정책을 적용한다.
 
 ## 코드 작성 전 최신화 규칙
 
