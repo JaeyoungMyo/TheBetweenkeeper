@@ -147,7 +147,7 @@ static func restore(d: Dictionary) -> void:
 		ItemManager.items[item.instance_id] = item
 		max_id = maxi(max_id, item.instance_id)
 	var actions: Dictionary = d.get("v22_run", {})
-	for key in ["first_pick", "first_store"]:
+	for key in ["first_pick", "first_store", "stored_ever"]:
 		for id in actions.get(key, []):
 			max_id = maxi(max_id, int(id))
 	ItemManager._next_id = maxi(max_id + 1, int(d.get("next_item_id", 1)))

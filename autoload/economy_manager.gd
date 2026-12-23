@@ -161,9 +161,15 @@ func v22_store_range_mul() -> float:
 var v22_o02_charge := false
 
 
-## O02: 방금 item_id 를 보관해 선반이 가득 차지 않은 상태에서 가득 찬 상태가 됐다. 직접 보관한 적 있는 물건으로는 다시 충전하지 않는다
+## O02 전용: 선반에 보관된 적 있는 물건 (개별 ID, 직접 · 자동 구분 없음). 다른 증강의 직접 보관 집계 (v22_first_store) 와 별개다
+var v22_stored_ever := {}
+
+
+## 보관에 성공할 때마다 부른다. O02: 선반이 가득 차지 않은 상태에서 가득 찬 상태가 됐다. 보관된 적 있는 물건으로는 다시 충전하지 않는다
 func v22_on_shelf_filled(item_id: int, was_full: bool, state: FacilityState) -> void:
-	if not was_full and state.total_items() >= state.max_items() and not v22_first_store.has(item_id):
+	var again := v22_stored_ever.has(item_id) or v22_first_store.has(item_id)
+	v22_stored_ever[item_id] = true
+	if not again and not was_full and state.total_items() >= state.max_items():
 		v22_on_shelves_full()
 
 
@@ -596,6 +602,7 @@ func _v22_reset_run_state() -> void:
 	v22_timers.erase("A03")
 	v22_first_pick = {}
 	v22_first_store = {}
+	v22_stored_ever = {}
 	v22_new_store = false
 	v22_a05_progress = 0
 	v22_a05_fire = false
@@ -622,7 +629,7 @@ func _v22_reset_run_state() -> void:
 
 func v22_run_to_dict() -> Dictionary:
 	return {
-		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(),
+		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(), "stored_ever": v22_stored_ever.keys(),
 		"a01_progress": v22_a01_progress, "a01_bonus": v22_a01_bonus,
 		"a03_progress": v22_a03_progress, "a03_left": v22_timers.get("A03", 0.0),
 		"a05_progress": v22_a05_progress,
@@ -646,6 +653,12 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_first_store = {}
 	for id in d.get("first_store", []):
 		v22_first_store[int(id)] = true
+	v22_stored_ever = {}
+	for id in d.get("stored_ever", []):
+		v22_stored_ever[int(id)] = true
+	for it: ItemInstance in ItemManager.items.values():
+		if it.state == ItemInstance.State.STORED:
+			v22_stored_ever[it.instance_id] = true  # 이력이 없는 옛 저장: 선반에 있는 물건은 보관된 적이 있다
 	v22_a01_progress = int(d.get("a01_progress", 0))
 	v22_a01_bonus = int(d.get("a01_bonus", 0))
 	v22_a03_progress = int(d.get("a03_progress", 0))
