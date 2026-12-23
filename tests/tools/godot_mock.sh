@@ -8,6 +8,7 @@ case "$*" in
   *run_tests.gd*) stage=general ;;
   *run_save_safety.gd*) stage=ss ;;
   *restart_probe.gd*) stage=probe ;;
+  *chain_probe.gd*) stage=chain ;;
 esac
 mode_of() { if [ "$1" = general ]; then echo "${MOCK_GENERAL:-ok}"; else echo "${MOCK_SS:-ok}"; fi; }
 case "$stage" in
@@ -23,5 +24,6 @@ case "$stage" in
     esac ;;
   probe)
     mode="${@: -2:1}"; echo "PROBE_OK ${mode%_*}"; exit 0 ;;
+  chain) echo "PROBE_DONE tests=20 failed=0"; exit 0 ;;
   *) echo "unknown stage"; exit 9 ;;
 esac
