@@ -75,22 +75,22 @@ func _run() -> void:
 	room._click_pick(clickset[0])
 	_record("R02",I.carried_ids.size()==4 and E.v22_counts["pick"]==1)
 	_fresh({"A03":1,"M04":1})
-	E.v22_a03_armed = true
+	E.v22_timers["A03"] = 1.0
 	var far := _spawn(1,Vector2(170,0))
 	room._click_pick(far[0])
-	_record("A03_fail_keeps_charge", E.v22_a03_armed and I.carried_ids.is_empty())
+	_record("A03_fail_keeps_charge", E.v22_timers["A03"] == 1.0 and I.carried_ids.is_empty())
 	var r: float = room.player.position.distance_to(far[0].world_position)
 	var auto_got: int = room.auto_pick()
-	_record("auto_pick_distance_source",auto_got == 1 and E.v22_a03_armed and E.v22_counts["pick"]==0, "legacy auto pickup global dist=%.1f" % r)
+	_record("auto_pick_distance_source",auto_got == 1 and E.v22_timers["A03"] == 1.0 and E.v22_counts["pick"]==0, "legacy auto pickup global dist=%.1f" % r)
 	var nearby := _spawn(1)
 	room._click_pick(nearby[0])
-	_record("A03_success_spends",not E.v22_a03_armed and E.v22_counts["pick"]==1)
+	_record("A03_success_refreshes",E.v22_timers["A03"] == 3.0 and E.v22_counts["pick"]==1)
 	_fresh({"A06":1,"A03":1})
 	E.v22_a06_armed = true
 	clickset = _spawn(8,Vector2(140,0))
 	room._click_pick(clickset[0])
 	_record("A06",I.carried_ids.size()==6 and not E.v22_a06_armed, "direct count=%d" % E.v22_counts["pick"])
-	_record("A06_a03_aux_recharge",not E.v22_a03_armed, "armed=%s direct count=%d" % [E.v22_a03_armed,E.v22_counts["pick"]])
+	_record("A06_a03_aux_recharge",not E.v22_timers.has("A03"), "combo=%s direct count=%d" % [E.v22_timers.has("A03"),E.v22_counts["pick"]])
 	_fresh({"M07":1})
 	I.bag_size=2
 	room.shelf = room.shelves[0]

@@ -31,9 +31,9 @@
   {"id": "D06", "family": "deliver", "rarity": "epic", "max": 1, "name": "아공간 택배망", "desc": "선반에서 요청 물건을 꺼내면 전달 영역으로 자동 전송", "tags": ["deliver", "remote"]},
   {"id": "D07", "family": "deliver", "rarity": "epic", "max": 1, "name": "단골 용사", "desc": "다음 요청 시 연속 배달 성공 횟수-1개 선반에서 자동 전달", "tags": ["deliver", "pick", "store"]},
 
-  {"id": "A01", "family": "magic", "rarity": "normal", "max": 1, "name": "마력 회수", "desc": "새 물건 5개를 적재할 때마다 스킬 하나의 대기시간이 2초 줄어듭니다.", "tags": ["store", "active"]},
-  {"id": "A02", "family": "magic", "rarity": "normal", "max": 1, "name": "잔류 마력", "desc": "액티브 스킬을 쓰면 다음 줍기에서 3개 더 줍습니다.", "tags": ["active", "pick"]},
-  {"id": "A03", "family": "magic", "rarity": "normal", "max": 1, "name": "마법 자석", "desc": "새 물건 6개를 주우면 다음 줍기 범위가 3배가 됩니다.", "tags": ["pick"]},
+  {"id": "A01", "family": "magic", "rarity": "normal", "max": 1, "name": "마력 회수", "desc": "새 물건 5개 보관마다 대기시간이 가장 긴 마법의 대기시간 -2초", "tags": ["store", "active"]},
+  {"id": "A02", "family": "magic", "rarity": "normal", "max": 1, "name": "잔류 마력", "desc": "대시 또는 마법 사용 후 다음 줍기 최대 3개 추가 획득", "tags": ["active", "pick"]},
+  {"id": "A03", "family": "magic", "rarity": "normal", "max": 1, "name": "마법 자석", "desc": "새 물건 6개 획득 시 3초간 줍기 범위 3배 (줍기 시 갱신)", "tags": ["pick"]},
   {"id": "A04", "family": "magic", "rarity": "rare", "max": 1, "name": "마력 순환", "desc": "다른 액티브 스킬을 쓰면 직전 스킬의 남은 대기시간이 20% 줄어듭니다.", "tags": ["active"]},
   {"id": "A05", "family": "magic", "rarity": "rare", "max": 1, "name": "마법진 각인", "desc": "새 물건 8개를 적재하면 선반 주변 바닥 물건도 3개까지 정리합니다.", "tags": ["store", "pick"]},
   {"id": "A06", "family": "magic", "rarity": "epic", "max": 1, "name": "마법 도서관", "desc": "새 물건 10개를 적재하면 다음 수거에서 원하는 품목을 거리 제한 없이 줍습니다.", "tags": ["store", "pick", "remote"]},

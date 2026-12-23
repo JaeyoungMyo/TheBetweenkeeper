@@ -221,9 +221,9 @@ var v22_r06_stored := false
 ## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
 var v22_a01_progress := 0
 var v22_a01_bonus := 0
-## A03 마법 자석: 신규 직접 수거 6개마다 armed, 다음 직접 수거 성공 시 소모
+## A03 마법 자석: 신규 직접 수거 6개마다 콤보 시작. 콤보 남은 시간은 v22_timers["A03"] (직접 줍기마다 다시 채움)
+const A03_SECONDS := 3.0
 var v22_a03_progress := 0
-var v22_a03_armed := false
 
 
 ## 직접 줍기 1회. full_now: 줍고 나서 가방이 찼는지
@@ -233,13 +233,13 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 	if first:
 		v22_first_pick[item_id] = true  # 아이템별 첫 직접 수거만 '신규'
 	if v22_mode and augments.has("A03"):
-		if v22_a03_armed:
-			v22_a03_armed = false  # 직접 수거 성공 시 소모
+		if v22_timers.has("A03"):
+			v22_timers["A03"] = A03_SECONDS  # 콤보 중에는 갱신만 하고 다음 발동 횟수로 세지 않는다
 		elif first:
 			v22_a03_progress += 1
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
-				v22_a03_armed = true
+				v22_timers["A03"] = A03_SECONDS
 	# M07 공간 도약: 직접 수거로 만차가 되면 마지막 선반을 고정 (한 번 원격 적재)
 	if full_now and v22_mode and augments.has("M07") and not v22_m07_remote:
 		v22_m07_shelf = v22_last_direct_shelf
@@ -333,9 +333,14 @@ func v22_tick(delta: float) -> void:
 			v22_timers.erase(k)
 
 
-## V2.2 A03: 줍기 범위 배율 (armed 이면 3배, 아니면 1)
+## A03 콤보 남은 비율 (0 이면 꺼짐, 1 이면 막 시작했거나 갱신됨)
+func v22_a03_frac() -> float:
+	return clampf(float(v22_timers.get("A03", 0.0)) / A03_SECONDS, 0.0, 1.0) if v22_mode and augments.has("A03") else 0.0
+
+
+## V2.2 A03: 줍기 범위 배율 (콤보 중이면 3배, 아니면 1)
 func v22_pickup_mul() -> float:
-	return 3.0 if (v22_mode and augments.has("A03") and v22_a03_armed and ItemManager.action_source == "direct") else 1.0
+	return 3.0 if v22_a03_frac() > 0.0 and ItemManager.action_source == "direct" else 1.0
 
 
 ## V2.2 줍기 보너스 (V2.2 꺼져 있으면 0)
@@ -545,7 +550,7 @@ func _v22_reset_run_state() -> void:
 	v22_a01_progress = 0
 	v22_a01_bonus = 0
 	v22_a03_progress = 0
-	v22_a03_armed = false
+	v22_timers.erase("A03")
 	v22_first_pick = {}
 	v22_first_store = {}
 	v22_new_store = false
@@ -574,7 +579,7 @@ func v22_run_to_dict() -> Dictionary:
 	return {
 		"first_pick": v22_first_pick.keys(), "first_store": v22_first_store.keys(),
 		"a01_progress": v22_a01_progress, "a01_bonus": v22_a01_bonus,
-		"a03_progress": v22_a03_progress, "a03_armed": v22_a03_armed,
+		"a03_progress": v22_a03_progress, "a03_left": v22_timers.get("A03", 0.0),
 		"a05_progress": v22_a05_progress, "a05_armed": v22_a05_armed,
 		"a06_progress": v22_a06_progress, "a06_armed": v22_a06_armed,
 		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
@@ -599,7 +604,9 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	v22_a01_progress = int(d.get("a01_progress", 0))
 	v22_a01_bonus = int(d.get("a01_bonus", 0))
 	v22_a03_progress = int(d.get("a03_progress", 0))
-	v22_a03_armed = bool(d.get("a03_armed", false))
+	var a03_left := float(d.get("a03_left", 0.0))  # 옛 저장의 a03_armed 는 읽지 않는다
+	if a03_left > 0.0 and augments.has("A03"):
+		v22_timers["A03"] = minf(a03_left, A03_SECONDS)
 	v22_a05_progress = int(d.get("a05_progress", 0))
 	v22_a05_armed = bool(d.get("a05_armed", false))
 	v22_a06_progress = int(d.get("a06_progress", 0))

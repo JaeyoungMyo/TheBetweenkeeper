@@ -71,10 +71,10 @@ func _run() -> void:
 	_fresh("A03")
 	for n in 6:
 		room._click_pick(_spawn())
-	var armed: bool = e.v22_a03_armed
+	var armed: bool = e.v22_timers.has("A03")
 	var target := _spawn(72)
 	room._click_pick(target)
-	_write("A03", armed and target.state == ItemInstance.State.CARRIED and not e.v22_a03_armed)
+	_write("A03", armed and target.state == ItemInstance.State.CARRIED and e.v22_timers.get("A03", 0.0) == 3.0)
 	_fresh("C04")
 	room._click_pick(_spawn())
 	target = _spawn(45)

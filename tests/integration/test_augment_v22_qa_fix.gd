@@ -95,7 +95,7 @@ func test_a06_auxiliary_pickups_do_not_charge_a03() -> void:
 		room.add_item(ITEM, first.world_position)
 	room._click_pick(first)
 	expect(ItemManager.carried_ids.size() == 6 and EconomyManager.v22_counts["pick"] == 1, "only the initiating click is a direct pickup")
-	expect(not EconomyManager.v22_a03_armed and ItemManager.action_source == "direct", "bonus pickups do not arm A03 or leak the source")
+	expect(not EconomyManager.v22_timers.has("A03") and ItemManager.action_source == "direct", "bonus pickups do not arm A03 or leak the source")
 	room.free()
 
 

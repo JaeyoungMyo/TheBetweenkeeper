@@ -201,6 +201,31 @@ func _build_room() -> void:
 	add_child(player)
 
 
+## A03 마법 자석: 콤보 중 실제 줍기 범위 (옅은 원) 와 남은 시간 (위에서부터 줄어드는 테두리). 입력을 받지 않는다
+const A03_COLOR := Color(0.72, 0.5, 1.0)
+var _a03_ring: Node2D
+
+
+func _build_a03_ring() -> void:
+	_a03_ring = Node2D.new()
+	_a03_ring.visible = false
+	_a03_ring.draw.connect(func() -> void:
+		var r := StorageService.pickup_range()
+		_a03_ring.draw_circle(Vector2.ZERO, r, Color(A03_COLOR, 0.14))
+		_a03_ring.draw_arc(Vector2.ZERO, r, 0.0, TAU, 72, Color(A03_COLOR, 0.3), 1.5, true)
+		_a03_ring.draw_arc(Vector2.ZERO, r, -PI / 2.0, -PI / 2.0 + TAU * EconomyManager.v22_a03_frac(), 72, Color(A03_COLOR, 0.95), 3.0, true))
+	add_child(_a03_ring)
+
+
+func _update_a03_ring() -> void:
+	if _a03_ring == null:
+		return
+	_a03_ring.visible = EconomyManager.v22_a03_frac() > 0.0
+	if _a03_ring.visible:
+		_a03_ring.position = player.position
+		_a03_ring.queue_redraw()
+
+
 func _initial_shelf_count() -> int:
 	return START_SHELVES + skill_shelves()
 
@@ -368,6 +393,7 @@ func _build_ui() -> void:
 	dungeon.name = "DungeonUi"
 	dungeon.room = self
 	add_child(dungeon)
+	_build_a03_ring()  # 전달 영역 깔개 다음에 넣어야 가려지지 않는다. 바닥 물건은 이 뒤에 들어와 원 위에 그려진다
 	SaveService.shelves_provider = Callable(self, "_capture_shelves")
 	var pause := PauseMenu.new()
 	pause.name = "PauseMenu"
@@ -528,6 +554,7 @@ func _update_shake(d: float) -> void:
 
 func _process(_d: float) -> void:
 	_keeper_tick()
+	_update_a03_ring()
 	if last_request != null and last_request.active:
 		# 용사의 마지막 요청 (5-2): 일반 창고 조작 · 타이머 · 자동 효과를 모두 멈추고 이동 · 포탈만 본다
 		_last_request_tick()
