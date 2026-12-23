@@ -4,11 +4,11 @@ extends TestBase
 
 
 func test_ensure_potion_fills_the_count() -> void:
-	var ids := DungeonRules.ensure_potion(["sword", "helmet", "bow", "armor"], "potion_hp_m", 3)
-	expect(ids.count("potion_hp_m") == 3 and ids[0] == "potion_hp_m" and ids[1] == "helmet", "first slot then from the back (%s)" % str(ids))
-	expect(DungeonRules.ensure_potion(["potion_hp", "sword"], "potion_hp", 0) == ["potion_hp", "sword"], "count 0 still means at least 1, already there")
-	expect(DungeonRules.ensure_potion(["sword"], "potion_hp", 4) == ["potion_hp"], "never more than the intake size")
-	expect(DungeonRules.ensure_potion(["potion_hp", "potion_hp", "sword"], "potion_hp", 2) == ["potion_hp", "potion_hp", "sword"], "enough already: unchanged")
+	var ids := DungeonRules.ensure_potion(["wooden_sword", "iron_helmet", "curved_sword", "leather_armor"], "potion_hp_m", 3)
+	expect(ids.count("potion_hp_m") == 3 and ids[0] == "potion_hp_m" and ids[1] == "iron_helmet", "first slot then from the back (%s)" % str(ids))
+	expect(DungeonRules.ensure_potion(["potion_hp", "wooden_sword"], "potion_hp", 0) == ["potion_hp", "wooden_sword"], "count 0 still means at least 1, already there")
+	expect(DungeonRules.ensure_potion(["wooden_sword"], "potion_hp", 4) == ["potion_hp"], "never more than the intake size")
+	expect(DungeonRules.ensure_potion(["potion_hp", "potion_hp", "wooden_sword"], "potion_hp", 2) == ["potion_hp", "potion_hp", "wooden_sword"], "enough already: unchanged")
 
 
 func test_potions_needed_next_counts_quests_and_bosses() -> void:
@@ -50,7 +50,7 @@ func test_intakes_always_cover_every_quest_potion() -> void:
 				elif b == 1 and flow.config.has("fixed_intake_battle1"):
 					size = ids.size()
 				while ids.size() < size:
-					ids.append("sword")
+					ids.append("wooden_sword")
 				stock += DungeonRules.ensure_potion(ids, potion, flow.potions_needed_next()).count(potion)
 				var next := b + 1
 				var demand := flow.quest_battles.count(next)
@@ -86,7 +86,7 @@ func _it(id: int, path: String) -> ItemInstance:
 
 func test_quest_keeps_potions_for_the_next_quests() -> void:
 	# 0.12.5: 이 요청 뒤에 나올 요청 수 (keep_potions) 만큼 회복약은 무작위 줄에서 남긴다. 다른 것으로 못 채울 때만 쓴다
-	var items: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "sword"), _it(5, "helmet"), _it(6, "bow"), _it(7, "armor")]
+	var items: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "wooden_sword"), _it(5, "iron_helmet"), _it(6, "curved_sword"), _it(7, "leather_armor")]
 	var rng := RandomNumberGenerator.new()
 	var max_potions := 0
 	for s in 100:
@@ -96,7 +96,7 @@ func test_quest_keeps_potions_for_the_next_quests() -> void:
 			if l["item_kind"] == "potion_hp":
 				max_potions = maxi(max_potions, int(l["required"]))
 	expect(max_potions == 1, "two later quests: only one potion is used (max %d)" % max_potions)
-	var few: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "sword")]
+	var few: Array = [_it(1, "potion_hp"), _it(2, "potion_hp"), _it(3, "potion_hp"), _it(4, "wooden_sword")]
 	rng.seed = 1
 	var lines2 := QuestRules.build_lines_from_items(few, 4, rng, "potion_hp", 2)
 	expect(not lines2.is_empty(), "not enough other items: the kept potions are used rather than failing")
@@ -123,5 +123,5 @@ func test_intake_potion_share_grows_with_dungeon() -> void:
 	expect(flow.intake_potions(12) == 3, "dungeon 10: 25%% of 12 = 3 potions (got %d)" % flow.intake_potions(12))
 	flow.battle_index = 1
 	expect(flow.intake_potions(12) >= maxi(3, flow.potions_needed_next()), "never below the next quests' need")
-	var ids := DungeonRules.ensure_potion(["sword", "helmet", "bow", "armor", "sword", "bow", "helmet", "armor", "sword", "bow", "helmet", "armor"], "potion_hp_l", 3)
+	var ids := DungeonRules.ensure_potion(["wooden_sword", "iron_helmet", "curved_sword", "leather_armor", "wooden_sword", "curved_sword", "iron_helmet", "leather_armor", "wooden_sword", "curved_sword", "iron_helmet", "leather_armor"], "potion_hp_l", 3)
 	expect(ids.count("potion_hp_l") == 3, "intake gets the 3 potions")

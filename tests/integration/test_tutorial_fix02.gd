@@ -65,8 +65,8 @@ func test_p02_real_drop_counts_only_multi_item_moves() -> void:
 	var room = _room()
 	await tree.process_frame
 	room._store_new("potion_hp")
-	room._store_new("bread")
-	room._store_new("sword")
+	room._store_new("traveler_bread")
+	room._store_new("wooden_sword")
 	var im = room.get_node("/root/ItemManager")
 	room.shelf = room.shelves[0]
 	room.player.position = room.shelves[0].bounds().get_center()  # 선반 앞에 서야 옮길 수 있다 (실제 규칙)

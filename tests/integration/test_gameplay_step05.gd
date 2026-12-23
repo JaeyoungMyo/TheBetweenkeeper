@@ -2,8 +2,8 @@
 # "실제 입력" 이라 적은 곳만 push_input 이고, 나머지는 화면이 부르는 함수를 직접 부른다.
 extends TestBase
 
-const AXE := preload("res://data/items/axe.tres")
-const ORE := preload("res://data/items/ore_box.tres")
+const AXE := preload("res://data/items/battle_hammer.tres")
+const ORE := preload("res://data/items/copper_ore.tres")
 const DIR := "user://step05/"
 const GAME := "res://scenes/game/game.tscn"
 const MENU := "res://scenes/main_menu.tscn"

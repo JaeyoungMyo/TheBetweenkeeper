@@ -199,26 +199,26 @@ func test_old_meta_without_ending_keys_loads_empty() -> void:
 	cfg.set_value("meta", "sp_residual", 0)
 	cfg.set_value("meta", "levels", {})
 	cfg.set_value("meta", "banked_runs", [])
-	cfg.set_value("meta", "codex_items", ["bread"])
+	cfg.set_value("meta", "codex_items", ["traveler_bread"])
 	cfg.set_value("meta", "codex_skills", [])
 	cfg.set_value("meta", "codex_augments", [])
 	cfg.set_value("meta", "codex_scrolls", [])
 	cfg.save(MetaService.path)
 	MetaService.load_meta()
-	expect(MetaService.points == 7 and MetaService.codex_items == ["bread"], "old SP and codex kept")
+	expect(MetaService.points == 7 and MetaService.codex_items == ["traveler_bread"], "old SP and codex kept")
 	expect(MetaService.codex_endings.is_empty() and MetaService.ending_fragments.is_empty(), "missing keys -> empty arrays")
 	_restore()
 
 
 func test_meta_roundtrip_keeps_other_records() -> void:
 	_snap()
-	MetaService.record_item("bread")
+	MetaService.record_item("traveler_bread")
 	MetaService.bank(15, 110, 0, false, {"endings": ["N00"], "fragments": ["F01"]})
 	MetaService.codex_endings = []
 	MetaService.ending_fragments = []
 	MetaService.load_meta()
 	expect(MetaService.points == 15, "SP kept after reload")
-	expect(MetaService.codex_items == ["bread"], "item codex kept")
+	expect(MetaService.codex_items == ["traveler_bread"], "item codex kept")
 	expect(MetaService.codex_endings == ["N00"] and MetaService.ending_fragments == ["F01"], "endings kept after reload")
 	_restore()
 

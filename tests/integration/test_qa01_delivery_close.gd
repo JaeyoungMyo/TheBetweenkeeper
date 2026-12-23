@@ -26,7 +26,7 @@ func _carry(room, path: String) -> ItemInstance:
 ## 요청을 띄우고, 포탈 앞에서 보자기를 연다 (전달 모드)
 func _open_zone_with(room, required: int, paths: Array) -> Array:
 	DungeonManager.spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1,
-		"fixed_lines": [{"item_kind": "sword", "required": required}]})
+		"fixed_lines": [{"item_kind": "wooden_sword", "required": required}]})
 	room.player.position = WorldView.delivery_zone().get_center()
 	ItemManager.bag_size = 6
 	var out := []
@@ -42,7 +42,7 @@ func _open_zone_with(room, required: int, paths: Array) -> Array:
 func test_last_required_item_closes_bag_and_keeps_leftovers() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, 1, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_zone_with(room, 1, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	expect(room.inventory_open(), "bag is open in zone mode before delivery")
 	var win = room.inventory
 	win.drop("zone", win.bag_slot(0).make_drag_data())
@@ -56,7 +56,7 @@ func test_last_required_item_closes_bag_and_keeps_leftovers() -> void:
 func test_partial_delivery_keeps_bag_open() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, 2, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_zone_with(room, 2, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var win = room.inventory
 	win.drop("zone", win.bag_slot(0).make_drag_data())
 	await _frames(1)
@@ -68,7 +68,7 @@ func test_partial_delivery_keeps_bag_open() -> void:
 func test_empty_bag_closes_after_delivery() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, 2, ["res://data/items/sword.tres"])
+	var its: Array = await _open_zone_with(room, 2, ["res://data/items/wooden_sword.tres"])
 	var win = room.inventory
 	win.drop("zone", win.bag_slot(0).make_drag_data())
 	await _frames(1)
@@ -84,8 +84,8 @@ func test_full_sale_closes_bag_and_keeps_leftovers() -> void:
 	var room = _room()
 	await _frames(3)
 	var ui = room.find_child("DungeonUi", true, false)
-	_carry(room, "res://data/items/sword.tres")
-	_carry(room, "res://data/items/egg.tres")
+	_carry(room, "res://data/items/wooden_sword.tres")
+	_carry(room, "res://data/items/herb.tres")
 	ui._open_village()
 	await _frames(1)
 	var village = ui.village

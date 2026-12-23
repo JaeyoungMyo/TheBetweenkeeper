@@ -55,7 +55,7 @@ func test_dungeon_battles_and_quests_0_7_3() -> void:
 
 func test_scroll_is_never_a_quest_line() -> void:
 	var rng := RandomNumberGenerator.new()
-	var items: Array = [_item(1, "potion_hp"), _item(2, "scroll"), _item(3, "scroll"), _item(4, "sword")]
+	var items: Array = [_item(1, "potion_hp"), _item(2, "scroll"), _item(3, "scroll"), _item(4, "wooden_sword")]
 	for trial in 40:
 		rng.seed = trial
 		var lines := QuestRules.build_lines_from_items(items, 3, rng, "potion_hp")
@@ -103,7 +103,7 @@ func test_final_boss_gets_more_time_for_more_items() -> void:
 
 func test_start_drop_only_dungeon_one_kit() -> void:
 	# 던전 시작 때 먼저 던지는 아이템: 던전 1 시작 꾸러미 (회복약 · 무기 · 방어구 + 무작위 2) 만. 던전 4 · 7 새 회복약은 없앴다 (0.12.0)
-	expect(DungeonFlow.start_drop(1) == ["potion_hp", "sword", "armor"], "dungeon 1 start kit")
+	expect(DungeonFlow.start_drop(1) == ["potion_hp", "wooden_sword", "leather_armor"], "dungeon 1 start kit")
 	expect(DungeonFlow.start_drop_count(1) == 5, "dungeon 1 throws 5 (kit 3 + 2 random)")
 	for no in range(2, 11):
 		expect(DungeonFlow.start_drop(no).is_empty(), "dungeon %d drops nothing at start" % no)
@@ -131,7 +131,7 @@ func test_dungeon_intake_grows_by_five() -> void:
 func test_quest_lines_have_no_kind_limit() -> void:
 	# 0.12.0: 줄 수 제한 없음. 그 던전 회복약 1개 + 나머지는 있는 아이템 중 무작위. 한 종류가 모자라도 다른 종류로 채운다
 	var rng := RandomNumberGenerator.new()
-	var items: Array = [_item(1, "potion_hp"), _item(3, "sword"), _item(5, "dagger"), _item(6, "bow"), _item(7, "helmet"), _item(8, "armor")]
+	var items: Array = [_item(1, "potion_hp"), _item(3, "wooden_sword"), _item(5, "iron_sword"), _item(6, "curved_sword"), _item(7, "iron_helmet"), _item(8, "leather_armor")]
 	var saw_many := false
 	for trial in 40:
 		rng.seed = trial
@@ -289,10 +289,10 @@ func test_midboss_battle_runs_boss_quests() -> void:
 	ItemManager.reset_run()
 
 
-func test_quest_items_only_potion_weapon_armor() -> void:
-	# 0.12.1: 긴급 요청에는 회복약 · 무기 · 방어구 분류만 나온다 (재료 · 장신구 · 주문서는 많아도 안 나온다)
+func test_quest_items_exclude_junk_and_scroll() -> void:
+	# 긴급 요청에는 요청 대상 5분류만 나온다 (광물 · 자연물 · 전리품 · 주문서는 많아도 안 나온다)
 	var rng := RandomNumberGenerator.new()
-	var items: Array = [_item(1, "potion_hp"), _item(2, "sword"), _item(3, "armor")]
+	var items: Array = [_item(1, "potion_hp"), _item(2, "wooden_sword"), _item(3, "leather_armor")]
 	var id := 10
 	for path in ["scroll"]:
 		items.append(_item(id, path)); id += 1
@@ -300,7 +300,7 @@ func test_quest_items_only_potion_weapon_armor() -> void:
 		if not f.ends_with(".tres"):
 			continue
 		var d: Resource = load("res://data/items/" + f)
-		if d.category in ["재료", "장신구"]:
+		if d.category in QuestRules.JUNK_CATEGORIES:
 			items.append(ItemInstance.new(id, d, 0)); id += 1
 	for trial in 30:
 		rng.seed = trial

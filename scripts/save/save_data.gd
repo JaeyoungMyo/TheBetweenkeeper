@@ -6,6 +6,33 @@ const VERSION := 5
 const REQUIRED := ["version", "point", "dungeon_no", "failures", "augments", "bag_size", "tutorial_done", "village_visits", "items", "shelves", "run_sp", "run_rebirth"]
 
 
+## 옛 아이템 id → 지금 id (ITEM-ASSET-01-STEP05 아이템 전면 교체). 저장 파일은 고치지 않고 불러올 때만 바꾼다.
+## 개수 · 위치 · 상태는 그대로이고 종류만 같은 분류 (옛 재료는 음식 · 광물 · 자연물 · 전리품) 로 1:1 대체한다
+const LEGACY_ITEM_IDS := {
+	"acorn": "herb", "armor": "iron_armor", "arrow": "wolf_fang", "axe": "battle_hammer",
+	"black_armor": "black_iron_armor", "blue_crystal": "ice_crystal", "boots": "fur_leather_armor", "bow": "curved_sword",
+	"bread": "traveler_bread", "candle": "imp_horn", "carrot": "camp_stew", "chicken_leg": "dried_jerky",
+	"coal": "iron_ore", "crown": "demon_king_crown", "crystal_ball": "dark_crystal", "cursed_book": "imp_horn",
+	"dagger": "wooden_sword", "dark_orb": "dark_crystal", "demon_key": "imp_horn", "demon_ring": "ruby_ring",
+	"demon_sword": "black_iron_sword", "dry_bone": "wolf_fang", "egg": "camp_stew", "eyeball": "dark_slime_gel",
+	"fire_feather": "flame_flower", "fire_orb": "flame_crystal", "frost_crystal": "ice_crystal", "frozen_fish": "camp_stew",
+	"gold_ore": "copper_ore", "grave_piece": "imp_horn", "helmet": "iron_helmet", "hide": "boar_hide",
+	"ice_cube": "ice_crystal", "icicle": "ice_crystal", "jam": "traveler_bread", "jerky": "dried_jerky",
+	"lava_rock": "flame_crystal", "leather_gloves": "leather_armor", "long_sword": "flame_greatsword", "meat_chunk": "dried_jerky",
+	"medal": "copper_ring", "milk": "traveler_bread", "mushroom": "grilled_mushroom_skewer", "necklace": "ruby_ring",
+	"obsidian": "dark_crystal", "old_coin": "copper_ring", "ore_box": "copper_ore", "pickaxe": "battle_hammer",
+	"potato": "camp_stew", "purple_crystal": "dark_crystal", "rattlesnake": "scorpion_tail", "raw_meat": "dried_jerky",
+	"rusty_chain": "gargoyle_wing", "sand_bag": "sandworm_carapace", "sausage": "dried_jerky", "scorpion": "scorpion_tail",
+	"shield": "iron_armor", "short_blade": "wooden_sword", "sickle": "curved_sword", "skull": "wolf_fang",
+	"snowball": "ice_crystal", "spear": "curved_sword", "spellbook": "imp_horn", "spider": "dark_slime_gel",
+	"staff": "curved_sword", "sulfur": "flame_crystal", "sword": "iron_sword", "toadstool": "grilled_mushroom_skewer",
+	"torn_banner": "boar_hide", "volcanic_stone": "flame_crystal"}
+
+
+static func current_item_id(kind: String) -> String:
+	return str(LEGACY_ITEM_IDS.get(kind, kind))
+
+
 ## 옛 저장 (버전 1) 을 새 형식으로 옮긴다: shop_visits → village_visits, point shop_clear → village_clear
 static func migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("version", -1)) != 1:
@@ -135,7 +162,7 @@ static func restore(d: Dictionary) -> void:
 	ItemManager.bag_size = int(d["bag_size"])
 	var max_id := 0
 	for row: Dictionary in d["items"]:
-		var data: ItemData = load("res://data/items/%s.tres" % row["kind"])
+		var data: ItemData = load("res://data/items/%s.tres" % current_item_id(str(row["kind"])))
 		var item := ItemInstance.new(int(row["id"]), data, int(row["stage"]))
 		item.state = _restored_state(str(row["state"]))
 		item.facility_id = row["facility"]

@@ -3,10 +3,10 @@ extends TestBase
 
 
 func test_roundtrip_returns_same_data() -> void:
-	var data := {"run_sp": 120, "items": [{"id": 1, "kind": "sword"}]}
+	var data := {"run_sp": 120, "items": [{"id": 1, "kind": "wooden_sword"}]}
 	var back := SaveCodec.decode(SaveCodec.encode(data))
 	expect(int(back["run_sp"]) == 120, "sp roundtrip")
-	expect(back["items"][0]["kind"] == "sword", "item roundtrip")
+	expect(back["items"][0]["kind"] == "wooden_sword", "item roundtrip")
 
 
 func test_tampered_payload_rejected() -> void:

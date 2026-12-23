@@ -39,8 +39,8 @@ func test_two_items_on_same_spot_both_listed_and_pickable() -> void:
 	var room = _room()
 	await _frames(3)
 	var spot := Vector2(400, 480)
-	var a = room.add_item(load("res://data/items/sword.tres"), spot)
-	var b = room.add_item(load("res://data/items/armor.tres"), spot)
+	var a = room.add_item(load("res://data/items/wooden_sword.tres"), spot)
+	var b = room.add_item(load("res://data/items/leather_armor.tres"), spot)
 	await _frames(2)
 	expect(a.world_position.distance_to(b.world_position) < 16.0, "items overlap on the same cell")
 	room.player.position = spot + Vector2(0, 30)
@@ -87,7 +87,7 @@ func test_slot_rejects_over_item_limit() -> void:
 	var shelf = room.shelves[0]
 	var oks := 0
 	for i in 6:
-		var it = im.create_item(load("res://data/items/ore_box.tres" if i % 2 == 0 else "res://data/items/potion_hp.tres"), 0)
+		var it = im.create_item(load("res://data/items/copper_ore.tres" if i % 2 == 0 else "res://data/items/potion_hp.tres"), 0)
 		if shelf.state.store(0, it)["ok"]:
 			oks += 1
 	var seventh = im.create_item(load("res://data/items/potion_hp.tres"), 0)

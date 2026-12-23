@@ -114,6 +114,7 @@ func boss_quest_spec() -> Dictionary:
 		"time_limit": boss_quest_time_limit(),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),
+		"categories": DungeonTable.categories_for(dungeon_no),
 		"boss": true,
 	}
 
@@ -215,7 +216,7 @@ static func start_drop(no: int) -> Array:
 	return START_KIT.duplicate() if no == 1 else []
 
 
-const START_KIT := ["potion_hp", "sword", "armor"]
+const START_KIT := ["potion_hp", "wooden_sword", "leather_armor"]
 ## 던전 1 시작 때 던지는 아이템 수: START_KIT 3개 + 입고 풀에서 무작위 2개 (예전 시작 입고 5개와 같은 수)
 const START_COUNT_FIRST := 5
 
@@ -232,6 +233,7 @@ func quest_spec() -> Dictionary:
 		"time_limit": float(config["quest_time_limit_sec"]) + MetaService.quest_time_bonus() + EconomyManager.augment_bonus("quest_time_add"),
 		"sp": int(config["quest_reward_sp"]),
 		"potion": DungeonRules.potion_for(dungeon_no),  # 요청의 물약 줄은 이 던전의 회복약만
+		"categories": DungeonTable.categories_for(dungeon_no),  # 이 던전에 들어오지 않는 분류는 요청하지 않는다
 	}
 	if config.has("fixed_quest_lines"):
 		spec["fixed_lines"] = config["fixed_quest_lines"]  # 고정 퀘스트 줄 (던전 1)

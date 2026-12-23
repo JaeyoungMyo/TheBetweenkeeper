@@ -100,7 +100,7 @@ func test_quest_alarm_defaults_to_on_for_formal_requests() -> void:
 
 func test_non_alarm_quest_does_not_drive_siren_or_urgent_bgm() -> void:
 	var dm = _dm()
-	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "bread", "required": 1}], "time_limit": 30.0, "sp": 2, "alarm": false})
+	dm.spawn_quest_now({"fixed_lines": [{"item_kind": "traveler_bread", "required": 1}], "time_limit": 30.0, "sp": 2, "alarm": false})
 	expect(dm.quests.is_active(), "non-alarm quest is active")
 	expect(not _bgm().quest_active(), "non-alarm quest does not count as an alarm")
 	_reset(dm)

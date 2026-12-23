@@ -65,7 +65,8 @@ func setup(instance: ItemInstance) -> void:
 	if tex != null:
 		var sprite := Sprite2D.new()
 		sprite.texture = tex
-		sprite.scale = Vector2(1.25, 1.25)  # 16px 아이콘을 1.25배 (20px) (맵 안에서 잘 보이도록)
+		sprite.texture_filter = ItemData.FILTER
+		sprite.scale = ItemData.WORLD_SCALE  # 캔버스 전체를 20px 로 (모든 아이템 같은 크기)
 		add_child(sprite)
 	else:
 		_box = ColorRect.new()

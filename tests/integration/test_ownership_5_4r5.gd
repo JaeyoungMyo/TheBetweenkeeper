@@ -27,9 +27,9 @@ func test_carried_and_delivered_states_survive_restart_with_unique_owner() -> vo
 	ItemManager.carried_ids.clear()
 	DungeonManager.delivery.items.clear()
 
-	var bag := _item(11, "acorn", ItemInstance.State.CARRIED)
-	var portal := _item(12, "armor", ItemInstance.State.DELIVERED)
-	var floor_it := _item(13, "arrow", ItemInstance.State.INCOMING)
+	var bag := _item(11, "herb", ItemInstance.State.CARRIED)
+	var portal := _item(12, "leather_armor", ItemInstance.State.DELIVERED)
+	var floor_it := _item(13, "wolf_fang", ItemInstance.State.INCOMING)
 	ItemManager.items[11] = bag
 	ItemManager.items[12] = portal
 	ItemManager.items[13] = floor_it
@@ -78,7 +78,7 @@ func test_general_run_delivered_returns_to_floor_after_restart() -> void:
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
 	DungeonManager.delivery.items.clear()
-	var portal := _item(21, "armor", ItemInstance.State.DELIVERED)
+	var portal := _item(21, "leather_armor", ItemInstance.State.DELIVERED)
 	ItemManager.items[21] = portal
 	DungeonManager.delivery.items.append(portal)
 	var d := SaveData.capture([], "dungeon_clear", true, 0)

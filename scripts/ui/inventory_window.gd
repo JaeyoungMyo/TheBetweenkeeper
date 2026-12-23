@@ -558,7 +558,7 @@ func _fx_icon(id: int, size_px: float) -> TextureRect:
 	var icon := TextureRect.new()
 	icon.name = "Fx%d" % id
 	icon.texture = ItemManager.items[id].data.icon() if ItemManager.items.has(id) else null
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = ItemData.FILTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.size = Vector2(size_px, size_px)
 	icon.pivot_offset = icon.size / 2.0
@@ -632,7 +632,7 @@ func make_drag_preview(ids: Array) -> Control:
 		box.add_child(back)
 		var icon := TextureRect.new()
 		icon.texture = tex
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.texture_filter = ItemData.FILTER
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.size = Vector2(PREVIEW_ICON, PREVIEW_ICON) - Vector2(8, 8)
 		icon.position = Vector2(4, 4)

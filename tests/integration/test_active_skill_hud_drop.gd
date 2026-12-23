@@ -3,7 +3,7 @@
 extends TestBase
 
 const STORAGE_HELPERS := preload("res://tests/support/storage_test_helpers.gd")
-const EGG := "res://data/items/egg.tres"
+const EGG := "res://data/items/herb.tres"
 
 
 func _im():

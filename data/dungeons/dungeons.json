@@ -13,9 +13,9 @@
     "fixed_intake_battle1": [
       "potion_hp",
       "potion_hp",
-      "dagger",
-      "sword",
-      "sword"
+      "wooden_sword",
+      "wooden_sword",
+      "wooden_sword"
     ],
     "fixed_quest_battle": 2,
     "fixed_quest_lines": [
@@ -70,7 +70,7 @@
     "quest_time_limit_sec": 20,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 6,
+    "intake_kinds": 7,
     "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -146,7 +146,7 @@
     "quest_time_limit_sec": 20,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 11,
+    "intake_kinds": 9,
     "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -184,7 +184,7 @@
     "quest_time_limit_sec": 18,
     "intake_min": 7,
     "intake_max": 11,
-    "intake_kinds": 14,
+    "intake_kinds": 10,
     "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -222,7 +222,7 @@
     "quest_time_limit_sec": 18,
     "intake_min": 9,
     "intake_max": 13,
-    "intake_kinds": 18,
+    "intake_kinds": 11,
     "quest_reward_sp": 2,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -260,7 +260,7 @@
     "quest_time_limit_sec": 17,
     "intake_min": 9,
     "intake_max": 12,
-    "intake_kinds": 21,
+    "intake_kinds": 12,
     "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -298,7 +298,7 @@
     "quest_time_limit_sec": 17,
     "intake_min": 9,
     "intake_max": 12,
-    "intake_kinds": 25,
+    "intake_kinds": 13,
     "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -336,7 +336,7 @@
     "quest_time_limit_sec": 16,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 28,
+    "intake_kinds": 14,
     "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [
@@ -374,7 +374,7 @@
     "quest_time_limit_sec": 16,
     "intake_min": 8,
     "intake_max": 12,
-    "intake_kinds": 32,
+    "intake_kinds": 15,
     "quest_reward_sp": 3,
     "boss_seconds": 36,
     "boss_quest_count": [

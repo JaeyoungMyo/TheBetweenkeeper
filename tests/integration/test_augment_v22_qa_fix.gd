@@ -1,7 +1,7 @@
 extends TestBase
 
 var tree: SceneTree
-const ITEM := preload("res://data/items/axe.tres")
+const ITEM := preload("res://data/items/battle_hammer.tres")
 
 
 func _game() -> Node:
@@ -266,7 +266,7 @@ func test_c04_applies_only_to_matching_direct_pickups() -> void:
 		var first: ItemInstance = room.add_item(ITEM, room.player.position)
 		room._click_pick(first)
 		var match_item: ItemInstance = room.add_item(ITEM, room.player.position + Vector2(0, -45))
-		var other: ItemInstance = room.add_item(load("res://data/items/ore_box.tres"), room.player.position + Vector2(0, -40))
+		var other: ItemInstance = room.add_item(load("res://data/items/copper_ore.tres"), room.player.position + Vector2(0, -40))
 		ItemManager.action_source = "augment"
 		expect(not ItemManager.try_pick_up(match_item, room.player.position), "auxiliary pickup does not borrow C04 range")
 		ItemManager.action_source = "direct"

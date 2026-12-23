@@ -2,8 +2,8 @@
 extends TestBase
 
 const DIR := "user://step06/"
-const SWORD := preload("res://data/items/sword.tres")
-const AXE := preload("res://data/items/axe.tres")
+const SWORD := preload("res://data/items/wooden_sword.tres")
+const AXE := preload("res://data/items/battle_hammer.tres")
 
 var tree: SceneTree
 var _saved := {}

@@ -4,7 +4,7 @@ extends TestBase
 
 func test_six_of_any_kind_fit_in_one_slot() -> void:
 	var fs := FacilityState.new("shelf_basic", 3)
-	var ids := ["ore_box", "potion_hp", "armor", "egg", "long_sword", "scroll"]
+	var ids := ["copper_ore", "potion_hp", "leather_armor", "herb", "flame_greatsword", "scroll"]
 	for i in ids.size():
 		var r: Dictionary = fs.store(0, _carried(i + 1, ids[i]))
 		expect(r["ok"], "%s fits as item %d" % [ids[i], i + 1])
@@ -14,10 +14,10 @@ func test_six_of_any_kind_fit_in_one_slot() -> void:
 func test_seventh_rejected_as_slot_full() -> void:
 	var fs := FacilityState.new("shelf_basic", 3)
 	for i in 6:
-		fs.store(0, _carried(i + 1, "egg"))
-	var r: Dictionary = fs.store(0, _carried(7, "egg"))
+		fs.store(0, _carried(i + 1, "herb"))
+	var r: Dictionary = fs.store(0, _carried(7, "herb"))
 	expect(not r["ok"] and r["reason"] == "slot_full", "7th rejected with slot_full")
-	expect(fs.store(1, _carried(8, "egg"))["ok"], "other slot still open")
+	expect(fs.store(1, _carried(8, "herb"))["ok"], "other slot still open")
 
 
 func test_check_slot_rule() -> void:

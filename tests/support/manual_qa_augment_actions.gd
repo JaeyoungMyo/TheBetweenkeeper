@@ -37,7 +37,7 @@ func _fresh(aug: Dictionary) -> void:
 func _spawn(n: int, delta := Vector2.ZERO) -> Array:
 	var out := []
 	for i in n:
-		out.push_back(room.add_item(load("res://data/items/axe.tres"),room.player.position+delta+Vector2(i%2*3,0)))
+		out.push_back(room.add_item(load("res://data/items/battle_hammer.tres"),room.player.position+delta+Vector2(i%2*3,0)))
 	return out
 
 func _run() -> void:
@@ -138,9 +138,9 @@ func _more() -> void:
 	st.slot_limit = 6
 	var items := _spawn(4)
 	I.floor_into(items[0],st,0)
-	_record("O01_range",is_equal_approx(room._shelf_mul(dest,"store","axe"),1.5))
+	_record("O01_range",is_equal_approx(room._shelf_mul(dest,"store","battle_hammer"),1.5))
 	I.floor_into(items[1],st,0)
-	_record("O04_range",is_equal_approx(room._shelf_mul(dest,"store","axe"),2.0))
+	_record("O04_range",is_equal_approx(room._shelf_mul(dest,"store","battle_hammer"),2.0))
 	_record("O05_range",is_equal_approx(room._shelf_mul(dest,"take",""),2.0))
 	I.floor_into(items[2],st,0)
 	room.player.position += Vector2(500,0)
@@ -218,7 +218,7 @@ func _delivery_and_storage() -> void:
 	var origin := Vector2(bounds.get_center().x, bounds.end.y + 24.0)
 	print("A05 bounds=",room.shelf.bounds()," center=",origin," blocked=",I.floor_blocked)
 	for j in 4:
-		var near_item = room.add_item(load("res://data/items/axe.tres"),origin)
+		var near_item = room.add_item(load("res://data/items/battle_hammer.tres"),origin)
 		print("A05 floor dist ", near_item.world_position.distance_to(origin))
 	I.try_pick_up(items[7],items[7].world_position)
 	result_drop = room._inventory_drop("shelf:1",{"from":"bag","ids":[items[7].instance_id]})

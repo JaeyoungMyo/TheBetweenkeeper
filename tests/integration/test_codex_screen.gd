@@ -26,20 +26,20 @@ func _panel() -> CodexPanel:
 func test_found_items_show_name_and_unknown_items_stay_hidden() -> void:
 	var panel := _panel()
 	var m = tree.root.get_node("MetaService")
-	m.record_item("sword")
+	m.record_item("wooden_sword")
 	panel.show_panel()
 	await tree.process_frame
-	expect(panel._entries.size() == 76, "all 76 item cells, scrolls moved to their own tab (got %d)" % panel._entries.size())
+	expect(panel._entries.size() == 45, "all 45 item cells, scrolls moved to their own tab (got %d)" % panel._entries.size())
 	var sword := -1
 	var other := -1
 	for k in panel._entries.size():
-		if panel._entries[k]["key"] == "sword":
+		if panel._entries[k]["key"] == "wooden_sword":
 			sword = k
 		elif other < 0:
 			other = k
-	expect(panel._summary.text.contains("1 / 76"), "summary counts found items: %s" % panel._summary.text)
+	expect(panel._summary.text.contains("1 / 45"), "summary counts found items: %s" % panel._summary.text)
 	panel._select(sword)
-	expect(panel._d_name.text == "검" and panel._d_icon.texture != null, "found item shows name and icon")
+	expect(panel._d_name.text == "나무검" and panel._d_icon.texture != null, "found item shows name and icon")
 	panel._select(other)
 	expect(panel._d_name.text == "???" and panel._d_q.visible, "unknown item keeps its name hidden")
 	panel.free()

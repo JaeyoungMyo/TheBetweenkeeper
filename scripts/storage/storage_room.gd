@@ -3,13 +3,14 @@ class_name StorageRoom
 extends Node2D
 
 ## 디버그 · 성능 테스트용 아이템 종류 전부 (data/items)
-const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", "blue_crystal", "boots", "bow", "bread", "cactus", "candle",
-	"carrot", "chicken_leg", "coal", "crown", "crystal_ball", "cursed_book", "dagger", "dark_orb", "demon_key", "demon_ring", "demon_sword", "dry_bone",
-	"egg", "eyeball", "fire_feather", "fire_orb", "frost_crystal", "frozen_fish", "gold_ore", "grave_piece", "helmet", "hide", "ice_cube", "icicle",
-	"iron_ore", "jam", "jerky", "lava_rock", "leather_gloves", "long_sword", "meat_chunk", "medal", "milk", "mushroom", "necklace", "obsidian",
-	"old_coin", "ore_box", "pickaxe", "potato", "potion_hp", "potion_hp_l", "potion_hp_m", "purple_crystal", "rattlesnake", "raw_meat", "rusty_chain",
-	"sand_bag", "sausage", "scorpion", "scroll", "shield", "short_blade", "sickle", "skull", "snowball", "spear", "spellbook", "spider", "staff",
-	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
+const ITEM_IDS := ["bat_wing", "battle_hammer", "black_iron_armor", "black_iron_sword", "boar_hide", "cactus",
+	"camp_stew", "copper_ore", "copper_ring", "curved_sword", "dark_crystal", "dark_slime_gel",
+	"demon_king_crown", "dragon_scales", "dried_jerky", "flame_crystal", "flame_flower", "flame_greatsword",
+	"flame_slime_gel", "fur_leather_armor", "gargoyle_wing", "grilled_mushroom_skewer", "herb", "holy_sword",
+	"ice_crystal", "imp_horn", "iron_armor", "iron_helmet", "iron_ore", "iron_sword",
+	"leather_armor", "poison_slime_gel", "potion_hp", "potion_hp_l", "potion_hp_m", "royal_helmet",
+	"ruby", "ruby_ring", "sandworm_carapace", "scorpion_tail", "scroll", "slime_gel",
+	"traveler_bread", "wolf_fang", "wooden_sword", "yeti_fur"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 영구 스킬 최대 3단계, MAP-LAYOUT-01-R04-R01)
@@ -843,8 +844,8 @@ func _fly_icon(item: ItemInstance, from_world: Vector2, to_world: Vector2) -> vo
 		return
 	var sprite := Sprite2D.new()
 	sprite.texture = tex
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2(1.25, 1.25)
+	sprite.texture_filter = ItemData.FILTER
+	sprite.scale = ItemData.WORLD_SCALE
 	sprite.z_index = 20
 	var from := to_local(from_world)
 	var to := to_local(to_world)
@@ -855,7 +856,7 @@ func _fly_icon(item: ItemInstance, from_world: Vector2, to_world: Vector2) -> vo
 	tween.tween_method(func(t: float) -> void:
 		sprite.position = from.lerp(mid, t).lerp(mid.lerp(to, t), t)
 	, 0.0, 1.0, FLY_SECONDS).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(sprite, "scale", Vector2(0.4, 0.4), FLY_SECONDS)
+	tween.parallel().tween_property(sprite, "scale", ItemData.WORLD_SCALE * 0.32, FLY_SECONDS)
 	tween.parallel().tween_property(sprite, "modulate:a", 0.0, FLY_SECONDS).set_delay(FLY_SECONDS * 0.6)
 	tween.tween_callback(sprite.queue_free)
 

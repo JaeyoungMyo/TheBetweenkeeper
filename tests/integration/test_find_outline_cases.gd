@@ -3,7 +3,7 @@ extends TestBase
 
 var tree: SceneTree
 const SAME := "res://data/items/%s.tres"
-const OTHER := "res://data/items/bread.tres"
+const OTHER := "res://data/items/traveler_bread.tres"
 
 
 func _room():

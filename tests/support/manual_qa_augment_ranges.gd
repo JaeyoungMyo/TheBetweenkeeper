@@ -6,7 +6,7 @@ var i: Node
 var d: Node
 var origin: Vector2
 var shelf: Node
-const AXE := preload("res://data/items/axe.tres")
+const AXE := preload("res://data/items/battle_hammer.tres")
 
 func _initialize() -> void:
 	var profile := OS.get_environment("XDG_DATA_HOME")

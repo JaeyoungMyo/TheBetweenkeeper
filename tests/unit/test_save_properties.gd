@@ -17,7 +17,7 @@ func _snapshot() -> Array:
 
 
 func test_ten_roundtrips_keep_items_identical() -> void:
-	var kinds := ["potion_hp", "scroll", "sword", "dagger", "axe", "helmet", "shield", "boots", "armor", "ore_box"]
+	var kinds := ["potion_hp", "scroll", "wooden_sword", "iron_sword", "battle_hammer", "iron_helmet", "iron_armor", "fur_leather_armor", "leather_armor", "copper_ore"]
 	for i in 20:
 		var rng := _rng(i)
 		ItemManager.reset_run()

@@ -8,22 +8,22 @@ func _meta():
 
 func test_codex_records_each_discovery_once_and_persists() -> void:
 	_meta().reset_all()
-	_meta().record_item("sword")
-	_meta().record_item("sword")
+	_meta().record_item("wooden_sword")
+	_meta().record_item("wooden_sword")
 	_meta().record_augment("speed")
 	_meta().record_skill("speed")
-	expect(_meta().codex_items == ["sword"], "same item is recorded once")
+	expect(_meta().codex_items == ["wooden_sword"], "same item is recorded once")
 	expect(_meta().codex_augments == ["speed"], "augment recorded")
 	expect(_meta().codex_skills == ["speed"], "skill recorded")
 	_meta().load_meta()
-	expect(_meta().codex_items == ["sword"], "codex survives save and reload")
+	expect(_meta().codex_items == ["wooden_sword"], "codex survives save and reload")
 	_meta().reset_all()
 	expect(_meta().codex_items.is_empty(), "reset clears the codex")
 
 
 func test_codex_totals_come_from_data() -> void:
 	var panel = load("res://scripts/ui/codex_panel.gd").new()
-	expect(panel._all_items().size() == 77, "item kinds total 77")
+	expect(panel._all_items().size() == 46, "item kinds total 46")
 	expect(panel._load_augments().size() == 42, "augment total is read from augments_v22.json (V2.2 42)")
 	panel.free()
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/storage/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/armor/black_iron_armor.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_id = "black_iron_armor"
+display_name = "흑철 갑옷"
+category = "방어구"
+icon_texture = ExtResource("2")
