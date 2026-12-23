@@ -86,3 +86,101 @@
 - AI 실기 전환: A-6 (마우스 입력).
 - 미실행: A-8 (장시간 안정성).
 - 결과 상세: `.docs/tasks/INTEGRATED-QA-01/INTEGRATED-QA-01-AUTO-01_result.md`
+
+## 8. AUTO-01-CONTINUE 자동화 대상 상태 (2026-12-24, 기준 2fc94153 · 0.43.0)
+
+판정 규칙: 실제 assertion 을 케이스 기대 결과와 대조한 것만 PASS · PARTIAL. 나머지는 NOT RUN 이며 영역 실행 통과는 근거로 쓰지 않는다.
+
+| 케이스 | 방법 | 판정 | 근거 |
+|---|---|---|---|
+| TC-MENU-02 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-MENU-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-03 | A+B | PARTIAL | test_settings.gd |
+| TC-SET-04 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-07 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-08 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-09 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-10 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-11 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-13 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-14 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SET-15 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-01 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-02 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-08 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-09 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-10 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-11 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-12 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-13 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-15 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PRO-16 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-MOVE-02 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-MOVE-03 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STO-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STO-10 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STO-12 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STO-13 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-ITM-01 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-ITM-02 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-ITM-03 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-ITM-04 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-01 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-02 | A | PARTIAL | 신규 불변 테스트 · 기대값 보류 |
+| TC-URG-03 | A | PARTIAL | 신규 불변 테스트 · 기대값 보류 |
+| TC-URG-04 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-08 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-10 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-11 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-13 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-URG-14 | A+B | PARTIAL | test_game_over_flow.gd · 한계 값 보류 |
+| TC-DGN-06 | A | PARTIAL | 신규 test_dungeon_data_invariants.gd · 기대값 보류 |
+| TC-CMP-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-CMP-08 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-CMP-09 | A | PASS | 신규 test_village_sell_sp.gd |
+| TC-CMP-10 | A+B | PARTIAL | test_village_flow.gd · 신규 test_village_sell_sp.gd |
+| TC-CMP-12 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-01 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-02 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-03 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-04 | A+B | PARTIAL | test_magic_light.gd · 수량 보류 |
+| TC-SKL-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-08 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-09 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-10 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-12 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-13 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SKL-14 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STL-01 | A | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STL-02 | A+B | PARTIAL | test_game_over_flow.gd (8/8 통과) |
+| TC-STL-03 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STL-04 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STL-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STL-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-END-01 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-END-02 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-END-03 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-END-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-END-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-CDX-03 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-CDX-04 | A+B | PARTIAL | test_codex.gd |
+| TC-CDX-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-CDX-07 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-01 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-02 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-03 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-04 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-06 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-07 | A+B | PARTIAL | test_augment_v22_qa_fix.gd (10/10 통과) |
+| TC-SAV-08 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-SAV-09 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STB-04 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-STB-05 | A+B | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+| TC-PLY-05 | A+D | NOT RUN | 영역 실행 통과 · 케이스 assertion 미대조 |
+
+실기 이관 (자동 판정 대상 아님): TC-STO-03~04 (마우스 · Ctrl), TC-STB-01 (장시간, A-8 미실행) 등은 AI 실기에서 확인한다.
