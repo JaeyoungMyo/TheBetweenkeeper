@@ -53,7 +53,7 @@ setup_repo() {
   cd "$dir/work" || exit 1
   git config user.name t; git config user.email t@t
   git remote add origin "$dir/origin.git"
-  mkdir -p tools aidlc-docs
+  mkdir -p tools
   if [ -n "$verify_cmd" ]; then
     sed -e "s|^TEST_CMD=.*|TEST_CMD=\"bash $SCRATCH/fake_test.sh\"|" \
         -e "s|^VERIFY_CMD=.*|VERIFY_CMD=\"$verify_cmd\"|" "$ROOT/tools/ship.sh" >tools/ship.sh
@@ -64,7 +64,6 @@ setup_repo() {
   printf '#!/usr/bin/env bash\necho FAKE_OFFICIAL_TEST_FAILED; exit 1\n' >tools/isolated_run.sh
   echo old >a.gd
   printf '**100개 통과, failed=0\n' >TEST.md
-  echo '- **현재 버전**: 자동 테스트 100개 통과' >aidlc-docs/aidlc-state.md
   chmod +x tools/verify_all.sh tools/isolated_run.sh
   git add -A && git commit -qm init && git push -q origin master
   git checkout -q -b work
