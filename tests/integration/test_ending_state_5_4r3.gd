@@ -13,8 +13,8 @@ func test_bag_order_and_membership_survive_capture_and_restore() -> void:
 	var keep_carried: Array = ItemManager.carried_ids.duplicate()
 	ItemManager.items.clear()
 	ItemManager.carried_ids.clear()
-	var a := _item(7, "a")
-	var b := _item(3, "b")
+	var a := _item(7, "sword")
+	var b := _item(3, "potion_hp")
 	a.state = ItemInstance.State.INCOMING
 	b.state = ItemInstance.State.INCOMING
 	ItemManager.items[7] = a

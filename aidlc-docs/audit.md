@@ -7732,3 +7732,19 @@ git diff --check 실행.
 ## 2026-12-23 COVERAGE-IMPROVE-01 master 병합 승인
 **User Input**: "master 병합해줘"
 **AI Response**: `tools/ship.sh --master` 로 병합.
+
+## 2026-12-23 COVERAGE-IMPROVE-02 사고 태그 및 물건 낙하 검증
+**User Input**: 중앙 지시서 COVERAGE-IMPROVE-02 (대표 재영 승인. 사고 태그 · 보관 물건 낙하 · 회수 검증, 제품 코드 · 도구 · 버전 변경 금지, master 병합 금지).
+**AI Response**: `tests/integration/test_game_over_flow.gd` 에 통합 시나리오 1건 추가 (착수 41fd99d0). verify_all 통과 (일반 995 · 저장 안전 104 · 재시작 6 · 장면 체인 19, 실패 0). 결함 발견 없음. 작업 브랜치만 push.
+
+## 2026-12-23 COVERAGE-IMPROVE-02 master 병합 승인
+**User Input**: "master 병합해줘"
+**AI Response**: `tools/ship.sh --master` 로 병합.
+
+## 2026-12-23 COVERAGE-IMPROVE-03-R01 미사용 코드 및 테스트 데이터 정리
+**User Input**: 중앙 지시서 COVERAGE-IMPROVE-03-R01 (대표 재영 승인, 두 안건 1안). master 병합은 별도 승인.
+**AI Response**: `key_scroll_bar.gd` 와 `scroll_track_*` · `scroll_grab_*` 그림 6장 삭제 (14파일). `test_ending_state_5_4r3.gd` 의 가짜 종류 a · b 를 sword · potion_hp 로 교체. TEST.md · ART-CLEANUP-01_inventory.csv 갱신. verify_all 통과 (995 / 104 / 6 / 19, 실패 0). 게임 버전 0.38.1 유지.
+
+## 2026-12-23 COVERAGE-IMPROVE-03-R01 master 병합 승인
+**User Input**: "master 병합해줘 / 02도 병합했지?"
+**AI Response**: `tools/ship.sh --master` 로 병합. COVERAGE-IMPROVE-02 는 9d169249 로 이미 병합됨.
