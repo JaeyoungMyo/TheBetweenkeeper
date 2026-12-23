@@ -52,6 +52,8 @@ var _hold_label: Label
 var _zone_guide := false
 var _sleep: ColorRect
 var _sleep_panel: PanelContainer
+var _r06_panel: PanelContainer  # R06 최후의 야근 남은 시간
+var _r06_gauge: ProgressBar
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
@@ -97,13 +99,14 @@ func _ready() -> void:
 	_build_zone()
 	_build_hud()
 	_build_sleep()
+	_build_r06()
 	move_child(_stage, _sleep.get_index() + 1)  # 야영지의 밤 배경은 휴식 어둡게 깔기 위에 (창고만 어둡다)
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
-	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("최후의 야근! %d초 안에 바닥을 정리하고 선반에 넣으세요" % ceili(sec), Color(1, 0.8, 0.3)))
+	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("%d초 안에 바닥 물건을 한계 이하로 줄이세요!" % ceili(sec), Color(1, 0.8, 0.3)))
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	DungeonManager.hero_collapsed.connect(func(_count: int) -> void: _stage.defeat())  # 보호막으로 낙하를 막아도 실패 연출은 한다
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
@@ -307,6 +310,7 @@ func _refresh_hud() -> void:
 	_sleep_was_visible = _sleep.visible
 	_refresh_progress(flow)
 	_refresh_quest()
+	_refresh_r06()
 
 
 ## 진행 바 내용: 지금 무슨 단계인지 (전투 / 정비 / 수면 / 마을 / 완료 / 게임 오버)
@@ -1593,6 +1597,37 @@ func _build_sleep() -> void:
 		wake.add_theme_stylebox_override(state, btn_style)
 	wake.pressed.connect(func() -> void: DungeonManager.flow.wake_up())
 	column.add_child(wake)
+
+
+## V2.2 R06 최후의 야근 남은 시간: 긴급 요청 · 휴식 패널과 같은 자리 · 모양. 그 패널이 떠 있으면 바로 아래에 둔다
+func _build_r06() -> void:
+	_r06_panel = _hud_panel()
+	_r06_panel.name = "last-chance-panel"
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := Label.new()
+	title.text = "최후의 야근"
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_title_box(title, TITLE_RED))
+	_r06_gauge = _make_gauge()
+	column.add_child(_r06_gauge)
+	_r06_panel.add_child(column)
+	add_child(_r06_panel)
+
+
+## 따로 시간을 재지 않고 실제 유예 시간 (v22_r06_left) 을 그대로 보여 준다
+func _refresh_r06() -> void:
+	_r06_panel.visible = EconomyManager.v22_r06_active
+	if not _r06_panel.visible:
+		return
+	var y := 84.0
+	for other: PanelContainer in [_quest_box, _sleep_panel]:
+		if other.visible:
+			y = maxf(y, other.position.y + other.size.y + 8.0)
+	_r06_panel.position.y = y
+	(_r06_gauge.get_child(0) as Label).text = "%d초" % ceili(EconomyManager.v22_r06_left)
+	_set_gauge(_r06_gauge, EconomyManager.v22_r06_left, EconomyManager.R06_SECONDS)
 
 
 func _show_head(title: String, timer_text: String, bg: Color) -> void:

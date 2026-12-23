@@ -333,8 +333,8 @@ func _process(delta: float) -> void:
 			else:
 				flow.game_over()
 				floor_overflow_reached.emit(floor_count())
-	if flow.state != DungeonFlow.State.GAME_OVER:
-		EconomyManager.v22_r05_check(floor_count(), floor_limit())  # V2.2 R05: 바닥 80% 에서 신규 입고 정지
+	if flow.state == DungeonFlow.State.IN_BATTLE:
+		EconomyManager.v22_r05_check(floor_count(), floor_limit())  # V2.2 R05: 전투 중에만 새로 발동 (휴식 · 마을에서는 대기도 쓰지 않는다)
 	# 시간 정지 중에는 요청 시간 · 수면 (정리 시간) 도 멈춘다. 디버그 던전은 요청 제한시간만 따로 흐르게 할 수 있다 (D06)
 	if time_stopped():
 		if DebugClock.quest_running() and flow.is_ticking_quests() and quests.is_active():
