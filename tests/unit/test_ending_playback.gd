@@ -71,6 +71,6 @@ func test_request_round_trip_and_return_position() -> void:
 
 func test_ui_scripts_do_not_hardcode_fragment_text() -> void:
 	# 기억 조각 독백 · 힌트는 texts.json 에만 둔다 (UI 스크립트에 중복 하드코딩 금지)
-	for path in ["res://scripts/ui/codex_panel.gd", "res://scripts/ending/ending.gd", "res://scripts/ui/ending_choice.gd"]:
+	for path in ["res://scripts/ui/codex_panel.gd", "res://scripts/ending/ending.gd"]:
 		var src := FileAccess.get_file_as_string(path)
 		expect(not src.contains("어릴 적") and not src.contains("두 번째 모험"), "%s has no fragment text" % path)

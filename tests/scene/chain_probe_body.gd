@@ -77,7 +77,6 @@ func run(t: SceneTree) -> void:
 	await _frames(3)
 	var room = tree.current_scene
 	var dungeon = room.get_node("DungeonUi")
-	dungeon.run_clear_auto_return = false
 	# R3: 가방에 실제 아이템 1개를 넣어 REQUEST 재접속 때 비어 있지 않은 상태를 확인한다
 	var bag_item := ItemInstance.new(4711, load("res://data/items/sword.tres"), 0)
 	bag_item.state = ItemInstance.State.INCOMING

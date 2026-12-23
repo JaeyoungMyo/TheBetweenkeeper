@@ -230,7 +230,7 @@ func test_step04_pending_choice_blocks_new_game_and_leads_to_continue() -> void:
 	var dialogs := _children_of(menu, "new_game_confirm.gd")
 	expect(dialogs.size() == 1 and dialogs[0].visible, "pending choice dialog shown")
 	var dlg = dialogs[0]
-	expect(dlg._title.visible and dlg._title.text == "아직 끝나지 않은 모험" and dlg._ok.text == "결말 선택하기", "explains the pending choice: %s / %s" % [dlg._title.text, dlg._ok.text])
+	expect(dlg._title.visible and dlg._title.text == "아직 끝나지 않은 모험" and dlg._ok.text == "결말 확인하기", "explains the pending choice: %s / %s" % [dlg._title.text, dlg._ok.text])
 	await tree.create_timer(NewGameConfirm.ARM_SECONDS + 0.1).timeout
 	_key(KEY_ESCAPE)
 	await _frames()
@@ -244,7 +244,9 @@ func test_step04_pending_choice_blocks_new_game_and_leads_to_continue() -> void:
 	expect(GameSession.continue_requested, "confirm continues the run instead of erasing it")
 	expect(_save_bytes() == before, "save kept")
 	await _frames(3)
-	expect(_scene_path() == "res://scenes/game/game.tscn", "game opened: %s" % _scene_path())
+	# 이어하기 → 게임 씬 → 선택 화면 없이 자동 정산 → 엔딩 (실제 씬 전환)
+	expect(_scene_path() == "res://scenes/ending/ending.tscn", "settled and went to the ending: %s" % _scene_path())
+	expect("H01" in MetaService.codex_endings and not ("H02" in MetaService.codex_endings), "first by priority granted")
 	menu.free()
 	await _drop_scene()
 	_restore()
@@ -343,48 +345,6 @@ func test_step04_drawn_icon_keeps_the_last_assigned_kind_and_ignores_mouse() -> 
 	icon.free()
 
 
-# --- 엔딩 선택 화면 잔여 ---
-
-func test_step04_choice_reopen_clears_selection_and_esc_is_swallowed() -> void:
-	await _drop_scene()
-	_screen(true)
-	var choice := EndingChoice.new()
-	tree.root.add_child(choice)
-	var got: Array = []
-	choice.confirmed.connect(func(id: String) -> void: got.append(id))
-	var leaked := [false]
-	var probe := _EscProbe.new()
-	probe.hit = leaked
-	tree.root.add_child(probe)
-	tree.root.move_child(probe, choice.get_index())  # 선택 화면보다 입력을 늦게 받는다
-	choice.open(["H01", "H02"])
-	await tree.create_timer(EndingChoice.ARM_SEC + 0.1).timeout
-	expect(choice._cards.keys().size() == 2 and choice._cards.has("H01") and choice._cards.has("H02"), "one card per candidate")
-	_click(choice._cards["H01"].get_global_rect().get_center())
-	await _frames()
-	expect(choice.selected_id() == "H01", "mouse click selects")
-	_click(choice._cards["H02"].get_global_rect().get_center())
-	await _frames()
-	expect(choice.selected_id() == "H02" and got.is_empty(), "selection can change before confirming")
-	_key(KEY_ESCAPE)
-	await _frames()
-	expect(not leaked[0] and choice.visible and got.is_empty(), "Esc neither closes, confirms nor reaches screens behind")
-	choice.open(["H01", "H02"])
-	await _frames()
-	expect(choice.selected_id() == "" and choice._confirm_btn.disabled, "reopening starts with nothing selected and unarmed")
-	probe.free()
-	choice.free()
-	_screen(false)
-
-
-class _EscProbe extends Node:
-	var hit: Array
-
-	func _unhandled_input(event: InputEvent) -> void:
-		if event.is_action_pressed("ui_cancel"):
-			hit[0] = true
-
-
 # --- 던전 화면 ---
 
 func _dungeon_room() -> Node:
@@ -392,7 +352,6 @@ func _dungeon_room() -> Node:
 	tree.root.add_child(room)
 	await _frames(3)
 	room.get_node("DungeonUi").scene_transitions_enabled = false
-	room.get_node("DungeonUi").run_clear_auto_return = false
 	return room
 
 
@@ -426,42 +385,6 @@ func test_step04_express_delivery_only_accepts_a_carried_wanted_item() -> void:
 		expect(not ItemManager.carried_ids.has(yes.instance_id), "it left the bag")
 		expect(not ui._express_deliver(yes.instance_id), "cannot be delivered twice")
 	room.free()
-	_restore()
-
-
-func test_step04_pending_choice_screen_pauses_resumes_and_survives_save_failure() -> void:
-	_snap()
-	MetaService.codex_endings = ["N00"]
-	var room = await _dungeon_room()
-	var ui = room.get_node("DungeonUi")
-	var ev := {"auto_grant": [], "candidates": ["H01", "H02"], "fragments_new": [], "primary": "H01", "reason": "", "t00_branch": false,
-		"eligible": ["H01", "H02"]}
-	EconomyManager.ending_choice = {"ev": ev, "sel": ""}
-	await _pause_key()
-	expect(tree.paused, "control: the pause action pauses the game")
-	await _pause_key()
-	expect(not tree.paused, "control: and resumes it")
-	ui.resume_ending_choice()  # 게임 화면이 이어하기 때 부르는 진입점
-	await _frames()
-	var screens := _children_of(ui, "ending_choice.gd")
-	expect(screens.size() == 1 and tree.paused, "choice screen open and game paused")
-	var screen = screens[0]
-	await tree.create_timer(EndingChoice.ARM_SEC + 0.1, true).timeout
-	await _pause_key()
-	await _pause_key()
-	_key(KEY_ESCAPE)
-	await _frames()
-	expect(tree.paused and screen.visible, "pause action and Esc cannot unpause or close the choice")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SaveService.path + "/blocker"))
-	screen._cards["H02"].pressed.emit()
-	screen._confirm_btn.pressed.emit()
-	await _frames()
-	expect(screen._error.text != "" and not screen._confirm_btn.disabled, "save failure is shown and retry allowed")
-	expect(str(EconomyManager.ending_choice.get("sel", "?")) == "", "nothing recorded as confirmed")
-	expect(MetaService.codex_endings == ["N00"], "no ending granted")
-	room.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveService.path + "/blocker"))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveService.path))
 	_restore()
 
 

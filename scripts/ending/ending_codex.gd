@@ -26,10 +26,6 @@ static func fragment_name(id: String) -> String:
 	return str(texts().get("fragments", {}).get(id, {}).get("name", id))
 
 
-static func choice_text(id: String) -> Dictionary:
-	return texts().get("choice", {}).get(id, {"title": id, "desc": ""})
-
-
 ## 디버그 임시 해금 (메모리 전용, 재시작 시 초기화). 저장 · 메타 · 판정 · 정산에는 쓰지 않는다. 도감 표시와 다시 보기 권한만 합성한다
 static var debug_all_unlocked := false
 
@@ -99,12 +95,3 @@ static func summary(owned_endings: Array, owned_frags: Array) -> String:
 	else:
 		text += "  ·  " + str(texts().get("labels", {}).get("fragment_locked", "조각 잠김"))
 	return text
-
-
-## 선택 화면 후보 순서 (H01~H05 고정, T00 제외)
-static func choice_order(ids: Array) -> Array:
-	var out: Array = []
-	for h in ["H01", "H02", "H03", "H04", "H05"]:
-		if h in ids:
-			out.append(h)
-	return out

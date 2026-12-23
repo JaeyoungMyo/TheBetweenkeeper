@@ -87,7 +87,6 @@ func test_real_d10_clear_runs_full_true_chain_once() -> void:
 	await _frames(3)
 	var dungeon = room.get_node("DungeonUi")
 	dungeon.scene_transitions_enabled = false
-	dungeon.run_clear_auto_return = false
 	# 1) 실제 D10 클리어 호출
 	dungeon._on_run_cleared()
 	expect(EconomyManager.true_phase == TrueEnding.INTRO, "clear with full hidden set enters INTRO")
@@ -108,6 +107,10 @@ func test_real_d10_clear_runs_full_true_chain_once() -> void:
 	expect(MetaService.banked_runs.size() == 1, "exactly one settlement")
 	expect(EconomyManager.true_phase == TrueEnding.POST and SaveService.peek_point() == TrueEnding.POINT_POST, "chain waits at postgame save (done after part b)")
 	expect(str(EndingPlayback.request.get("part", "")) == "b", "post cutscene part b queued")
+	expect(str(EndingPlayback.request.get("settle", [])).contains("+30"), "true ending credits carry the settled SP: %s" % str(EndingPlayback.request.get("settle", [])))
+	EconomyManager.run_stats = {}
+	dungeon.resume_true_post()
+	expect((EndingPlayback.request["settle"] as Array).is_empty(), "older post save without the SP record announces nothing")
 	room.exit_last_request()
 	room.queue_free()
 	_restore()
@@ -120,7 +123,6 @@ func test_not_eligible_clear_takes_normal_path() -> void:
 	await _frames(3)
 	var dungeon = room.get_node("DungeonUi")
 	dungeon.scene_transitions_enabled = false
-	dungeon.run_clear_auto_return = false
 	dungeon._on_run_cleared()
 	expect(EconomyManager.true_phase == TrueEnding.NONE, "not eligible: no true phase")
 	expect(SaveService.peek_point() != TrueEnding.POINT_INTRO, "not eligible: no intro save")
@@ -137,7 +139,6 @@ func test_intro_save_failure_offers_retry_and_then_succeeds() -> void:
 	await _frames(3)
 	var dungeon = room.get_node("DungeonUi")
 	dungeon.scene_transitions_enabled = false
-	dungeon.run_clear_auto_return = false
 	SaveService.path = _blocker("blocker_intro") + "/save.dat"
 	dungeon._on_run_cleared()
 	expect(EconomyManager.true_phase == TrueEnding.NONE, "failed intro leaves phase NONE")

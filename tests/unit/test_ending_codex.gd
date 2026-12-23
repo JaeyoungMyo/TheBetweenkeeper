@@ -43,7 +43,3 @@ func test_hidden_endings_show_name_only_when_owned() -> void:
 	expect(not bool(h1["got"]) and h1["hint"] == "물건의 진정한 가치는 어디에 있을까?", "unowned: hint only")
 
 
-func test_choice_order_is_h01_to_h05() -> void:
-	expect(EndingCodex.choice_order(["H04", "H01", "T00", "H02"]) == ["H01", "H02", "H04"], "sorted H01..H05, T00 excluded")
-	for h in ["H01", "H02", "H03", "H04", "H05"]:
-		expect(EndingCodex.texts()["choice"].has(h), "choice text for %s" % h)
