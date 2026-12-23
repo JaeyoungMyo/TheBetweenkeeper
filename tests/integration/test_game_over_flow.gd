@@ -166,3 +166,87 @@ func test_r06_timeout_defeats_once_and_stops_the_run() -> void:
 	dm.reset_run()
 	im.reset_run()
 	EconomyManager.reset_run()
+
+
+## 쓰러짐 사고: 낙하 물건의 사고 태그 · 원래 자리 기록, 회수 (직접 적재 · R07 복귀) 와 정산까지 유실 · 중복이 없다 (COVERAGE-IMPROVE-02)
+func test_collapse_tags_fallen_items_and_none_are_lost_through_recovery() -> void:
+	var dm = tree.root.get_node("DungeonManager")
+	var im = tree.root.get_node("ItemManager")
+	var room = load("res://scenes/game/game.tscn").instantiate()
+	tree.root.add_child(room)
+	await tree.process_frame
+	var ui = room.find_child("DungeonUi", true, false)
+	ui.scene_transitions_enabled = false
+	EconomyManager.augments = {}
+	var shelf = room.shelves[0]
+	var data := load("res://data/items/potion_hp.tres")
+	room.player.position = shelf.global_position
+	for i in 6:
+		var it = room.add_item(data, room.player.position)
+		im.try_pick_up(it, it.world_position)
+		expect(room._inventory_drop("shelf:0", {"from": "bag", "ids": [it.instance_id]})["moved"] == 1, "precondition: shelf stocked")
+	var lying = room.add_item(data, room.player.position)
+
+	dm.spawn_quest_now({"fixed_lines": [{"item_kind": QuestRules.line_kind(load("res://data/items/axe.tres")), "required": 1}], "time_limit": 1.0, "sp": 1})
+	var home := {}
+	for it: ItemInstance in im.items.values():
+		if it.state == ItemInstance.State.STORED:
+			home[it.instance_id] = [it.facility_id, it.slot_index]
+	var ids: Array = im.items.keys()
+	ids.sort()
+	expect(home.size() == 6, "precondition: six items on the shelf when the accident happens")
+	var floor_before: Array = im.items.values().filter(func(x: ItemInstance) -> bool: return x.state == ItemInstance.State.INCOMING)
+	expect(lying in floor_before, "precondition: items already on the floor")
+	dm._process(1.5)
+
+	var fallen: Array = []
+	for id in home:
+		if im.items[id].state == ItemInstance.State.INCOMING:
+			fallen.append(im.items[id])
+	expect(dm.failures.count == 1 and fallen.size() == 3, "half of the shelf falls: %d" % fallen.size())
+	for it: ItemInstance in fallen:
+		expect(it.incident_id == 1 and [it.origin_facility, it.origin_slot] == home[it.instance_id], "tag and origin recorded: %d %s/%d" % [it.incident_id, it.origin_facility, it.origin_slot])
+		expect(it.facility_id == "" and it.slot_index == -1 and not shelf.state.slot_items[home[it.instance_id][1]].has(it.instance_id), "left its shelf slot")
+	for id in home:
+		if im.items[id].state == ItemInstance.State.STORED:
+			expect(im.items[id].incident_id == 0 and [im.items[id].facility_id, im.items[id].slot_index] == home[id], "items that stayed are untouched")
+	expect(floor_before.all(func(x: ItemInstance) -> bool: return x.state == ItemInstance.State.INCOMING and x.incident_id == 0), "items already on the floor are not tagged")
+
+	# 회수 1: 첫 번째는 R07 로 원래 칸에 바로 복귀, 나머지는 주워서 선반에 넣는다
+	EconomyManager.augments = {"R07": 1}
+	var first: ItemInstance = fallen[0]
+	room.player.position = first.world_position
+	room._click_pick(first)
+	expect(first.state == ItemInstance.State.STORED and [first.facility_id, first.slot_index] == home[first.instance_id] and first.incident_id == 0, "restored to its own slot")
+	EconomyManager.augments = {}
+	for i in [1, 2]:
+		var it: ItemInstance = fallen[i]
+		room.player.position = it.world_position
+		room._click_pick(it)
+		expect(it.state == ItemInstance.State.CARRIED and im.carried_ids == [it.instance_id], "picked up by hand")
+		room.player.position = shelf.global_position
+		expect(room._inventory_drop("shelf:0", {"from": "bag", "ids": [it.instance_id]})["moved"] == 1, "stored again")
+		expect(it.state == ItemInstance.State.STORED and it.incident_id == 0, "tag cleared once stored")
+
+	var check := func(label: String) -> void:
+		var now: Array = im.items.keys()
+		now.sort()
+		var slotted: Array = []
+		for s in room.shelves:
+			for slot: Array in s.state.slot_items:
+				slotted.append_array(slot)
+		slotted.sort()
+		var expected: Array = home.keys()
+		expected.sort()
+		expect(now == ids and slotted == expected and im.carried_ids.is_empty(), "%s: same items, each in exactly one place (%s)" % [label, str(slotted)])
+	check.call("after recovery")
+	expect(dm._count_states() == {"floor": floor_before.size(), "bag": 0, "temp": 0, "portal": 0}, "floor is back to what it was before the accident: %s" % str(dm._count_states()))
+	ui._show_game_over("test")
+	expect(ui._settled, "run settles")
+	check.call("after settlement")
+
+	EndingPlayback.request = {}
+	room.free()
+	dm.reset_run()
+	im.reset_run()
+	EconomyManager.reset_run()
