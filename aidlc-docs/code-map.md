@@ -141,7 +141,7 @@
 | 찾기 · 긴급 요청 외곽선 보정 | `item_view.gd` `_draw`, `storage_facility.gd` `_draw_find_outlines` (그룹 `night_outline`) |
 | 검수 캡처 | `tools/capture_night.gd` |
 
-## 아공간 야간 조명 (CAMP-ATMOSPHERE-01 STEP02, 0.40.0)
+## 아공간 야간 조명 (CAMP-ATMOSPHERE-01 STEP02, 0.40.0 → STEP03 0.40.1 에서 마스크 방식으로 교체)
 | 항목 | 위치 |
 |---|---|
 | 조명 범위 R1/R2/R3 (화면 px 1280x720 기준) · 임시 기본 R2 · `--light-range=` · 조명 세기 | `scripts/storage/night_dim.gd` (`LIGHT_RANGES`, `DEFAULT_LIGHT`, `PLAYER_STRENGTH`, `SHELF_STRENGTH`) |
@@ -149,3 +149,12 @@
 | 조명 층 `light_layer` (월드 위, 밝기 곱셈 밖), 관리인 조명 추종 `_follow_lights`, 선반 조명 `_add_shelf_light`, 세기 = 어두움 세기 | `scripts/storage/storage_room.gd` |
 | 기존 휴식 어둡게 깔기 (50%) 는 투명 처리 (야간 밝기와 중복 제거) | `scripts/ui_dungeon/dungeon_ui.gd` `_build_sleep` |
 | 검수 캡처 (조명 비교 배치, 강제 휴식 종료 `--rest-end`) | `tools/capture_night.gd` |
+
+### STEP03 (0.40.1) 현재 구조
+| 항목 | 위치 |
+|---|---|
+| 야간 덮개 (화면 아래를 읽어 차가운 회청으로, 조명 마스크 밖만. 마스크 SubViewport · 조명 스프라이트) | `scripts/storage/night_overlay.gd` (`NightOverlay`) |
+| 밝기 계산 (진행률 곡선 · 최대 어두움 65% · 색비 · 관리인 반경 90/130/180) | `scripts/storage/night_dim.gd` (`NightDim`) |
+| 원형 · 사각형 마스크 스프라이트 | `scripts/storage/night_lights.gd` (`NightLights`) |
+| 찾기 · 긴급 요청 외곽선 (덮개 위, 밝기 제외) | `scripts/storage/outline_layer.gd` (`OutlineLayer`), 선반 `find_outline_rects` |
+| z 순서: 월드 0~1, 덮개 10 (`NIGHT_Z`), FX · 말풍선 · 전달 영역 11 (`FX_Z`), 외곽선 12 (`OUTLINE_Z`) | `storage_room.gd` 상단 상수, `dungeon_ui.gd` `_build_zone` |

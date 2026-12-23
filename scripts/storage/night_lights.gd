@@ -1,4 +1,4 @@
-# 야간 조명 스프라이트 (CAMP-ATMOSPHERE-01 STEP02). 원형 그라데이션을 덧셈 블렌드로 올린다. 실제 램프 그림은 쓰지 않는다
+# 야간 조명 마스크 스프라이트 (CAMP-ATMOSPHERE-01 STEP02~03). 원형 그라데이션을 마스크에 쌓는다. 실제 램프 그림 · 발광은 쓰지 않는다
 class_name NightLights
 extends RefCounted
 
@@ -27,12 +27,11 @@ static func texture() -> Texture2D:
 	return _tex
 
 
-## 덧셈 블렌드 조명 스프라이트. strength 는 세기 (NightDim.PLAYER_STRENGTH 등). 색은 따뜻한 LIGHT_COLOR
-static func make_sprite(strength: float) -> Sprite2D:
+## 마스크용 조명 스프라이트. 흰색 그라데이션을 덧셈으로 쌓는다 (겹쳐도 1 에서 멈춘다). 색 · 발광은 주지 않는다
+static func make_sprite() -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = texture()
 	s.centered = true
-	s.modulate = Color(NightDim.LIGHT_COLOR.r * strength, NightDim.LIGHT_COLOR.g * strength, NightDim.LIGHT_COLOR.b * strength, 1.0)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	s.material = mat

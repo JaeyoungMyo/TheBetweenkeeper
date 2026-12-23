@@ -1321,6 +1321,7 @@ func _build_zone() -> void:
 	_zone_floor.stretch_mode = TextureRect.STRETCH_SCALE
 	_zone_floor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_zone_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_floor.z_index = StorageRoom.FX_Z  # 전달 영역 (포탈) 은 야간 덮개 밖 (STEP03)
 	room.add_child(_zone_floor)
 	_set_zone_floor(_guard_open)
 	_zone_glow = Panel.new()
@@ -1335,6 +1336,7 @@ func _build_zone() -> void:
 	_zone_glow.add_theme_stylebox_override("panel", glow_style)
 	_zone_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_glow.visible = false
+	_zone_glow.z_index = StorageRoom.FX_Z
 	room.add_child(_zone_glow)
 
 

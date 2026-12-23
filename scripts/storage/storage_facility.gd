@@ -48,8 +48,6 @@ var _icons: Array = []
 var _find_ids: Dictionary = {}
 ## 아이템 id → 본체 좌표 그림 사각형 (외곽선 계산용, _draw_contents 가 채운다)
 var _item_rects: Dictionary = {}
-const FIND_OUTLINE_COLOR := Color(0.3, 1.0, 0.35)
-const FIND_OUTLINE_WIDTH := 2.0
 
 
 func _ready() -> void:
@@ -142,7 +140,6 @@ func refresh_look() -> void:
 	body.add_child(sprite)
 	_draw_clutter()
 	_draw_contents()
-	_add_find_layer()
 
 
 ## 아직 못 쓰는 칸 (slot_count 이상) 은 잡동사니 오버레이로 덮는다. 칸 확장을 하면 그 칸만 치워진다
@@ -247,24 +244,17 @@ func set_find_ids(ids: Array) -> void:
 	_find_ids.clear()
 	for id in ids:
 		_find_ids[id] = true
-	if _find_layer != null:
-		_find_layer.queue_redraw()
 
 
-var _find_layer: Node2D
 
 
-## 외곽선 레이어 (본체 자식). 아이콘 위에 그려 아이템 둘레에 선을 보인다
-func _add_find_layer() -> void:
-	_find_layer = Node2D.new()
-	_find_layer.z_index = 1
-	_find_layer.draw.connect(_draw_find_outlines)
-	_find_layer.add_to_group("night_outline")  # 야간 밝기 보정 (NightDim.lift)
-	body.add_child(_find_layer)
-
-
-func _draw_find_outlines() -> void:
+## 찾기 외곽선 범위 (월드 좌표). OutlineLayer 가 야간 덮개 위에 그린다
+func find_outline_rects() -> Array:
+	var out: Array = []
 	for id in _find_ids.keys():
 		if _item_rects.has(id):
 			var r: Rect2 = _item_rects[id]
-			_find_layer.draw_rect(r.grow(2.0), NightDim.lift(FIND_OUTLINE_COLOR), false, FIND_OUTLINE_WIDTH)
+			out.append(Rect2(body.to_global(r.position), r.size))
+	return out
+
+

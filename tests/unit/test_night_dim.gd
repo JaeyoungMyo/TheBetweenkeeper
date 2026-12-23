@@ -1,4 +1,4 @@
-# 아공간 야간 밝기 곡선 (CAMP-ATMOSPHERE-01 STEP01): 구간 · 최대 어두움 · 암전 금지 · 테두리 보정
+# 아공간 야간 밝기 · 조명 (CAMP-ATMOSPHERE-01 STEP01~03): 진행률 곡선 · 최대 어두움 · 완전 암전 금지 · 관리인 반경 · 선반 조조명 크기
 extends TestBase
 
 
@@ -27,64 +27,41 @@ func test_level_clamps_out_of_range_progress() -> void:
 	expect(is_equal_approx(NightDim.level(1.5), 0.0), "progress over 1 clamps to base")
 
 
-func test_max_darkness_matches_requested_percentage_for_each_compare_value() -> void:
-	# 최대 어두움 = 밝기 감소 비율. 가장 밝은 채널이 (1 - dark) 가 돼야 한다 (B 채널은 TINT 1.0)
+func test_dark_for_follows_level_and_maximum() -> void:
 	for dark in NightDim.COMPARE_DARK:
-		var c := NightDim.color_for(0.5, dark)
-		expect(is_equal_approx(c.b, 1.0 - dark), "max darkness %.2f: blue channel is %.2f" % [dark, 1.0 - dark])
-		expect(is_equal_approx(c.a, 1.0), "alpha stays opaque at %.2f" % dark)
+		expect(is_equal_approx(NightDim.dark_for(0.5, dark), dark), "max darkness %.2f is reached in the hold" % dark)
+		expect(is_equal_approx(NightDim.dark_for(0.0, dark), 0.0), "0%% is base at darkness %.2f" % dark)
+		expect(is_equal_approx(NightDim.dark_for(1.0, dark), 0.0), "100%% is base at darkness %.2f" % dark)
+	expect(NightDim.dark_for(0.9, 0.65) < NightDim.dark_for(0.5, 0.65), "dark decreases toward the end of rest")
 
 
-func test_base_brightness_is_pure_white() -> void:
-	expect(NightDim.color_for(0.0, 0.65).is_equal_approx(Color.WHITE), "0% is exactly white")
-	expect(NightDim.color_for(1.0, 0.65).is_equal_approx(Color.WHITE), "100% is exactly white")
-
-
-func test_night_color_is_cool_purple_not_black() -> void:
-	var c := NightDim.color_for(0.5, 0.65)
-	expect(c.b > c.g and c.b >= c.r, "night tint leans to blue-purple (cool)")
-	expect(c.r > 0.0 and c.g > 0.0 and c.b > 0.0, "no channel reaches full black (complete blackout forbidden)")
-
-
-func test_default_dark_is_temporary_45_percent() -> void:
-	expect(is_equal_approx(NightDim.DEFAULT_MAX_DARK, 0.45), "temporary default is 45%")
+func test_default_dark_is_65_percent_for_step03() -> void:
+	expect(is_equal_approx(NightDim.DEFAULT_MAX_DARK, 0.65), "STEP03 priority value is 65%")
 	expect(NightDim.COMPARE_DARK == [0.25, 0.45, 0.65], "compare values are 25 / 45 / 65 percent")
+	expect(NightDim.MAX_ALLOWED_DARK < 1.0, "full blackout is not allowed by the clamp")
 
 
-func test_lift_cancels_current_world_tint() -> void:
-	var saved := NightDim.current
-	NightDim.current = Color(0.5, 0.25, 1.0)
-	var c := NightDim.lift(Color(0.3, 1.0, 0.35))
-	expect(is_equal_approx(c.r * NightDim.current.r, 0.3), "red outline survives the world tint")
-	expect(is_equal_approx(c.g * NightDim.current.g, 1.0), "green outline survives the world tint")
-	NightDim.current = saved
+func test_night_color_is_cool_and_never_black() -> void:
+	var c := NightDim.NIGHT_RATIO
+	expect(c.b > c.g and c.b >= c.r, "night colour leans to blue-purple (cool)")
+	expect(c.r > 0.0 and c.g > 0.0 and c.b > 0.0, "no channel is zero, so the cover never reaches full black")
 
 
-func test_lift_is_identity_without_dim() -> void:
-	var saved := NightDim.current
-	NightDim.current = Color.WHITE
-	expect(NightDim.lift(Color(0.3, 1.0, 0.35)).is_equal_approx(Color(0.3, 1.0, 0.35)), "no dim: outline color unchanged")
-	NightDim.current = saved
+func test_player_radius_default_is_90_and_presets_are_90_130_180() -> void:
+	expect(is_equal_approx(NightDim.DEFAULT_PLAYER_RADIUS, 90.0), "default manager radius is 90px")
+	expect(NightDim.PLAYER_RADIUS_PRESETS == [90.0, 130.0, 180.0], "presets are 90 / 130 / 180 px")
+	expect(is_equal_approx(NightDim.player_radius_px(), 90.0), "without an argument the radius is 90px")
 
 
-func test_light_default_is_r2_and_radius_scales_with_zoom() -> void:
-	expect(NightDim.DEFAULT_LIGHT == "R2", "temporary default light range is R2")
-	expect(NightDim.LIGHT_RANGES.keys().size() == 3, "three light range presets (R1, R2, R3)")
-	var r := NightDim.player_radius(1.35)
-	expect(is_equal_approx(r * 1.35, NightDim.LIGHT_RANGES[NightDim.light_key()]["player"]), "player radius converts screen px to world with zoom")
-	expect(NightDim.LIGHT_RANGES["R1"]["player"] < NightDim.LIGHT_RANGES["R2"]["player"], "R1 radius is smaller than R2")
-	expect(NightDim.LIGHT_RANGES["R2"]["player"] < NightDim.LIGHT_RANGES["R3"]["player"], "R3 radius is larger than R2")
+func test_shelf_margin_is_separate_temporary_30px() -> void:
+	expect(is_equal_approx(NightDim.SHELF_MARGIN_PX, 30.0), "shelf outer margin is the temporary 30px")
 
 
 func test_light_sprite_scale_covers_requested_radius() -> void:
-	var s := NightLights.make_sprite(0.3)
+	var s := NightLights.make_sprite()
 	NightLights.set_circle(s, 100.0)
 	expect(is_equal_approx(s.scale.x * NightLights.HALF, 100.0), "circle sprite reaches the requested radius")
 	NightLights.set_rect(s, Rect2(0, 0, 96, 85), 20.0)
 	expect(is_equal_approx(s.scale.x * NightLights.HALF * 2.0, 136.0), "shelf rect width is shelf width plus both margins")
 	expect(is_equal_approx(s.scale.y * NightLights.HALF * 2.0, 125.0), "shelf rect height is shelf height plus both margins")
 	s.free()
-
-
-func test_light_strength_is_low_enough_to_avoid_blowout() -> void:
-	expect(NightDim.PLAYER_STRENGTH + NightDim.SHELF_STRENGTH <= 0.7, "overlapping lights stay below full brightness")
