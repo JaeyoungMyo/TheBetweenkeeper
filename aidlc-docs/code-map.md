@@ -159,7 +159,7 @@
 | 찾기 · 긴급 요청 외곽선 밝기 유지 (0.42.1: 그리기는 기존 `item_view.gd` `_draw` · `storage_facility.gd` `_draw_find_outlines`, 마스크에만 같은 테두리) | `scripts/storage/outline_layer.gd` (`OutlineLayer`), 선반 `find_outline_rects` |
 | 전달 영역 (포탈) 밝기 유지 (0.42.1: 층은 바닥 그대로, 마스크에 그림 모양을 뚫음) | `night_overlay.gd` `add_cutout` · `set_cutout`, `dungeon_ui.gd` `_set_zone_floor` |
 | 이어하기 뒤 선반 조명 다시 놓기 (0.42.1) | `storage_room.gd` `_rebuild_shelf_lights` (`restore_layout`) |
-| z 순서: 월드 0~1 (전달 영역 바닥 0), 덮개 10 (`NIGHT_Z`), SP 연출 22, 말풍선 40. 밝기를 유지하려고 층을 올리지 않는다 (회귀 테스트 `test_night_lighting.gd`) | `storage_room.gd` 상단 상수 |
+| z 순서: 월드 0~1 (전달 영역 바닥 0), 덮개 10 (`NIGHT_Z`), SP 연출 22, 말풍선 40. 밝기를 유지하려고 층을 올리지 않는다. 예외 (대표 승인): A03 원 · R05 고리는 덮개가 켜진 동안만 11 (`night_mark_z`), "입고 정지" 글자는 항상 11 (회귀 테스트 `test_night_lighting.gd`) | `storage_room.gd` 상단 상수 |
 
 ### STEP04-P01 (0.41.0) 관리인 조명 반경 성장
 | 항목 | 위치 |

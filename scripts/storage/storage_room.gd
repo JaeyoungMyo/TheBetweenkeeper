@@ -254,11 +254,17 @@ func _build_a03_ring() -> void:
 	add_child(_a03_ring)
 
 
+## 야간 덮개에 묻히면 안 되는 표시 (A03 원 · R05 고리) 의 층. 덮개가 켜진 동안만 바로 위로 올리고, 낮에는 원래 층 그대로 둔다
+func night_mark_z() -> int:
+	return NIGHT_Z + 1 if night.current_dark() > 0.0 else 0
+
+
 func _update_a03_ring() -> void:
 	if _a03_ring == null:
 		return
 	_a03_ring.visible = EconomyManager.v22_a03_frac() > 0.0
 	if _a03_ring.visible:
+		_a03_ring.z_index = night_mark_z()
 		_a03_ring.position = player.position
 		_a03_ring.queue_redraw()
 

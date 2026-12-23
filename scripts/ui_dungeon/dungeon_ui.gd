@@ -885,6 +885,9 @@ const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 
 ## 던전이 끝나면 (수면 전) 증강 제안을 연다. 고르거나 넘기면 수면이 이어진다. 제안할 증강이 없으면 아무 일도 없다
 func _on_dungeon_completed(_dungeon_no: int) -> void:
+	# QA-16: 열린 선반창 (일반 · M07 · O06) 은 증강 선택 전에 닫는다. M07 원격 창은 기존 닫기 규칙대로 소모된다
+	if room != null and room.inventory_open() and room.inventory.mode == InventoryMode.Mode.SHELF:
+		room.close_inventory()
 	if room != null and room.growth != null:
 		room.growth.open_run_end(Callable())
 
@@ -1376,6 +1379,7 @@ func _update_intake_hold() -> void:
 	var left := EconomyManager.v22_r05_left()
 	_hold_ring.visible = left > 0.0
 	if _hold_ring.visible:
+		_hold_ring.z_index = room.night_mark_z()
 		_hold_label.text = "입고 정지 %d초" % ceili(left)
 		_hold_ring.queue_redraw()
 
@@ -1400,6 +1404,9 @@ func _build_intake_hold() -> void:
 	_hold_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hold_label.position = Vector2(-90, -radius - 26)
 	_hold_label.size = Vector2(180, 22)
+	# VIS-06: 글자는 관리인 · 바닥 물건에 가리지 않게 항상 야간 덮개 바로 위 층에 둔다
+	_hold_label.z_as_relative = false
+	_hold_label.z_index = StorageRoom.NIGHT_Z + 1
 	_hold_ring.add_child(_hold_label)
 	room.world.add_child(_hold_ring)
 
