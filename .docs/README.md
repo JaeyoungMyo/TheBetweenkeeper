@@ -42,7 +42,6 @@
 |---|---|
 | `CLAUDE.md` | 개발 도구가 저장소 루트에서 읽는 규칙 파일 (DOC-POLICY-01 6절) |
 | `TEST.md` | `tools/ship.sh`, `tools/bump_version.py` 가 루트 경로로 테스트 수 · 버전을 갱신 |
-| `aidlc-docs/code-map.md`, `aidlc-docs/.gdignore` | CLAUDE.md 의 "토큰 절약 규칙" 이 이 경로를 지정. `.gdignore` 는 Godot 제외 설정 |
 | `audio/LICENSE_NOTICE.md`, `fonts/Maplestory/LICENSE_NOTICE.md`, `assets/art/environment/floor/License.txt` | 외부 라이선스가 요구하는 고지 위치 |
 | `audio/bgm/source/README.md`, `assets/art/**/README*.md` | 같은 폴더의 에셋과 함께 있어야 하는 출처 · 배치 설명 |
 | `tools/**/README.md`, `tools/coverage/PC_VERIFY.md` | 도구 사용법은 도구와 함께 둔다 (`tools/balance/README.md` 등) |
@@ -62,7 +61,6 @@
 ## 6. 미해결 사항 (DOC-CLEANUP-01 기준)
 
 - QA-POLICY-01 · BALANCE-POLICY-01 의 승인 원문은 독립 파일로 저장소에 없다. QA-POLICY-01 은 `qa/` 쪽 보고서와 CLAUDE.md 에만 흔적이 있다. 원문이 확정되면 `policies/` 에 추가한다.
-- `aidlc-docs/aidlc-state.md` 가 저장소에 없다. `tools/ship.sh` · `tools/bump_version.py` 가 이 파일을 갱신하려 하므로 대표 확인이 필요하다.
 - `.docs/` 안의 ZIP 11개 (`art/font`, `qa/play`) 와 `.log` 1개는 임시 산출물에 해당할 수 있으나 삭제하지 않았다. 대표 확인 후 처리한다.
 - `reports/` 는 DOC-POLICY-01 의 `reports/<업무ID>/` 구조가 아니라 평면 구조다. 하위 디렉토리 정리는 후속 작업이다.
 - 기존 깨진 상대 링크 10개: `art/ART_TASK.md` 가 옛 `art/` 경로를 가리킨다 (이동 전부터 있던 문제).

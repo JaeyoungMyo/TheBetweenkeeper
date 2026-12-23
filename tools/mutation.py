@@ -54,7 +54,7 @@ def check_match(base, d):
 def make_copy(dst):
     for rel in git("ls-files", "-co", "--exclude-standard", "-z").split("\0"):
         src = ROOT / rel
-        if rel and src.is_file() and not rel.startswith((".coverage-tools/", "aidlc-docs/")):
+        if rel and src.is_file() and not rel.startswith((".coverage-tools/", ".docs/")):
             target = dst / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, target)

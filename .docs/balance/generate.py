@@ -2,7 +2,7 @@
 """밸런스 문서 생성기. 원본 데이터 (data/*.json, data/items/*.tres) 를 읽어 이 폴더의 표를 다시 만든다.
 
 사용법 (저장소 루트에서):
-    python3 aidlc-docs/balance/generate.py
+    python3 .docs/balance/generate.py
 
 값을 바꾸고 싶으면 아래 원본 파일을 고친 뒤 이 스크립트를 다시 실행한다. 이 폴더의 .md 는 직접 고치지 않는다.
   - 던전 난이도 · 드랍 · 긴급 요청:   data/dungeons/dungeons.json
@@ -76,7 +76,7 @@ def gen_dungeons():
     kinds_txt = "\n".join(f"{i + 1}. {order[i]} ({it.get(order[i], {}).get('name', '')})" for i in range(len(order)))
     return f"""# 던전 난이도 값 (자동 생성)
 
-> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/dungeons/dungeons.json` 을 고친 뒤 스크립트를 다시 실행한다.
+> 이 문서는 `.docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/dungeons/dungeons.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
 ## 표
 
@@ -121,7 +121,7 @@ def gen_skills():
     rules = sk["point_rules"]
     return f"""# 스킬 · 포인트 · 환생 값 (자동 생성)
 
-> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/skills/skills.json` 을 고친 뒤 스크립트를 다시 실행한다.
+> 이 문서는 `.docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/skills/skills.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
 ## 스킬
 
@@ -162,7 +162,7 @@ def gen_augments():
         rows.append([a["name"], a["id"], {"normal": "노말", "rare": "레어", "epic": "에픽"}[a["rarity"]], a["desc"], a["max"], a["value"]])
     return f"""# 증강 목록 (자동 생성)
 
-> 이 문서는 `aidlc-docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
+> 이 문서는 `.docs/balance/generate.py` 가 만든다. 값을 바꾸려면 `data/augments/augments.json` 을 고친 뒤 스크립트를 다시 실행한다.
 
 던전 하나가 끝나면 (수면 전) 증강 제안이 뜬다. 증강은 던전마다 적용된다 (게임오버 · 마지막 던전 클리어 때는 제안이 없다). 후보 3개 중 하나를 SP 로 살 수 있다. 구매하거나 Esc 로 넘기면 제안이 닫힌다. V2.2에서는 미선택 후보가 이후 회차에 다시 등장할 수 있다 (B 키 상점은 없다). R 은 SP 를 내고 후보를 다시 뽑는다 (리롤 {eco["augment_reroll_price"]} SP, 판마다 무료 리롤 스킬 횟수만큼 무료). 같은 증강은 판마다 한 번만 얻을 수 있다 (항목당 1회).
 
@@ -205,7 +205,7 @@ def gen_readme():
 
 ## 값을 바꾸는 법
 1. 원본 파일을 고친다 (아래 표).
-2. 저장소 루트에서 `python3 aidlc-docs/balance/generate.py` 를 실행한다.
+2. 저장소 루트에서 `python3 .docs/balance/generate.py` 를 실행한다.
 3. 이 폴더의 `.md` 가 갱신된다. 게임은 원본 파일을 직접 읽으므로 바로 반영된다.
 
 | 바꾸고 싶은 것 | 원본 파일 | 키 |

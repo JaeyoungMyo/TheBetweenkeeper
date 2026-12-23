@@ -162,3 +162,20 @@
 2. `tools/verify_all.sh` 전체 통과 (미실행)
 3. `tools/ship.sh --master` 절차 (최신 master 재확인 포함)
 4. 위 미해결 1~3번에 대한 결정
+
+## 12. 후속 조정 (2026-12-23, 대표 지시)
+
+대표가 `aidlc-docs/` 를 삭제했다. 이에 따라 다음을 조정했다 (새 문서는 찾지 않았고, 삭제된 문서는 복구하지 않았다).
+
+| 구분 | 변경 | 비고 |
+|---|---|---|
+| 삭제 | `aidlc-docs/code-map.md`, `aidlc-docs/.gdignore` (Git 추적 제거) | 대표 지시. 이력은 Git 에 남음 |
+| 도구 | `tools/ship.sh`, `tools/bump_version.py`: `aidlc-state.md` 갱신 제거 | 해당 파일이 저장소에 없었음 |
+| 도구 | `tools/tests/ship_gate_test.sh`: 삭제된 폴더 · 파일 fixture 제거 | 게이트 시나리오 13/0 통과 |
+| 도구 | `tools/mutation.py`, `tools/coverage/README.md`: 제외 경로 `aidlc-docs/` → `.docs/` | |
+| 설정 | `.gitignore`: `/aidlc-docs/**` 규칙 제거 | |
+| 규칙 | `CLAUDE.md`: 예외 목록 · 버전 · 테스트 수 · 코드 찾기 규칙에서 삭제된 경로 제거 | 기존 규칙 유지 |
+| 생성기 | `.docs/balance/generate.py` 안내 경로 5곳 → `.docs/` | 기준 경로 계산은 자기 위치 기준이라 동작 불변 |
+
+미해결 사항 2번 (`aidlc-state.md` 부재) 은 해소되었다. 미해결 5번 (`code-map` 경로) 은 해당 파일 삭제로 해소되었다.
+과거 기록은 바꾸지 않았다: `TEST.md` 의 감사 기록 (159, 1518행), `screenshots/**/REPORT.md`, 생성 문서 본문.

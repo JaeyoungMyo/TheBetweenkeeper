@@ -4,7 +4,7 @@
     python3 tools/bump_version.py 0.12.6 "요약" ["변경 줄 1" "변경 줄 2" ...]
 
 바꾸는 곳: project.godot config/version, 기획서 머리말 "(버전 x)" · "**버전:** x (날짜", 기획서 변경 기록 맨 위에
-"### 새 버전 (날짜): 요약" 절 (변경 줄을 글머리표로), TEST.md 머리말, aidlc-docs/aidlc-state.md 의 현재 버전.
+"### 새 버전 (날짜): 요약" 절 (변경 줄을 글머리표로), TEST.md 머리말.
 날짜는 한국 시간 오늘. 테스트 수는 tools/ship.sh 가 고친다.
 """
 import datetime
@@ -38,8 +38,7 @@ def main():
     body = "\n".join(f"-   {n}" for n in notes) if notes else "-   (변경 내용을 적는다)"
     sub_once(PLAN, r"^### 0\.", f"### {ver} ({today}): {summary}\n\n{body}\n\n### 0.", flags=re.M)
     sub_once(ROOT / "TEST.md", r"\(버전 [0-9.]+\)", f"(버전 {ver})")
-    sub_once(ROOT / "aidlc-docs/aidlc-state.md", r"(\*\*현재 버전 \()[0-9-]+(\)\*\*: )[0-9.]+", rf"\g<1>{today}\g<2>{ver}")
-    print(f"{old} → {ver} ({today}): project.godot, 기획서 머리말 · 변경 기록, TEST.md, aidlc-state.md")
+    print(f"{old} → {ver} ({today}): project.godot, 기획서 머리말 · 변경 기록, TEST.md")
 
 
 if __name__ == "__main__":
