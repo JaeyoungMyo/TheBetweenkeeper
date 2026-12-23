@@ -460,6 +460,7 @@ func _build_ui() -> void:
 	inventory.message_handler = Callable(self, "_on_inventory_reason")
 	inventory.land_handler = Callable(self, "_on_spit_landed")
 	inventory.close_requested.connect(close_inventory)  # 보자기 아래 닫기 버튼 (마우스)
+	inventory.right_clicked.connect(_right_click_bag)  # 창 위 우클릭도 창 밖과 같은 닫기 (UI-09)
 	layer.add_child(inventory)
 	message = Label.new()
 	message.position = Vector2(560, 64)  # 상단 HUD (20pt) 와 겹치지 않도록 한 줄 아래
@@ -1176,6 +1177,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## P05 · P05-R01: 우클릭으로 보자기를 연다 · 닫는다. 창이 열려 있으면 (선반 · 전달구역 연동 포함) 한 번에 모두 닫는다.
 ## 드래그 중이거나 다른 모달 (일시정지 · 증강 선택) 이 떠 있으면 무시한다
 func _right_click_bag() -> void:
+	if last_request != null and last_request.active:
+		return  # 마지막 요청 모드 (창 위 우클릭은 _unhandled_input 을 거치지 않는다)
 	if get_viewport().gui_is_dragging() or get_tree().paused:
 		return
 	if inventory_open():
