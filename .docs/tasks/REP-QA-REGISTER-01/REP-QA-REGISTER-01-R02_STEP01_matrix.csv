@@ -1,0 +1,35 @@
+RQA ID,체크리스트 번호,검수 목적(요약),현행 기능 유효성,기획·구현 근거,기존 테스트 함수 (파일),실제 검증 조건,미검증 조건,기존 검수 이력,권장 검수 주체,잔여 검수 필요 여부,판단 근거
+RQA-0004,—,설정창 조작 (중앙 기록),현행 유효 (설정창 존재),scripts/ui/settings_panel.gd,test_settings.gd · test_settings_focus.gd,탭 전환 · 닫기 · 드래프트 저장 (일부),실제 창 조작 체감,"중앙 전달 PASS (2026-12-23, 근거 미확인)",대표 직접 (기 판정),아니오 (기존 PASS 유지),중앙 기록 유지. 현행 구현과 구조 대조만 수행
+RQA-0006,1-01,메인 메뉴 항목 구성,조건 갱신 필요,scripts/ui/main_menu.gd TEXTS = 이어하기·새 게임·도감·설정·게임 종료 + 튜토리얼 행(_rows[4]). '스킬' 문자열 없음,없음 확인 (메인 메뉴 항목 테스트 미확인),—,스킬 진입 버튼 존재 여부 실행 확인,없음,AI 실기 검수,예 (기대 결과 갱신 후),체크리스트 기대의 '스킬' 버튼이 현행 TEXTS 에 없음. 실제 노출 여부는 실행 확인 필요
+RQA-0007,1-02,저장 없을 때 이어하기 비활성,"현행 유효 (추정, 근거 부분)",main_menu.gd 이어하기 행 (상태 분기 미조사),확인 미실시,—,비활성 시각 상태,없음,AI 실기 검수,예,구현 분기 미조사 → 판단 보류
+RQA-0008,1-03,"1280x720 비율 유지, 창 변경 시 깨짐 없음",현행 유효,settings_panel.gd 1280×720 고정 무대 (주석 명시),test_settings.gd test_resolution_candidates_fit_the_screen,해상도 후보가 화면에 맞음,실제 창 크기 변경 체감,없음,AI 실기 검수 (해상도),예,자동 부분 확인 + 실기 필요
+RQA-0009,1-04,설계 해상도 1280x720 · 비율 유지,현행 유효,project.godot · settings_panel.gd 무대 고정,없음 (명시 테스트 미확인),—,창 확대 시 비율,없음,AI 실기 검수 (해상도),예,"구현 근거 있음, 테스트 근거 없음"
+RQA-0010,1-05,던전 진행 바 테마 틀 (1~10) 및 글자 잘림 없음,근거 미조사,—,—,—,전 테마 시각 확인,없음,대표 직접 (연출·가독성),예,항목별 구현 조사 미완
+RQA-0011,1-06,글자·아이콘 잘림 없음 (도감·마을·스킬·보자기),근거 미조사,—,—,—,화면별 시각 확인,없음,대표 직접 (가독성),예,항목별 구현 조사 미완
+RQA-0012,1-07,창 변경 후 보자기 끌어놓기 위치 일치,근거 미조사,—,—,—,마우스 좌표 일치 실측,없음,AI 실기 검수 (마우스),예,항목별 구현 조사 미완
+RQA-0013,1-08,배포 빌드 메뉴 실행,근거 미조사 (배포 환경 의존),export_presets.cfg (Windows Desktop),—,—,배포 실행 파일 실행,없음,대표 직접 (실제 PC 환경),예,환경 의존 — AI 재현 불가 가능성
+RQA-0014,1-09,"배포 빌드 배경·버튼·로고 표시, 경고 제거",근거 미조사 (배포 환경 의존),—,—,—,PC 화면 확인,없음,대표 직접 (실제 PC 환경),예,환경 의존
+RQA-0015,1-10,Windows 실기: 이어하기 비활성 상태 새 게임·설정,근거 미조사 (환경 의존),—,—,—,Windows 실기,없음,대표 직접 (실제 PC 환경),예,환경 의존
+RQA-0016,1-11,이어하기 활성 상태 hover·방향키·클릭,근거 미조사,main_menu_row.gd (추정),—,—,입력 실측,없음,AI 실기 검수 (입력),예,항목별 구현 조사 미완
+RQA-0017,1-12,Windows 실기 R2: 설정·새 게임 포커스,근거 미조사 (환경 의존),—,—,—,Windows 실기,없음,대표 직접 (실제 PC 환경),예,환경 의존
+RQA-0018,1-13,1440×900 창 메인 메뉴 → 새 게임 확인창,근거 미조사,new_game_confirm.gd,—,—,해상도 1440×900 실측,없음,AI 실기 검수 (해상도),예,항목별 구현 조사 미완
+RQA-0019,1-14,새 게임 확인창 Tab 2회·Enter·방향키·클릭,근거 미조사,new_game_confirm.gd,—,—,입력 실측,없음,AI 실기 검수 (입력),예,항목별 구현 조사 미완
+RQA-0020,2-01,"키보드 탭: 이동·줍기·보자기·대시·찾기 재지정, 2~4 고정 표시",조건 갱신 필요,settings_panel.gd 조작 탭 (3탭 구조). FIXED_ROWS · FIXED_KEYS (key_bindings.gd),test_key_bindings.gd (재지정 · 고정 키 거부),재지정 · 거부 로직,'스킬 예정' 표시 문구 실측,없음,AI 실기 검수 (입력·표시),예,구현 구조 확인. 표시 문구 실측 필요
+RQA-0021,2-02,옛 키 설정 파일 → 새 기본 키 복귀,현행 유효,key_bindings.gd · settings_service,test_settings.gd test_old_key_layout_resets_to_new_defaults,옛 키 레이아웃 초기화,실제 옛 파일 실행,없음,AI 실기 검수 (저장 · 복구),예,자동 검증 있음 (단위 수준)
+RQA-0022,2-03,설정 탭 4개 (그래픽·사운드·키보드·언어),조건 갱신 필요,settings_panel.gd TABS = 화면·사운드·조작 (3탭). 언어는 화면 탭 행 (labels 에 '언어'),test_settings.gd test_english_covers_settings_texts (언어 텍스트만),언어 문구 커버,탭 구성 실측,없음,AI 실기 검수,예 (기대 갱신 후),기대 결과가 현행 구조와 다름 → 검수 조건 갱신 필요
+RQA-0023,2-04,"취소·ESC 로 닫으면 미적용, 적용 후 재시작 유지",현행 유효 (닫기 동작 변경 확인),settings_panel.gd _cancel_button · test 'cancel closes without asking and without applying',test_settings.gd test_unapplied_change_closes_without_asking · test_apply_save_load_roundtrip_and_panel_draft,"취소 시 미적용, 저장 왕복",재시작 후 유지 실측,없음,AI 실기 검수,예 (재시작 확인),취소 미적용은 자동 확인됨. 재시작 체감은 실측 필요
+RQA-0024,2-05,그래픽: 전체화면 · 창 3종 · VSync · FPS 30/60/144,조건 갱신 필요,settings_panel.gd DISPLAY_MODE_NAMES 3종 · FPS_LABELS 30/60/120/144/무제한,test_settings.gd test_unlimited_and_120_fps_are_kept · test_vsync_on_lets_vsync_govern_and_keeps_user_fps,FPS 값 유지 · VSync 규칙,화면 모드 실제 전환,없음,AI 실기 검수 (화면 모드),예,FPS 선택지 확대 (120·무제한 추가) — 기대 갱신 필요
+RQA-0025,2-06,사운드 음량 3종 적용 (효과음=긴급 사이렌),현행 유효,settings_panel.gd 사운드 탭 · settings_service · test 'siren follows active quest',test_settings.gd test_volume_is_clamped_to_zero_one · test_siren_follows_active_quest,음량 클램프 · 사이렌 규칙,청취 체감,없음,대표 직접 (사운드 청취),예,자동은 데이터 수준. 체감은 대표
+RQA-0026,2-07,키보드 재지정 · 다른 동작과 교체 · P·ESC·1~6·R·Enter·F1 거부 · ESC 는 대기 취소,현행 유효 (부분 검증),key_bindings.gd FIXED_KEYS,test_key_bindings.gd test_fixed_keys_are_rejected (ESC·R·Enter·F1),"ESC·R·Enter·F1 거부, 교체 (test_rebind_to_used_key_swaps_the_two_actions)",P 및 1~6 거부는 테스트 미확인. ESC 대기 취소 미확인,없음,AI 실기 검수 (입력),예,자동 부분 검증. P·1~6 및 ESC 대기 취소 확인 필요
+RQA-0027,2-08,이동 키 변경 시 게임 이동과 선반 안 이동 둘 다 반영,현행 유효,key_bindings.gd · test_apply_sets_move_key,test_key_bindings.gd test_apply_sets_move_key · test_ui_directions_accept_wasd_and_arrows,게임 이동 키 적용,선반 안 이동 키 적용 실측,없음,AI 실기 검수 (입력),예,선반 이동 경로 자동 검증 미확인
+RQA-0028,2-09,언어 English 적용 (메인·메뉴·설정) 및 복귀,조건 갱신 필요 (위치),언어 행은 화면 탭 내 labels '언어'. ui_text.gd 번역,test_settings.gd test_english_covers_settings_texts,설정 문구 영문 커버,적용 후 메인 메뉴 · 메뉴 영문 실측,없음,AI 실기 검수,예,위치 설명 갱신 필요
+RQA-0029,2-10,'기본값으로' 동작,조건 갱신 필요,settings_panel.gd '기본값 복원' — 현재 탭 단위 (조작 탭 버튼 없음),test_settings.gd test_apply_save_load_roundtrip (기본값 경로 일부),—,탭 단위 동작 실측,없음,AI 실기 검수,예,동작 범위가 탭 단위로 바뀜 — 기대 갱신 필요
+RQA-0030,2-11,배경음 메뉴·던전에서 끊김 없이 반복,근거 부분 (BGM 상황별),bgm_service · test_bgm_changes_only_instruments_by_situation,test_settings.gd test_bgm_changes_only_instruments_by_situation,악기 구성 규칙,이음새 청취,없음,대표 직접 (사운드 청취),예,자동은 규칙 수준
+RQA-0031,2-12,긴급 사이렌 반복 · 성공/실패 시 정지 · 메뉴 시 정지,현행 유효 (부분),test 'siren follows active quest' · 'fail sound only on failed quest',test_settings.gd test_siren_follows_active_quest · test_fail_sound_only_on_failed_quest,사이렌 규칙 · 실패 사운드 규칙,이음새 · 메뉴 정지 체감,없음,대표 직접 (사운드 청취),예,메뉴 열 때 정지는 자동 미확인
+RQA-0032,2-13,"쓰러짐 시 소리 한 번, 성공 시 없음",현행 유효 (부분),test 'fail sound only on failed quest',test_settings.gd test_fail_sound_only_on_failed_quest,실패 시에만 사운드 규칙,소리 체감,없음,대표 직접 (사운드 청취),예,"규칙은 자동 확인, 체감은 대표"
+RQA-0033,2-14,설정창에서 ESC 는 설정창만 닫고 메뉴 안 열림,근거 미조사,settings_panel.gd ESC 처리 (추정),test_settings_focus.gd (미확인),—,ESC 실측,없음,AI 실기 검수 (입력),예,항목별 구현 조사 미완
+RQA-0034,2-15,미적용 변경 시 '적용 후 닫기 / 버리고 닫기 / 돌아가기' 확인,대체된 기능 (검수 조건 갱신 필요),settings_panel.gd: 닫기 확인 팝업 없음. 변경 있어도 취소는 바로 버리고 닫음 (주석 'SETTINGS-UI-01-R03-R01'),test_settings.gd test_unapplied_change_closes_without_asking (확인 팝업 없음을 assert),"확인 팝업 없이 닫힘, 미적용",확인 팝업 기대 항목은 현행 기능 아님,없음,—,아니오 (현행 기능과 불일치 — 기대 갱신 대상),체크리스트 기대가 과거 사양. 자동 테스트가 현행(팝업 없음)을 확인
+RQA-0035,2-16,"Ctrl+Tab · Ctrl+Shift+Tab 탭 전환, 첫 항목 포커스",현행 유효,settings_panel.gd 1071 Ctrl+Tab 처리 · 힌트 문구 'Ctrl+Tab: 다음 탭',test_settings.gd test_ctrl_tab_switches_tabs,Ctrl+Tab 전환,Ctrl+Shift+Tab · 첫 항목 포커스 미확인,없음,AI 실기 검수 (입력),예 (부분),자동 부분 검증
+RQA-0036,2-17,"키보드 탭 바꿀 수 없는 키 목록 (스크롤 없이), 입력 대기 호박색, 재지정 문구 키 이름",근거 미조사,key_bindings.gd FIXED_ROWS · ui_text.gd 키 이름,—,—,레이아웃 · 색 실측,없음,대표 직접 (UI 가독성),예,항목별 구현 조사 미완
+RQA-0037,2-18,긴급 요청 중 메뉴 (동작),근거 미조사,pause_menu.gd · 긴급 요청 상태 (추정),—,—,긴급 중 메뉴 실측,없음,AI 실기 검수 (입력),예,항목별 구현 조사 미완
+RQA-0038,2-19,키보드 목록 스크롤바 손잡이 · 틀 표시 · 드래그,근거 미조사,settings_panel.gd (스크롤 구현 미확인),test_settings_modal_mouse.gd (추정),—,스크롤바 시각 · 드래그 실측,없음,대표 직접 (UI 가독성),예,항목별 구현 조사 미완
