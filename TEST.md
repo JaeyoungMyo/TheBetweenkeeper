@@ -18,7 +18,7 @@
 - [ ] **IA6-04** 요청 물건만 바닥에 있을 때 자동 줍기를 쓰면 "지금은 주울 수 있는 물건이 없다냥!" 이 말풍선 안에 보이고 쿨타임이 돌지 않는다 (AUTO_PASS 같은 파일, 화면 HUMAN_REQUIRED)
 - [ ] **IA6-05** D02 · D07 을 함께 들고 장신구 · 음식 요청을 받으면 섞인 종류가 요청 수량만큼만 자동 전달되고 보상이 1회 들어온다 (AUTO_PASS 같은 파일, 실제 플레이 HUMAN_REQUIRED)
 - [ ] **IA6-06** 던전 1 ~ 10 을 이어서 진행하며 증강 여러 장과 신규 아이템을 함께 쓴다 (NOT_TESTED)
-- 테스트 러너는 스크립트 오류로 끊긴 테스트를 FAIL 로 적고, 고른 이름의 테스트가 없으면 종료 코드 2 로 끝난다. 확인: `tools/tests/runner_error_test.sh`
+- 테스트 러너는 스크립트 오류로 끊긴 테스트를 FAIL 로 적고, 고른 이름의 테스트가 없으면 종료 코드 2 로 끝난다. 최종 요약은 모든 판정 뒤 한 번만 나오며 `outside_errors` (테스트 밖 스크립트 오류 수) 와 `result` (PASS · FAIL · NO_TESTS) 를 함께 적는다. 확인: `tools/tests/runner_error_test.sh`
 
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
@@ -224,7 +224,7 @@ godot --headless --path . --import
 tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 전체 실행 요약 `PBT seed=<seed> tests=<n> failed=0`, `SCRIPT ERROR` 없음. 건수 `<n>` 은 테스트 추가에 따라 변하므로 고정값으로 보지 않고 해당 실행의 요약 줄을 기준으로 한다 (정정: 이전 `394` 는 과거 실측이다).
+- 성공 기준: 전체 실행 요약 `PBT seed=<seed> tests=<n> failed=0 outside_errors=0 result=PASS`, `SCRIPT ERROR` 없음. 건수 `<n>` 은 테스트 추가에 따라 변하므로 고정값으로 보지 않고 해당 실행의 요약 줄을 기준으로 한다 (정정: 이전 `394` 는 과거 실측이다).
 - 일부 파일만: `TEST_ONLY=<경로 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 - 격리 보호 범위: 루트 안의 세이브 (`save.dat`), 정산 기록 (`settlement.cfg`), 메타 (`meta.cfg`), 설정 (`settings.cfg`) 과 그 복구 후보 (`.bak`, `.old`, `.tmp`, `.writing`, `.copying`, 번호 슬롯). 엔진 로그와 캐시는 루트 안에서만 생성되는 것을 허용한다. 실행은 `tools/isolated_run.sh` (Linux) 또는 `tools/isolated_run.cmd` · `tools/run_tests.cmd` (Windows) 로만 한다. 직접 실행은 가드가 막는다.
@@ -237,7 +237,7 @@ tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준은 종료 코드 0, `tests=<n> failed=0` (n 은 튜토리얼 테스트 개수, 실행 시점 요약 기준), `SCRIPT ERROR` 없음이다. `TEST_ONLY`가 설정돼 있으면 두 조건의 교집합만 실행한다. 전체 검증 전에는 두 변수를 해제한다.
+- 성공 기준은 종료 코드 0, `tests=<n> failed=0 outside_errors=0 result=PASS` (n 은 튜토리얼 테스트 개수, 실행 시점 요약 기준), `SCRIPT ERROR` 없음이다. `TEST_ONLY`가 설정돼 있으면 두 조건의 교집합만 실행한다. 전체 검증 전에는 두 변수를 해제한다.
 - 전용 파일 `test_tutorial_slice.gd` 9개, `test_story_gaps.gd` 시작 상태·게임오버 방지 2개, `test_game_over_flow.gd` 긴급 요청 재발행 1개다. 다른 파일에서는 함수명에 `_tutorial_`이 있는 검사만 포함한다. 튜토리얼 방을 공용 테스트 맵으로만 쓰는 검사는 제외한다.
 - 화면 검증은 별도다. 위 코드의 소괄호 안에서 헤드리스 명령 대신 `mkdir "$HOME/shots"` 후 `OUT=<스크린샷 폴더> xvfb-run -a -s "-screen 0 1280x720x24" tools/isolated_run.sh godot --path . --rendering-driver opengl3 -s res://tools/tutorial_playthrough.gd`를 실행한다. STUCK·스크립트 오류 없이 메인 메뉴 복귀와 `tutorial_done=true`를 확인한다. 기본 경로는 회복약을 함께 꺼내고 Enter로 끝낸다. 명령 앞에 `TUTORIAL_ALT=1`을 붙이면 회복약을 별도로 꺼내고 ‘시작’을 클릭한다. 도구가 시작할 때 세이브를 삭제하므로 경로마다 새 임시 환경을 쓴다.
 

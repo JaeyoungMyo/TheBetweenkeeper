@@ -207,8 +207,11 @@ func _run() -> void:
 	var order := OS.get_environment("TEST_ORDER")
 	if order != "":
 		print("TEST_ORDER=" + order)
-	# RUNNER_SELFCHECK=1: 러너 자신의 오류 검출 확인 (tools/tests/runner_error_test.sh)
-	var files: Array = ["res://tests/fixtures/runner_selfcheck.gd"] if OS.get_environment("RUNNER_SELFCHECK") == "1" else TEST_FILES.duplicate()
+	# RUNNER_SELFCHECK=1 | between | late | deferred: 러너 자신의 오류 검출 확인 (tools/tests/runner_error_test.sh). 어느 값이든 실패로 끝난다
+	var selfcheck := OS.get_environment("RUNNER_SELFCHECK")
+	var files: Array = TEST_FILES.duplicate()
+	if selfcheck != "":
+		files = ["res://tests/fixtures/runner_selfcheck%s.gd" % ("" if selfcheck == "1" else "_" + selfcheck)]
 	for path in _ordered(files, order):
 		if only != "" and not (only in path):
 			continue
@@ -251,18 +254,19 @@ func _run() -> void:
 				failed += 1
 				print("FAIL %s::%s -> %s" % [path, method_name, ", ".join(obj.failures)])
 	root.get_node("SaveService").delete_save()
-	print("PBT seed=%d tests=%d failed=%d" % [load("res://tests/support/pbt.gd").base_seed(), total, failed])
-	var late: Array = watch.take()  # 테스트 사이 (파일 읽기 · 정리) 에 난 오류
+	await process_frame  # 마지막 테스트가 예약한 호출 (call_deferred · 장면 전환) 까지 돌린 뒤 오류를 모은다
+	var late: Array = watch.take()  # 테스트 밖 (파일 읽기 · 정리 · 예약된 호출) 에 난 오류
 	OS.remove_logger(watch)
+	var code := 1 if failed > 0 else 0
 	if not late.is_empty():
 		push_error("script errors outside tests: " + ", ".join(late))
-		quit(1)
-		return
-	if total == 0:
+		code = 1
+	elif total == 0:
 		push_error("No tests matched TEST_CATEGORY and TEST_ONLY")
-		quit(2)
-		return
-	quit(1 if failed > 0 else 0)
+		code = 2
+	# 모든 판정이 끝난 뒤 한 번만 출력한다. 앞부분 (PBT seed · tests · failed) 은 ship.sh · verify_all.sh · coverage.py 가 읽으므로 모양을 바꾸지 않는다
+	print("PBT seed=%d tests=%d failed=%d outside_errors=%d result=%s" % [load("res://tests/support/pbt.gd").base_seed(), total, failed, late.size(), ["PASS", "FAIL", "NO_TESTS"][code]])
+	quit(code)
 
 
 func _ordered(list: Array, order: String) -> Array:
