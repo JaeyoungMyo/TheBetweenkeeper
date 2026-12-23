@@ -174,6 +174,8 @@ const TEST_FILES := [
 	"res://tests/integration/test_gameplay_step05.gd",
 	"res://tests/integration/test_mutation_gaps_step06.gd",
 	"res://tests/unit/test_balance_buy_policy.gd",
+	"res://tests/integration/test_item_category_r01.gd",
+	"res://tests/integration/test_item_augment_step06.gd",
 ]
 
 
@@ -197,6 +199,8 @@ func _run() -> void:
 	var total := 0
 	var failed := 0
 	var env = load("res://tests/support/test_env.gd").new(self)
+	var watch = load("res://tests/support/script_error_watch.gd").new()
+	OS.add_logger(watch)
 	var report_leaks := OS.get_environment("TEST_LEAK") == "1"
 	# TEST_ONLY=<경로 일부> 를 주면 그 문자열이 들어간 테스트 파일만 돌린다 (빠른 확인용)
 	var only := OS.get_environment("TEST_ONLY")
@@ -206,7 +210,12 @@ func _run() -> void:
 	var order := OS.get_environment("TEST_ORDER")
 	if order != "":
 		print("TEST_ORDER=" + order)
-	for path in _ordered(TEST_FILES.duplicate(), order):
+	# RUNNER_SELFCHECK=1 | between | late | deferred: 러너 자신의 오류 검출 확인 (tools/tests/runner_error_test.sh). 어느 값이든 실패로 끝난다
+	var selfcheck := OS.get_environment("RUNNER_SELFCHECK")
+	var files: Array = TEST_FILES.duplicate()
+	if selfcheck != "":
+		files = ["res://tests/fixtures/runner_selfcheck%s.gd" % ("" if selfcheck == "1" else "_" + selfcheck)]
+	for path in _ordered(files, order):
 		if only != "" and not (only in path):
 			continue
 		if not pick.is_empty() and not (path in pick):
@@ -249,6 +258,9 @@ func _run() -> void:
 			await process_frame
 			root.get_viewport().gui_release_focus()
 			await obj.call(method_name)
+			# 스크립트 오류가 나면 함수가 그 줄에서 끊겨 남은 expect 를 건너뛴다. 통과로 두지 않는다
+			for e: String in watch.take():
+				obj.failures.append("SCRIPT ERROR " + e)
 			var left: PackedStringArray = env.restore()
 			if report_leaks and not left.is_empty():
 				print("LEAK %s::%s -> %s" % [path, method_name, ", ".join(left)])
@@ -259,12 +271,19 @@ func _run() -> void:
 			print("RESULT %s %s::%s" % ["FAIL" if obj.failures.size() > 0 else "PASS", path, method_name])
 		print("FILE_DONE %s ms=%d" % [path, Time.get_ticks_msec() - file_t0])
 	root.get_node("SaveService").delete_save()
-	print("PBT seed=%d tests=%d failed=%d" % [load("res://tests/support/pbt.gd").base_seed(), total, failed])
-	if category != "" and total == 0:
+	await process_frame  # 마지막 테스트가 예약한 호출 (call_deferred · 장면 전환) 까지 돌린 뒤 오류를 모은다
+	var late: Array = watch.take()  # 테스트 밖 (파일 읽기 · 정리 · 예약된 호출) 에 난 오류
+	OS.remove_logger(watch)
+	var code := 1 if failed > 0 else 0
+	if not late.is_empty():
+		push_error("script errors outside tests: " + ", ".join(late))
+		code = 1
+	elif total == 0:
 		push_error("No tests matched TEST_CATEGORY and TEST_ONLY")
-		quit(2)
-		return
-	quit(1 if failed > 0 else 0)
+		code = 2
+	# 모든 판정이 끝난 뒤 한 번만 출력한다. 앞부분 (PBT seed · tests · failed) 은 ship.sh · verify_all.sh · coverage.py 가 읽으므로 모양을 바꾸지 않는다
+	print("PBT seed=%d tests=%d failed=%d outside_errors=%d result=%s" % [load("res://tests/support/pbt.gd").base_seed(), total, failed, late.size(), ["PASS", "FAIL", "NO_TESTS"][code]])
+	quit(code)
 
 
 func _ordered(list: Array, order: String) -> Array:

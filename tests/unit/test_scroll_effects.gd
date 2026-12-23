@@ -108,7 +108,7 @@ func test_floor_to_shelves_moves_floor_items_not_bag() -> void:
 func test_floor_clear_prefers_slot_with_same_item() -> void:
 	ItemManager.reset_run()
 	var potion: ItemData = load("res://data/items/potion_hp.tres")
-	var axe: ItemData = load("res://data/items/axe.tres")
+	var axe: ItemData = load("res://data/items/battle_hammer.tres")
 	var fs1 := FacilityState.new("shelf_same_1", 3)
 	var fs2 := FacilityState.new("shelf_same_2", 3)
 	# 선반 2 의 칸 3 (index 2) 에 회복약이 하나 있다

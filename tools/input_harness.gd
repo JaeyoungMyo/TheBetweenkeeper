@@ -323,13 +323,13 @@ func _p02_drag() -> Array:
 	var zone := WorldView.delivery_zone()
 	var spot := Vector2(600, 330)  # 방 안 빈자리 (포탈 · 선반과 떨어짐)
 	steps.append({"op": "setup", "fn": func():
-		_ctx["it"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_ctx["it"] = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
 		_im().try_pick_up(_ctx["it"], _ctx["it"].world_position)
 		_room.player.position = spot})
 	steps.append({"op": "check", "id": "P02-d0", "msg": "sword is carried in the bag before the drag",
 		"fn": func(): return _im().carried_ids.has(_ctx["it"].instance_id)})
 	steps.append({"op": "setup", "fn": func():
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})})
 	steps.append({"op": "setup", "fn": func(): _room.player.position = zone.get_center()})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func(): pass})
@@ -505,7 +505,7 @@ func _r04_portal(m: float) -> Array:
 func _r04_item_wall(room: Rect2, m: float) -> Array:
 	var s := []
 	s.append({"op": "setup", "fn": func():
-		var it = _room.add_item(load("res://data/items/sword.tres"), Vector2(room.position.x + 20, 200))
+		var it = _room.add_item(load("res://data/items/wooden_sword.tres"), Vector2(room.position.x + 20, 200))
 		_ctx["it"] = it
 		_room.player.position = Vector2(room.position.x + 70, 200)})
 	s.append({"op": "press", "actions": ["move_left"], "frames": 40})
@@ -525,7 +525,7 @@ func _r02a() -> Array:
 		root.get_node("MetaService").levels["auto_pick"] = 1
 		_ctx["ids"] = []
 		for i in range(3):
-			var it = _room.add_item(load("res://data/items/sword.tres"), Vector2(200 + 30 * i, 200))
+			var it = _room.add_item(load("res://data/items/wooden_sword.tres"), Vector2(200 + 30 * i, 200))
 			_ctx["ids"].append(it)
 		_room.player.position = Vector2(230, 260)})
 	steps.append({"op": "setup", "fn": func(): print("R02A-PRE carried=%d floor=%d states=%s room=%s" % [_im().carried_ids.size(), _dm().floor_count(), str(_ctx["ids"].map(func(x): return x.state)), str(_im().has_room())])})
@@ -747,9 +747,9 @@ func _p02_multi() -> Array:
 	var zone := WorldView.delivery_zone()
 	var spot := Vector2(600, 330)
 	steps.append({"op": "setup", "fn": func():
-		var a = _room.add_item(load("res://data/items/sword.tres"), spot)
+		var a = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
 		_im().try_pick_up(a, a.world_position)
-		var b = _room.add_item(load("res://data/items/sword.tres"), spot)
+		var b = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
 		_im().try_pick_up(b, b.world_position)
 		_ctx["a"] = a
 		_ctx["b"] = b
@@ -757,7 +757,7 @@ func _p02_multi() -> Array:
 	steps.append({"op": "check", "id": "P02-m0", "msg": "two swords carried before the multi drag",
 		"fn": func(): return _im().carried_ids.size() == 2})
 	steps.append({"op": "setup", "fn": func():
-		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "sword", "required": 2}]})
+		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 99.0, "sp": 1, "fixed_lines": [{"item_kind": "wooden_sword", "required": 2}]})
 		_room.player.position = zone.get_center()})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
@@ -806,9 +806,9 @@ func _quest_case(prefix: String, alarm: bool, limit: float, deliver: bool) -> Ar
 	var spot := Vector2(600, 330)
 	steps.append({"op": "setup", "fn": func():
 		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["res"] = r)
-		_ctx["sword"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_ctx["sword"] = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
 		_im().try_pick_up(_ctx["sword"], _ctx["sword"].world_position)
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": limit, "sp": 1, "alarm": alarm, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": limit, "sp": 1, "alarm": alarm, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})
 		_room.player.position = zone.get_center()})
 	steps.append({"op": "check", "id": prefix + "-a", "msg": "request opened (alarm=%s, limit=%s)" % [alarm, limit],
 		"fn": func(): return _dm().quests.is_active() and _dm().quests.alarm_active() == alarm})
@@ -840,9 +840,9 @@ func _p05() -> Array:
 	var spot := Vector2(600, 330)
 	steps.append({"op": "setup", "fn": func():
 		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["res"] = r)
-		_ctx["egg"] = _room.add_item(load("res://data/items/egg.tres"), spot)
+		_ctx["egg"] = _room.add_item(load("res://data/items/herb.tres"), spot)
 		_im().try_pick_up(_ctx["egg"], _ctx["egg"].world_position)
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})
 		_room.player.position = zone.get_center()})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
@@ -874,11 +874,11 @@ func _p06() -> Array:
 	steps.append({"op": "setup", "fn": func():
 		_ctx["results"] = []
 		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["results"].append(r))
-		_ctx["s1"] = _room.add_item(load("res://data/items/sword.tres"), spot)
-		_ctx["s2"] = _room.add_item(load("res://data/items/sword.tres"), spot)
+		_ctx["s1"] = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
+		_ctx["s2"] = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
 		_im().try_pick_up(_ctx["s1"], _ctx["s1"].world_position)
 		_im().try_pick_up(_ctx["s2"], _ctx["s2"].world_position)
-		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 12.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "sword", "required": 2}]})
+		_dm().spawn_quest_now({"quantity": 2, "line_max": 2, "time_limit": 12.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "wooden_sword", "required": 2}]})
 		_room.player.position = zone.get_center()})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
@@ -893,7 +893,7 @@ func _p06() -> Array:
 		"fn": func(): return not _dm().quests.is_active()})
 	# 다음 요청: 검 1개 요청을 새로 열고, 남은 검 (s2) 을 끌어 성공시킨다
 	steps.append({"op": "setup", "fn": func():
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 99.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})
 		_room.player.position = zone.get_center()})
 	steps.append({"op": "check", "id": "P06-e", "msg": "next request opens after the failed one",
 		"fn": func(): return _dm().quests.is_active()})
@@ -915,9 +915,9 @@ func _p07() -> Array:
 	var zone := WorldView.delivery_zone()
 	var spot := Vector2(600, 330)
 	steps.append({"op": "setup", "fn": func():
-		_ctx["keep"] = _room.add_item(load("res://data/items/sword.tres"), spot)
-		_ctx["sell"] = _room.add_item(load("res://data/items/dagger.tres"), spot)
-		_ctx["junk"] = _room.add_item(load("res://data/items/egg.tres"), spot)
+		_ctx["keep"] = _room.add_item(load("res://data/items/wooden_sword.tres"), spot)
+		_ctx["sell"] = _room.add_item(load("res://data/items/iron_sword.tres"), spot)
+		_ctx["junk"] = _room.add_item(load("res://data/items/herb.tres"), spot)
 		_im().try_pick_up(_ctx["keep"], _ctx["keep"].world_position)
 		_im().try_pick_up(_ctx["sell"], _ctx["sell"].world_position)
 		_im().try_pick_up(_ctx["junk"], _ctx["junk"].world_position)
@@ -999,9 +999,9 @@ func _p08() -> Array:
 	steps.append({"op": "setup", "fn": func():
 		_ctx["results"] = []
 		_dm().quest_result.connect(func(r: Dictionary) -> void: _ctx["results"].append(r))
-		_ctx["sw"] = _room.add_item(load("res://data/items/sword.tres"), Vector2(600, 330))
+		_ctx["sw"] = _room.add_item(load("res://data/items/wooden_sword.tres"), Vector2(600, 330))
 		_im().try_pick_up(_ctx["sw"], _ctx["sw"].world_position)
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 60.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 60.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})
 		_room.player.position = WorldView.delivery_zone().get_center()})
 	steps.append({"op": "press", "action": "open_shelf"})
 	steps.append({"op": "setup", "fn": func():
@@ -1078,15 +1078,15 @@ func _hud() -> Array:
 	steps.append({"op": "calib", "pos": Vector2(500, 400)})
 	steps.append({"op": "check", "id": "H01", "msg": "일반 플레이 (기본 HUD, 선반 3개)", "fn": func(): return _room.shelves.size() == 3})
 	steps.append({"op": "setup", "fn": func():
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": false, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})})
 	steps.append({"op": "check", "id": "H02", "msg": "일반 요청 패널 표시", "fn": func(): return _dm().quests.is_active()})
 	steps.append({"op": "setup", "fn": func():
 		_dm().quests.fail_active()  # 일반 요청을 닫고 긴급 요청을 연다 (상태 전환)
-		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "sword", "required": 1}]})})
+		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})})
 	steps.append({"op": "check", "id": "H03", "msg": "긴급 요청 (제목 · 게이지 · 경보)", "fn": func(): return _dm().quests.is_active()})
 	# 바닥 입고 · HUD 간섭: 우하단 액티브 스킬 바 아래 바닥에 떨어뜨린다 (월드 (700,380)).
 	steps.append({"op": "setup", "fn": func():
-		_ctx["floor"] = _room.add_item(load("res://data/items/egg.tres"), Vector2(700, 380))
+		_ctx["floor"] = _room.add_item(load("res://data/items/herb.tres"), Vector2(700, 380))
 		_ctx["floor_pos0"] = Vector2(700, 380)})
 	steps.append({"op": "check", "id": "I06-drop", "msg": "월드 (700,380) 바닥 아이템 (스킬 바 화면 영역 안) 이 입고 금지로 밀리지 않는다 (금지 영역 실제 적용 여부)", "fn": func(): return _ctx["floor"].world_position.distance_to(_ctx["floor_pos0"]) < 1.0})
 	steps.append({"op": "check", "id": "H07-floor", "msg": "우하단 HUD 가 바닥 아이템을 가리는지 화면으로 확인", "fn": func(): return true})
@@ -1118,7 +1118,7 @@ func _hud7() -> Array:
 	steps.append({"op": "calib", "pos": Vector2(500, 400)})
 	steps.append({"op": "check", "id": "H07", "msg": "액티브 스킬 전체 해금 (상태 강제) 시 우하단 HUD 가 보이고 5개 스킬이 해금됨", "fn": func(): return _room.skill_bar.visible and _room._has_active_skill("dash") and _room._has_active_skill("time_stop") and _room._has_active_skill("find_same")})
 	steps.append({"op": "setup", "fn": func():
-		_ctx["icon"] = _room.add_item(load("res://data/items/egg.tres"), Vector2(700, 380))
+		_ctx["icon"] = _room.add_item(load("res://data/items/herb.tres"), Vector2(700, 380))
 		_ctx["icon0"] = Vector2(700, 380)})
 	steps.append({"op": "check", "id": "I06-icon", "msg": "스킬 바 화면 영역 (x984-1268,y542-634) 에 해당하는 월드 (700,380) 바닥 아이템이 밀리지 않음", "fn": func(): return _ctx["icon"].world_position.distance_to(_ctx["icon0"]) < 1.0})
 	# HUD 아래 아이템 획득 (실제 입력): 플레이어를 아이템 옆에 세우고 Space 로 줍는다
@@ -1139,7 +1139,7 @@ func _hud5() -> Array:
 		while _room.shelves.size() < 3:
 			_room.add_shelf()
 		_room.player.position = Vector2(300, 300)
-		_ctx["bagitem"] = _room.add_item(load("res://data/items/sword.tres"), Vector2(330, 330))
+		_ctx["bagitem"] = _room.add_item(load("res://data/items/wooden_sword.tres"), Vector2(330, 330))
 		_im().try_pick_up(_ctx["bagitem"], _ctx["bagitem"].world_position)})
 	steps.append({"op": "warp", "pos": Vector2(500, 400)})
 	steps.append({"op": "calib", "pos": Vector2(500, 400)})

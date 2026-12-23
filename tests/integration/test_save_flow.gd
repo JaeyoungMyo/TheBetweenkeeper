@@ -6,9 +6,9 @@ func test_save_then_restore_sp_failures_and_items() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	DungeonManager.failures.reset()
-	var a := ItemManager.create_item(load("res://data/items/sword.tres"), 0)
+	var a := ItemManager.create_item(load("res://data/items/wooden_sword.tres"), 0)
 	a.state = ItemInstance.State.STORED
-	var b := ItemManager.create_item(load("res://data/items/armor.tres"), 0)
+	var b := ItemManager.create_item(load("res://data/items/leather_armor.tres"), 0)
 	b.state = ItemInstance.State.INCOMING
 	b.world_position = Vector2(300, 500)
 	EconomyManager.add_run_sp(3)

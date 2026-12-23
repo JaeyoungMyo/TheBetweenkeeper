@@ -156,7 +156,7 @@ func test_ac_13_sleep_shows_time_and_allows_storing() -> void:
 ## AC-14-1, AC-14-2: 다음 던전이 시작돼도 바닥 아이템은 남고, 새 아이템과 함께 센다
 func test_ac_14_floor_items_carry_over_to_next_dungeon() -> void:
 	ItemManager.reset_run()
-	var d := load("res://data/items/sword.tres") as ItemData
+	var d := load("res://data/items/wooden_sword.tres") as ItemData
 	var old := ItemManager.create_item(d, 0)
 	old.state = ItemInstance.State.INCOMING
 	var before := DungeonManager.floor_count()
@@ -180,7 +180,7 @@ func test_ac_16_1_failure_counter_counts() -> void:
 func test_ac_24_sp_per_five_and_pending_text() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
-	var mat := load("res://data/items/sword.tres") as ItemData
+	var mat := load("res://data/items/wooden_sword.tres") as ItemData
 	for k in 7:
 		ItemManager.create_item(mat, 0).state = ItemInstance.State.STORED
 	var space := DeliverySpace.new()
@@ -252,7 +252,7 @@ func _scan(dir: String, re: RegEx, hits: Array) -> void:
 
 ## NFR-04: 아이템 종류 데이터 (ItemData, Resource) 와 개체 (ItemInstance) 가 분리되어 있다
 func test_nfr_04_item_data_and_instance_are_separate() -> void:
-	var d := load("res://data/items/sword.tres")
+	var d := load("res://data/items/wooden_sword.tres")
 	expect(d is ItemData and d is Resource, "ItemData is a shared Resource")
 	var a := ItemInstance.new(1, d, 1)
 	var b := ItemInstance.new(2, d, 1)
@@ -283,7 +283,7 @@ func test_ac_11_4_battle_and_clear_give_sp() -> void:
 	EconomyManager.reset_run()
 
 
-## AC-26-3: 아이템은 30종이고, 잡템 (재료 중 광석 상자 제외) 12종과 장신구 2종이 있다 (FR-13). 무게는 없다 (INV-30)
+## AC-26-3: 아이템은 46종 (ITEM-ASSET-01-STEP05) 이고, 잡템 (광물 · 자연물 · 전리품) 은 22종이다 (FR-13). 무게는 없다 (INV-30)
 func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 	var total := 0
 	var junk := 0
@@ -293,12 +293,12 @@ func test_ac_26_3_item_catalog_and_junk_kinds() -> void:
 			continue
 		var d := load("res://data/items/" + f) as ItemData
 		total += 1
-		if d.category in ["재료", "장신구"] and d.item_id != "ore_box":
+		if d.category in QuestRules.JUNK_CATEGORIES:
 			junk += 1
 		if "weight" in d:
 			bad.append(d.item_id)
-	expect(total == 77, "77 kinds (던전별 잡템 · 후반 장비 포함) (got %d)" % total)
-	expect(junk == 55 and bad.is_empty(), "55 junk kinds, no weight field (got %d, with weight %s)" % [junk, str(bad)])
+	expect(total == 46, "46 kinds (got %d)" % total)
+	expect(junk == 22 and bad.is_empty(), "22 junk kinds, no weight field (got %d, with weight %s)" % [junk, str(bad)])
 
 
 ## AC-25-3: 스킬 종류 수 (현행 25종, 마력 조명 추가)

@@ -198,53 +198,39 @@ func has_clutter(slot: int) -> bool:
 	return body != null and body.get_node_or_null("Clutter%d" % slot) != null
 
 
-## 맵 바닥 배치 (칸 k 안, 본체 그림 단위). 아이템 크기는 개수와 상관없이 고정 (칸 높이에 맞추고 비율 유지, 최대 폭 FLOOR_ITEM_W).
-## 가운데 정렬로 좌우 끝 사이에 고르게 놓는다. 개수가 많아 겹치면 차곡차곡 겹친다. 불투명 부분 하단을 칸 바닥 (단 윗면) 에 맞춘다
-const FLOOR_ITEM_W := 14.0
+## 맵 바닥 배치 (칸 k 안, 본체 그림 단위). 모든 아이템은 같은 정사각 캔버스 (FLOOR_ITEM_SIDE) 로 그린다:
+## 그림의 불투명 영역은 보지 않는다. 가운데 정렬로 좌우 끝 사이에 고르게 놓고, 많으면 차곡차곡 겹친다.
+## 세로는 표준 아이콘의 아래 여백 (16/256) 만큼 내려 표준 크기 그림이 칸 바닥 (단 윗면) 에 닿게 한다
+const FLOOR_ITEM_SIDE := 16.0
+const ICON_BOTTOM_MARGIN := 16.0 / 256.0
 static func floor_layout(slot: int, textures: Array) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var n := textures.size()
 	if n == 0:
 		return out
 	var cell: Rect2 = SLOT_RECTS[slot]
-	var box := Vector2(FLOOR_ITEM_W, cell.size.y)
-	var span := maxf(0.0, cell.size.x - box.x)
+	var side := Vector2(FLOOR_ITEM_SIDE, FLOOR_ITEM_SIDE)
+	var span := maxf(0.0, cell.size.x - side.x)
+	var y := cell.end.y - side.y * (1.0 - ICON_BOTTOM_MARGIN)
 	for i in n:
-		var tex: Texture2D = textures[i]
-		var opaque := icon_opaque_rect(tex)
-		var sc := minf(box.x / opaque.size.x, box.y / opaque.size.y)
-		var cx := cell.position.x + box.x / 2 + (span * i / (n - 1) if n > 1 else span / 2)
-		var x := cx - (opaque.position.x + opaque.size.x / 2) * sc
-		var y := cell.end.y - opaque.end.y * sc
-		out.append(Rect2(Vector2(x, y), tex.get_size() * sc))
+		var x := cell.position.x + (span * i / (n - 1) if n > 1 else span / 2)
+		out.append(Rect2(Vector2(x, y), side))
 	return out
 
 
 ## E 창 격자 배치 (칸 k 안, 본체 그림 단위). 칸을 가로 3 × 세로 2 로 나눠 한 칸에 한 아이템씩 가운데에 놓는다.
-## 아이템 크기는 개수와 무관하게 고정 (격자 칸에 맞춰 비율 유지). 격자 칸끼리 겹치지 않는다. 순서: 왼쪽 위에서 가로로
+## 그림 · 클릭 영역은 모든 아이템 · 모든 칸에서 같은 정사각형 (GRID_ITEM_SIDE). 서로 겹치지 않는다. 순서: 왼쪽 위에서 가로로
+const GRID_ITEM_SIDE := 8.0
 static func grid_layout(slot: int, textures: Array) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var cell: Rect2 = SLOT_RECTS[slot]
 	var cw := cell.size.x / 3.0
 	var ch := cell.size.y / 2.0
+	var side := Vector2(GRID_ITEM_SIDE, GRID_ITEM_SIDE)
 	for i in mini(textures.size(), 6):
-		var tex: Texture2D = textures[i]
-		var opaque := icon_opaque_rect(tex)
-		var box := Vector2(cw - 1.0, ch - 1.0)
-		var sc := minf(box.x / opaque.size.x, box.y / opaque.size.y) * GRID_GROW
 		var center := cell.position + Vector2((i % 3 + 0.5) * cw, (i / 3 + 0.5) * ch)
-		var pos := center - (opaque.position + opaque.size / 2) * sc
-		out.append(Rect2(pos, tex.get_size() * sc))
+		out.append(Rect2(center - side / 2, side))
 	return out
-
-
-## 보자기 격자 아이템 확대 배율 (기준 크기 대비). 칸 간 겹침이 생기지 않는 최대치로 맞춘다
-const GRID_GROW := 1.12
-
-## 아이템 그림의 불투명 영역 (픽셀, 전체 그림 기준)
-static func icon_opaque_rect(tex: Texture2D) -> Rect2:
-	var used := tex.get_image().get_used_rect()
-	return Rect2(used.position, used.size)
 
 
 ## 찬 칸: 들어 있는 아이템 그림을 맵 바닥에 놓는다 (floor_layout)
@@ -264,7 +250,7 @@ func _draw_contents() -> void:
 		for k in rects.size():
 			var icon := Sprite2D.new()
 			icon.texture = textures[k]
-			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.texture_filter = ItemData.FILTER
 			icon.centered = false
 			icon.scale = rects[k].size / (textures[k] as Texture2D).get_size()
 			icon.position = body_origin() + rects[k].position  # 칸 좌표는 본체 그림 기준 (clutter 와 같은 기준)

@@ -10,7 +10,7 @@ func _start(no: int) -> DungeonFlow:
 	DungeonManager.reset_run()
 	DungeonManager.no_failures = true
 	DungeonManager.start_dungeon(no)
-	var ids := [DungeonRules.potion_for(no), "sword", "armor", "dagger", "bread"]
+	var ids := [DungeonRules.potion_for(no), "wooden_sword", "leather_armor", "iron_sword", "traveler_bread"]
 	for id in ids:
 		for i in 12:
 			ItemManager.create_item(load("res://data/items/%s.tres" % id), 0).state = ItemInstance.State.STORED

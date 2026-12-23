@@ -42,10 +42,10 @@ func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index:
 		set_meta("item_id", item_id)
 		var icon := TextureRect.new()
 		icon.texture = item.data.icon()
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.texture_filter = ItemData.FILTER
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var pad := px.x / 8.0
+		var pad := 0.0 if bare else px.x / 8.0  # 선반 칸 (bare) 은 캔버스 자체 여백만 둔다
 		icon.position = Vector2(pad, pad)
 		icon.size = px - Vector2(pad * 2, pad * 2)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

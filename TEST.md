@@ -1,4 +1,24 @@
-# 테스트 목록 (버전 0.43.0)
+# 테스트 목록 (버전 0.44.0)
+
+## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
+
+- [ ] **IA5-01** 실제 모니터 1920×1080 창 모드 · 전체화면에서 바닥 · 선반 · 보자기 · 도감 그림이 또렷하다 (컨테이너 가상 화면 AGENT_PASS, 실제 모니터 HUMAN_REQUIRED)
+- [ ] **IA5-02** 작은 크기에서 독 슬라임 점액 (밝은 보라) 과 암흑 슬라임 점액 (짙은 보라) 을 구별할 수 있다 (HUMAN_REQUIRED)
+- [ ] **IA5-03** 회복약 소 · 중 · 대를 병 크기와 형태로 구별할 수 있다 (HUMAN_REQUIRED)
+- [ ] **IA5-04** 던전 1 ~ 10 을 직접 이어서 진행하며 장신구 · 음식 긴급 요청을 처리한다 (NOT_TESTED, 자동 테스트는 던전별 요청만 확인)
+- [ ] **IA5-05** (OUT_OF_SCOPE, POC 저장 정책) 0.42.x 저장 파일 이어하기는 지원하지 않는다. 새 판으로 확인한다
+- [ ] **IA5-06** 분류 요청 (예: 무기) 중 자동 줍기 · 임시 보관 · 추가 줍기 증강이 요청 물건을 건드리지 않고, 요청이 끝나면 다시 다룬다 (AUTO_PASS `test_item_category_r01.gd`, 실제 모니터 HUMAN_REQUIRED)
+- [ ] **IA5-07** 마을에서 음식 1개, 던전 4부터 장신구 1개가 판매 목록에서 빠진다 (AUTO_PASS, 실제 모니터 HUMAN_REQUIRED)
+
+## 아이템 × 증강 통합 · ITEM-ASSET-01-STEP06 (0.44.0)
+
+- [ ] **IA6-01** A05 · A07: 요청 물건만 바닥에 있을 때 발동 조건을 채우면 횟수가 남고, 요청이 끝난 뒤 다음 보관 · 마법에서 발동한다 (AUTO_PASS `test_item_augment_step06.gd`, 실제 플레이 HUMAN_REQUIRED)
+- [ ] **IA6-02** C06: 가방이 찬 채 Space 를 누르면 요청 물건은 바닥에 남고, 직접 클릭하면 선반으로 간다 (AUTO_PASS 같은 파일, 실제 플레이 HUMAN_REQUIRED)
+- [ ] **IA6-03** C01: 요청 중인 무기 · 회복약을 주우면 같은 종류를 1개 더 줍는다 (AUTO_PASS 같은 파일)
+- [ ] **IA6-04** 요청 물건만 바닥에 있을 때 자동 줍기를 쓰면 "지금은 주울 수 있는 물건이 없다냥!" 이 말풍선 안에 보이고 쿨타임이 돌지 않는다 (AUTO_PASS 같은 파일, 화면 HUMAN_REQUIRED)
+- [ ] **IA6-05** D02 · D07 을 함께 들고 장신구 · 음식 요청을 받으면 섞인 종류가 요청 수량만큼만 자동 전달되고 보상이 1회 들어온다 (AUTO_PASS 같은 파일, 실제 플레이 HUMAN_REQUIRED)
+- [ ] **IA6-06** 던전 1 ~ 10 을 이어서 진행하며 증강 여러 장과 신규 아이템을 함께 쓴다 (NOT_TESTED)
+- 테스트 러너는 스크립트 오류로 끊긴 테스트를 FAIL 로 적고, 고른 이름의 테스트가 없으면 종료 코드 2 로 끝난다. 최종 요약은 모든 판정 뒤 한 번만 나오며 `outside_errors` (테스트 밖 스크립트 오류 수) 와 `result` (PASS · FAIL · NO_TESTS) 를 함께 적는다. 확인: `tools/tests/runner_error_test.sh`
 
 ## 개발 도구 검증 · TOOLS-ISOLATION-FIX (0.24.6)
 
@@ -157,7 +177,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1036개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1062개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -204,7 +224,7 @@ godot --headless --path . --import
 tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준: 전체 실행 요약 `PBT seed=<seed> tests=<n> failed=0`, `SCRIPT ERROR` 없음. 건수 `<n>` 은 테스트 추가에 따라 변하므로 고정값으로 보지 않고 해당 실행의 요약 줄을 기준으로 한다 (정정: 이전 `394` 는 과거 실측이다).
+- 성공 기준: 전체 실행 요약 `PBT seed=<seed> tests=<n> failed=0 outside_errors=0 result=PASS`, `SCRIPT ERROR` 없음. 건수 `<n>` 은 테스트 추가에 따라 변하므로 고정값으로 보지 않고 해당 실행의 요약 줄을 기준으로 한다 (정정: 이전 `394` 는 과거 실측이다).
 - 일부 파일만: `TEST_ONLY=<경로 일부> tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd`
 - 실패가 나면 `FAIL <파일>::<함수> -> <메시지>` 줄이 출력된다.
 - 공식 검증 (`tools/verify_all.sh`) 의 일반 회귀 단계는 `tools/verify_parallel.sh` 가 파일을 워커로 나눠 병렬 실행한다 (QA-PERF-01). 워커 수는 `VERIFY_WORKERS` (1~8, 기본 4). 배정은 `tools/verify_weights.tsv` 의 실측 시간 (LPT) 기준이다. 통과 조건: 워커별 종료 코드 0 · `failed=0` · 파일 대조 (누락 · 중복 · 추가 실행 0) · 테스트 결과 줄 수 일치. `VERIFY_WORKERS=1` 은 기존 순차와 같은 한 프로세스 (진단 · 비교용) 이며 전체 테스트를 그대로 돈다. 판정 시험은 `tools/tests/parallel_verify_test.sh`.
@@ -218,7 +238,7 @@ tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-- 성공 기준은 종료 코드 0, `tests=<n> failed=0` (n 은 튜토리얼 테스트 개수, 실행 시점 요약 기준), `SCRIPT ERROR` 없음이다. `TEST_ONLY`가 설정돼 있으면 두 조건의 교집합만 실행한다. 전체 검증 전에는 두 변수를 해제한다.
+- 성공 기준은 종료 코드 0, `tests=<n> failed=0 outside_errors=0 result=PASS` (n 은 튜토리얼 테스트 개수, 실행 시점 요약 기준), `SCRIPT ERROR` 없음이다. `TEST_ONLY`가 설정돼 있으면 두 조건의 교집합만 실행한다. 전체 검증 전에는 두 변수를 해제한다.
 - 전용 파일 `test_tutorial_slice.gd` 9개, `test_story_gaps.gd` 시작 상태·게임오버 방지 2개, `test_game_over_flow.gd` 긴급 요청 재발행 1개다. 다른 파일에서는 함수명에 `_tutorial_`이 있는 검사만 포함한다. 튜토리얼 방을 공용 테스트 맵으로만 쓰는 검사는 제외한다.
 - 화면 검증은 별도다. 위 코드의 소괄호 안에서 헤드리스 명령 대신 `mkdir "$HOME/shots"` 후 `OUT=<스크린샷 폴더> xvfb-run -a -s "-screen 0 1280x720x24" tools/isolated_run.sh godot --path . --rendering-driver opengl3 -s res://tools/tutorial_playthrough.gd`를 실행한다. STUCK·스크립트 오류 없이 메인 메뉴 복귀와 `tutorial_done=true`를 확인한다. 기본 경로는 회복약을 함께 꺼내고 Enter로 끝낸다. 명령 앞에 `TUTORIAL_ALT=1`을 붙이면 회복약을 별도로 꺼내고 ‘시작’을 클릭한다. 도구가 시작할 때 세이브를 삭제하므로 경로마다 새 임시 환경을 쓴다.
 
@@ -248,10 +268,11 @@ TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://
 | 요청 시작 판정 | `test_quest_fit.gd` | 3 | 요청 중 시간이 멈추므로 (0.9.0) 일반 요청은 보스전 앞 아무 전투에서나, 제한 시간이 길어도 요청 수 그대로, 보스전 시작 때 미뤄 둔 일반 요청 버림 (BR-R03) |
 | 잡템 · 보관 정책 | `test_junk_policy.gd` | 8 | 요청에 물약 1개 포함, 잡템 제외, 후보 부족 시 요청 없음, 수량 초과 없음, 분류별 최소치, 던전 번호별 증가, 요청 전투 2번 이후, 전달 영역 흩뿌림 |
 | 마을 규칙 | `test_village_rules.gd` | 4 | 던전별 최소치 표, 안내 문구, 제한 시간 공식 |
-| 아이콘 | `test_item_icons.gd` | 1 | 아이템 77종 아이콘이 시트 안에 있음 |
+| 아이템 46종 · 고정 판정 | `test_item_icons.gd` | 3 | 46종 · 분류 수 · 256×256 · 투명 · 밉맵, 모든 아이템 같은 표시 · 클릭 경계 · 줍기 거리, 선반 배치가 그림과 무관 |
+| 신규 분류 연계 (R01 · R02) | `integration/test_item_category_r01.gd` | 16 | 실제 생성 경로의 긴급 요청 (D01~D10 · 보스전) · UI · 전달 · 보상, 같은 품목 · 요청 물건 · 추가 줍기/적재 증강, 자동 스킬, 동시 적용. R02: 요청 보호 = 전달 판정 (46종), 스킬 3종 · 증강 9종의 보호 · 해제 · 충전, 마을 보관 수량과 SP, 46종 저장 왕복. `AUDIT=1` 이면 항목별 기대 · 실제를 찍는다 |
 | 저장 코덱 | `test_save_codec.gd` | 4 | 암호화 · 복호화, 형식 검사 |
 | 저장 속성 | `test_save_properties.gd` | 1 | 저장 왕복 (PBT) |
-| 경계값 | `test_edge_cases.gd` | 7 | 전투 수 상한, 입고 종류 곡선 (던전 1 = 6, 던전 10 = 32, 던전 1 풀 = 회복약 · 검 · 단검 · 빵 · 잼 · 우유), 여러 경계 |
+| 경계값 | `test_edge_cases.gd` | 7 | 전투 수 상한, 입고 종류 곡선 (던전 1 = 6, 던전 10 = 15, 던전 1 풀 = 승인 후보 6종), 여러 경계 |
 | 주문서 마법 | `test_scroll_effects.gd` | 13 | 가중치 합 100 (좋음 90 · 나쁨 10, 정돈 제외 · 영감 포함), 추첨 분포, 출현 1.5%, 지속 효과 갱신 · 상한 60초 · 속도 우선 · 만료 · 일시정지, 해제, 정리는 바닥만 (같은 아이템 칸 먼저, 넘치면 빈 자리), 영감 1~10 (가중치 20) |
 | 판 통계 · 엔딩 | `test_run_stats.gd` | 3 | 통계 올리기 · 판 초기화, 엔딩 크레딧이 판 통계를 보여 줌, 걸린 시간 소수점 누적 |
 | 자동 판매 | `test_auto_sell_shelf.gd` | 2 | 자동 판매가 선반 칸에서 먼저 빼기 (유령 id 방지), 바닥 아이템은 그대로 |
@@ -384,7 +405,7 @@ TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://
 
 ### B-4. 긴급 요청
 - [ ] **B-4-01 · P1** 첫 두 전투 동안에는 긴급 요청이 나오지 않는다
-- [ ] **B-4-02 · P1** 요청은 물약 1개를 포함하고, 잡템 (생고기, 메달 등) 을 요청하지 않는다
+- [ ] **B-4-02 · P1** 요청은 물약 1개를 포함하고, 잡템 (광물 · 자연물 · 전리품) 을 요청하지 않는다
 - [ ] **B-4-03 · P1** 던전 끝나기 직전에 요청이 시작되지 않는다 (남은 전투 시간이 부족하면 시작 안 함)
 - [ ] **B-4-04 · P1** 긴급 요청 창은 오른쪽 위에 맵 위로 뜨고, 선반 · 전달 창과 겹치지 않는다
 - [ ] **B-4-05 · P1** 전달 창 (포탈 위 E) 에서 요청에 필요한 아이템을 포탈로 끌면 빙글빙글 돌며 빨려 들어가고, 요청에 없거나 이미 다 채운 것은 포탈이 뱉어 맵 바닥으로 날아간다 (필요 없는 것은 사라지지 않는다)
@@ -410,7 +431,7 @@ TEST_CATEGORY=tutorial tools/isolated_run.sh godot --headless --path . -s res://
 - [ ] **B-6-02 · P1** 목록에 있는 분류를 넣으면 팔리고 목록 줄이 줄어든다
 - [ ] **B-6-03 · P1** 목록에 없는 아이템을 포탈에 넣으면 "이건 아니잖아!" 와 함께 포탈이 뱉어 맵 바닥으로 날아간다
 - [ ] **B-6-04 · P1** 목록을 다 비우면 판매가 바로 끝난다
-- [ ] **B-6-05 · P1** 최소 수량 표 (던전 1~2: 물약 2 · 무기 1 · 방어구 1, 던전 3: 물약 3, 던전 4: 무기 2 …) 가 설정과 맞는다
+- [ ] **B-6-05 · P1** 최소 수량 표 (기획서 6.2, 던전 1: 물약 2 · 무기 1 · 방어구 1 · 음식 1, 던전 4부터 장신구 1 추가 …) 가 설정과 맞는다
 - [ ] **B-6-06 · P1** 판매 5개마다 SP 1 이 오른다
 - [ ] **B-6-07 · P1** 제한 시간이 끝나면 판매가 끝난다
 - [ ] **B-6-08 · P1** "판매 끝내기" 버튼 (마우스) 으로 여기까지만 팔고 끝낼 수 있다 (0.15.19)

@@ -50,7 +50,7 @@ func test_t01_held_clock_no_auto_events_for_60s() -> void:
 func test_t03_manual_intake_adds_items_through_real_path() -> void:
 	_start_debug_room()
 	var before := ItemManager.items.size()
-	DungeonManager.intake_ready.emit(3, ["axe", "axe", "axe"])  # 지정 입고 (전투 종료 입고와 같은 신호)
+	DungeonManager.intake_ready.emit(3, ["battle_hammer", "battle_hammer", "battle_hammer"])  # 지정 입고 (전투 종료 입고와 같은 신호)
 	expect(ItemManager.items.size() >= before + 3, "fixed intake adds at least 3 items (%d -> %d)" % [before, ItemManager.items.size()])
 	_stop_debug_room()
 

@@ -29,7 +29,7 @@ func test_line_counts_capped_at_required() -> void:
 
 func test_unrelated_items_do_not_count() -> void:
 	var q := _quest()
-	q.apply_counts({"sword": 5})
+	q.apply_counts({"wooden_sword": 5})
 	expect(int(q.lines[0]["delivered"]) == 0 and int(q.lines[1]["delivered"]) == 0, "wrong kind ignored (BR-11)")
 
 

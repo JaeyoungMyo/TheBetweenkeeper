@@ -54,9 +54,9 @@ func test_dungeon_one_fixed_intake_and_quest() -> void:
 	expect(flow.quest_battles == [2], "fixed quest at battle 2 (0.12.0)")
 	var lines: Array = flow.quest_spec()["fixed_lines"]
 	expect(lines.map(func(l: Dictionary) -> String: return str(l["item_kind"])) == ["potion_hp", "cat:무기", "cat:방어구"], "the fixed quest asks for potion, any weapon, any armor (category lines)")
-	var dagger := load("res://data/items/dagger.tres") as ItemData
-	var helmet := load("res://data/items/helmet.tres") as ItemData
-	var bread := load("res://data/items/bread.tres") as ItemData
+	var dagger := load("res://data/items/iron_sword.tres") as ItemData
+	var helmet := load("res://data/items/iron_helmet.tres") as ItemData
+	var bread := load("res://data/items/traveler_bread.tres") as ItemData
 	expect(QuestRules.line_matches("cat:무기", dagger) and not QuestRules.line_matches("cat:무기", helmet), "weapon line takes a dagger, not armor")
 	expect(QuestRules.line_matches("cat:방어구", helmet) and not QuestRules.line_matches("cat:방어구", bread), "armor line takes helmet, not food")
 
@@ -77,10 +77,10 @@ func test_legacy_v1_shop_save_migrates_to_village_keys() -> void:
 
 
 func test_intake_kinds_grow_one_per_dungeon() -> void:
-	# 입고 종류 = 회복약 + 누적 무기 · 방어구 + 그 던전 잡템 + 앞 던전에서 이어지는 잡템 (0.7.1, 전 곡선 3 ~ 29 보다 줄지 않게). dungeons.json 의 intake_kinds 를 그대로 따르고 (주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
+	# 입고 종류 = 던전마다 정한 후보 목록 전체 (ITEM-ASSET-01-STEP05, 6 ~ 15종). dungeons.json 의 intake_kinds 를 그대로 따르고 (주문서는 풀에서 뺐다), 그 뒤는 10 던전 값에서 멈춘다
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var kinds := [6, 6, 8, 11, 14, 18, 21, 25, 28, 32]
+	var kinds := [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 	for no in range(1, 13):
 		var flow := DungeonFlow.new()
 		flow.start(no, rng)
@@ -88,7 +88,7 @@ func test_intake_kinds_grow_one_per_dungeon() -> void:
 		expect(flow.intake_pool().size() == expected, "dungeon %d has %d intake kinds (got %d)" % [no, expected, flow.intake_pool().size()])
 	var f1 := DungeonFlow.new()
 	f1.start(1, rng)
-	expect(f1.intake_pool() == ["potion_hp", "sword", "dagger", "bread", "jam", "milk"], "dungeon 1 kinds: potion, sword, dagger and its junk")
+	expect(f1.intake_pool() == ["wooden_sword", "leather_armor", "traveler_bread", "potion_hp", "herb", "slime_gel"], "dungeon 1 kinds are exactly its six candidates")
 	f1.begin_battle()
 	var r := f1.finish_battle()
 	expect(r["fixed_kinds"].all(func(k: String) -> bool: return f1.intake_pool().has(k)), "dungeon 1 fixed intake stays inside its kinds")

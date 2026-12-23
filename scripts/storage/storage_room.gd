@@ -3,13 +3,14 @@ class_name StorageRoom
 extends Node2D
 
 ## 디버그 · 성능 테스트용 아이템 종류 전부 (data/items)
-const ITEM_IDS := ["acorn", "armor", "arrow", "axe", "bat_wing", "black_armor", "blue_crystal", "boots", "bow", "bread", "cactus", "candle",
-	"carrot", "chicken_leg", "coal", "crown", "crystal_ball", "cursed_book", "dagger", "dark_orb", "demon_key", "demon_ring", "demon_sword", "dry_bone",
-	"egg", "eyeball", "fire_feather", "fire_orb", "frost_crystal", "frozen_fish", "gold_ore", "grave_piece", "helmet", "hide", "ice_cube", "icicle",
-	"iron_ore", "jam", "jerky", "lava_rock", "leather_gloves", "long_sword", "meat_chunk", "medal", "milk", "mushroom", "necklace", "obsidian",
-	"old_coin", "ore_box", "pickaxe", "potato", "potion_hp", "potion_hp_l", "potion_hp_m", "purple_crystal", "rattlesnake", "raw_meat", "rusty_chain",
-	"sand_bag", "sausage", "scorpion", "scroll", "shield", "short_blade", "sickle", "skull", "snowball", "spear", "spellbook", "spider", "staff",
-	"sulfur", "sword", "toadstool", "torn_banner", "volcanic_stone"]
+const ITEM_IDS := ["bat_wing", "battle_hammer", "black_iron_armor", "black_iron_sword", "boar_hide", "cactus",
+	"camp_stew", "copper_ore", "copper_ring", "curved_sword", "dark_crystal", "dark_slime_gel",
+	"demon_king_crown", "dragon_scales", "dried_jerky", "flame_crystal", "flame_flower", "flame_greatsword",
+	"flame_slime_gel", "fur_leather_armor", "gargoyle_wing", "grilled_mushroom_skewer", "herb", "holy_sword",
+	"ice_crystal", "imp_horn", "iron_armor", "iron_helmet", "iron_ore", "iron_sword",
+	"leather_armor", "poison_slime_gel", "potion_hp", "potion_hp_l", "potion_hp_m", "royal_helmet",
+	"ruby", "ruby_ring", "sandworm_carapace", "scorpion_tail", "scroll", "slime_gel",
+	"traveler_bread", "wolf_fang", "wooden_sword", "yeti_fur"]
 ## 맵: 화면 전체 (위 HUD · 아래 진행 바 사이). 좌우 열은 없고, 보자기 · 선반 · 포탈 창은 맵 위에 뜬다 (INV-01, 03)
 const START_SHELVES := 3
 ## 선반 최대 6개 (기본 3개 + 선반 추가 영구 스킬 최대 3단계, MAP-LAYOUT-01-R04-R01)
@@ -526,13 +527,14 @@ func show_message(text: String) -> void:
 	_show_message_at(text, Vector2(560, message_y()), HORIZONTAL_ALIGNMENT_LEFT)
 
 
-## 뚱냥이 말풍선 (STEP-03): 기존 조작 안내 9종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
+## 뚱냥이 말풍선 (STEP-03): 조작 안내 10종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
 ## 보자기 개방 중에는 출력하지 않고, 같은 대사가 떠 있으면 중복 생성하지 않는다. SP 연출보다 위 레이어 (KeeperBubble.BUBBLE_Z).
 const KEEPER_TEXT := {
 	"cooldown": "아직 준비 중이다냥!",
 	"pick_limit": "더는 못 들겠다냥!",
 	"too_far": "너무 멀다냥!",
 	"nothing_to_pick": "주울 게 없다냥!",
+	"nothing_pickable": "지금은 주울 수 있는\n물건이 없다냥!",
 	"nothing_to_sort": "정리할 게 없다냥!",
 	"no_room": "넣을 곳이 없다냥!",
 	"empty_hand": "빈손이다냥!",
@@ -701,7 +703,8 @@ func use_active_skill(id: String) -> void:
 	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
 	if id != "dash" and EconomyManager.v22_a07_on_cast():
-		_v22_a07_resonate()
+		if _v22_a07_resonate() == 0:
+			EconomyManager.v22_a07_refund()
 
 
 func _cast_active_skill(id: String) -> bool:
@@ -808,7 +811,9 @@ func _auto_pick_impl() -> int:
 		if it.state == ItemInstance.State.INCOMING and it.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(it):
 			cands.append(it)
 	if cands.is_empty():
-		keeper_say("nothing_to_pick")
+		# 바닥에 물건은 있지만 요청 보호 · 주문서라 자동으로 줍지 않을 때는 비었다는 말로 오해하지 않게 한다 (DEC-19)
+		var on_floor := views.values().any(func(v: ItemView) -> bool: return v.item.state == ItemInstance.State.INCOMING)
+		keeper_say("nothing_pickable" if on_floor else "nothing_to_pick")
 		return 0
 	if not ItemManager.has_room():
 		keeper_say("pick_limit")
@@ -923,8 +928,8 @@ func _fly_icon(item: ItemInstance, from_world: Vector2, to_world: Vector2) -> vo
 		return
 	var sprite := Sprite2D.new()
 	sprite.texture = tex
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2(1.25, 1.25)
+	sprite.texture_filter = ItemData.FILTER
+	sprite.scale = ItemData.WORLD_SCALE
 	sprite.z_index = 20
 	var from := to_local(from_world)
 	var to := to_local(to_world)
@@ -935,7 +940,7 @@ func _fly_icon(item: ItemInstance, from_world: Vector2, to_world: Vector2) -> vo
 	tween.tween_method(func(t: float) -> void:
 		sprite.position = from.lerp(mid, t).lerp(mid.lerp(to, t), t)
 	, 0.0, 1.0, FLY_SECONDS).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(sprite, "scale", Vector2(0.4, 0.4), FLY_SECONDS)
+	tween.parallel().tween_property(sprite, "scale", ItemData.WORLD_SCALE * 0.32, FLY_SECONDS)
 	tween.parallel().tween_property(sprite, "modulate:a", 0.0, FLY_SECONDS).set_delay(FLY_SECONDS * 0.6)
 	tween.tween_callback(sprite.queue_free)
 
@@ -1538,7 +1543,8 @@ func _after_direct_pick(item: ItemInstance, tag: int) -> void:
 	_v22_after_pick(item, tag)
 
 
-## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외)
+## V2.2 C01 끼워 담기: 직접 줍기 뒤 주변의 같은 품목을 1개 더 줍는다 (보조 처리, 직접 집계 제외).
+## 긴급 요청 물건도 더 줍는다 (DEC-17). 다른 추가 줍기 증강과 달리 일부러 보호 판정 (is_protected) 을 보지 않는다
 func _v22_c01_extra(kind_id: String) -> void:
 	if not EconomyManager.v22_mode or not EconomyManager.augments.has("C01") or not ItemManager.has_room():
 		return
@@ -1923,12 +1929,16 @@ func _v22_a05_extra(dest: StorageFacility) -> void:
 	var bounds := dest.bounds()
 	var cands := _v22_storable_floor_items()
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _distance_to_shelf(a.world_position, bounds) < _distance_to_shelf(b.world_position, bounds))
+	var n := 0
 	for it: ItemInstance in cands:
-		_v22_floor_to_shelf(it, [dest])
+		if _v22_floor_to_shelf(it, [dest]):
+			n += 1
+	if n == 0:
+		EconomyManager.v22_a05_refund()
 
 
-## A07 아공간 공명: 먼저 생긴 바닥 물건부터 최대 10개를 같은 종류가 있는 선반 (물건과 가까운 순) 에 보관한다. 보자기는 건드리지 않는다
-func _v22_a07_resonate() -> void:
+## A07 아공간 공명: 먼저 생긴 바닥 물건부터 최대 10개를 같은 종류가 있는 선반 (물건과 가까운 순) 에 보관한다. 보자기는 건드리지 않는다. 보관한 개수를 돌려준다
+func _v22_a07_resonate() -> int:
 	var cands := _v22_storable_floor_items()
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.instance_id < b.instance_id)
 	var n := 0
@@ -1938,6 +1948,7 @@ func _v22_a07_resonate() -> void:
 		if _v22_floor_to_shelf(it, shelves_by_distance(it.world_position)):
 			n += 1
 	_flush_transfer_notice()
+	return n
 
 
 func _distance_to_shelf(point: Vector2, bounds: Rect2) -> float:
@@ -1953,13 +1964,14 @@ func _v22_express(item: ItemInstance, from: StorageFacility) -> bool:
 	return _v22_can_express(item) and bool(express_deliver.call(item, from))
 
 
-## C06 직송 계약 (Space): 가까운 바닥 물건부터 보아 처음으로 보낼 수 있는 1개를 보낸다
+## C06 직송 계약 (Space): 가까운 바닥 물건부터 보아 처음으로 보낼 수 있는 1개를 보낸다.
+## 요청 보호 물건은 자동으로 고르지 않는다 (DEC-18). 플레이어가 직접 클릭한 물건은 _click_pick 이 그대로 보낸다
 func _direct_ship_nearest() -> bool:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("C06")):
 		return false
 	var cands: Array = []
 	for v: ItemView in views.values():
-		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID:
+		if v.item.state == ItemInstance.State.INCOMING and v.item.data.item_id != ScrollEffects.SCROLL_ITEM_ID and not DungeonManager.is_protected(v.item):
 			cands.append(v.item)
 	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.world_position.distance_to(player.position) < b.world_position.distance_to(player.position))
 	for it: ItemInstance in cands:

@@ -187,7 +187,7 @@ func test_collapse_tags_fallen_items_and_none_are_lost_through_recovery() -> voi
 		expect(room._inventory_drop("shelf:0", {"from": "bag", "ids": [it.instance_id]})["moved"] == 1, "precondition: shelf stocked")
 	var lying = room.add_item(data, room.player.position)
 
-	dm.spawn_quest_now({"fixed_lines": [{"item_kind": QuestRules.line_kind(load("res://data/items/axe.tres")), "required": 1}], "time_limit": 1.0, "sp": 1})
+	dm.spawn_quest_now({"fixed_lines": [{"item_kind": QuestRules.line_kind(load("res://data/items/battle_hammer.tres")), "required": 1}], "time_limit": 1.0, "sp": 1})
 	var home := {}
 	for it: ItemInstance in im.items.values():
 		if it.state == ItemInstance.State.STORED:

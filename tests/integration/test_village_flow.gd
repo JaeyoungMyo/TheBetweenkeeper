@@ -35,10 +35,10 @@ func test_list_is_fixed_at_open_by_category_above_reserve() -> void:
 	_placed = []
 	for k in 3:
 		_item("potion_hp")
-	_item("sword")
-	_item("dagger")
-	_item("helmet")
-	_item("helmet")
+	_item("wooden_sword")
+	_item("iron_sword")
+	_item("iron_helmet")
+	_item("iron_helmet")
 	var r := _flow(30.0)
 	var flow: VillageFlow = r[0]
 	expect(flow.sell_list == {"회복약 (소)": 1, "무기": 1, "방어구": 1}, "list = held - reserve per category: %s" % str(flow.sell_list))
@@ -49,8 +49,8 @@ func test_listed_item_sells_and_list_shrinks() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
-	var a := _item("sword")
-	_item("dagger")
+	var a := _item("wooden_sword")
+	_item("iron_sword")
 	_item("potion_hp")
 	_item("potion_hp")
 	_item("potion_hp")
@@ -67,7 +67,7 @@ func test_unlisted_item_is_thrown_to_map() -> void:
 	ItemManager.reset_run()
 	EconomyManager.reset_run()
 	_placed = []
-	var keep := _item("sword")  # 무기 1개 = 보관 최소치라 목록에 없다
+	var keep := _item("wooden_sword")  # 무기 1개 = 보관 최소치라 목록에 없다
 	_item("potion_hp")
 	_item("potion_hp")
 	_item("potion_hp")

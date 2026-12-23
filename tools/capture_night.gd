@@ -12,11 +12,11 @@ var _perf_t0 := 0
 ## DungeonFlow.State 값 (클래스 이름을 직접 쓰면 자동로드 전 컴파일에서 실패한다)
 const READY_STATE := 0
 const SLEEP_STATE := 3
-const ITEM_SAMPLE := ["potion_hp", "sword", "candle", "crown", "bread", "helmet", "coal", "scroll", "bow", "milk"]
+const ITEM_SAMPLE := ["potion_hp", "wooden_sword", "herb", "copper_ring", "traveler_bread", "iron_helmet", "iron_ore", "scroll", "curved_sword", "camp_stew"]
 ## 조명 안 (관리인 근처) 과 밖 (먼 바닥) 의 바닥 위치 (화면 1280x720 px)
 const INSIDE_OFFSETS := [Vector2(-70, 40), Vector2(60, 60), Vector2(-20, -70), Vector2(100, -30), Vector2(-110, -20)]
 const OUTSIDE_POINTS := [Vector2(250, 470), Vector2(1000, 470), Vector2(150, 230), Vector2(1100, 240), Vector2(640, 520)]
-const SHELF_ITEMS := ["bread", "crown", "coal", "scroll", "potion_hp", "milk"]
+const SHELF_ITEMS := ["traveler_bread", "copper_ring", "iron_ore", "scroll", "potion_hp", "camp_stew"]
 var _frames := 0
 var _out := "user://night.png"
 var _progress := -1.0

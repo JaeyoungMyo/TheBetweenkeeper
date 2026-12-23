@@ -27,7 +27,7 @@ const LAVENDER := Color(0.88, 0.84, 1.0)
 const DIM := Color(0.6, 0.57, 0.7)
 const LOCKED_DESC := "진엔딩을 처음 달성하면 열립니다."
 ## 아이템 칸 묶음 순서 (category)
-const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "재료", "주문서"]
+const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "음식", "광물", "자연물", "전리품", "주문서"]
 const OfferCard := preload("res://scripts/ui/augment_offer_card.gd")
 const RARITY := {"normal": ["일반", Color(0.75, 0.75, 0.8)], "rare": ["희귀", Color(0.45, 0.7, 1.0)], "epic": ["전설", Color(0.85, 0.5, 1.0)]}
 
@@ -288,7 +288,7 @@ func _build_entries() -> Array:
 			for d: ItemData in sorted:
 				var got := String(d.item_id) in MetaService.codex_items
 				out.append({"key": String(d.item_id), "got": got, "group": d.category, "name": d.display_name,
-					"tag": d.category, "tag_color": LAVENDER, "desc": _item_desc(String(d.item_id)), "tex": d.icon(), "drawn": "", "edge": Color(0.78, 0.6, 0.3)})
+					"tag": d.category, "tag_color": LAVENDER, "desc": _item_desc(String(d.item_id)), "tex": d.icon(), "smooth": true, "drawn": "", "edge": Color(0.78, 0.6, 0.3)})
 		1:
 			for e: Dictionary in ScrollEffects.EFFECTS:
 				var sid := str(e["id"])
@@ -350,7 +350,7 @@ func _epilogue_entry() -> Dictionary:
 func _first_dungeon(id: String) -> int:
 	_load_dungeons()
 	for dg: Dictionary in _dungeons:
-		if id in (dg.get("new_items", []) as Array) or id in (dg.get("junk", []) as Array):
+		if id in (dg.get("items", []) as Array):
 			return int(dg["no"])
 	return 99
 
@@ -361,24 +361,18 @@ func _load_dungeons() -> void:
 		_dungeons = parsed.get("dungeons", []) if parsed is Dictionary else []
 
 
-## 아이템 설명: 처음 들어오는 던전 (dungeon_items.json 의 new_items). 주문서는 어디서나 드물게
+## 아이템 설명: 입고되는 던전 (dungeon_items.json 의 items). 주문서는 어디서나 드물게
 func _item_desc(id: String) -> String:
 	if id == "scroll":
 		return "어느 던전에서나 아주 드물게 들어온다. 집으면 바로 효과가 난다."
 	_load_dungeons()
+	var names := PackedStringArray()
 	for dg: Dictionary in _dungeons:
-		if id in (dg.get("junk", []) as Array):
-			# 잡템: 그 던전 것. 테마가 이어지는 다음 던전에도 들어오면 함께 적는다 (carry)
-			var also := PackedStringArray()
-			for other: Dictionary in _dungeons:
-				if id in (other.get("carry", []) as Array):
-					also.append(str(other["name"]))
-			if also.is_empty():
-				return "던전 %d (%s) 에서만 들어오는 잡템." % [int(dg["no"]), str(dg["name"])]
-			return "던전 %d (%s) 의 잡템. %s 에도 들어온다." % [int(dg["no"]), str(dg["name"]), " · ".join(also)]
-		if id in (dg.get("new_items", []) as Array):
-			return "던전 %d (%s) 부터 창고에 들어온다." % [int(dg["no"]), str(dg["name"])]
-	return "창고에 들어오는 아이템."
+		if id in (dg.get("items", []) as Array):
+			names.append("%d %s" % [int(dg["no"]), str(dg["name"])])
+	if names.is_empty():
+		return "창고에 들어오는 아이템."
+	return "들어오는 던전: %s" % " · ".join(names)
 
 
 ## 주문서 효과 아이콘 (아이콘 파일이 없는 효과는 null: 칸에 이름을 쓴다)
@@ -423,7 +417,7 @@ func _cell(e: Dictionary, index: int) -> Panel:
 			t.texture = tex
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			t.texture_filter = ItemData.FILTER if e.get("smooth", false) else CanvasItem.TEXTURE_FILTER_NEAREST
 			t.position = Vector2(10, 10)
 			t.size = Vector2(CELL - 20, CELL - 20)
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -494,6 +488,7 @@ func _show_detail(e: Dictionary) -> void:
 	var got: bool = e.get("got", false)
 	var tex: Texture2D = e.get("tex") if got else null
 	_d_icon.texture = tex
+	_d_icon.texture_filter = ItemData.FILTER if e.get("smooth", false) else CanvasItem.TEXTURE_FILTER_NEAREST
 	_d_drawn.visible = got and tex == null and str(e.get("drawn", "")) != ""
 	if _d_drawn.visible:
 		_d_drawn.set_kind(str(e["drawn"]), GOLD)

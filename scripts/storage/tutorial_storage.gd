@@ -1,7 +1,7 @@
 # 튜토리얼 (13단계: 적재 · 여러 개 꺼내기 · 긴급 퀘스트 · 수면 · 마을 판매. 쓰러짐 · 증강 · 메뉴 등은 모험하면서 알아간다): 메인 메뉴의 "튜토리얼" 에서만 실행. 끝나면 완료 표시 후 메인 메뉴로 돌아간다
 extends StorageRoom
 
-const TUTORIAL_IDS := ["potion_hp", "bread", "sword", "dagger", "helmet"]
+const TUTORIAL_IDS := ["potion_hp", "traveler_bread", "wooden_sword", "iron_sword", "iron_helmet"]
 const TUTORIAL_BAG := 10
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
@@ -176,7 +176,7 @@ func _spawn_rest_items() -> void:
 
 ## 마을 판매 목표 재고 (V2 P4, 배송 소비분 제외, 판매 직전 기준). 보관 최소치 (1던전: 물약 2 · 무기 1 · 방어구 1) 를 넘는 만큼 팔 수 있다
 const SALE_STOCK := {"물약": 3, "무기": 2, "방어구": 2}
-const SALE_KIND := {"물약": "potion_hp", "무기": "sword", "방어구": "helmet"}
+const SALE_KIND := {"물약": "potion_hp", "무기": "wooden_sword", "방어구": "iron_helmet"}
 
 
 ## 마을 판매가 열리기 직전 (DungeonUi 가 부른다): 기존 물품은 지우지 않고, 분류별 목표 재고에 부족한 만큼만 추가한다

@@ -9,7 +9,7 @@ func test_speed_does_not_change_with_carried_items() -> void:
 	var before := p.current_speed()
 	ItemManager.bag_size = 5
 	for i in 5:
-		var it := ItemManager.create_item(load("res://data/items/ore_box.tres"), 0)
+		var it := ItemManager.create_item(load("res://data/items/copper_ore.tres"), 0)
 		it.state = ItemInstance.State.CARRIED
 		ItemManager.carried_ids.append(it.instance_id)
 	expect(p.current_speed() == before, "speed same with 5 carried (%.1f vs %.1f)" % [p.current_speed(), before])

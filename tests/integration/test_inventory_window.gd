@@ -85,7 +85,7 @@ func test_bag_slots_show_carried_icons_in_pick_order() -> void:
 	await _frames(3)
 	room.player.position = Vector2(600, 300)
 	ItemManager.bag_size = 4
-	var a := _carry(room, "res://data/items/sword.tres")
+	var a := _carry(room, "res://data/items/wooden_sword.tres")
 	var b := _carry(room, "res://data/items/potion_hp.tres")
 	await _frames(1)
 	await _key(KEY_E)
@@ -93,7 +93,7 @@ func test_bag_slots_show_carried_icons_in_pick_order() -> void:
 	expect(room.inventory.shown_item_ids() == [a.instance_id, b.instance_id], "icons in pick order")
 	var first: Control = room.inventory.find_child("BagSlot0", true, false)
 	var empty: Control = room.inventory.find_child("BagSlot3", true, false)
-	expect(first.tooltip_text == "검", "tooltip is item name only (got '%s')" % first.tooltip_text)
+	expect(first.tooltip_text == "나무검", "tooltip is item name only (got '%s')" % first.tooltip_text)
 	expect(empty.tooltip_text == "", "empty slot has no tooltip")
 	room.free()
 
@@ -128,7 +128,7 @@ func test_bag_mode_can_pick_up() -> void:
 	var room = _room()
 	await _frames(3)
 	room.player.position = Vector2(600, 300)
-	var it = room.add_item(load("res://data/items/egg.tres"), Vector2(560, 505))
+	var it = room.add_item(load("res://data/items/herb.tres"), Vector2(560, 505))
 	await _frames(2)
 	await _key(KEY_E)
 	room.player.position = it.world_position
@@ -205,7 +205,7 @@ func _press_and_drag(slot: Control) -> Dictionary:
 func test_plain_click_toggles() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	expect(win.selected_ids() == [its[0].instance_id], "plain click A selects A")
@@ -219,7 +219,7 @@ func test_plain_click_toggles() -> void:
 func test_drag_of_selected_group_does_not_toggle_on_release() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(2))
@@ -232,7 +232,7 @@ func test_drag_of_selected_group_does_not_toggle_on_release() -> void:
 func test_drag_of_unselected_item_moves_only_it_and_clears_others() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	var data := _press_and_drag(win.bag_slot(1))
@@ -244,7 +244,7 @@ func test_drag_of_unselected_item_moves_only_it_and_clears_others() -> void:
 func test_click_on_empty_space_keeps_selection() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(4))
@@ -267,7 +267,7 @@ func _open_bag_with(room, paths: Array) -> Array:
 func test_drag_one_slot_carries_that_item() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var data: Dictionary = room.inventory.bag_slot(1).make_drag_data()
 	expect(data["from"] == "bag" and data["ids"] == [its[1].instance_id], "drag data is that one item (got %s)" % str(data))
 	expect(room.inventory.bag_slot(3).make_drag_data().is_empty(), "empty slot cannot be dragged")
@@ -277,7 +277,7 @@ func test_drag_one_slot_carries_that_item() -> void:
 func test_click_selects_many_and_drags_all() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(2))
@@ -295,7 +295,7 @@ func test_click_selects_many_and_drags_all() -> void:
 func test_drop_on_map_puts_items_at_feet() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(1))
@@ -317,7 +317,7 @@ func test_map_drop_only_in_bag_mode() -> void:
 	var room = _room()
 	await _frames(3)
 	room.player.position = _front_of_shelf(room)
-	var it := _carry(room, "res://data/items/sword.tres")
+	var it := _carry(room, "res://data/items/wooden_sword.tres")
 	await _frames(1)
 	room.open_inventory()
 	await _frames(1)
@@ -395,7 +395,7 @@ func test_shelf_shows_six_rows_with_clutter() -> void:
 func test_drag_bag_items_into_shelf_slot() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_shelf_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(1))
@@ -414,7 +414,7 @@ func test_drop_into_nearly_full_slot_moves_what_fits() -> void:
 	await _frames(3)
 	var paths := []
 	for i in 7:
-		paths.append("res://data/items/egg.tres")
+		paths.append("res://data/items/herb.tres")
 	var its: Array = await _open_shelf_with(room, paths)
 	var state: FacilityState = room.shelves[0].state
 	for i in 5:
@@ -436,7 +436,7 @@ func test_drop_into_nearly_full_slot_moves_what_fits() -> void:
 func test_drag_shelf_items_to_bag_until_full() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"], 3)
+	var its: Array = await _open_shelf_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"], 3)
 	var state: FacilityState = room.shelves[0].state
 	for it: ItemInstance in its:
 		ItemManager.place_carried(it.instance_id, state, 2)
@@ -461,7 +461,7 @@ func test_drag_shelf_items_to_bag_until_full() -> void:
 func test_move_items_between_shelf_slots() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres"])
+	var its: Array = await _open_shelf_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres"])
 	var state: FacilityState = room.shelves[0].state
 	ItemManager.place_carried(its[0].instance_id, state, 0)
 	ItemManager.place_carried(its[1].instance_id, state, 0)
@@ -482,7 +482,7 @@ func test_drag_preview_shows_every_item() -> void:
 	# 여러 개를 끌면 "x2" 대신 옮기는 아이템 아이콘을 모두 보여 준다 (서로 다른 아이템 구분)
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_bag_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_bag_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var ids: Array = its.map(func(it: ItemInstance) -> int: return it.instance_id)
 	var preview: Control = room.inventory.make_drag_preview(ids)
 	var icons: Array = preview.find_children("*", "TextureRect", true, false)
@@ -499,7 +499,7 @@ func test_drag_preview_shows_every_item() -> void:
 func _open_zone_with(room, paths: Array, open := true) -> Array:
 	if open:
 		DungeonManager.spawn_quest_now({"quantity": 6, "line_max": 3, "time_limit": 99.0, "sp": 1, "fixed_lines": [
-			{"item_kind": "sword", "required": 2}, {"item_kind": "egg", "required": 2}, {"item_kind": "axe", "required": 2}]})
+			{"item_kind": "wooden_sword", "required": 2}, {"item_kind": "herb", "required": 2}, {"item_kind": "battle_hammer", "required": 2}]})
 	room.player.position = WorldView.delivery_zone().get_center()
 	ItemManager.bag_size = 6
 	var out := []
@@ -515,7 +515,7 @@ func _open_zone_with(room, paths: Array, open := true) -> Array:
 func test_drag_bag_items_into_portal() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_zone_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	expect(win.mode == InventoryMode.Mode.ZONE, "zone mode")
 	_click(win.bag_slot(0))
@@ -537,7 +537,7 @@ func test_unwanted_item_is_spat_onto_the_map() -> void:
 	# 요청에 없는 아이템 (회복약) 은 포탈이 뱉어 맵으로 날아간다. 땅에 닿으면 바닥 아이템이 보인다
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, ["res://data/items/potion_hp.tres", "res://data/items/sword.tres"])
+	var its: Array = await _open_zone_with(room, ["res://data/items/potion_hp.tres", "res://data/items/wooden_sword.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(1))
@@ -557,7 +557,7 @@ func test_unwanted_item_is_spat_onto_the_map() -> void:
 func test_take_back_from_portal_until_bag_full() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	var its: Array = await _open_zone_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	_click(win.bag_slot(0))
 	_click(win.bag_slot(1))
@@ -585,7 +585,7 @@ func test_take_back_from_portal_until_bag_full() -> void:
 func test_closed_portal_rejects() -> void:
 	var room = _room()
 	await _frames(3)
-	var its: Array = await _open_zone_with(room, ["res://data/items/sword.tres"], false)
+	var its: Array = await _open_zone_with(room, ["res://data/items/wooden_sword.tres"], false)
 	var win = room.inventory
 	room.player.position = WorldView.delivery_zone().get_center()  # 닫히면 밀려나므로 다시 세운다
 	var data: Dictionary = win.bag_slot(0).make_drag_data()
@@ -671,7 +671,7 @@ func test_map_shelf_always_six_tiers_with_clutter() -> void:
 
 ## 보자기 쪽 선반 칸: 가로 3 × 세로 2 격자, 1~6개 모두 같은 크기, 칸 안에서 서로 겹치지 않는다
 func test_shelf_grid_fixed_size_and_no_overlap() -> void:
-	var tex: Texture2D = load("res://data/items/sword.tres").icon()
+	var tex: Texture2D = load("res://data/items/wooden_sword.tres").icon()
 	var one := StorageFacility.grid_layout(0, [tex])[0].size
 	var cell: Rect2 = StorageFacility.SLOT_RECTS[0]
 	for n in range(1, 7):
@@ -692,7 +692,7 @@ func test_shelf_grid_fixed_size_and_no_overlap() -> void:
 func test_shelf_each_item_click_selects_only_that_item() -> void:
 	var room = _room()
 	await _frames(3)
-	await _open_shelf_with(room, ["res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres", "res://data/items/sword.tres", "res://data/items/egg.tres", "res://data/items/axe.tres"])
+	await _open_shelf_with(room, ["res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres", "res://data/items/wooden_sword.tres", "res://data/items/herb.tres", "res://data/items/battle_hammer.tres"])
 	var win = room.inventory
 	for n in 6:
 		var bag = win.bag_slot(0)

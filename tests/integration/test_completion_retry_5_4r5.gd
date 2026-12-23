@@ -56,3 +56,15 @@ func test_any_key_retries_only_completion_save() -> void:
 	SaveService.path = keep_path
 	EconomyManager.true_phase = keep_phase
 	EconomyManager.true_plan = keep_plan
+	# 완료 저장 뒤 엔딩 씬이 예약한 메인 메뉴 전환은 다음 프레임에 일어난다. 여기서 끝까지 받아 해제해야
+	# 다음 테스트 중에 메뉴가 열려 키보드 포커스를 가져가지 않는다 (ITEM-ASSET-01-STEP06-P03-R01)
+	var tree := Engine.get_main_loop() as SceneTree
+	for i in 5:
+		if tree.current_scene != null:
+			break
+		await tree.process_frame
+	expect(tree.current_scene != null and tree.current_scene.scene_file_path == "res://scenes/main_menu.tscn", "completion returns to the main menu")
+	if tree.current_scene != null:
+		tree.current_scene.free()
+	await tree.process_frame
+	expect(tree.current_scene == null and tree.root.gui_get_focus_owner() == null, "no scene or focus left for the next test")

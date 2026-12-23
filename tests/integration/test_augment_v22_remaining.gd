@@ -1,7 +1,7 @@
 extends TestBase
 
-const AXE := preload("res://data/items/axe.tres")
-const ORE := preload("res://data/items/ore_box.tres")
+const AXE := preload("res://data/items/battle_hammer.tres")
+const ORE := preload("res://data/items/copper_ore.tres")
 var tree: SceneTree
 var room: StorageRoom
 var ui: DungeonUi
@@ -252,11 +252,11 @@ func test_d07_streak_break_save_restore_and_shelf_delivery() -> void:
 
 func test_r03_inventory_entry_and_taking_at_real_range() -> void:
 	_setup()
-	var requested := _spawn(load("res://data/items/sword.tres"))
+	var requested := _spawn(load("res://data/items/wooden_sword.tres"))
 	var other := _spawn(ORE)
 	ItemManager.floor_into(requested, shelf.state, 0)
 	ItemManager.floor_into(other, shelf.state, 1)
-	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": "sword", "required": 1}], "time_limit": 20.0, "sp": 3})
+	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": "wooden_sword", "required": 1}], "time_limit": 20.0, "sp": 3})
 	var edge := Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y)
 	room.player.position = edge + Vector2(0, 96)
 	var payload := {"from": "shelf", "ids": [requested.instance_id]}
@@ -288,8 +288,8 @@ func test_fixed_normal_request_and_queued_timeout_with_delivery_cards() -> void:
 	_setup()
 	EconomyManager.augments = {"D01": 1, "D02": 1, "D03": 1, "D04": 1, "D07": 1}
 	var potion := _carry(load("res://data/items/potion_hp.tres"))
-	var sword := _carry(load("res://data/items/sword.tres"))
-	var armor := _carry(load("res://data/items/armor.tres"))
+	var sword := _carry(load("res://data/items/wooden_sword.tres"))
+	var armor := _carry(load("res://data/items/leather_armor.tres"))
 	DungeonManager.finish_battle()
 	DungeonManager.start_battle()
 	DungeonManager.battle_tick(DungeonFlow.ENCOUNTER_SECONDS)  # ADD01: 몬스터와 마주친 뒤에 요청이 나온다

@@ -464,6 +464,8 @@ func ship_one() -> bool:
 	if not has("C06") or ItemManager.has_room():
 		return false
 	for it: ItemInstance in _floor_by_distance(false):
+		if DungeonManager.is_protected(it):
+			continue  # Space 자동 보관은 요청 보호 물건을 고르지 않는다 (DEC-18)
 		var to := can_ship(it)
 		if not to.is_empty() and ItemManager.floor_into(it, to[0], to[1]):
 			pos = it.world_position
@@ -655,6 +657,8 @@ func _a05_extra(fs: FacilityState) -> void:
 	for it: ItemInstance in cands:
 		if _floor_to_shelf(it, [fs]):
 			n += 1
+	if n == 0:
+		EconomyManager.v22_a05_refund()  # 보관한 물건이 없으면 횟수를 쓰지 않는다 (DEC-16)
 	s._stat("store_aug", _hit("A05", n))
 
 
@@ -737,6 +741,8 @@ func _a07_resonate() -> void:
 			break
 		if _floor_to_shelf(it, shelves_by_distance(it.world_position)):
 			n += 1
+	if n == 0:
+		EconomyManager.v22_a07_refund()  # DEC-16
 	s._stat("store_aug", _hit("A07", n))
 
 

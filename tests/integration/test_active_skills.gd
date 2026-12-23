@@ -166,7 +166,7 @@ func test_auto_pick_takes_nearest_floor_items_from_anywhere() -> void:
 	# 멀리 있는 아이템 4개 + 주문서 1개 (주문서는 줍지 않는다)
 	var far: Array = []
 	for i in 4:
-		far.append(room.add_item(load("res://data/items/sword.tres"), Vector2(400 + i * 150, 560)))
+		far.append(room.add_item(load("res://data/items/wooden_sword.tres"), Vector2(400 + i * 150, 560)))
 	var scroll = room.add_item(load("res://data/items/scroll.tres"), Vector2(220, 300))
 	for it in room.tutorial_items:
 		if it.state == ItemInstance.State.INCOMING:
@@ -195,7 +195,7 @@ func test_auto_pick_respects_bag_room_and_no_cooldown_when_nothing_picked() -> v
 	expect(room._auto_cd == 0.0, "nothing on the floor: no cooldown spent")
 	im.bag_size = 2
 	for i in 5:
-		room.add_item(load("res://data/items/bread.tres"), Vector2(300 + i * 40, 500))
+		room.add_item(load("res://data/items/traveler_bread.tres"), Vector2(300 + i * 40, 500))
 	room.use_active_skill("auto_pick")
 	expect(im.carried_ids.size() == im.capacity(), "stops when the bag is full (%d / %d)" % [im.carried_ids.size(), im.capacity()])
 	room.free()
@@ -249,16 +249,16 @@ func test_auto_sort_same_kind_then_empty_slot() -> void:
 	for slot in st.slot_count:
 		st.slot_items[slot].clear()
 	# 칸 1 에 검 하나를 미리 둔다
-	var stored_sword = _carry(room, "res://data/items/sword.tres")
+	var stored_sword = _carry(room, "res://data/items/wooden_sword.tres")
 	im.place_carried(stored_sword.instance_id, st, 1)
-	var sword = _carry(room, "res://data/items/sword.tres")
-	var bread = _carry(room, "res://data/items/bread.tres")
+	var sword = _carry(room, "res://data/items/wooden_sword.tres")
+	var bread = _carry(room, "res://data/items/traveler_bread.tres")
 	room.use_active_skill("auto_sort")
 	expect(im.carried_ids.size() == 0, "sword and bread both moved (R01: bread goes to an empty slot) (%d left)" % im.carried_ids.size())
 	expect(st.slot_items[1].has(sword.instance_id), "sword joined the sword slot")
 	expect(st.slot_items[0].has(bread.instance_id), "bread went to the first empty slot (priority 4)")
 	expect(room._sort_cd > 29.0, "cooldown 30s started (%.1f)" % room._sort_cd)
-	var again = _carry(room, "res://data/items/bread.tres")
+	var again = _carry(room, "res://data/items/traveler_bread.tres")
 	room.use_active_skill("auto_sort")
 	expect(im.carried_ids.has(again.instance_id), "blocked during cooldown")
 	room.free()
@@ -273,14 +273,14 @@ func test_auto_sort_same_category_slot_when_kind_differs() -> void:
 	var st: FacilityState = room.shelves[0].state
 	for slot in st.slot_count:
 		st.slot_items[slot].clear()
-	var stored_dagger = _carry(room, "res://data/items/dagger.tres")
+	var stored_dagger = _carry(room, "res://data/items/iron_sword.tres")
 	im.place_carried(stored_dagger.instance_id, st, 1)
-	var sword = _carry(room, "res://data/items/sword.tres")
-	var bread = _carry(room, "res://data/items/bread.tres")
+	var sword = _carry(room, "res://data/items/wooden_sword.tres")
+	var bread = _carry(room, "res://data/items/traveler_bread.tres")
 	var before: int = im.carried_ids.size()
 	room.use_active_skill("auto_sort")
 	expect(st.slot_items[1].has(sword.instance_id), "sword (무기) joined the dagger (무기) slot")
-	expect(st.slot_items[0].has(bread.instance_id), "bread (재료) goes to the first empty slot (R01 priority 4)")
+	expect(st.slot_items[0].has(bread.instance_id), "bread (음식) goes to the first empty slot (R01 priority 4)")
 	expect(im.carried_ids.size() == before - 2, "sword and bread moved (%d -> %d)" % [before, im.carried_ids.size()])
 	expect(st.slot_items[1].size() == 2 and st.slot_items[1].has(stored_dagger.instance_id), "uid of the stored dagger kept")
 	room.free()
@@ -295,11 +295,11 @@ func test_auto_sort_same_kind_beats_same_category() -> void:
 	var st: FacilityState = room.shelves[0].state
 	for slot in st.slot_count:
 		st.slot_items[slot].clear()
-	var d = _carry(room, "res://data/items/dagger.tres")
+	var d = _carry(room, "res://data/items/iron_sword.tres")
 	im.place_carried(d.instance_id, st, 0)
-	var sw = _carry(room, "res://data/items/sword.tres")
+	var sw = _carry(room, "res://data/items/wooden_sword.tres")
 	im.place_carried(sw.instance_id, st, 2)
-	var sword2 = _carry(room, "res://data/items/sword.tres")
+	var sword2 = _carry(room, "res://data/items/wooden_sword.tres")
 	room.use_active_skill("auto_sort")
 	expect(st.slot_items[2].has(sword2.instance_id), "second sword went to the sword slot, not the dagger slot")
 	expect(not st.slot_items[0].has(sword2.instance_id), "dagger slot untouched by same-kind pick")
@@ -315,7 +315,7 @@ func test_auto_sort_items_without_category_match_go_to_empty_slots() -> void:
 	var st: FacilityState = room.shelves[0].state
 	for slot in st.slot_count:
 		st.slot_items[slot].clear()
-	var bread = _carry(room, "res://data/items/bread.tres")
+	var bread = _carry(room, "res://data/items/traveler_bread.tres")
 	var potion = _carry(room, "res://data/items/potion_hp.tres")
 	var n: int = im.carried_ids.size()
 	var moved: int = room.auto_sort()
@@ -336,9 +336,9 @@ func test_auto_sort_adjacent_empty_slot_before_other_empty_slots() -> void:
 	for slot in st.slot_count:
 		st.slot_items[slot].clear()
 	for i in st.slot_limit:
-		var d = _carry(room, "res://data/items/dagger.tres")
+		var d = _carry(room, "res://data/items/iron_sword.tres")
 		im.place_carried(d.instance_id, st, 4)
-	var sword = _carry(room, "res://data/items/sword.tres")
+	var sword = _carry(room, "res://data/items/wooden_sword.tres")
 	var before_ids := _all_ids(im, room.shelves)
 	room.use_active_skill("auto_sort")
 	expect(st.slot_items[1].has(sword.instance_id), "sword (무기) went to the empty slot adjacent to the weapon slot (1), not slot 0")
@@ -356,11 +356,11 @@ func test_a07_leaves_floor_items_without_a_same_kind_shelf() -> void:
 	var im = tree.root.get_node("ItemManager")
 	var st: FacilityState = room.shelves[0].state
 	_clear_shelves(room)
-	var bread = room.add_item(load("res://data/items/bread.tres"), room.player.position)
+	var bread = room.add_item(load("res://data/items/traveler_bread.tres"), room.player.position)
 	room._v22_a07_resonate()
 	expect(st.total_items() == 0 and bread.state == ItemInstance.State.INCOMING, "A07: bread stays on the floor when every shelf is empty")
 	expect(not im._sort_target([st], bread.data).is_empty(), "magic 3 path: empty slot for bread")
-	var twin = _carry(room, "res://data/items/bread.tres")
+	var twin = _carry(room, "res://data/items/traveler_bread.tres")
 	im.place_carried(twin.instance_id, st, 0)
 	room._v22_a07_resonate()
 	expect(st.total_items() == 2 and bread.state == ItemInstance.State.STORED, "A07: bread goes to the shelf that holds bread")
@@ -374,9 +374,9 @@ func test_a07_rejects_same_category_different_kind() -> void:
 	var im = tree.root.get_node("ItemManager")
 	var st: FacilityState = room.shelves[0].state
 	_clear_shelves(room)
-	var d = _carry(room, "res://data/items/dagger.tres")
+	var d = _carry(room, "res://data/items/iron_sword.tres")
 	im.place_carried(d.instance_id, st, 0)
-	var sword = room.add_item(load("res://data/items/sword.tres"), room.player.position)
+	var sword = room.add_item(load("res://data/items/wooden_sword.tres"), room.player.position)
 	room._v22_a07_resonate()
 	expect(st.total_items() == 1 and sword.state == ItemInstance.State.INCOMING, "A07: sword is not sent to a dagger (same category) shelf")
 	expect(im._sort_target([st], sword.data) == [st, 0], "magic 3 path: sword goes to the dagger slot")
@@ -399,8 +399,8 @@ func test_auto_sort_keeps_quest_items_and_no_cooldown_when_nothing_moved() -> vo
 	var im = tree.root.get_node("ItemManager")
 	room.use_active_skill("auto_sort")
 	expect(room._sort_cd == 0.0, "empty bag: no cooldown spent")
-	var sword = _carry(room, "res://data/items/sword.tres")
-	var bread = _carry(room, "res://data/items/bread.tres")
+	var sword = _carry(room, "res://data/items/wooden_sword.tres")
+	var bread = _carry(room, "res://data/items/traveler_bread.tres")
 	room.keep_for_quest = func(it: ItemInstance) -> bool: return it.data.item_id == sword.data.item_id
 	room.use_active_skill("auto_sort")
 	expect(im.carried_ids.has(sword.instance_id), "quest item stays in the bag")

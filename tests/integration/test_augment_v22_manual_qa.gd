@@ -1,6 +1,6 @@
 extends TestBase
 
-const ITEM := preload("res://data/items/axe.tres")
+const ITEM := preload("res://data/items/battle_hammer.tres")
 var tree: SceneTree
 var room: StorageRoom
 

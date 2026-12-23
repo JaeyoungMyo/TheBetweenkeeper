@@ -1,7 +1,7 @@
 extends TestBase
 
 var tree: SceneTree
-const ITEM := preload("res://data/items/axe.tres")
+const ITEM := preload("res://data/items/battle_hammer.tres")
 
 
 func _game() -> Node:
@@ -125,7 +125,7 @@ func test_shelf_edge_pickup_and_single_shelf_completion() -> void:
 	ItemManager.try_pick_up(last, last.world_position)
 	EconomyManager.v22_a05_progress = 7
 	expect(_shelf_drop(room, last)["moved"] == 1 and EconomyManager.v22_o02_pending() == 2, "O02 fires when only the destination shelf fills")
-	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_progress == 0, "no overflow and the A05 count restarts at capacity")
+	expect(far.state == ItemInstance.State.INCOMING and EconomyManager.v22_a05_progress == 8, "no overflow, and a full shelf keeps the A05 count (DEC-16)")
 	EconomyManager.v22_o02_done()
 	EconomyManager.v22_timers.erase("O02")
 	ItemManager.take_out(last, state)
@@ -269,7 +269,7 @@ func test_c04_applies_only_to_matching_direct_pickups() -> void:
 		var first: ItemInstance = room.add_item(ITEM, room.player.position)
 		room._click_pick(first)
 		var match_item: ItemInstance = room.add_item(ITEM, room.player.position + Vector2(0, -45))
-		var other: ItemInstance = room.add_item(load("res://data/items/ore_box.tres"), room.player.position + Vector2(0, -40))
+		var other: ItemInstance = room.add_item(load("res://data/items/copper_ore.tres"), room.player.position + Vector2(0, -40))
 		ItemManager.action_source = "augment"
 		expect(not ItemManager.try_pick_up(match_item, room.player.position), "auxiliary pickup does not borrow C04 range")
 		ItemManager.action_source = "direct"

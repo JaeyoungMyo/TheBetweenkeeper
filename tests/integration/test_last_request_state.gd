@@ -22,7 +22,7 @@ func test_populated_warehouse_is_unchanged_through_the_mode() -> void:
 	var room = _room()
 	await _frames(3)
 	# 가방: 칼 1개
-	var bag_item: ItemInstance = room.add_item(load("res://data/items/sword.tres"), room.player.position)
+	var bag_item: ItemInstance = room.add_item(load("res://data/items/wooden_sword.tres"), room.player.position)
 	ItemManager.try_pick_up(bag_item, bag_item.world_position)
 	# 바닥: 포션 2개 (선반 · 전달 구역 밖)
 	room.add_item(load("res://data/items/potion_hp.tres"), Vector2(300, 480))
