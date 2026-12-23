@@ -221,7 +221,7 @@ var v22_r06_stored := false
 ## A01 마력 회수: 신규 적재 5개마다 보너스 1 (대상 스킬이 없으면 버린다)
 var v22_a01_progress := 0
 var v22_a01_bonus := 0
-## A03 마법 자석: 신규 직접 수거 6개마다 콤보 시작. 콤보 남은 시간은 v22_timers["A03"] (직접 줍기마다 다시 채움)
+## A03 마법 자석: 신규 직접 수거 6개마다 콤보 시작. 콤보 남은 시간은 v22_timers["A03"] (신규 직접 수거마다 다시 채움)
 const A03_SECONDS := 3.0
 var v22_a03_progress := 0
 
@@ -232,10 +232,10 @@ func v22_on_direct_pick(item_id: int, full_now: bool) -> void:
 	var first := not v22_first_pick.has(item_id)
 	if first:
 		v22_first_pick[item_id] = true  # 아이템별 첫 직접 수거만 '신규'
-	if v22_mode and augments.has("A03"):
+	if first and v22_mode and augments.has("A03"):  # 내려놓았다 다시 주운 물건은 발동에도 갱신에도 세지 않는다
 		if v22_timers.has("A03"):
 			v22_timers["A03"] = A03_SECONDS  # 콤보 중에는 갱신만 하고 다음 발동 횟수로 세지 않는다
-		elif first:
+		else:
 			v22_a03_progress += 1
 			if v22_a03_progress >= 6:
 				v22_a03_progress = 0
