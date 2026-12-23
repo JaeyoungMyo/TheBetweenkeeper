@@ -76,6 +76,7 @@
 | `tests/tools/test_verify_gate.sh` | 게이트 종료 판정 검증 (가짜 godot, 실제 push 없음) |
 | `tests/save_safety/restart_probe.gd` | 별도 프로세스 재시작 검증 (임시본 단독 복구) |
 | `tools/balance/run_balance.gd` | 밸런스 시뮬레이션 (`tools/balance/README.md`) |
+| `tools/balance/sim_augments.gd` | 시뮬레이터의 증강 V2.2 처리. `storage_room.gd` · `dungeon_ui.gd` 의 `_v22_` 처리가 바뀌면 같이 고친다 |
 | `TEST_ONLY=<파일 이름 일부> godot --headless --path . -s res://tests/run_tests.gd` | 관련 테스트만 빠르게 |
 
 ## 멀티 엔딩 (v0.20.0)
