@@ -1,14 +1,14 @@
 # 증강 상세 패널 검수 캡처 · 상태 점검 (AUGMENT-GUIDE-01-M01).
 # 사용: tools/isolated_run.sh xvfb-run -a godot --path . --resolution 1280x720 -s res://tools/capture_augment_guide.gd -- --mode=static|check|locked [--sel=<칸 번호>] --out=<png>
 # --sel: 칸 번호 (증강 칸 순서: 1행 M01 C01 O01 D01 A01 R01, 2행 M02 …). M02 = 6
-# static: 증강 42종 해금, M01 선택 캡처. check: M01 → C01 → M01 전환과 표시 상태 출력. locked: M01 미해금 상태 확인.
+# static: 증강 42종 해금, M01 선택 캡처. check: M01 → R07 → M01 전환과 표시 상태 출력. locked: M01 미해금 상태 확인.
 # 저장 데이터는 건드리지 않는다: MetaService.path 를 임시 파일로 바꾸고 그 파일에만 기록한다.
 extends SceneTree
 
 const M01_INDEX := 0
 var _sel := 0
 var _hide := "M01"
-const C01_INDEX := 1
+const NO_GUIDE_INDEX := 41  # R07: 가이드가 아직 없는 칸
 const FRAME_OPEN := 10
 const FRAME_RUN := 14
 
@@ -68,8 +68,8 @@ func _process(_delta: float) -> bool:
 		"check":
 			_codex._select(M01_INDEX)
 			_print_state("select M01")
-			_codex._select(C01_INDEX)
-			_print_state("select C01")
+			_codex._select(NO_GUIDE_INDEX)
+			_print_state("select R07 (no guide)")
 			_codex._select(M01_INDEX)
 			_print_state("reselect M01")
 			_codex._set_tab(0)

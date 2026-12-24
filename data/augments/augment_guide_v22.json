@@ -55,5 +55,13 @@
     "usage_tip": "선반까지 돌아가지 않고 그 자리에서 정리해 보세요!",
     "warning": "선반을 닫으면 효과가 사라지며, 보자기를 다시 가득 채우면 발동합니다.",
     "image": "res://assets/art/ui/augment/guide/m07.png"
+  },
+  "C01": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "물건을 주우면 주변의 같은 종류 물건 1개 추가 획득",
+    "usage_tip": "주변에 같은 물건이 있는지 살펴보세요!",
+    "warning": "보자기에 여유 공간이 필요합니다.",
+    "image": "res://assets/art/ui/augment/guide/c01.png"
   }
 }
