@@ -1,0 +1,2 @@
+id,locale,card_desc,effect_desc,usage_tip,warning,guide_type,asset_path
+M01,ko,보자기가 비어 있는 동안 이동 속도 +25%,보자기가 비어 있는 동안 이동 속도가 25% 증가합니다. 물건을 주우면 효과가 해제됩니다.,보자기 속 물건을 모두 정리한 뒤 다음 물건을 주우러 빠르게 이동하세요.,,STATIC_IMAGE,assets/art/ui/augment/guide/m01.png
