@@ -541,12 +541,21 @@ const KEEPER_TEXT := {
 	"empty_hand": "빈손이다냥!",
 	"scroll_effect": "뭔가 달라졌다냥!",
 	"hero_down": "앗! 용사가 쓰러졌다냥!",
+	"shelf_far": "선반에 조금 더 가까이 가야겠어!",  # UX-GATE-RANGE-FIX-01: 선반 창이 열린 채 보관 거리 부족
 }
 var keeper: KeeperBubble
 
 
 func keeper_say(key: String) -> void:
 	if keeper == null or player == null or inventory_open():
+		return
+	var a := _keeper_anchor()
+	keeper.say(KEEPER_TEXT[key], a[0], a[1])
+
+
+## 선반 창이 열려 있을 때만 쓰는 말풍선 (보관 거리 부족 전용). 같은 문구가 떠 있는 동안은 다시 띄우지 않는다 (KeeperBubble.say 중복 방지)
+func keeper_say_in_window(key: String) -> void:
+	if keeper == null or player == null:
 		return
 	var a := _keeper_anchor()
 	keeper.say(KEEPER_TEXT[key], a[0], a[1])
@@ -1419,11 +1428,15 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		var bag_was_full := not ItemManager.has_room()
 		var bag_before: Array = ItemManager.carried_ids.duplicate()
 		var c05_seen := {}
+		var far_fail := false  # 칸은 비어 있는데 보관 거리가 모자라 실패한 물건이 있었는지
 		var stored: Array = []  # 직접 보관에 성공한 물건: [선반, 칸, 종류, C05 발동, A05 발동]
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
 				if not _store_ok(item, shelf):
+					# 칸에 자리가 있는데도 막혔다면 원인은 보관 거리뿐이다 (O06 · 거리 판정 결과를 그대로 쓴다)
+					if shelf.state.slot_items[k].size() < shelf.state.slot_limit:
+						far_fail = true
 					continue
 				var dest := shelf
 				var dest_k := k
@@ -1453,6 +1466,8 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 				continue
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
+		if far_fail:
+			keeper_say_in_window("shelf_far")
 		# V2.2: 고른 물건을 모두 직접 보관한 뒤 자동 보관을 처리한다 (C05 → A05 → C07). O02 는 ItemManager 가 보관마다 본다
 		for e: Array in stored:
 			if e[3]:

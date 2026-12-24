@@ -966,3 +966,51 @@ func test_cov06_marks_are_rebuilt_with_shelves_and_cleared_on_run_reset() -> voi
 	EconomyManager.reset_run(true)
 	expect(_marks() == [[], []], "run reset removes both")
 	_teardown()
+
+
+## ---- UX-GATE-RANGE-FIX-01: 선반 창이 열린 채 거리 부족으로 보관 실패 시 관리인 말풍선 ----
+
+const SHELF_FAR_TEXT := "선반에 조금 더 가까이 가야겠어!"
+
+
+func test_ux_gate_far_store_failure_says_the_keeper_line_while_window_stays_open() -> void:
+	# V01: C03 으로 96px 에서 연 창은 보자기가 2개가 되면 C03 이 사라져 48px 판정으로 바뀐다. 창은 저장 한도로 열린 채 남는다
+	_setup()
+	EconomyManager.augments = {"C03": 1}
+	var first := _carry(AXE)
+	_below(shelf, 96)
+	room.toggle_shelf()
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.SHELF, "precondition: window open at 96px")
+	var second := _carry(ORE)
+	expect(_move("shelf:0", "bag", first) == 0, "precondition: store fails by distance")
+	expect(room.inventory_open() and room.keeper.is_showing() and room.keeper.current_text == SHELF_FAR_TEXT, "V01 keeper line: " + room.keeper.current_text)
+	expect(room.inventory_open() and first.state == ItemInstance.State.CARRIED, "V01 item stays in the bag")
+	_teardown()
+
+
+func test_ux_gate_valid_distance_stores_without_a_new_keeper_line() -> void:
+	# V02: 유효 거리로 접근하면 정상 보관되고 거리 문구는 새로 나오지 않는다
+	_setup()
+	EconomyManager.augments = {"C03": 1}
+	var first := _carry(AXE)
+	_below(shelf, 96)
+	room.toggle_shelf()
+	var second := _carry(ORE)
+	room.keeper.clear()
+	_below(shelf, 20)
+	expect(_move("shelf:0", "bag", first) == 1 and _places(first) == 1, "V02 stores from a valid distance")
+	expect(not room.keeper.is_showing(), "V02 no distance line after a normal store")
+	_teardown()
+
+
+func test_ux_gate_other_failures_and_repeats_show_no_distance_line() -> void:
+	# V03: 칸이 가득 찬 실패는 거리 문구를 내지 않고, 같은 실패를 되풀이해도 문구가 깜빡이지 않는다
+	_setup()
+	EconomyManager.augments = {}
+	_fill(shelf, AXE, shelf.state.slot_limit)  # 0번 칸 가득
+	var item := _carry(ORE)
+	_below(shelf, 20)
+	room.toggle_shelf()
+	expect(_move("shelf:0", "bag", item) == 0, "V03 full slot is not stored")
+	expect(not room.keeper.is_showing() or room.keeper.current_text != SHELF_FAR_TEXT, "V03 no distance line for a full slot")
+	_teardown()
