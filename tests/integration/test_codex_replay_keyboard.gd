@@ -274,9 +274,9 @@ func test_imp30_input_during_the_replay_leaves_the_codex_alone_and_each_run_ends
 	await _click(codex._replay_btn)
 	expect(codex._playing and _imp30_players(codex).size() == 1, "after reopening it plays again, once")
 	await _tree().create_timer(0.6).timeout
-	await _imp30_key(KEY_ESCAPE)
+	await _imp30_key(KEY_ENTER)  # 다시 보기 버튼에 포커스가 남아 있어도 Enter 가 재생기에 닿는다 (Esc 는 cov20 이 본다)
 	await _frames(3)
-	expect(not codex._playing and _imp30_players(codex).is_empty() and _imp30_bgm_running() and codex.visible, "and Esc ends the second run cleanly")
+	expect(not codex._playing and _imp30_players(codex).is_empty() and _imp30_bgm_running() and codex.visible, "and Enter skips the second run cleanly")
 	expect(not SaveService.prologue_seen_saved(), "replays record nothing")
 	_tree().current_scene.free()
 	_tree().current_scene = null
