@@ -410,10 +410,6 @@ func room_panel_visible() -> bool:
 	return inventory_open() and inventory.mode == InventoryMode.Mode.SHELF
 
 
-func room_shelves() -> int:
-	return shelves.size()
-
-
 func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()
@@ -1063,13 +1059,6 @@ func _build_goal_banner() -> void:
 			_hide_target())
 	add_child(pause_watch)
 	pause_watch.start()
-
-
-## 목표 문구: 단계 첫 줄 (굵은 글씨 표시 제거, 60자 이내)
-func _goal_text(step: Dictionary) -> String:
-	var t := str(step.get("text", ""))
-	t = t.replace("[b]", "").replace("[/b]", "")
-	return t.split("\n")[0].substr(0, 60)
 
 
 ## 진행 signature (단계 번호 + 게임 상태) 가 바뀌면 무진행 시간을 0 으로 되돌린다.

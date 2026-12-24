@@ -171,17 +171,6 @@ func _label(text: String, font_size := 0) -> Label:
 	return l
 
 
-## 튜토리얼 전용: 좌측 가이드 대화창 (x 28~346) 과 겹치지 않도록 보자기 · 선반 · 전달 패널을 오른쪽으로 옮긴다. 일반 플레이는 0 (호출하지 않음)
-func set_tutorial_shift(dx: float) -> void:
-	var off := Vector2(dx, 0)
-	_bag_panel.position = PANEL_RECT.position + off
-	_zone_panel.position = ZONE_RECT.position + off
-	_shelf_panel.position = SHELF_RECT.position + off
-	var frame := get_node_or_null("BagCloseFrame") as Control
-	if frame != null:
-		frame.position = PANEL_RECT.position + off
-
-
 ## 마우스를 받는 판 · 칸 · 버튼의 우클릭만 방에 알린다. 좌클릭 · 끌기는 건드리지 않는다
 func _watch_right_click(control: Control) -> void:
 	control.gui_input.connect(func(event: InputEvent) -> void:

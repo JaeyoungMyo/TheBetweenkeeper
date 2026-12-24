@@ -886,6 +886,7 @@ const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 ## 던전이 끝나면 (수면 전) 증강 제안을 연다. 고르거나 넘기면 수면이 이어진다. 제안할 증강이 없으면 아무 일도 없다
 func _on_dungeon_completed(_dungeon_no: int) -> void:
 	# QA-16 · QA-23: 열린 창 (선반 · M07 · O06 · 보자기 · 전달) 은 증강 선택 전에 닫는다. M07 원격 창은 기존 닫기 규칙대로 소모된다
+	_cancel_drag_for_transition()  # OBS-06: 끌기 도중 클리어하면 증강 창 위에 끌기 그림이 남지 않게 한다 (PLAY-FIX-05 와 같은 정리)
 	if room != null and room.inventory_open():
 		room.close_inventory()
 	if room != null and room.growth != null:
@@ -1104,6 +1105,7 @@ func _finish_clear(got: Array) -> void:
 		_keep_failed_clear()
 		_show_settle_failure("정산을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요")
 		return
+	_cancel_drag_for_transition()
 	if room != null:
 		room.close_inventory()
 	EndingPlayback.request = {"id": EconomyManager.final_ending, "source": "clear", "full": true, "settle": _settle_lines("", got[0], got[1])}
@@ -1139,7 +1141,15 @@ func resume_ending_choice() -> void:
 var _clear_ev: Dictionary = {}
 
 
+## P02: 끌기 도중 게임오버 · 클리어로 장면이 바뀌면 끌기 프리뷰와 엔진의 끌기 상태를 같이 정리한다 (남으면 다음 장면에 프리뷰가 남는다)
+func _cancel_drag_for_transition() -> void:
+	var vp := get_viewport()
+	if vp != null and vp.gui_is_dragging():
+		vp.gui_cancel_drag()
+
+
 func _show_game_over(reason: String) -> void:
+	_cancel_drag_for_transition()
 	_running = false
 	_run_outcome = "gameover"
 	_game_over_reason = reason

@@ -28,6 +28,8 @@ signal opened
 signal closed
 ## 제안을 Esc 로 넘긴 프레임 (같은 Esc 로 일시정지 메뉴가 함께 열리지 않도록 pause_menu 가 본다)
 static var closed_by_esc_frame := -1
+## 제안이 열려 있는 동안 Space 를 받은 프레임 (BUG-OFFER-INPUT-01: 같은 Space 로 창 아래 바닥 아이템을 줍지 않도록 storage_room 이 본다)
+static var space_frame := -1
 ## P03 (PLAY-FIX-04): 제안 창이 열려 있는 동안만 액티브 스킬 HUD (StorageRoom ActiveSkillLayer = 3) 보다 앞에 그린다. 일시정지 (7) 보다는 아래
 const HUD_LAYER := 2
 const OFFER_LAYER := 4
@@ -101,6 +103,8 @@ func _input(event: InputEvent) -> void:
 		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not _open or not _run_end:
 		return
+	if is_key(event, KEY_SPACE):
+		space_frame = Engine.get_process_frames()  # BUG-OFFER-INPUT-01: 같은 프레임의 storage 줍기 폴링이 이 Space 를 쓰지 않게 한다
 	if _showing_v22 and (event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev")):
 		_focus_offer_action(event.is_action_pressed("ui_focus_prev"))
 		get_viewport().set_input_as_handled()
@@ -576,23 +580,6 @@ func _reroll() -> void:
 
 func _rarity_name(r: String) -> String:
 	return {"normal": "일반", "rare": "희귀", "epic": "전설"}.get(r, r)
-
-
-## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다
-func _focus_first(box: Node) -> void:
-	var b := _first_button(box)
-	if b != null:
-		b.call_deferred("grab_focus")
-
-
-func _first_button(node: Node) -> Button:
-	for c in node.get_children():
-		if c is Button and not c.disabled:
-			return c
-		var r := _first_button(c)
-		if r != null:
-			return r
-	return null
 
 
 func _clear(box: Node) -> void:

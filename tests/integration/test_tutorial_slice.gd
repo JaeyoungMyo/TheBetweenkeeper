@@ -263,3 +263,101 @@ func test_last_step_finishes_tutorial_without_button() -> void:
 	expect(room.completed and SaveService.tutorial_done_saved(), "last step finishes and saves the tutorial")
 	room.free()
 	SaveService.delete_save()
+
+## ---- COVERAGE-IMPROVE-19: 실제 마을 판매가 끝난 뒤 임명 → 작별 → 완료 ----
+
+func test_cov19_after_the_visit_ends_the_tutorial_completes_without_a_new_visit() -> void:
+	var settings := SaveService.settings_path
+	SaveService.settings_path = "user://settings_cov19.cfg"
+	for way in ["all sold", "time out"]:
+		SaveService.clear_tutorial_done()
+		var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+		room.auto_return = false
+		tree.root.add_child(room)
+		await tree.process_frame
+		await tree.process_frame
+		var ui = room.find_child("DungeonUi", true, false)
+		var sleep_step := -1
+		for i in room._steps.size():
+			if "잠들었다" in str(room._steps[i]["text"]) and sleep_step < 0:
+				sleep_step = i
+		room._spawn_rest_items()
+		room._step = sleep_step
+		room._show_step()
+		var speed := Engine.time_scale
+		Engine.time_scale = 10.0
+		DungeonManager.flow.sleep_left = 0.2
+		var deadline := Time.get_ticks_msec() + 20000
+		while room._step == sleep_step and Time.get_ticks_msec() < deadline:
+			await tree.process_frame
+		Engine.time_scale = speed
+		expect(room._step == sleep_step + 1 and ui._village_active and ui.village.state == VillageFlow.State.SELL, "%s: the merchant arrives (step %d)" % [way, room._step])
+
+		var sold := 0
+		for item: ItemInstance in ItemManager.items.values():
+			if ui.village.state != VillageFlow.State.SELL or (way == "time out" and sold == 1):
+				break
+			if item.state != ItemInstance.State.INCOMING or not ui.village.sell_list.has(VillageRules.sell_key(ui.village.config, item)):
+				continue
+			room.player.position = item.world_position
+			room._click_pick(item)
+			room.player.position = WorldView.delivery_zone().get_center()
+			ui.deliver_ids([item.instance_id])
+			if item.state == ItemInstance.State.SOLD:
+				sold += 1
+		if way == "time out":
+			expect(sold == 1 and ui.village.state == VillageFlow.State.SELL and room._step == sleep_step + 1, "%s: the step waits while the visit is open" % way)
+			ui.village.time_left = 0.05
+		else:
+			expect(sold == 3, "%s: the whole list is sold (%d)" % [way, sold])
+		var limit := Time.get_ticks_msec() + 10000
+		while room._step == sleep_step + 1 and Time.get_ticks_msec() < limit:
+			await tree.process_frame
+		expect(room._step == sleep_step + 2 and ui.village.state != VillageFlow.State.SELL, "%s: then the appointment (step %d)" % [way, room._step])
+		for i in 2:
+			room._guide_button.pressed.emit()
+			await tree.process_frame
+		await tree.create_timer(2.0).timeout
+		expect(room.completed and SaveService.tutorial_done_saved(), "%s: the tutorial completes and is recorded" % way)
+		expect(ui._village_pending == 0.0 and ui.village.state != VillageFlow.State.SELL, "%s: no new visit is opened" % way)
+		room.free()
+		DungeonManager.reset_run()
+		ItemManager.reset_run()
+		EconomyManager.reset_run()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings_cov19.cfg"))
+	SaveService.settings_path = settings
+
+
+# IMPROVE-22: 긴급 요청 단계의 회복약이 선반에 없으면 다시 채운다 (없으면 새로, 바닥에 있으면 그것을)
+func test_imp22_the_missing_potion_is_put_back_on_a_shelf() -> void:
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	var potions := func() -> Array: return ItemManager.items.values().filter(func(it: ItemInstance) -> bool: return it.data.item_id == "potion_hp" and it.state != ItemInstance.State.SOLD)
+	for it: ItemInstance in potions.call():
+		if room.views.has(it.instance_id):
+			room.views[it.instance_id].free()
+			room.views.erase(it.instance_id)
+		ItemManager.items.erase(it.instance_id)
+		ItemManager.carried_ids.erase(it.instance_id)
+	expect(potions.call().is_empty() or potions.call().all(func(it: ItemInstance) -> bool: return it.state != ItemInstance.State.STORED), "precondition: no potion on a shelf")
+	ItemManager.action_source = "direct"
+	room._ensure_on_shelf("potion_hp")
+	var made: Array = potions.call()
+	expect(made.size() == 1 and room._stored_kind("potion_hp") and ItemManager.action_source == "direct", "one potion is made and shelved, not counted as the player's action")
+	room._ensure_on_shelf("potion_hp")
+	expect(potions.call().size() == 1, "a shelved potion is not added twice")
+	var potion: ItemInstance = made[0]
+	var shelf: StorageFacility = null
+	for s in room.shelves:
+		if s.state.facility_id == potion.facility_id:
+			shelf = s
+	expect(shelf != null and ItemManager.take_out(potion, shelf.state), "precondition: taken out")
+	expect(ItemManager.drop_carried_at(potion.instance_id, room.player.feet_position()), "precondition: left on the floor")
+	room._ensure_on_shelf("potion_hp")
+	expect(potions.call().size() == 1 and potion.state == ItemInstance.State.STORED, "the one on the floor is used")
+	room.free()
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()

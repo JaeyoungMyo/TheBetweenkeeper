@@ -462,8 +462,8 @@ func _input(event: InputEvent) -> void:
 		_move(Vector2.DOWN)
 	elif event.is_action_pressed("ui_up"):
 		_move(Vector2.UP)
-	elif GrowthUi.is_confirm_key(event) and _sel_id != "":
-		_upgrade(_sel_id)
+	elif GrowthUi.is_confirm_key(event) and _sel_id != "" and not _back.has_focus():
+		_upgrade(_sel_id)  # 뒤로에 포커스가 있으면 확인 키는 버튼이 처리한다 (OBS-P04: 살 스킬이 없을 때 Enter 가 닫지 못하던 문제)
 	else:
 		return
 	get_viewport().set_input_as_handled()

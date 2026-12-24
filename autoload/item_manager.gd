@@ -34,6 +34,7 @@ func create_item(data: ItemData, stage_id: int) -> ItemInstance:
 ## 새 게임: 아이템과 가방 상태를 처음으로 되돌린다
 func reset_run() -> void:
 	MagicService.clear()  # 새 판에 이전 지속 효과를 넘기지 않는다 (QA M-1)
+	bag_trim_pending = false
 	items.clear()
 	carried_ids.clear()
 	bag_size = CarryRules.BASE_BAG + 2 * MetaService.level("bag_skill")
@@ -204,8 +205,8 @@ func carried_items() -> Array:
 	return carried_ids.map(func(id: int) -> ItemInstance: return items[id])
 
 
-func try_pick_up(item: ItemInstance, player_pos: Vector2) -> bool:
-	if not StorageService.pick_up(item, player_pos, has_room()):
+func try_pick_up(item: ItemInstance, player_pos: Vector2, item_mul: float = 0.0) -> bool:
+	if not StorageService.pick_up(item, player_pos, has_room(), item_mul):
 		return false
 	carried_ids.append(item.instance_id)
 	MetaService.record_item(item.data.item_id)
@@ -231,6 +232,52 @@ func _play_sfx(event: String) -> void:
 	var bgm := get_node_or_null("/root/BgmService")
 	if bgm != null:
 		bgm.play_sfx(event)
+
+
+## 가벼운 짐 만료 (DEC-06): 정상 용량을 넘는 아이템을 마지막 획득 순서부터 최대 3개 바닥에 떨어뜨린다. 넘지 않으면 아무 일도 없다
+const BAG_OVERFLOW_DROP_MAX := 3
+
+
+## 불러오기 직후 정상 용량을 넘은 가방을 처리 대기 (플레이어 위치가 정해진 뒤 storage_room 이 처리한다)
+var bag_trim_pending := false
+
+
+## 대기 중인 가방 초과분을 주어진 위치에서 낙하시킨다. 처리했으면 낙하 개수, 대기가 없으면 0
+func apply_pending_bag_trim(feet_pos: Vector2) -> int:
+	if not bag_trim_pending:
+		return 0
+	return drop_bag_overflow(feet_pos)  # 대기 상태는 drop_bag_overflow 가 다시 정한다
+
+
+## 낙하 실패 시 아이템은 가방에 그대로 남고 대기 상태를 유지해 다음 프레임에 다시 시도한다.
+## 성공한 낙하마다 가방 목록이 줄어 반복은 유한하며, 실패가 BAG_TRIM_RETRY_MAX 회 이어지면 중단하고 경고한다
+const BAG_TRIM_RETRY_MAX := 10
+var _bag_trim_fails := 0
+
+
+func drop_bag_overflow(feet_pos: Vector2) -> int:
+	var excess := carried_ids.size() - CarryRules.capacity(bag_size)
+	var n := clampi(excess, 0, BAG_OVERFLOW_DROP_MAX)
+	var dropped := 0
+	var failed := false
+	for i in n:
+		var id: int = carried_ids.back()
+		if not drop_carried_at(id, feet_pos):
+			failed = true
+			break
+		dropped += 1
+	if not failed:
+		_bag_trim_fails = 0
+		bag_trim_pending = false
+		return dropped
+	_bag_trim_fails += 1
+	if _bag_trim_fails >= BAG_TRIM_RETRY_MAX:
+		push_warning("가방 초과분 낙하가 %d회 실패했다. 아이템은 가방에 남는다" % _bag_trim_fails)
+		_bag_trim_fails = 0
+		bag_trim_pending = false
+	else:
+		bag_trim_pending = true
+	return dropped
 
 
 func drop_carried_at(item_id: int, feet_pos: Vector2) -> bool:

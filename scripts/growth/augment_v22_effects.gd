@@ -20,8 +20,6 @@ const A02_EXTRA := 3
 const C05_EXTRA := 4
 ## C02 만차 출발: 보자기 가득 찬 상태에서 +20% (상시, 타이머 없음)
 const C02_MOVE_BONUS := 0.2
-## 증강 이동 보너스 합 상한 (기획: +60%p)
-const MOVE_BONUS_CAP := 0.6
 ## M03: 이만큼 계속 걸어야 발동
 const M03_WALK_SEC := 2.0
 const M03_PICK_BONUS := 0.5
@@ -50,7 +48,7 @@ static func move_bonus(held: Array, ctx: Dictionary) -> float:
 	# D05 배송 전용 통로: 진행 중 요청 물건을 들고 있는 동안 +45%
 	if held.has("D05") and bool(ctx.get("d05_active", false)):
 		total += D05_MOVE_BONUS
-	return minf(total, MOVE_BONUS_CAP)
+	return total
 
 
 ## 줍기 범위 증강 보너스 (배율에 더할 값). ctx: {walk_sec: float} (정지 0.25초 뒤 0으로 리셋된 걸음 시간)
@@ -70,13 +68,13 @@ static func store_range_mul(held: Array, ctx: Dictionary) -> float:
 
 
 ## 선반 적재 배율 (O01 · O04). kinds: 선반에 든 품목 ID 목록, kind: 넣을 품목 ID ("" 이면 가능성만 본다)
-## 두 카드의 배율은 더하지 않고 큰 값만 쓴다. O01: 같은 품목이 있는 선반 1.5배, O04: 한 품목만 2개 이상 둔 선반 2배
+## 합연산 (DEC-03): 기본 1 + O01 (+0.5, 같은 품목이 있는 선반) + O04 (+1.0, 한 품목만 2개 이상 둔 선반)
 static func store_mul(held: Array, kinds: Array, kind: String) -> float:
 	var m := 1.0
 	if held.has("O01") and not kinds.is_empty() and (kind == "" or kinds.has(kind)):
-		m = maxf(m, 1.5)
+		m += 0.5
 	if held.has("O04") and kinds.size() >= 2 and _single_kind(kinds) and (kind == "" or str(kinds[0]) == kind):
-		m = maxf(m, 2.0)
+		m += 1.0
 	return m
 
 

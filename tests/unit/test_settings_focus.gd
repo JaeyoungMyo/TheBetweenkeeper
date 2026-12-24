@@ -223,3 +223,79 @@ func test_esc_state_resets_after_new_change() -> void:
 	panel._unhandled_input(_key(KEY_ESCAPE))
 	expect(panel.visible, "ESC after a new change cancels again instead of closing")
 	panel.queue_free()
+
+
+## ---- COVERAGE-IMPROVE-12 P07: 화면 변경 확인 중 Tab 순환 · 확인 · 되돌리기 (실제 입력) ----
+
+func _cov12_key(keycode: Key, shift := false) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = keycode
+		ev.physical_keycode = keycode
+		ev.shift_pressed = shift
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await (Engine.get_main_loop() as SceneTree).process_frame
+
+
+func _cov12_click(control: Control) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var at := tree.root.get_final_transform() * control.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	Input.parse_input_event(move)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = at
+		ev.global_position = at
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+	await tree.process_frame
+	await tree.process_frame
+
+
+func test_cov12_screen_confirm_tab_cycles_and_enter_decides() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var svc = tree.root.get_node("SettingsService")
+	var old_path: String = svc.path
+	var size := tree.root.size
+	svc.path = "user://test_settings_cov12.cfg"
+	svc.apply_values(SettingsService.defaults())
+	tree.root.size = Vector2i(1280, 720)
+	var panel := _panel(0)
+	await tree.process_frame
+	await tree.process_frame
+	var on := func(b: Control) -> bool: return tree.root.gui_get_focus_owner() == b
+	panel.set_draft_value("display_mode", SettingsService.MODE_FULLSCREEN)
+	await _cov12_click(panel._apply_button)
+	expect(panel.screen_confirm_pending() and on.call(panel._cancel_button), "the confirmation starts on revert")
+	await _cov12_key(KEY_TAB)
+	expect(on.call(panel._apply_button), "Tab -> confirm")
+	await _cov12_key(KEY_TAB)
+	expect(on.call(panel._cancel_button), "Tab wraps to revert")
+	await _cov12_key(KEY_TAB, true)
+	expect(on.call(panel._apply_button), "Shift+Tab goes back")
+	await _cov12_key(KEY_TAB, true)
+	expect(on.call(panel._cancel_button), "Shift+Tab wraps")
+	var tab_before: int = panel._tab
+	await _cov12_click(panel._tab_buttons[1])
+	expect(panel._tab == tab_before and panel.screen_confirm_pending(), "a background tab cannot be clicked")
+
+	await _cov12_key(KEY_ENTER)
+	expect(not panel.screen_confirm_pending() and svc.display_mode == SettingsService.MODE_WINDOWED, "Enter on revert restores the screen")
+	var owner := tree.root.gui_get_focus_owner()
+	expect(owner != null and panel.is_ancestor_of(owner), "focus stays inside the settings panel")
+
+	await _cov12_click(panel._apply_button)
+	expect(panel.screen_confirm_pending(), "precondition: asked again")
+	await _cov12_key(KEY_TAB)
+	await _cov12_key(KEY_ENTER)
+	expect(not panel.screen_confirm_pending() and svc.saved_values()["display_mode"] == SettingsService.MODE_FULLSCREEN, "Tab then Enter keeps the new screen")
+	panel.discard_and_close()
+	panel.free()
+	svc.apply_values(SettingsService.defaults())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_settings_cov12.cfg"))
+	svc.path = old_path
+	tree.root.size = size

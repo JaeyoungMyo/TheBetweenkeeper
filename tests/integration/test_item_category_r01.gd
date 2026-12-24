@@ -571,12 +571,12 @@ func test_stacked_effects_neither_repeat_nor_drop() -> void:
 	_on_shelf("copper_ring")
 	_on_shelf("copper_ring")
 	_bag("copper_ring")
-	_check("MIX-RANGE", 2.0, room._shelf_mul(shelf, "store", "copper_ring"))
-	# D05 (45%) + D01 (35%): 합산하되 상한 60% (기존 정책 MOVE_BONUS_CAP)
+	_check("MIX-RANGE", 3.5, room._shelf_mul(shelf, "store", "copper_ring"))  # DEC-03 합연산: 1 + O01 0.5 + O04 1 + C03 1
+	# D05 (45%) + D01 (35%): 합산, 상한 없음 (DEC-05)
 	_fresh({"D01": 1, "D05": 1})
 	_bag("ruby_ring")
 	_quest("cat:장신구")
-	_check("MIX-D01-D05", 0.6, EconomyManager.v22_move_bonus())
+	_check("MIX-D01-D05", 0.8, EconomyManager.v22_move_bonus())
 	_teardown()
 
 

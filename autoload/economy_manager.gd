@@ -8,6 +8,8 @@ var rarity_weights: Dictionary = {}
 var augments: Dictionary = {}
 ## 선반이 최대(6개)인지: storage_room 이 선반을 늘릴 때 갱신한다. 최대면 선반 추가 후보를 뽑지 않는다
 var shelves_full := false
+## 모든 선반의 칸이 최대(6)인지 (D2): storage_room 이 칸 구성을 바꿀 때 갱신한다. 최대면 칸 증강 후보를 내놓지 않는다
+var slots_full := false
 ## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
 var free_rerolls := 0
 ## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
@@ -60,6 +62,7 @@ func reset_run(enable_v22 := false) -> void:
 	final_ending = ""
 	augments = {}
 	shelves_full = false
+	slots_full = false
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
@@ -219,7 +222,6 @@ const A06_SECONDS := 5.0
 var v22_a06_progress := 0
 var v22_a06_hold := false  # 선반창을 연 채 발동하면 그 창을 닫을 때까지 시간을 줄이지 않는다 (저장하지 않는다)
 var v22_a04_last := ""
-var v22_cd_cut := {}
 ## D03 업무 복귀: 배달 성공으로 준비되고, 다음 직접 줍기에서 1개 이상 더 주우면 소모한다 (누적 없음)
 var v22_d03_ready := false
 ## D07 단골 용사: 연속 배달 성공 횟수 (실패하면 0)
@@ -474,6 +476,9 @@ func augment_valid(id: String) -> bool:
 		"quest_time_add", "boss_time_add":
 			# 일반 요청은 상한이 없고, 보스 요청만 dungeon_flow 에서 35초로 자른다
 			return true
+		"slot_add":
+			# D2: 모든 선반이 6칸이면 칸 증강은 더 줄 곳이 없어 후보로 내놓지 않는다 (옛 저장 포함)
+			return not slots_full
 	return true
 
 
@@ -620,7 +625,6 @@ func _v22_reset_run_state() -> void:
 	v22_a06_hold = false
 	v22_timers.erase("A06")
 	v22_a04_last = ""
-	v22_cd_cut = {}
 	v22_d03_ready = false
 	v22_d07_streak = 0
 	v22_a07_casts = 0
@@ -644,7 +648,7 @@ func v22_run_to_dict() -> Dictionary:
 		"a03_progress": v22_a03_progress, "a03_left": v22_timers.get("A03", 0.0),
 		"a05_progress": v22_a05_progress,
 		"a06_progress": v22_a06_progress, "a06_left": v22_timers.get("A06", 0.0),
-		"a04_last": v22_a04_last, "cd_cut": v22_cd_cut,
+		"a04_last": v22_a04_last,
 		"d03_ready": v22_d03_ready, "d07_streak": v22_d07_streak,
 		"a07_casts": v22_a07_casts, "m07_shelf": v22_m07_shelf, "r06_used": v22_r06_used,
 		"r06_active": v22_r06_active, "r06_left": v22_r06_left,
@@ -681,7 +685,6 @@ func v22_run_from_dict(d: Dictionary) -> void:
 	if a06_left > 0.0 and augments.has("A06"):
 		v22_timers["A06"] = minf(a06_left, A06_SECONDS)
 	v22_a04_last = str(d.get("a04_last", ""))
-	v22_cd_cut = d.get("cd_cut", {})
 	v22_d03_ready = bool(d.get("d03_ready", false))  # 옛 저장의 d02_charge · d02_pending · d03_left 는 읽지 않는다
 	v22_d07_streak = int(d.get("d07_streak", 0))  # 옛 저장의 d04_charge · d07_pick · d07_store 는 읽지 않는다
 	v22_a07_casts = int(d.get("a07_casts", 0))

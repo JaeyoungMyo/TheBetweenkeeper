@@ -114,10 +114,6 @@ func bounds() -> Rect2:
 	return Rect2(global_position + Vector2(-sz.x / 2, FOOT - sz.y), sz)
 
 
-func hit(point: Vector2) -> bool:
-	return bounds().has_point(point)
-
-
 ## 본체 그림 왼쪽 위 (노드 로컬 좌표)
 static func body_origin() -> Vector2:
 	return Vector2(-BODY_SIZE.x / 2, FOOT - BODY_SIZE.y)
