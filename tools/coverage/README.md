@@ -62,7 +62,7 @@ CI 에는 연동하지 않는다. 필요할 때 수동으로 실행한다 (정�
 
 - 저장소 사본을 임시 폴더에 만들고 `user://` 도 그 안으로 돌린다. 원본 설정 · 저장 데이터는 건드리지 않는다.
 - `tests/coverage/*_runner.gd` 가 공식 러너를 상속하므로 테스트를 추가해도 도구를 고칠 필요가 없다.
-- `verify_all.sh` 의 러너 목록이 도구와 다르면 종료 코드 3 으로 멈춘다. 이때 `tools/coverage.py` 의 `STAGES` 를 고친다.
+- `verify_all.sh` · `verify_parallel.sh` 의 러너 목록이 도구와 다르면 종료 코드 3 으로 멈춘다. 이때 `tools/coverage.py` 의 `STAGES` 를 고친다.
   재시작 검증의 모드 목록은 `verify_all.sh` 에서 읽는다.
 
 ## 재현성
