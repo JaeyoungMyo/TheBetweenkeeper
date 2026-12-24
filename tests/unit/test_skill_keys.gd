@@ -170,3 +170,46 @@ func test_cov12_back_button_closes_once_even_when_clicked_repeatedly() -> void:
 	expect(not panel.visible and closed[0] == 2, "the back button works again")
 	panel.free()
 	tree.root.size = size
+
+
+## ---- COVERAGE-IMPROVE-16: 스킬 창에서 실제 클릭 · Enter 로 사기 ----
+
+func test_cov16_buy_button_and_enter_spend_points_exactly_once() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved := {"path": MetaService.path, "points": MetaService.points, "levels": MetaService.levels,
+		"codex": MetaService.codex_skills, "size": tree.root.size}
+	MetaService.path = "user://meta_cov16.cfg"
+	MetaService.levels = {}
+	MetaService.codex_skills = []
+	MetaService.points = 100000
+	tree.root.size = Vector2i(1280, 720)
+	var panel := SkillPanel.new()
+	tree.root.add_child(panel)
+	panel.show_panel()
+	await tree.process_frame
+	await tree.process_frame
+	var id: String = panel._sel_id
+	var cost: int = MetaService.next_cost(id)
+	expect(MetaService.can_upgrade(id) and cost > 0, "precondition: %s can be bought" % id)
+	await _click(panel._buy)
+	expect(MetaService.level(id) == 1 and MetaService.points == 100000 - cost, "one click buys one level: lv %d, spent %d" % [MetaService.level(id), 100000 - MetaService.points])
+	id = panel._sel_id
+	var level: int = MetaService.level(id)
+	var points := MetaService.points
+	expect(MetaService.can_upgrade(id), "precondition: the selected skill can be raised again")
+	cost = MetaService.next_cost(id)
+	await _press_key(KEY_ENTER)
+	expect(MetaService.level(id) == level + 1 and MetaService.points == points - cost, "one Enter buys one level")
+	MetaService.points = 0
+	panel.refresh()
+	var levels := MetaService.levels.duplicate(true)
+	await _click(panel._buy)
+	await _press_key(KEY_ENTER)
+	expect(panel._buy.disabled and MetaService.levels == levels and MetaService.points == 0, "without points nothing is bought")
+	panel.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://meta_cov16.cfg"))
+	MetaService.path = saved["path"]
+	MetaService.points = saved["points"]
+	MetaService.levels = saved["levels"]
+	MetaService.codex_skills = saved["codex"]
+	tree.root.size = saved["size"]
