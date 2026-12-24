@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.44.22)
+# 테스트 목록 (버전 0.44.23)
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -2077,3 +2077,20 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 미확보: 0.44.5 시점의 일반 테스트 전체 건수, verify_all 로그, 검증 SHA 와 버전 행의 정식 대응 (TEST.md 0.44.5 행 자체는 원래 없었음). 이 항목은 현행 수용을 권고한다. 과거 버전 전체 검증은 재실행하지 않았다.
 
 P04 · P05 등 추가 후보: 없음 (0건).
+
+## PLAY-FIX-12: 선반 · 보자기 다중 선택 상태 잔류 수정 (0.44.23, 2026-12-25, 작업 브랜치)
+
+기준: origin/master 362a82e9 (0.44.22).
+
+| ID | 내용 | 판정 | 근거 |
+|---|---|---|---|
+| P01 | 선반 다중 선택 → 닫기 → 재열기 | FIXED (자동) | `test_selection_reset_fix12` `test_shelf_selection_is_cleared_on_close` (수정 전 FAIL, 수정 후 PASS) |
+| P02 | 보자기 다중 선택 → 닫기 → 재열기 | FIXED (자동) | `test_selection_reset_fix12` `test_bag_selection_is_cleared_on_close` (수정 전 FAIL, 수정 후 PASS) |
+| P03 | 창을 닫지 않고 다중 선택 사용 | 정상 유지 | `test_gameplay_step05`, `test_inventory_window` 선택 관련 기존 테스트 PASS |
+| P04 | 닫기 · 재열기 전후 아이템 위치 · 수량 유지 | 정상 유지 (자동) | 같은 재현 테스트의 위치 · 보관 칸 단언 PASS |
+
+원인: `StorageRoom.close_inventory()` 가 창을 숨기기만 하고 `InventoryWindow` 의 선택 목록을 비우지 않았음. 창을 숨기는 경로는 이 한 곳뿐.
+수정: `close_inventory()` 에서 `inventory.clear_selection()` 호출 (1줄).
+
+회귀: inventory 33 · shelf 2 · storage_input_fix07 2 · storage_flow 8 · last_request 23 · augment_v22_qa 10 · gameplay_step05 PASS.
+미검증: 실제 화면에서 마우스 다중 선택 후 닫기 · 재열기 (모바일 환경에서 확인 불가, NOT RUN).
