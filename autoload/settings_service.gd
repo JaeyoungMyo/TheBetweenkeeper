@@ -45,6 +45,15 @@ func _ready() -> void:
 	load_settings()
 	apply_all()
 	KeyBindings.apply_direction_aliases(keys)
+	_reapply_display_after_window_ready()
+
+
+## R02 (PLAY-FIX-05-P06): 자동 로드 시점에 한 화면 모드 적용은 메인 창이 준비되기 전에 호출되어 Godot 가 창 모드로 되돌린다
+## (Xvfb 1920×1080 재현: 저장값 전체화면인데 시작 창 모드 0). 창이 준비된 첫 프레임 뒤에 화면 모드만 한 번 다시 적용한다.
+## 장면마다 다시 적용하지 않는다 (시작 시 1회)
+func _reapply_display_after_window_ready() -> void:
+	await get_tree().process_frame
+	_apply_display()
 
 
 static func defaults() -> Dictionary:

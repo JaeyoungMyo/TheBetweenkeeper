@@ -177,3 +177,42 @@ func test_cov10_replay_button_plays_the_scene_and_returns_to_the_same_card() -> 
 	MetaService.path = saved["path"]
 	MetaService.codex_endings = saved["codex"]
 	_tree().root.size = saved["size"]
+
+
+## ---- COVERAGE-IMPROVE-20: 메뉴 도감의 프롤로그 다시 보기 (실제 클릭 · 실제 ESC · 실제 재생기) ----
+
+func _esc() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_ESCAPE
+		ev.physical_keycode = KEY_ESCAPE
+		ev.pressed = pressed
+		_send(ev)
+	await _frames(4)
+
+
+func test_cov20_prologue_replay_skipped_by_esc_returns_to_the_card_then_closes() -> void:
+	var saved := {"settings": SaveService.settings_path, "size": _tree().root.size}
+	SaveService.settings_path = "user://settings_cov20_codex.cfg"
+	_tree().root.size = Vector2i(1280, 720)
+	var menu: Control = load(MENU).instantiate()
+	_tree().root.add_child(menu)
+	_tree().current_scene = menu
+	await _frames(3)
+	await _click(menu._codex_button)
+	var codex: CodexPanel = menu._codex
+	await _click(codex._tab_buttons[CodexPanel.STORY_TAB])
+	var index := _card(codex, "prologue")
+	await _click(codex._entries[index]["cell"])
+	await _click(codex._replay_btn)
+	expect(codex._playing, "the button starts the prologue")
+	await _tree().create_timer(0.6).timeout
+	await _esc()
+	expect(not codex._playing and codex.visible and codex._sel == index, "Esc skips back to the same card")
+	expect(_tree().root.gui_get_focus_owner() == null and not SaveService.prologue_seen_saved(), "no button keeps focus, nothing is recorded")
+	await _esc()
+	expect(not codex.visible and _scene() == MENU, "the next Esc closes the codex")
+	_tree().current_scene.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings_cov20_codex.cfg"))
+	SaveService.settings_path = saved["settings"]
+	_tree().root.size = saved["size"]

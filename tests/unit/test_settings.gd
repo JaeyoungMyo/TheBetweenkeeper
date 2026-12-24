@@ -627,3 +627,84 @@ func test_bottom_buttons_follow_their_labels() -> void:
 	panel.queue_free()
 	svc.apply_values(SettingsService.defaults())
 	svc.path = old_path
+
+
+## ---- COVERAGE-IMPROVE-20: 하단 버튼 실제 클릭 · 화면 확인 중 실제 ESC ----
+
+func _cov20_panel() -> SettingsPanel:
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	return panel
+
+
+func _cov20_send(ev: InputEvent) -> void:
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _cov20_esc() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_ESCAPE
+		ev.physical_keycode = KEY_ESCAPE
+		ev.pressed = pressed
+		_cov20_send(ev)
+	await Engine.get_main_loop().process_frame
+	await Engine.get_main_loop().process_frame
+
+
+func test_cov20_the_reset_button_resets_the_draft_only() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var svc = _svc()
+	var old_path: String = svc.path
+	var size: Vector2i = tree.root.size
+	tree.root.size = Vector2i(1280, 720)
+	svc.path = TEST_PATH
+	var changed: Dictionary = SettingsService.defaults()
+	changed["max_fps"] = 144
+	changed["sfx_volume"] = 0.25
+	svc.apply_values(changed)
+	var panel := _cov20_panel()
+	await tree.process_frame
+	await tree.process_frame
+	var at := tree.root.get_final_transform() * panel._reset_button.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	_cov20_send(move)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = at
+		ev.global_position = at
+		ev.pressed = pressed
+		_cov20_send(ev)
+	await tree.process_frame
+	expect(panel._draft["max_fps"] == SettingsService.defaults()["max_fps"] and panel.is_dirty(), "the click resets this tab's draft")
+	expect(panel._draft["sfx_volume"] == 0.25, "the other tab is left alone")
+	expect(svc.saved_values()["max_fps"] == 144, "nothing is saved before apply")
+	panel.free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
+	tree.root.size = size
+
+
+func test_cov20_esc_during_the_screen_wait_reverts_and_keeps_the_window() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	svc.apply_values(SettingsService.defaults())
+	var panel := _cov20_panel()
+	await Engine.get_main_loop().process_frame
+	panel.set_draft_value("display_mode", SettingsService.MODE_FULLSCREEN)
+	panel.apply()
+	expect(panel.screen_confirm_pending(), "precondition: waiting for confirmation")
+	await _cov20_esc()
+	expect(not panel.screen_confirm_pending() and panel.visible, "the first Esc ends the wait and keeps the window")
+	expect(svc.display_mode == SettingsService.MODE_WINDOWED and svc.saved_values()["display_mode"] == SettingsService.MODE_WINDOWED, "the screen is back and nothing is saved")
+	await _cov20_esc()
+	expect(not panel.visible, "the second Esc closes it")
+	panel.free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path
