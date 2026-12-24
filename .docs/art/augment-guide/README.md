@@ -59,3 +59,9 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 1. 대표 승인이 나면 해당 행의 승인 열을 APPROVED 로 바꾸고 `updated_at` 을 기록한다.
 2. 구현 병합 뒤 `implementation_status` 를 DONE 으로, `implementation_sha` 에 병합 SHA 를 적는다.
 3. 행을 추가하거나 ID 를 바꾸지 않는다. 증강 42종 ID 는 `data/augments/augments_v22.json` 과 일치해야 한다.
+
+## 7. 수정 이력
+
+| 날짜 | 증강 | 수정 | 근거 |
+|---|---|---|---|
+| 2026-12-24 | M07 공간 도약 (R01) | 주의 문구를 "선반을 닫으면 효과가 사라지며, 보자기를 다시 가득 채우면 발동합니다." 로 교체. 이미지 · 효과 · 팁 유지 | 대표 수정 지시서 AUGMENT-GUIDE-01-M07-R01 |
