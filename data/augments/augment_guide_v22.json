@@ -23,5 +23,13 @@
     "usage_tip": "멈추지 말고 움직이면서 물건을 주워 보세요!",
     "warning": "0.25초 이상 정지하면 효과가 해제됩니다.",
     "image": "res://assets/art/ui/augment/guide/m03.png"
+  },
+  "M04": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "움직이며 주우면 주변 물건도 2개 더 줍습니다.",
+    "usage_tip": "물건이 모여 있는 곳을 지나가며 주워 보세요!",
+    "warning": "가방에 여유 공간이 필요합니다.",
+    "image": "res://assets/art/ui/augment/guide/m04.png"
   }
 }

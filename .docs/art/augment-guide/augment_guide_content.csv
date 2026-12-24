@@ -2,3 +2,4 @@ id,locale,card_desc,effect_desc,usage_tip,warning,guide_type,asset_path
 M01,ko,보자기가 비어 있는 동안 이동 속도 +25%,보자기가 비어 있는 동안 이동 속도가 25% 증가합니다. 물건을 주우면 효과가 해제됩니다.,보자기 속 물건을 모두 정리한 뒤 다음 물건을 주우러 빠르게 이동하세요.,,STATIC_IMAGE,assets/art/ui/augment/guide/m01.png
 M02,ko,새 물건을 직접 보관하면 2초간 이동 속도 +20%,새로운 물건을 직접 선반에 보관하면 2초 동안 이동 속도가 20% 증가합니다. 새로운 물건을 연속으로 보관하면 지속시간이 갱신됩니다.,새로운 물건을 연속으로 정리하면 이동 속도 증가 효과를 유지할 수 있습니다.,자동 보관 및 이미 보관했던 물건의 재보관에는 발동하지 않습니다.,STATIC_IMAGE,assets/art/ui/augment/guide/m02.png
 M03,ko,2초 이상 계속 걸으면 줍기 범위가 50% 넓어집니다.,2초 이상 계속 걸으면 줍기 범위가 50% 넓어집니다.,멈추지 말고 움직이면서 물건을 주워 보세요!,0.25초 이상 정지하면 효과가 해제됩니다.,STATIC_IMAGE,assets/art/ui/augment/guide/m03.png
+M04,ko,움직이며 주우면 주변 물건도 2개 더 줍습니다.,움직이며 주우면 주변 물건도 2개 더 줍습니다.,물건이 모여 있는 곳을 지나가며 주워 보세요!,가방에 여유 공간이 필요합니다.,STATIC_IMAGE,assets/art/ui/augment/guide/m04.png
