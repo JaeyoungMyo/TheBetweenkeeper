@@ -53,11 +53,22 @@ fail() {
   exit 1
 }
 
-# 1) 실측 시간 표 읽기 (파일 경로 → ms)
+# 1) 실측 시간 표 읽기 (파일 경로 → ms). LF · CRLF 입력을 같게 읽는다 (줄 끝 CR 제거).
+#    res:// 로 시작하지 않는 줄 (주석 · 헤더 · 빈 줄) 은 건너뛴다. 마지막 줄에 개행이 없어도 읽는다.
+#    잘못된 줄 (탭 없음 · ms 가 정수 아님 · 중복) 은 평균값으로 바꾸지 않고 게이트를 실패시킨다.
 declare -A WT=()
-while IFS=$'\t' read -r p ms; do
-  case "$p" in res://*) WT["$p"]="$ms" ;; esac
+wt_bad=""
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  case "$line" in res://*) ;; *) continue ;; esac
+  p="${line%%$'\t'*}"
+  if [ "$p" = "$line" ]; then wt_bad+="$p(탭 없음); "; continue; fi
+  ms="${line#*$'\t'}"
+  if ! [[ "$ms" =~ ^[0-9]+$ ]]; then wt_bad+="$p(ms='$ms'); "; continue; fi
+  if [ -n "${WT[$p]:-}" ]; then wt_bad+="$p(중복); "; continue; fi
+  WT["$p"]="$ms"
 done <tools/verify_weights.tsv
+[ -z "$wt_bad" ] || fail "가중치 표 오류 (tools/verify_weights.tsv): $wt_bad"
 sum=0; known=0
 for p in "${FILES[@]}"; do
   if [ -n "${WT[$p]:-}" ]; then sum=$((sum + WT[$p])); known=$((known + 1)); fi
