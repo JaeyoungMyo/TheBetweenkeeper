@@ -12,6 +12,8 @@ const ICON_DIR := "res://assets/art/icons/skill/"
 const STATE_DIR := ART + "states/"
 const PANEL_DIR := ART + "panels/"
 const BUTTON_DIR := ART + "buttons/"
+## 트리 전용 그림 (art/ui/skill/tree): 배경 · 마법진 · 뿌리 텍스처 · 잎
+const TREE_ART := ART + "tree/"
 const CANVAS := Vector2(1536, 864)
 const RESET_FEE := 20
 const GOLD := Color("#ffe6a6")
@@ -40,8 +42,14 @@ const BOUNDS_PAD := Vector2(80, 80)
 const NAME_WIDTH := 140.0
 const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
-## 마법진 반지름 (방사 깊이 1 · 2 · 3)
-const RING_RADII := [165.0, 310.0, 460.0]
+## 마법진 그림 배율 (2048px 원본 → 월드 단위). 외곽 원 반지름이 약 500 이 되도록 맞췄다
+const MAGIC_SCALE := 0.6
+const MAGIC_ALPHA_MIN := 0.25
+const MAGIC_ALPHA_MAX := 0.65
+## 장식 잎 (256px 원본). 완성된 연결선 중간에 작게 둔다
+const LEAF_SCALE := 0.11
+## 잎 위치: 부모 쪽에서 이 비율만큼 간 자리 (노드 아래 이름표와 겹치지 않게)
+const LEAF_T := 0.4
 
 # 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 방사 깊이 165 · 310 · 460, 최초 5방향 -90 · -18 · 54 · 126 · 198 도.
 # 각 가지는 ±36도 부채꼴을 실제 하위 잎 개수 비율로 나눠 각도를 정했다. 신규 공개 때 이 좌표는 바뀌지 않는다.
@@ -101,7 +109,12 @@ var _canvas := Control.new()
 var _viewport := Panel.new()
 var _world := Control.new()
 var _decor := Control.new()
+var _magic := Sprite2D.new()
 var _links := Control.new()
+## 실제 선행 연결선 (뿌리 텍스처 Line2D) 과 장식 잎. 키는 자식 스킬 id
+var _lines: Dictionary[String, Line2D] = {}
+var _leaves: Dictionary[String, Sprite2D] = {}
+var _root_texture: Texture2D
 var _nodes: Dictionary[String, BookNode] = {}
 var _names: Dictionary[String, Label] = {}
 ## 선행 → 직계 하위 목록 (공개 계산용)
@@ -130,8 +143,6 @@ var _detail_tween: Tween
 var _d_icon: TextureRect
 ## 우측 대형 아이콘의 장식 고리 (왼쪽 트리 노드와 같은 상태 프레임, 아이콘과 같은 크기로 겹침)
 var _d_frame: TextureRect
-## 미습득 스킬의 물음표 (실제 아이콘 대신)
-var _d_q: Label
 var _d_name: Label
 var _d_tag: Label
 var _d_lv: Label
@@ -201,14 +212,43 @@ func _build_tree() -> void:
 	_canvas.add_child(_viewport)
 	_viewport.gui_input.connect(_on_viewport_input)
 
+	var backdrop := TextureRect.new()
+	backdrop.texture = _texture(TREE_ART + "skill_tree_background.png")
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.position = Vector2.ONE * 2.0
+	backdrop.size = TREE_RECT.size - Vector2.ONE * 4.0
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_viewport.add_child(backdrop)
+
 	_viewport.add_child(_world)
 	_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_decor.draw.connect(_draw_decor)
 	_world.add_child(_decor)
+	_magic.texture = _texture(TREE_ART + "skill_tree_magic_circle.png")
+	_magic.scale = Vector2.ONE * MAGIC_SCALE
+	_decor.add_child(_magic)
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_links.draw.connect(_draw_links)
 	_world.add_child(_links)
+	_root_texture = _texture(TREE_ART + "skill_tree_root_texture.png")
+	var leaf_texture := _texture(TREE_ART + "skill_tree_leaf.png")
+	for skill in MetaService.SKILLS:
+		var id := str(skill["id"])
+		if skill.get("requires") == null:
+			continue
+		var line := Line2D.new()
+		line.width = 14.0
+		line.texture = _root_texture
+		line.texture_mode = Line2D.LINE_TEXTURE_TILE
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		_links.add_child(line)
+		_lines[id] = line
+		var leaf := Sprite2D.new()
+		leaf.texture = leaf_texture
+		leaf.scale = Vector2.ONE * LEAF_SCALE
+		leaf.visible = false
+		_links.add_child(leaf)
+		_leaves[id] = leaf
 	for skill in MetaService.SKILLS:
 		_add_node(skill)
 	_tween_view(ZOOM_START, _clamped_pos(TREE_RECT.size * 0.5 - POS["sp_gain"] * ZOOM_START, ZOOM_START), false)
@@ -219,7 +259,6 @@ func _build_detail() -> void:
 	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_d_icon = _art(_detail, null, Rect2(1155, 69, 108, 108))
 	_d_frame = _art(_detail, null, Rect2(1155, 69, 108, 108))
-	_d_q = _label(_detail, "?", Rect2(1155, 69, 108, 108), 56, INK)
 	_d_name = _label(_detail, "", Rect2(1000, 181, 420, 43), 30)
 	_d_tag = _label(_detail, "", Rect2(1000, 226, 420, 34), 19)
 	_d_lv = _label(_detail, "", Rect2(1000, 260, 420, 35), 23)
@@ -429,28 +468,19 @@ func _dia(id: String) -> float:
 	return 64.0
 
 
-## 마법진 장식. 배우는 양에 따라 천천히 완성된다 (연결선과 겹치지 않게 뿌리 장식은 두지 않는다)
-func _draw_decor() -> void:
-	var progress := _progress()
-	_decor.draw_circle(Vector2.ZERO, 150.0, Color(0.55, 0.32, 0.8, 0.10))
-	for k in RING_RADII.size():
-		var alpha := clampf(progress * RING_RADII.size() - k, 0.0, 1.0)
-		if alpha > 0.0:
-			_decor.draw_arc(Vector2.ZERO, RING_RADII[k], 0.0, TAU, 128, Color(GOLD, 0.30 * alpha), 1.5, true)
-	for i in 24:
-		var a := TAU * i / 24.0
-		var dir := Vector2(cos(a), sin(a))
-		_decor.draw_line(dir * 484.0, dir * 496.0, Color(GOLD, 0.35 * progress), 1.5, true)
-
-
-## 연결선: 부모 가장자리 → 자식 가장자리. 공개된 자식만 그리고, 공개 직후에는 부모 쪽에서 자라난다
-func _draw_links() -> void:
+## 실제 선행 연결선: 부모 가장자리 → 자식 가장자리. 뿌리 텍스처 Line2D 로 그리고, 공개 직후에는 부모 쪽에서 자라난다.
+## 장식 잎은 연결선이 다 자란 뒤 중간에 붙인다
+func _update_links() -> void:
 	for s in MetaService.SKILLS:
 		var req = s.get("requires")
 		if req == null:
 			continue
 		var id := str(s["id"])
+		var line: Line2D = _lines[id]
+		var leaf: Sprite2D = _leaves[id]
 		if not _revealed.get(id, false):
+			line.visible = false
+			leaf.visible = false
 			continue
 		var parent := str(req)
 		var a: Vector2 = POS[parent]
@@ -458,10 +488,15 @@ func _draw_links() -> void:
 		var dir := (b - a).normalized()
 		var start := a + dir * (_dia(parent) * 0.5 + LINK_END_GAP)
 		var end := b - dir * (_dia(id) * 0.5 + LINK_END_GAP)
-		end = start.lerp(end, _grow.get(id, 1.0))
-		if start.distance_to(end) < 1.0:
-			continue
-		_links.draw_line(start, end, _link_color(parent, id), LINE_WIDTH, true)
+		var grow: float = _grow.get(id, 1.0)
+		end = start.lerp(end, grow)
+		line.visible = start.distance_to(end) >= 1.0
+		line.points = PackedVector2Array([start, end])
+		line.default_color = _link_color(parent, id)
+		leaf.visible = grow >= 1.0
+		leaf.position = start.lerp(end, LEAF_T)
+		leaf.rotation = dir.angle()
+		leaf.flip_v = int(id.length()) % 2 == 0
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
@@ -524,8 +559,7 @@ func _appear(id: String) -> void:
 
 func _set_grow(value: float, id: String) -> void:
 	_grow[id] = value
-	_links.queue_redraw()
-	_decor.queue_redraw()
+	_update_links()
 
 
 func show_panel() -> void:
@@ -764,8 +798,8 @@ func refresh() -> void:
 		node.update_state(_icon(id), _texture(STATE_DIR + _frame_state(id) + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
 		# 미습득: 물음표만 보인다. 최초 습득 순간 실제 아이콘으로 바뀐다
 		node.set_mystery(lv == 0)
-	_links.queue_redraw()
-	_decor.queue_redraw()
+	_update_links()
+	_magic.modulate.a = lerpf(MAGIC_ALPHA_MIN, MAGIC_ALPHA_MAX, _progress())
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
 	_fit_text(_reset_button, 18, 336)
@@ -795,8 +829,7 @@ func _refresh_detail() -> void:
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s["effects"]
 	_d_icon.texture = _icon(id)
-	_d_icon.visible = learned
-	_d_q.visible = not learned
+	_d_icon.material = null if learned else BookNode.unlearned_material()
 	_d_frame.texture = _texture(STATE_DIR + _frame_state(id) + ".png")
 	_d_name.text = tr(str(s["name"]))
 	var passive := str(s["kind"]) == "passive"
