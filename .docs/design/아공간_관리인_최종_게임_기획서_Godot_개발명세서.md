@@ -19,6 +19,9 @@
 ### 0.44.5 (2026-12-24): 시뮬레이터 종료 때 승인 효과음 플레이어 누수 정리 (SIM-RESOURCE-LEAK-01 / P01)
 
 -   bgm_service: 종료 시 SFX 음성 풀 정지 · 해제 (재생 중 비루프 효과음 스트림의 ObjectDB 누수 · resources still in use 경고 원인)
+-   bgm_service: 종료 시 BGM 장면 곡 · 알람 · 실패음 플레이어도 정지 · 해제한 뒤 오디오 서버 사이클 1회 (BGM 루프 곡 잔여 누수 완화, 간헐 잔존 · PARTIAL)
+-   시뮬레이터 M06 (SIM-M06-CONTEXT-01 / P02): 주문서 제외, 선정과 실제 줍기의 C04 배율 일치, 경로 점 기준 줍기로 게임과 맞춤 (게임 동작 변경 없음)
+-   시뮬레이터 이동속도 식 (BALANCE-COMMON-CALC-01 / P03): 게임 `PlayerController.compose_speed` 공용 호출로 통일 (게임 값 변경 없음, 줍기 거리 공용 함수 유지)
 
 ### 0.44.4 (2026-12-24): PLAY-FIX-05 P02: 끌기 중 게임오버 · 클리어 전환 시 끌기 프리뷰 · 끌기 상태 정리
 

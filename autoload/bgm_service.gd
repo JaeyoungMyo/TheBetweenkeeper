@@ -147,13 +147,26 @@ func stop_sfx_token(token: int) -> void:
 
 ## 종료 때 승인 효과음 음성을 모두 멈추고 해제한다. 재생 중인 비루프 효과음 스트림이 남아 있으면
 ## 엔진 종료 때 ObjectDB 누수 · "resources still in use" 경고가 난다 (검증: 재생 후 해제 전 종료 시 재현)
+## BGM 루프 곡도 같은 이유로 남는다 (검증: 재생 중 종료 + 오디오 서버 사이클 없음 → 누수, lock/unlock 한 번 → 해제).
+## 그래서 모든 플레이어를 멈추고 해제한 뒤 오디오 서버 사이클을 한 번 돌려 재생 객체 참조를 놓게 한다.
 func _exit_tree() -> void:
+	var all: Array = []
 	for event in _sfx_pool:
-		for p: AudioStreamPlayer in _sfx_pool[event]:
+		all.append_array(_sfx_pool[event])
+	all.append_array(_players.values())
+	if _alarm != null:
+		all.append(_alarm)
+	if _fail != null:
+		all.append(_fail)
+	for p: AudioStreamPlayer in all:
+		if is_instance_valid(p):
 			p.stop()
 			p.stream = null
 			p.free()
 	_sfx_pool.clear()
+	_players.clear()
+	AudioServer.lock()
+	AudioServer.unlock()
 
 
 func fail_sound_playing() -> bool:
