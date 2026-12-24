@@ -39,5 +39,13 @@
     "usage_tip": "여러 선반을 번갈아 이용하며 창고를 정리해 보세요!",
     "warning": "첫 적재는 효과가 발동하지 않습니다.",
     "image": "res://assets/art/ui/augment/guide/m05.png"
+  },
+  "M06": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "물건을 직접 주우면 최근 3초간 이동한 경로 주변의 물건도 최대 5개 더 줍습니다.",
+    "usage_tip": "지나온 길의 물건까지 한 번에 쓸어 담아 보세요!",
+    "warning": "가방에 여유 공간이 필요합니다.",
+    "image": "res://assets/art/ui/augment/guide/m06.png"
   }
 }

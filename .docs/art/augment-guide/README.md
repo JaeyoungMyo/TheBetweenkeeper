@@ -49,7 +49,8 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - M03 도움닫기: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - M04 바람의 주머니: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - M05 황금 동선: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- 나머지 37종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
+- M06 질풍가도: 정적 이미지 · 문구 대표 승인. 구현 완료, 병합 대기 (IN_PROGRESS).
+- 나머지 36종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
 ## 6. 갱신 방법
