@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.44.10)
+# 테스트 목록 (버전 0.44.11)
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -2031,3 +2031,24 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 - RQA-0362 구형 증강 수 (11 대 12) 는 항목 6 범위 제외
 
 미검증: 실기 화면 확인 (도장 소리 청취, 강조 · 문구 화면, 흐림 화면, 새 게임 화면 표시) NOT RUN.
+
+## PLAY-FIX-09: 대표 검수 이관 사양 불일치 4건 (0.44.11, 2026-12-24, 작업 브랜치)
+
+기준: origin/master 3ba99992 (0.44.10). 자동 검증 기준. 실기 확인은 하지 않았다.
+
+| 항목 (원장 ID) | 판정 | 처리 | 검증 |
+|---|---|---|---|
+| P01 요청 후보 부족 시 쓰러짐 (RQA-0122) | 정상 사양 (0.11.0 대표 요청 승인), 무수정. 원장 '대기' 기대는 0.11.0 이전 기준 | 원장 기대 정정. 기존 FAIL 기록 V019-QA-02 은 이력 보존 | 기존 테스트 `test_short_quest_collapses_the_hero_at_once` 통과 |
+| P02 쓰러짐 낙하 하한 (RQA-0131) | 확정 결함 → 수정 | 기획서 8.5절 `낙하 비율 = max(20%, 50% - 10% x 레벨)` 대조. 구현 하한 0% → 20% (`MetaService.COLLAPSE_DROP_MIN`). 증강 제안 가능 판정은 '하한에 닿으면 무효' 로 유지 | tests/unit/test_augment_rules.gd (기대 20% 로 정정), test_economy · test_meta · gameplay_step05 · skill_balance 통과 |
+| P03 손상 저장 (RQA-0289) | DEC-01 정책 반영 → 수정 | 이어하기에서 손상이 확정된 본 파일 삭제. 새 게임 확정 (`abandon_run`) 도 손상 본 파일은 `.corrupt` 사본 없이 삭제. 권한 · 입출력 오류 (IO_ERROR) 는 삭제하지 않음. 쓰기 경로 보존 · 영구 성장 데이터 (meta) 는 변경하지 않음 | tests/save_safety 104 PASS (보존 기대 3건을 DEC-01 기준으로 정정), tests/integration/test_continue_flow.gd 정정 후 PASS, `test_p1_01_unreadable_main_is_not_removed` 유지 |
+| P04 기획서 11.8 키 표 '4' (R06 정정 범위) | 문서 누락 → 정정 | 키보드 목록에 시간 정지 (4, 스킬) 추가. 구현 `time_stop → KEY_4` 는 변경 없음 | 코드 대조 (key_bindings.gd) |
+
+원장 · 색인: RQA-0122 · 0131 · 0289 기대 결과 정정 (판정 NOT RUN 유지, 집계 불변, 이전 기대 괄호 보존). 헤더에 정정 기록 추가.
+
+회귀 (headless, TEST_ONLY): gameplay_step05 57 · skill_balance 7 · augment_v22 87 · augment_rules 3 · dungeon_ui 3 · economy 9 · meta 14 · continue_flow 3 — 전부 PASS. 세이브 안전 스위트 104 PASS.
+
+대표 결정 필요 사항 (DEC-01 후속):
+- 쓰기 경로 (`SafeStore.retire`) 에서 교체되는 손상 원본의 `.corrupt` 보존은 그대로 둠. 적용 범위 확대 여부는 중앙 판단
+- 영구 성장 데이터 (meta) 손상 파일은 보호 대상이므로 삭제하지 않음
+
+미검증: 실제 손상 저장 파일을 사용한 실기 확인 (NOT RUN). 실제 사용자 저장 파일은 사용하지 않았다.

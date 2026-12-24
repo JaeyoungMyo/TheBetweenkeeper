@@ -159,23 +159,26 @@ func test_p1_01_unreadable_main_is_not_removed() -> void:
 	DirAccess.remove_absolute(_abs(p))
 
 
-func test_p1_01_corrupt_main_is_preserved_before_removal() -> void:
+# DEC-01 (2026-12-24): 손상 확정 본 파일은 보존 사본 없이 삭제한다
+func test_p1_01_corrupt_main_is_deleted_without_copy() -> void:
 	_setup_paths("p101b")
 	var p: String = SaveService.path
 	_raw_write(p, "garbage")
-	expect(SaveService.abandon_run(), "corrupt run removed after preservation")
+	expect(SaveService.abandon_run(), "corrupt run removed")
 	expect(not FileAccess.file_exists(p), "main removed")
-	expect(FileAccess.file_exists(p + ".corrupt") and FileAccess.get_file_as_string(p + ".corrupt") == "garbage", "corrupt copy kept byte-identical")
+	expect(not FileAccess.file_exists(p + ".corrupt"), "no corrupt copy is made (DEC-01)")
 
 
-func test_p1_01_hundred_corrupt_copies_exhausted_keeps_original() -> void:
+# DEC-01: 예전 보존 사본은 건드리지 않고, 손상 본 파일만 삭제한다
+func test_p1_01_old_corrupt_copies_are_left_alone() -> void:
 	_setup_paths("p101c")
 	var p: String = SaveService.path
 	_raw_write(p, "garbage")
 	for i in range(0, 100):
 		_raw_write(p + ".corrupt" + ("" if i == 0 else ".%d" % i), "old%d" % i)
-	expect(not SaveService.abandon_run(), "abandon fails when no corrupt slot is left")
-	expect(FileAccess.get_file_as_string(p) == "garbage", "original kept")
+	expect(SaveService.abandon_run(), "abandon removes the corrupt main")
+	expect(not FileAccess.file_exists(p), "main removed")
+	expect(FileAccess.get_file_as_string(p + ".corrupt") == "old0", "old copies untouched")
 	expect(not FileAccess.file_exists(p + ".corrupt.100"), "no slot 100 created")
 
 

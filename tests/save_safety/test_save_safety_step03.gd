@@ -121,12 +121,13 @@ func test_step03_failed_recovery_copy_keeps_backup_and_blocks() -> void:
 	expect(FileAccess.get_file_as_bytes(bak) == before, "backup candidate kept byte for byte")
 
 
-func test_step03_abandon_reports_failure_when_corrupt_main_cannot_be_preserved() -> void:
+# DEC-01: 손상 확정 본 파일은 보존 사본 없이 지운다 (예전 보존 슬롯 점유와 무관)
+func test_step03_abandon_deletes_corrupt_main_without_copy() -> void:
 	_setup("abandon")
 	_raw(SaveService.path, "evidence")
 	_fill_slots(SafeStore.copying_of(SaveService.path + SafeStore.SUFFIX_CORRUPT))
-	expect(not SaveService.abandon_run(), "abandon fails")
-	expect(FileAccess.get_file_as_string(SaveService.path) == "evidence", "original not deleted")
+	expect(SaveService.abandon_run(), "abandon removes the corrupt main")
+	expect(not FileAccess.file_exists(SaveService.path), "corrupt main deleted")
 
 
 # --- 메타 데이터를 읽을 수 없을 때 ---

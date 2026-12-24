@@ -231,10 +231,13 @@ func free_rerolls() -> int:
 
 
 ## 쓰러짐 때 바닥에 떨어지는 비율: 기본 50%, 쓰러짐 피해 감소 (표 값 40/30/20%)
+## 쓰러짐 낙하율 최소 (기획서 8.5절: 낙하 비율 = max(20%, 50% - 10% x 레벨))
+const COLLAPSE_DROP_MIN := 0.2
+
 func collapse_drop_ratio() -> float:
-	# 낙하율은 스킬 결과에서 증강 (collapse_add) 마다 10%p 차감, 0 미만 금지
+	# 낙하율은 스킬 결과에서 증강 (collapse_add) 마다 10%p 차감, 최소 20% (PLAY-FIX-09 P02)
 	var base := value("fail_limit", 50.0) / 100.0
-	return maxf(0.0, base - 0.1 * EconomyManager.aug_count("collapse_add"))
+	return maxf(COLLAPSE_DROP_MIN, base - 0.1 * EconomyManager.aug_count("collapse_add"))
 
 
 ## 바닥 한도 보너스 (개수): 게임오버 완화 (표 값 5/10/15)

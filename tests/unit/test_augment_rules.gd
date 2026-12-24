@@ -19,15 +19,15 @@ func test_bag_augment_invalid_at_max() -> void:
 	items.bag_size = before
 
 
-func test_collapse_augment_invalid_at_zero_drop() -> void:
+func test_collapse_augment_invalid_at_minimum_drop() -> void:
 	var e = _econ()
 	var m = Engine.get_main_loop().root.get_node("MetaService")
 	m.levels["collapse_add"] = 0
 	m.path = "user://meta_augment_test.cfg"
 	m.reset_all()
-	e.augments = {"collapse_add": 5}  # 50% - 5 * 10%p = 0
-	expect(is_equal_approx(m.collapse_drop_ratio(), 0.0), "drop ratio floors at 0")
-	expect(not e.augment_valid("collapse_add"), "collapse_add invalid when drop is already 0")
+	e.augments = {"collapse_add": 5}  # 50% - 5 * 10%p = 0 → 최소 20%
+	expect(is_equal_approx(m.collapse_drop_ratio(), 0.2), "drop ratio floors at 20%% (got %f)" % m.collapse_drop_ratio())
+	expect(not e.augment_valid("collapse_add"), "collapse_add invalid when drop is already at the minimum")
 	e.augments = {}
 
 

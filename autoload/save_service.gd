@@ -137,6 +137,9 @@ func load_save() -> Dictionary:
 		return _restore(dd)
 	last_status = SafeStore.resolve(path, func(p: String) -> int: return _run_check(p))
 	if last_status != SafeStore.Status.OK:
+		# DEC-01 (2026-12-24): 손상이 확정된 본 파일은 삭제한다. 보존 사본은 만들지 않는다. 권한 · 입출력 오류 (IO_ERROR) 는 건드리지 않는다
+		if last_status == SafeStore.Status.CORRUPT and _run_check(path) == SafeStore.Status.CORRUPT:
+			SafeStore.remove(path)
 		return {}
 	var f := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SaveCodec.KEY)
 	if f == null:
@@ -263,7 +266,7 @@ func mark_prologue_seen() -> bool:
 
 ## 판 저장 파일을 지운다 (새 게임 확정 · 완전 초기화). 백업 계열을 먼저 지우고 본 파일을 마지막에 지운다.
 ## 도중 실패하면 본 파일이 남아 있으므로 이전 판이 되살아나지 않고, false 를 호출자에게 돌려준다.
-## 본 파일이 손상되어 있으면 지우기 전에 .corrupt 로 보존한다 (보존 실패 시 지우지 않는다).
+## 본 파일이 손상되어 있으면 보존 사본 없이 지운다 (DEC-01, 2026-12-24). 미지원 원본은 .unsupported 로 보존 후 지운다.
 func abandon_run() -> bool:
 	if DebugPlay.active:
 		DebugPlay.save_text = ""
@@ -276,9 +279,14 @@ func abandon_run() -> bool:
 	for p in slots:
 		if SafeStore.exists(p) and _run_check(p) == SafeStore.Status.IO_ERROR:
 			return false
-	# 정상이 아닌 것은 보존에 성공한 뒤에만 지운다 (손상 .corrupt, 미지원 .unsupported). 정상 찌꺼기는 그대로 지운다
+	# 손상 확정 파일은 보존 사본 없이 지운다 (DEC-01). 미지원은 보존에 성공한 뒤에만 지운다 (.unsupported). 정상 찌꺼기는 그대로 지운다
 	for p in slots:
-		if not SafeStore.retire(p, check):
+		if not SafeStore.exists(p):
+			continue
+		if _run_check(p) == SafeStore.Status.CORRUPT:
+			if not SafeStore.remove(p):
+				return false
+		elif not SafeStore.retire(p, check):
 			return false
 	# 지우기: 백업 계열 · 찌꺼기 → 본 파일 마지막 (중간 실패 시 본 파일이 남아 이전 판이 되살아나지 않게)
 	for p in [SafeStore.bak_of(path), SafeStore.old_of(SafeStore.bak_of(path)), SafeStore.tmp_of(path), SafeStore.old_of(path), path]:

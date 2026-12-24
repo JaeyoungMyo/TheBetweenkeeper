@@ -470,7 +470,7 @@ func augment_valid(id: String) -> bool:
 		"bag_add", "bag_add_rare", "bag_add_epic":
 			return ItemManager.bag_size < CarryRules.MAX_BAG
 		"collapse_add":
-			return MetaService.collapse_drop_ratio() > 0.0
+			return MetaService.collapse_drop_ratio() > MetaService.COLLAPSE_DROP_MIN  # 최소 낙하율에 닿으면 더 줄일 수 없다
 		"pickup_range", "pickup_range_rare":
 			return StorageService.pickup_multiplier() < StorageService.PICKUP_MAX_MUL
 		"quest_time_add", "boss_time_add":

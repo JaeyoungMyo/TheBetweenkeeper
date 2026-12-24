@@ -45,18 +45,18 @@ func test_continue_after_village_clear_starts_next_dungeon() -> void:
 	SaveService.delete_save()
 
 
-func test_corrupt_save_is_kept_and_returns_to_the_menu() -> void:
+# DEC-01 (2026-12-24): 손상이 확정된 저장 파일은 삭제한다. 새 판은 시작하지 않는다
+func test_corrupt_save_is_deleted_and_returns_to_the_menu() -> void:
 	SaveService.delete_save()
 	var f := FileAccess.open_encrypted_with_pass(SaveService.PATH, FileAccess.WRITE, SaveCodec.KEY)
 	f.store_string("garbage")
 	f.close()
-	var before := FileAccess.get_file_as_bytes(SaveService.PATH)
 	GameSession.continue_requested = true
 	var room = _game()
 	await _frames(3)
 	expect(tree.current_scene != null and tree.current_scene.scene_file_path == "res://scenes/main_menu.tscn", "unreadable save goes back to the menu")
 	expect(DungeonManager.flow.state != DungeonFlow.State.IN_BATTLE, "no new run is started over it")
-	expect(FileAccess.get_file_as_bytes(SaveService.PATH) == before, "original file kept")
+	expect(not FileAccess.file_exists(SaveService.PATH), "confirmed corrupt save is deleted (DEC-01)")
 	room.free()
 	if tree.current_scene != null:
 		tree.current_scene.free()
