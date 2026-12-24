@@ -168,13 +168,13 @@ def run_logged(command: list, env: dict, log: Path, timeout: int) -> int:
 
 
 def official_modes() -> list:
-    """verify_all.sh 와 측정 대상이 같은지 확인하고 재시작 검증 모드 목록을 읽는다."""
-    text = (ROOT / "tools" / "verify_all.sh").read_text(encoding="utf-8")
+    """verify_all.sh (일반 회귀는 verify_parallel.sh) 와 측정 대상이 같은지 확인하고 재시작 검증 모드 목록을 읽는다."""
+    text = "".join((ROOT / "tools" / name).read_text(encoding="utf-8") for name in ("verify_all.sh", "verify_parallel.sh"))
     found = set(re.findall(r"res://tests/[\w/]+\.gd", text))
     known = {stage["official"] for stage in STAGES.values()}
     modes = re.search(r"for mode in ([\w ]+);", text)
     if found != known or not modes:
-        raise MeasureError(f"verify_all.sh 구성이 측정 대상과 다름 (추가 {sorted(found - known)}, 없음 {sorted(known - found)})")
+        raise MeasureError(f"verify_all.sh · verify_parallel.sh 구성이 측정 대상과 다름 (추가 {sorted(found - known)}, 없음 {sorted(known - found)})")
     return modes.group(1).split()
 
 
