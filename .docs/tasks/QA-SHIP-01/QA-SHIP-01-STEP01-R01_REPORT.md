@@ -146,7 +146,7 @@
 | U2 | Windows Godot 가 생성하는 `.uid` 의 줄바꿈 (LF 가정) | PC 검수 |
 | U3 | 재영 PC 의 실제 `core.autocrlf` 값 (`git config --show-origin --get core.autocrlf`) 과 Git for Windows 버전 | PC 검수 |
 | U4 | PC 에서 `tools/verify_all.sh` 를 실행하는 방식 (Git Bash, WSL, 기타) | PC 검수 |
-| U5 | 모바일 Claude (Linux) 쪽 체크아웃의 설정 (이 컨테이너는 대표 PC 가 아님) | 미확인 |
+| U5 | 이 Linux 체크아웃 (작업 컨테이너) 의 설정: `core.autocrlf` · `core.eol` 미설정, `.gitattributes` 없음, 작업 트리 전부 LF (`.sh` · `.gd` · `.import` · `.uid` 포함, CRLF 는 CSV 5 · `coverage.cmd` 1), git 2.43.0, Linux 6.18. 대표 모바일 앱의 체크아웃 설정은 이 컨테이너와 같은지 별도 확인 필요 | 확인 (이 컨테이너) · 모바일 앱은 미확인 |
 | U6 | P01 (5건 실패) 의 실제 재현 — "캐시 있음 + 신규 자산 추가" 조건 | 미확인 (STEP02 계획) |
 | U7 | 2절 이력 분석은 첫 부모 기준. 병합 커밋 내부 CR 변화는 별도 확인 안 함 | 미확인 (낮음) |
 
