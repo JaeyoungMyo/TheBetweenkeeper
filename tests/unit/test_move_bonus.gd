@@ -40,3 +40,16 @@ func test_light_step_only_counts_right_after_dash() -> void:
 	expect(is_equal_approx(m.move_bonus({"dash_recent": false}), 0.0), "no bonus when not dashing recently")
 	expect(is_equal_approx(m.move_bonus({"dash_recent": true}), 0.2), "+20%% right after dash (got %f)" % m.move_bonus({"dash_recent": true}))
 	m.reset_all()
+
+
+func test_scroll_speed_is_additive_with_skill_and_augment() -> void:
+	# DEC-02: 주문서 기여분 = 배율 - 1 을 다른 효과와 합산한다 (곱셈 금지). 기본 180, 스킬 +45%, 증강 +10%
+	expect(is_equal_approx(PlayerController.compose_speed(180.0, 0.1, 0.45, 2.0), 459.0), "speed x2 adds +1.0 (459)")
+	expect(is_equal_approx(PlayerController.compose_speed(180.0, 0.1, 0.45, 0.5), 189.0), "speed half adds -0.5 (189)")
+	expect(is_equal_approx(PlayerController.compose_speed(180.0, 0.1, 0.45, 1.0), 279.0), "no scroll (279)")
+
+
+func test_v22_move_bonus_has_no_cap() -> void:
+	# DEC-05: 증강 이동 증가량 상한 제거. 실제 동시 발동 가능한 조합 (M02 · M05 · D05)
+	var v := AugmentV22Effects.move_bonus(["M02", "M05", "D05"], {"m02_active": true, "m05_active": true, "d05_active": true})
+	expect(is_equal_approx(v, 1.05), "0.2 + 0.4 + 0.45 = 1.05 uncapped (got %f)" % v)

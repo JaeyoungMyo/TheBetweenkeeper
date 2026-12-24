@@ -233,6 +233,22 @@ func _play_sfx(event: String) -> void:
 		bgm.play_sfx(event)
 
 
+## 가벼운 짐 만료 (DEC-06): 정상 용량을 넘는 아이템을 마지막 획득 순서부터 최대 3개 바닥에 떨어뜨린다. 넘지 않으면 아무 일도 없다
+const BAG_OVERFLOW_DROP_MAX := 3
+
+
+func drop_bag_overflow(feet_pos: Vector2) -> int:
+	var excess := carried_ids.size() - CarryRules.capacity(bag_size)
+	var n := clampi(excess, 0, BAG_OVERFLOW_DROP_MAX)
+	var dropped := 0
+	for i in n:
+		var id: int = carried_ids.back()
+		if not drop_carried_at(id, feet_pos):
+			break
+		dropped += 1
+	return dropped
+
+
 func drop_carried_at(item_id: int, feet_pos: Vector2) -> bool:
 	if item_id not in carried_ids:
 		return false

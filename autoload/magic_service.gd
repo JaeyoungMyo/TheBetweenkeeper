@@ -4,6 +4,8 @@ extends Node
 signal triggered(effect: Dictionary)
 ## 가방 칸 보너스 등 목록 표시에 영향이 있는 변화 (시작 · 끝)
 signal changed
+## 지속 효과가 자연 만료됐다 (발동 중 교체 · 던전 종료 · 해제는 제외). 가벼운 짐 만료 처리에 쓴다 (DEC-06)
+signal expired(effect: Dictionary)
 
 ## 그룹별 현재 지속 효과: {"id": String, "left": float, "effect": Dictionary}
 var _active := {}
@@ -52,6 +54,7 @@ func _process(delta: float) -> void:
 		cur["left"] = float(cur["left"]) - delta
 		if float(cur["left"]) <= 0.0:
 			_active.erase(group)
+			expired.emit(cur["effect"])
 			changed.emit()
 
 

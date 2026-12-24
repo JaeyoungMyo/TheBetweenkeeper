@@ -244,7 +244,7 @@ func _start_shelf_move(act: Dictionary, meta: Dictionary) -> void:
 			if mul > 1.0:
 				s._stat("aug_R03" if EconomyManager.v22_r03_mul(it) > 1.0 else "aug_O05")
 	if mul > 1.0:
-		var cut := StorageService.SHELF_RANGE * (mul - 1.0) / (MOVE_PX * float(meta["base"]) * MagicService.speed_mul())
+		var cut := StorageService.SHELF_RANGE * (mul - 1.0) / (MOVE_PX * float(meta["base"]))
 		cut = minf(cut, float(act["t"]))
 		act["t"] = float(act["t"]) - cut
 		s._stat("range_saved_ms", int(cut * 1000.0))
@@ -668,14 +668,13 @@ func _a05_extra(fs: FacilityState) -> void:
 func after_cast(id: String) -> void:
 	s._stat("cast_" + id)
 	EconomyManager.v22_a02_arm()
-	EconomyManager.v22_cd_cut.erase(id)
 	if id == "dash":
 		return
 	if has("A04"):
 		var prev: String = EconomyManager.v22_a04_last
 		EconomyManager.v22_a04_last = id
 		if prev != "" and prev != id and float(cooldown(prev)[0]) > 0.0:
-			_count_cut("A04", cut_cd(prev, float(cooldown(prev)[0]) * 0.2))
+			_count_cut("A04", cut_cd(prev, float(cooldown(prev)[1]) * 0.2))
 	if EconomyManager.v22_a07_on_cast():
 		_a07_resonate()
 
@@ -692,11 +691,10 @@ func cooldown(id: String) -> Array:
 	return [0.0, MetaService.find_same_cooldown()]
 
 
-## A01 · A04 공용: 한 대기시간당 총 단축은 전체의 40% 까지, 0 아래로 내려가지 않는다
+## A01 · A04 공용: 누적 상한 없음 (DEC-04), 0 아래로 내려가지 않는다
 func cut_cd(id: String, amount: float) -> float:
 	var info := cooldown(id)
-	var used := float(EconomyManager.v22_cd_cut.get(id, 0.0))
-	var cut := minf(amount, minf(float(info[0]), maxf(0.0, float(info[1]) * 0.4 - used)))
+	var cut := minf(amount, float(info[0]))
 	if cut <= 0.0:
 		return 0.0
 	match id:
@@ -706,7 +704,6 @@ func cut_cd(id: String, amount: float) -> float:
 			s.sort_cd = maxf(0.0, s.sort_cd - cut)
 		"time_stop":
 			DungeonManager.stop_cd = maxf(0.0, DungeonManager.stop_cd - cut)
-	EconomyManager.v22_cd_cut[id] = used + cut
 	return cut
 
 

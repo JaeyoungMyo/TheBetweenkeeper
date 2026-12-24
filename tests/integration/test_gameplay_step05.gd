@@ -309,12 +309,11 @@ func test_step05_a01_cuts_the_longest_cooldown_by_two_within_the_forty_percent_c
 	EconomyManager.v22_a01_bonus = 1
 	room._v22_a01_apply()
 	expect(is_equal_approx(room._auto_cd, total - 2.0) and room._sort_cd == 1.0, "two seconds off the longest only (%.1f)" % room._auto_cd)
-	EconomyManager.v22_cd_cut["auto_pick"] = total * 0.4
 	room._auto_cd = 10.0
 	room._sort_cd = 0.0
 	EconomyManager.v22_a01_bonus = 1
 	room._v22_a01_apply()
-	expect(room._auto_cd == 10.0, "no further cut past 40%")
+	expect(is_equal_approx(room._auto_cd, 8.0), "no cumulative cap: 2s cut again (DEC-04)")
 	room._auto_cd = 0.0
 	EconomyManager.v22_a01_bonus = 3
 	room._v22_a01_apply()

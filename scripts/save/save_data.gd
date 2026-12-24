@@ -157,6 +157,8 @@ static func restore(d: Dictionary) -> void:
 		if ItemManager.items.has(cid) and ItemManager.items[cid].state != ItemInstance.State.SOLD and ItemManager.items[cid].state != ItemInstance.State.STORED and cid not in ItemManager.carried_ids:
 			ItemManager.carried_ids.append(cid)
 			ItemManager.items[cid].state = ItemInstance.State.CARRIED  # QA-01: 가방 소속은 상태로도 남긴다
+	# DEC-06: 가벼운 짐 주문서는 저장하지 않으므로, 불러온 뒤 정상 용량을 넘은 가방 아이템은 바닥으로 되돌린다 (아이템 보존)
+	ItemManager.drop_bag_overflow(ItemManager.floor_position(Vector2.ZERO))
 	# QA-01: 진엔딩 판은 전달 공간 소속 (DELIVERED · 포털 목록) 을 그대로 되살린다.
 	# 일반 판은 기존 정책대로 전달품을 바닥(INCOMING)으로 회수한다 (복원 시 DELIVERED → INCOMING).
 	var true_run: bool = d.get("true_eligible", false) is bool and bool(d.get("true_eligible", false))
