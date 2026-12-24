@@ -351,7 +351,7 @@ func _build_steps() -> Array:
 	var s := []
 	# 안내 문구는 말풍선 2~3줄 안에 들어가게 짧게 쓴다. 모험하면서 알 수 있는 내용은 넣지 않는다
 	# 1. 아이템 적재
-	s.append({"text_bottom": "아이템 쪽으로 이동해 보자냥!", "keys": "move", "hud": "bag", "pose": "G02", "text": "[color=#4dff59]초록색으로 강조된[/color] 아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
+	s.append({"text_bottom": "아이템 쪽으로 이동해 보자냥!", "keys": "move", "hud": "bag", "pose": "G02", "text": "아이템 쪽으로 [b]WASD[/b] 로 걸어가 볼까냥? (튜토리얼에서는 임시로 10개까지 들 수 있다냥)", "check": func() -> bool: return _near_any_item()})
 	s.append({"text_bottom": "아이템 앞에서 [b]Space[/b] 로 주워 보자냥!", "keys": "space", "text": "아이템 앞에서 [b]Space[/b] 를 누르면 주워서 보자기에 들어간다냥!", "check": func() -> bool: return not ItemManager.carried_ids.is_empty()})
 	s.append({"text_bottom": "선반 앞으로 이동해 보자냥!", "keys": "move", "text": "잘했다냥! 이제 선반 [b]앞[/b] 으로 가 보자옹.", "check": func() -> bool: return _near_shelf0()})
 	s.append({"text_bottom": "선반 앞에서 [b]E[/b] 로 선반을 열어 보자냥!", "keys": "e", "hud": "shelf", "text": "선반 바로 앞에 서서 [b]E[/b] 를 누르면 선반 창이 열린다옹! (왼쪽 위는 보자기, 오른쪽은 선반)", "check": func() -> bool: return _ui != null and room_panel_visible()})

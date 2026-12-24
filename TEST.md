@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.44.9)
+# 테스트 목록 (버전 0.44.10)
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -2012,3 +2012,22 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 - 실제 PC 마우스 드래그 중 던전 클리어와 우클릭, E 키 입력 (NOT RUN, 사람 확인 필요)
 - P02 대표 결정 (우클릭 M07 원격 창 의도 여부)
 - OBS-LAST-SHELF · UX-GATE-RANGE 종결 사양은 변경하지 않음 (기존 회귀 통과로 간접 확인)
+
+## PLAY-FIX-08: 원장 이관 잔여 확인 5건 (0.44.10, 2026-12-24, 작업 브랜치)
+
+기준: origin/master be935ba9 (0.44.9). 자동 검증 기준. 실기 확인은 하지 않았다.
+
+| 항목 (원장 ID) | 판정 | 근거 · 처리 | 검증 |
+|---|---|---|---|
+| P01 도장 음원 (RQA-0461, PRO-P3-05) | 기해결, 무수정 | `audio/sfx/contract_stamp.ogg` 존재, `BgmService` 의 stamp 매핑, 재생 시 `sfx:stamp` 1회 기록. 원장의 "맞는 음원 없음" 은 TUT-06-S01 승인 음원으로 대체된 옛 기록 | tests/unit/test_prologue_player.gd (prologue 37 PASS) |
+| P02 첫 아이템 초록 강조 (RQA-0485, P21-V1) | 기해결, 무수정 | `FIRST_ITEM_HIGHLIGHT_STEP := -1` (TUT-V3-01-P05-R02 로 제거). 원장 기대는 폐기된 사양 | tests/integration/test_tutorial_first_item_highlight_p21.gd (tutorial 58 PASS) |
+| P03 잔존 문구 "초록색으로 강조된 아이템" (RQA-0487, P21-V6) | 확정 결함 → 수정 | 강조는 꺼졌는데 1단계 안내 문구가 강조를 말함. 문구에서 초록 강조 표현 제거 (`tutorial_storage.gd`). 문구 테스트도 "강조 없음" 기대로 정정 | tests/integration/test_tutorial_text_p21.gd (수정 전 FAIL 확인, 수정 후 PASS) |
+| P04 보자기 맵 흐림 (RQA-0103) | 승인 정상 사양, 무수정 | PLAY-FIX-03 P02 (2026-12-21, 의도된 동작 변경, 병합 완료): 보자기 모드도 맵 전체 흐림. 원장 "보자기만 열면 흐려지지 않는다" 는 그 이전 기준 | 기존 test_inventory_window (33 PASS) |
+| P05 새 게임 V2.2 증강 활성 (RQA-0360·0361·0362) | 정상 사양 (DEC-01), 무수정 | 새 게임 진입 시 `game_room` → `start_run()` → `reset_run(true)` 로 V2.2 활성. 탐침: 새 게임 `v22_mode=true`. 탐침 파일은 제거 | 탐침 1회 (커밋 없음) |
+
+중앙 조치 요청 (원장 · 문서 정정, 제품 변경 아님):
+- RQA-0461 · PRO-P3-05 기대 문구 (음원 없음) 정정 요청
+- RQA-0103 원장 기대와 `test_inventory_window.gd` 628행 부근 주석 ("보자기 모드는 맵을 흐리지 않고") 정정 요청. 기획서 개발명세 1913행 "보자기 모드는 흐리지 않음" 도 같이 정리 필요
+- RQA-0362 구형 증강 수 (11 대 12) 는 항목 6 범위 제외
+
+미검증: 실기 화면 확인 (도장 소리 청취, 강조 · 문구 화면, 흐림 화면, 새 게임 화면 표시) NOT RUN.
