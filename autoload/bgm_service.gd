@@ -14,6 +14,7 @@ const SCENE_PATHS := {
 	"ending": "res://audio/bgm/theme_ending.ogg",
 }
 ## 긴급 요청 알람 (URGENT-SOUND-01 신규). 기존 사이렌 (audio/bgm/emergency_siren.ogg) 은 비교용으로 남겨 두고 재생하지 않는다
+const EXIT_RELEASE_MS := 100
 const ALARM_PATH := "res://audio/alarm/urgent_alarm.ogg"
 ## 임박 알림을 울리는 남은 시간 비율 (최초 제한시간 대비)
 const ALARM_WARN_RATIO := 0.2
@@ -167,6 +168,9 @@ func _exit_tree() -> void:
 	_players.clear()
 	AudioServer.lock()
 	AudioServer.unlock()
+	# 오디오 서버가 재생 객체 참조를 놓을 시간 (실측: 0ms 누수 7/10, 25ms 4/10, 50ms 2/10, 100ms 0/10).
+	# 종료 때 한 번만 대기하며 상한은 100ms (R02 승인). 플레이 중에는 호출되지 않는다
+	OS.delay_msec(EXIT_RELEASE_MS)
 
 
 func fail_sound_playing() -> bool:
