@@ -646,3 +646,125 @@ func test_cov04_repeated_arrival_mark_replaces_the_previous_one() -> void:
 	room._v22_arrive(shelf, true)
 	expect(room._arrive_flash.size() == 2, "the magic mark is counted separately")
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-05: 선반창 자동 보관 · 자동 전달 안내 ----
+
+func _notice_nodes() -> int:
+	return room.inventory.find_children("TransferNotice", "", false, false).size()
+
+
+func _move(to: String, from: String, item: ItemInstance) -> int:
+	return int(room._inventory_drop(to, {"from": from, "ids": [item.instance_id]})["moved"])
+
+
+## 실제 마우스 우클릭 입력
+func _right_click(at: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	tree.root.push_input(move)
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_RIGHT
+		click.position = at
+		click.global_position = at
+		click.pressed = pressed
+		tree.root.push_input(click)
+
+
+func test_cov05_auto_transfer_notice_is_replaced_not_stacked_and_expires() -> void:
+	_setup()
+	var other := _two_shelves()
+	EconomyManager.augments = {"O07": 1, "D02": 1}
+	_fill(shelf, AXE, shelf.state.slot_limit)  # 0번 칸을 가득 채운다
+	_fill(other, AXE, 1)
+	var first := _carry(AXE)
+	var second := _carry(AXE)
+	var ore := _carry(ORE)
+	_below(shelf, 20)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.inventory.notice_text() == "", "precondition: shelf window, no notice")
+	expect(_move("shelf:0", "bag", first) == 1 and first.facility_id == other.state.facility_id, "precondition: O07 sends it to shelf 2")
+	expect(room.inventory.notice_text() == "선반 2로 전송 +1", "destination and count: " + room.inventory.notice_text())
+	var old: Tween = room.inventory._notice_tween
+	old.custom_step(2.0)
+	expect(_move("shelf:0", "bag", second) == 1, "second overflow")
+	expect(room.inventory.notice_text() == "선반 2로 전송 +1", "counts do not pile up: " + room.inventory.notice_text())
+	expect(not old.is_valid() and _notice_nodes() == 1, "one notice, the earlier timer cannot close the new one")
+	old = room.inventory._notice_tween
+	_quest(ORE)
+	expect(room.inventory.notice_text() == "자동 전달 +1" and not old.is_valid() and _notice_nodes() == 1, "a delivery notice replaces it: " + room.inventory.notice_text())
+	expect(ore.state != ItemInstance.State.CARRIED and not ItemManager.carried_ids.has(ore.instance_id), "D02 really delivered")
+	room.inventory._notice_tween.custom_step(2.4)
+	expect(room.inventory.notice_text() != "", "still shown before 2.5 seconds")
+	room.inventory._notice_tween.custom_step(0.2)
+	expect(room.inventory.notice_text() == "" and room.inventory_open(), "expires and leaves the window open")
+	expect(_move("bag", "shelf", first) == 0, "control: the other shelf's item is not taken from this window")
+	var third := _carry(AXE)
+	_below(shelf, 20)
+	expect(_move("shelf:1", "bag", third) == 1 and third.facility_id == shelf.state.facility_id, "plain store on this shelf")
+	expect(room.inventory.notice_text() == "", "a plain store shows no notice")
+	expect([_places(first), _places(second), _places(third)] == [1, 1, 1], "no item lost or duplicated")
+	_teardown()
+
+
+func test_cov05_notice_needs_an_open_window_and_is_not_left_over() -> void:
+	_setup()
+	EconomyManager.augments = {"D02": 1}
+	var hidden := _carry(ORE)
+	_quest(ORE)
+	expect(not ItemManager.carried_ids.has(hidden.instance_id), "precondition: D02 delivered with the window closed")
+	expect(_notice_nodes() == 0, "no notice while the window is closed")
+	var shown := _carry(ORE)
+	var axe := _carry(AXE)
+	_below(shelf, 20)
+	room.toggle_shelf()
+	expect(room.inventory.notice_text() == "", "nothing appears on opening")
+	expect(_move("shelf:0", "bag", axe) == 1 and room.inventory.notice_text() == "", "the closed-window delivery is not reported later")
+	_quest(ORE)
+	expect(not ItemManager.carried_ids.has(shown.instance_id) and room.inventory.notice_text() == "자동 전달 +1", "open window: reported once")
+	var timer: Tween = room.inventory._notice_tween
+	room.close_inventory()
+	room.toggle_shelf()
+	expect(room.inventory.notice_text() == "", "reopening does not bring the notice back")
+	room.close_inventory()
+	timer.custom_step(3.0)
+	expect(not room.inventory_open(), "the timer finishing later does not reopen the window")
+	_teardown()
+
+
+func test_cov05_notice_does_not_block_moves_or_clicks_and_dies_with_the_window() -> void:
+	_setup()
+	var size := tree.root.size
+	tree.root.size = Vector2i(1280, 720)
+	await tree.process_frame
+	EconomyManager.augments = {"D02": 1}
+	var ore := _carry(ORE)
+	var axe := _carry(AXE)
+	_below(shelf, 20)
+	room.toggle_shelf()
+	_quest(ORE)
+	expect(not ItemManager.carried_ids.has(ore.instance_id) and room.inventory.notice_text() != "", "precondition: notice on screen")
+	expect(_move("shelf:0", "bag", axe) == 1 and _move("bag", "shelf", axe) == 1, "store and take while the notice is up")
+	expect(_places(axe) == 1 and axe.state == ItemInstance.State.CARRIED and room.inventory.notice_text() != "", "item intact, notice untouched")
+	await tree.process_frame
+	var notice: Control = room.inventory.find_child("TransferNotice", false, false)
+	var at := notice.get_global_rect().get_center()
+	var filter := notice.mouse_filter
+	notice.mouse_filter = Control.MOUSE_FILTER_STOP  # 대조군: 클릭 좌표가 안내 위인지 확인한다
+	_right_click(at)
+	expect(room.inventory_open(), "control: a blocking notice would swallow the click")
+	notice.mouse_filter = filter
+	_right_click(at)
+	expect(not room.inventory_open(), "a real right click on the notice passes through and closes the window")
+	room.toggle_shelf()
+	var later := _carry(ORE)
+	_quest(ORE)
+	expect(not ItemManager.carried_ids.has(later.instance_id) and room.inventory.notice_text() != "", "precondition: a timer is pending")
+	var timer: Tween = room.inventory._notice_tween
+	_teardown()
+	await tree.process_frame
+	await tree.process_frame
+	expect(not timer.is_valid(), "the pending timer is gone with the window")
+	tree.root.size = size
