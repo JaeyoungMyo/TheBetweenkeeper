@@ -34,6 +34,7 @@ func create_item(data: ItemData, stage_id: int) -> ItemInstance:
 ## 새 게임: 아이템과 가방 상태를 처음으로 되돌린다
 func reset_run() -> void:
 	MagicService.clear()  # 새 판에 이전 지속 효과를 넘기지 않는다 (QA M-1)
+	bag_trim_pending = false
 	items.clear()
 	carried_ids.clear()
 	bag_size = CarryRules.BASE_BAG + 2 * MetaService.level("bag_skill")
@@ -235,6 +236,18 @@ func _play_sfx(event: String) -> void:
 
 ## 가벼운 짐 만료 (DEC-06): 정상 용량을 넘는 아이템을 마지막 획득 순서부터 최대 3개 바닥에 떨어뜨린다. 넘지 않으면 아무 일도 없다
 const BAG_OVERFLOW_DROP_MAX := 3
+
+
+## 불러오기 직후 정상 용량을 넘은 가방을 처리 대기 (플레이어 위치가 정해진 뒤 storage_room 이 처리한다)
+var bag_trim_pending := false
+
+
+## 대기 중인 가방 초과분을 주어진 위치에서 낙하시킨다. 처리했으면 낙하 개수, 대기가 없으면 0
+func apply_pending_bag_trim(feet_pos: Vector2) -> int:
+	if not bag_trim_pending:
+		return 0
+	bag_trim_pending = false
+	return drop_bag_overflow(feet_pos)
 
 
 func drop_bag_overflow(feet_pos: Vector2) -> int:

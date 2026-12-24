@@ -477,3 +477,187 @@ func test_step05_unfinished_practice_sale_reopens_but_a_finished_one_does_not() 
 	expect(t._ui._village_pending == 0.0, "no further visit once practised")
 	t.free()
 	_unisolate()
+
+
+# ---- R01 (BALANCE-POLICY-01-AUDIT-STEP03-R01): 실제 낙하 · 복원 · 거리 · 속도 · 쿨타임 · M06 경로 ----
+
+func _r01_carry_n(n: int) -> Array:
+	var ids: Array = []
+	for i in n:
+		var it: ItemInstance = ItemManager.create_item(AXE, 0)
+		it.state = ItemInstance.State.CARRIED
+		ItemManager.carried_ids.append(it.instance_id)
+		ids.append(it.instance_id)
+	return ids
+
+
+func test_r01_bag_overflow_drops_only_excess_last_acquired_max_three() -> void:
+	_setup()
+	# [보유, 정상 용량, 기대 낙하 수]
+	for c in [[18, 15, 3], [17, 15, 2], [16, 15, 1], [15, 15, 0], [14, 12, 2], [12, 10, 2], [9, 10, 0]]:
+		ItemManager.carried_ids.clear()
+		ItemManager.bag_size = c[1]
+		var ids := _r01_carry_n(c[0])
+		var before := ItemManager.items.size()
+		var dropped := ItemManager.drop_bag_overflow(room.player.global_position)
+		expect(dropped == c[2], "carried %d, normal %d: dropped %d (want %d)" % [c[0], c[1], dropped, c[2]])
+		expect(ItemManager.carried_ids.size() == c[0] - dropped, "carried count falls by exactly the drops")
+		expect(ItemManager.items.size() == before, "no item created or destroyed")
+		for k in dropped:
+			var it: ItemInstance = ItemManager.items[ids[ids.size() - 1 - k]]
+			expect(it.state == ItemInstance.State.INCOMING, "last-acquired item %d is on the floor" % k)
+		expect(ItemManager.drop_bag_overflow(room.player.global_position) == 0, "a second call does nothing (no duplicate loss)")
+	_teardown()
+
+
+func test_r01_real_bag_light_expiry_drops_through_the_room_and_refresh_delays_it() -> void:
+	_setup()
+	ItemManager.bag_size = 15
+	MagicService.clear()
+	_r01_carry_n(18)
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))  # 가방 +3: 18 보유는 정상
+	MagicService._process(29.0)
+	expect(ItemManager.carried_ids.size() == 18, "no early drop while the scroll is active")
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))  # 재발동: 남은 시간에 더한다
+	MagicService._process(20.0)
+	expect(ItemManager.carried_ids.size() == 18, "refresh keeps the bag at 18 (no early drop)")
+	MagicService._process(12.0)  # 만료
+	expect(ItemManager.carried_ids.size() == 15, "expiry drops 3 through the room (got %d)" % ItemManager.carried_ids.size())
+	MagicService._process(5.0)
+	expect(ItemManager.carried_ids.size() == 15, "no repeat drop on later frames")
+	MagicService.clear()
+	_teardown()
+
+
+func test_r01_load_with_active_bag_scroll_keeps_items_and_trims_once_position_is_known() -> void:
+	_setup()
+	ItemManager.bag_size = 15
+	MagicService.clear()
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))
+	var ids := _r01_carry_n(18)
+	var total := ItemManager.items.size()
+	var d := SaveData.capture(room.shelves, "", true, 0)
+	MagicService.clear()  # 주문서는 저장하지 않는다
+	ItemManager.carried_ids.clear()
+	SaveData.restore(d)
+	expect(ItemManager.carried_ids.size() == 18, "restore keeps all 18 carried ids in order")
+	expect(ItemManager.bag_trim_pending, "trim waits for the player position (no zero-position drop)")
+	room._process(0.0)
+	expect(ItemManager.carried_ids.size() == 15 and not ItemManager.bag_trim_pending, "trimmed to normal 15 once the room is ready (got %d)" % ItemManager.carried_ids.size())
+	expect(ItemManager.items.size() == total, "no item lost across save and load")
+	expect(ItemManager.items[ids[17]].state == ItemInstance.State.INCOMING, "the last acquired item lands on the floor")
+	_teardown()
+
+
+func test_r02_shelf_distances_sum_and_respect_each_condition() -> void:
+	_setup()
+	ItemManager.carried_ids.clear()
+	_r01_carry_n(1)  # C03: 가방에 1개일 때만
+	EconomyManager.augments = {"C03": 1, "O01": 1, "O04": 1}
+	_shelve(ORE, 0)
+	_shelve(ORE, 0)
+	var kind := str(ORE.item_id)
+	var b := shelf.bounds()
+	var mul: float = room._shelf_mul(shelf, "store", kind)
+	expect(is_equal_approx(mul, 3.5), "C03 + O01 + O04 = 3.5x (168 px), got %f" % mul)
+	expect(StorageService.near_rect(Vector2(b.end.x + 160.0, b.position.y + 10.0), b, mul), "160 px is inside 168 px")
+	expect(not StorageService.near_rect(Vector2(b.end.x + 175.0, b.position.y + 10.0), b, mul), "175 px is outside 168 px")
+	EconomyManager.augments = {"C03": 1, "O01": 1}
+	expect(is_equal_approx(room._shelf_mul(shelf, "store", kind), 2.5), "C03 + O01 = 2.5x (120 px)")
+	EconomyManager.augments = {"C03": 1, "O04": 1}
+	expect(is_equal_approx(room._shelf_mul(shelf, "store", kind), 3.0), "C03 + O04 = 3.0x (144 px)")
+	EconomyManager.augments = {"C03": 1, "O01": 1, "O04": 1}
+	_r01_carry_n(1)  # 가방 2개가 되면 C03 해제
+	expect(is_equal_approx(room._shelf_mul(shelf, "store", kind), 2.5), "C03 drops out when two items are carried (O01 + O04 = 2.5x)")
+	EconomyManager.augments = {}
+	expect(is_equal_approx(room._shelf_mul(shelf, "store", kind), 1.0), "no effect = 1.0x (48 px)")
+
+	# 꺼내기: O05 + R03 (요청 잔여 25% 이하, 해당 품목)
+	EconomyManager.augments = {"O05": 1, "R03": 1}
+	_quest(ORE)
+	var q = EconomyManager.v22_quest()
+	q.remaining = 5.0
+	var item: ItemInstance = ItemManager.items[shelf.state.slot_items[0][0]]
+	room.player.global_position = Vector2(b.end.x + 120.0, b.position.y + 10.0)
+	expect(room._take_ok(shelf, item), "O05 + R03 = 3x (144 px) reaches 120 px")
+	room.player.global_position = Vector2(b.end.x + 150.0, b.position.y + 10.0)
+	expect(not room._take_ok(shelf, item), "150 px is beyond 144 px")
+	EconomyManager.augments = {}
+	room.player.global_position = Vector2(b.end.x + 120.0, b.position.y + 10.0)
+	expect(not room._take_ok(shelf, item), "without effects the take reach is 48 px")
+	_teardown()
+
+
+func test_r04_speed_real_path_adds_scroll_and_v22_without_cap() -> void:
+	_setup()
+	MagicService.clear()
+	MetaService.levels["speed"] = 3  # +45%
+	EconomyManager.augments = {"speed": 1}  # 구형 +10%
+	var p = room.player
+	var base: float = p.move_speed
+	expect(is_equal_approx(p.current_speed(), base * 1.55), "skill 45 + augment 10 = x1.55 (got %f)" % p.current_speed())
+	MagicService._apply_timed(ScrollEffects.find("speed_x2"))
+	expect(is_equal_approx(p.current_speed(), base * 2.55), "speed x2 adds +1.0 (x2.55)")
+	MagicService._apply_timed(ScrollEffects.find("speed_half"))
+	expect(is_equal_approx(p.current_speed(), base * 1.05), "same group: last (half) wins, -0.5 (x1.05)")
+	MagicService._process(31.0)
+	expect(is_equal_approx(p.current_speed(), base * 1.55), "expiry restores x1.55")
+	EconomyManager.augments = {"speed": 1, "M02": 1, "M05": 1, "O03": 1}
+	EconomyManager.v22_timers["M02"] = 2.0
+	EconomyManager.v22_timers["M05"] = 4.0
+	EconomyManager.v22_timers["O03"] = 3.0
+	expect(is_equal_approx(p.current_speed(), base * (1.0 + 0.1 + 0.45 + 0.85)), "V2.2 move 0.85 is uncapped (got %f)" % p.current_speed())
+	MagicService.clear()
+	_teardown()
+
+
+func test_r03_cooldown_a01_a04_same_target_order_invariant_and_no_cumulative_cap() -> void:
+	# 같은 대상 (auto_pick, 최초 30초, 현재 20초), 같은 시점, 같은 발동 횟수
+	for order in ["a01_first", "a04_first"]:
+		_setup()
+		MetaService.levels["auto_pick"] = 1
+		EconomyManager.augments = {"A01": 1, "A04": 1}
+		room._auto_cd = 20.0
+		room._find_cd = 0.0
+		room._sort_cd = 0.0
+		EconomyManager.v22_a04_last = "auto_pick"
+		EconomyManager.v22_a01_bonus = 1
+		if order == "a01_first":
+			room._v22_a01_apply()
+			room._v22_a04_on_use("find_same")
+		else:
+			room._v22_a04_on_use("find_same")
+			room._v22_a01_apply()
+		expect(is_equal_approx(room._auto_cd, 12.0), "%s: 20 - 2 - 6 = 12 (got %f)" % [order, room._auto_cd])
+		_teardown()
+
+	_setup()
+	MetaService.levels["auto_pick"] = 1
+	EconomyManager.augments = {"A04": 1}
+	room._auto_cd = 30.0
+	for i in 3:  # 발동 3회: 누적 18초 (기존 40% = 12초 상한을 넘는다)
+		EconomyManager.v22_a04_last = "auto_pick"
+		room._v22_a04_on_use("find_same")
+	expect(is_equal_approx(room._auto_cd, 12.0), "three cuts of 6 s go past 40 %% (got %f)" % room._auto_cd)
+	for i in 5:
+		EconomyManager.v22_a04_last = "auto_pick"
+		room._v22_a04_on_use("find_same")
+	expect(room._auto_cd == 0.0, "clamped at zero, never negative (got %f)" % room._auto_cd)
+	_teardown()
+
+
+func test_r05_m06_search_reaches_with_the_current_pickup_range() -> void:
+	_setup()
+	ItemManager.carried_ids.clear()
+	EconomyManager.v22_mode = true
+	MagicService.clear()
+	EconomyManager.v22_path = [[0.0, Vector2(300.0, 300.0)]]
+	var it: ItemInstance = room.add_item(ORE, Vector2(300.0, 300.0))
+	it.world_position = Vector2(330.0, 300.0)  # 경로 점에서 30 px
+	room._v22_m06_extra()
+	expect(not ItemManager.carried_ids.has(it.instance_id), "base 24 px does not reach 30 px")
+	MagicService._apply_timed(ScrollEffects.find("pickup_range_x2"))  # 현재 줍기 범위 48 px
+	room._v22_m06_extra()
+	expect(ItemManager.carried_ids.has(it.instance_id), "current range 48 px reaches 30 px")
+	MagicService.clear()
+	_teardown()

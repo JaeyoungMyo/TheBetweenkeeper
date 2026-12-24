@@ -199,18 +199,18 @@ func _has_free(fs: FacilityState) -> bool:
 	return fs.total_items() < fs.max_items()
 
 
-## 보관 거리 배율: C03 · O01 · O04 가운데 가장 큰 값
+## 보관 거리 배율 (DEC-03 합연산): 1 + C03 기여분 + O01 기여분 + O04 기여분. 게임 _shelf_mul(store) 과 같은 식
 func store_mul(fs: FacilityState, kind: String) -> float:
 	if not EconomyManager.v22_mode:
 		return 1.0
-	return maxf(EconomyManager.v22_store_range_mul(), AugmentV22Effects.store_mul(EconomyManager.held_ids(), _kinds(fs), kind))
+	return EconomyManager.v22_store_range_mul() + AugmentV22Effects.store_mul(EconomyManager.held_ids(), _kinds(fs), kind) - 1.0
 
 
-## 꺼내기 거리 배율: O05 · R03 가운데 큰 값
+## 꺼내기 거리 배율 (DEC-03 합연산): O05 + (R03 - 1). 게임 _take_ok 와 같은 식
 func take_mul(fs: FacilityState, item: ItemInstance) -> float:
 	if not EconomyManager.v22_mode:
 		return 1.0
-	return maxf(AugmentV22Effects.take_mul(EconomyManager.held_ids(), _kinds(fs)), EconomyManager.v22_r03_mul(item))
+	return AugmentV22Effects.take_mul(EconomyManager.held_ids(), _kinds(fs)) + EconomyManager.v22_r03_mul(item) - 1.0
 
 
 ## 선반으로 가는 이동: 원격 (M07 → O06) 이면 걷지 않고, 확장 거리면 (배율 - 1) x 48px 만큼 덜 걷는다
@@ -231,10 +231,10 @@ func _start_shelf_move(act: Dictionary, meta: Dictionary) -> void:
 				mul = store_mul(fs, str(first.data.item_id))
 				break
 		if mul > 1.0:
-			if EconomyManager.v22_store_range_mul() >= mul:
+			if EconomyManager.v22_store_range_mul() > 1.0:
 				s._stat("aug_C03")
-			else:
-				s._stat("aug_O04" if mul >= 2.0 else "aug_O01")
+			if AugmentV22Effects.store_mul(EconomyManager.held_ids(), _kinds(meta["fs"]), str(first.data.item_id)) > 1.0:
+				s._stat("aug_O01_O04")
 	else:
 		var it: ItemInstance = takes[0]
 		if it.state == ItemInstance.State.STORED:
@@ -342,7 +342,8 @@ func _walk_to(it: ItemInstance, t: float) -> void:
 	EconomyManager.v22_walk_sec += walk
 	_after_move = false
 	r1 = StorageService.pickup_range(EconomyManager.v22_item_pick_mul(it))  # 걷는 동안 M03 이 켜질 수 있다
-	var r0 := StorageService.PICKUP_RANGE * (minf(StorageService.pickup_multiplier() - EconomyManager.v22_pickup_bonus(), StorageService.PICKUP_MAX_MUL) + MagicService.pickup_mul() - 1.0)
+	# r0: 게임 pickup_range 식에서 걸음 시간 항 (M03) 만 뺀 값. 나머지 항은 r1 과 같은 식을 쓴다 (모델링 근사 없음)
+	var r0 := StorageService.PICKUP_RANGE * (minf(StorageService.pickup_multiplier() - EconomyManager.v22_pickup_bonus(), StorageService.PICKUP_MAX_MUL) + MagicService.pickup_mul() - 1.0 + (EconomyManager.v22_pickup_mul() - 1.0) + (EconomyManager.v22_item_pick_mul(it) - 1.0))
 	if r1 > r0:
 		var saved := minf(t, (maxf(0.0, d - r0) - maxf(0.0, d - r1)) / speed)
 		refund += saved
@@ -432,13 +433,13 @@ func _pick_from(cands: Array, n: int) -> int:
 	return got
 
 
-## M06: 최근 3초 경로의 기본 반경 안, 최근 위치 우선 최대 5개
+## M06: 최근 3초 경로의 현재 줍기 범위 안 (DEC-08), 최근 위치 우선 최대 5개
 func _path_extra() -> int:
 	var pts: Array = EconomyManager.v22_path_points()
 	var cands: Array = []
 	for it: ItemInstance in _floor_by_distance(true):
 		for i in pts.size():
-			if it.world_position.distance_to(pts[i]) <= StorageService.PICKUP_RANGE:
+			if it.world_position.distance_to(pts[i]) <= StorageService.pickup_range(EconomyManager.v22_item_pick_mul(it)):
 				cands.append([i, it])
 				break
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])

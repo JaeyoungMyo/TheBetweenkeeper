@@ -641,6 +641,8 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	if ItemManager.bag_trim_pending and player != null:
+		ItemManager.apply_pending_bag_trim(player.global_position)  # 불러오기 후 정상 용량 초과분 (R01-P01)
 	_follow_lights()
 	_keeper_tick()
 	_update_a03_ring()
