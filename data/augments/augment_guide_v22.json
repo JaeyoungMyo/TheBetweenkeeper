@@ -71,5 +71,13 @@
     "usage_tip": "보자기를 가득 채운 뒤 한 번에 이동해 보세요!",
     "warning": "보자기에 빈자리가 생기면 효과가 사라집니다.",
     "image": "res://assets/art/ui/augment/guide/c02.png"
+  },
+  "C03": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "보자기에 물건이 1개 남으면 선반 보관 거리 2배",
+    "usage_tip": "마지막 물건은 선반 가까이 가지 않고 정리해 보세요!",
+    "warning": "자동 보관이 아닌 직접 보관에만 적용됩니다.",
+    "image": "res://assets/art/ui/augment/guide/c03.png"
   }
 }
