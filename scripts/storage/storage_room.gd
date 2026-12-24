@@ -1264,11 +1264,13 @@ func inventory_open() -> bool:
 func open_inventory(allow_o06 := true) -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
 	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
+	# P04: 모드는 창을 보이게 하기 전에 고른다. 보인 뒤에 고르면 이전 선반창의 모드가 남아 한 프레임 보자기로 잘못 열린다
+	var mode := _pick_open_mode(allow_o06)
 	inventory.visible = true
 	_clear_window_limit()
 	_set_magic_tips(false)  # R02: 창이 열리면 주문서 아이콘 툴팁을 끈다 (가려진 아이콘의 툴팁 잔류 방지)
 	_refresh_inventory()
-	_apply_inventory_mode(_pick_open_mode(allow_o06))
+	_apply_inventory_mode(mode)
 
 
 func close_inventory() -> void:
