@@ -44,8 +44,22 @@ const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
 ## 마법진 그림 배율 (1254px 원본 → 월드 단위). 측정한 원 반지름 (약 227 · 362 · 492 px) 이 방사 깊이 1 · 2 · 3 (258 · 412 · 560) 과 맞도록 1.138
 const MAGIC_SCALE := 1.138
-const MAGIC_ALPHA_MIN := 0.25
-const MAGIC_ALPHA_MAX := 0.65
+## 마법진: 바탕은 흐리게 두고, 깊이별 링 띠 (반지름 0~0.235 · 0.235~0.340 · 0.340~0.5, UV 기준) 를 링이 다 찍히면 켠다
+const MAGIC_BASE_ALPHA := 0.25
+const RING_FADE_TIME := 0.4
+const RING_UV_EDGES := [0.2351, 0.3404, 0.5]
+const RING_SHADER := """
+shader_type canvas_item;
+uniform float r_in = 0.0;
+uniform float r_out = 0.5;
+uniform float soft = 0.004;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float d = distance(UV, vec2(0.5));
+	float m = smoothstep(r_in - soft, r_in + soft, d) * (1.0 - smoothstep(r_out - soft, r_out + soft, d));
+	COLOR = vec4(c.rgb, c.a * m);
+}
+"""
 
 # 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 0.7) 의 실제 원 반지름 338 · 449 · 560 에 깊이 1 · 2 · 3 을 맞췄다.
 # 최초 5방향 -90 · -18 · 54 · 126 · 198 도는 그림의 외곽 장식 방향과 같다. 각 가지는 ±36도 부채꼴을 하위 잎 개수 비율로 나눴다.
@@ -134,6 +148,10 @@ var _viewport := Panel.new()
 var _world := Control.new()
 var _decor := Control.new()
 var _magic := Sprite2D.new()
+## 깊이 1 · 2 · 3 링 띠 (켜짐 투명도 0 → 1)
+var _bands: Array[Sprite2D] = []
+var _band_on: Array[bool] = [false, false, false]
+var _depth: Dictionary[String, int] = {}
 var _links := Control.new()
 ## 실제 선행 연결선 (뿌리 텍스처 Line2D). 키는 자식 스킬 id
 var _lines: Dictionary[String, Line2D] = {}
@@ -250,7 +268,25 @@ func _build_tree() -> void:
 	_world.add_child(_decor)
 	_magic.texture = _texture(TREE_ART + "skill_tree_magic_circle.png")
 	_magic.scale = Vector2.ONE * MAGIC_SCALE
+	_magic.modulate.a = MAGIC_BASE_ALPHA
 	_decor.add_child(_magic)
+	var ring_shader := Shader.new()
+	ring_shader.code = RING_SHADER
+	var inner := 0.0
+	for k in RING_UV_EDGES.size():
+		var band := Sprite2D.new()
+		band.texture = _magic.texture
+		band.scale = _magic.scale
+		var mat := ShaderMaterial.new()
+		mat.shader = ring_shader
+		mat.set_shader_parameter("r_in", inner)
+		mat.set_shader_parameter("r_out", RING_UV_EDGES[k])
+		band.material = mat
+		band.modulate.a = 0.0
+		_decor.add_child(band)
+		_bands.append(band)
+		inner = RING_UV_EDGES[k]
+	_compute_depth()
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world.add_child(_links)
 	_root_texture = _texture(TREE_ART + "skill_tree_root_texture.png")
@@ -534,6 +570,42 @@ func _link_color(parent_id: String, child_id: String) -> Color:
 
 
 ## 습득한 스킬 비율 (마법진 완성도)
+## 깊이 (루트 0, 1단계 1 · 2단계 2 · 3단계 3) 을 선행 관계에서 계산한다
+func _compute_depth() -> void:
+	for id in _children.get("sp_gain", []):
+		_depth_walk(str(id), 1)
+	_depth["sp_gain"] = 0
+
+
+func _depth_walk(id: String, d: int) -> void:
+	_depth[id] = d
+	for c in _children.get(id, []):
+		_depth_walk(str(c), d + 1)
+
+
+## 깊이 k (1~3) 의 스킬이 모두 최대 레벨이면 그 링이 켜진다
+func _ring_complete(k: int) -> bool:
+	var any := false
+	for s in MetaService.SKILLS:
+		var id := str(s["id"])
+		if _depth.get(id, -1) != k:
+			continue
+		any = true
+		if MetaService.level(id) < (s["costs"] as Array).size():
+			return false
+	return any
+
+
+func _update_rings() -> void:
+	for k in _bands.size():
+		var on := _ring_complete(k + 1)
+		if on == _band_on[k]:
+			continue
+		_band_on[k] = on
+		var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(_bands[k], "modulate:a", 1.0 if on else 0.0, RING_FADE_TIME)
+
+
 func _progress() -> float:
 	var learned := 0
 	for s in MetaService.SKILLS:
@@ -826,7 +898,7 @@ func refresh() -> void:
 		# 미습득: 물음표만 보인다. 최초 습득 순간 실제 아이콘으로 바뀐다
 		node.set_mystery(lv == 0)
 	_update_links()
-	_magic.modulate.a = lerpf(MAGIC_ALPHA_MIN, MAGIC_ALPHA_MAX, _progress())
+	_update_rings()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
 	_fit_text(_reset_button, 18, 336)
