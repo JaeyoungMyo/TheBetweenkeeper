@@ -42,61 +42,57 @@ const BOUNDS_PAD := Vector2(80, 80)
 const NAME_WIDTH := 140.0
 const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
-## 마법진 그림 배율 (2048px 원본 → 월드 단위). 측정한 원 반지름 (약 338 · 449 · 560) 이 방사 깊이 1 · 2 · 3 과 맞도록 0.7
-const MAGIC_SCALE := 0.7
+## 마법진 그림 배율 (1254px 원본 → 월드 단위). 측정한 원 반지름 (약 227 · 362 · 492 px) 이 방사 깊이 1 · 2 · 3 (258 · 412 · 560) 과 맞도록 1.138
+const MAGIC_SCALE := 1.138
 const MAGIC_ALPHA_MIN := 0.25
 const MAGIC_ALPHA_MAX := 0.65
-## 장식 잎 (256px 원본). 완성된 연결선 중간에 작게 둔다
-const LEAF_SCALE := 0.11
-## 잎 위치: 부모 쪽에서 이 비율만큼 간 자리 (노드 아래 이름표와 겹치지 않게)
-const LEAF_T := 0.4
 
 # 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 0.7) 의 실제 원 반지름 338 · 449 · 560 에 깊이 1 · 2 · 3 을 맞췄다.
 # 최초 5방향 -90 · -18 · 54 · 126 · 198 도는 그림의 외곽 장식 방향과 같다. 각 가지는 ±36도 부채꼴을 하위 잎 개수 비율로 나눴다.
 # 이름표 위치 (NAME_SIDE) 는 노드 · 보석 · 다른 이름표와 겹치지 않게 골랐다. 신규 공개 때 이 좌표는 바뀌지 않는다.
 const POS := {
 	"sp_gain": Vector2(0, 0),
-	"speed": Vector2(0, -338),
-	"dash": Vector2(-93.4, -439.2),
+	"speed": Vector2(0, -258),
+	"dash": Vector2(-85.7, -403),
 	"light_step": Vector2(-227.8, -511.6),
 	"swift_delivery": Vector2(0, -560),
-	"reroll_free": Vector2(182.6, -410.2),
-	"bag_skill": Vector2(321.5, -104.4),
-	"sort_master": Vector2(363.2, -263.9),
+	"reroll_free": Vector2(167.6, -376.4),
+	"bag_skill": Vector2(245.4, -79.7),
+	"sort_master": Vector2(333.3, -242.2),
 	"auto_sort": Vector2(453, -329.2),
-	"time_bonus": Vector2(449, 0),
+	"time_bonus": Vector2(412, 0),
 	"boss_time": Vector2(560, 0),
-	"pickup_skill": Vector2(198.7, 273.4),
-	"find_same": Vector2(363.2, 263.9),
+	"pickup_skill": Vector2(151.6, 208.7),
+	"find_same": Vector2(333.3, 242.2),
 	"quest_mark": Vector2(453, 329.2),
-	"shelf_skill": Vector2(138.7, 427),
+	"shelf_skill": Vector2(127.3, 391.8),
 	"slot_skill": Vector2(173, 532.6),
-	"fail_limit": Vector2(-198.7, 273.4),
-	"floor_skill": Vector2(-182.6, 410.2),
+	"fail_limit": Vector2(-151.6, 208.7),
+	"floor_skill": Vector2(-167.6, 376.4),
 	"temp_store": Vector2(-116.4, 547.8),
 	"time_stop": Vector2(-329.2, 453),
-	"guard": Vector2(-388.8, 224.5),
-	"auto_pick": Vector2(-321.5, -104.4),
-	"sell_auto": Vector2(-449, 0),
-	"magic_light": Vector2(-363.2, -263.9),
+	"guard": Vector2(-356.8, 206),
+	"auto_pick": Vector2(-245.4, -79.7),
+	"sell_auto": Vector2(-412, 0),
+	"magic_light": Vector2(-333.3, -242.2),
 	"sleep_time": Vector2(-453, -329.2),
 }
 const NAME_SIDE := {
 	"sp_gain": "below",
 	"speed": "below",
-	"dash": "right",
+	"dash": "below",
 	"light_step": "below",
-	"swift_delivery": "above",
+	"swift_delivery": "below",
 	"reroll_free": "below",
 	"bag_skill": "below",
 	"sort_master": "below",
-	"auto_sort": "above",
+	"auto_sort": "below",
 	"time_bonus": "below",
-	"boss_time": "above",
+	"boss_time": "below",
 	"pickup_skill": "below",
-	"find_same": "above",
+	"find_same": "below",
 	"quest_mark": "below",
-	"shelf_skill": "right",
+	"shelf_skill": "below",
 	"slot_skill": "below",
 	"fail_limit": "below",
 	"floor_skill": "below",
@@ -106,7 +102,7 @@ const NAME_SIDE := {
 	"auto_pick": "below",
 	"sell_auto": "below",
 	"magic_light": "below",
-	"sleep_time": "above",
+	"sleep_time": "below",
 }
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "magic_light": 20, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
@@ -139,9 +135,8 @@ var _world := Control.new()
 var _decor := Control.new()
 var _magic := Sprite2D.new()
 var _links := Control.new()
-## 실제 선행 연결선 (뿌리 텍스처 Line2D) 과 장식 잎. 키는 자식 스킬 id
+## 실제 선행 연결선 (뿌리 텍스처 Line2D). 키는 자식 스킬 id
 var _lines: Dictionary[String, Line2D] = {}
-var _leaves: Dictionary[String, Sprite2D] = {}
 var _root_texture: Texture2D
 var _nodes: Dictionary[String, BookNode] = {}
 var _names: Dictionary[String, Label] = {}
@@ -259,7 +254,6 @@ func _build_tree() -> void:
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world.add_child(_links)
 	_root_texture = _texture(TREE_ART + "skill_tree_root_texture.png")
-	var leaf_texture := _texture(TREE_ART + "skill_tree_leaf.png")
 	for skill in MetaService.SKILLS:
 		var id := str(skill["id"])
 		if skill.get("requires") == null:
@@ -271,12 +265,6 @@ func _build_tree() -> void:
 		line.joint_mode = Line2D.LINE_JOINT_ROUND
 		_links.add_child(line)
 		_lines[id] = line
-		var leaf := Sprite2D.new()
-		leaf.texture = leaf_texture
-		leaf.scale = Vector2.ONE * LEAF_SCALE
-		leaf.visible = false
-		_links.add_child(leaf)
-		_leaves[id] = leaf
 	for skill in MetaService.SKILLS:
 		_add_node(skill)
 	_tween_view(ZOOM_START, _clamped_pos(TREE_RECT.size * 0.5 - POS["sp_gain"] * ZOOM_START, ZOOM_START), false)
@@ -510,8 +498,7 @@ func _dia(id: String) -> float:
 	return 64.0
 
 
-## 실제 선행 연결선: 부모 가장자리 → 자식 가장자리. 뿌리 텍스처 Line2D 로 그리고, 공개 직후에는 부모 쪽에서 자라난다.
-## 장식 잎은 연결선이 다 자란 뒤 중간에 붙인다
+## 실제 선행 연결선: 부모 가장자리 → 자식 가장자리. 뿌리 텍스처 Line2D 로 그리고, 공개 직후에는 부모 쪽에서 자라난다
 func _update_links() -> void:
 	for s in MetaService.SKILLS:
 		var req = s.get("requires")
@@ -519,10 +506,8 @@ func _update_links() -> void:
 			continue
 		var id := str(s["id"])
 		var line: Line2D = _lines[id]
-		var leaf: Sprite2D = _leaves[id]
 		if not _revealed.get(id, false):
 			line.visible = false
-			leaf.visible = false
 			continue
 		var parent := str(req)
 		var a: Vector2 = POS[parent]
@@ -535,10 +520,6 @@ func _update_links() -> void:
 		line.visible = start.distance_to(end) >= 1.0
 		line.points = PackedVector2Array([start, end])
 		line.default_color = _link_color(parent, id)
-		leaf.visible = grow >= 1.0
-		leaf.position = start.lerp(end, LEAF_T)
-		leaf.rotation = dir.angle()
-		leaf.flip_v = int(id.length()) % 2 == 0
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
@@ -710,21 +691,25 @@ func _move(dir: Vector2) -> void:
 	var from: Vector2 = POS[_sel_id]
 	var best := ""
 	var best_score := INF
-	for s in MetaService.SKILLS:
-		var id := str(s["id"])
-		if id == _sel_id or not _revealed.get(id, false):
-			continue
-		var d: Vector2 = (POS[id] as Vector2) - from
-		var along := d.dot(dir)
-		if along <= 0.0:
-			continue
-		var across := absf(d.x * dir.y - d.y * dir.x)
-		if across > along:
-			continue
-		var score := along + across * 2.0
-		if score < best_score:
-			best_score = score
-			best = id
+	# 1차: 그 방향 ±45도 안에서 가장 가까운 공개 스킬. 없으면 2차: 그 방향 반평면 안에서 가장 가까운 스킬 (반대로 가지 않는다)
+	for cone in [true, false]:
+		for s in MetaService.SKILLS:
+			var id := str(s["id"])
+			if id == _sel_id or not _revealed.get(id, false):
+				continue
+			var d: Vector2 = (POS[id] as Vector2) - from
+			var along := d.dot(dir)
+			if along <= 0.0:
+				continue
+			var across := absf(d.x * dir.y - d.y * dir.x)
+			if cone and across > along:
+				continue
+			var score := along + across * 2.0
+			if score < best_score:
+				best_score = score
+				best = id
+		if best != "":
+			break
 	if best != "":
 		_sel_id = best
 		refresh()
