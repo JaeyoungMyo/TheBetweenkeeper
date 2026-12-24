@@ -1188,3 +1188,139 @@ func test_cov12_new_game_button_routes_by_player_history() -> void:
 	_unisolate()
 	for field: String in meta:
 		MetaService.set(field, meta[field])
+
+
+## ---- COVERAGE-IMPROVE-13·14·15: 핵심 플레이 잔여 경로 ----
+
+func test_cov13_dragging_between_shelf_slots_never_loses_or_copies_an_item() -> void:
+	_setup()
+	_front_shelf()
+	room.shelf = shelf
+	var moving := _shelve(ORE, 1)
+	_fill_slot(AXE, 0)
+	expect(room._take_ok(shelf, moving), "precondition: in reach, so only the slot rules decide")
+	var full := _slot_count()
+	var alive := _alive()
+	expect(_drop("shelf:0", "shelf:1", moving)["moved"] == 0, "a full slot refuses the item")
+	expect(moving.state == ItemInstance.State.STORED and moving.slot_index == 1 and _slot_count() == full and _alive() == alive, "it stays where it was")
+	_drop("shelf:1", "shelf:1", moving)
+	expect(moving.slot_index == 1 and shelf.state.slot_items[1] == [moving.instance_id], "dropping on its own slot changes nothing")
+	expect(_drop("shelf:2", "shelf:1", moving)["moved"] == 1, "control: an empty slot takes it")
+	expect(moving.slot_index == 2 and shelf.state.slot_items[1].is_empty() and shelf.state.slot_items[2] == [moving.instance_id] and _slot_count() == full, "moved exactly once")
+	_teardown()
+
+
+func test_cov14_collapse_protections_block_one_drop_each() -> void:
+	for guard in ["skill", "R07"]:
+		_setup()
+		if guard == "skill":
+			MetaService.levels = {"guard": 1}
+		else:
+			EconomyManager.augments = {"R07": 1}
+		for i in 4:
+			_shelve(ORE, i % 3)
+		var stored := _slot_count()
+		DungeonManager.hero_collapsed.emit(1)
+		expect(_slot_count() == stored and stored == 4, "%s: nothing falls the first time" % guard)
+		DungeonManager.hero_collapsed.emit(2)
+		var expected := stored - int(round(stored * MetaService.collapse_drop_ratio()))
+		expect(_slot_count() == expected and expected < stored and _alive() == stored, "%s: the next collapse drops, nothing is lost (%d -> %d)" % [guard, stored, _slot_count()])
+		_teardown()
+
+
+func test_cov14_enter_ends_village_selling_once_and_advances_one_dungeon() -> void:
+	_setup()
+	for i in 6:
+		_spawn(AXE, Vector2(200, 0))
+	var before: int = DungeonManager.flow.dungeon_no
+	ui._open_village()
+	expect(ui.village.state == VillageFlow.State.SELL, "precondition: selling")
+	var finished := [0]
+	ui.village.sell_finished.connect(func(_r: Dictionary) -> void: finished[0] += 1)
+	ui.set_process(true)
+	for i in 3:
+		await tree.process_frame
+	expect(ui.village.state == VillageFlow.State.SELL, "control: selling does not end by itself this soon")
+	await _tap_key(KEY_ENTER)
+	expect(finished[0] == 1 and not ui._village_active and ui.village.state == VillageFlow.State.CLOSED, "Enter ends and closes the sale at once")
+	await _tap_key(KEY_ENTER)
+	await _tap_key(KEY_ENTER)
+	expect(finished[0] == 1, "one result, got %d" % finished[0])
+	expect(not ui._village_active and DungeonManager.flow.dungeon_no == before + 1, "exactly one dungeon later: %d -> %d" % [before, DungeonManager.flow.dungeon_no])
+	ui.set_process(false)
+	_teardown()
+
+
+func test_cov14_dungeon_clear_closes_an_open_shelf_window_before_the_offer() -> void:
+	_setup()
+	_front_shelf()
+	await tree.process_frame
+	await _tap_key(KEY_E)
+	expect(room.inventory_open(), "precondition: shelf window open")
+	EconomyManager.v22_mark_pending(1)
+	DungeonManager.dungeon_completed.emit(1)
+	await tree.process_frame
+	expect(not room.inventory_open() and room.growth._open and tree.paused, "only the offer is open")
+	room.growth.close()
+	_teardown()
+
+
+func test_cov15_space_eats_a_floor_scroll_even_with_a_full_bag() -> void:
+	_setup()
+	ItemManager.bag_size = 1
+	while ItemManager.has_room():
+		_carry(ORE)
+	var bag := ItemManager.carried_ids.duplicate()
+	var scroll := _spawn(load("res://data/items/%s.tres" % ScrollEffects.SCROLL_ITEM_ID))
+	var used := EconomyManager.stat("scroll")
+	await _tap_key(KEY_SPACE)
+	expect(scroll.state == ItemInstance.State.SOLD and EconomyManager.stat("scroll") == used + 1, "read once on the spot")
+	expect(ItemManager.carried_ids == bag, "it never enters the bag")
+	await _tap_key(KEY_SPACE)
+	expect(EconomyManager.stat("scroll") == used + 1, "a second press finds nothing to read")
+	var effect: Dictionary = ScrollEffects.find("sp_random")
+	for i in 8:
+		var sp := EconomyManager.run_sp
+		room.debug_apply_scroll("sp_random")
+		var got := EconomyManager.run_sp - sp
+		expect(got >= int(effect["sp_min"]) and got <= int(effect["sp_max"]), "inspiration pays within its range: %d" % got)
+	_teardown()
+
+
+func test_cov15_skill_keys_respect_locks_and_cooldowns() -> void:
+	_setup()
+	await _tap_key(KEY_4)
+	await _tap_key(KEY_SHIFT)
+	expect(DungeonManager.stop_left == 0.0 and DungeonManager.stop_cd == 0.0 and room.player.dash_wait() == 0.0, "locked skills do nothing")
+	MetaService.levels = {"time_stop": 1, "dash": 1}
+	await _tap_key(KEY_4)
+	expect(DungeonManager.stop_left > 0.0 and DungeonManager.stop_cd > 0.0, "key 4 stops time")
+	DungeonManager.stop_left = 1.0
+	await _tap_key(KEY_4)
+	expect(DungeonManager.stop_left == 1.0, "pressing again does not restart the stop")
+	DungeonManager.stop_left = 0.0
+	await _tap_key(KEY_4)
+	expect(DungeonManager.stop_left == 0.0, "still cooling down")
+	await _tap_key(KEY_SHIFT)
+	var wait: float = room.player.dash_wait()
+	expect(wait > 0.0, "Shift dashes")
+	await tree.create_timer(0.4).timeout
+	await _tap_key(KEY_SHIFT)
+	expect(room.player.dash_wait() < wait, "a press during cooldown does not restart it: %f / %f" % [room.player.dash_wait(), wait])
+	_teardown()
+
+
+func test_cov15_restoring_an_expanded_shelf_keeps_every_item() -> void:
+	_setup()
+	var slots := shelf.state.slot_count
+	expect(room.add_slot_next() and shelf.state.slot_count == slots + 1, "precondition: one extra slot")
+	var first := _shelve(ORE, 0)
+	var extra := _shelve(AXE, slots)
+	var layout: Array = room._capture_shelves()
+	room.restore_layout(layout)
+	await tree.process_frame
+	var st: FacilityState = room.shelves[0].state
+	expect(st.slot_count == slots + 1, "the extra slot comes back: %d" % st.slot_count)
+	expect(st.slot_items[0] == [first.instance_id] and st.slot_items[slots] == [extra.instance_id], "items are in the same slots")
+	expect(room.views.has(extra.instance_id) and _alive() == 2, "nothing lost or copied")
+	_teardown()

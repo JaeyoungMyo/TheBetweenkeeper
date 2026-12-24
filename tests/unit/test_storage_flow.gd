@@ -93,3 +93,18 @@ func _incoming(id: int, w: int, pos: Vector2) -> ItemInstance:
 	var item := ItemInstance.new(id, _data(w), 1)
 	item.world_position = pos
 	return item
+
+
+## ---- COVERAGE-IMPROVE-13 P03: 이미 선반에 있는 물건은 다시 넣을 수 없다 (복제 방지) ----
+
+func test_cov13_a_stored_item_cannot_be_placed_a_second_time() -> void:
+	var mgr = load("res://autoload/item_manager.gd").new()
+	var item = mgr.create_item(_data(2), 1)
+	expect(mgr.try_pick_up(item, Vector2.ZERO), "precondition: carried")
+	var fs := FacilityState.new("shelf_basic", 3)
+	expect(mgr.place_carried(item.instance_id, fs, 0)["ok"], "precondition: stored")
+	var again: Dictionary = mgr.place_carried(item.instance_id, fs, 1)
+	expect(not again["ok"] and again["reason"] == "not_carried", "a second place is refused: %s" % str(again))
+	expect(not mgr.floor_into(item, fs, 2), "the automatic placement path refuses it too")
+	expect(fs.total_items() == 1 and item.state == ItemInstance.State.STORED and item.slot_index == 0, "one copy, same slot")
+	mgr.free()
