@@ -661,3 +661,48 @@ func test_r05_m06_search_reaches_with_the_current_pickup_range() -> void:
 	expect(ItemManager.carried_ids.has(it.instance_id), "current range 48 px reaches 30 px")
 	MagicService.clear()
 	_teardown()
+
+
+# ---- R01 최소 보완 (BALANCE-POLICY-01-AUDIT-STEP04): C04 조건부 줍기 거리와 M06 실제 경로 · 낙하 대기 전이 ----
+
+func test_step04_m06_applies_c04_per_candidate_only_to_the_kind_being_carried() -> void:
+	_setup()
+	MagicService.clear()
+	EconomyManager.v22_mode = true
+	EconomyManager.augments = {"C04": 1, "M06": 1}
+	ItemManager.carried_ids.clear()
+	_r01_carry_n(0)
+	var held: ItemInstance = ItemManager.create_item(ORE, 0)  # 보자기에 든 구리 광석 → 같은 종류 C04 대상
+	held.state = ItemInstance.State.CARRIED
+	ItemManager.carried_ids.append(held.instance_id)
+	EconomyManager.v22_path = [[0.0, Vector2(300.0, 300.0)]]
+	var same: ItemInstance = room.add_item(ORE, Vector2(300.0, 300.0))
+	same.world_position = Vector2(330.0, 300.0)  # 경로 점에서 30 px (C04 적용 시 48 px 도달)
+	var other: ItemInstance = room.add_item(AXE, Vector2(300.0, 300.0))
+	other.world_position = Vector2(300.0, 330.0)  # 30 px (C04 미적용 시 24 px 미도달)
+	ItemManager.action_source = "direct"
+	room._v22_m06_extra()
+	expect(ItemManager.carried_ids.has(same.instance_id), "same kind: C04 doubles the reach to 48 px and M06 takes it")
+	expect(not ItemManager.carried_ids.has(other.instance_id), "other kind: no C04 bonus, 30 px is out of the 24 px reach")
+	ItemManager.action_source = "auto"
+	var auto_item: ItemInstance = room.add_item(ORE, Vector2(300.0, 300.0))
+	auto_item.world_position = Vector2(330.0, 300.0)
+	room._v22_m06_extra()
+	expect(not ItemManager.carried_ids.has(auto_item.instance_id), "auto pick context: C04 is not applied, same as before")
+	ItemManager.action_source = "direct"
+	ItemManager.carried_ids.clear()
+	_teardown()
+
+
+func test_step04_bag_trim_is_idempotent_and_leaves_no_pending_state_after_success() -> void:
+	_setup()
+	ItemManager.bag_size = 15
+	ItemManager.carried_ids.clear()
+	_r01_carry_n(17)
+	ItemManager.bag_trim_pending = true
+	var pos: Vector2 = room.player.global_position
+	expect(ItemManager.apply_pending_bag_trim(pos) == 2, "17 over 15 drops 2 on the pending pass")
+	expect(not ItemManager.bag_trim_pending, "successful pass clears the pending state")
+	expect(ItemManager.apply_pending_bag_trim(pos) == 0, "no pending state means no second drop")
+	expect(ItemManager.carried_ids.size() == 15, "bag ends at normal capacity 15")
+	_teardown()

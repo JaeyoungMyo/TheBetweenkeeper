@@ -2019,15 +2019,17 @@ func _v22_m06_extra() -> void:
 	if pts.is_empty():
 		return
 	var cands: Array = []
+	# 조건부 줍기 배율 (C04) 은 이 M06 을 일으킨 줍기가 직접 줍기일 때만 적용한다. 선정과 실제 줍기가 같은 배율을 쓴다 (R02-P02)
+	var trigger_direct := ItemManager.action_source == "direct"
 	for v: ItemView in views.values():
 		var it: ItemInstance = v.item
 		if it.state != ItemInstance.State.INCOMING or it.data.item_id == ScrollEffects.SCROLL_ITEM_ID or DungeonManager.is_protected(it):
 			continue
-		# DEC-08: 검색 반경은 현재 적용 중인 줍기 범위 (직접 줍기 조건부 배율 C04 포함)
-		var reach := StorageService.pickup_range(EconomyManager.v22_item_pick_mul(it) if ItemManager.action_source == "direct" else 1.0)
+		var kind_mul := EconomyManager.v22_item_pick_mul(it) if trigger_direct else 1.0
+		var reach := StorageService.pickup_range(kind_mul)  # DEC-08: 현재 적용 중인 줍기 범위
 		for i in pts.size():
 			if it.world_position.distance_to(pts[i]) <= reach:
-				cands.append([i, it])
+				cands.append([i, it, kind_mul])
 				break
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var n := 0
@@ -2035,7 +2037,7 @@ func _v22_m06_extra() -> void:
 	for c in cands:
 		if n >= 5 or not ItemManager.has_room():
 			break
-		if ItemManager.try_pick_up(c[1], pts[c[0]]):
+		if ItemManager.try_pick_up(c[1], pts[c[0]], c[2]):
 			n += 1
 	_v22_aux_end(prev)
 
