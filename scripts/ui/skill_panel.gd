@@ -40,10 +40,8 @@ const BOUNDS_PAD := Vector2(80, 80)
 const NAME_WIDTH := 140.0
 const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
-## 마법진 반지름 (방사 깊이 1 · 2 · 3) 과 장식 뿌리 휨 정도
+## 마법진 반지름 (방사 깊이 1 · 2 · 3)
 const RING_RADII := [165.0, 310.0, 460.0]
-const ROOT_BEND := 36.0
-const ROOT_SAMPLES := 24
 
 # 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 방사 깊이 165 · 310 · 460, 최초 5방향 -90 · -18 · 54 · 126 · 198 도.
 # 각 가지는 ±36도 부채꼴을 실제 하위 잎 개수 비율로 나눠 각도를 정했다. 신규 공개 때 이 좌표는 바뀌지 않는다.
@@ -431,7 +429,7 @@ func _dia(id: String) -> float:
 	return 64.0
 
 
-## 마법진 · 장식 뿌리. 실제 선행 연결선과 달리 번진 금빛 곡선이고, 배우는 양에 따라 천천히 완성된다
+## 마법진 장식. 배우는 양에 따라 천천히 완성된다 (연결선과 겹치지 않게 뿌리 장식은 두지 않는다)
 func _draw_decor() -> void:
 	var progress := _progress()
 	_decor.draw_circle(Vector2.ZERO, 150.0, Color(0.55, 0.32, 0.8, 0.10))
@@ -443,25 +441,6 @@ func _draw_decor() -> void:
 		var a := TAU * i / 24.0
 		var dir := Vector2(cos(a), sin(a))
 		_decor.draw_line(dir * 484.0, dir * 496.0, Color(GOLD, 0.35 * progress), 1.5, true)
-	for id in _children.get("sp_gain", []):
-		if not _revealed.get(id, false):
-			continue
-		var grow: float = _grow.get(id, 1.0)
-		var pts := _root_points(POS[id], grow)
-		if pts.size() < 2:
-			continue
-		_decor.draw_polyline(pts, Color(1.0, 0.84, 0.45, 0.16), 7.0, true)
-		_decor.draw_polyline(pts, Color(1.0, 0.92, 0.62, 0.55), 1.6, true)
-
-
-## 뿌리 곡선 (원점 → 1단계 노드, 한쪽으로 휜 2차 베지어). grow 만큼만 그린다
-func _root_points(to: Vector2, grow: float) -> PackedVector2Array:
-	var control := to * 0.5 + Vector2(-to.y, to.x).normalized() * ROOT_BEND
-	var pts := PackedVector2Array()
-	for i in ROOT_SAMPLES + 1:
-		var t := grow * float(i) / ROOT_SAMPLES
-		pts.append((1.0 - t) * (1.0 - t) * Vector2.ZERO + 2.0 * (1.0 - t) * t * control + t * t * to)
-	return pts
 
 
 ## 연결선: 부모 가장자리 → 자식 가장자리. 공개된 자식만 그리고, 공개 직후에는 부모 쪽에서 자라난다
