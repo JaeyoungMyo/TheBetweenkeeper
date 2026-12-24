@@ -6,7 +6,7 @@ M04,바람의 주머니,이동,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVE
 M05,황금 동선,이동,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/m05.png,f892efd1,2026-12-24,"대표 승인 (최종 무문자 이미지 · 활용 팁 A안). 구현 f892efd1, 공식 검증 후 master 병합으로 DONE"
 M06,질풍가도,이동,전설,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/m06.png,ed6ec447,2026-12-24,"대표 승인 (최초 생성 무문자 이미지 · 활용 팁 B안). 구현 ed6ec447, 공식 검증 후 master 병합으로 DONE"
 M07,공간 도약,이동,전설,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/m07.png,d4ed4cd3,2026-12-24,"대표 승인 (마지막 수정 이미지 · 활용 팁 B안). 구현 f407326b, R01 주의 문구 수정 d4ed4cd3. 공식 검증 후 master 병합으로 DONE"
-C01,끼워 담기,운반,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,IN_PROGRESS,assets/art/ui/augment/guide/c01.png,,2026-12-24,"대표 승인 (최초 생성 무문자 이미지 · 활용 팁 C안). 구현 커밋 완료, 공식 검증 · master 병합 후 DONE"
+C01,끼워 담기,운반,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/c01.png,cb7237c7,2026-12-24,"대표 승인 (최초 생성 무문자 이미지 · 활용 팁 C안). 구현 cb7237c7, 공식 검증 후 master 병합으로 DONE"
 C02,만차 출발,운반,일반,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 C03,마지막 한 짐,운반,일반,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 C04,묶음 배송,운반,희귀,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
