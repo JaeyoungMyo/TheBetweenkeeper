@@ -2,9 +2,9 @@
 
 ## 0.44.26 PC 실기 검수 반영 (2026-12-25, PC-QA-BATCH-03)
 
-- 서체 (Q05): 배포 빌드 서체 누락 수정 (`autoload/font_service.gd`, 임포트 리소스 재시도). 수정 전 FAIL 재현 → 수정 후 경고 소멸. 자동: `TEST_ONLY=font_service` 3건 PASS. 판정: 대표 직접 확인 (RQA-0014 PASS)
-- 프롤로그 (F2 · F3 · 로고): 게시문 뒤 어두운 판 제거, 계약서 -3도 기울기, 마지막 로고 구간 제거 (8구간 · 27.1초). 자동: `test_prologue_player.gd` 37건 PASS (구간 수 · 총 길이 · 재생 순서 기대값을 새 타임라인에 맞춤). 판정: 대표 캡처 확인 (RQA-0089 PARTIAL, 가독성 판정 대기)
-- 검수 인프라: 격리 래퍼 bash 경로 Windows 분기 (`tools/isolation_lib.sh`, 대표 승인 2026-12-25). 자동: 프롤로그 테스트 20건 격리 실행 PASS (ISOLATION_FAIL 해소). Linux 경로는 이 PC에서 미실행 → 공식 `verify_all.sh` 로 확인 필요
+- 서체 (Q05): 배포 빌드 서체 누락 수정 (`autoload/font_service.gd`, 임포트 리소스 재시도). 수정 전 FAIL 재현 → 수정 후 경고 소멸. 자동: `TEST_ONLY=font_service` 3건 PASS. 메뉴 글자는 대표가 정상으로 확인. 설정 · 게임 화면 글자는 배포 빌드에서 개별 미확인
+- 프롤로그 (F2 · F3 · 로고): 게시문 뒤 어두운 판 제거, 계약서 -3도 기울기, 마지막 로고 구간 제거 (8구간 · 27.1초). 자동: `TEST_ONLY=prologue` 37건 PASS (구간 수 · 총 길이 · 재생 순서 기대값을 새 타임라인에 맞춤). 판정: 대표 캡처 확인 (RQA-0089 PARTIAL, 가독성 판정 대기)
+- 검수 인프라: 격리 래퍼 bash 경로 Windows 분기 (`tools/isolation_lib.sh`, 대표 승인 2026-12-25). 자동: 프롤로그 테스트 20건 격리 실행 PASS (ISOLATION_FAIL 해소). Windows 에서 공식 `verify_all.sh` 전체 통과 (검증 SHA `8f60730f`). Linux 에서는 이 변경 뒤 미실행
 - 아이템 표시 (ITEM-ASSET-01, 화면 기준): 바닥 아이템 · 긴급 요청 UI · 보자기 · 선반 칸 아이템 표시 캡처 확인. 던전별 신규 아이템 표시 미확인. IA6-01~06 판정 변경 없음
 - 설정 (RQA-0024 PARTIAL): 전체 화면 정상, 창 모드 1920×1080 적용 확인. VSync · FPS 미확인
 - 엔딩 (F1 · Q03): N00 특별편 이미지에 예전 가이드 캐릭터 잔존 (수정 필요, 아트 대기). 엔딩 항목별 판정 미기록
