@@ -88,3 +88,32 @@ func test_tab_reaches_skip_and_enter_skips_once() -> void:
 	room.free()
 	save.clear_tutorial_done()
 	save.settings_path = original
+
+
+## ---- COVERAGE-IMPROVE-19: Shift+Tab · 반복 Tab ----
+
+func test_cov19_shift_tab_and_repeated_tab_never_skip_by_themselves() -> void:
+	var save = _save()
+	var original: String = save.settings_path
+	save.settings_path = "user://test_tutorial_skip_cov19.cfg"
+	save.clear_tutorial_done()
+	var vp := tree.root.get_viewport()
+	var tab := func(shift: bool) -> void:
+		for pressed in [true, false]:
+			var ev := _key(KEY_TAB, pressed)
+			ev.shift_pressed = shift
+			vp.push_input(ev)
+	var room = await _room("res://scenes/game/game.tscn")
+	tab.call(true)
+	expect(vp.gui_get_focus_owner() == room._skip_button, "Shift+Tab without focus reaches skip")
+	for shift in [false, true, false, false]:
+		tab.call(shift)
+	expect(not room.completed and not save.tutorial_done_saved(), "moving focus never skips")
+	room.free()
+	var manual = await _room("")
+	tab.call(false)
+	tab.call(true)
+	expect(vp.gui_get_focus_owner() != manual._skip_button and not manual.completed, "the hidden button of the menu tutorial is never focused")
+	manual.free()
+	save.clear_tutorial_done()
+	save.settings_path = original

@@ -1504,3 +1504,150 @@ func test_cov16_a_new_shelf_never_traps_the_keeper_or_a_floor_item() -> void:
 	await _key_event(KEY_S, false)
 	expect(room.player.position.y > from.y, "and the keeper can walk away")
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-17 · 18 · 20 ----
+
+func _meta_snapshot() -> Dictionary:
+	var out := {}
+	for k in ["points", "sp_residual", "banked_runs", "rebirths", "codex_endings", "ending_fragments"]:
+		var v = MetaService.get(k)
+		out[k] = v.duplicate() if v is Array else v
+	return out
+
+
+func _meta_restore(snap: Dictionary) -> void:
+	for k in snap:
+		MetaService.set(k, snap[k])
+
+
+func test_cov17_a_drag_in_progress_is_cancelled_when_the_run_ends() -> void:
+	for outcome in ["gameover", "clear"]:
+		await _input_setup()
+		var meta := _meta_snapshot()
+		var previous := tree.current_scene
+		tree.current_scene = room
+		var item := _carry(AXE)
+		room.open_inventory()
+		await tree.process_frame
+		await tree.process_frame
+		var from := room.inventory.bag_slot(0).get_global_rect().get_center()
+		var to := room.inventory.bag_slot(2).get_global_rect().get_center()
+		_move_to(from)
+		_button(MOUSE_BUTTON_LEFT, from, true)
+		for at in [from + Vector2(20, 0), to]:
+			_move_to(at, MOUSE_BUTTON_MASK_LEFT, at - from)
+			await tree.process_frame
+		expect(tree.root.gui_is_dragging(), "%s precondition: a real drag is in progress" % outcome)
+		if outcome == "gameover":  # 실제 판정: 바닥 한도 초과
+			for i in DungeonManager.floor_limit() + 1:
+				_spawn(ORE, Vector2(i % 10 * 6, 40))
+			DungeonManager._process(0.01)
+		else:  # 실제 판정: 마지막 던전의 마지막 전투 종료
+			DungeonManager.flow.dungeon_no = DungeonManager.LAST_DUNGEON
+			DungeonManager.flow.state = DungeonFlow.State.IN_BATTLE
+			DungeonManager.flow.battle_index = DungeonManager.flow.battle_total
+			DungeonManager.finish_battle()
+		expect(not tree.root.gui_is_dragging(), "%s: the drag is cancelled at once, with the button still held" % outcome)
+		expect(item.state == ItemInstance.State.CARRIED and ItemManager.carried_ids == [item.instance_id], "%s: the item is not moved or copied" % outcome)
+		for i in 5:
+			await tree.process_frame
+		expect(_scene_path() == "res://scenes/ending/ending.tscn", "%s: the ending opens, got %s" % [outcome, _scene_path()])
+		_button(MOUSE_BUTTON_LEFT, to, false)
+		await tree.process_frame
+		expect(item.state == ItemInstance.State.CARRIED and not tree.root.gui_is_dragging(), "%s: letting go afterwards changes nothing" % outcome)
+		# 전환 뒤 정상 조작: 키로 엔딩을 넘겨 메뉴로, 마우스로 설정 창을 연다
+		await tree.create_timer(0.7).timeout
+		for i in 40:
+			if _scene_path() == MENU:
+				break
+			await _tap_key(KEY_ENTER)
+		expect(_scene_path() == MENU, "%s: back to the menu, got %s" % [outcome, _scene_path()])
+		if _scene_path() == MENU:
+			await tree.create_timer(0.6).timeout
+			var menu = tree.current_scene
+			var button := menu.find_child("SettingsButton", true, false) as Button
+			_click_at(MOUSE_BUTTON_LEFT, _ui_at(button))
+			await tree.process_frame
+			await tree.process_frame
+			expect(menu._settings != null and menu._settings.visible, "%s: a click works in the next scene" % outcome)
+		_drop_current_scene()
+		tree.current_scene = previous
+		if is_instance_valid(room):
+			room.free()
+		load("res://scripts/ui/main_menu.gd").guard_next_entry = false
+		EndingPlayback.request = {}
+		DungeonManager.set_process(true)
+		DungeonManager.reset_run()
+		ItemManager.reset_run()
+		EconomyManager.reset_run()
+		_meta_restore(meta)
+		_unisolate()
+
+
+func test_cov18_a_refused_shelf_delivery_keeps_the_item_where_it_was() -> void:
+	_setup()
+	var first := _shelve(AXE)
+	var second := _shelve(AXE)
+	var other := _shelve(ORE, 1)
+	_quest(AXE)
+	var sp := EconomyManager.run_sp
+	var alive := _alive()
+	var slots := func() -> Array: return shelf.state.slot_items.duplicate(true)
+	var before: Array = slots.call()
+
+	expect(not ui._deliver_stored(other, shelf), "an unrequested kind is refused")
+	DungeonManager.flow.state = DungeonFlow.State.GAME_OVER
+	expect(not ui._deliver_stored(first, shelf), "nothing is delivered after game over")
+	DungeonManager.flow.state = DungeonFlow.State.READY
+	if room.shelves.size() > 1:
+		expect(not ui._deliver_stored(first, room.shelves[1]), "a shelf that does not hold it refuses")
+	expect(slots.call() == before and first.state == ItemInstance.State.STORED and other.state == ItemInstance.State.STORED, "refusals move nothing")
+	expect(DungeonManager.delivery.items.is_empty() and EconomyManager.run_sp == sp and _alive() == alive, "and pay nothing")
+
+	expect(ui._deliver_stored(first, shelf), "the requested one is sent")
+	expect(not ui._deliver_stored(first, shelf), "the same one is not sent twice")
+	expect(not ui._deliver_stored(second, shelf), "a finished request takes no more")
+	expect(first.state == ItemInstance.State.SOLD and second.state == ItemInstance.State.STORED, "one left the shelf, one stayed")
+	expect(EconomyManager.run_sp == sp + 3 and shelf.state.total_items() == 2, "paid once")
+	_teardown()
+
+
+func test_cov20_the_codex_opened_in_game_cannot_start_a_replay() -> void:
+	await _input_setup()
+	var saved_codex: Array = MetaService.codex_endings
+	MetaService.codex_endings = ["N00", "T00"]
+	var item := _carry(AXE)
+	var pause = room.get_node("PauseMenu")
+	await _tap_key(KEY_ESCAPE)
+	var open: Button = null
+	for b: Button in pause.find_children("*", "Button", true, false):
+		if b.text == "도감":
+			open = b
+	_click_at(MOUSE_BUTTON_LEFT, _ui_at(open))
+	await tree.process_frame
+	await tree.process_frame
+	var codex: CodexPanel = pause._codex
+	expect(codex != null and codex.visible and tree.paused, "precondition: the codex is open over the paused game")
+	var scene := _scene_path()
+	for key in ["prologue", "N00"]:
+		codex.open_at(CodexPanel.STORY_TAB, 0)
+		var index := -1
+		for i in codex._entries.size():
+			var e: Dictionary = codex._entries[i]
+			if str(e.get("kind", "")) == key or str(e.get("id", "")) == key:
+				index = i
+		codex.open_at(CodexPanel.STORY_TAB, index)
+		await tree.process_frame
+		await tree.process_frame
+		expect(codex._replay_btn.visible and codex._replay_btn.disabled, "%s: replay is shown but disabled" % key)
+		_click_at(MOUSE_BUTTON_LEFT, _ui_at(codex._replay_btn))
+		await tree.process_frame
+		await _tap_key(KEY_ENTER)
+		codex._on_replay(false)  # 버튼을 거치지 않아도 막힌다
+		for i in 3:
+			await tree.process_frame
+		expect(not codex._playing and _scene_path() == scene and EndingPlayback.request.is_empty(), "%s: nothing starts" % key)
+	expect(codex.visible and tree.paused and ItemManager.carried_ids == [item.instance_id], "the run is untouched")
+	MetaService.codex_endings = saved_codex
+	_teardown()

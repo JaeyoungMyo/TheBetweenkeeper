@@ -459,3 +459,25 @@ func test_cov11_skip_and_focus_leave_nothing_behind_for_the_next_offer() -> void
 	expect(pause._overlay.visible, "control: Esc opens the pause menu once no offer is open")
 	pause.toggle()
 	_close_v22_room(room)
+
+
+## ---- COVERAGE-IMPROVE-20: Tab 으로 버튼에 갔다가 방향키로 카드로 돌아온 뒤의 Enter ----
+
+func test_cov20_enter_after_tab_then_arrow_picks_the_card_not_reroll() -> void:
+	var room := await _v22_room()
+	var growth := room.growth
+	var calls := [0]
+	EconomyManager.run_sp = 50
+	await _open_offer(room, 1, func() -> void: calls[0] += 1)
+	var ids: Array = EconomyManager.v22.offer_ids.duplicate()
+	await _key(KEY_TAB)
+	var owner := tree.root.gui_get_focus_owner()
+	expect(owner != null and str(owner.name) == "reroll-button", "precondition: Tab focuses reroll")
+	var before: int = growth._sel
+	await _key(KEY_RIGHT)
+	expect(tree.root.gui_get_focus_owner() == null and growth._sel == posmod(before + 1, ids.size()), "the arrow returns to the cards")
+	var chosen: String = ids[growth._sel]
+	await _key(KEY_ENTER)
+	expect(EconomyManager.v22.rerolls_used == 0, "no reroll happened")
+	expect(EconomyManager.augments.keys() == [chosen] and not growth._open and calls[0] == 1, "the highlighted card is taken: %s" % str(EconomyManager.augments))
+	_close_v22_room(room)
