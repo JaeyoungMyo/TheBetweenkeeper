@@ -48,10 +48,11 @@ const BOUNDS_PAD := Vector2(80, 80)
 const LINK_END_GAP := 4.0
 ## 마법진 그림 배율 (1254px 원본 → 월드 단위). 측정한 원 반지름 (약 227 · 362 · 492 px) 이 방사 깊이 1 · 2 · 3 (258 · 412 · 560) 과 맞도록 1.138
 const MAGIC_SCALE := 1.138
-## 마법진: 바탕은 흐리게 두고, 깊이별 링 띠 (반지름 0~0.241 · 0.241~0.3525 · 0.3525~0.5, UV 기준) 를 링이 다 찍히면 켠다
+## 마법진: 바탕은 흐리게 두고, 깊이 0 (중앙) · 1 · 2 · 3 띠를 해당 깊이 스킬이 모두 최대 레벨이면 켠다 (중앙 띠는 Depth 1 과 겹치지 않는다)
 const MAGIC_BASE_ALPHA := 0.25
 const RING_FADE_TIME := 0.4
-const RING_UV_EDGES := [0.241, 0.3525, 0.5]
+## 점등 띠 바깥 경계 (UV): 중앙 Depth 0 (안쪽 링 ~84px 까지), Depth 1 (~302px 까지), Depth 2, Depth 3
+const RING_UV_EDGES := [0.0695, 0.241, 0.3525, 0.5]
 const RING_SHADER := """
 shader_type canvas_item;
 uniform float r_in = 0.0;
@@ -127,7 +128,7 @@ var _decor := Control.new()
 var _magic := Sprite2D.new()
 ## 깊이 1 · 2 · 3 링 띠 (켜짐 투명도 0 → 1)
 var _bands: Array[Sprite2D] = []
-var _band_on: Array[bool] = [false, false, false]
+var _band_on: Array[bool] = [false, false, false, false]
 var _depth: Dictionary[String, int] = {}
 var _links := Control.new()
 ## 실제 선행 연결선 (뿌리 텍스처 Line2D). 키는 자식 스킬 id
@@ -577,7 +578,7 @@ func _ring_complete(k: int) -> bool:
 
 func _update_rings() -> void:
 	for k in _bands.size():
-		var on := _ring_complete(k + 1)
+		var on := _ring_complete(k)
 		if on == _band_on[k]:
 			continue
 		_band_on[k] = on

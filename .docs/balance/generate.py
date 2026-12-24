@@ -12,6 +12,7 @@
   - 아이템 분류:                     data/items/*.tres
   - 선반 칸 한도 (개수):              scripts/storage/slot_rules.gd (SLOT_ITEM_LIMIT)
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -234,6 +235,12 @@ def skill_positions() -> dict:
             for m in re.finditer(r'"(\w+)": Vector2\((-?[\d.]+), (-?[\d.]+)\)', block)}
 
 
+def tree_asset_hashes() -> dict:
+    """스킬 트리 그림 (art/ui/skill/tree) 의 SHA-256. 실제 파일에서 계산한다 (손으로 쓰지 않는다)"""
+    folder = ROOT / "assets/art/ui/skill/tree"
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.glob("*.png"))}
+
+
 def gen_skill_tree():
     """스킬 트리 (방사형) 를 JSON 으로 만든다. 원본은 data/skills/skills.json 의 requires 와 scripts/ui/skill_panel.gd 의 POS."""
     skills = load("data/skills/skills.json")["skills"]
@@ -256,6 +263,7 @@ def gen_skill_tree():
         "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 루트는 획득 SP 증가 하나이고, 모든 스킬이 선행 관계로 이어진다. 선행을 습득하면 직계 하위가 공개된다.",
         "nodes": nodes,
         "total_max_levels": sum(n["max_level"] for n in nodes),
+        "assets": tree_asset_hashes(),
     }
     return json.dumps(tree, ensure_ascii=False, indent=2) + "\n"
 

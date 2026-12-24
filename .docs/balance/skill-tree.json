@@ -6,8 +6,8 @@
       "id": "auto_pick",
       "name": "자동 줍기",
       "pos": [
-        -156.9,
-        -51.0
+        -238.7,
+        -77.6
       ],
       "max_level": 3,
       "costs": [
@@ -23,8 +23,8 @@
       "id": "auto_sort",
       "name": "자동 정리",
       "pos": [
-        372.1,
-        -270.4
+        461.1,
+        -335.0
       ],
       "max_level": 3,
       "costs": [
@@ -40,8 +40,8 @@
       "id": "bag_skill",
       "name": "가방 확장",
       "pos": [
-        156.9,
-        -51.0
+        238.7,
+        -77.6
       ],
       "max_level": 3,
       "costs": [
@@ -57,7 +57,7 @@
       "id": "boss_time",
       "name": "보스 요청 시간 증가",
       "pos": [
-        460.0,
+        570.0,
         0.0
       ],
       "max_level": 3,
@@ -74,8 +74,8 @@
       "id": "dash",
       "name": "대시 (Shift)",
       "pos": [
-        -64.5,
-        -303.2
+        -90.9,
+        -427.5
       ],
       "max_level": 2,
       "costs": [
@@ -90,8 +90,8 @@
       "id": "fail_limit",
       "name": "쓰러짐 피해 감소",
       "pos": [
-        -97.0,
-        133.5
+        -147.5,
+        203.1
       ],
       "max_level": 3,
       "costs": [
@@ -107,8 +107,8 @@
       "id": "find_same",
       "name": "같은 아이템 찾기 (1)",
       "pos": [
-        250.8,
-        182.2
+        353.5,
+        256.9
       ],
       "max_level": 3,
       "costs": [
@@ -124,8 +124,8 @@
       "id": "floor_skill",
       "name": "게임오버 완화",
       "pos": [
-        -126.1,
-        283.2
+        -177.7,
+        399.2
       ],
       "max_level": 3,
       "costs": [
@@ -141,8 +141,8 @@
       "id": "guard",
       "name": "기적의 보호막",
       "pos": [
-        -268.5,
-        155.0
+        -378.5,
+        218.5
       ],
       "max_level": 1,
       "costs": [
@@ -156,8 +156,8 @@
       "id": "light_step",
       "name": "경쾌한 발걸음",
       "pos": [
-        -187.1,
-        -420.2
+        -231.8,
+        -520.7
       ],
       "max_level": 2,
       "costs": [
@@ -172,8 +172,8 @@
       "id": "magic_light",
       "name": "마력 조명",
       "pos": [
-        -250.8,
-        -182.2
+        -353.5,
+        -256.9
       ],
       "max_level": 5,
       "costs": [
@@ -191,8 +191,8 @@
       "id": "pickup_skill",
       "name": "줍기 범위",
       "pos": [
-        97.0,
-        133.5
+        147.5,
+        203.1
       ],
       "max_level": 4,
       "costs": [
@@ -209,8 +209,8 @@
       "id": "quest_mark",
       "name": "요청 물건 표시",
       "pos": [
-        372.1,
-        270.4
+        461.1,
+        335.0
       ],
       "max_level": 1,
       "costs": [
@@ -224,8 +224,8 @@
       "id": "reroll_free",
       "name": "리롤 무료",
       "pos": [
-        126.1,
-        -283.2
+        177.7,
+        -399.2
       ],
       "max_level": 3,
       "costs": [
@@ -241,7 +241,7 @@
       "id": "sell_auto",
       "name": "판매 자동화",
       "pos": [
-        -310.0,
+        -437.0,
         0.0
       ],
       "max_level": 3,
@@ -258,8 +258,8 @@
       "id": "shelf_skill",
       "name": "선반 추가",
       "pos": [
-        95.8,
-        294.8
+        135.0,
+        415.6
       ],
       "max_level": 3,
       "costs": [
@@ -275,8 +275,8 @@
       "id": "sleep_time",
       "name": "수면 시간 증가",
       "pos": [
-        -372.1,
-        -270.4
+        -461.1,
+        -335.0
       ],
       "max_level": 3,
       "costs": [
@@ -292,8 +292,8 @@
       "id": "slot_skill",
       "name": "선반 칸 추가",
       "pos": [
-        142.1,
-        437.5
+        176.1,
+        542.1
       ],
       "max_level": 3,
       "costs": [
@@ -309,8 +309,8 @@
       "id": "sort_master",
       "name": "정리의 달인",
       "pos": [
-        250.8,
-        -182.2
+        353.5,
+        -256.9
       ],
       "max_level": 3,
       "costs": [
@@ -344,7 +344,7 @@
       "name": "이동 속도",
       "pos": [
         0.0,
-        -165.0
+        -251.0
       ],
       "max_level": 3,
       "costs": [
@@ -361,7 +361,7 @@
       "name": "신속한 배달",
       "pos": [
         0.0,
-        -460.0
+        -570.0
       ],
       "max_level": 3,
       "costs": [
@@ -377,8 +377,8 @@
       "id": "temp_store",
       "name": "임시 보관함",
       "pos": [
-        -95.6,
-        449.9
+        -118.5,
+        557.5
       ],
       "max_level": 3,
       "costs": [
@@ -394,7 +394,7 @@
       "id": "time_bonus",
       "name": "요청 제한시간 증가",
       "pos": [
-        310.0,
+        437.0,
         0.0
       ],
       "max_level": 3,
@@ -411,8 +411,8 @@
       "id": "time_stop",
       "name": "시간 정지",
       "pos": [
-        -270.4,
-        372.1
+        -335.0,
+        461.1
       ],
       "max_level": 3,
       "costs": [
@@ -425,5 +425,10 @@
       "requires_level": 1
     }
   ],
-  "total_max_levels": 72
+  "total_max_levels": 72,
+  "assets": {
+    "skill_tree_background.png": "c25e0cd4c27d813f02595bdf29f213ff02f4d71fbe200a084381f76f3ee2af04",
+    "skill_tree_magic_circle.png": "b30e717d0964a7ff9ba78012e2bef698757a0f7692f1d98b83b1fcdb4396cc62",
+    "skill_tree_root_texture.png": "6e54ec6505a990269200f8ace869672f5cd1f32a564ed95a039ecf69b8e457a0"
+  }
 }
