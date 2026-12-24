@@ -615,7 +615,7 @@ func test_layout_without_side_columns() -> void:
 
 
 func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
-	# R01 B-1안: 보자기는 창고 좌측 (40,74) 고정, 선반 · 포탈 판은 그 오른쪽 간격 24px 에 같은 위쪽 (y 74). 같은 크기. 보자기 모드는 맵을 흐리지 않고 선반 · 전달 모드는 흐린다
+	# R01 B-1안: 보자기는 창고 좌측 (40,74) 고정, 선반 · 포탈 판은 그 오른쪽 간격 24px 에 같은 위쪽 (y 74). 같은 크기. 보자기 · 선반 · 전달 모드 모두 맵을 흐린다 (PLAY-FIX-03 P02)
 	var bag := InventoryWindow.PANEL_RECT
 	var right := InventoryWindow.SHELF_RECT
 	expect(bag.size == right.size and InventoryWindow.ZONE_RECT == right, "same size panels")

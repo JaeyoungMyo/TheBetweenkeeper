@@ -1065,7 +1065,7 @@ SP 구매·11종·가방 증강 항목은 구형 저장 판에서 확인한다. 
 | PRO-P3-02 | AUTO_PASS | 흰 전환과 BGM 정지 (CUT04 14초), 음향 이벤트 1회씩, 스킵 시 음향 정지, 종료 신호 1회 | 위 테스트 |
 | PRO-P3-03 | AGENT_PASS | 1280×720 · 1536×864 에서 CUT01 자막 첫 문장 전체 표시, 하단 여백 36 (P-06 수정: 첫 구간 자막 높이 717 → 684) | tests/unit/test_prologue_player.gd (자막 높이 테스트), Xvfb 캡처 |
 | PRO-P3-04 | HUMAN_REQUIRED | 실제 PC 음향 체감: BGM 시작과 정지 타이밍, 효과음 크기, 설정 음량 연동 | 사람 확인 필요 |
-| PRO-P3-05 | HUMAN_REQUIRED | 도장 충격음 (CUT03): 맞는 음원 없음. 이벤트만 기록 (`sfx:stamp:no_audio`). 음원 확보 후 연결 | 사람 확인 및 음원 결정 |
+| PRO-P3-05 | HUMAN_REQUIRED | 도장 충격음 (CUT03): 승인 음원 `contract_stamp` 1회 재생, `sfx:stamp` 기록 (TUT-06-S01, PLAY-FIX-08 정정). 옛 기록 '맞는 음원 없음' 폐기 | 사람 확인 (청취) |
 | PRO-P3-06 | HUMAN_REQUIRED | 게시문 가독성: 실기 화면에서 본문 크기와 반투명판 농도 확인 | 사람 확인 필요 |
 | PRO-P3-07 | HUMAN_REQUIRED | 포커스 이탈 시 음향 정지와 복귀 재개 (실제 창 전환) | 자동 테스트는 재생 시간 정지만 확인 |
 | PRO-P3-08 | NOT_TESTED | 낙하 포션 분리 레이어, 카메라 줌·이동 (재료 없음, 범위 밖) | 후속 단계 |
