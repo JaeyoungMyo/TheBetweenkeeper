@@ -1,0 +1,11 @@
+{
+  "_설명": "증강 상세 가이드 콘텐츠 (도감 우측 패널). 키는 증강 ID. 효과 수치는 augments_v22.json 과 밸런스 데이터가 기준이며 여기서 바꾸지 않는다. 가이드가 없는 증강은 카드 설명만 표시한다.",
+  "M01": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "보자기가 비어 있는 동안 이동 속도가 25% 증가합니다. 물건을 주우면 효과가 해제됩니다.",
+    "usage_tip": "보자기 속 물건을 모두 정리한 뒤 다음 물건을 주우러 빠르게 이동하세요.",
+    "warning": "",
+    "image": "res://assets/art/ui/augment/guide/m01.png"
+  }
+}

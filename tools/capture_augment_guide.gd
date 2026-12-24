@@ -1,0 +1,87 @@
+# 증강 상세 패널 검수 캡처 · 상태 점검 (AUGMENT-GUIDE-01-M01).
+# 사용: tools/isolated_run.sh xvfb-run -a godot --path . --resolution 1280x720 -s res://tools/capture_augment_guide.gd -- --mode=static|check|locked --out=<png>
+# static: 증강 42종 해금, M01 선택 캡처. check: M01 → C01 → M01 전환과 표시 상태 출력. locked: M01 미해금 상태 확인.
+# 저장 데이터는 건드리지 않는다: MetaService.path 를 임시 파일로 바꾸고 그 파일에만 기록한다.
+extends SceneTree
+
+const M01_INDEX := 0
+const C01_INDEX := 1
+const FRAME_OPEN := 10
+const FRAME_RUN := 14
+
+var _frames := 0
+var _mode := "static"
+var _out := "user://augment_guide.png"
+var _codex = null
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mode="):
+			_mode = a.substr(7)
+		elif a.begins_with("--out="):
+			_out = a.substr(6)
+	root.add_child(load("res://scenes/main_menu.tscn").instantiate())
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	var meta: Node = root.get_node("/root/MetaService")
+	if _frames == 3:
+		meta.path = "user://meta_augment_guide_capture.cfg"
+		meta.reset_all()
+		var ids: Array = []
+		for c: Dictionary in AugmentV22Round.cards():
+			ids.append(str(c["id"]))
+		for id in ids:
+			if _mode == "locked" and id == "M01":
+				continue
+			meta.record_augment(id)
+		for d in []:
+			pass
+	if _frames == FRAME_OPEN:
+		var menu: Node = root.get_child(root.get_child_count() - 1)
+		menu._open_codex()
+		_codex = menu._codex
+		for d in _codex._all_items():
+			if String(d.item_id) != ScrollEffects.SCROLL_ITEM_ID:
+				meta.record_item(String(d.item_id))
+		_codex.open_at(3, M01_INDEX)
+	if _frames != FRAME_RUN:
+		return false
+	match _mode:
+		"static":
+			_save(_out)
+			_print_state("M01")
+			quit(0)
+		"locked":
+			_print_state("M01 locked")
+			_save(_out)
+			quit(0)
+		"check":
+			_codex._select(M01_INDEX)
+			_print_state("select M01")
+			_codex._select(C01_INDEX)
+			_print_state("select C01")
+			_codex._select(M01_INDEX)
+			_print_state("reselect M01")
+			_codex._set_tab(0)
+			_print_state("items tab")
+			quit(0)
+	return false
+
+
+func _save(path: String) -> void:
+	var img := root.get_texture().get_image()
+	img.save_png(path)
+	print("CAPTURE %s size=%s" % [path, str(img.get_size())])
+
+
+func _print_state(label: String) -> void:
+	var c = _codex
+	print("STATE %s: guide=%s name=%s effect=%s image=%s tip=%s" % [
+		label, str(c._aug_guide.visible), c._aug_name.text, c._aug_effect.text,
+		str(c._aug_image.visible), str(c._aug_tip.visible)])
+	print("RECT card=%s guide=%s back=%s" % [str(c._detail_card.get_global_rect()), str(c._aug_guide.get_global_rect()), str(c._back_btn.get_global_rect())])
+	if c._aug_image.visible:
+		print("IMAGE rect=%s tex=%s" % [str(c._aug_image.get_global_rect()), str(c._aug_image.texture.get_size())])

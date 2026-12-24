@@ -36,6 +36,9 @@ const AUG_LIST_H := 530.0  # 계열명 헤더 (약 26) + 7 × 64 + 6 × 8 = 496 
 ## 상세 패널: 상위 탭 아래로 내리고 하단 경계 (y 662) 는 유지한다 (높이 = 662 - 132)
 const DETAIL_H := 530.0
 const AUG_DETAIL_W := 752.0
+## 증강 상세 가이드 콘텐츠 (AUGMENT-GUIDE-01-M01): 키는 증강 ID. 없는 증강은 카드 설명만 보인다
+const GUIDE_DATA_PATH := "res://data/augments/augment_guide_v22.json"
+const GUIDE_IMAGE_SIZE := Vector2(448, 252)
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "음식", "광물", "자연물", "전리품", "주문서"]
 const OfferCard := preload("res://scripts/ui/augment_offer_card.gd")
@@ -72,6 +75,15 @@ var _detail_card: PanelContainer
 var _detail_box: VBoxContainer
 var _aug_filler: Control  # 증강 탭: 빈 상세 영역 (뒤로 버튼을 아래로 민다)
 var _back_btn: Button
+var _guides: Dictionary = {}
+var _aug_guide: VBoxContainer
+var _aug_icon: TextureRect
+var _aug_name: Label
+var _aug_tag: Label
+var _aug_effect: Label
+var _aug_image: TextureRect
+var _aug_tip: Label
+var _aug_warning: Label
 var _hint: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 const STORY_TAB := 4
@@ -209,6 +221,9 @@ func _ready() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint = hint
 	d.add_child(hint)
+	_guides = _load_guides()
+	_aug_guide = _build_aug_guide()
+	d.add_child(_aug_guide)
 	_aug_filler = Control.new()
 	_aug_filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_aug_filler.visible = false
@@ -256,6 +271,88 @@ func _set_tab(i: int) -> void:
 	_fit_to_viewport()
 
 
+## 증강 상세 패널 (해금된 증강만): 아이콘 · 이름 · 등급 · 효과 설명, 가이드가 있으면 이미지 · 활용 팁 · 주의
+func _build_aug_guide() -> VBoxContainer:
+	var g := VBoxContainer.new()
+	g.add_theme_constant_override("separation", 8)
+	g.visible = false
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	g.add_child(top)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _flat(Color(0.24, 0.17, 0.36), Color(0.9, 0.72, 0.35), 3, 12, 6))
+	top.add_child(frame)
+	_aug_icon = TextureRect.new()
+	_aug_icon.custom_minimum_size = Vector2(64, 64)
+	_aug_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_aug_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_aug_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(_aug_icon)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
+	_aug_name = _label("", 24, GOLD)
+	info.add_child(_aug_name)
+	_aug_tag = _label("", 14, LAVENDER)
+	info.add_child(_aug_tag)
+	_aug_effect = _label("", 18, LAVENDER)
+	_aug_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(_aug_effect)
+	_aug_image = TextureRect.new()
+	_aug_image.custom_minimum_size = GUIDE_IMAGE_SIZE
+	_aug_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_aug_image.stretch_mode = TextureRect.STRETCH_SCALE
+	_aug_image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_aug_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.add_child(_aug_image)
+	_aug_tip = _label("", 18, LAVENDER)
+	_aug_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.add_child(_aug_tip)
+	_aug_warning = _label("", 18, Color(1, 0.8, 0.6))
+	_aug_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.add_child(_aug_warning)
+	_aug_image.visible = false
+	_aug_tip.visible = false
+	_aug_warning.visible = false
+	return g
+
+
+## 해금된 증강만 보인다. 미획득은 이름 · 설명 없이 빈 영역
+func _show_aug_guide(e: Dictionary) -> void:
+	var got := bool(e.get("got", false))
+	_aug_guide.visible = got
+	if not got:
+		return
+	var g: Dictionary = _guides.get(str(e.get("key", "")), {})
+	_aug_icon.texture = e.get("tex")
+	_aug_name.text = str(e.get("name", ""))
+	_aug_tag.text = str(e.get("tag", ""))
+	_aug_tag.add_theme_color_override("font_color", e.get("tag_color", LAVENDER))
+	_aug_effect.text = str(g.get("effect_desc", e.get("desc", "")))
+	var img := str(g.get("image", ""))
+	_aug_image.visible = img != ""
+	if img != "":
+		_aug_image.texture = load(img)
+	var tip := str(g.get("usage_tip", ""))
+	_aug_tip.visible = tip != ""
+	_aug_tip.text = "▸ 활용 팁: " + tip
+	var warn := str(g.get("warning", ""))
+	_aug_warning.visible = warn != ""
+	_aug_warning.text = "※ 주의: " + warn
+
+
+## 증강 상세 콘텐츠 데이터 (키가 _ 로 시작하는 설명 항목은 뺀다)
+func _load_guides() -> Dictionary:
+	var out := {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(GUIDE_DATA_PATH))
+	if data is Dictionary:
+		for k in data:
+			if not str(k).begins_with("_"):
+				out[str(k)] = data[k]
+	return out
+
+
 func _is_aug() -> bool:
 	return _tab == AUG_TAB
 
@@ -274,6 +371,9 @@ func _apply_tab_layout() -> void:
 	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else DETAIL_H)
 	_detail_card.custom_minimum_size = Vector2(_card_width(), DETAIL_H)
 	for c in _detail_box.get_children():
+		if c == _aug_guide:
+			c.visible = false  # 가이드는 고른 증강에 따라 _show_aug_guide 가 정한다
+			continue
 		c.visible = (c == _back_btn or c == _aug_filler) if aug else true
 	_aug_filler.visible = aug
 
@@ -563,7 +663,12 @@ func _scroll_to(cell: Control) -> void:
 
 func _show_detail(e: Dictionary) -> void:
 	if _is_aug():
-		return  # 증강 탭 오른쪽은 빈 상세 영역 (AUGMENT-GUIDE-01-STEP02-P01). 내용은 다음 단계에서 채운다
+		# 증강 탭 오른쪽: 이전 탭의 설명이 남지 않게 지우고, 고른 증강의 상세를 보인다
+		_d_desc.visible = false
+		_d_desc_rich.visible = false
+		_d_desc_rich.text = ""
+		_show_aug_guide(e)
+		return
 	var rich: bool = e.get("got", false) and e.has("markup")
 	_d_desc.visible = not rich
 	_d_desc_rich.visible = rich
