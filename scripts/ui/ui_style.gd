@@ -27,13 +27,3 @@ static func menu_button_style(kind: String) -> StyleBoxTexture:
 	sb.texture_margin_top = 12
 	sb.texture_margin_bottom = 12
 	return sb
-
-
-static func panel_box(alpha := 0.95) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.11, 0.1, 0.15, alpha)
-	box.set_border_width_all(2)
-	box.border_color = Color(0.45, 0.4, 0.55)
-	box.set_corner_radius_all(6)
-	box.set_content_margin_all(12)
-	return box

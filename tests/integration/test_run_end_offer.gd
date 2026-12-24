@@ -481,3 +481,75 @@ func test_cov20_enter_after_tab_then_arrow_picks_the_card_not_reroll() -> void:
 	expect(EconomyManager.v22.rerolls_used == 0, "no reroll happened")
 	expect(EconomyManager.augments.keys() == [chosen] and not growth._open and calls[0] == 1, "the highlighted card is taken: %s" % str(EconomyManager.augments))
 	_close_v22_room(room)
+
+## ---- IMPROVE-25: 리롤 거절과 리롤 뒤 상태 ----
+
+func _imp25_state(growth: GrowthUi) -> Array:
+	return [EconomyManager.v22.offer_ids.duplicate(), EconomyManager.v22.rerolls_used, EconomyManager.free_rerolls,
+		EconomyManager.run_sp, growth._sel, growth._cards.map(func(c: Control) -> int: return c.get_instance_id()),
+		EconomyManager.augments.duplicate(), growth._open]
+
+
+func test_imp25_a_reroll_without_sp_is_refused_and_changes_nothing() -> void:
+	var room := await _v22_room()
+	var growth := room.growth
+	EconomyManager.run_sp = 0
+	EconomyManager.free_rerolls = 0
+	await _open_offer(room, 1, Callable())
+	await _key(KEY_RIGHT)
+	await _key(KEY_ESCAPE)
+	expect(growth._skip_armed and growth._offer_warning.visible, "precondition: the skip is waiting for a second press")
+	var before := _imp25_state(growth)
+	await _key(KEY_R)
+	expect(_imp25_state(growth) == before, "R: offers, counts, SP, selection and cards are as before")
+	expect(growth._offer_status.text == "SP 가 모자라요", "the reason is shown: " + growth._offer_status.text)
+	expect(not growth._skip_armed and not growth._offer_warning.visible and growth._normal_hints.visible, "the pending skip is dropped")
+	var button := growth._offer_canvas.find_child("reroll-button", true, false) as TextureButton
+	await _mouse_click(MOUSE_BUTTON_LEFT, _screen_of(button))
+	expect(not button.disabled and _imp25_state(growth) == before, "clicking the button is refused the same way")
+	expect(tree.root.gui_get_focus_owner() == button, "precondition: the click leaves the focus on reroll")
+	await _key(KEY_R)
+	expect(tree.root.gui_get_focus_owner() == button and _imp25_state(growth) == before, "a refusal keeps the focus")
+	await _key(KEY_LEFT)
+	await _key(KEY_ESCAPE)
+	expect(growth._open and growth._skip_armed, "one Esc only arms the skip again")
+	_close_v22_room(room)
+
+
+func test_imp25_a_reroll_with_no_other_candidates_costs_nothing() -> void:
+	var room := await _v22_room()
+	var growth := room.growth
+	EconomyManager.run_sp = 30
+	EconomyManager.free_rerolls = 1
+	await _open_offer(room, 1, Callable())
+	for card: Dictionary in AugmentV22Round.cards():
+		if not (card["id"] in EconomyManager.v22.offer_ids):
+			EconomyManager.augments[card["id"]] = 1  # 남은 후보가 지금 보이는 3장뿐인 상태
+	var before := _imp25_state(growth)
+	await _key(KEY_R)
+	expect(EconomyManager.v22_reroll_error == "no_new_set", "precondition: nothing else to draw (%s)" % EconomyManager.v22_reroll_error)
+	expect(_imp25_state(growth) == before, "the free reroll is not used up and the offer stays")
+	expect(growth._offer_status.text == "바꿀 수 있는 후보가 없어요", "the reason is shown: " + growth._offer_status.text)
+	_close_v22_room(room)
+
+
+func test_imp25_after_a_reroll_the_highlighted_new_card_is_the_one_taken() -> void:
+	var room := await _v22_room()
+	var growth := room.growth
+	EconomyManager.free_rerolls = 1
+	var calls := [0]
+	await _open_offer(room, 1, func() -> void: calls[0] += 1)
+	var old_ids: Array = EconomyManager.v22.offer_ids.duplicate()
+	await _key(KEY_RIGHT)
+	await _key(KEY_RIGHT)
+	await _key(KEY_R)
+	var ids: Array = EconomyManager.v22.offer_ids.duplicate()
+	expect(EconomyManager.v22.rerolls_used == 1 and ids != old_ids and growth._cards.size() == ids.size(), "precondition: new offers are shown")
+	expect(growth._offer_status.text == "후보를 다시 뽑았어요" and growth._sel >= 0 and growth._sel < ids.size(), "the selection stays on a shown card")
+	var from: int = growth._sel
+	await _key(KEY_LEFT)
+	expect(growth._sel == posmod(from - 1, ids.size()), "the left arrow moves over the new cards")
+	var chosen: String = ids[growth._sel]
+	await _key(KEY_ENTER)
+	expect(EconomyManager.augments.keys() == [chosen] and not growth._open and calls[0] == 1, "that card is taken once: %s" % str(EconomyManager.augments))
+	_close_v22_room(room)
