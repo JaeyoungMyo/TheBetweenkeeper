@@ -1,5 +1,5 @@
 # 진엔딩 5-2 I: 엔딩 도감 다시 보기 키보드 접근 (실제 CodexPanel 노드, 기존 방향키 · 확인 · 취소 키만 사용)
-# 실제 씬 전환은 하지 않는다 (확인 키로 재생하는 경로는 포커스 진입까지만 검증).
+# 키보드 테스트는 씬 전환 없이 포커스 진입까지만 본다. 버튼으로 재생 장면에 들어갔다 돌아오는 것은 아래 test_cov10 이 본다.
 extends TestBase
 
 
@@ -62,3 +62,118 @@ func test_locked_ending_has_no_keyboard_replay() -> void:
 	expect(panel.get_viewport().gui_get_focus_owner() == null, "no replay focus for an unowned ending")
 	panel.queue_free()
 	MetaService.codex_endings = saved_codex
+
+
+## ---- COVERAGE-IMPROVE-10: 다시 보기 버튼 → 재생 장면 → 도감 같은 칸 (실제 입력 · 실제 장면 전환) ----
+
+const MENU := "res://scenes/main_menu.tscn"
+const ENDING := "res://scenes/ending/ending.tscn"
+
+
+func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await _tree().process_frame
+
+
+func _scene() -> String:
+	return "" if _tree().current_scene == null else _tree().current_scene.scene_file_path
+
+
+func _send(ev: InputEvent) -> void:
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _click(control: Control) -> void:
+	var at := _tree().root.get_final_transform() * control.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	_send(move)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = at
+		ev.global_position = at
+		ev.pressed = pressed
+		_send(ev)
+	await _frames(3)
+
+
+## 재생 장면은 아무 키로 한 컷씩 넘긴다 (진입 직후 입력은 잠깐 무시된다)
+func _skip_through_the_replay() -> void:
+	await _tree().create_timer(0.7).timeout
+	for i in 120:
+		if _scene() != ENDING:
+			return
+		for pressed in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_SPACE
+			ev.physical_keycode = KEY_SPACE
+			ev.pressed = pressed
+			_send(ev)
+		await _tree().create_timer(0.05).timeout
+
+
+func _card(codex: CodexPanel, key: String) -> int:
+	for i in codex._entries.size():
+		var e: Dictionary = codex._entries[i]
+		if str(e.get("kind", "")) == key or str(e.get("id", "")) == key:
+			return i
+	return -1
+
+
+func test_cov10_replay_button_plays_the_scene_and_returns_to_the_same_card() -> void:
+	var saved := {"path": MetaService.path, "codex": MetaService.codex_endings, "size": _tree().root.size}
+	MetaService.path = "user://meta_cov10_codex.cfg"
+	MetaService.codex_endings = ["N00"]
+	EndingPlayback.return_to = {}
+	_tree().root.size = Vector2i(1280, 720)
+	var menu: Control = load(MENU).instantiate()
+	_tree().root.add_child(menu)
+	_tree().current_scene = menu
+	await _frames(3)
+	await _click(menu._codex_button)
+	var codex: CodexPanel = menu._codex
+	expect(codex != null and codex.visible, "the menu button opens the codex")
+	await _click(codex._tab_buttons[CodexPanel.STORY_TAB])
+	var locked := _card(codex, "epilogue")
+	await _click(codex._entries[locked]["cell"])
+	expect(codex._sel == locked and codex._replay_btn.disabled, "a locked epilogue offers no replay")
+	await _click(codex._replay_btn)
+	expect(_scene() == MENU, "clicking the disabled button stays in the menu")
+	codex.hide()
+	MetaService.codex_endings = ["N00", "T00"]
+	await _click(menu._codex_button)
+	await _click(codex._tab_buttons[CodexPanel.STORY_TAB])
+
+	for key in ["N00", "epilogue"]:
+		var index := _card(codex, key)
+		await _click(codex._entries[index]["cell"])
+		expect(codex._sel == index and codex._replay_btn.visible and not codex._replay_btn.disabled, "%s: card selected, replay offered" % key)
+		await _click(codex._replay_btn)
+		expect(_scene() == ENDING, "%s: the button opens the replay scene, got %s" % [key, _scene()])
+		await _skip_through_the_replay()
+		await _frames(4)
+		expect(_scene() == MENU, "%s: back to the menu, got %s" % [key, _scene()])
+		if _scene() != MENU:
+			break
+		menu = _tree().current_scene
+		codex = menu._codex
+		expect(codex != null and codex.visible and codex._tab == CodexPanel.STORY_TAB and codex._sel == index, "%s: codex reopens on the same card" % key)
+		expect(EndingPlayback.return_to.is_empty() and EndingPlayback.request.is_empty(), "%s: no leftover request" % key)
+		await _tree().create_timer(0.5).timeout  # 돌아온 직후에는 메뉴가 연타를 무시한다
+	expect(MetaService.codex_endings == ["N00", "T00"], "replay does not change the record")
+
+	if _tree().current_scene != null:
+		_tree().current_scene.free()
+	EndingPlayback.return_to = {}
+	EndingPlayback.request = {}
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://meta_cov10_codex.cfg"))
+	MetaService.path = saved["path"]
+	MetaService.codex_endings = saved["codex"]
+	_tree().root.size = saved["size"]

@@ -1011,3 +1011,88 @@ func test_cov09_right_click_during_a_drag_keeps_the_window_and_the_item() -> voi
 	_right_on(room.inventory.bag_slot(0))
 	expect(not room.inventory_open(), "the next right click closes normally")
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-10: 마우스 끌어 놓기 (실제 입력, 1280×720 · 1920×1080) ----
+
+func _ui_at(control: Control) -> Vector2:
+	return tree.root.get_final_transform() * control.get_global_rect().get_center()
+
+
+func _drag(from: Vector2, to: Vector2) -> void:
+	_move_to(from)
+	_button(MOUSE_BUTTON_LEFT, from, true)
+	for at in [from + Vector2(30, 0), to]:
+		_move_to(at, MOUSE_BUTTON_MASK_LEFT, at - from)
+		await tree.process_frame
+	_button(MOUSE_BUTTON_LEFT, to, false)
+	await tree.process_frame
+	await tree.process_frame
+
+
+func _resize(size: Vector2i) -> void:
+	tree.root.size = size
+	await tree.process_frame
+	await tree.process_frame
+	expect(is_equal_approx(tree.root.get_final_transform().get_scale().x, size.x / 1280.0), "precondition: stretched to %s" % str(size))
+
+
+func test_cov10_mouse_drag_moves_items_between_bag_and_shelf_at_both_sizes() -> void:
+	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await _input_setup()
+		await _resize(size)
+		var a := _carry(AXE)
+		var b := _carry(AXE)
+		var places := func() -> Array:
+			return [a.state, b.state, ItemManager.carried_ids.size(), _slot_count(), _alive()]
+		_front_shelf()
+		room.toggle_shelf()
+		await tree.process_frame
+		await tree.process_frame
+		var win := room.inventory
+		_click_at(MOUSE_BUTTON_LEFT, _ui_at(win.bag_slot(0)))
+		_click_at(MOUSE_BUTTON_LEFT, _ui_at(win.bag_slot(1)))
+		expect(win.selected_ids().size() == 2, "%s: two cells picked by clicking" % str(size))
+		await _drag(_ui_at(win.bag_slot(0)), _ui_at(win._shelf_row(0)))  # 빈 줄은 줄 전체가 놓는 자리
+		expect(places.call() == [ItemInstance.State.STORED, ItemInstance.State.STORED, 0, 2, 2], "%s: both stored %s" % [str(size), str(places.call())])
+		await _drag(_ui_at(win.shelf_cell(0, 0)), _ui_at(win.bag_slot(0)))
+		expect(ItemManager.carried_ids.size() == 1 and _slot_count() == 1 and _alive() == 2, "%s: one taken back %s" % [str(size), str(places.call())])
+
+		_fill_slot(ORE, 0)
+		room._show_inventory_shelf()
+		await tree.process_frame
+		var before: Array = places.call()
+		await _drag(_ui_at(win.bag_slot(0)), _ui_at(win._shelf_row(0)))
+		expect(places.call() == before, "%s: a full row refuses and nothing moves %s" % [str(size), str(places.call())])
+		await _drag(_ui_at(win.bag_slot(0)), tree.root.get_final_transform() * Vector2(8, 8))
+		expect(places.call() == before and not tree.root.gui_is_dragging(), "%s: released outside every target" % str(size))
+		_teardown()
+
+
+func test_cov10_mouse_drag_drops_to_the_floor_and_into_the_zone() -> void:
+	await _input_setup()
+	var item := _carry(AXE)
+	var other := _carry(AXE)
+	room.player.position = Vector2(260, 300)
+	room.open_inventory()
+	await tree.process_frame
+	await tree.process_frame
+	var win := room.inventory
+	await _drag(_ui_at(win.bag_slot(0)), Vector2(900, 400))
+	expect(item.state == ItemInstance.State.INCOMING and ItemManager.carried_ids == [other.instance_id] and _alive() == 2, "dropped on the map")
+	room.close_inventory()
+
+	var keep := _carry(ORE)  # 보자기가 비면 전달 창이 닫히므로 하나를 남긴다 (전달 영역 위에는 물건이 놓이지 않는다)
+	expect(keep.state == ItemInstance.State.CARRIED, "precondition: second item in the bag")
+	_quest(AXE, 3)
+	room.player.position = WorldView.delivery_zone().get_center()
+	await tree.process_frame
+	room.toggle_shelf()
+	await tree.process_frame
+	await tree.process_frame
+	expect(win.mode == InventoryMode.Mode.ZONE, "precondition: zone window")
+	await _drag(_ui_at(win.bag_slot(0)), _ui_at(win.find_child("Drop_zone", true, false)))
+	expect(ItemManager.carried_ids == [keep.instance_id] and DungeonManager.delivery.items.size() == 1 and _alive() == 3 and room.inventory_open(), "put into the zone")
+	await _drag(_ui_at(win.zone_cell(0)), _ui_at(win.bag_slot(1)))
+	expect(ItemManager.carried_ids == [keep.instance_id, other.instance_id] and DungeonManager.delivery.items.is_empty() and _alive() == 3, "taken back from the zone: %s" % str(ItemManager.carried_ids))
+	_teardown()

@@ -38,3 +38,97 @@ func test_skill_reset_has_no_shortcut_and_needs_two_selections() -> void:
 	expect(MetaService.points == pts, "nothing reset after one press")
 	panel._reset_armed = false
 	panel.queue_free()
+
+
+## ---- COVERAGE-IMPROVE-10: 초기화 버튼 두 번 누름 (실제 입력 이벤트) ----
+
+func _send(ev: InputEvent) -> void:
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _press_key(keycode: int) -> void:
+	for pressed in [true, false]:
+		var ev := _key(keycode)
+		ev.pressed = pressed
+		_send(ev)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+
+
+func _click(control: Control) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var at := tree.root.get_final_transform() * control.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	_send(move)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = at
+		ev.global_position = at
+		ev.pressed = pressed
+		_send(ev)
+	await tree.process_frame
+
+
+func _select_reset(panel: SkillPanel) -> void:
+	for i in 12:
+		if panel._reset_selected:
+			return
+		await _press_key(KEY_DOWN)
+
+
+func test_cov10_skill_reset_needs_a_second_confirm_and_never_runs_twice() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved := {"path": MetaService.path, "levels": MetaService.levels, "points": MetaService.points, "size": tree.root.size}
+	MetaService.path = "user://meta_cov10_skill.cfg"
+	var skill: Dictionary = MetaService.SKILLS[0]
+	var owned := {str(skill["id"]): 1}
+	var spent := int((skill["costs"] as Array)[0])
+	MetaService.levels = owned.duplicate()
+	MetaService.points = 100
+	tree.root.size = Vector2i(1280, 720)
+	var panel := SkillPanel.new()
+	tree.root.add_child(panel)
+	panel.show_panel()
+	await tree.process_frame
+	await tree.process_frame
+	var state := func() -> Array: return [MetaService.points, MetaService.levels]
+	var untouched := [100, owned]
+
+	await _select_reset(panel)
+	expect(panel._reset_selected, "keyboard: Down reaches the reset button")
+	await _press_key(KEY_ENTER)
+	expect(panel._reset_armed and state.call() == untouched, "keyboard: the first Enter only asks")
+	await _press_key(KEY_UP)
+	expect(not panel._reset_armed and not panel._reset_selected, "keyboard: Up backs out")
+	await _select_reset(panel)
+	await _press_key(KEY_ENTER)
+	expect(panel._reset_armed and state.call() == untouched, "the earlier confirm does not carry over")
+	await _press_key(KEY_ESCAPE)
+	panel.show_panel()
+	await tree.process_frame
+	expect(not panel._reset_armed and not panel._reset_selected and state.call() == untouched, "reopening starts clean")
+
+	await _click(panel._reset_button)
+	expect(panel._reset_armed and state.call() == untouched, "mouse: the first click only asks")
+	await _click(panel._reset_button)
+	expect(MetaService.points == 100 + spent - SkillPanel.RESET_FEE and MetaService.levels.is_empty(), "mouse: the second click resets once, got %s" % str(state.call()))
+	var after: Array = [MetaService.points, {}]
+	await _click(panel._reset_button)
+	expect(panel._reset_armed and state.call() == after, "a third click asks again, no second fee")
+
+	panel.show_panel()
+	MetaService.levels = owned.duplicate()
+	MetaService.points = SkillPanel.RESET_FEE - 1
+	await _click(panel._reset_button)
+	await _click(panel._reset_button)
+	expect(state.call() == [SkillPanel.RESET_FEE - 1, owned] and panel._reset_label.text.contains("모자라요"), "not enough points: nothing changes")
+
+	panel.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://meta_cov10_skill.cfg"))
+	MetaService.path = saved["path"]
+	MetaService.levels = saved["levels"]
+	MetaService.points = saved["points"]
+	tree.root.size = saved["size"]
