@@ -525,7 +525,7 @@ var _message_tween: Tween
 
 
 func show_message(text: String) -> void:
-	_show_message_at(text, Vector2(560, message_y()), HORIZONTAL_ALIGNMENT_LEFT)
+	_show_message_at(text, Vector2(560, message_y()))
 
 
 ## 뚱냥이 말풍선 (STEP-03): 조작 안내 10종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
@@ -595,11 +595,12 @@ func banner_shown(sec: float) -> void:
 		message.position.y = MESSAGE_Y_UNDER_BANNER
 
 
-func _show_message_at(text: String, pos: Vector2, align: HorizontalAlignment) -> void:
+## 말 · 안내 한 줄 (왼쪽 정렬, 2초 뒤 지움). 가운데 정렬은 호출하는 곳이 없어 제거했다 (CLEAN-01 P02)
+func _show_message_at(text: String, pos: Vector2) -> void:
 	message.text = text
 	message.position = pos
-	message.size = Vector2(1280, 0) if align == HORIZONTAL_ALIGNMENT_CENTER else Vector2.ZERO
-	message.horizontal_alignment = align
+	message.size = Vector2.ZERO
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if _message_tween != null and _message_tween.is_valid():
 		_message_tween.kill()
 	_message_tween = create_tween()

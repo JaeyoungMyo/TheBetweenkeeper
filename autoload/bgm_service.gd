@@ -285,20 +285,11 @@ func level(key: String) -> float:
 	return _levels.get(key, 0.0)
 
 
-## 장면별 곡의 재생 위치 (초). 모두 같아야 한다
-func positions() -> Array:
-	return _players.values().map(func(p: AudioStreamPlayer) -> float: return p.get_playback_position())
-
-
 ## 긴급 요청이 진행 중인가 (DungeonManager 의 현재 요청)
 ## 경보 (사이렌 · 긴급 BGM) 대상 요청인가. 튜토리얼 일반 빵 요청은 alarm = false 라 제외된다
 func quest_active() -> bool:
 	var dm := get_node_or_null("/root/DungeonManager")
 	return dm != null and dm.quests != null and dm.quests.alarm_active()
-
-
-func is_playing() -> bool:
-	return _players.has(_scene) and _players[_scene].playing
 
 
 func alarm_playing() -> bool:
