@@ -33,7 +33,8 @@ const AUG_FAMILY_NAMES := ["이동(M)", "운반(C)", "정리(O)", "배송(D)", "
 const AUG_GAP := 8.0
 const AUG_LIST_W := 424.0  # 6 × 64 + 5 × 8
 const AUG_LIST_H := 530.0  # 계열명 헤더 (약 26) + 7 × 64 + 6 × 8 = 496 을 담는 스크롤 높이
-const AUG_TAB_W := 78.0
+## 상세 패널: 상위 탭 아래로 내리고 하단 경계 (y 662) 는 유지한다 (높이 = 662 - 132)
+const DETAIL_H := 530.0
 const AUG_DETAIL_W := 752.0
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "음식", "광물", "자연물", "전리품", "주문서"]
@@ -97,15 +98,12 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	var row := HBoxContainer.new()
+	# 위: 제목 · 상위 탭 (모든 카테고리에서 같은 위치 · 크기). 아래: 칸 목록 (왼쪽) 과 상세 패널 (오른쪽)
+	var row := VBoxContainer.new()
 	row.position = Vector2(36, 20)
-	row.add_theme_constant_override("separation", 32)
+	row.add_theme_constant_override("separation", 10)
 	_root.add_child(row)
-
-	# 왼쪽: 제목 · 탭 · 칸 목록
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
-	row.add_child(left)
+	var left := row
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 24)
 	left.add_child(head)
@@ -125,11 +123,14 @@ func _ready() -> void:
 		b.pressed.connect(_set_tab.bind(i))
 		tabs.add_child(b)
 		_tab_buttons.append(b)
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 32)
+	row.add_child(content)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(COLUMNS * CELL + (COLUMNS - 1) * 10 + 40, 540)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.focus_mode = Control.FOCUS_NONE
-	left.add_child(_scroll)
+	content.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
@@ -137,9 +138,9 @@ func _ready() -> void:
 	# 오른쪽: 고른 칸의 카드
 	var card := PanelContainer.new()
 	_detail_card = card
-	card.custom_minimum_size = Vector2(360, 600)
+	card.custom_minimum_size = Vector2(360, DETAIL_H)
 	card.add_theme_stylebox_override("panel", _flat(Color(0.14, 0.1, 0.2), Color(0.62, 0.46, 0.22), 3, 16, 18))
-	row.add_child(card)
+	content.add_child(card)
 	var d := VBoxContainer.new()
 	_detail_box = d
 	d.add_theme_constant_override("separation", 8)
@@ -243,7 +244,8 @@ func _fit_to_viewport() -> void:
 	_bg.position = Vector2.ZERO
 	_bg.size = vp
 	# 가운데 정렬: 왼쪽 목록 + 카드 너비
-	var w := _left_width() + 32 + _card_width()
+	# 패널 전체 폭은 탭과 무관하게 고정 (탭 위치가 카테고리마다 움직이지 않도록). 증강 탭의 폭과 같다
+	var w := AUG_LIST_W + 32 + AUG_DETAIL_W
 	_root.position = Vector2(maxf(0.0, (vp.x - w) / 2.0 - 36.0), maxf(0.0, (vp.y - 680.0) / 2.0))
 
 
@@ -269,10 +271,8 @@ func _card_width() -> float:
 ## 증강 탭은 목록 424px · 빈 상세 영역 (탭 버튼도 좁게). 다른 탭은 기존 크기 그대로
 func _apply_tab_layout() -> void:
 	var aug := _is_aug()
-	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else 540)
-	_detail_card.custom_minimum_size = Vector2(_card_width(), 600)
-	for b in _tab_buttons:
-		b.custom_minimum_size = Vector2(AUG_TAB_W if aug else 120, 40)
+	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else DETAIL_H)
+	_detail_card.custom_minimum_size = Vector2(_card_width(), DETAIL_H)
 	for c in _detail_box.get_children():
 		c.visible = (c == _back_btn or c == _aug_filler) if aug else true
 	_aug_filler.visible = aug
