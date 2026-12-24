@@ -79,7 +79,7 @@ func test_o03_and_d01_move_bonus_while_active() -> void:
 	expect(AugmentV22Effects.pickup_bonus(["D03"], {"d03_active": true}) == 0.0, "D03 no longer widens the pickup range")
 	expect(is_equal_approx(AugmentV22Effects.pickup_bonus(["D03", "M03"], {"walk_sec": 2.0}), 0.5), "other range cards keep their bonus next to D03")
 	expect(AugmentV22Effects.A02_EXTRA == 3 and AugmentV22Effects.is_implemented("A02"), "A02 +3 picks, implemented")
-	expect(AugmentV22Effects.move_bonus(["M01", "O03", "D01"], {"carried_count": 0, "o03_active": true, "d01_active": true}) == 0.6, "combined move bonus capped at 60%p")
+	expect(is_equal_approx(AugmentV22Effects.move_bonus(["M01", "O03", "D01"], {"carried_count": 0, "o03_active": true, "d01_active": true}), 0.85), "combined move bonus adds without cap (DEC-05): 0.25 + 0.25 + 0.35")
 
 
 func test_o03_streak_starts_on_second_store_to_same_shelf() -> void:
@@ -109,7 +109,7 @@ func test_o01_o04_take_o05_multipliers() -> void:
 	expect(AugmentV22Effects.store_mul(["O01"], ["wood"], "ore") == 1.0, "O01 off when kind absent")
 	expect(AugmentV22Effects.store_mul(["O04"], ["ore", "ore"], "ore") == 2.0, "O04 2x for single-kind shelf with 2+")
 	expect(AugmentV22Effects.store_mul(["O04"], ["ore"], "ore") == 1.0, "O04 needs 2+ items")
-	expect(AugmentV22Effects.store_mul(["O01", "O04"], ["ore", "ore"], "ore") == 2.0, "O01 and O04 take max, not sum")
+	expect(is_equal_approx(AugmentV22Effects.store_mul(["O01", "O04"], ["ore", "ore"], "ore"), 2.5), "O01 and O04 add (1 + 0.5 + 1 = 2.5, DEC-03)")
 	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "ore"]) == 2.0, "O05 2x take from single-kind shelf")
 	expect(AugmentV22Effects.take_mul(["O05"], ["ore", "wood"]) == 1.0, "O05 off for mixed shelf")
 	expect(AugmentV22Effects.is_implemented("O01") and AugmentV22Effects.is_implemented("O04") and AugmentV22Effects.is_implemented("O05"), "O01 O04 O05 implemented")

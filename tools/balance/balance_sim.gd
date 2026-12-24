@@ -760,12 +760,12 @@ func _note_placement() -> void:
 		_sort_until = run_clock + MetaService.SORT_WINDOW
 
 
-## 이동 속도 배율. 게임 player_controller.current_speed 와 같은 식: (1 + 스킬 + 증강) 합연산 x 주문서
+## 이동 속도 배율. 게임 player_controller.current_speed 와 같은 식: 1 + 스킬 + 증강 + 주문서 기여분 (배율 - 1) 의 합연산
 ## 증강 (v22) 은 이동하는 동안 틱마다 다시 계산한다 (sim_augments.rate)
 func _speed_div(v22 := 0.0) -> float:
 	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until, "dash_recent": run_clock < _light_until}
 	var bonus: float = MetaService.move_bonus(ctx) if MetaService.has_method("move_bonus") else MetaService.speed_bonus()
-	return (1.0 + EconomyManager.augment_bonus("speed") + bonus + v22) * MagicService.speed_mul()
+	return 1.0 + EconomyManager.augment_bonus("speed") + bonus + v22 + (MagicService.speed_mul() - 1.0)
 
 
 ## 조작 한 번 (실수면 시간 추가)
@@ -822,7 +822,7 @@ func _move(to: String, takes: Array = []) -> void:
 		return
 	_plan_loc = to
 	_try_dash()
-	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to, {"kind": "move", "to": to, "takes": takes, "base": _speed_div() / MagicService.speed_mul()})
+	_act(float(P["move"]) * _mul() / _speed_div(), func() -> void: loc = to, {"kind": "move", "to": to, "takes": takes, "base": _speed_div()})
 
 
 ## 끌기 m 개: 여러 개 고르기를 쓰면 (개당 multi_per + 끌기 1회) 를 나눠 쓴다

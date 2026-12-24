@@ -24,12 +24,15 @@ const HOVER_RANGE := 64.0
 const SHELF_RANGE := 48.0
 
 
-static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool) -> bool:
+## item_mul: 호출 쪽이 이미 정한 이 물건의 줍기 배율 (M06 처럼 행동 맥락이 바뀌는 곳). 0 이하면 현재 action_source 로 정한다
+static func can_pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool, item_mul: float = 0.0) -> bool:
 	if not has_room:
 		return false
 	if item.state != ItemInstance.State.INCOMING:
 		return false
-	var kind_mul := EconomyManager.v22_item_pick_mul(item) if ItemManager.action_source == "direct" else 1.0
+	var kind_mul := item_mul
+	if kind_mul <= 0.0:
+		kind_mul = EconomyManager.v22_item_pick_mul(item) if ItemManager.action_source == "direct" else 1.0
 	return item.world_position.distance_to(player_pos) <= pickup_range(kind_mul)
 
 
@@ -42,8 +45,8 @@ static func can_hover(item: ItemInstance, player_pos: Vector2) -> bool:
 	return item.state == ItemInstance.State.INCOMING and item.world_position.distance_to(player_pos) <= HOVER_RANGE
 
 
-static func pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool) -> bool:
-	if not can_pick_up(item, player_pos, has_room):
+static func pick_up(item: ItemInstance, player_pos: Vector2, has_room: bool, item_mul: float = 0.0) -> bool:
+	if not can_pick_up(item, player_pos, has_room, item_mul):
 		return false
 	item.state = ItemInstance.State.CARRIED
 	return true

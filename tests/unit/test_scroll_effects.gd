@@ -161,3 +161,19 @@ func test_every_scroll_effect_has_icon_mapping_and_file() -> void:
 		if MagicIcon.ICON_FILES.has(id):
 			var path := MagicIcon.ICON_DIR + str(MagicIcon.ICON_FILES[id]) + ".png"
 			expect(ResourceLoader.exists(path), "icon file exists: %s" % path)
+
+
+func test_bag_expiry_emits_expired_once_and_refresh_delays_it() -> void:
+	# DEC-06: 가벼운 짐 자연 만료 신호는 한 번만 나가고, 같은 효과 재발동은 만료를 늦춘다
+	var svc = load("res://autoload/magic_service.gd").new()
+	var hits := [0]
+	svc.expired.connect(func(_e: Dictionary) -> void: hits[0] += 1)
+	svc._apply_timed(ScrollEffects.find("bag_light"))
+	svc._process(20.0)
+	svc._apply_timed(ScrollEffects.find("bag_light"))  # 재발동: 남은 시간에 더한다
+	svc._process(20.0)
+	expect(hits[0] == 0, "refresh delays expiry (got %d)" % hits[0])
+	svc._process(20.0)
+	expect(hits[0] == 1, "expired once after the refreshed time (got %d)" % hits[0])
+	svc._process(5.0)
+	expect(hits[0] == 1, "no repeat expiry signal")

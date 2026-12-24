@@ -34,7 +34,7 @@
   {"id": "A01", "family": "magic", "rarity": "normal", "max": 1, "name": "마력 회수", "desc": "새 물건 5개 보관마다 대기시간이 가장 긴 마법의 대기시간 -2초", "tags": ["store", "active"]},
   {"id": "A02", "family": "magic", "rarity": "normal", "max": 1, "name": "잔류 마력", "desc": "대시 또는 마법 사용 후 다음 줍기 최대 3개 추가 획득", "tags": ["active", "pick"]},
   {"id": "A03", "family": "magic", "rarity": "normal", "max": 1, "name": "마법 자석", "desc": "새 물건 6개 획득 시 3초간 줍기 범위 3배 (줍기 시 갱신)", "tags": ["pick"]},
-  {"id": "A04", "family": "magic", "rarity": "rare", "max": 1, "name": "마력 순환", "desc": "서로 다른 마법 사용 시 직전 마법의 남은 대기시간 -20%", "tags": ["active"]},
+  {"id": "A04", "family": "magic", "rarity": "rare", "max": 1, "name": "마력 순환", "desc": "서로 다른 마법 사용 시 직전 마법의 기본 대기시간의 20%만큼 줄인다", "tags": ["active"]},
   {"id": "A05", "family": "magic", "rarity": "rare", "max": 1, "name": "마법진 각인", "desc": "새 물건 8개 보관 시 같은 종류의 바닥 물건을 선반으로 소환", "tags": ["store", "pick"]},
   {"id": "A06", "family": "magic", "rarity": "epic", "max": 1, "name": "마법 도서관", "desc": "새 물건 10개 보관마다 5초간 원격 줍기 가능", "tags": ["store", "pick", "remote"]},
   {"id": "A07", "family": "magic", "rarity": "epic", "max": 1, "name": "아공간 공명", "desc": "마법 5회 사용마다 바닥 물건 최대 10개 자동 분류 보관", "tags": ["deliver", "store"]},

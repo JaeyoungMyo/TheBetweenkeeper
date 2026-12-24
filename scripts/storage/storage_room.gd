@@ -65,6 +65,7 @@ var extra_blocked: Array = []
 func _ready() -> void:
 	_magic_rng.randomize()
 	MagicService.changed.connect(_refresh)
+	MagicService.expired.connect(_on_magic_expired)
 	# P05-02: 액티브 스킬 HUD 판 (화면 고정, 최대 5종 기준) 위에는 아이템이 떨어지지 않게 한다
 	extra_blocked.append(ActiveSkillBar.drop_guard_rect())
 	ItemManager.floor_blocked = extra_blocked.duplicate()
@@ -640,6 +641,8 @@ func _update_shake(d: float) -> void:
 
 
 func _process(_d: float) -> void:
+	if ItemManager.bag_trim_pending and player != null:
+		ItemManager.apply_pending_bag_trim(player.global_position)  # 불러오기 후 정상 용량 초과분 (R01-P01)
 	_follow_lights()
 	_keeper_tick()
 	_update_a03_ring()
@@ -700,7 +703,6 @@ func use_active_skill(id: String) -> void:
 	if player != null and id != "dash":
 		player.show_cast_pose(id)  # 성공한 시전만 정면 포즈 (대시는 자체 점프 포즈)
 	EconomyManager.v22_a02_arm()
-	EconomyManager.v22_cd_cut.erase(id)
 	_v22_a04_on_use(id)
 	if id != "dash" and EconomyManager.v22_a07_on_cast():
 		if _v22_a07_resonate() == 0:
@@ -1016,7 +1018,7 @@ func _shelf_mul(s: StorageFacility, action: String, kind: String) -> float:
 	var carried := ItemManager.carried_ids.size()
 	var c03 := AugmentV22Effects.store_range_mul(held, {"carried_count": carried})
 	if action == "store":
-		return maxf(c03, AugmentV22Effects.store_mul(held, kinds, kind))
+		return c03 + AugmentV22Effects.store_mul(held, kinds, kind) - 1.0  # 보관 거리 기여분 합산 (DEC-03)
 	if action == "take":
 		return AugmentV22Effects.take_mul(held, kinds)
 	# 창 열기 기본 범위는 1배. 확장 보관 · 꺼내기 · 원격은 실제 가능 조건으로 따로 판정한다 (_ext_store_ok · _ext_take_ok · _o06_remote_ok)
@@ -1034,10 +1036,11 @@ func _window_limit_mul_for(s: StorageFacility) -> float:
 	if _o06_remote_ok(s):
 		return INF  # P07 O06: 원격 보관은 거리 제한이 없다
 	var mul := maxf(1.0, _shelf_mul(s, "gate", ""))
-	if _can_receive_any(s):
-		mul = maxf(mul, _shelf_mul(s, "take", ""))
+	# 꺼내기 거리는 O05 기여분과 R03 기여분을 합산한 값 하나로 본다 (가산 · DEC-03)
+	var take_m := _shelf_mul(s, "take", "") if _can_receive_any(s) else 1.0
 	if _r03_holds(s):
-		mul = maxf(mul, 2.0)
+		take_m += 1.0
+	mul = maxf(mul, take_m)
 	if _has_free_slot(s.state):
 		for id in ItemManager.carried_ids:
 			mul = maxf(mul, _shelf_mul(s, "store", str(ItemManager.items[id].data.item_id)))
@@ -1134,7 +1137,7 @@ func _store_ok(item: ItemInstance, s: StorageFacility) -> bool:
 func _take_ok(s: StorageFacility, item: ItemInstance = null) -> bool:
 	var mul := _shelf_mul(s, "take", "")
 	if item != null:
-		mul = maxf(mul, EconomyManager.v22_r03_mul(item))  # R03 구조 신호
+		mul += EconomyManager.v22_r03_mul(item) - 1.0  # R03 구조 신호 (가산)
 	return StorageService.near_rect(player.global_position, s.bounds(), mul)
 
 
@@ -2016,13 +2019,17 @@ func _v22_m06_extra() -> void:
 	if pts.is_empty():
 		return
 	var cands: Array = []
+	# 조건부 줍기 배율 (C04) 은 이 M06 을 일으킨 줍기가 직접 줍기일 때만 적용한다. 선정과 실제 줍기가 같은 배율을 쓴다 (R02-P02)
+	var trigger_direct := ItemManager.action_source == "direct"
 	for v: ItemView in views.values():
 		var it: ItemInstance = v.item
 		if it.state != ItemInstance.State.INCOMING or it.data.item_id == ScrollEffects.SCROLL_ITEM_ID or DungeonManager.is_protected(it):
 			continue
+		var kind_mul := EconomyManager.v22_item_pick_mul(it) if trigger_direct else 1.0
+		var reach := StorageService.pickup_range(kind_mul)  # DEC-08: 현재 적용 중인 줍기 범위
 		for i in pts.size():
-			if it.world_position.distance_to(pts[i]) <= StorageService.PICKUP_RANGE:
-				cands.append([i, it])
+			if it.world_position.distance_to(pts[i]) <= reach:
+				cands.append([i, it, kind_mul])
 				break
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var n := 0
@@ -2030,7 +2037,7 @@ func _v22_m06_extra() -> void:
 	for c in cands:
 		if n >= 5 or not ItemManager.has_room():
 			break
-		if ItemManager.try_pick_up(c[1], pts[c[0]]):
+		if ItemManager.try_pick_up(c[1], pts[c[0]], c[2]):
 			n += 1
 	_v22_aux_end(prev)
 
@@ -2070,13 +2077,10 @@ func _v22_fill_bag_from_floor() -> int:
 
 ## 줍기 범위 배율 판정용 (C04 · M07 · D05 · R03 · O06 · A03) 은 각 함수가 맡는다
 
-## 쿨타임 단축 (A01 · A04 공용). 한 쿨타임당 총 단축은 시작 시간의 40% 이내. 실제 줄인 초를 돌려준다
+## 쿨타임 단축 (A01 · A04 공용). 누적 상한 없음 (DEC-04), 남은 시간은 0 아래로 내려가지 않는다. 실제 줄인 초를 돌려준다
 func _v22_cut_cd(id: String, amount: float) -> float:
-	var info := _active_cooldown(id)
-	var rem := float(info[0])
-	var total := float(info[1])
-	var used := float(EconomyManager.v22_cd_cut.get(id, 0.0))
-	var cut := minf(amount, minf(rem, maxf(0.0, total * 0.4 - used)))
+	var rem := float(_active_cooldown(id)[0])
+	var cut := minf(amount, rem)
 	if cut <= 0.0:
 		return 0.0
 	match id:
@@ -2088,20 +2092,26 @@ func _v22_cut_cd(id: String, amount: float) -> float:
 			_sort_cd = maxf(0.0, _sort_cd - cut)
 		"time_stop":
 			DungeonManager.stop_cd = maxf(0.0, DungeonManager.stop_cd - cut)
-	EconomyManager.v22_cd_cut[id] = used + cut
 	return cut
 
 
-## A04 마력 순환: 서로 다른 수동 스킬(대시 제외)을 쓰면 직전 스킬의 남은 시간을 20% 줄인다 (시전 1회당 1번)
+## A04 마력 순환: 서로 다른 수동 스킬(대시 제외)을 쓰면 직전 스킬의 최초 쿨타임의 20%만큼 줄인다 (시전 1회당 1번, DEC-07)
 func _v22_a04_on_use(id: String) -> void:
 	if not (EconomyManager.v22_mode and EconomyManager.augments.has("A04")) or id == "dash":
 		return
 	var prev := EconomyManager.v22_a04_last
 	EconomyManager.v22_a04_last = id
 	if prev != "" and prev != id:
-		var rem: float = _active_cooldown(prev)[0]
-		if rem > 0.0:
-			_v22_cut_cd(prev, rem * 0.2)
+		var info := _active_cooldown(prev)
+		if float(info[0]) > 0.0:
+			_v22_cut_cd(prev, float(info[1]) * 0.2)
+
+
+## 가벼운 짐 만료 (DEC-06): 정상 용량 초과분을 플레이어 발 아래에 떨어뜨린다 (마지막 획득 순서부터 최대 3개)
+func _on_magic_expired(effect: Dictionary) -> void:
+	if str(effect.get("group", "")) != "bag" or player == null:
+		return
+	ItemManager.drop_bag_overflow(player.global_position)
 
 
 func _update_magic_label() -> void:

@@ -220,7 +220,12 @@ func _update_walk_time(delta: float, walked: bool) -> void:
 ## 든 아이템과 무관 (BR-U1-09). 이동 속도 증강 · 스킬 · 주문서만 반영
 func current_speed() -> float:
 	var ctx := {"dash_recent": _light_left > 0.0, "quest": _quest_active(), "sort_fast": _sort_left > 0.0}
-	return move_speed * (1.0 + EconomyManager.augment_bonus("speed") + MetaService.move_bonus(ctx) + EconomyManager.v22_move_bonus()) * MagicService.speed_mul()
+	return compose_speed(move_speed, EconomyManager.augment_bonus("speed") + EconomyManager.v22_move_bonus(), MetaService.move_bonus(ctx), MagicService.speed_mul())
+
+
+## 이동 속도 합연산 (DEC-02): 기본 x (1 + 구형·V2.2 증강 + 영구 스킬 + 주문서 기여분). 주문서 기여분 = 배율 - 1
+static func compose_speed(base: float, augment: float, skill: float, magic_mul: float) -> float:
+	return base * (1.0 + augment + skill + (magic_mul - 1.0))
 
 
 ## 긴급 요청 진행 중인지 (신속한 배달)
