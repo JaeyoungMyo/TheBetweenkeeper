@@ -24,6 +24,12 @@ const LINE_MET := Color("#A0793E")
 const LINE_PATH := Color("#926020")
 const LINE_MAX := Color("#A36B21")
 const LINE_WIDTH := 2.75
+## 연결선 발광: 선행을 찍으면 그 아래 선이 켜지고, 자식까지 찍으면 더 밝아진다
+const GLOW_COLOR := Color("#FFD76A")
+const GLOW_WIDTH := 16.0
+const GLOW_PARENT := 0.5
+const GLOW_CHILD := 0.85
+const GLOW_TIME := 0.4
 const DETAIL_TIME := 0.15
 const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
@@ -155,6 +161,8 @@ var _depth: Dictionary[String, int] = {}
 var _links := Control.new()
 ## 실제 선행 연결선 (뿌리 텍스처 Line2D). 키는 자식 스킬 id
 var _lines: Dictionary[String, Line2D] = {}
+var _glows: Dictionary[String, Line2D] = {}
+var _glow_target: Dictionary[String, float] = {}
 var _root_texture: Texture2D
 var _nodes: Dictionary[String, BookNode] = {}
 var _names: Dictionary[String, Label] = {}
@@ -294,6 +302,14 @@ func _build_tree() -> void:
 		var id := str(skill["id"])
 		if skill.get("requires") == null:
 			continue
+		var glow := Line2D.new()
+		glow.width = GLOW_WIDTH
+		glow.default_color = Color(GLOW_COLOR, 0.0)
+		glow.joint_mode = Line2D.LINE_JOINT_ROUND
+		glow.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		glow.end_cap_mode = Line2D.LINE_CAP_ROUND
+		_links.add_child(glow)
+		_glows[id] = glow
 		var line := Line2D.new()
 		line.width = 14.0
 		line.texture = _root_texture
@@ -542,8 +558,10 @@ func _update_links() -> void:
 			continue
 		var id := str(s["id"])
 		var line: Line2D = _lines[id]
+		var glow: Line2D = _glows[id]
 		if not _revealed.get(id, false):
 			line.visible = false
+			glow.visible = false
 			continue
 		var parent := str(req)
 		var a: Vector2 = POS[parent]
@@ -556,6 +574,26 @@ func _update_links() -> void:
 		line.visible = start.distance_to(end) >= 1.0
 		line.points = PackedVector2Array([start, end])
 		line.default_color = _link_color(parent, id)
+		glow.visible = line.visible
+		glow.points = line.points
+		_set_glow(id, _glow_level(parent, id))
+
+
+## 발광 강도: 선행 미습득 0, 선행 습득 GLOW_PARENT, 자식도 습득 GLOW_CHILD
+func _glow_level(parent_id: String, child_id: String) -> float:
+	if MetaService.level(child_id) > 0:
+		return GLOW_CHILD
+	if MetaService.level(parent_id) > 0:
+		return GLOW_PARENT
+	return 0.0
+
+
+func _set_glow(id: String, level: float) -> void:
+	if _glow_target.get(id, -1.0) == level:
+		return
+	_glow_target[id] = level
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_glows[id], "default_color:a", level, GLOW_TIME)
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
@@ -890,7 +928,8 @@ func refresh() -> void:
 		var shown: bool = _revealed.get(id, false)
 		var newly := shown and not node.visible
 		node.visible = shown
-		_names[id].visible = shown
+		# 미습득 스킬은 이름도 숨긴다 (블러한 아이콘만으로 정체가 짐작되지 않게)
+		_names[id].visible = shown and lv > 0
 		_names[id].text = tr(str(skill["name"]))
 		if newly and _animate_reveal:
 			_appear(id)
@@ -930,7 +969,7 @@ func _refresh_detail() -> void:
 	_d_icon.texture = _icon(id)
 	_d_icon.material = null if learned else BookNode.unlearned_material()
 	_d_frame.texture = _texture(STATE_DIR + _frame_state(id) + ".png")
-	_d_name.text = tr(str(s["name"]))
+	_d_name.text = tr(str(s["name"])) if learned else tr("???")
 	var passive := str(s["kind"]) == "passive"
 	_d_tag.text = ("패시브 스킬" if passive else "액티브 스킬") if learned else tr("종류는 습득 후 공개")
 	_d_tag.add_theme_color_override("font_color", (Color("#235639") if passive else Color("#443674")) if learned else INK)
@@ -942,7 +981,7 @@ func _refresh_detail() -> void:
 		_d_state.text = ""
 		_buy.text = "최대 레벨"
 	elif not MetaService.requirement_met(id):
-		_d_state.text = tr("선행 스킬 필요: %s") % tr(str(_skill(str(s["requires"]))["name"]))
+		_d_state.text = tr("선행 스킬을 먼저 습득해야 해요")
 		_buy.text = tr("선행 스킬 필요")
 	elif MetaService.points < cost:
 		_d_state.text = tr("%d SP가 부족해요") % (cost - MetaService.points)
