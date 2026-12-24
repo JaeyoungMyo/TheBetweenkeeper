@@ -422,3 +422,227 @@ func test_debug_request_grants_d01_until_elapsed_or_new_run() -> void:
 	_setup()
 	expect(is_equal_approx(room.player.current_speed(), baseline), "new game has no lingering augment speed")
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-04: 선반창 열기 조건 · M07 · O06 · 확장 거리 ----
+
+## 선반 아래쪽 외곽에서 gap 만큼 떨어진 곳
+func _below(s: StorageFacility, gap: float) -> void:
+	room.player.position = Vector2(s.bounds().get_center().x, s.bounds().end.y + gap)
+
+
+func _two_shelves() -> StorageFacility:
+	if room.shelves.size() < 2:
+		expect(room.grant_shelf(), "precondition: second shelf")
+	return room.shelves[1]
+
+
+func _near_base(s: StorageFacility) -> bool:
+	return StorageService.near_rect(room.player.global_position, s.bounds())
+
+
+func _fill(s: StorageFacility, data: ItemData, count: int) -> Array:
+	var placed: Array = []
+	for i in count:
+		var item := _spawn(data)
+		for slot in s.state.slot_count:
+			if ItemManager.floor_into(item, s.state, slot):
+				placed.append(item)
+				break
+	expect(placed.size() == count, "precondition: %d items on the shelf" % count)
+	return placed
+
+
+func _open_slot(s: StorageFacility) -> int:
+	for slot in s.state.slot_count:
+		if s.state.slot_items[slot].size() < s.state.slot_limit:
+			return slot
+	return 0
+
+
+## 보자기와 모든 선반 칸을 통틀어 이 물건이 놓인 곳의 수 (1 이 아니면 유실 · 중복)
+func _places(item: ItemInstance) -> int:
+	var n := ItemManager.carried_ids.count(item.instance_id)
+	for s: StorageFacility in room.shelves:
+		for slot: Array in s.state.slot_items:
+			n += slot.count(item.instance_id)
+	return n
+
+
+## M07: 선반 0 에 직접 적재한 뒤 보자기를 가득 채운다. 보자기에 든 두 개를 돌려준다
+func _m07_full() -> Array:
+	ItemManager.bag_size = 2
+	var first := _carry(AXE)
+	expect(_store(first) == 1, "precondition: direct store marks shelf 0")
+	var pack := [_carry(AXE), _carry(ORE)]
+	expect(EconomyManager.v22_m07_ready(shelf.state.facility_id), "precondition: full bag makes shelf 0 ready")
+	return pack
+
+
+func test_cov04_m07_remote_window_stores_takes_and_is_used_once() -> void:
+	_setup()
+	var other := _two_shelves()
+	EconomyManager.augments = {"M07": 1}
+	ItemManager.bag_size = 3
+	var first := _carry(AXE)
+	expect(_store(first) == 1, "precondition: direct store")
+	var a := _carry(AXE)
+	var b := _carry(ORE)
+	_below(shelf, 200)
+	expect(not _near_base(shelf) and not _near_base(other), "precondition: far from both shelves")
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG and not EconomyManager.v22_m07_remote, "one free space: no remote shelf")
+	room.close_inventory()
+	_below(shelf, 0)
+	var c := _carry(AXE)
+	_below(shelf, 200)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == shelf and EconomyManager.v22_m07_remote, "full bag: the marked shelf opens from far")
+	room._update_inventory()
+	expect(room.inventory_open(), "remote window stays open at a distance")
+	expect(room._store_ok(a, shelf) and not room._store_ok(a, other), "only the marked shelf ignores distance")
+	expect(int(room._inventory_drop("shelf:%d" % _open_slot(shelf), {"from": "bag", "ids": [a.instance_id]})["moved"]) == 1, "remote store")
+	expect(int(room._inventory_drop("bag", {"from": "shelf", "ids": [first.instance_id]})["moved"]) == 1, "remote take")
+	expect([_places(first), _places(a), _places(b), _places(c)] == [1, 1, 1, 1], "no item lost or duplicated")
+	expect(a.state == ItemInstance.State.STORED and first.state == ItemInstance.State.CARRIED, "states follow the moves")
+	room.close_inventory()
+	expect(not EconomyManager.v22_m07_remote and EconomyManager.v22_m07_shelf == "", "closing the remote window uses it up")
+	expect(not ItemManager.has_room(), "precondition: bag full again")
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG and not room._store_ok(b, shelf), "no second remote use without a new full bag")
+	room.close_inventory()
+	expect(ItemManager.drop_carried_at(b.instance_id, room.player.feet_position()), "precondition: free one space")
+	room.player.position = b.world_position
+	room._click_pick(b)
+	expect(b.state == ItemInstance.State.CARRIED and EconomyManager.v22_m07_ready(shelf.state.facility_id), "filling the bag again arms it again")
+	_teardown()
+
+
+func test_cov04_m07_yields_to_zone_and_near_shelf_and_click_picks_the_marked_shelf() -> void:
+	_setup()
+	var other := _two_shelves()
+	EconomyManager.augments = {"M07": 1}
+	_m07_full()
+	var sid := shelf.state.facility_id
+	_below(other, 20)
+	expect(not _near_base(shelf), "precondition: only the second shelf is near")
+	room.toggle_shelf()
+	expect(room.shelf == other and not EconomyManager.v22_m07_remote, "E opens the shelf in front, not the marked one")
+	room.close_inventory()
+	room.player.position = WorldView.delivery_zone().get_center()
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.ZONE and not EconomyManager.v22_m07_remote, "the delivery zone comes first")
+	room.close_inventory()
+	_below(shelf, 20)
+	room.toggle_shelf()
+	expect(room.shelf == shelf and not EconomyManager.v22_m07_remote, "near use of the marked shelf is not a remote use")
+	room.close_inventory()
+	expect(EconomyManager.v22_m07_ready(sid), "none of those consumed M07")
+	_below(other, 20)
+	room._clicked_shelf = shelf  # 선반 클릭 처리와 같은 순서
+	room.toggle_shelf()
+	room._clicked_shelf = null
+	expect(room.shelf == shelf and EconomyManager.v22_m07_remote, "clicking the marked shelf opens that one remotely")
+	room.close_inventory()
+	expect(EconomyManager.v22_m07_shelf == "", "that remote use is consumed")
+	_teardown()
+
+
+func test_cov04_m07_target_comes_before_o06_target() -> void:
+	_setup()
+	var other := _two_shelves()
+	EconomyManager.augments = {"M07": 1, "O06": 1}
+	_m07_full()
+	_fill(other, AXE, 4)
+	_below(other, 60)
+	expect(not _near_base(shelf) and not _near_base(other) and room._o06_remote_ok(other), "precondition: the O06 shelf is the closer candidate")
+	room.toggle_shelf()
+	expect(room.shelf == shelf and EconomyManager.v22_m07_remote, "M07 first")
+	_teardown()
+
+
+func test_cov04_o06_remote_opens_nearest_shelf_and_only_stores() -> void:
+	_setup()
+	var other := _two_shelves()
+	EconomyManager.augments = {"O06": 1}
+	var kept := _fill(shelf, AXE, 4)
+	_fill(other, AXE, 4)
+	var axe := _carry(AXE)
+	var ore := _carry(ORE)
+	_below(other, 60)
+	expect(not _near_base(shelf) and not _near_base(other), "precondition: far from both shelves")
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == other, "the nearer eligible shelf")
+	room.close_inventory()
+	_below(shelf, 60)
+	room._right_click_bag()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "right click keeps the bag view")
+	room.close_inventory()
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == shelf, "nearest again from the other side")
+	room._update_inventory()
+	expect(room.inventory_open(), "stays open at a distance")
+	var take := {"from": "shelf", "ids": [kept[0].instance_id]}
+	expect(not room._inventory_accepts("bag", take) and int(room._inventory_drop("bag", take)["moved"]) == 0, "no remote take")
+	var to := "shelf:%d" % _open_slot(shelf)
+	expect(int(room._inventory_drop(to, {"from": "bag", "ids": [ore.instance_id]})["moved"]) == 0, "another kind is not mixed in")
+	expect(int(room._inventory_drop(to, {"from": "bag", "ids": [axe.instance_id]})["moved"]) == 1, "same kind stored from far")
+	expect([_places(kept[0]), _places(axe), _places(ore)] == [1, 1, 1] and ore.state == ItemInstance.State.CARRIED, "no item lost or duplicated")
+	room.close_inventory()
+	_teardown()
+
+
+func test_cov04_o06_full_shelf_is_not_a_remote_target() -> void:
+	_setup()
+	EconomyManager.augments = {"O06": 1}
+	_fill(shelf, AXE, shelf.state.slot_count * shelf.state.slot_limit)
+	_carry(AXE)
+	_below(shelf, 60)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.BAG, "no free slot: nothing to store remotely")
+	_teardown()
+
+
+func test_cov04_extended_ranges_open_the_shelf_at_the_exact_boundary() -> void:
+	# [증강, 선반의 도끼 수, 보자기, 허용 거리]
+	for row: Array in [["", 1, [AXE], 48], ["C03", 0, [AXE], 96], ["C03", 0, [AXE, ORE], 48],
+			["O01", 1, [AXE, ORE], 72], ["O01", 1, [ORE], 48], ["O04", 2, [AXE], 96], ["O05", 2, [], 96]]:
+		_setup()
+		EconomyManager.augments = {} if row[0] == "" else {row[0]: 1}
+		_fill(shelf, AXE, row[1])
+		for data: ItemData in row[2]:
+			_carry(data)
+		for over in [0, 1]:
+			_below(shelf, row[3] + over)
+			room.toggle_shelf()
+			var want := InventoryMode.Mode.SHELF if over == 0 else InventoryMode.Mode.BAG
+			expect(room.inventory.mode == want, "%s shelf %d bag %d at %dpx" % [row[0], row[1], row[2].size(), row[3] + over])
+			room.close_inventory()
+		_teardown()
+
+
+func test_cov04_window_keeps_the_limit_it_opened_with() -> void:
+	_setup()
+	EconomyManager.augments = {"C03": 1}
+	var last := _carry(AXE)
+	_below(shelf, 96)
+	room.toggle_shelf()
+	expect(int(room._inventory_drop("shelf:0", {"from": "bag", "ids": [last.instance_id]})["moved"]) == 1, "C03 store at 96px")
+	room._update_inventory()
+	expect(room.inventory_open(), "stays open although C03 no longer applies")
+	_below(shelf, 97)
+	room._update_inventory()
+	expect(not room.inventory_open() and _places(last) == 1, "closes past the remembered limit, item stays stored")
+	_teardown()
+
+
+func test_cov04_repeated_arrival_mark_replaces_the_previous_one() -> void:
+	_setup()
+	var sid := shelf.state.facility_id
+	room._v22_arrive(shelf)
+	var first: Node2D = room._arrive_flash[sid]
+	room._v22_arrive(shelf)
+	expect(room._arrive_flash.size() == 1 and room._arrive_flash[sid] != first and first.is_queued_for_deletion(), "one mark per shelf")
+	room._v22_arrive(shelf, true)
+	expect(room._arrive_flash.size() == 2, "the magic mark is counted separately")
+	_teardown()
