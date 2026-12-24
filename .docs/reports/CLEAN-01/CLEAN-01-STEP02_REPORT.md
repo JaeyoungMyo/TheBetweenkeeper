@@ -37,7 +37,7 @@
 | export_presets.cfg | 내보내기 include_filter (`assets/fonts/Maplestory/*`). 누락 시 폰트가 빌드에서 빠지므로 필수 |
 | tools/render_bgm.py | 기본 참조 음원 경로 |
 | tools/setup_fonts.cmd | 폰트 복사 대상 경로 |
-| `.import` 파일 (22) | `source_file` 경로 |
+| `.import` 파일 (21) | `source_file` 경로 |
 | `assets/audio/bgm/source/README.md` · `assets/audio/LICENSE_NOTICE.md` | 내부 경로 표기 |
 | bgm_service.gd 외 | 주석 경로 |
 - 과거 보고서 · 감사 기록 · TEST.md 의 역사적 경로 표기는 보존 (미변경)
