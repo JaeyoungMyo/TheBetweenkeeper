@@ -92,3 +92,29 @@ func test_post_phase_survives_overflow_signal() -> void:
 	expect(MetaService.points == 100 and MetaService.banked_runs.is_empty(), "POST overflow pays nothing")
 	room.queue_free()
 	_restore(keep)
+
+
+# IMPROVE-22: 진엔딩 절차 중에는 일시 정지 메뉴의 환생 정산도 시작되지 않는다 (END-QA-02)
+func test_imp22_rebirth_is_refused_in_every_true_phase_and_in_a_locked_run() -> void:
+	var keep := _snap()
+	var room := _room()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var pause = room.get_node("PauseMenu")
+	var dungeon_no: int = DungeonManager.flow.dungeon_no
+	DungeonManager.flow.dungeon_no = 2
+	EconomyManager.true_phase = TrueEnding.NONE
+	EconomyManager.true_locked = false
+	expect(pause.rebirth_allowed(), "control: from dungeon 2 a normal run may rebirth")
+	var cases := [[TrueEnding.INTRO, false], [TrueEnding.REQUEST, false], [TrueEnding.CONFIRMED, false], [TrueEnding.POST, false], [TrueEnding.NONE, true]]
+	for c in cases:
+		EconomyManager.true_phase = c[0]
+		EconomyManager.true_locked = c[1]
+		pause._on_rebirth_pressed()
+		pause._on_rebirth_pressed()
+		expect(not pause.rebirth_allowed() and not pause._rebirth_armed, "phase %s locked %s: not armed" % [str(c[0]), c[1]])
+		expect(MetaService.points == 100 and MetaService.rebirths == 0 and EconomyManager.run_sp == 37, "phase %s locked %s: nothing is settled" % [str(c[0]), c[1]])
+	EconomyManager.true_phase = TrueEnding.NONE
+	EconomyManager.true_locked = false
+	DungeonManager.flow.dungeon_no = dungeon_no
+	room.queue_free()
+	_restore(keep)

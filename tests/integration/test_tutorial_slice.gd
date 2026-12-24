@@ -326,3 +326,38 @@ func test_cov19_after_the_visit_ends_the_tutorial_completes_without_a_new_visit(
 		EconomyManager.reset_run()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings_cov19.cfg"))
 	SaveService.settings_path = settings
+
+
+# IMPROVE-22: 긴급 요청 단계의 회복약이 선반에 없으면 다시 채운다 (없으면 새로, 바닥에 있으면 그것을)
+func test_imp22_the_missing_potion_is_put_back_on_a_shelf() -> void:
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	var potions := func() -> Array: return ItemManager.items.values().filter(func(it: ItemInstance) -> bool: return it.data.item_id == "potion_hp" and it.state != ItemInstance.State.SOLD)
+	for it: ItemInstance in potions.call():
+		if room.views.has(it.instance_id):
+			room.views[it.instance_id].free()
+			room.views.erase(it.instance_id)
+		ItemManager.items.erase(it.instance_id)
+		ItemManager.carried_ids.erase(it.instance_id)
+	expect(potions.call().is_empty() or potions.call().all(func(it: ItemInstance) -> bool: return it.state != ItemInstance.State.STORED), "precondition: no potion on a shelf")
+	ItemManager.action_source = "direct"
+	room._ensure_on_shelf("potion_hp")
+	var made: Array = potions.call()
+	expect(made.size() == 1 and room._stored_kind("potion_hp") and ItemManager.action_source == "direct", "one potion is made and shelved, not counted as the player's action")
+	room._ensure_on_shelf("potion_hp")
+	expect(potions.call().size() == 1, "a shelved potion is not added twice")
+	var potion: ItemInstance = made[0]
+	var shelf: StorageFacility = null
+	for s in room.shelves:
+		if s.state.facility_id == potion.facility_id:
+			shelf = s
+	expect(shelf != null and ItemManager.take_out(potion, shelf.state), "precondition: taken out")
+	expect(ItemManager.drop_carried_at(potion.instance_id, room.player.feet_position()), "precondition: left on the floor")
+	room._ensure_on_shelf("potion_hp")
+	expect(potions.call().size() == 1 and potion.state == ItemInstance.State.STORED, "the one on the floor is used")
+	room.free()
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()

@@ -708,3 +708,61 @@ func test_cov20_esc_during_the_screen_wait_reverts_and_keeps_the_window() -> voi
 	panel.free()
 	svc.apply_values(SettingsService.defaults())
 	svc.path = old_path
+
+
+# --- IMPROVE-23: R02 (시작 시 화면 모드 재적용) ---
+
+## 화면 적용 호출만 기록한다 (headless 는 실제 창을 바꾸지 못하므로 호출 · 상태를 본다)
+class SpySettings extends "res://autoload/settings_service.gd":
+	var applied := []
+	func _apply_display() -> void:
+		applied.append(display_mode)
+
+
+func test_imp23_the_saved_screen_mode_is_applied_once_more_after_the_first_frame() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var cfg := ConfigFile.new()
+	cfg.set_value("options", "display_mode", SettingsService.MODE_FULLSCREEN)
+	cfg.set_value("options", "window_size", 2)
+	cfg.save(TEST_PATH)
+	var bytes := FileAccess.get_file_as_bytes(TEST_PATH)
+	var spy := SpySettings.new()
+	spy.path = TEST_PATH
+	tree.root.add_child(spy)
+	expect(spy.applied == [SettingsService.MODE_FULLSCREEN], "boot applies the saved mode at once")
+	for i in 5:
+		await tree.process_frame
+	expect(spy.applied == [SettingsService.MODE_FULLSCREEN, SettingsService.MODE_FULLSCREEN], "and exactly once more after the window is ready")
+	expect(spy.display_mode == SettingsService.MODE_FULLSCREEN and spy.window_size == 2 and FileAccess.get_file_as_bytes(TEST_PATH) == bytes, "the values and the file are left as they were")
+	spy.free()
+	_svc().apply_all()
+	KeyBindings.apply_direction_aliases(_svc().keys)
+
+
+func test_imp23_switching_screen_modes_back_and_forth_keeps_the_other_values() -> void:
+	var svc = _svc()
+	var old_path: String = svc.path
+	svc.path = TEST_PATH
+	var start: Dictionary = SettingsService.defaults()
+	start["window_size"] = 4
+	start["max_fps"] = 144
+	start["bgm_volume"] = 0.25
+	svc.apply_values(start)
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()
+	for round_no in 2:
+		for mode in [SettingsService.MODE_FULLSCREEN, SettingsService.MODE_BORDERLESS]:
+			panel.set_draft_value("display_mode", mode)
+			panel.apply()
+			panel._reject_screen(false)
+			expect(svc.values() == start and svc.saved_values() == start, "round %d mode %d: a rejected change leaves every value" % [round_no, mode])
+	for mode in [SettingsService.MODE_FULLSCREEN, SettingsService.MODE_BORDERLESS, SettingsService.MODE_WINDOWED]:
+		panel.set_draft_value("display_mode", mode)
+		panel.apply()
+		panel._confirm_screen()
+		expect(svc.saved_values()["display_mode"] == mode and svc.window_size == 4 and svc.max_fps == 144 and svc.bgm_volume == 0.25, "mode %d confirmed: only the mode changed" % mode)
+	expect(svc.values() == start, "back in windowed mode the values are as at the start")
+	panel.free()
+	svc.apply_values(SettingsService.defaults())
+	svc.path = old_path

@@ -41,14 +41,6 @@ static func clear_debug_unlock() -> void:
 	debug_all_unlocked = false
 
 
-static func ending_total() -> int:
-	return ENDING_ORDER.size()
-
-
-static func fragment_total() -> int:
-	return FRAGMENT_ORDER.size()
-
-
 ## 엔딩 8종 + 기억 조각 5종 항목. 조각 이름은 N00 을 가진 뒤 보이고, 그 전에는 잠김 (이름 · 힌트 비공개)
 ## 미획득 조각: 이름 + 힌트. 획득 조각: 이름 + 독백 (힌트 대신)
 static func entries(owned_endings: Array, owned_frags: Array) -> Array:

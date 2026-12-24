@@ -410,10 +410,6 @@ func room_panel_visible() -> bool:
 	return inventory_open() and inventory.mode == InventoryMode.Mode.SHELF
 
 
-func room_shelves() -> int:
-	return shelves.size()
-
-
 func _process(delta: float) -> void:
 	super(delta)
 	_freeze_timers()

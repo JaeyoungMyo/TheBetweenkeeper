@@ -1651,3 +1651,28 @@ func test_cov20_the_codex_opened_in_game_cannot_start_a_replay() -> void:
 	expect(codex.visible and tree.paused and ItemManager.carried_ids == [item.instance_id], "the run is untouched")
 	MetaService.codex_endings = saved_codex
 	_teardown()
+
+
+# IMPROVE-22: 쿨타임 단축 (A01 · A04) 은 자동 정리 · 시간 정지에도 적용된다
+func test_imp22_cooldown_cuts_reach_auto_sort_and_time_stop() -> void:
+	_setup()
+	EconomyManager.augments = {"A01": 1}
+	MetaService.levels = {"auto_pick": 1, "auto_sort": 1, "time_stop": 1}
+	room._auto_cd = 1.0
+	room._sort_cd = 9.0
+	DungeonManager.stop_cd = 5.0
+	EconomyManager.v22_a01_bonus = 1
+	room._v22_a01_apply()
+	expect(is_equal_approx(room._sort_cd, 7.0) and room._auto_cd == 1.0 and DungeonManager.stop_cd == 5.0, "auto sort is the longest: only it is cut")
+	DungeonManager.stop_cd = 20.0
+	EconomyManager.v22_a01_bonus = 1
+	room._v22_a01_apply()
+	expect(is_equal_approx(DungeonManager.stop_cd, 18.0) and is_equal_approx(room._sort_cd, 7.0), "then time stop is the longest")
+	EconomyManager.augments = {"A04": 1}
+	EconomyManager.v22_a04_last = "time_stop"
+	var total := float(room._active_cooldown("time_stop")[1])
+	DungeonManager.stop_cd = total
+	room._v22_a04_on_use("auto_sort")
+	expect(total > 0.0 and is_equal_approx(DungeonManager.stop_cd, total * 0.8), "A04 takes 20%% off the time stop used just before (%.1f of %.1f)" % [DungeonManager.stop_cd, total])
+	DungeonManager.stop_cd = 0.0
+	_teardown()

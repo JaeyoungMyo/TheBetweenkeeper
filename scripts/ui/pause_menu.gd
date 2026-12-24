@@ -58,17 +58,6 @@ func _centered_label(text: String, font_size: int) -> Label:
 	return l
 
 
-func _corner_label(text: String, x: float, y: float) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.position = Vector2(x, y)
-	l.size = Vector2(1248 - x, 24)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", 20)
-	return l
-
-
 func _add_button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
