@@ -578,23 +578,6 @@ func _rarity_name(r: String) -> String:
 	return {"normal": "일반", "rare": "희귀", "epic": "전설"}.get(r, r)
 
 
-## 키보드 포커스: 처음 쓸 수 있는 버튼에 놓는다
-func _focus_first(box: Node) -> void:
-	var b := _first_button(box)
-	if b != null:
-		b.call_deferred("grab_focus")
-
-
-func _first_button(node: Node) -> Button:
-	for c in node.get_children():
-		if c is Button and not c.disabled:
-			return c
-		var r := _first_button(c)
-		if r != null:
-			return r
-	return null
-
-
 func _clear(box: Node) -> void:
 	for c in box.get_children():
 		box.remove_child(c)

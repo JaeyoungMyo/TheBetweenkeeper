@@ -216,3 +216,70 @@ func test_cov20_prologue_replay_skipped_by_esc_returns_to_the_card_then_closes()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings_cov20_codex.cfg"))
 	SaveService.settings_path = saved["settings"]
 	_tree().root.size = saved["size"]
+
+
+## ---- IMPROVE-30: 다시 보기 재생 중 입력 격리, 완주 · 반복 · 재개방 뒤 상태 ----
+
+func _imp30_key(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = keycode
+		ev.physical_keycode = keycode
+		ev.pressed = pressed
+		_send(ev)
+	await _frames(2)
+
+
+func _imp30_players(codex: CodexPanel) -> Array:
+	return codex.get_children().filter(func(n: Node) -> bool: return n.has_method("advance") and not n.is_queued_for_deletion())
+
+
+func _imp30_bgm_running() -> bool:
+	return BgmService._players.values().all(func(p: AudioStreamPlayer) -> bool: return not p.stream_paused)
+
+
+func test_imp30_input_during_the_replay_leaves_the_codex_alone_and_each_run_ends_clean() -> void:
+	var saved := {"settings": SaveService.settings_path, "size": _tree().root.size}
+	SaveService.settings_path = "user://settings_imp30_codex.cfg"
+	_tree().root.size = Vector2i(1280, 720)
+	var menu: Control = load(MENU).instantiate()
+	_tree().root.add_child(menu)
+	_tree().current_scene = menu
+	await _frames(3)
+	await _click(menu._codex_button)
+	var codex: CodexPanel = menu._codex
+	await _click(codex._tab_buttons[CodexPanel.STORY_TAB])
+	var index := _card(codex, "prologue")
+	await _click(codex._entries[index]["cell"])
+
+	await _click(codex._replay_btn)
+	await _tree().create_timer(0.6).timeout
+	expect(codex._playing and _imp30_players(codex).size() == 1 and not _imp30_bgm_running(), "precondition: playing, menu music paused")
+	for key in [KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_TAB, KEY_P]:
+		await _imp30_key(key)
+	await _click(codex._tab_buttons[0])
+	await _click(codex._replay_btn)
+	expect(codex.visible and codex._tab == CodexPanel.STORY_TAB and codex._sel == index, "keys and clicks do not reach the codex")
+	expect(codex._playing and _imp30_players(codex).size() == 1, "one replay is still running")
+	_imp30_players(codex)[0].advance(1000.0)  # 실제 재생기를 끝까지 진행 (완주)
+	await _frames(3)
+	expect(not codex._playing and _imp30_players(codex).is_empty() and _imp30_bgm_running(), "the full run returns to the codex with the music back")
+	expect(codex.visible and codex._tab == CodexPanel.STORY_TAB and codex._sel == index and _tree().root.gui_get_focus_owner() == null, "same card, no button keeps focus")
+
+	await _imp30_key(KEY_ESCAPE)
+	expect(not codex.visible, "one Esc closes the codex after the full run")
+	await _click(menu._codex_button)
+	await _click(codex._tab_buttons[CodexPanel.STORY_TAB])
+	await _click(codex._entries[index]["cell"])
+	await _click(codex._replay_btn)
+	expect(codex._playing and _imp30_players(codex).size() == 1, "after reopening it plays again, once")
+	await _tree().create_timer(0.6).timeout
+	await _imp30_key(KEY_ESCAPE)
+	await _frames(3)
+	expect(not codex._playing and _imp30_players(codex).is_empty() and _imp30_bgm_running() and codex.visible, "and Esc ends the second run cleanly")
+	expect(not SaveService.prologue_seen_saved(), "replays record nothing")
+	_tree().current_scene.free()
+	_tree().current_scene = null
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings_imp30_codex.cfg"))
+	SaveService.settings_path = saved["settings"]
+	_tree().root.size = saved["size"]

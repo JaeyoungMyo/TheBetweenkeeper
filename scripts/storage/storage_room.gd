@@ -595,11 +595,6 @@ func banner_shown(sec: float) -> void:
 		message.position.y = MESSAGE_Y_UNDER_BANNER
 
 
-## 공지처럼 화면 가운데 (가로 · 세로) 에 띄운다 (튜토리얼 완료 등)
-func show_message_centered(text: String) -> void:
-	_show_message_at(text, Vector2(0, 340), HORIZONTAL_ALIGNMENT_CENTER)
-
-
 func _show_message_at(text: String, pos: Vector2, align: HorizontalAlignment) -> void:
 	message.text = text
 	message.position = pos

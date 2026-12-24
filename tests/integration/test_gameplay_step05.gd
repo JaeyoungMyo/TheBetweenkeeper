@@ -1676,3 +1676,94 @@ func test_imp22_cooldown_cuts_reach_auto_sort_and_time_stop() -> void:
 	expect(total > 0.0 and is_equal_approx(DungeonManager.stop_cd, total * 0.8), "A04 takes 20%% off the time stop used just before (%.1f of %.1f)" % [DungeonManager.stop_cd, total])
 	DungeonManager.stop_cd = 0.0
 	_teardown()
+
+
+# IMPROVE-28: 끄는 중에 타이머가 아이템을 옮기는 경우 (쓰러짐 · 새 요청 · 주문서 만료). 실제 마우스 끌기
+func _imp28_hold(from: Vector2, to: Vector2) -> void:
+	_move_to(from)
+	_button(MOUSE_BUTTON_LEFT, from, true)
+	for at in [from + Vector2(20, 0), to]:
+		_move_to(at, MOUSE_BUTTON_MASK_LEFT, at - from)
+		await tree.process_frame
+	expect(tree.root.gui_is_dragging(), "precondition: a real drag is in progress")
+
+
+func _imp28_release(at: Vector2) -> void:
+	_button(MOUSE_BUTTON_LEFT, at, false)
+	for i in 2:
+		await tree.process_frame
+
+
+func test_imp28_a_shelf_item_knocked_down_mid_drag_is_not_taken_into_the_bag() -> void:
+	await _input_setup()
+	var item := _shelve(AXE, 0)
+	_front_shelf()
+	room.toggle_shelf()
+	await tree.process_frame
+	await tree.process_frame
+	var win := room.inventory
+	var from := _ui_at(win.shelf_cell(0, 0))
+	var to := _ui_at(win.bag_slot(0))
+	var alive := _alive()
+	await _imp28_hold(from, to)
+	ui._on_hero_collapsed(1)
+	expect(item.state == ItemInstance.State.INCOMING and _slot_count() == 0, "precondition: the collapse knocked it down")
+	await _imp28_release(to)
+	expect(item.state == ItemInstance.State.INCOMING and ItemManager.carried_ids.is_empty() and _alive() == alive, "it stays on the floor, once")
+	expect(not tree.root.gui_is_dragging() and room.inventory_open() and win.shown_item_ids().is_empty(), "the drag is over and the window shows the truth")
+	var next := _shelve(ORE, 1)
+	room._show_inventory_shelf()
+	await tree.process_frame
+	await _drag(_ui_at(win.shelf_cell(1, 0)), _ui_at(win.bag_slot(0)))
+	expect(next.state == ItemInstance.State.CARRIED, "the window still works afterwards")
+	_teardown()
+
+
+func test_imp28_a_portal_item_scattered_mid_drag_is_not_taken_back() -> void:
+	await _input_setup()
+	var parked := _carry(ORE)
+	ItemManager.carried_ids.erase(parked.instance_id)
+	DungeonManager.put_in_delivery(parked)
+	room.player.position = WorldView.delivery_zone().get_center()
+	await tree.process_frame
+	await _tap_key(KEY_E)
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.ZONE, "precondition: the portal window")
+	var win := room.inventory
+	var from := _ui_at(win.zone_cell(0))
+	var to := _ui_at(win.bag_slot(0))
+	var alive := _alive()
+	await _imp28_hold(from, to)
+	_quest(AXE)  # 새 요청이 시작되면 전달 선반의 물건은 바닥으로 흩어진다
+	expect(parked.state == ItemInstance.State.INCOMING and DungeonManager.delivery.items.is_empty(), "precondition: scattered")
+	await _imp28_release(to)
+	expect(parked.state == ItemInstance.State.INCOMING and ItemManager.carried_ids.is_empty() and _alive() == alive, "it stays on the floor, once")
+	expect(not tree.root.gui_is_dragging(), "the drag is over")
+	_teardown()
+
+
+func test_imp28_a_bag_item_dropped_by_scroll_expiry_mid_drag_is_not_shelved() -> void:
+	await _input_setup()
+	MagicService.clear()
+	ItemManager.bag_size = 3
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))
+	var held: Array = []
+	for i in 6:
+		held.append(_carry(AXE))
+	expect(ItemManager.carried_ids.size() == 6, "precondition: the scroll holds three extra (%d)" % ItemManager.carried_ids.size())
+	var last: ItemInstance = held[5]
+	_front_shelf()
+	room.toggle_shelf()
+	await tree.process_frame
+	await tree.process_frame
+	var win := room.inventory
+	var from := _ui_at(win.bag_slot(5))
+	var to := _ui_at(win._shelf_row(0))
+	var alive := _alive()
+	await _imp28_hold(from, to)
+	MagicService._process(31.0)
+	expect(last.state == ItemInstance.State.INCOMING and ItemManager.carried_ids.size() == 3, "precondition: the last three fell")
+	await _imp28_release(to)
+	expect(last.state == ItemInstance.State.INCOMING and _slot_count() == 0 and ItemManager.carried_ids.size() == 3 and _alive() == alive, "the fallen item is not shelved or copied")
+	expect(not tree.root.gui_is_dragging(), "the drag is over")
+	MagicService.clear()
+	_teardown()

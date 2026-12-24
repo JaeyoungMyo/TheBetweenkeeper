@@ -1061,13 +1061,6 @@ func _build_goal_banner() -> void:
 	pause_watch.start()
 
 
-## 목표 문구: 단계 첫 줄 (굵은 글씨 표시 제거, 60자 이내)
-func _goal_text(step: Dictionary) -> String:
-	var t := str(step.get("text", ""))
-	t = t.replace("[b]", "").replace("[/b]", "")
-	return t.split("\n")[0].substr(0, 60)
-
-
 ## 진행 signature (단계 번호 + 게임 상태) 가 바뀌면 무진행 시간을 0 으로 되돌린다.
 ## 일시정지 · 선반 창 · 판매 창이 열린 동안에는 무진행 시간을 세지 않는다
 func _update_goal_and_idle(delta: float) -> void:

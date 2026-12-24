@@ -87,12 +87,6 @@ func build_list() -> Dictionary:
 	return out
 
 
-## 튜토리얼처럼 판매 도중 아이템을 다시 깔았을 때 목록을 새로 만든다
-func rebuild_list() -> void:
-	if state == State.SELL:
-		sell_list = build_list()
-
-
 ## 전달 선반의 아이템을 판정한다. 목록에 남은 분류면 팔고, 아니면 맵으로 던진다
 func _sell_ready() -> void:
 	for item: ItemInstance in output.items.duplicate():
