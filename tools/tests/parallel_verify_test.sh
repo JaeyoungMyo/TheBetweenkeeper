@@ -83,7 +83,8 @@ run_tsv() {
   OUT="$(cd "$COPY" && env GODOT_BIN="$SCRATCH/fake_godot.sh" FAKE_MODE=ok FAKE_TARGET="$TARGET" VERIFY_TIMEOUT=3 VERIFY_WORKERS="${2:-}" tools/verify_parallel.sh "$SCRATCH/tsv_summary.txt" 2>&1)"
   RC=$?
 }
-assign_of() { echo "$OUT" | grep '^\[general\] 워커' || true; }
+# 배정 줄만 비교한다 ("워커 N: 파일 n개 · 예상 Xms"). 워커 결과 줄 ("종료 코드 · 소요=Ns") 은 실행마다 시간이 달라 제외
+assign_of() { echo "$OUT" | grep '^\[general\] 워커 [0-9]*: 파일 ' || true; }
 sum_of()    { echo "$OUT" | grep -o '예상 [0-9]*ms' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}'; }
 tsv_check() {  # $1 이름, $2 기대 (ok|fail), 나머지 = 출력에 있어야 할 문구
   local name="$1" want="$2"; shift 2
