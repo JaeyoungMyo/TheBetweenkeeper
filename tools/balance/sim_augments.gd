@@ -434,16 +434,32 @@ func _pick_from(cands: Array, n: int) -> int:
 
 
 ## M06: 최근 3초 경로의 현재 줍기 범위 안 (DEC-08), 최근 위치 우선 최대 5개
+## (storage_room._v22_m06_extra 와 같은 순서 · 배율 · 기준점: 주문서 제외, 선정과 실제 줍기가 같은 C04 배율, 경로 점에서 줍는다)
+## 직접 줍기 뒤에만 호출된다 (_after_direct_pick), 그래서 C04 는 직접 맥락으로 본다
 func _path_extra() -> int:
 	var pts: Array = EconomyManager.v22_path_points()
 	var cands: Array = []
 	for it: ItemInstance in _floor_by_distance(true):
+		if it.data.item_id == ScrollEffects.SCROLL_ITEM_ID:
+			continue
+		var mul := EconomyManager.v22_item_pick_mul(it)
+		var reach := StorageService.pickup_range(mul)
 		for i in pts.size():
-			if it.world_position.distance_to(pts[i]) <= StorageService.pickup_range(EconomyManager.v22_item_pick_mul(it)):
-				cands.append([i, it])
+			if it.world_position.distance_to(pts[i]) <= reach:
+				cands.append([i, it, mul])
 				break
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	return _pick_from(cands.map(func(c: Array) -> ItemInstance: return c[1]), 5)
+	var got := 0
+	var prev := _aux_begin()
+	for c in cands:
+		if got >= 5 or not ItemManager.has_room():
+			break
+		if ItemManager.try_pick_up(c[1], pts[c[0]], c[2]):
+			auto_ids[c[1].instance_id] = true
+			got += 1
+	ItemManager.action_source = prev
+	s._stat("pick_aug", got)
+	return got
 
 
 func _aux_begin() -> String:

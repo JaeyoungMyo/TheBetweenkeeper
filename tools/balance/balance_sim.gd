@@ -765,7 +765,8 @@ func _note_placement() -> void:
 func _speed_div(v22 := 0.0) -> float:
 	var ctx := {"quest": DungeonManager.quests.is_active(), "sort_fast": run_clock < _sort_until, "dash_recent": run_clock < _light_until}
 	var bonus: float = MetaService.move_bonus(ctx) if MetaService.has_method("move_bonus") else MetaService.speed_bonus()
-	return 1.0 + EconomyManager.augment_bonus("speed") + bonus + v22 + (MagicService.speed_mul() - 1.0)
+	# 식은 게임과 같은 순수 함수를 쓴다 (PlayerController.compose_speed, DEC-02). 기준 1.0 = 배율
+	return PlayerController.compose_speed(1.0, EconomyManager.augment_bonus("speed") + v22, bonus, MagicService.speed_mul())
 
 
 ## 조작 한 번 (실수면 시간 추가)

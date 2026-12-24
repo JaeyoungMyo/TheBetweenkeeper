@@ -695,6 +695,27 @@ func test_step04_m06_applies_c04_per_candidate_only_to_the_kind_being_carried() 
 	_teardown()
 
 
+## SIM-FIX-01 P02: M06 은 주문서를 줍지 않고, 선정과 실제 줍기가 같은 기준점 (경로 점) 을 쓴다
+func test_sim_fix01_m06_skips_scroll_and_picks_from_the_path_point() -> void:
+	_setup()
+	MagicService.clear()
+	EconomyManager.v22_mode = true
+	EconomyManager.augments = {"M06": 1}
+	ItemManager.carried_ids.clear()
+	_r01_carry_n(0)
+	ItemManager.action_source = "direct"
+	var scroll_data: ItemData = load("res://data/items/%s.tres" % ScrollEffects.SCROLL_ITEM_ID)
+	EconomyManager.v22_path = [[0.0, Vector2(300.0, 300.0)]]
+	var scroll: ItemInstance = room.add_item(scroll_data, Vector2(300.0, 300.0))
+	scroll.world_position = Vector2(300.0, 300.0)
+	var ore: ItemInstance = room.add_item(ORE, Vector2(300.0, 300.0))
+	ore.world_position = Vector2(300.0, 310.0)  # 경로 점에서 10 px (기본 반경 안)
+	room._v22_m06_extra()
+	expect(not ItemManager.carried_ids.has(scroll.instance_id), "M06 never takes a scroll item")
+	expect(ItemManager.carried_ids.has(ore.instance_id), "M06 takes an in-range item from the path point")
+	_teardown()
+
+
 func test_step04_bag_trim_is_idempotent_and_leaves_no_pending_state_after_success() -> void:
 	_setup()
 	ItemManager.bag_size = 15
