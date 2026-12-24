@@ -45,8 +45,6 @@ const GROW_TIME := 0.4
 const APPEAR_TIME := 0.25
 ## 트리 바깥 여백 (이름표 · 보석 포함). 전체 보기 배율 계산에 쓴다
 const BOUNDS_PAD := Vector2(80, 80)
-const NAME_WIDTH := 140.0
-const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
 ## 마법진 그림 배율 (1254px 원본 → 월드 단위). 측정한 원 반지름 (약 227 · 362 · 492 px) 이 방사 깊이 1 · 2 · 3 (258 · 412 · 560) 과 맞도록 1.138
 const MAGIC_SCALE := 1.138
@@ -69,7 +67,7 @@ void fragment() {
 
 # 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 0.7) 의 실제 원 반지름 338 · 449 · 560 에 깊이 1 · 2 · 3 을 맞췄다.
 # 최초 5방향 -90 · -18 · 54 · 126 · 198 도는 그림의 외곽 장식 방향과 같다. 각 가지는 ±36도 부채꼴을 하위 잎 개수 비율로 나눴다.
-# 이름표 위치 (NAME_SIDE) 는 노드 · 보석 · 다른 이름표와 겹치지 않게 골랐다. 신규 공개 때 이 좌표는 바뀌지 않는다.
+# 신규 공개 때 이 좌표는 바뀌지 않는다. 트리에는 스킬 이름을 쓰지 않는다 (블러 아이콘 · 습득 아이콘 모두 이름 없이 구분).
 const POS := {
 	"sp_gain": Vector2(0, 0),
 	"speed": Vector2(0, -258),
@@ -96,33 +94,6 @@ const POS := {
 	"sell_auto": Vector2(-412, 0),
 	"magic_light": Vector2(-333.3, -242.2),
 	"sleep_time": Vector2(-453, -329.2),
-}
-const NAME_SIDE := {
-	"sp_gain": "below",
-	"speed": "below",
-	"dash": "below",
-	"light_step": "below",
-	"swift_delivery": "below",
-	"reroll_free": "below",
-	"bag_skill": "below",
-	"sort_master": "below",
-	"auto_sort": "below",
-	"time_bonus": "below",
-	"boss_time": "below",
-	"pickup_skill": "below",
-	"find_same": "below",
-	"quest_mark": "below",
-	"shelf_skill": "below",
-	"slot_skill": "below",
-	"fail_limit": "below",
-	"floor_skill": "below",
-	"temp_store": "below",
-	"time_stop": "below",
-	"guard": "below",
-	"auto_pick": "below",
-	"sell_auto": "below",
-	"magic_light": "below",
-	"sleep_time": "below",
 }
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "magic_light": 20, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
@@ -165,7 +136,6 @@ var _glows: Dictionary[String, Line2D] = {}
 var _glow_target: Dictionary[String, float] = {}
 var _root_texture: Texture2D
 var _nodes: Dictionary[String, BookNode] = {}
-var _names: Dictionary[String, Label] = {}
 ## 선행 → 직계 하위 목록 (공개 계산용)
 var _children: Dictionary[String, Array] = {}
 ## 공개 여부 (노드 · 이름표 · 들어오는 연결선). 이번 refresh 에서 계산한다
@@ -513,35 +483,6 @@ func _add_node(skill: Dictionary) -> void:
 	_world.add_child(node)
 	_nodes[id] = node
 
-	var name_label := Label.new()
-	name_label.size = Vector2(NAME_WIDTH, 18)
-	var reach := diameter * 0.5 * BookNode.SEL_OUTER + BookNode.SEL_DIAMOND
-	var below := BookNode.gem_bottom_offset(diameter) + NAME_GAP
-	var center := POS[id] as Vector2
-	match NAME_SIDE[id]:
-		"below":
-			name_label.position = center + Vector2(-NAME_WIDTH * 0.5, below)
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		"above":
-			name_label.position = center + Vector2(-NAME_WIDTH * 0.5, -below - name_label.size.y)
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		"right":
-			name_label.position = center + Vector2(reach + 6.0, -name_label.size.y * 0.5)
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_:
-			name_label.position = center + Vector2(-reach - 6.0 - NAME_WIDTH, -name_label.size.y * 0.5)
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	name_label.add_theme_font_size_override("font_size", 14)
-	name_label.add_theme_color_override("font_color", GOLD)
-	name_label.add_theme_color_override("font_outline_color", Color("#1a0d24"))
-	name_label.add_theme_constant_override("outline_size", 3)
-	name_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	name_label.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_on_node_clicked(id)
-			name_label.accept_event())
-	_world.add_child(name_label)
-	_names[id] = name_label
 
 
 func _dia(id: String) -> float:
@@ -679,12 +620,9 @@ func _update_reveal() -> void:
 ## 신규 공개: 연결선이 부모에서 자라고, 노드 · 이름표가 잠시 뒤 나타난다
 func _appear(id: String) -> void:
 	var node := _nodes[id]
-	var name_label := _names[id]
 	node.modulate.a = 0.0
-	name_label.modulate.a = 0.0
-	var fade := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	fade.tween_property(node, "modulate:a", 1.0, APPEAR_TIME).set_delay(GROW_TIME * 0.6)
-	fade.tween_property(name_label, "modulate:a", 1.0, APPEAR_TIME).set_delay(GROW_TIME * 0.6)
 	_grow[id] = 0.0
 	var grow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	grow.tween_method(_set_grow.bind(id), 0.0, 1.0, GROW_TIME)
@@ -928,9 +866,6 @@ func refresh() -> void:
 		var shown: bool = _revealed.get(id, false)
 		var newly := shown and not node.visible
 		node.visible = shown
-		# 미습득 스킬은 이름도 숨긴다 (블러한 아이콘만으로 정체가 짐작되지 않게)
-		_names[id].visible = shown and lv > 0
-		_names[id].text = tr(str(skill["name"]))
 		if newly and _animate_reveal:
 			_appear(id)
 		node.update_state(_icon(id), _texture(STATE_DIR + _frame_state(id) + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
