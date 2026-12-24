@@ -45,6 +45,8 @@ static func gem_bottom_offset(diameter: float) -> float:
 var _visual := Control.new()
 var _body := Control.new()
 var _icon: TextureRect
+## 미습득 표시: 아이콘 자리에 놓는 원형 물음표 (set_mystery 로 켠다)
+var _mystery: Panel
 var _frame: TextureRect
 var _previous: TextureRect
 var _max_ring: Control
@@ -70,6 +72,8 @@ func setup(diameter: float, max_level: int) -> void:
 	_visual.size = size
 	_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_icon = _layer(_visual, 1.0)
+	_mystery = _make_mystery()
+	_visual.add_child(_mystery)
 	_previous = _layer(_visual, 1.0)
 	_frame = _layer(_visual, 1.0)
 	_max_ring = _overlay(_body, size, _draw_max_ring)
@@ -86,6 +90,38 @@ func setup(diameter: float, max_level: int) -> void:
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
 	gui_input.connect(_on_gui_input)
+
+
+## 물음표 자리: 어두운 원판 + 금색 테두리 + 가운데 물음표 (아이콘과 같은 크기)
+func _make_mystery() -> Panel:
+	var plate := Panel.new()
+	plate.size = size
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#2b1a40")
+	style.border_color = Color("#b8893a")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(int(size.x * 0.5))
+	plate.add_theme_stylebox_override("panel", style)
+	var mark := Label.new()
+	mark.text = "?"
+	mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mark.add_theme_font_size_override("font_size", int(size.x * 0.5))
+	mark.add_theme_color_override("font_color", Color("#ffe6a6"))
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(mark)
+	plate.visible = false
+	return plate
+
+
+## 미습득이면 물음표, 습득하면 아이콘 (상태 링 · 보석은 그대로)
+func set_mystery(on: bool) -> void:
+	if _mystery.visible == on:
+		return
+	_mystery.visible = on
+	_icon.visible = not on
 
 
 func _image(dimensions: Vector2) -> TextureRect:

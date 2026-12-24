@@ -11,8 +11,8 @@ func test_sell_auto_count_follows_level() -> void:
 	m.reset_all()
 	expect(m.sell_auto_count() == 0, "no sell auto before buying")
 	m.bank(200, randi() + 1)
-	for id in ["sp_gain", "bag_skill"]:
-		m.levels[id] = 1  # 선행 체인 (트리 루트부터)
+	for id in ["sp_gain", "auto_pick"]:
+		m.levels[id] = 1  # 선행 체인 (V4 트리: 루트 → 자동 줍기 → 판매 자동화)
 	m.upgrade("sell_auto")
 	expect(m.sell_auto_count() == 3, "level 1 sells 3")
 	m.upgrade("sell_auto")

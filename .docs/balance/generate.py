@@ -226,40 +226,34 @@ def gen_readme():
 """
 
 
-GROUPS = [
-    {"col": 0, "title": "이동 · 탐색", "ids": ["speed", "dash", "find_same", "quest_mark"]},
-    {"col": 1, "title": "루트 · 긴급 · 생존", "ids": ["sp_gain", "fail_limit", "time_bonus", "floor_skill", "boss_time", "sleep_time"]},
-    {"col": 2, "title": "가방 · 선반 · 정리", "ids": ["bag_skill", "shelf_skill", "slot_skill", "sell_auto", "reroll_free"]},
-]
+def skill_positions() -> dict:
+    """스킬 화면 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 원본은 scripts/ui/skill_panel.gd 의 POS 다."""
+    src = (ROOT / "scripts/ui/skill_panel.gd").read_text(encoding="utf-8")
+    block = src.split("const POS := {", 1)[1].split("\n}", 1)[0]
+    return {m.group(1): [float(m.group(2)), float(m.group(3))]
+            for m in re.finditer(r'"(\w+)": Vector2\((-?[\d.]+), (-?[\d.]+)\)', block)}
 
 
 def gen_skill_tree():
-    """스킬 트리 (3열 묶음) 를 JSON 으로 만든다. 원본은 data/skills/skills.json 의 col · row · requires."""
+    """스킬 트리 (방사형) 를 JSON 으로 만든다. 원본은 data/skills/skills.json 의 requires 와 scripts/ui/skill_panel.gd 의 POS."""
     skills = load("data/skills/skills.json")["skills"]
-    by_id = {s["id"]: s for s in skills}
-    group_of = {}
-    for g in GROUPS:
-        for sid in g["ids"]:
-            group_of[sid] = g["title"]
+    pos = skill_positions()
     nodes = []
     for s in skills:
         nodes.append({
             "id": s["id"],
             "name": s["name"],
-            "group": group_of.get(s["id"], "미분류"),
-            "col": s["col"],
-            "row": s["row"],
+            "pos": pos[s["id"]],
             "max_level": len(s["costs"]),
             "costs": s["costs"],
             "effect": s["desc"],
             "requires": s.get("requires"),
-            "requires_level": s.get("req_level", 0) if s.get("requires") else 0,
+            "requires_level": 1 if s.get("requires") else 0,
         })
-    nodes.sort(key=lambda n: (n["col"], n["row"]))
+    nodes.sort(key=lambda n: n["id"])
     tree = {
-        "source": "data/skills/skills.json (col · row · requires 를 그대로 옮김)",
-        "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 루트는 획득 SP 증가 하나이고, 모든 스킬이 선행 관계로 이어진다. 묶음은 표시용이다.",
-        "groups": [{"col": g["col"], "title": g["title"], "skills": g["ids"]} for g in GROUPS],
+        "source": "data/skills/skills.json (requires) · scripts/ui/skill_panel.gd (POS 고정 좌표)",
+        "rule": "선행 스킬의 레벨이 requires_level 이상이어야 찍을 수 있다. 루트는 획득 SP 증가 하나이고, 모든 스킬이 선행 관계로 이어진다. 선행을 습득하면 직계 하위가 공개된다.",
         "nodes": nodes,
         "total_max_levels": sum(n["max_level"] for n in nodes),
     }

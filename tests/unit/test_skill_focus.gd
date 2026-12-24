@@ -22,6 +22,9 @@ func test_arrows_move_skill_selection_even_with_menu_button_focused() -> void:
 	var btn := Button.new()
 	root.add_child(btn)
 	btn.grab_focus()
+	# 신규 상태에서는 루트만 보인다. 방향키 이동을 보려면 루트를 습득한 상태로 둔다
+	var saved_levels: Dictionary = MetaService.levels.duplicate(true)
+	MetaService.levels = {"sp_gain": 1}
 	var panel := SkillPanel.new()
 	root.add_child(panel)
 	panel.show_panel()
@@ -35,3 +38,4 @@ func test_arrows_move_skill_selection_even_with_menu_button_focused() -> void:
 	expect(not btn.has_focus(), "menu button does not keep focus after the panel opens")
 	panel.queue_free()
 	btn.queue_free()
+	MetaService.levels = saved_levels

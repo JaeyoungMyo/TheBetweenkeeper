@@ -1,4 +1,5 @@
 ## 메인 메뉴에서 여는 마법서. 스킬 규칙과 재화는 MetaService가 관리한다.
+## 왼쪽은 방사형 스킬 트리 (확대 · 이동 · 단계별 공개), 오른쪽은 상세창.
 class_name SkillPanel
 extends Control
 
@@ -21,46 +22,57 @@ const LINE_MET := Color("#A0793E")
 const LINE_PATH := Color("#926020")
 const LINE_MAX := Color("#A36B21")
 const LINE_WIDTH := 2.75
-const GROUP_HALF_H := 18.0
 const DETAIL_TIME := 0.15
 const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
 
-# layout.json의 위치만 사용한다. 연결 관계와 레벨 수는 실제 스킬 데이터에서 가져온다.
-## UI 전용 그룹 앵커 (스킬이 아니다). 경영 리본은 판매 자동화 · 리롤 무료의 시각적 부모일 뿐이고,
-## 실제 선행 조건은 skills.json 의 requires (둘 다 sp_gain) 를 그대로 쓴다.
-const GROUP_POS := {"management": Vector2(808, 550)}
-const VISUAL_PARENT := {"sell_auto": "management", "reroll_free": "management"}
-## 카테고리 리본 윗변 (262 - 높이 36 / 2). SP 분기선은 보석 아랫변과 이 값 사이에서 계산한다
-const CATEGORY_TOP := 244.0
-## 연결선이 보석 아랫변에서 떨어지는 간격
-const LINK_GAP := 3.0
+## 트리 영역 (캔버스 좌표). 확대 · 이동은 이 사각형 안에서만 일어난다
+const TREE_RECT := Rect2(40, 180, 920, 668)
+const ZOOM_START := 1.0
+const ZOOM_MAX := 2.0
+const ZOOM_STEP := 1.15
+## 화면 이동 · 연결선 성장 · 신규 노드 등장 (초기값)
+const PAN_TIME := 0.3
+const GROW_TIME := 0.4
+const APPEAR_TIME := 0.25
+## 트리 바깥 여백 (이름표 · 보석 포함). 전체 보기 배율 계산에 쓴다
+const BOUNDS_PAD := Vector2(80, 80)
+const NAME_WIDTH := 140.0
+const NAME_GAP := 4.0
+const LINK_END_GAP := 4.0
+## 마법진 반지름 (방사 깊이 1 · 2 · 3) 과 장식 뿌리 휨 정도
+const RING_RADII := [165.0, 310.0, 460.0]
+const ROOT_BEND := 36.0
+const ROOT_SAMPLES := 24
+
+# 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 방사 깊이 165 · 310 · 460, 최초 5방향 -90 · -18 · 54 · 126 · 198 도.
+# 각 가지는 ±36도 부채꼴을 실제 하위 잎 개수 비율로 나눠 각도를 정했다. 신규 공개 때 이 좌표는 바뀌지 않는다.
 const POS := {
-	"sp_gain": Vector2(508, 157),
-	"speed": Vector2(208, 330),
-	"dash": Vector2(161, 440),
-	"pickup_skill": Vector2(255, 440),
-	"light_step": Vector2(161, 550),
-	"magic_light": Vector2(108, 330),
-	"find_same": Vector2(255, 550),
-	"swift_delivery": Vector2(161, 660),
-	"quest_mark": Vector2(255, 660),
-	"fail_limit": Vector2(408, 330),
-	"time_bonus": Vector2(361, 440),
-	"floor_skill": Vector2(455, 440),
-	"boss_time": Vector2(361, 550),
-	"sleep_time": Vector2(455, 550),
-	"time_stop": Vector2(361, 660),
-	"guard": Vector2(455, 660),
-	"bag_skill": Vector2(608, 330),
-	"shelf_skill": Vector2(561, 440),
-	"sort_master": Vector2(655, 440),
-	"slot_skill": Vector2(561, 550),
-	"auto_sort": Vector2(655, 550),
-	"temp_store": Vector2(561, 660),
-	"auto_pick": Vector2(808, 330),
-	"sell_auto": Vector2(761, 660),
-	"reroll_free": Vector2(855, 660),
+	"sp_gain": Vector2(0, 0),
+	"speed": Vector2(0, -165),
+	"dash": Vector2(-64.5, -303.2),
+	"light_step": Vector2(-187.1, -420.2),
+	"swift_delivery": Vector2(0, -460),
+	"reroll_free": Vector2(126.1, -283.2),
+	"bag_skill": Vector2(156.9, -51),
+	"sort_master": Vector2(250.8, -182.2),
+	"auto_sort": Vector2(372.1, -270.4),
+	"time_bonus": Vector2(310, 0),
+	"boss_time": Vector2(460, 0),
+	"pickup_skill": Vector2(97, 133.5),
+	"find_same": Vector2(250.8, 182.2),
+	"quest_mark": Vector2(372.1, 270.4),
+	"shelf_skill": Vector2(95.8, 294.8),
+	"slot_skill": Vector2(142.1, 437.5),
+	"fail_limit": Vector2(-97, 133.5),
+	"floor_skill": Vector2(-126.1, 283.2),
+	"temp_store": Vector2(-95.6, 449.9),
+	"time_stop": Vector2(-270.4, 372.1),
+	"guard": Vector2(-268.5, 155),
+	"auto_pick": Vector2(-156.9, -51),
+	"sell_auto": Vector2(-310, 0),
+	"magic_light": Vector2(-250.8, -182.2),
+	"sleep_time": Vector2(-372.1, -270.4),
 }
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "magic_light": 20, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
@@ -87,8 +99,23 @@ func _frame_state(id: String) -> String:
 
 static var _textures: Dictionary[String, Texture2D] = {}
 var _canvas := Control.new()
+## 트리 뷰포트 (클립됨). 안의 _world 만 확대 · 이동한다 (캔버스 · 상세창은 그대로)
+var _viewport := Panel.new()
+var _world := Control.new()
+var _decor := Control.new()
 var _links := Control.new()
 var _nodes: Dictionary[String, BookNode] = {}
+var _names: Dictionary[String, Label] = {}
+## 선행 → 직계 하위 목록 (공개 계산용)
+var _children: Dictionary[String, Array] = {}
+## 공개 여부 (노드 · 이름표 · 들어오는 연결선). 이번 refresh 에서 계산한다
+var _revealed: Dictionary[String, bool] = {}
+## 연결선 성장 진행도 (0~1). 공개된 직후 부모에서 자식 방향으로 늘어난다
+var _grow: Dictionary[String, float] = {}
+var _bounds := Rect2()
+var _animate_reveal := true
+var _pan_tween: Tween
+var _drag := false
 var _plaque_font_sizes: Dictionary[Label, int] = {}
 var _points: Label
 var _rebirths: Label
@@ -105,6 +132,8 @@ var _detail_tween: Tween
 var _d_icon: TextureRect
 ## 우측 대형 아이콘의 장식 고리 (왼쪽 트리 노드와 같은 상태 프레임, 아이콘과 같은 크기로 겹침)
 var _d_frame: TextureRect
+## 미습득 스킬의 물음표 (실제 아이콘 대신)
+var _d_q: Label
 var _d_name: Label
 var _d_tag: Label
 var _d_lv: Label
@@ -127,12 +156,8 @@ func _ready() -> void:
 	_fit_book()
 	_art(_canvas, _texture(PANEL_DIR + "background.png"), Rect2(Vector2.ZERO, CANVAS))
 
-	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.add_child(_links)
-	_links.draw.connect(_draw_lines)
+	_build_tree()
 	_build_headings()
-	for skill in MetaService.SKILLS:
-		_add_node(skill)
 	_build_detail()
 	SettingsService.changed.connect(refresh)
 	hide()
@@ -145,14 +170,50 @@ func _fit_book() -> void:
 
 
 func _build_headings() -> void:
-	_plaque("category", Vector2(208, 262), Vector2(180, 36), "이동 · 탐색", 18)
-	_plaque("category", Vector2(408, 262), Vector2(180, 36), "긴급 · 생존", 18)
-	_plaque("category", Vector2(608, 262), Vector2(180, 36), "보관 · 정리", 18)
-	_plaque("category", Vector2(808, 262), Vector2(180, 36), "자동화", 18)
-	_plaque("category", GROUP_POS["management"], Vector2(180, 36), "경영", 18)
 	_plaque("title", Vector2(315, 65), Vector2(380, 81), "관리인의 스킬", 31, INK)
 	_points = _plaque("category", Vector2(601, 78), Vector2(190, 38), "", 19)
 	_rebirths = _plaque("category", Vector2(823, 78), Vector2(190, 38), "", 19)
+	_button("action", Rect2(40, 124, 200, 46), 18, _fit_all).text = "전체 보기"
+
+
+## 트리 뷰포트 · 노드 · 이름표 · 연결선 · 장식을 만든다. 좌표는 POS 한 곳에서만 읽는다
+func _build_tree() -> void:
+	for s in MetaService.SKILLS:
+		_children[str(s["id"])] = []
+	for s in MetaService.SKILLS:
+		var req = s.get("requires")
+		if req != null:
+			_children[str(req)].append(str(s["id"]))
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for id in POS:
+		lo = lo.min(POS[id])
+		hi = hi.max(POS[id])
+	_bounds = Rect2(lo - BOUNDS_PAD, hi - lo + BOUNDS_PAD * 2.0)
+
+	_viewport.position = TREE_RECT.position
+	_viewport.size = TREE_RECT.size
+	_viewport.clip_contents = true
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("#1f1030")
+	frame.border_color = Color("#a77a35")
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(14)
+	_viewport.add_theme_stylebox_override("panel", frame)
+	_canvas.add_child(_viewport)
+	_viewport.gui_input.connect(_on_viewport_input)
+
+	_viewport.add_child(_world)
+	_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_decor.draw.connect(_draw_decor)
+	_world.add_child(_decor)
+	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_links.draw.connect(_draw_links)
+	_world.add_child(_links)
+	for skill in MetaService.SKILLS:
+		_add_node(skill)
+	_tween_view(ZOOM_START, _clamped_pos(TREE_RECT.size * 0.5 - POS["sp_gain"] * ZOOM_START, ZOOM_START), false)
 
 
 func _build_detail() -> void:
@@ -160,6 +221,7 @@ func _build_detail() -> void:
 	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_d_icon = _art(_detail, null, Rect2(1155, 69, 108, 108))
 	_d_frame = _art(_detail, null, Rect2(1155, 69, 108, 108))
+	_d_q = _label(_detail, "?", Rect2(1155, 69, 108, 108), 56, INK)
 	_d_name = _label(_detail, "", Rect2(1000, 181, 420, 43), 30)
 	_d_tag = _label(_detail, "", Rect2(1000, 226, 420, 34), 19)
 	_d_lv = _label(_detail, "", Rect2(1000, 260, 420, 35), 23)
@@ -223,8 +285,8 @@ static func _safe_copy(src: Texture2D) -> Image:
 	return img
 
 
-func _icon(id: String, muted := false) -> Texture2D:
-	return _texture(icon_path(id), muted)
+func _icon(id: String) -> Texture2D:
+	return _texture(icon_path(id))
 
 
 func _art(parent: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
@@ -331,20 +393,36 @@ func _close_after_press() -> void:
 		_close()
 
 
+## 노드 한 개와 이름표 한 개. 클릭하면 선택하고 그 자리로 이동한다
 func _add_node(skill: Dictionary) -> void:
 	var id := str(skill["id"])
 	var node := BookNode.new()
 	node.name = "skill-%s" % id
-	node.setup(_dia(id), (skill["costs"] as Array).size())
+	var diameter := _dia(id)
+	node.setup(diameter, (skill["costs"] as Array).size())
 	node.position = POS[id] - node.size * 0.5
 	node.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_reset_selected = false
-			_sel_id = id
-			refresh()
+			_on_node_clicked(id)
 			node.accept_event())
-	_canvas.add_child(node)
+	_world.add_child(node)
 	_nodes[id] = node
+
+	var name_label := Label.new()
+	name_label.size = Vector2(NAME_WIDTH, 18)
+	name_label.position = Vector2(POS[id].x - NAME_WIDTH * 0.5, POS[id].y + BookNode.gem_bottom_offset(diameter) + NAME_GAP)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 14)
+	name_label.add_theme_color_override("font_color", GOLD)
+	name_label.add_theme_color_override("font_outline_color", Color("#1a0d24"))
+	name_label.add_theme_constant_override("outline_size", 3)
+	name_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	name_label.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_on_node_clicked(id)
+			name_label.accept_event())
+	_world.add_child(name_label)
+	_names[id] = name_label
 
 
 func _dia(id: String) -> float:
@@ -353,47 +431,58 @@ func _dia(id: String) -> float:
 	return 64.0
 
 
-## 연결선: 부모 아이콘 아래 짧은 줄기 → 보석 줄 건너뜀 → 보석 아래 3px 에서 재개 → 자식 아이콘 윗변
-## 보석 위치와 선택 링은 BookNode.gem_center_offset 한 곳에서만 계산한다 (여기서는 같은 함수를 쓴다)
-func _draw_lines() -> void:
+## 마법진 · 장식 뿌리. 실제 선행 연결선과 달리 번진 금빛 곡선이고, 배우는 양에 따라 천천히 완성된다
+func _draw_decor() -> void:
+	var progress := _progress()
+	_decor.draw_circle(Vector2.ZERO, 150.0, Color(0.55, 0.32, 0.8, 0.10))
+	for k in RING_RADII.size():
+		var alpha := clampf(progress * RING_RADII.size() - k, 0.0, 1.0)
+		if alpha > 0.0:
+			_decor.draw_arc(Vector2.ZERO, RING_RADII[k], 0.0, TAU, 128, Color(GOLD, 0.30 * alpha), 1.5, true)
+	for i in 24:
+		var a := TAU * i / 24.0
+		var dir := Vector2(cos(a), sin(a))
+		_decor.draw_line(dir * 484.0, dir * 496.0, Color(GOLD, 0.35 * progress), 1.5, true)
+	for id in _children.get("sp_gain", []):
+		if not _revealed.get(id, false):
+			continue
+		var grow: float = _grow.get(id, 1.0)
+		var pts := _root_points(POS[id], grow)
+		if pts.size() < 2:
+			continue
+		_decor.draw_polyline(pts, Color(1.0, 0.84, 0.45, 0.16), 7.0, true)
+		_decor.draw_polyline(pts, Color(1.0, 0.92, 0.62, 0.55), 1.6, true)
+
+
+## 뿌리 곡선 (원점 → 1단계 노드, 한쪽으로 휜 2차 베지어). grow 만큼만 그린다
+func _root_points(to: Vector2, grow: float) -> PackedVector2Array:
+	var control := to * 0.5 + Vector2(-to.y, to.x).normalized() * ROOT_BEND
+	var pts := PackedVector2Array()
+	for i in ROOT_SAMPLES + 1:
+		var t := grow * float(i) / ROOT_SAMPLES
+		pts.append((1.0 - t) * (1.0 - t) * Vector2.ZERO + 2.0 * (1.0 - t) * t * control + t * t * to)
+	return pts
+
+
+## 연결선: 부모 가장자리 → 자식 가장자리. 공개된 자식만 그리고, 공개 직후에는 부모 쪽에서 자라난다
+func _draw_links() -> void:
 	for s in MetaService.SKILLS:
-		var parent = s.get("requires")
-		if parent == null:
+		var req = s.get("requires")
+		if req == null:
 			continue
 		var id := str(s["id"])
+		if not _revealed.get(id, false):
+			continue
+		var parent := str(req)
+		var a: Vector2 = POS[parent]
 		var b: Vector2 = POS[id]
-		var child_top := b.y - _dia(id) * 0.5 - 1.0
-		var color := _link_color(str(parent), id)
-		var start: Vector2
-		var on_sp_row: bool = str(parent) == "sp_gain" and not VISUAL_PARENT.has(id)
-		if VISUAL_PARENT.has(id):
-			var group: Vector2 = GROUP_POS[VISUAL_PARENT[id]]
-			start = Vector2(group.x, group.y + GROUP_HALF_H + 3.0)
-		else:
-			var a: Vector2 = POS[parent]
-			var radius := _dia(parent) * 0.5
-			var gem_top := a.y + BookNode.gem_center_offset(_dia(parent)) - BookNode.GEM_SIZE.y * 0.5 * BookNode.GEM_SCALE
-			_links.draw_polyline(PackedVector2Array([Vector2(a.x, a.y + radius), Vector2(a.x, gem_top - 1.0)]), color, LINE_WIDTH, true)
-			start = Vector2(a.x, a.y + BookNode.gem_bottom_offset(_dia(parent)) + LINK_GAP)
-		if child_top - start.y < 1.0:
-			continue  # 가용 공간이 없으면 음수 길이 선을 그리지 않는다
-		var points: PackedVector2Array
-		if absf(start.x - b.x) < 0.5:
-			points = PackedVector2Array([start, Vector2(b.x, child_top)])
-		else:
-			var mid_y := (start.y + child_top) * 0.5
-			if on_sp_row:
-				mid_y = _sp_branch_y(start.y)
-			points = PackedVector2Array([start, Vector2(start.x, mid_y), Vector2(b.x, mid_y), Vector2(b.x, child_top)])
-		_links.draw_polyline(points, color, LINE_WIDTH, true)
-
-
-## sp_gain 가로 분기선: 보석 아랫변 + 여백 (start_y) 과 카테고리 리본 윗변 사이의 가용 공간 중앙.
-## 공간이 모자라면 start_y 에 붙인다 (좌표 역전 · 음수 길이 방지)
-func _sp_branch_y(start_y: float) -> float:
-	var top := CATEGORY_TOP - LINE_WIDTH - 1.0
-	var mid := (start_y + top) * 0.5
-	return clampf(mid, start_y, maxf(start_y, top))
+		var dir := (b - a).normalized()
+		var start := a + dir * (_dia(parent) * 0.5 + LINK_END_GAP)
+		var end := b - dir * (_dia(id) * 0.5 + LINK_END_GAP)
+		end = start.lerp(end, _grow.get(id, 1.0))
+		if start.distance_to(end) < 1.0:
+			continue
+		_links.draw_line(start, end, _link_color(parent, id), LINE_WIDTH, true)
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
@@ -405,6 +494,59 @@ func _link_color(parent_id: String, child_id: String) -> Color:
 	if MetaService.level(child_id) > 0:
 		return LINE_PATH
 	return LINE_MET
+
+
+## 습득한 스킬 비율 (마법진 완성도)
+func _progress() -> float:
+	var learned := 0
+	for s in MetaService.SKILLS:
+		if MetaService.level(str(s["id"])) > 0:
+			learned += 1
+	return float(learned) / maxf(1.0, float(MetaService.SKILLS.size()))
+
+
+## 공개 규칙: 습득했거나, 선행이 없거나 (루트), 선행을 습득했거나, 아래에 습득한 스킬이 있으면 (경로 유지) 공개
+func _is_revealed(id: String) -> bool:
+	if MetaService.level(id) > 0:
+		return true
+	var req = _skill(id).get("requires")
+	if req == null or MetaService.level(str(req)) > 0:
+		return true
+	return _subtree_learned(id)
+
+
+func _subtree_learned(id: String) -> bool:
+	for child in _children.get(id, []):
+		if MetaService.level(child) > 0 or _subtree_learned(child):
+			return true
+	return false
+
+
+func _update_reveal() -> void:
+	_revealed.clear()
+	for s in MetaService.SKILLS:
+		var id := str(s["id"])
+		_revealed[id] = _is_revealed(id)
+
+
+## 신규 공개: 연결선이 부모에서 자라고, 노드 · 이름표가 잠시 뒤 나타난다
+func _appear(id: String) -> void:
+	var node := _nodes[id]
+	var name_label := _names[id]
+	node.modulate.a = 0.0
+	name_label.modulate.a = 0.0
+	var fade := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	fade.tween_property(node, "modulate:a", 1.0, APPEAR_TIME).set_delay(GROW_TIME * 0.6)
+	fade.tween_property(name_label, "modulate:a", 1.0, APPEAR_TIME).set_delay(GROW_TIME * 0.6)
+	_grow[id] = 0.0
+	var grow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	grow.tween_method(_set_grow.bind(id), 0.0, 1.0, GROW_TIME)
+
+
+func _set_grow(value: float, id: String) -> void:
+	_grow[id] = value
+	_links.queue_redraw()
+	_decor.queue_redraw()
 
 
 func show_panel() -> void:
@@ -425,7 +567,11 @@ func show_panel() -> void:
 		_back.focus_neighbor_left = _back.get_path()
 		_back.focus_neighbor_right = _back.get_path()
 		_back.call_deferred("grab_focus")
+	# 열 때는 현재 상태를 그대로 보여준다 (연출 없이 공개 상태만 맞춘다)
+	_animate_reveal = false
 	refresh()
+	_animate_reveal = true
+	_tween_view(ZOOM_START, _clamped_pos(TREE_RECT.size * 0.5 - POS[_sel_id] * ZOOM_START, ZOOM_START), false)
 
 
 func _close() -> void:
@@ -437,6 +583,14 @@ func _input(event: InputEvent) -> void:
 	if DebugMenu.blocking():
 		return  # 전역 디버그 메뉴가 열려 있으면 이 화면은 입력을 받지 않는다
 	if not visible:
+		return
+	# 트리 빈 공간 드래그 (화면 이동). 손을 뗄 때까지 마우스 움직임을 받는다
+	if _drag and event is InputEventMouseMotion:
+		_world.position = _clamped_pos(_world.position + event.relative / _canvas.scale.x, _world.scale.x)
+		get_viewport().set_input_as_handled()
+		return
+	if _drag and event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_drag = false
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_close()
@@ -469,7 +623,32 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## 방향키: 그 방향(±45도 안)에서 가장 가까운 스킬로 옮긴다
+## 트리 빈 공간: 드래그 시작 · 휠 확대 · 축소 (커서 기준)
+func _on_viewport_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_drag = true
+			if _pan_tween:
+				_pan_tween.kill()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_at(event.position, ZOOM_STEP)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_at(event.position, 1.0 / ZOOM_STEP)
+		else:
+			return
+		_viewport.accept_event()
+
+
+func _on_node_clicked(id: String) -> void:
+	if not _revealed.get(id, false):
+		return
+	_reset_selected = false
+	_sel_id = id
+	refresh()
+	_center_on(id)
+
+
+## 방향키: 그 방향(±45도 안)에서 가장 가까운 공개된 스킬로 옮기고 그 자리로 이동한다. 숨은 스킬은 건너뛴다
 func _move(dir: Vector2) -> void:
 	if _sel_id == "":
 		return
@@ -478,7 +657,7 @@ func _move(dir: Vector2) -> void:
 	var best_score := INF
 	for s in MetaService.SKILLS:
 		var id := str(s["id"])
-		if id == _sel_id:
+		if id == _sel_id or not _revealed.get(id, false):
 			continue
 		var d: Vector2 = (POS[id] as Vector2) - from
 		var along := d.dot(dir)
@@ -494,6 +673,7 @@ func _move(dir: Vector2) -> void:
 	if best != "":
 		_sel_id = best
 		refresh()
+		_center_on(best)
 	elif dir == Vector2.DOWN:
 		# 아래에 스킬이 없으면 초기화 버튼을 고른다
 		_reset_selected = true
@@ -511,11 +691,69 @@ func _on_reset_pressed() -> void:
 	if MetaService.reset_skills(RESET_FEE):
 		_sel_id = str(MetaService.SKILLS[0]["id"])
 		_reset_label.text = tr("스킬을 초기화했어요 (%d SP 사용, 찍은 포인트 환급)") % RESET_FEE
+		refresh()
+		_center_on(_sel_id)
+		return
 	elif MetaService.save_error:
 		_reset_label.text = tr("저장하지 못해 초기화를 취소했어요 (저장 공간을 확인해 주세요)")
 	else:
 		_reset_label.text = tr("포인트가 모자라요 (초기화 비용 %d SP)") % RESET_FEE
 	refresh()
+
+
+## 전체 보기: 트리 전체가 보이는 배율 (최소 배율) 로 가운데에 맞춘다
+func _fit_all() -> void:
+	var zoom := _fit_zoom()
+	_tween_view(zoom, _clamped_pos(TREE_RECT.size * 0.5 - _bounds.get_center() * zoom, zoom))
+
+
+## 최소 배율: 트리 전체 (여백 포함) 가 뷰포트 안에 들어오는 배율
+func _fit_zoom() -> float:
+	return minf(TREE_RECT.size.x / _bounds.size.x, TREE_RECT.size.y / _bounds.size.y)
+
+
+func _center_on(id: String) -> void:
+	var zoom := _world.scale.x
+	_tween_view(zoom, _clamped_pos(TREE_RECT.size * 0.5 - POS[id] * zoom, zoom))
+
+
+## 커서 위치를 고정하고 배율을 바꾼다. 배율은 전체 보기 배율 이상 · ZOOM_MAX 이하
+func _zoom_at(anchor: Vector2, factor: float) -> void:
+	if _pan_tween:
+		_pan_tween.kill()
+	var old := _world.scale.x
+	var zoom := clampf(old * factor, _fit_zoom(), ZOOM_MAX)
+	var world_point := (anchor - _world.position) / old
+	_world.scale = Vector2.ONE * zoom
+	_world.position = _clamped_pos(anchor - world_point * zoom, zoom)
+
+
+## 배율 · 위치를 함께 옮긴다 (animate 이면 PAN_TIME 동안 부드럽게)
+func _tween_view(zoom: float, pos: Vector2, animate := true) -> void:
+	if _pan_tween:
+		_pan_tween.kill()
+		_pan_tween = null
+	if not animate:
+		_world.scale = Vector2.ONE * zoom
+		_world.position = pos
+		return
+	_pan_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_pan_tween.tween_property(_world, "position", pos, PAN_TIME)
+	_pan_tween.tween_property(_world, "scale", Vector2.ONE * zoom, PAN_TIME)
+
+
+## 트리 바깥이 뷰포트 밖으로 너무 멀리 나가지 않게 위치를 제한한다. 트리가 뷰포트보다 작으면 가운데에 둔다
+func _clamped_pos(pos: Vector2, zoom: float) -> Vector2:
+	var view := TREE_RECT.size
+	var low := view - (_bounds.position + _bounds.size) * zoom
+	var high := -_bounds.position * zoom
+	var out := pos
+	for axis in 2:
+		if low[axis] > high[axis]:
+			out[axis] = view[axis] * 0.5 - _bounds.get_center()[axis] * zoom
+		else:
+			out[axis] = clampf(pos[axis], low[axis], high[axis])
+	return out
 
 
 func _skill(id: String) -> Dictionary:
@@ -532,12 +770,23 @@ func refresh() -> void:
 		_fit_text(caption, _plaque_font_sizes[caption], caption.size.x)
 	var empty := _texture(STATE_DIR + "empty.png")
 	var filled := _texture(STATE_DIR + "filled.png")
+	_update_reveal()
 	for skill in MetaService.SKILLS:
 		var id := str(skill["id"])
 		var lv := MetaService.level(id)
-		var unlocked := MetaService.requirement_met(id)
-		_nodes[id].update_state(_icon(id, not unlocked), _texture(STATE_DIR + _frame_state(id) + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+		var node := _nodes[id]
+		var shown: bool = _revealed.get(id, false)
+		var newly := shown and not node.visible
+		node.visible = shown
+		_names[id].visible = shown
+		_names[id].text = tr(str(skill["name"]))
+		if newly and _animate_reveal:
+			_appear(id)
+		node.update_state(_icon(id), _texture(STATE_DIR + _frame_state(id) + ".png"), empty, filled, lv, id == _sel_id and not _reset_selected)
+		# 미습득: 물음표만 보인다. 최초 습득 순간 실제 아이콘으로 바뀐다
+		node.set_mystery(lv == 0)
 	_links.queue_redraw()
+	_decor.queue_redraw()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
 	_fit_text(_reset_button, 18, 336)
@@ -548,6 +797,7 @@ func refresh() -> void:
 	FontService.use_light(_reset_label)
 
 
+## 우측 상세. 미습득 스킬은 이름 · 구매 SP · 선행 상태만 보여준다 (임시 사양). 아이콘 · 효과 · 수치 · 최대 레벨 · 종류는 숨긴다
 func _refresh_detail() -> void:
 	var s := _skill(_sel_id)
 	if s.is_empty():
@@ -561,24 +811,26 @@ func _refresh_detail() -> void:
 		_detail_tween.tween_property(_detail, "modulate:a", 1.0, DETAIL_TIME)
 	_detail_id = id
 	var lv := MetaService.level(id)
+	var learned := lv > 0
 	var max_lv: int = (s["costs"] as Array).size()
 	var cost := MetaService.next_cost(id)
 	var effects: Array = s["effects"]
 	_d_icon.texture = _icon(id)
+	_d_icon.visible = learned
+	_d_q.visible = not learned
 	_d_frame.texture = _texture(STATE_DIR + _frame_state(id) + ".png")
 	_d_name.text = tr(str(s["name"]))
 	var passive := str(s["kind"]) == "passive"
-	_d_tag.text = "패시브 스킬" if passive else "액티브 스킬"
-	_d_tag.add_theme_color_override("font_color", Color("#235639") if passive else Color("#443674"))
-	_d_lv.text = "Lv. %d / %d" % [lv, max_lv]
+	_d_tag.text = ("패시브 스킬" if passive else "액티브 스킬") if learned else tr("종류는 습득 후 공개")
+	_d_tag.add_theme_color_override("font_color", (Color("#235639") if passive else Color("#443674")) if learned else INK)
+	_d_lv.text = "Lv. %d / %d" % [lv, max_lv] if learned else tr("아직 습득하지 않았어요")
 	_d_now.text = tr(str(effects[lv - 1])) if lv > 0 and lv <= effects.size() else tr("아직 습득하지 않았어요")
-	_d_next.text = tr(str(effects[lv])) if lv < effects.size() else tr("최대 레벨입니다")
+	_d_next.text = (tr(str(effects[lv])) if lv < effects.size() else tr("최대 레벨입니다")) if learned else tr("습득하면 효과가 공개돼요")
 	_d_cost.text = "%d SP" % cost if cost >= 0 else "–"
 	if cost < 0:
 		_d_state.text = ""
 		_buy.text = "최대 레벨"
 	elif not MetaService.requirement_met(id):
-		var requirement := str(s["requires"])
 		_d_state.text = tr("선행 스킬 필요: %s") % tr(str(_skill(str(s["requires"]))["name"]))
 		_buy.text = tr("선행 스킬 필요")
 	elif MetaService.points < cost:

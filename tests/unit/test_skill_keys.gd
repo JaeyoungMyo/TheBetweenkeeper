@@ -245,9 +245,17 @@ func _imp29_restore(saved: Dictionary, panel: SkillPanel) -> void:
 	(Engine.get_main_loop() as SceneTree).root.size = saved["size"]
 
 
+func _all_revealed() -> Dictionary:
+	var out := {}
+	for s in MetaService.SKILLS:
+		out[str(s["id"])] = 1
+	return out
+
+
 func test_imp29_arrows_go_the_way_they_point_reach_every_skill_and_buy_nothing() -> void:
 	var saved := _imp29_snap()
-	var panel := _imp29_panel({}, 100)
+	# 공개 규칙상 숨은 스킬은 방향키로 갈 수 없으므로, 모든 스킬을 공개한 상태에서 도달 범위를 본다
+	var panel := _imp29_panel(_all_revealed(), 100)
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	var dirs := {KEY_LEFT: Vector2.LEFT, KEY_UP: Vector2.UP, KEY_RIGHT: Vector2.RIGHT, KEY_DOWN: Vector2.DOWN}
 	var seen := [panel._sel_id]
@@ -277,7 +285,7 @@ func test_imp29_arrows_go_the_way_they_point_reach_every_skill_and_buy_nothing()
 		var edge: String = panel._sel_id
 		await _press_key(key)
 		expect(panel._sel_id == edge and not panel._reset_selected, "holding on at the edge stays on %s" % edge)
-	expect(MetaService.levels.is_empty() and MetaService.points == 100, "moving buys nothing")
+	expect(MetaService.levels == _all_revealed() and MetaService.points == 100, "moving buys nothing")
 	_imp29_restore(saved, panel)
 
 
@@ -290,10 +298,10 @@ func test_imp29_mouse_then_keys_buys_only_the_highlighted_skill() -> void:
 	await _click(panel._nodes["speed"])
 	expect(panel._sel_id == "speed" and MetaService.level("speed") == 0 and MetaService.points == 100, "a click on a book only selects it")
 	await _press_key(KEY_LEFT)
-	expect(panel._sel_id == "magic_light", "the arrow starts from the clicked book, got " + panel._sel_id)
-	var cost: int = MetaService.next_cost("magic_light")
+	expect(panel._sel_id == "auto_pick", "the arrow starts from the clicked book, got " + panel._sel_id)
+	var cost: int = MetaService.next_cost("auto_pick")
 	await _press_key(KEY_ENTER)
-	expect(MetaService.levels == {"sp_gain": 1, "magic_light": 1} and MetaService.points == 100 - cost, "Enter buys the highlighted one only: %s" % str(MetaService.levels))
+	expect(MetaService.levels == {"sp_gain": 1, "auto_pick": 1} and MetaService.points == 100 - cost, "Enter buys the highlighted one only: %s" % str(MetaService.levels))
 	await _select_reset(panel)
 	expect(panel._reset_selected, "precondition: the reset button is highlighted")
 	await _press_key(KEY_ENTER)
@@ -303,5 +311,5 @@ func test_imp29_mouse_then_keys_buys_only_the_highlighted_skill() -> void:
 	var points := MetaService.points
 	cost = MetaService.next_cost("fail_limit")
 	await _press_key(KEY_ENTER)
-	expect(MetaService.level("fail_limit") == 1 and MetaService.level("magic_light") == 1 and MetaService.points == points - cost, "that Enter buys the clicked skill and does not reset")
+	expect(MetaService.level("fail_limit") == 1 and MetaService.level("auto_pick") == 1 and MetaService.points == points - cost, "that Enter buys the clicked skill and does not reset")
 	_imp29_restore(saved, panel)
