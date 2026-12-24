@@ -15,5 +15,13 @@
     "usage_tip": "새로운 물건을 연속으로 정리하면 이동 속도 증가 효과를 유지할 수 있습니다.",
     "warning": "자동 보관 및 이미 보관했던 물건의 재보관에는 발동하지 않습니다.",
     "image": "res://assets/art/ui/augment/guide/m02.png"
+  },
+  "M03": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "2초 이상 계속 걸으면 줍기 범위가 50% 넓어집니다.",
+    "usage_tip": "멈추지 말고 움직이면서 물건을 주워 보세요!",
+    "warning": "0.25초 이상 정지하면 효과가 해제됩니다.",
+    "image": "res://assets/art/ui/augment/guide/m03.png"
   }
 }
