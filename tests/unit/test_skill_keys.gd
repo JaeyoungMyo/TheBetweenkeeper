@@ -132,3 +132,41 @@ func test_cov10_skill_reset_needs_a_second_confirm_and_never_runs_twice() -> voi
 	MetaService.levels = saved["levels"]
 	MetaService.points = saved["points"]
 	tree.root.size = saved["size"]
+
+
+## ---- COVERAGE-IMPROVE-12 P09: 뒤로 버튼 연타와 재개방 (실제 입력) ----
+
+func test_cov12_back_button_closes_once_even_when_clicked_repeatedly() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var size := tree.root.size
+	tree.root.size = Vector2i(1280, 720)
+	var panel := SkillPanel.new()
+	tree.root.add_child(panel)
+	var closed := [0]
+	panel.closed.connect(func() -> void: closed[0] += 1)
+	panel.show_panel()
+	await tree.process_frame
+	await tree.process_frame
+	var at := tree.root.get_final_transform() * panel._back.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	_send(move)
+	for i in 3:
+		for pressed in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.position = at
+			ev.global_position = at
+			ev.pressed = pressed
+			_send(ev)
+	await tree.create_timer(0.4).timeout
+	expect(not panel.visible and closed[0] == 1, "three quick clicks close once, got %d" % closed[0])
+	panel.show_panel()
+	await tree.create_timer(0.4).timeout
+	expect(panel.visible and closed[0] == 1, "nothing left over closes the reopened panel")
+	await _click(panel._back)
+	await tree.create_timer(0.4).timeout
+	expect(not panel.visible and closed[0] == 2, "the back button works again")
+	panel.free()
+	tree.root.size = size

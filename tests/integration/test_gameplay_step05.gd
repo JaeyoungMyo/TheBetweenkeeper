@@ -8,6 +8,7 @@ const DIR := "user://step05/"
 const GAME := "res://scenes/game/game.tscn"
 const MENU := "res://scenes/main_menu.tscn"
 const TUTORIAL := "res://scenes/storage/tutorial_storage.tscn"
+const PrologueRoute := preload("res://scripts/prologue/prologue_route.gd")
 
 var tree: SceneTree
 var room: StorageRoom
@@ -1096,3 +1097,94 @@ func test_cov10_mouse_drag_drops_to_the_floor_and_into_the_zone() -> void:
 	await _drag(_ui_at(win.zone_cell(0)), _ui_at(win.bag_slot(1)))
 	expect(ItemManager.carried_ids == [keep.instance_id, other.instance_id] and DungeonManager.delivery.items.is_empty() and _alive() == 3, "taken back from the zone: %s" % str(ItemManager.carried_ids))
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-12 P06: 새 게임 버튼 경로 (실제 입력 · 실제 장면 전환) ----
+
+func _menu_with_new_game() -> Button:
+	var menu: Control = load(MENU).instantiate()
+	tree.root.add_child(menu)
+	tree.current_scene = menu
+	for i in 3:
+		await tree.process_frame
+	return menu.find_child("NewGameButton", true, false) as Button
+
+
+func _tap_key(key: Key) -> void:
+	await _key_event(key, true)
+	await _key_event(key, false)
+	for i in 3:
+		await tree.process_frame
+
+
+func _scene_path() -> String:
+	return "" if tree.current_scene == null else tree.current_scene.scene_file_path
+
+
+func _drop_current_scene() -> void:
+	if tree.current_scene != null:
+		tree.current_scene.free()
+	DungeonManager.quests.clear_pending()
+	DungeonManager.quests.quest = null
+	DungeonManager.reset_run()
+	ItemManager.reset_run()
+	EconomyManager.reset_run()
+
+
+func test_cov12_new_game_button_routes_by_player_history() -> void:
+	var settings := SaveService.settings_path
+	var meta := {"points": MetaService.points, "rebirths": MetaService.rebirths, "codex_items": MetaService.codex_items,
+		"codex_skills": MetaService.codex_skills, "codex_augments": MetaService.codex_augments, "codex_scrolls": MetaService.codex_scrolls}
+	var cases := [
+		["new player", {}, 0, PrologueRoute.HOST_SCENE, GAME],
+		["prologue seen", {"prologue_seen": true}, 0, TUTORIAL, GAME],
+		["prologue and tutorial done", {"prologue_seen": true, "tutorial_done": true}, 0, GAME, ""],
+		["player with points, never saw the prologue", {}, 5, GAME, ""],
+	]
+	for c in cases:
+		_isolate()
+		SaveService.settings_path = DIR + "settings_cov12.cfg"
+		var cfg := ConfigFile.new()
+		for key: String in c[1]:
+			cfg.set_value("progress", key, c[1][key])
+		cfg.save(SaveService.settings_path)
+		MetaService.points = c[2]
+		MetaService.rebirths = 0
+		for field in ["codex_items", "codex_skills", "codex_augments", "codex_scrolls"]:
+			MetaService.set(field, [])
+		GameSession.after_tutorial_scene = "leftover"
+		var button := await _menu_with_new_game()
+		button.grab_focus()
+		await _tap_key(KEY_ENTER)
+		# 튜토리얼 씬은 넘겨받은 값을 next_scene 으로 옮기고 비운다
+		var after: String = GameSession.after_tutorial_scene
+		if _scene_path() == TUTORIAL:
+			after = tree.current_scene.next_scene
+		expect(_scene_path() == c[3] and after == c[4], "%s -> %s / %s" % [c[0], _scene_path(), after])
+		_drop_current_scene()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "settings_cov12.cfg"))
+		SaveService.settings_path = settings
+		_unisolate()
+
+	# 진행 중인 판이 있으면 확인창: 기본은 취소, 확정해야 시작한다
+	_isolate()
+	MetaService.points = 7
+	SaveService.save_point("dungeon_clear")
+	var before := FileAccess.get_file_as_bytes(SaveService.path)
+	var button := await _menu_with_new_game()
+	button.grab_focus()
+	await _tap_key(KEY_ENTER)
+	var dialogs := tree.current_scene.find_children("*", "NewGameConfirm", true, false)
+	expect(dialogs.size() == 1 and dialogs[0].visible and _scene_path() == MENU, "a run in progress asks first")
+	await _tap_key(KEY_ENTER)
+	expect(not dialogs[0].visible and _scene_path() == MENU and FileAccess.get_file_as_bytes(SaveService.path) == before, "the default answer keeps the run")
+	button.grab_focus()
+	await _tap_key(KEY_ENTER)
+	await tree.create_timer(NewGameConfirm.ARM_SECONDS + 0.15).timeout
+	await _tap_key(KEY_TAB)
+	await _tap_key(KEY_ENTER)
+	expect(_scene_path() == GAME and not GameSession.continue_requested and MetaService.points == 7, "confirming starts a new run and keeps the points: %s" % _scene_path())
+	_drop_current_scene()
+	_unisolate()
+	for field: String in meta:
+		MetaService.set(field, meta[field])
