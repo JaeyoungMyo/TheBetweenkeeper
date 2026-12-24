@@ -26,6 +26,16 @@ const GOLD := Color(1, 0.92, 0.65)
 const LAVENDER := Color(0.88, 0.84, 1.0)
 const DIM := Color(0.6, 0.57, 0.7)
 const LOCKED_DESC := "진엔딩을 처음 달성하면 열립니다."
+## 증강 탭 (AUGMENT-GUIDE-01-STEP02-P01): 6열 × 7행 목록, 오른쪽은 빈 상세 영역
+const AUG_TAB := 3
+const AUG_FAMILIES := ["M", "C", "O", "D", "A", "R"]
+const AUG_FAMILY_NAMES := ["이동(M)", "운반(C)", "정리(O)", "배송(D)", "마법(A)", "복구(R)"]
+const AUG_GAP := 8.0
+const AUG_LIST_W := 424.0  # 6 × 64 + 5 × 8
+const AUG_LIST_H := 530.0  # 계열명 헤더 (약 26) + 7 × 64 + 6 × 8 = 496 을 담는 스크롤 높이
+## 상세 패널: 상위 탭 아래로 내리고 하단 경계 (y 662) 는 유지한다 (높이 = 662 - 132)
+const DETAIL_H := 530.0
+const AUG_DETAIL_W := 752.0
 ## 아이템 칸 묶음 순서 (category)
 const ITEM_GROUPS := ["물약", "무기", "방어구", "장신구", "음식", "광물", "자연물", "전리품", "주문서"]
 const OfferCard := preload("res://scripts/ui/augment_offer_card.gd")
@@ -58,6 +68,11 @@ var allow_replay := false
 var _replay_btn: Button
 var _replay_special_btn: Button
 var _replay_note: Label
+var _detail_card: PanelContainer
+var _detail_box: VBoxContainer
+var _aug_filler: Control  # 증강 탭: 빈 상세 영역 (뒤로 버튼을 아래로 민다)
+var _back_btn: Button
+var _hint: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 const STORY_TAB := 4
 const STORY_GROUP := "이야기"
@@ -83,15 +98,12 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	var row := HBoxContainer.new()
+	# 위: 제목 · 상위 탭 (모든 카테고리에서 같은 위치 · 크기). 아래: 칸 목록 (왼쪽) 과 상세 패널 (오른쪽)
+	var row := VBoxContainer.new()
 	row.position = Vector2(36, 20)
-	row.add_theme_constant_override("separation", 32)
+	row.add_theme_constant_override("separation", 10)
 	_root.add_child(row)
-
-	# 왼쪽: 제목 · 탭 · 칸 목록
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
-	row.add_child(left)
+	var left := row
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 24)
 	left.add_child(head)
@@ -111,21 +123,26 @@ func _ready() -> void:
 		b.pressed.connect(_set_tab.bind(i))
 		tabs.add_child(b)
 		_tab_buttons.append(b)
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 32)
+	row.add_child(content)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(COLUMNS * CELL + (COLUMNS - 1) * 10 + 40, 540)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.focus_mode = Control.FOCUS_NONE
-	left.add_child(_scroll)
+	content.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
 
 	# 오른쪽: 고른 칸의 카드
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(360, 600)
+	_detail_card = card
+	card.custom_minimum_size = Vector2(360, DETAIL_H)
 	card.add_theme_stylebox_override("panel", _flat(Color(0.14, 0.1, 0.2), Color(0.62, 0.46, 0.22), 3, 16, 18))
-	row.add_child(card)
+	content.add_child(card)
 	var d := VBoxContainer.new()
+	_detail_box = d
 	d.add_theme_constant_override("separation", 8)
 	card.add_child(d)
 	var frame := PanelContainer.new()
@@ -190,8 +207,14 @@ func _ready() -> void:
 	d.add_child(_replay_note)
 	var hint := _label("방향키 칸 고르기 · Tab 탭 바꾸기\n칸 · 탭은 마우스로도 누를 수 있다", 13, DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint = hint
 	d.add_child(hint)
+	_aug_filler = Control.new()
+	_aug_filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_aug_filler.visible = false
+	d.add_child(_aug_filler)
 	var back := Button.new()
+	_back_btn = back
 	back.text = "뒤로 (ESC)"
 	back.focus_mode = Control.FOCUS_NONE
 	back.custom_minimum_size = Vector2(160, 40)
@@ -221,7 +244,8 @@ func _fit_to_viewport() -> void:
 	_bg.position = Vector2.ZERO
 	_bg.size = vp
 	# 가운데 정렬: 왼쪽 목록 + 카드 너비
-	var w := COLUMNS * CELL + (COLUMNS - 1) * 10 + 40 + 32 + 360
+	# 패널 전체 폭은 탭과 무관하게 고정 (탭 위치가 카테고리마다 움직이지 않도록). 증강 탭의 폭과 같다
+	var w := AUG_LIST_W + 32 + AUG_DETAIL_W
 	_root.position = Vector2(maxf(0.0, (vp.x - w) / 2.0 - 36.0), maxf(0.0, (vp.y - 680.0) / 2.0))
 
 
@@ -229,10 +253,34 @@ func _set_tab(i: int) -> void:
 	_tab = i
 	_sel = 0
 	refresh()
+	_fit_to_viewport()
+
+
+func _is_aug() -> bool:
+	return _tab == AUG_TAB
+
+
+func _left_width() -> float:
+	return AUG_LIST_W if _is_aug() else COLUMNS * CELL + (COLUMNS - 1) * 10 + 40
+
+
+func _card_width() -> float:
+	return AUG_DETAIL_W if _is_aug() else 360.0
+
+
+## 증강 탭은 목록 424px · 빈 상세 영역 (탭 버튼도 좁게). 다른 탭은 기존 크기 그대로
+func _apply_tab_layout() -> void:
+	var aug := _is_aug()
+	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else DETAIL_H)
+	_detail_card.custom_minimum_size = Vector2(_card_width(), DETAIL_H)
+	for c in _detail_box.get_children():
+		c.visible = (c == _back_btn or c == _aug_filler) if aug else true
+	_aug_filler.visible = aug
 
 
 ## 탭과 요약, 칸 목록을 현재 기록에 맞춰 다시 만든다
 func refresh() -> void:
+	_apply_tab_layout()
 	for i in _tab_buttons.size():
 		var on := i == _tab
 		var b := _tab_buttons[i]
@@ -244,12 +292,19 @@ func refresh() -> void:
 		_list.remove_child(c)
 		c.queue_free()
 	_entries = _build_entries()
+	if _is_aug():
+		_entries = _augment_grid_order(_entries)
 	for k in _entries.size():
 		_entries[k]["index"] = k
 	var got := _entries.filter(func(e: Dictionary) -> bool: return e["got"]).size()
 	_summary.text = "%s  %d / %d  (남은 %d)" % [TABS[_tab], got, _entries.size(), _entries.size() - got]
 	if _tab == STORY_TAB:
 		_summary.text = tr(STORY_GROUP) + "  " + EndingCodex.summary(EndingCodex.view_owned(MetaService.codex_endings), MetaService.ending_fragments)
+	if _is_aug():
+		_build_augment_grid()
+		_scroll.scroll_vertical = 0
+		_select(clampi(_sel, 0, maxi(0, _entries.size() - 1)))
+		return
 	# 묶음 (아이템은 종류별, 나머지는 한 묶음) 마다 제목과 칸 격자
 	var groups: Array = []
 	for e: Dictionary in _entries:
@@ -269,6 +324,42 @@ func refresh() -> void:
 			grid.add_child(e["cell"])
 	_scroll.scroll_vertical = 0
 	_select(clampi(_sel, 0, maxi(0, _entries.size() - 1)))
+
+
+## 증강 칸 순서를 화면 행 순서 (1행 M01 C01 O01 D01 A01 R01 ...) 로 바꾼다. 방향키 ←→ 가 줄을 따라 움직이게 한다
+func _augment_grid_order(list: Array) -> Array:
+	var out: Array = []
+	for r in 7:
+		for f in AUG_FAMILIES:
+			var id := "%s%02d" % [f, r + 1]
+			for e: Dictionary in list:
+				if str(e["key"]) == id:
+					out.append(e)
+	return out
+
+
+## 증강 목록: 계열 여섯 열, 각 열에 계열명 헤더와 7칸 (64px 칸, 8px 간격)
+func _build_augment_grid() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", int(AUG_GAP))
+	for c in AUG_FAMILIES.size():
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		var head := _label(AUG_FAMILY_NAMES[c], 15, GOLD)
+		head.custom_minimum_size = Vector2(CELL, 0)
+		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(head)
+		var grid := GridContainer.new()
+		grid.columns = 1
+		grid.add_theme_constant_override("h_separation", int(AUG_GAP))
+		grid.add_theme_constant_override("v_separation", int(AUG_GAP))
+		col.add_child(grid)
+		for e: Dictionary in _entries:
+			if str(e["key"]).begins_with(AUG_FAMILIES[c]):
+				e["cell"] = _cell(e, int(e["index"]))
+				grid.add_child(e["cell"])
+		row.add_child(col)
+	_list.add_child(row)
 
 
 func _build_entries() -> Array:
@@ -471,6 +562,8 @@ func _scroll_to(cell: Control) -> void:
 
 
 func _show_detail(e: Dictionary) -> void:
+	if _is_aug():
+		return  # 증강 탭 오른쪽은 빈 상세 영역 (AUGMENT-GUIDE-01-STEP02-P01). 내용은 다음 단계에서 채운다
 	var rich: bool = e.get("got", false) and e.has("markup")
 	_d_desc.visible = not rich
 	_d_desc_rich.visible = rich

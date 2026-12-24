@@ -3,7 +3,7 @@
 ## 7.1 기본 정보
 - 착수 SHA · 버전: origin/master 50b5c1a6 (0.44.11)
 - 작업 브랜치: claude/awesome-ride-g0zjt1
-- 최종 SHA · 버전: 커밋 후 기록 (0.44.12)
+- 최종 SHA · 버전: 커밋 후 기록 (0.44.13, master 0.44.12 뒤)
 - commit · push: 예 (작업 브랜치)
 - master 병합: 아니오 (이 지시에 병합 승인 없음)
 
@@ -42,7 +42,7 @@
 | autoload/bgm_service.gd | P01 미사용 함수 삭제 |
 | scripts/storage/storage_room.gd | P02 도달 불가 분기 제거 |
 | TEST.md | 정리 결과 · 0.44.5 복원 기록 |
-| project.godot · 기획서 머리말 · 변경 기록 | 0.44.12 패치 버전 |
+| project.godot · 기획서 머리말 · 변경 기록 | 0.44.13 패치 버전 |
 
 ## 7.4 검증 결과
 | 명령 (`tools/isolated_run.sh` 경유 `run_tests.gd`, TEST_ONLY) | 결과 |
