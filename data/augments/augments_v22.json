@@ -1,6 +1,6 @@
 [
   {"id": "M01", "family": "move", "rarity": "normal", "max": 1, "name": "빈손의 자유", "desc": "보자기가 비어 있는 동안 이동 속도 +25%", "tags": ["move"]},
-  {"id": "M02", "family": "move", "rarity": "normal", "max": 1, "name": "가벼운 발걸음", "desc": "새로 떨어진 물건을 선반에 보관하면 2초간 이동 속도 +20%", "tags": ["move", "store"]},
+  {"id": "M02", "family": "move", "rarity": "normal", "max": 1, "name": "가벼운 발걸음", "desc": "새 물건을 직접 보관하면 2초간 이동 속도 +20%", "tags": ["move", "store"]},
   {"id": "M03", "family": "move", "rarity": "normal", "max": 1, "name": "도움닫기", "desc": "2초 이상 이동하면 줍기 범위 +50% (정지 시 해제)", "tags": ["move", "pick"]},
   {"id": "M04", "family": "move", "rarity": "rare", "max": 1, "name": "바람의 주머니", "desc": "이동하며 물건을 주우면 주변 물건 최대 2개 추가 획득", "tags": ["move", "pick"]},
   {"id": "M05", "family": "move", "rarity": "rare", "max": 1, "name": "황금 동선", "desc": "새 물건을 직전과 다른 선반에 보관하면 4초간 이동 속도 +40%", "tags": ["move", "store"]},

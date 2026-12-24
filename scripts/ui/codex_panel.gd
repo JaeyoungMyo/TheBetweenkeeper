@@ -323,6 +323,14 @@ func _show_aug_guide(e: Dictionary) -> void:
 	var got := bool(e.get("got", false))
 	_aug_guide.visible = got
 	if not got:
+		# 미획득: 이전 증강의 이름 · 그림이 남지 않게 비운다
+		_aug_name.text = ""
+		_aug_tag.text = ""
+		_aug_effect.text = ""
+		_aug_icon.texture = null
+		_aug_image.visible = false
+		_aug_tip.visible = false
+		_aug_warning.visible = false
 		return
 	var g: Dictionary = _guides.get(str(e.get("key", "")), {})
 	_aug_icon.texture = e.get("tex")
