@@ -33,6 +33,14 @@ const AUG_FAMILY_NAMES := ["이동(M)", "운반(C)", "정리(O)", "배송(D)", "
 const AUG_GAP := 8.0
 const AUG_LIST_W := 424.0  # 6 × 64 + 5 × 8
 const AUG_LIST_H := 530.0  # 계열명 헤더 (약 26) + 7 × 64 + 6 × 8 = 496 을 담는 스크롤 높이
+## 증강 상세 가이드 시제품 (AUGMENT-GUIDE-01-STEP02-P02): C06 직송 계약 한 종만
+const GUIDE_ID := "C06"
+const GUIDE_ICON := "res://assets/art/icons/augment/c06.png"
+const GUIDE_EFFECT := "보자기가 가득 찬 상태에서 물건을 주우면, 같은 종류가 있는 선반의 빈칸으로 바로 보관합니다."
+const GUIDE_CAUTION := "※ 주의: 줍기 범위 안에 물건이 있고, 같은 종류의 물건이 든 칸에 빈자리가 있어야 합니다."
+const GUIDE_TIP := "▸ 팁: 같은 종류의 물건끼리 미리 분류해 두면 유용합니다."
+## 줄바꿈 때문에 "다." 만 남지 않도록 마지막 어절 글자 사이에 단어 결합 기호를 둔다
+const GUIDE_EFFECT_SHOWN := "보자기가 가득 찬 상태에서 물건을 주우면, 같은 종류가 있는 선반의 빈칸으로 바로 보\u2060관\u2060합\u2060니\u2060다."
 ## 상세 패널: 상위 탭 아래로 내리고 하단 경계 (y 662) 는 유지한다 (높이 = 662 - 132)
 const DETAIL_H := 530.0
 const AUG_DETAIL_W := 752.0
@@ -72,6 +80,8 @@ var _detail_card: PanelContainer
 var _detail_box: VBoxContainer
 var _aug_filler: Control  # 증강 탭: 빈 상세 영역 (뒤로 버튼을 아래로 민다)
 var _back_btn: Button
+var _aug_guide: VBoxContainer
+var _aug_demo: Control  # AugmentGuideDemo (scripts/ui/augment_guide_demo.gd)
 var _hint: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 const STORY_TAB := 4
@@ -209,6 +219,8 @@ func _ready() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint = hint
 	d.add_child(hint)
+	_aug_guide = _build_aug_guide()
+	d.add_child(_aug_guide)
 	_aug_filler = Control.new()
 	_aug_filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_aug_filler.visible = false
@@ -256,6 +268,55 @@ func _set_tab(i: int) -> void:
 	_fit_to_viewport()
 
 
+## 증강 상세 가이드 (C06 만): 위 이름 · 효과, 가운데 시연 448×252, 아래 주의 · 팁
+func _build_aug_guide() -> VBoxContainer:
+	var g := VBoxContainer.new()
+	g.add_theme_constant_override("separation", 8)
+	g.visible = false
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	g.add_child(top)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _flat(Color(0.24, 0.17, 0.36), Color(0.85, 0.5, 1.0), 3, 12, 6))
+	top.add_child(frame)
+	var icon := TextureRect.new()
+	icon.texture = load(GUIDE_ICON)
+	icon.custom_minimum_size = Vector2(64, 64)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(icon)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
+	info.add_child(_label("직송 계약", 24, GOLD))
+	info.add_child(_label("운반 · 전설", 14, Color(0.85, 0.5, 1.0)))
+	var effect := _label(GUIDE_EFFECT_SHOWN, 18, LAVENDER)
+	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(effect)
+	_aug_demo = preload("res://scripts/ui/augment_guide_demo.gd").new()
+	_aug_demo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	g.add_child(_aug_demo)
+	var caution := _label(GUIDE_CAUTION, 18, Color(1, 0.8, 0.6))
+	caution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.add_child(caution)
+	var tip := _label(GUIDE_TIP, 18, LAVENDER)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.add_child(tip)
+	return g
+
+
+## 고른 증강이 C06 이고 해금됐을 때만 가이드와 시연을 보인다. 그 밖에는 시연을 멈추고 빈 영역
+func _show_aug_guide(e: Dictionary) -> void:
+	var show := str(e.get("key", "")) == GUIDE_ID and bool(e.get("got", false))
+	_aug_guide.visible = show
+	if show:
+		_aug_demo.start()
+	else:
+		_aug_demo.stop()
+
+
 func _is_aug() -> bool:
 	return _tab == AUG_TAB
 
@@ -273,7 +334,11 @@ func _apply_tab_layout() -> void:
 	var aug := _is_aug()
 	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else DETAIL_H)
 	_detail_card.custom_minimum_size = Vector2(_card_width(), DETAIL_H)
+	_aug_demo.stop()
 	for c in _detail_box.get_children():
+		if c == _aug_guide:
+			c.visible = false
+			continue
 		c.visible = (c == _back_btn or c == _aug_filler) if aug else true
 	_aug_filler.visible = aug
 
@@ -563,7 +628,12 @@ func _scroll_to(cell: Control) -> void:
 
 func _show_detail(e: Dictionary) -> void:
 	if _is_aug():
-		return  # 증강 탭 오른쪽은 빈 상세 영역 (AUGMENT-GUIDE-01-STEP02-P01). 내용은 다음 단계에서 채운다
+		# 증강 탭 오른쪽: 이전 탭의 설명이 남지 않게 지우고, C06 해금 시에만 가이드를 보인다
+		_d_desc.visible = false
+		_d_desc_rich.visible = false
+		_d_desc_rich.text = ""
+		_show_aug_guide(e)
+		return
 	var rich: bool = e.get("got", false) and e.has("markup")
 	_d_desc.visible = not rich
 	_d_desc_rich.visible = rich
@@ -664,6 +734,8 @@ func _load_augments() -> Array:
 
 
 func _close() -> void:
+	if _aug_demo != null:
+		_aug_demo.stop()
 	closed_frame = Engine.get_process_frames()
 	hide()
 	closed.emit()
