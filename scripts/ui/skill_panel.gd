@@ -48,10 +48,10 @@ const BOUNDS_PAD := Vector2(80, 80)
 const LINK_END_GAP := 4.0
 ## 마법진 그림 배율 (1254px 원본 → 월드 단위). 측정한 원 반지름 (약 227 · 362 · 492 px) 이 방사 깊이 1 · 2 · 3 (258 · 412 · 560) 과 맞도록 1.138
 const MAGIC_SCALE := 1.138
-## 마법진: 바탕은 흐리게 두고, 깊이별 링 띠 (반지름 0~0.235 · 0.235~0.340 · 0.340~0.5, UV 기준) 를 링이 다 찍히면 켠다
+## 마법진: 바탕은 흐리게 두고, 깊이별 링 띠 (반지름 0~0.241 · 0.241~0.3525 · 0.3525~0.5, UV 기준) 를 링이 다 찍히면 켠다
 const MAGIC_BASE_ALPHA := 0.25
 const RING_FADE_TIME := 0.4
-const RING_UV_EDGES := [0.2351, 0.3404, 0.5]
+const RING_UV_EDGES := [0.241, 0.3525, 0.5]
 const RING_SHADER := """
 shader_type canvas_item;
 uniform float r_in = 0.0;
@@ -65,35 +65,35 @@ void fragment() {
 }
 """
 
-# 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 0.7) 의 실제 원 반지름 338 · 449 · 560 에 깊이 1 · 2 · 3 을 맞췄다.
+# 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 1.138) 의 링 선 중심 251 · 437 · 570 에 깊이 1 · 2 · 3 을 맞췄다 (이중선의 가운데를 쟀다).
 # 최초 5방향 -90 · -18 · 54 · 126 · 198 도는 그림의 외곽 장식 방향과 같다. 각 가지는 ±36도 부채꼴을 하위 잎 개수 비율로 나눴다.
 # 신규 공개 때 이 좌표는 바뀌지 않는다. 트리에는 스킬 이름을 쓰지 않는다 (블러 아이콘 · 습득 아이콘 모두 이름 없이 구분).
 const POS := {
 	"sp_gain": Vector2(0, 0),
-	"speed": Vector2(0, -258),
-	"dash": Vector2(-85.7, -403),
-	"light_step": Vector2(-227.8, -511.6),
-	"swift_delivery": Vector2(0, -560),
-	"reroll_free": Vector2(167.6, -376.4),
-	"bag_skill": Vector2(245.4, -79.7),
-	"sort_master": Vector2(333.3, -242.2),
-	"auto_sort": Vector2(453, -329.2),
-	"time_bonus": Vector2(412, 0),
-	"boss_time": Vector2(560, 0),
-	"pickup_skill": Vector2(151.6, 208.7),
-	"find_same": Vector2(333.3, 242.2),
-	"quest_mark": Vector2(453, 329.2),
-	"shelf_skill": Vector2(127.3, 391.8),
-	"slot_skill": Vector2(173, 532.6),
-	"fail_limit": Vector2(-151.6, 208.7),
-	"floor_skill": Vector2(-167.6, 376.4),
-	"temp_store": Vector2(-116.4, 547.8),
-	"time_stop": Vector2(-329.2, 453),
-	"guard": Vector2(-356.8, 206),
-	"auto_pick": Vector2(-245.4, -79.7),
-	"sell_auto": Vector2(-412, 0),
-	"magic_light": Vector2(-333.3, -242.2),
-	"sleep_time": Vector2(-453, -329.2),
+	"speed": Vector2(0, -251),
+	"dash": Vector2(-90.9, -427.5),
+	"light_step": Vector2(-231.8, -520.7),
+	"swift_delivery": Vector2(0, -570),
+	"reroll_free": Vector2(177.7, -399.2),
+	"bag_skill": Vector2(238.7, -77.6),
+	"sort_master": Vector2(353.5, -256.9),
+	"auto_sort": Vector2(461.1, -335),
+	"time_bonus": Vector2(437, 0),
+	"boss_time": Vector2(570, 0),
+	"pickup_skill": Vector2(147.5, 203.1),
+	"find_same": Vector2(353.5, 256.9),
+	"quest_mark": Vector2(461.1, 335),
+	"shelf_skill": Vector2(135, 415.6),
+	"slot_skill": Vector2(176.1, 542.1),
+	"fail_limit": Vector2(-147.5, 203.1),
+	"floor_skill": Vector2(-177.7, 399.2),
+	"temp_store": Vector2(-118.5, 557.5),
+	"time_stop": Vector2(-335, 461.1),
+	"guard": Vector2(-378.5, 218.5),
+	"auto_pick": Vector2(-238.7, -77.6),
+	"sell_auto": Vector2(-437, 0),
+	"magic_light": Vector2(-353.5, -256.9),
+	"sleep_time": Vector2(-461.1, -335),
 }
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "magic_light": 20, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
