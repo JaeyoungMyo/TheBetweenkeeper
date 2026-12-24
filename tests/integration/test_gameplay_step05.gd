@@ -478,3 +478,308 @@ func test_step05_unfinished_practice_sale_reopens_but_a_finished_one_does_not() 
 	expect(t._ui._village_pending == 0.0, "no further visit once practised")
 	t.free()
 	_unisolate()
+
+
+## ---- COVERAGE-IMPROVE-08: 창고 입력 (실제 입력 이벤트) ----
+
+## push_input 은 헤드리스에서 마우스 위치를 갱신하지 않는다. Input 을 거쳐야 위치 · GUI · _unhandled_input 이 실제와 같다
+func _send(ev: InputEvent) -> void:
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _move_to(at: Vector2, mask := 0, relative := Vector2.ZERO) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = at
+	ev.global_position = at
+	ev.button_mask = mask
+	ev.relative = relative  # 끌기 시작 판정은 누른 채 움직인 거리로 한다
+	_send(ev)
+
+
+func _button(button: MouseButton, at: Vector2, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	ev.position = at
+	ev.global_position = at
+	ev.pressed = pressed
+	_send(ev)
+
+
+func _click_at(button: MouseButton, at: Vector2) -> void:
+	_move_to(at)
+	_button(button, at, true)
+	_button(button, at, false)
+
+
+func _input_setup() -> void:
+	_setup()
+	tree.root.size = Vector2i(1280, 720)
+	await tree.process_frame
+	await tree.process_frame
+
+
+## 월드 좌표를 마우스 입력 좌표로 바꾼다
+func _screen(world: Vector2) -> Vector2:
+	return tree.root.get_final_transform() * room.get_canvas_transform() * world
+
+
+func _left(world: Vector2) -> void:
+	_click_at(MOUSE_BUTTON_LEFT, _screen(world))
+
+
+func _key_event(key: Key, pressed: bool, echo := false) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = key
+	ev.physical_keycode = key
+	ev.pressed = pressed
+	ev.echo = echo
+	Input.parse_input_event(ev)
+	await tree.process_frame
+	await tree.process_frame
+
+
+func _floor_item(offset := Vector2(0, 20)) -> ItemInstance:
+	return _spawn(AXE, offset)
+
+
+func _item_at(item: ItemInstance) -> Vector2:
+	return room.to_global(room.views[item.instance_id].position)
+
+
+func _front_shelf() -> void:
+	room.player.position = Vector2(shelf.bounds().get_center().x, shelf.bounds().end.y + 20)
+
+
+func test_cov08_left_click_picks_floor_items_and_opens_shelf_and_zone_windows() -> void:
+	await _input_setup()
+	var near := _floor_item()
+	var far := _floor_item(Vector2(300, 100))
+	await tree.process_frame
+	_left(_item_at(near))
+	expect(near.state == ItemInstance.State.CARRIED and ItemManager.carried_ids == [near.instance_id], "click picks an item in range")
+	_left(_item_at(far))
+	expect(far.state == ItemInstance.State.INCOMING and ItemManager.carried_ids.size() == 1, "an item out of range stays on the floor")
+
+	var target := shelf.bounds().get_center()
+	_left(target)
+	expect(not room.inventory_open(), "a shelf click from far away opens nothing")
+	_front_shelf()
+	await tree.process_frame
+	_left(target)
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == shelf, "a click in front of the shelf opens its window")
+	room.close_inventory()
+
+	var zone := WorldView.delivery_zone().get_center()
+	room.player.position = Vector2(260, 300)
+	await tree.process_frame
+	_left(zone)
+	expect(not room.inventory_open(), "a zone click without standing on it opens nothing")
+	room.player.position = zone
+	await tree.process_frame
+	_left(zone)
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.ZONE, "standing on the zone a click opens the zone window")
+	expect(_alive() == 2 and ItemManager.carried_ids == [near.instance_id], "nothing lost or duplicated")
+	_teardown()
+
+
+func test_cov08_unrelated_and_repeated_input_does_not_act_twice() -> void:
+	await _input_setup()
+	var first := _floor_item()
+	var second := _floor_item(Vector2(8, 20))
+	await tree.process_frame
+	var at := _screen(_item_at(first))
+	for button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_click_at(button, at)
+	_button(MOUSE_BUTTON_LEFT, at, false)
+	_move_to(at)
+	expect(ItemManager.carried_ids.is_empty() and not room.inventory_open(), "other buttons, a lone release and motion do nothing")
+
+	await _key_event(KEY_SPACE, true)
+	for i in 3:
+		await _key_event(KEY_SPACE, true, true)
+	await _key_event(KEY_SPACE, false)
+	expect(ItemManager.carried_ids.size() == 1, "a held Space picks one item, got %d" % ItemManager.carried_ids.size())
+
+	_front_shelf()
+	await tree.process_frame
+	await _key_event(KEY_E, true)
+	for i in 3:
+		await _key_event(KEY_E, true, true)
+	expect(room.inventory_open(), "a held E opens once and does not flicker shut")
+	await _key_event(KEY_E, false)
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF, "precondition: shelf window")
+	var carried := ItemManager.carried_ids.duplicate()
+	var rest := second if first.state == ItemInstance.State.CARRIED else first
+	rest.world_position = room.player.position
+	room.views[rest.instance_id].position = room.player.position
+	await _key_event(KEY_SPACE, true)
+	await _key_event(KEY_SPACE, false)
+	expect(ItemManager.carried_ids == carried and rest.state == ItemInstance.State.INCOMING, "Space does not pick up while the shelf window is open")
+	_left(shelf.bounds().get_center())
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.SHELF, "clicking the shelf again keeps the window")
+	room.close_inventory()
+	room.player.position = Vector2(260, 300)
+	rest.world_position = Vector2(260, 320)
+	room.views[rest.instance_id].position = room.to_local(Vector2(260, 320))
+	await tree.process_frame
+	_left(_item_at(rest))
+	expect(rest.state == ItemInstance.State.CARRIED, "control: a left click does reach the room")
+	expect(_alive() == 2 and ItemManager.carried_ids.size() == 2, "nothing lost or duplicated")
+	_teardown()
+
+
+func test_cov08_input_taken_by_the_window_or_pause_does_not_reach_the_room() -> void:
+	await _input_setup()
+	var beside := _floor_item()
+	await tree.process_frame
+	room.open_inventory()
+	await tree.process_frame
+	var panel: Control = room.inventory.find_child("BagPanel", true, false)
+	expect(not panel.get_global_rect().has_point(_screen(_item_at(beside))), "precondition: the item is beside the panel")
+	_left(_item_at(beside))
+	expect(beside.state == ItemInstance.State.CARRIED and room.inventory_open(), "a click beside the window reaches the room")
+	var under := _floor_item()
+	await tree.process_frame
+	var spot := panel.get_global_rect().get_center() + Vector2(0, 60)
+	var world: Vector2 = room.get_canvas_transform().affine_inverse() * spot
+	room.player.position = world + Vector2(0, -20)
+	under.world_position = world
+	room.views[under.instance_id].position = room.to_local(world)
+	await tree.process_frame
+	_left(world)
+	expect(under.state == ItemInstance.State.INCOMING and room.inventory_open(), "a click on the bag panel does not pick the item under it")
+
+	tree.paused = true
+	room.close_inventory()
+	_left(world)
+	await _key_event(KEY_SPACE, true)
+	await _key_event(KEY_SPACE, false)
+	await _key_event(KEY_E, true)
+	await _key_event(KEY_E, false)
+	expect(under.state == ItemInstance.State.INCOMING and not room.inventory_open(), "while paused nothing reaches the room")
+	tree.paused = false
+	await tree.process_frame
+	await tree.process_frame
+	expect(under.state == ItemInstance.State.INCOMING and not room.inventory_open(), "paused input is not replayed afterwards")
+	_left(world)
+	expect(under.state == ItemInstance.State.CARRIED, "control: the same click picks it once nothing is in the way")
+	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-09: 인벤토리 창 위 우클릭 ----
+
+func _right_on(control: Control, offset := Vector2.ZERO) -> void:
+	_click_at(MOUSE_BUTTON_RIGHT, control.get_global_rect().get_center() + offset)
+
+
+func test_cov09_right_click_on_panels_and_cells_closes_once_and_moves_nothing() -> void:
+	await _input_setup()
+	var signals := [0]
+	room.inventory.right_clicked.connect(func() -> void: signals[0] += 1)
+	var held := _carry(AXE)
+	var stored := _shelve(AXE)
+	var places := func() -> Array:
+		return [held.state, held.instance_id in ItemManager.carried_ids, stored.state, _slot_count(), _alive()]
+	var before: Array = places.call()
+	var win := room.inventory
+
+	room.player.position = Vector2(260, 300)
+	var spots := {
+		"bag cell with an item": func() -> Control: return win.bag_slot(0),
+		"empty bag cell": func() -> Control: return win.bag_slot(1),
+		"close button": func() -> Control: return win.find_child("BagCloseFrame", true, false).get_child(0),
+	}
+	for name: String in spots:
+		room.open_inventory()
+		await tree.process_frame
+		var count: int = signals[0]
+		_right_on(spots[name].call())
+		expect(not room.inventory_open() and signals[0] == count + 1, "%s: closes once" % name)
+
+	_front_shelf()
+	await tree.process_frame
+	for name in ["shelf panel", "shelf cell with an item"]:
+		room.toggle_shelf()
+		await tree.process_frame
+		await tree.process_frame
+		expect(win.mode == InventoryMode.Mode.SHELF, "precondition: shelf window")
+		var count: int = signals[0]
+		if name == "shelf panel":
+			var panel: Control = win.find_child("ShelfPanel", true, false)
+			_click_at(MOUSE_BUTTON_RIGHT, panel.get_global_rect().position + Vector2(8, 8))
+		else:
+			_right_on(win.shelf_cell(0, 0))
+		expect(not room.inventory_open() and signals[0] == count + 1, "%s: closes once" % name)
+		await tree.process_frame
+		expect(not room.player.locked, "%s: the player can move again" % name)
+	expect(places.call() == before, "no item moved: %s -> %s" % [str(before), str(places.call())])
+	_teardown()
+
+
+func test_cov09_right_click_on_the_zone_window_closes_and_it_reopens_cleanly() -> void:
+	await _input_setup()
+	var signals := [0]
+	room.inventory.right_clicked.connect(func() -> void: signals[0] += 1)
+	var held := _carry(AXE)
+	var given := _carry(AXE)
+	_quest(AXE, 2)
+	room.player.position = WorldView.delivery_zone().get_center()
+	await tree.process_frame
+	expect(int(_drop("zone", "bag", given)["moved"]) == 1, "precondition: one item waits in the zone")
+	var waiting := DungeonManager.delivery.items.size()
+	var win := room.inventory
+	for name in ["zone panel", "zone cell with an item"]:
+		room.toggle_shelf()
+		await tree.process_frame
+		await tree.process_frame
+		expect(win.mode == InventoryMode.Mode.ZONE and room.player.locked, "precondition: zone window")
+		var count: int = signals[0]
+		if name == "zone panel":
+			var panel: Control = win.find_child("ZonePanel", true, false)
+			_click_at(MOUSE_BUTTON_RIGHT, panel.get_global_rect().position + Vector2(8, 8))
+		else:
+			_right_on(win.zone_cell(0))
+		expect(not room.inventory_open() and room.shelf_closed_by_key and signals[0] == count + 1, "%s: closes once" % name)
+		await tree.process_frame
+		expect(not room.player.locked, "%s: unlocked" % name)
+	expect(DungeonManager.delivery.items.size() == waiting and held.state == ItemInstance.State.CARRIED and _alive() == 2, "zone and bag unchanged")
+
+	room.player.position = Vector2(260, 300)
+	await tree.process_frame
+	_click_at(MOUSE_BUTTON_RIGHT, Vector2(20, 20))
+	await tree.process_frame
+	expect(room.inventory_open() and win.mode == InventoryMode.Mode.BAG, "the next right click reopens the bag")
+	await _key_event(KEY_E, true)
+	await _key_event(KEY_E, false)
+	expect(not room.inventory_open(), "E works right after a right-click close")
+	_teardown()
+
+
+## 실제 우클릭은 엔진 GUI 가 끌기를 취소하며 먹으므로 방의 gui_is_dragging() 검사까지 오지 않는다. 결과만 본다
+func test_cov09_right_click_during_a_drag_keeps_the_window_and_the_item() -> void:
+	await _input_setup()
+	var item := _carry(AXE)
+	room.open_inventory()
+	await tree.process_frame
+	await tree.process_frame
+	var from := room.inventory.bag_slot(0).get_global_rect().get_center()
+	var to := room.inventory.bag_slot(2).get_global_rect().get_center()
+	_move_to(from)
+	_button(MOUSE_BUTTON_LEFT, from, true)
+	for at in [from + Vector2(20, 0), to]:
+		_move_to(at, MOUSE_BUTTON_MASK_LEFT, at - from)
+		await tree.process_frame
+	expect(tree.root.gui_is_dragging(), "precondition: a real drag is in progress")
+	_button(MOUSE_BUTTON_RIGHT, to, true)
+	_button(MOUSE_BUTTON_RIGHT, to, false)
+	await tree.process_frame
+	expect(room.inventory_open(), "right click during a drag does not close the window")
+	_button(MOUSE_BUTTON_LEFT, to, false)
+	await tree.process_frame
+	await tree.process_frame
+	expect(not tree.root.gui_is_dragging(), "the drag ends")
+	expect(item.state == ItemInstance.State.CARRIED and ItemManager.carried_ids == [item.instance_id] and _alive() == 1, "one item, still in the bag")
+	_right_on(room.inventory.bag_slot(0))
+	expect(not room.inventory_open(), "the next right click closes normally")
+	_teardown()
