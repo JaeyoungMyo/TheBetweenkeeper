@@ -657,7 +657,9 @@ func _process(_d: float) -> void:
 		s.set_m07_mark(EconomyManager.v22_m07_ready(s.state.facility_id))  # M07 원격 이용 가능 선반 표시
 		s.set_ext_mark(not StorageService.near_rect(player.global_position, s.bounds(), _shelf_mul(s, "gate", "")) and (_ext_store_ok(s) or _ext_take_ok(s) or _r03_take_ok(s) or _o06_remote_ok(s)))  # P06 · P07 · P12 확장 이용 가능 표시
 	# Space: 가까운 아이템 줍기. 선반 · 전달 모드 (이동 잠금) 에서는 줍지 않는다 (KEY-11)
-	if Input.is_action_just_pressed("interact") and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
+	# BUG-OFFER-INPUT-01: 증강 제안이 이 프레임에 Space 를 받았으면 (확정 · 넘김) 같은 누름으로 줍지 않는다
+	var offer_took_space := GrowthUi.space_frame == Engine.get_process_frames()
+	if Input.is_action_just_pressed("interact") and not offer_took_space and not (inventory_open() and InventoryMode.locks_player(inventory.mode)):
 		var carried_before := ItemManager.carried_ids.size()
 		_shipped = false
 		interact()
@@ -2238,6 +2240,7 @@ func _refresh() -> void:
 		shelves[i].shelf_index = i
 		shelves[i].refresh_look()
 		ItemManager.floor_blocked.append(shelves[i].bounds())
+	EconomyManager.slots_full = not shelves.is_empty() and shelves.all(func(s: StorageFacility) -> bool: return s.state.slot_count >= 6)  # D2: 칸 증강 후보 판단용
 	_refresh_inventory()
 	if inventory_open() and inventory.mode == InventoryMode.Mode.SHELF:
 		_show_inventory_shelf()

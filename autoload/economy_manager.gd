@@ -8,6 +8,8 @@ var rarity_weights: Dictionary = {}
 var augments: Dictionary = {}
 ## 선반이 최대(6개)인지: storage_room 이 선반을 늘릴 때 갱신한다. 최대면 선반 추가 후보를 뽑지 않는다
 var shelves_full := false
+## 모든 선반의 칸이 최대(6)인지 (D2): storage_room 이 칸 구성을 바꿀 때 갱신한다. 최대면 칸 증강 후보를 내놓지 않는다
+var slots_full := false
 ## 이번 판에 남은 무료 리롤 (스킬 리롤 무료 레벨만큼 시작한다)
 var free_rerolls := 0
 ## 이번 판에서 얻은 환생 포인트 (증강 등급마다 다르다, economy.json rebirth_by_rarity). 판이 끝나면 영구 환생 포인트로 옮겨진다
@@ -60,6 +62,7 @@ func reset_run(enable_v22 := false) -> void:
 	final_ending = ""
 	augments = {}
 	shelves_full = false
+	slots_full = false
 	run_rebirth = 0
 	free_rerolls = MetaService.free_rerolls()
 	run_sp = 0
@@ -473,6 +476,9 @@ func augment_valid(id: String) -> bool:
 		"quest_time_add", "boss_time_add":
 			# 일반 요청은 상한이 없고, 보스 요청만 dungeon_flow 에서 35초로 자른다
 			return true
+		"slot_add":
+			# D2: 모든 선반이 6칸이면 칸 증강은 더 줄 곳이 없어 후보로 내놓지 않는다 (옛 저장 포함)
+			return not slots_full
 	return true
 
 

@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.44.6)
+# 테스트 목록 (버전 0.44.8)
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -1972,3 +1972,25 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 | `bgm_service.positions` · `is_playing` | 참조 0건. 삭제 지시가 없어 유지 |
 | `settings_visuals.key_roles` | 키 역할 테스트가 사용 |
 | `_show_message_at` 의 가운데 정렬 분기 | 호출하는 곳이 없어짐 |
+
+## PLAY-FIX-06: COVERAGE-FINAL 후속 결함 · 관찰 5건 조사 (0.44.8, 2026-12-24, 작업 브랜치)
+
+기준: origin/master 89b20f2 (0.44.7). 자동 검증은 headless 입력 (`Input.parse_input_event`, 노드 직접 호출) 기준이며 실제 PC 키보드 · 마우스 입력은 아니다.
+
+| ID | 판정 | 원인 · 처리 | 근거 테스트 |
+|---|---|---|---|
+| P01 D1 증강 Space 확정 시 발밑 줍기 | FIXED (자동) | 증강 제안 `_input` 이 Space 를 소비해 닫아도 storage `_process` 의 `Input.is_action_just_pressed("interact")` 가 같은 프레임에 true. `GrowthUi.space_frame` 으로 같은 프레임 누름을 무시 | tests/integration/test_offer_space_pickup.gd (수정 전 FAIL 재현, 수정 후 PASS) · test_run_end_offer · augment 전체 |
+| P02 D2 옛 저장 칸 증강 제안 | FIXED (자동) | `augment_valid("slot_add")` 분기 없음 → 모든 선반 6칸이어도 후보. `EconomyManager.slots_full` 을 `_refresh` 에서 갱신하고 후보에서 제외. 구매 거부 (`add_slot_next`) 와 저장 형식은 그대로 | tests/integration/test_offer_slot_full.gd (수정 없이 FAIL 확인) |
+| P03 OBS-07 도감 잠긴 칸 클릭 후 포커스 고착 | FIXED (자동) | 칸 마우스 클릭이 다시 보기 버튼 포커스를 놓지 않아 방향키가 `_keyboard_replay` 에 소비됨. 칸 클릭 시 포커스 해제 | tests/integration/test_codex_locked_click_focus.gd (수정 전 FAIL 재현) · test_codex_replay_keyboard |
+| P04 스킬창 뒤로 Enter 미작동 | FIXED (자동) | 살 스킬이 없어도 `_sel_id` 가 첫 스킬로 채워져 Enter 를 구매로 가로채고 소비. 뒤로에 포커스가 있으면 버튼이 처리하게 함 | tests/integration/test_skill_back_enter.gd (수정 없이 FAIL 확인) · skill 전체 |
+| P05 OBS-05 튜토리얼 Space 건너뛰기 | 무수정 종결 (정상 사양) | Space 전용 처리 없음. 기본 포커스 없음 · Tab 으로 포커스한 버튼의 기본 키보드 활성화 (Enter · Space) 로, PRO-P4-09 사양 ("Enter 단독은 스킵 안 함, 포커스 후 Enter 로 스킵") 과 같다 | tests/unit/test_tutorial_skip.gd 통과 · 코드 확인 |
+
+회귀 (headless, TEST_ONLY 부분 실행): augment 102 · codex 18 · skill 74 · offer 19 · run_end 15 · inventory_window 33 · tutorial_skip 5 — 전부 PASS, FAIL 0.
+
+미검증 범위:
+- 실제 PC 키보드 · 마우스로 P01 · P03 · P04 를 다시 확인하는 일 (사람 확인 필요, NOT RUN)
+- OBS-06 드래그 잔류 (지시서 범위 제외)
+- 전체 검증 `tools/verify_all.sh` 는 master 병합 직전 (대표 승인 후) 에 실행
+
+신규 발견 · 후속 이관: 없음 (조사 중 새 결함은 발견하지 않음).
+대표 결정 필요: 옛 저장의 칸 증강 경로를 계속 지원할지 (COVERAGE-FINAL 결정 필요 항목 유지). 튜토리얼 Space 활성화를 제외할지 (현재 사양상 필요 없음).

@@ -409,6 +409,7 @@ func _cell(e: Dictionary, index: int) -> Panel:
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			get_viewport().gui_release_focus()  # OBS-07: 칸을 누르면 다시 보기 버튼 포커스를 놓아 방향키로 목록을 움직일 수 있게 한다
 			_select(index))
 	if e["got"]:
 		var tex: Texture2D = e["tex"]
