@@ -109,6 +109,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_offer_space_pickup.gd",
 	"res://tests/integration/test_offer_slot_full.gd",
 	"res://tests/integration/test_skill_back_enter.gd",
+	"res://tests/integration/test_storage_input_fix07.gd",
 	"res://tests/integration/test_codex_locked_click_focus.gd",
 	"res://tests/integration/test_multi_take.gd",
 	"res://tests/integration/test_save_flow.gd",

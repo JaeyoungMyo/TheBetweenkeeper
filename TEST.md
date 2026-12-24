@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.44.8)
+# 테스트 목록 (버전 0.44.9)
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -177,7 +177,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1170개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1172개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -1994,3 +1994,21 @@ SB-01~04 는 0.34.0 병합 시점에 미검증이며 후속 PC 실기 검수로 
 
 신규 발견 · 후속 이관: 없음 (조사 중 새 결함은 발견하지 않음).
 대표 결정 필요: 옛 저장의 칸 증강 경로를 계속 지원할지 (COVERAGE-FINAL 결정 필요 항목 유지). 튜토리얼 Space 활성화를 제외할지 (현재 사양상 필요 없음).
+
+## PLAY-FIX-07: 창고 조작 · 입력 관찰 4건 조사 (0.44.9, 2026-12-24, 작업 브랜치)
+
+기준: origin/master c85816a1 (0.44.8). 자동 검증은 headless 입력 (`Input.parse_input_event`, 엔진 드래그 `force_drag`) 기준이며 실제 PC 입력이 아니다.
+
+| ID | 판정 | 원인 · 처리 | 근거 테스트 |
+|---|---|---|---|
+| P01 OBS-06 끌기 중 던전 클리어 시 끌기 그림 잔류 | FIXED (자동) | PLAY-FIX-05 는 게임오버 · 최종 클리어만 끌기를 취소했다. 중간 던전 클리어 증강 제안 (`_on_dungeon_completed`) 경로에 같은 정리가 없어 제안 창 위에 그림이 남았다. 이 경로에 `_cancel_drag_for_transition` 추가 | tests/integration/test_storage_input_fix07.gd (수정 전 FAIL, 수정 후 PASS) |
+| P02 M07 보자기 가득 참 우클릭 소비 | 무수정 · 대표 결정 안건 | 우클릭 경로도 M07 원격 창을 연다 (P07-R01 은 O06 만 막음). 소비는 원격 창이 실제로 열린 뒤 닫을 때만 일어나 "효과 없이 소비"는 코드상 확인되지 않음. 우클릭으로 원격 창이 열리는 것이 의도인지는 TEST.md 결정 필요 항목 그대로 대표 결정 | 코드 확인 (자동 재현 미실행) |
+| P03 끌기 중 우클릭 소비 | 무수정 종결 (정상) | 엔진이 우클릭으로 끌기를 취소하고 이벤트를 소비한다. 창 닫기 처리는 실행되지 않아 중복 소비 없음, 창은 그대로 열림. 두 번째 우클릭부터 기존 닫기 정책 적용 | 프로브 확인 (끌기 전후 창 · 끌기 상태 기록) |
+| P04 E 입력 시 선반창 한 프레임 보자기 열림 | FIXED (자동) | `open_inventory` 가 창을 보이게 한 뒤 모드를 골랐다. 이전 선반창의 SHELF 모드가 남아 `near_shelf()` 의 근처 선반 탐색을 건너뛰고 한 프레임 BAG 로 열렸다. 모드를 창 열기 전에 고르도록 순서 변경 | tests/integration/test_storage_input_fix07.gd (수정 전 FAIL, 수정 후 PASS) |
+
+회귀 (headless, TEST_ONLY 부분 실행): inventory 33 · shelf 2 · run_end 15 · augment_v22 87 · augment_v22_qa 10 · last_request 23 · dungeon_ui 3 · storage_flow 8 — 전부 PASS, FAIL 0.
+
+미검증 범위:
+- 실제 PC 마우스 드래그 중 던전 클리어와 우클릭, E 키 입력 (NOT RUN, 사람 확인 필요)
+- P02 대표 결정 (우클릭 M07 원격 창 의도 여부)
+- OBS-LAST-SHELF · UX-GATE-RANGE 종결 사양은 변경하지 않음 (기존 회귀 통과로 간접 확인)
