@@ -8,6 +8,13 @@
 | [QA-POLICY-01](policies/QA-POLICY-01.md) | 단계별 검증 · master 병합 전 공식 전체 검증 | 2026-12-23 승인, 2026-12-24 등록 |
 | [BALANCE-POLICY-01](policies/BALANCE-POLICY-01.md) | 복수 능력치 효과 합연산 | 2026-12-23 승인, 2026-12-24 등록 |
 
+## 1-1. 대표 실기 검수 관리대장
+
+- 운영 규칙 및 판정 기준: [qa/representative/README.md](qa/representative/README.md)
+- 관리대장 (판정 원본): [qa/representative/checklist.md](qa/representative/checklist.md)
+- 미검수 색인: [qa/representative/pending.md](qa/representative/pending.md)
+- 날짜별 검수 이력: [qa/representative/history/](qa/representative/history/) (미확인 날짜 기록: `history/undated.md`)
+
 ## 2. 공식 기획서 · 밸런스 기준
 
 - 공식 게임 기획서 (개발 명세 포함): [아공간_관리인_최종_게임_기획서_Godot_개발명세서.md](design/아공간_관리인_최종_게임_기획서_Godot_개발명세서.md)
