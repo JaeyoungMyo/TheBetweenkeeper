@@ -772,12 +772,12 @@ func _on_prologue_finished(reason: String, player: Control) -> void:
 	BgmService.set_suspended(false)
 	if reason != "completed" and reason != "skipped":
 		push_warning("프롤로그 다시 보기 오류: %s" % reason)
-	# 탭 · 칸 (프롤로그 칸) 을 그대로 두고 버튼에 포커스를 돌린다
+	# 탭 · 칸 (프롤로그 칸) 은 그대로 둔다. 포커스는 버튼에 주지 않고 푼다: 버튼에 남으면 복귀 후 첫 ESC 가 포커스 해제로 소비돼 도감이 닫히지 않는다 (PLAY-FIX-05-R01).
+	# 엔딩 · 에필로그 복귀와 같은 상태 (포커스 없음) 가 되어, 다음 ESC 한 번에 도감이 닫힌다
 	var keep := _sel
 	_set_tab(STORY_TAB)
 	_select(clampi(keep, 0, maxi(0, _entries.size() - 1)))
-	if _replay_ready(_replay_btn):
-		_replay_btn.call_deferred("grab_focus")
+	get_viewport().gui_release_focus()
 
 
 ## 메인 메뉴가 되돌아올 때 도감 엔딩 탭의 같은 칸을 연다
