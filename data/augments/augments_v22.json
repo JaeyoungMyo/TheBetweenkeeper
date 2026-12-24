@@ -5,7 +5,7 @@
   {"id": "M04", "family": "move", "rarity": "rare", "max": 1, "name": "바람의 주머니", "desc": "움직이며 주우면 주변 물건도 2개 더 줍습니다.", "tags": ["move", "pick"]},
   {"id": "M05", "family": "move", "rarity": "rare", "max": 1, "name": "황금 동선", "desc": "새 물건을 직전과 다른 선반에 보관하면 4초간 이동 속도 +40%", "tags": ["move", "store"]},
   {"id": "M06", "family": "move", "rarity": "epic", "max": 1, "name": "질풍가도", "desc": "물건을 직접 주우면 최근 3초간 이동한 경로 주변의 물건도 최대 5개 더 줍습니다.", "tags": ["move", "pick"]},
-  {"id": "M07", "family": "move", "rarity": "epic", "max": 1, "name": "공간 도약", "desc": "보자기가 가득 차면 표시된 선반 원격 열기 가능 (1회)", "tags": ["store", "remote"]},
+  {"id": "M07", "family": "move", "rarity": "epic", "max": 1, "name": "공간 도약", "desc": "직접 물건을 주워 보자기를 가득 채우면 표시된 선반을 원격으로 한 번 열 수 있습니다.", "tags": ["store", "remote"]},
 
   {"id": "C01", "family": "carry", "rarity": "normal", "max": 1, "name": "끼워 담기", "desc": "물건을 주우면 주변의 같은 종류 물건 1개 추가 획득", "tags": ["pick", "same"]},
   {"id": "C02", "family": "carry", "rarity": "normal", "max": 1, "name": "만차 출발", "desc": "보자기 가득 찬 상태에서 이동 속도 +20%", "tags": ["pick", "move"]},
