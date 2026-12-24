@@ -22,6 +22,8 @@ const SUBTITLE_BOTTOM_MARGIN := 36.0
 const BOARD_MAIN_SIZE := 26
 const BOARD_SMALL_SIZE := 18
 const CONTRACT_SIZE := 40
+## 계약서 글자 기울기 (도). 음수 = 오른쪽이 위로 올라감
+const CONTRACT_TILT_DEG := -3.0
 const BIG_SIZE := 56
 
 ## 자동 재생 (독립 실행용). 상위 호출자는 false 로 두고 start() 를 직접 부른다
@@ -136,7 +138,8 @@ func _build_nodes() -> void:
 	_fade.color = Color.BLACK
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stage.add_child(_fade)
-	_board_panel = _panel(Color(0.08, 0.06, 0.04, 0.55))
+	# 게시문 뒤 어두운 판은 두지 않는다 (글자가 양피지 위에 바로 올라간다). 노드는 표시 상태 확인용으로 남긴다
+	_board_panel = _panel(Color(0.08, 0.06, 0.04, 0.0))
 	_board_main = _label(BOARD_MAIN_SIZE, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
 	_board_small = _label(BOARD_SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	_contract_panel = _panel(Color(0, 0, 0, 0.0))
@@ -203,6 +206,10 @@ func _layout() -> void:
 	_contract_a.size = Vector2(c.size.x, c.size.y * 0.5)
 	_contract_b.position = c.position + Vector2(0, c.size.y * 0.5)
 	_contract_b.size = Vector2(c.size.x, c.size.y * 0.5)
+	# 계약서 글자는 살짝 기울여 손으로 쓴 느낌을 준다 (중심 기준 회전, 위치는 그대로)
+	for l in [_contract_a, _contract_b]:
+		l.pivot_offset = l.size * 0.5
+		l.rotation = deg_to_rad(CONTRACT_TILT_DEG)
 
 
 func _entry_rect(key: String) -> Rect2:

@@ -14,6 +14,10 @@ var _at := ""  # --player-at=x,y : 플레이어를 화면 좌표 (1280x720 기�
 var _cast := ""  # --cast=<id> : 캡처 직전 시전 포즈를 건다 (P05 검증)
 var _skills := false  # --skills : 액티브 스킬 5종을 배운 상태로 만든다 (P03 검증용, 메모리 상태만)
 var _quest := ""  # --quest=normal|urgent : 캡처 전에 요청을 발생시킨다 (FLOOR-WALL-01 B06)
+var _items := ""  # --items=floor|shelf|both : 바닥 아이템 · 선반 칸 아이템을 놓는다 (ITEM-ASSET-01 실기 증빙, PC-QA-BATCH-03)
+
+const FLOOR_SAMPLE := ["potion_hp", "iron_sword", "leather_armor", "copper_ring", "herb", "traveler_bread", "dried_jerky", "scroll", "ruby", "slime_gel", "wolf_fang", "dragon_scales"]
+const SHELF_SAMPLE := ["potion_hp_m", "iron_helmet", "iron_ore", "ruby_ring", "scorpion_tail", "camp_stew"]
 
 
 func _initialize() -> void:
@@ -36,6 +40,8 @@ func _initialize() -> void:
 			_quest = a.substr(8)
 		elif a.begins_with("--extra-shelves="):
 			_extra = int(a.substr(16))
+		elif a.begins_with("--items="):
+			_items = a.substr(8)
 	var scene_path := "res://scenes/game/game.tscn"
 
 	for a in OS.get_cmdline_user_args():
@@ -55,6 +61,17 @@ func _process(_delta: float) -> bool:
 		if _room != null:
 			for i in _extra:
 				_room.add_shelf()
+			if _items == "floor" or _items == "both":
+				for i in FLOOR_SAMPLE.size():
+					_room.add_item(load("res://data/items/%s.tres" % FLOOR_SAMPLE[i]), WorldView.to_world(Vector2(260 + i * 95, 300 + (i % 2) * 120), WorldView.zoom()), false, true)
+			if _items == "shelf" or _items == "both":
+				var im = root.get_node("/root/ItemManager")
+				for s in _room.shelves:
+					for k in 2:
+						var sid: String = SHELF_SAMPLE[(_room.shelves.find(s) * 2 + k) % SHELF_SAMPLE.size()]
+						var item = im.create_item(load("res://data/items/%s.tres" % sid), 0)
+						item.state = 0  # ItemInstance.State.INCOMING
+						im.floor_into(item, s.state, k)
 			if _floor_tex != "":
 				var img := Image.load_from_file(_floor_tex)
 				for c in _room.get_children():

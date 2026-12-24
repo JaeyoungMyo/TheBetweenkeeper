@@ -37,14 +37,20 @@ func load_fonts(dir: String) -> bool:
 	return missing.is_empty()
 
 
+# 배포 빌드에서는 원본 TTF 가 바이트 그대로 pck 에 들어가지 않는다 (임포트된 .fontdata 로만 남는다).
+# 그래서 원본 바이트 읽기가 실패하면 같은 res:// 경로를 임포트 리소스로 한 번 더 읽는다 (FONT-QA-PC03-Q05).
 func _load_one(path: String, file_name: String) -> FontFile:
 	var bytes := FileAccess.get_file_as_bytes(path)
-	if bytes.is_empty():
-		missing.append(file_name)
-		return null
-	var font := FontFile.new()
-	font.data = bytes
-	return font
+	if not bytes.is_empty():
+		var font := FontFile.new()
+		font.data = bytes
+		return font
+	if ResourceLoader.exists(path):
+		var res := ResourceLoader.load(path)
+		if res is FontFile:
+			return res
+	missing.append(file_name)
+	return null
 
 
 ## FONT-07-03: 본문용 Light 를 노드에 건다. Light 원본이 없으면 아무것도 하지 않는다 (Bold 유지).

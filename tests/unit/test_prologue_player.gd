@@ -51,14 +51,14 @@ func _run_to(p, t: float) -> void:
 
 func test_timeline_file_matches_approved_plan() -> void:
 	var entries: Array = _lib().load_timeline()
-	expect(entries.size() == 9, "nine segments: seven cuts, black, logo")
-	var starts := [0, 4, 10, 14, 18, 20, 23, 26.2, 27.1]
-	var ends := [4, 10, 14, 18, 20, 23, 26.2, 27.1, 28]
-	for i in min(entries.size(), 9):
+	expect(entries.size() == 8, "eight segments: seven cuts, black (logo removed by request)")
+	var starts := [0, 4, 10, 14, 18, 20, 23, 26.2]
+	var ends := [4, 10, 14, 18, 20, 23, 26.2, 27.1]
+	for i in min(entries.size(), 8):
 		expect(is_equal_approx(float(entries[i]["start"]), starts[i]), "segment %d start" % i)
 		expect(is_equal_approx(float(entries[i]["end"]), ends[i]), "segment %d end" % i)
 	expect(_lib().validate(entries) == "", "timeline is contiguous")
-	expect(is_equal_approx(_lib().total_sec(entries), 28.0), "total is 28 seconds")
+	expect(is_equal_approx(_lib().total_sec(entries), 27.1), "total is 27.1 seconds")
 
 
 func test_timeline_resources_exist() -> void:
@@ -71,7 +71,7 @@ func test_segment_boundaries() -> void:
 	var entries: Array = _lib().load_timeline()
 	var cases := {0.0: 0, 3.999: 0, 4.0: 1, 9.999: 1, 10.0: 2, 13.999: 2, 14.0: 3, 17.999: 3,
 		18.0: 4, 19.999: 4, 20.0: 5, 22.999: 5, 23.0: 6, 26.199: 6, 26.2: 7, 27.099: 7,
-		27.1: 8, 27.999: 8, 28.0: -1}
+		27.1: -1}
 	for t in cases:
 		expect(_lib().cut_index_at(entries, t) == cases[t], "segment index at %s" % str(t))
 
@@ -108,7 +108,7 @@ func test_full_run_completes_exactly_once_in_order() -> void:
 		if seen.is_empty() or seen[-1] != c:
 			seen.append(c)
 		guard += 1
-	expect(seen == [0, 1, 2, 3, 4, 5, 6, 7, 8], "segments shown in order: %s" % str(seen))
+	expect(seen == [0, 1, 2, 3, 4, 5, 6, 7], "segments shown in order (no logo): %s" % str(seen))
 	expect(got == ["completed"], "completed signal once: %s" % str(got))
 	expect(p.last_reason == "completed", "last reason completed")
 	p.advance(5.0)
@@ -142,7 +142,7 @@ func test_contract_and_tail_texts() -> void:
 	expect(p.contract_lines().is_empty(), "contract hidden on the black beat")
 	expect(p.big_text() == "…냥?", "black beat text")
 	_run_to(p, 27.5)
-	expect(p.big_text() == "" and p.current_cut() == 8, "logo segment")
+	expect(not p.is_running(), "prologue ends after the black beat (no logo)")
 	_unmount(p)
 
 

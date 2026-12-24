@@ -70,12 +70,5 @@
 		"end": 27.1,
 		"kind": "black",
 		"big": "…냥?"
-	},
-	{
-		"start": 27.1,
-		"end": 28,
-		"kind": "logo",
-		"file": "res://assets/art/ui/main_menu/logo/logo_ko.png",
-		"fallback": "아공간 관리인"
 	}
 ]
