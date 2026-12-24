@@ -100,3 +100,20 @@ func test_empty_pool_returns_no_candidates() -> void:
 	var out := AugmentV22Draw.draw(_cards(), "epic", {"held": all_ids}, rng)
 	expect(out["offers"].is_empty(), "no epic left -> no offers, not a fake card")
 	expect(out["reason"] == "no_valid_candidates", "reason recorded")
+
+
+## ---- COVERAGE-IMPROVE-16: 가진 스킬 수에 따라 제안에서 빼는 증강 ----
+
+func test_cov16_blocked_cards_follow_the_owned_skills() -> void:
+	var levels: Dictionary = MetaService.levels
+	var cases := [
+		[{}, ["A01", "A07", "A04"]],
+		[{"dash": 1}, ["A01", "A07", "A04"]],
+		[{"find_same": 1}, ["A04"]],
+		[{"time_stop": 1}, ["A04"]],
+		[{"auto_pick": 1, "auto_sort": 1}, []],
+	]
+	for c in cases:
+		MetaService.levels = c[0]
+		expect(EconomyManager.v22_blocked() == c[1], "%s -> %s" % [str(c[0]), str(EconomyManager.v22_blocked())])
+	MetaService.levels = levels

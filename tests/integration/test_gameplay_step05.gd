@@ -1324,3 +1324,183 @@ func test_cov15_restoring_an_expanded_shelf_keeps_every_item() -> void:
 	expect(st.slot_items[0] == [first.instance_id] and st.slot_items[slots] == [extra.instance_id], "items are in the same slots")
 	expect(room.views.has(extra.instance_id) and _alive() == 2, "nothing lost or copied")
 	_teardown()
+
+
+## ---- COVERAGE-IMPROVE-16: 잔여 위험 ----
+
+func test_cov16_delayed_intake_arrives_once_after_the_hold() -> void:
+	DungeonManager.reset_run()
+	EconomyManager.reset_run(true)
+	EconomyManager.augments = {"R05": 1}
+	DungeonManager.flow.state = DungeonFlow.State.IN_BATTLE
+	var got: Array = []
+	var record := func(count: int, _kinds: Array) -> void: got.append(count)
+	DungeonManager.intake_ready.connect(record)
+
+	EconomyManager.v22_timers["R05"] = 10.0
+	DungeonManager.request_intake(2, [])
+	DungeonManager.intake_tick(5.0)
+	expect(got.is_empty() and DungeonManager.intake_due.size() == 1, "held intake waits")
+	EconomyManager.v22_timers.erase("R05")
+	DungeonManager.intake_tick(0.1)
+	DungeonManager.intake_tick(1.0)
+	expect(got == [2] and DungeonManager.intake_due.is_empty(), "then arrives once: %s" % str(got))
+
+	got.clear()
+	EconomyManager.v22_timers["R05"] = 10.0
+	DungeonManager.intake_tick(3.0)  # 입고 예정 전에 멈춘 시간
+	EconomyManager.v22_timers.erase("R05")
+	DungeonManager.request_intake(1, [])
+	DungeonManager.intake_tick(2.0)
+	expect(got.is_empty(), "it is late by the time spent on hold")
+	DungeonManager.intake_tick(1.1)
+	expect(got == [1], "and then arrives: %s" % str(got))
+
+	got.clear()
+	EconomyManager.v22_timers["R05"] = 10.0
+	DungeonManager.request_intake(1, [])
+	DungeonManager.request_intake(4, [])
+	EconomyManager.v22_timers.erase("R05")
+	DungeonManager.intake_tick(0.1)
+	DungeonManager.intake_tick(1.5)
+	expect(got == [1], "two queued intakes do not pour in together: %s" % str(got))
+	DungeonManager.intake_tick(0.6)
+	expect(got == [1, 4], "the second follows, nothing is lost: %s" % str(got))
+	DungeonManager.intake_ready.disconnect(record)
+	DungeonManager.reset_run()
+	EconomyManager.reset_run()
+
+
+func test_cov16_leaving_the_prologue_moves_on_exactly_once() -> void:
+	var settings := SaveService.settings_path
+	for tutorial_done in [false, true]:
+		_isolate()
+		SaveService.settings_path = DIR + "settings_cov16.cfg"
+		var cfg := ConfigFile.new()
+		cfg.set_value("progress", "tutorial_done", tutorial_done)
+		cfg.save(SaveService.settings_path)
+		GameSession.after_tutorial_scene = "leftover"
+		var host: Node = load(PrologueRoute.HOST_SCENE).instantiate()
+		tree.root.add_child(host)
+		tree.current_scene = host
+		await tree.create_timer(0.6).timeout
+		for i in 2:  # 같은 프레임의 연타
+			for pressed in [true, false]:
+				var ev := InputEventKey.new()
+				ev.keycode = KEY_ESCAPE
+				ev.physical_keycode = KEY_ESCAPE
+				ev.pressed = pressed
+				Input.parse_input_event(ev)
+		for i in 5:
+			await tree.process_frame
+		var want := GAME if tutorial_done else TUTORIAL
+		expect(_scene_path() == want, "tutorial done=%s -> %s" % [str(tutorial_done), _scene_path()])
+		expect(SaveService.prologue_seen_saved(), "the prologue is marked as seen")
+		if tutorial_done:
+			expect(GameSession.after_tutorial_scene == "", "no leftover destination")
+		_drop_current_scene()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "settings_cov16.cfg"))
+		SaveService.settings_path = settings
+		_unisolate()
+
+
+func test_cov16_taking_back_from_the_portal_with_a_full_bag_keeps_the_item() -> void:
+	_setup()
+	_quest(ORE, 3)
+	var sent := _carry(ORE)
+	var filler := _carry(AXE)
+	room.player.position = WorldView.delivery_zone().get_center()
+	expect(_drop("zone", "bag", sent)["moved"] == 1 and DungeonManager.delivery.items == [sent], "precondition: one in the portal")
+	ItemManager.bag_size = 1
+	var alive := _alive()
+	expect(_drop("bag", "zone", sent)["moved"] == 0, "dragging back into a full bag is refused")
+	await _tap_key(KEY_SPACE)
+	expect(DungeonManager.delivery.items == [sent] and ItemManager.carried_ids == [filler.instance_id] and _alive() == alive, "Space with a full bag keeps it in the portal")
+	ItemManager.bag_size = 2
+	await _tap_key(KEY_SPACE)
+	await _tap_key(KEY_SPACE)
+	expect(DungeonManager.delivery.items.is_empty() and sent.state == ItemInstance.State.CARRIED, "with room it comes back")
+	expect(ItemManager.carried_ids == [filler.instance_id, sent.instance_id] and _alive() == alive, "exactly once")
+	_teardown()
+
+
+func test_cov16_the_portal_window_follows_the_portal_and_closes_when_left() -> void:
+	_setup()
+	_quest(ORE, 3)
+	_carry(ORE)
+	room.player.position = WorldView.delivery_zone().get_center()
+	await tree.process_frame
+	await _tap_key(KEY_E)
+	expect(room.inventory_open() and room.inventory.mode == InventoryMode.Mode.ZONE and room.inventory.zone_is_open(), "precondition: portal window, open")
+	DungeonManager.quests.clear_pending()
+	DungeonManager.quests.quest = null
+	ui._intake_open = 0.0  # 입고 연출로 열린 시간은 끝난 것으로 (UI 진행을 멈춰 둔 테스트)
+	for i in 2:
+		await tree.process_frame
+	expect(room.inventory_open() and not room.inventory.zone_is_open(), "the request is gone, so the window shows a closed portal")
+	room.player.position = Vector2(260, 300)
+	for i in 2:
+		await tree.process_frame
+	expect(not room.inventory_open() and not room.player.locked and ItemManager.carried_ids.size() == 1, "away from the portal it closes and the keeper can move")
+	_teardown()
+
+
+func test_cov16_last_request_ignores_mouse_and_window_keys() -> void:
+	await _input_setup()
+	_front_shelf()
+	var item := _spawn(AXE, Vector2(0, 20))
+	await tree.process_frame
+	var lr = room.enter_last_request()
+	for i in 2:
+		await tree.process_frame
+	var points: Array = [_screen(shelf.bounds().get_center()), _screen(_item_at(item)), _screen(WorldView.delivery_zone().get_center())]
+	for at in points:
+		_click_at(MOUSE_BUTTON_LEFT, at)
+		await tree.process_frame
+		_click_at(MOUSE_BUTTON_RIGHT, at)
+		await tree.process_frame
+	await _tap_key(KEY_E)
+	await _tap_key(KEY_SPACE)
+	expect(not room.inventory_open() and item.state == ItemInstance.State.INCOMING and not lr.is_completed(), "no window, no pickup, no completion")
+	room.exit_last_request()
+	await tree.process_frame
+	_click_at(MOUSE_BUTTON_RIGHT, points[0])
+	await tree.process_frame
+	expect(room.inventory_open(), "control: the same right click opens the bag afterwards")
+	_teardown()
+
+
+func test_cov16_menu_tutorial_button_opens_the_tutorial() -> void:
+	_isolate()
+	var menu: Control = load(MENU).instantiate()
+	tree.root.add_child(menu)
+	tree.current_scene = menu
+	for i in 3:
+		await tree.process_frame
+	GameSession.continue_requested = true
+	var button := menu.find_child("TutorialButton", true, false) as Button
+	button.grab_focus()
+	await _tap_key(KEY_ENTER)
+	expect(_scene_path() == TUTORIAL and not GameSession.continue_requested, "-> %s" % _scene_path())
+	_drop_current_scene()
+	_unisolate()
+
+
+func test_cov16_a_new_shelf_never_traps_the_keeper_or_a_floor_item() -> void:
+	_setup()
+	var spot: Vector2 = WorldView.shelf_positions()[room.shelves.size()]
+	room.player.position = spot
+	var item := _spawn(AXE)
+	expect(room.grant_shelf(), "precondition: a shelf is added")
+	var added: StorageFacility = room.shelves[-1]
+	var area := added.bounds().grow(12)
+	expect(area.has_point(spot), "precondition: the keeper stood where it appeared")
+	expect(not area.has_point(room.player.position), "the keeper is moved out")
+	expect(item.state == ItemInstance.State.INCOMING and not area.has_point(item.world_position), "the floor item is moved out, not lost")
+	var from := room.player.position
+	await _key_event(KEY_S, true)
+	for i in 6:
+		await tree.physics_frame
+	await _key_event(KEY_S, false)
+	expect(room.player.position.y > from.y, "and the keeper can walk away")
+	_teardown()
