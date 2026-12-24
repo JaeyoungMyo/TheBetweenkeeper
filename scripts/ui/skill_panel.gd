@@ -30,7 +30,7 @@ const BUTTON_PRESS_SCALE := 0.97
 
 ## 트리 영역 (캔버스 좌표). 확대 · 이동은 이 사각형 안에서만 일어난다
 const TREE_RECT := Rect2(40, 180, 920, 668)
-const ZOOM_START := 1.0
+const ZOOM_START := 0.8
 const ZOOM_MAX := 2.0
 const ZOOM_STEP := 1.15
 ## 화면 이동 · 연결선 성장 · 신규 노드 등장 (초기값)
@@ -42,8 +42,8 @@ const BOUNDS_PAD := Vector2(80, 80)
 const NAME_WIDTH := 140.0
 const NAME_GAP := 4.0
 const LINK_END_GAP := 4.0
-## 마법진 그림 배율 (2048px 원본 → 월드 단위). 외곽 원 반지름이 약 500 이 되도록 맞췄다
-const MAGIC_SCALE := 0.6
+## 마법진 그림 배율 (2048px 원본 → 월드 단위). 측정한 원 반지름 (약 338 · 449 · 560) 이 방사 깊이 1 · 2 · 3 과 맞도록 0.7
+const MAGIC_SCALE := 0.7
 const MAGIC_ALPHA_MIN := 0.25
 const MAGIC_ALPHA_MAX := 0.65
 ## 장식 잎 (256px 원본). 완성된 연결선 중간에 작게 둔다
@@ -51,34 +51,62 @@ const LEAF_SCALE := 0.11
 ## 잎 위치: 부모 쪽에서 이 비율만큼 간 자리 (노드 아래 이름표와 겹치지 않게)
 const LEAF_T := 0.4
 
-# 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 방사 깊이 165 · 310 · 460, 최초 5방향 -90 · -18 · 54 · 126 · 198 도.
-# 각 가지는 ±36도 부채꼴을 실제 하위 잎 개수 비율로 나눠 각도를 정했다. 신규 공개 때 이 좌표는 바뀌지 않는다.
+# 고정 좌표 (캔버스 단위, 원점 = 획득 SP 증가). 마법진 그림 (MAGIC_SCALE 0.7) 의 실제 원 반지름 338 · 449 · 560 에 깊이 1 · 2 · 3 을 맞췄다.
+# 최초 5방향 -90 · -18 · 54 · 126 · 198 도는 그림의 외곽 장식 방향과 같다. 각 가지는 ±36도 부채꼴을 하위 잎 개수 비율로 나눴다.
+# 이름표 위치 (NAME_SIDE) 는 노드 · 보석 · 다른 이름표와 겹치지 않게 골랐다. 신규 공개 때 이 좌표는 바뀌지 않는다.
 const POS := {
 	"sp_gain": Vector2(0, 0),
-	"speed": Vector2(0, -165),
-	"dash": Vector2(-64.5, -303.2),
-	"light_step": Vector2(-187.1, -420.2),
-	"swift_delivery": Vector2(0, -460),
-	"reroll_free": Vector2(126.1, -283.2),
-	"bag_skill": Vector2(156.9, -51),
-	"sort_master": Vector2(250.8, -182.2),
-	"auto_sort": Vector2(372.1, -270.4),
-	"time_bonus": Vector2(310, 0),
-	"boss_time": Vector2(460, 0),
-	"pickup_skill": Vector2(97, 133.5),
-	"find_same": Vector2(250.8, 182.2),
-	"quest_mark": Vector2(372.1, 270.4),
-	"shelf_skill": Vector2(95.8, 294.8),
-	"slot_skill": Vector2(142.1, 437.5),
-	"fail_limit": Vector2(-97, 133.5),
-	"floor_skill": Vector2(-126.1, 283.2),
-	"temp_store": Vector2(-95.6, 449.9),
-	"time_stop": Vector2(-270.4, 372.1),
-	"guard": Vector2(-268.5, 155),
-	"auto_pick": Vector2(-156.9, -51),
-	"sell_auto": Vector2(-310, 0),
-	"magic_light": Vector2(-250.8, -182.2),
-	"sleep_time": Vector2(-372.1, -270.4),
+	"speed": Vector2(0, -338),
+	"dash": Vector2(-93.4, -439.2),
+	"light_step": Vector2(-227.8, -511.6),
+	"swift_delivery": Vector2(0, -560),
+	"reroll_free": Vector2(182.6, -410.2),
+	"bag_skill": Vector2(321.5, -104.4),
+	"sort_master": Vector2(363.2, -263.9),
+	"auto_sort": Vector2(453, -329.2),
+	"time_bonus": Vector2(449, 0),
+	"boss_time": Vector2(560, 0),
+	"pickup_skill": Vector2(198.7, 273.4),
+	"find_same": Vector2(363.2, 263.9),
+	"quest_mark": Vector2(453, 329.2),
+	"shelf_skill": Vector2(138.7, 427),
+	"slot_skill": Vector2(173, 532.6),
+	"fail_limit": Vector2(-198.7, 273.4),
+	"floor_skill": Vector2(-182.6, 410.2),
+	"temp_store": Vector2(-116.4, 547.8),
+	"time_stop": Vector2(-329.2, 453),
+	"guard": Vector2(-388.8, 224.5),
+	"auto_pick": Vector2(-321.5, -104.4),
+	"sell_auto": Vector2(-449, 0),
+	"magic_light": Vector2(-363.2, -263.9),
+	"sleep_time": Vector2(-453, -329.2),
+}
+const NAME_SIDE := {
+	"sp_gain": "below",
+	"speed": "below",
+	"dash": "right",
+	"light_step": "below",
+	"swift_delivery": "above",
+	"reroll_free": "below",
+	"bag_skill": "below",
+	"sort_master": "below",
+	"auto_sort": "above",
+	"time_bonus": "below",
+	"boss_time": "above",
+	"pickup_skill": "below",
+	"find_same": "above",
+	"quest_mark": "below",
+	"shelf_skill": "right",
+	"slot_skill": "below",
+	"fail_limit": "below",
+	"floor_skill": "below",
+	"temp_store": "below",
+	"time_stop": "below",
+	"guard": "below",
+	"auto_pick": "below",
+	"sell_auto": "below",
+	"magic_light": "below",
+	"sleep_time": "above",
 }
 # 아이콘 번호 (art/ui/skill/icons/nodeNN.png). 스킬북 · 도감 · V2.2 증강 카드 · HUD 모두 icon_path 로 같은 그림을 쓴다
 const ICON_NUMBERS := {"sp_gain": 0, "speed": 1, "dash": 7, "pickup_skill": 3, "light_step": 6, "find_same": 5, "swift_delivery": 4, "quest_mark": 2, "fail_limit": 11, "time_bonus": 9, "floor_skill": 8, "boss_time": 13, "sleep_time": 12, "time_stop": 10, "magic_light": 20, "guard": 14, "bag_skill": 15, "shelf_skill": 16, "sort_master": 21, "slot_skill": 19, "auto_sort": 17, "temp_store": 18, "auto_pick": 23, "sell_auto": 25, "reroll_free": 26}
@@ -447,8 +475,22 @@ func _add_node(skill: Dictionary) -> void:
 
 	var name_label := Label.new()
 	name_label.size = Vector2(NAME_WIDTH, 18)
-	name_label.position = Vector2(POS[id].x - NAME_WIDTH * 0.5, POS[id].y + BookNode.gem_bottom_offset(diameter) + NAME_GAP)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var reach := diameter * 0.5 * BookNode.SEL_OUTER + BookNode.SEL_DIAMOND
+	var below := BookNode.gem_bottom_offset(diameter) + NAME_GAP
+	var center := POS[id] as Vector2
+	match NAME_SIDE[id]:
+		"below":
+			name_label.position = center + Vector2(-NAME_WIDTH * 0.5, below)
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		"above":
+			name_label.position = center + Vector2(-NAME_WIDTH * 0.5, -below - name_label.size.y)
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		"right":
+			name_label.position = center + Vector2(reach + 6.0, -name_label.size.y * 0.5)
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_:
+			name_label.position = center + Vector2(-reach - 6.0 - NAME_WIDTH, -name_label.size.y * 0.5)
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	name_label.add_theme_font_size_override("font_size", 14)
 	name_label.add_theme_color_override("font_color", GOLD)
 	name_label.add_theme_color_override("font_outline_color", Color("#1a0d24"))
