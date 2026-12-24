@@ -4,9 +4,9 @@ extends RefCounted
 ## 재생 중에는 BgmService 의 장면 곡을 멈추고, 여기서 한 곡만 튼다. 다시 켜기는 release 또는 stop(true) 가 맡는다.
 ## 음원이 없어도 흐름은 막지 않는다 (load 결과가 없으면 조용히 넘어간다).
 
-const INTRO := "res://audio/bgm/t00/t00_intro.ogg"
-const WAIT := "res://audio/bgm/t00/t00_wait_loop.ogg"
-const FINALE := "res://audio/bgm/t00/t00_finale_v3.ogg"
+const INTRO := "res://assets/audio/bgm/t00/t00_intro.ogg"
+const WAIT := "res://assets/audio/bgm/t00/t00_wait_loop.ogg"
+const FINALE := "res://assets/audio/bgm/t00/t00_finale_v3.ogg"
 
 static var _player: AudioStreamPlayer = null
 static var _host: Node = null

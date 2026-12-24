@@ -5,17 +5,17 @@
 # 퀘스트당 최대 2회, 반복 없음. 두 번째 재생은 첫 재생이 끝난 뒤에 한다 (중첩 금지). 완료 · 실패 시 즉시 멈춘다
 extends Node
 
-## 장면별 악기 구성 (audio/bgm/source/README.md 의 배치 표)
+## 장면별 악기 구성 (assets/audio/bgm/source/README.md 의 배치 표)
 const SCENE_PATHS := {
-	"main": "res://audio/bgm/theme_main.ogg",
-	"dungeon": "res://audio/bgm/theme_dungeon.ogg",
-	"sleep": "res://audio/bgm/theme_sleep.ogg",
-	"urgent": "res://audio/bgm/theme_urgent.ogg",
-	"ending": "res://audio/bgm/theme_ending.ogg",
+	"main": "res://assets/audio/bgm/theme_main.ogg",
+	"dungeon": "res://assets/audio/bgm/theme_dungeon.ogg",
+	"sleep": "res://assets/audio/bgm/theme_sleep.ogg",
+	"urgent": "res://assets/audio/bgm/theme_urgent.ogg",
+	"ending": "res://assets/audio/bgm/theme_ending.ogg",
 }
-## 긴급 요청 알람 (URGENT-SOUND-01 신규). 기존 사이렌 (audio/bgm/emergency_siren.ogg) 은 비교용으로 남겨 두고 재생하지 않는다
+## 긴급 요청 알람 (URGENT-SOUND-01 신규). 기존 사이렌 (assets/audio/bgm/emergency_siren.ogg) 은 비교용으로 남겨 두고 재생하지 않는다
 const EXIT_RELEASE_MS := 100
-const ALARM_PATH := "res://audio/alarm/urgent_alarm.ogg"
+const ALARM_PATH := "res://assets/audio/alarm/urgent_alarm.ogg"
 ## 임박 알림을 울리는 남은 시간 비율 (최초 제한시간 대비)
 const ALARM_WARN_RATIO := 0.2
 const ALARM_MAX_PER_QUEST := 2
@@ -23,15 +23,15 @@ const ALARM_MAX_PER_QUEST := 2
 const FADE_SEC := 1.0
 const SILENT := 0.0001
 ## 긴급 요청 실패 (용사 쓰러짐, 아이템이 쏟아지는 소리). 한 번만 재생
-const FAIL_PATH := "res://audio/sfx/quest_fail_spill.ogg"
+const FAIL_PATH := "res://assets/audio/sfx/quest_fail_spill.ogg"
 ## 승인 효과음 (TUT-06-S01). 이벤트 이름 → 파일 · 음량 (dB) · 최소 간격 (초) · 동시 음성 수. 잠정값, 실기 후 조정
 const SFX_EVENTS := {
-	"arrival": {"path": "res://audio/sfx/item_arrival.ogg", "db": 0.0, "gap": 0.15, "voices": 1},
-	"pickup": {"path": "res://audio/sfx/item_pickup.ogg", "db": 3.0, "gap": 0.07, "voices": 2},
-	"shelve": {"path": "res://audio/sfx/item_shelve.ogg", "db": 2.0, "gap": 0.09, "voices": 2},
-	"success": {"path": "res://audio/sfx/action_success.ogg", "db": -2.0, "gap": 0.3, "voices": 1},
-	"stamp": {"path": "res://audio/sfx/contract_stamp.ogg", "db": -3.0, "gap": 0.0, "voices": 1},
-	"appoint": {"path": "res://audio/sfx/keeper_appointment.ogg", "db": -1.0, "gap": 0.0, "voices": 1},
+	"arrival": {"path": "res://assets/audio/sfx/item_arrival.ogg", "db": 0.0, "gap": 0.15, "voices": 1},
+	"pickup": {"path": "res://assets/audio/sfx/item_pickup.ogg", "db": 3.0, "gap": 0.07, "voices": 2},
+	"shelve": {"path": "res://assets/audio/sfx/item_shelve.ogg", "db": 2.0, "gap": 0.09, "voices": 2},
+	"success": {"path": "res://assets/audio/sfx/action_success.ogg", "db": -2.0, "gap": 0.3, "voices": 1},
+	"stamp": {"path": "res://assets/audio/sfx/contract_stamp.ogg", "db": -3.0, "gap": 0.0, "voices": 1},
+	"appoint": {"path": "res://assets/audio/sfx/keeper_appointment.ogg", "db": -1.0, "gap": 0.0, "voices": 1},
 }
 ## SOUND-FIX-01-02 (청취용 후보). 실패 플레이어는 나쁜 주문서 경고와 공유한다. 목표 dB 절대값 (중복 가산 없음)
 const FAIL_DB := -3.0

@@ -1,12 +1,12 @@
 # 메이플스토리체 원본 로딩 (FONT-07-04-R01).
-# 원본 TTF 두 개와 저작권 고지는 저장소 res://fonts/Maplestory/ 에 바이트 그대로 들어 있다.
+# 원본 TTF 두 개와 저작권 고지는 저장소 res://assets/fonts/Maplestory/ 에 바이트 그대로 들어 있다.
 # 에디터, tools/run_game, 배포 빌드 모두 res:// 에서 읽는다 (시스템 폰트 설치 불필요).
 # 배포 빌드에서는 export 프리셋이 이 폴더를 pck 에 동봉한다. 실행 파일 옆 폴더는 보조 경로로만 본다.
 # 원본이 없으면 조용히 넘기지 않고 화면에 안내를 띄운다.
 extends Node
 
-const FONT_DIR := "fonts/Maplestory"
-const PROJECT_FONT_PATH := "res://fonts/Maplestory"
+const FONT_DIR := "assets/fonts/Maplestory"
+const PROJECT_FONT_PATH := "res://assets/fonts/Maplestory"
 const BOLD_FILE := "Maplestory Bold.ttf"
 const LIGHT_FILE := "Maplestory Light.ttf"
 const NOTICE_LAYER := 120

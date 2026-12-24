@@ -200,7 +200,7 @@ def main() -> int:
     ap.add_argument("midi")
     ap.add_argument("out_dir")
     ap.add_argument("--name", default="theme")
-    ap.add_argument("--ref", default="audio/bgm/main_theme.ogg", help="음량을 맞출 기존 배경음 (긴급 구성 기준)")
+    ap.add_argument("--ref", default="assets/audio/bgm/main_theme.ogg", help="음량을 맞출 기존 배경음 (긴급 구성 기준)")
     a = ap.parse_args()
     src = mido.MidiFile(a.midi)
     loop_sec = src.length
