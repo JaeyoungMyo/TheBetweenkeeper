@@ -11,6 +11,7 @@ extends Control
 const PANEL_SIZE := Vector2(454, 384)  # 보자기 (UI-STORAGE-SIZE-01 A안)
 const PANEL_TALL := 454.0  # 보자기가 4줄이 될 때 (일시 추가 용량) 의 높이. 선반창 높이와 같다
 const PANEL_GAP := 16.0
+const PANEL_BG := Color(0.16, 0.12, 0.10, 0.92)  # 보자기 · 선반 · 긴급 요청 패널 공통 배경
 const PANEL_RECT := Rect2(40, 58, 454, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
 const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 58, 522, 454)  # 보자기 바로 오른쪽, 같은 위쪽 정렬 (D02). 긴급 요청 (x 1048) · 용사 패널 (y 536) 앞에서 끝난다
 const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 58, 384, 384)  # 선반과 같은 왼쪽 위
@@ -195,7 +196,7 @@ func _build_bag_panel() -> void:
 	_bag_panel.name = "BagPanel"
 	_bag_panel.position = PANEL_RECT.position
 	_bag_panel.custom_minimum_size = PANEL_RECT.size
-	_bag_panel.add_theme_stylebox_override("panel", _style(Color(0.16, 0.12, 0.10, 0.92)))
+	_bag_panel.add_theme_stylebox_override("panel", _style(PANEL_BG))
 	add_child(_bag_panel)
 	_watch_right_click(_bag_panel)
 	# 보자기 빈 곳: 다른 곳 (선반 · 포탈) 에서 끌어 온 아이템을 놓는 자리. 빈 곳 클릭은 고르기 해제
@@ -378,7 +379,7 @@ func _build_shelf_panel() -> void:
 	_shelf_panel.position = SHELF_RECT.position
 	_shelf_panel.size = SHELF_RECT.size
 	# 안쪽 여백 없이 원본 전체가 들어가게 한다
-	var shelf_style := _style(Color(0.20, 0.15, 0.10, 0.92), 0)
+	var shelf_style := _style(PANEL_BG, 0)
 	shelf_style.content_margin_top = 0
 	shelf_style.content_margin_bottom = 0
 	_shelf_panel.add_theme_stylebox_override("panel", shelf_style)

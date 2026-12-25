@@ -6,7 +6,7 @@ extends CanvasLayer
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
 ## 긴급 요청 · 판매 오버레이의 왼쪽 x (오른쪽 끝 1248 에 맞춘 폭 184 + 여백 16)
 const QUEST_OVERLAY_X := 1048.0
-const OVERLAY_TOP := 68.0  # 긴급 요청 · 마을 판매 · 휴식 공통 패널의 위쪽
+const OVERLAY_TOP := 58.0  # 긴급 요청 · 마을 판매 · 휴식 공통 패널의 위쪽 (보자기 · 선반 창 위쪽과 같다)
 ## 입고 · 쓰러짐 · 섞기로 아이템이 떨어지는 바닥 자리: 가운데 아래 전달 영역의 왼쪽과 오른쪽 (넓이 비례로 고른다)
 
 
@@ -1514,7 +1514,7 @@ func _hud_panel() -> PanelContainer:
 	panel.visible = false
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.45)
+	style.bg_color = InventoryWindow.PANEL_BG
 	style.set_corner_radius_all(4)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
