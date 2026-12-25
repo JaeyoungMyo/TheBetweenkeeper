@@ -1,0 +1,47 @@
+# AUGMENT-GUIDE-01-C06: 도감 GIF 가이드 (프레임 타이머). 순서 · 간격 · 반복 · 재진입 · 이탈 시 정지 · 미해금 비공개
+extends TestBase
+
+
+func _index_of(panel, id: String) -> int:
+	for i in panel._entries.size():
+		if str(panel._entries[i]["key"]) == id:
+			return i
+	return -1
+
+
+func test_c06_guide_plays_frames_in_order_and_stops_when_left() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved: Array = MetaService.codex_augments.duplicate()
+	MetaService.codex_augments = ["C05", "C06"]
+	var panel: Control = load("res://scripts/ui/codex_panel.gd").new()
+	tree.root.add_child(panel)
+	panel.open_at(3, 0)
+	var c06 := _index_of(panel, "C06")
+	var c05 := _index_of(panel, "C05")
+	panel._select(c06)
+	expect(panel._aug_frames.size() == 6, "six approved frames are loaded")
+	expect(not panel._aug_timer.is_stopped() and is_equal_approx(panel._aug_timer.wait_time, 0.32), "timer runs at 320ms")
+	expect(panel._aug_image.texture == panel._aug_frames[0], "starts from the first frame")
+	var order: Array = []
+	for i in 7:
+		panel._next_aug_frame()
+		order.append(panel._aug_frames.find(panel._aug_image.texture))
+	expect(order == [1, 2, 3, 4, 5, 0, 1], "frames advance in order and loop: %s" % str(order))
+	panel._select(c05)
+	expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "static augment stops the animation")
+	expect(panel._aug_image.texture.resource_path.ends_with("guide/c05.png"), "static image is shown")
+	panel._select(c06)
+	expect(panel._aug_frame == 0 and panel._aug_image.texture == panel._aug_frames[0], "reentry restarts from the first frame")
+	await tree.create_timer(0.45).timeout
+	expect(panel._aug_frame == 1, "the timer advances one frame after 320ms (frame %d)" % panel._aug_frame)
+	panel._set_tab(0)
+	expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "leaving the tab stops the animation")
+	panel._set_tab(3)
+	panel._select(c06)
+	panel._close()
+	expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "closing the codex stops the animation")
+	MetaService.codex_augments = ["C05"]
+	panel.open_at(3, c06)
+	expect(not panel._aug_guide.visible and panel._aug_timer.is_stopped(), "locked C06 shows nothing and does not play")
+	panel.queue_free()
+	MetaService.codex_augments = saved

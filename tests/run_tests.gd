@@ -124,6 +124,7 @@ const TEST_FILES := [
 	"res://tests/integration/test_main_menu.gd",
 	"res://tests/integration/test_main_menu_focus.gd",
 	"res://tests/integration/test_codex_screen.gd",
+	"res://tests/integration/test_codex_guide_anim.gd",
 	"res://tests/integration/test_direction_parity_p20r01.gd",
 	"res://tests/integration/test_tutorial_first_item_highlight_p21.gd",
 	"res://tests/integration/test_tutorial_text_p21.gd",

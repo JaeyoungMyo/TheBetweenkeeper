@@ -20,7 +20,8 @@
 | `augment_guide_registry.csv` | 42종 전체 등록. 제작 · 승인 · 구현 상태 |
 | `augment_guide_content.csv` | 로케일별 콘텐츠 (한국어 `ko`). 다국어는 행을 추가한다 |
 | 게임 런타임 데이터 | `data/augments/augment_guide_v22.json` (키는 증강 ID). 이 관리대장과 같은 내용을 게임이 읽는다 |
-| 리소스 | `assets/art/ui/augment/guide/<id 소문자>.png` |
+| 리소스 | `assets/art/ui/augment/guide/<id 소문자>.png`. GIF 유형은 `<id 소문자>/f00.png…` 프레임과 첫 프레임 대체 이미지 |
+| GIF 원본 | `.docs/art/augment-guide/source/` (게임 빌드에 포함되지 않음) |
 
 관리대장 (.docs) 과 런타임 데이터 (data/) 는 분리한다. 두 곳의 내용이 다르면 게임 데이터가 우선하며, 어긋남은 이 관리대장을 고쳐 맞춘다.
 
@@ -56,7 +57,8 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - C03 마지막 한 짐: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C04 묶음 배송: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C05 일괄 하역: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- 나머지 30종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
+- C06 직송 계약: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 완료, 병합 대기 (IN_PROGRESS). 이전 시제품 (`claude/c06-guide-prototype`) 과 별개의 승인 콘텐츠다.
+- 나머지 29종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
 ## 6. 갱신 방법

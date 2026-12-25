@@ -84,6 +84,10 @@ var _aug_effect: Label
 var _aug_image: TextureRect
 var _aug_tip: Label
 var _aug_warning: Label
+## GIF 유형 가이드: 프레임을 타이머로 넘긴다 (Godot 은 GIF 를 직접 재생하지 않는다)
+var _aug_timer: Timer
+var _aug_frames: Array[Texture2D] = []
+var _aug_frame := 0
 var _hint: Label
 const ENDING_SCENE := "res://scenes/ending/ending.tscn"
 const STORY_TAB := 4
@@ -315,11 +319,15 @@ func _build_aug_guide() -> VBoxContainer:
 	_aug_image.visible = false
 	_aug_tip.visible = false
 	_aug_warning.visible = false
+	_aug_timer = Timer.new()
+	_aug_timer.timeout.connect(_next_aug_frame)
+	g.add_child(_aug_timer)
 	return g
 
 
 ## 해금된 증강만 보인다. 미획득은 이름 · 설명 없이 빈 영역
 func _show_aug_guide(e: Dictionary) -> void:
+	_stop_aug_anim()
 	var got := bool(e.get("got", false))
 	_aug_guide.visible = got
 	if not got:
@@ -342,12 +350,42 @@ func _show_aug_guide(e: Dictionary) -> void:
 	_aug_image.visible = img != ""
 	if img != "":
 		_aug_image.texture = load(img)
+	_start_aug_anim(g)
 	var tip := str(g.get("usage_tip", ""))
 	_aug_tip.visible = tip != ""
 	_aug_tip.text = "▸ 활용 팁: " + tip
 	var warn := str(g.get("warning", ""))
 	_aug_warning.visible = warn != ""
 	_aug_warning.text = "※ 주의: " + warn
+
+
+## 프레임이 2장 이상인 가이드는 첫 프레임부터 반복 재생한다. 불러오지 못하면 대체 이미지 (image) 를 그대로 둔다
+func _start_aug_anim(g: Dictionary) -> void:
+	for path in g.get("frames", []):
+		var tex := load(str(path)) as Texture2D
+		if tex == null:
+			_aug_frames.clear()
+			return
+		_aug_frames.append(tex)
+	if _aug_frames.size() < 2:
+		return
+	_aug_image.texture = _aug_frames[0]
+	_aug_timer.start(float(g.get("frame_ms", 100)) / 1000.0)
+
+
+func _stop_aug_anim() -> void:
+	if _aug_timer != null:
+		_aug_timer.stop()
+	_aug_frames.clear()
+	_aug_frame = 0
+
+
+func _next_aug_frame() -> void:
+	if _aug_frames.is_empty() or not _aug_image.is_visible_in_tree():
+		_stop_aug_anim()
+		return
+	_aug_frame = (_aug_frame + 1) % _aug_frames.size()
+	_aug_image.texture = _aug_frames[_aug_frame]
 
 
 ## 증강 상세 콘텐츠 데이터 (키가 _ 로 시작하는 설명 항목은 뺀다)
@@ -375,6 +413,7 @@ func _card_width() -> float:
 
 ## 증강 탭은 목록 424px · 빈 상세 영역 (탭 버튼도 좁게). 다른 탭은 기존 크기 그대로
 func _apply_tab_layout() -> void:
+	_stop_aug_anim()
 	var aug := _is_aug()
 	_scroll.custom_minimum_size = Vector2(_left_width(), AUG_LIST_H if aug else DETAIL_H)
 	_detail_card.custom_minimum_size = Vector2(_card_width(), DETAIL_H)
@@ -777,6 +816,7 @@ func _load_augments() -> Array:
 
 
 func _close() -> void:
+	_stop_aug_anim()
 	closed_frame = Engine.get_process_frames()
 	hide()
 	closed.emit()

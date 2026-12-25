@@ -95,5 +95,22 @@
     "usage_tip": "같은 물건은 하나씩 보관하지 말고 한꺼번에 정리해 보세요!",
     "warning": "선반에 자리가 있는 만큼만 추가로 보관되며, 요청에 필요한 물건도 함께 보관될 수 있습니다.",
     "image": "res://assets/art/ui/augment/guide/c05.png"
+  },
+  "C06": {
+    "locale": "ko",
+    "guide_type": "GIF",
+    "effect_desc": "보자기가 가득 차도 같은 종류가 있는 선반으로 물건 자동 전송",
+    "usage_tip": "같은 물건이 있는 선반에 여유 공간을 남겨 두세요!",
+    "warning": "",
+    "image": "res://assets/art/ui/augment/guide/c06.png",
+    "frames": [
+      "res://assets/art/ui/augment/guide/c06/f00.png",
+      "res://assets/art/ui/augment/guide/c06/f01.png",
+      "res://assets/art/ui/augment/guide/c06/f02.png",
+      "res://assets/art/ui/augment/guide/c06/f03.png",
+      "res://assets/art/ui/augment/guide/c06/f04.png",
+      "res://assets/art/ui/augment/guide/c06/f05.png"
+    ],
+    "frame_ms": 320
   }
 }
