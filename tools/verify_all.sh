@@ -86,14 +86,28 @@ restart_probe() {
 if ! tools/verify_parallel.sh "$work/general.summary"; then
   echo "VERIFY FAILED: 일반 회귀 단계에서 멈춤 (뒤 단계 실행 안 함)"; exit 1
 fi
-if ! run_stage save_safety "SAVE_SAFETY tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/save_safety/run_save_safety.gd; then
-  echo "VERIFY FAILED: 저장 안전 단계에서 멈춤"; exit 1
-fi
-if ! restart_probe; then
-  echo "VERIFY FAILED: 프로세스 재실행 단계에서 멈춤"; exit 1
-fi
-if ! run_stage scene_chain "PROBE_DONE tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/scene/chain_probe.gd; then
-  echo "VERIFY FAILED: 실제 scene 체인 단계에서 멈춤"; exit 1
+# 뒤 3단계는 서로 다른 격리 루트를 쓰므로 동시에 돌린다 (import 가 끝난 뒤라 .godot 공유 캐시와 충돌하지 않는다).
+# 각 단계 출력은 단계별 파일에 모아 순서대로 보여주고, 판정은 단계별 종료 상태로 한다.
+tail_stage() { # $1 이름, $2.. 실행 함수 (run_stage 또는 restart_probe 호출 인자)
+  local name="$1"; shift
+  ( "$@" ) >"$work/tail-$name.out" 2>&1
+  echo $? >"$work/tail-$name.rc"
+}
+tail_stage save_safety run_stage save_safety "SAVE_SAFETY tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/save_safety/run_save_safety.gd &
+p1=$!
+tail_stage probe restart_probe &
+p2=$!
+tail_stage scene_chain run_stage scene_chain "PROBE_DONE tests=[0-9]* failed=[0-9]*" "$GODOT" --headless --path . -s res://tests/scene/chain_probe.gd &
+p3=$!
+wait "$p1" "$p2" "$p3" 2>/dev/null || true
+tail_bad=""
+for st in save_safety probe scene_chain; do
+  cat "$work/tail-$st.out" 2>/dev/null
+  rc="$(cat "$work/tail-$st.rc" 2>/dev/null || echo missing)"
+  if [ "$rc" != 0 ]; then tail_bad+="$st "; fi
+done
+if [ -n "$tail_bad" ]; then
+  echo "VERIFY FAILED: 뒤 단계 실패 ($tail_bad)"; exit 1
 fi
 echo "VERIFY OK: general=$(cat "$work/general.summary") | $(cat "$work/save_safety.summary") | probe=6 processes (tmp·정산 재시작·POST 재개) | scene_chain=$(cat "$work/scene_chain.summary" 2>/dev/null || echo none)"
 exit 0
