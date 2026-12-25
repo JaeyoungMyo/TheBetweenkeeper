@@ -45,3 +45,29 @@ func test_c06_guide_plays_frames_in_order_and_stops_when_left() -> void:
 	expect(not panel._aug_guide.visible and panel._aug_timer.is_stopped(), "locked C06 shows nothing and does not play")
 	panel.queue_free()
 	MetaService.codex_augments = saved
+
+
+func test_c07_guide_plays_and_switching_between_gif_guides_restarts() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved: Array = MetaService.codex_augments.duplicate()
+	MetaService.codex_augments = ["C06", "C07"]
+	var panel: Control = load("res://scripts/ui/codex_panel.gd").new()
+	tree.root.add_child(panel)
+	panel.open_at(3, 0)
+	var c06 := _index_of(panel, "C06")
+	var c07 := _index_of(panel, "C07")
+	panel._select(c07)
+	expect(panel._aug_frames.size() == 6 and is_equal_approx(panel._aug_timer.wait_time, 0.32), "C07 loads six frames at 320ms")
+	expect(panel._aug_frames[0].resource_path.ends_with("c07/f00.png"), "C07 starts from its first frame")
+	for i in 6:
+		panel._next_aug_frame()
+	expect(panel._aug_frame == 0, "C07 loops after six frames")
+	panel._next_aug_frame()
+	panel._select(c06)
+	expect(panel._aug_frame == 0 and panel._aug_frames[0].resource_path.ends_with("c06/f00.png"), "switching to C06 restarts with C06 frames")
+	panel._select(c07)
+	expect(panel._aug_frame == 0 and panel._aug_frames[0].resource_path.ends_with("c07/f00.png"), "switching back restarts C07")
+	panel._close()
+	expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "closing stops C07")
+	panel.queue_free()
+	MetaService.codex_augments = saved
