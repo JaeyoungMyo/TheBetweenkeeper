@@ -57,7 +57,7 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - C03 마지막 한 짐: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C04 묶음 배송: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C05 일괄 하역: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- C06 직송 계약: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 완료, 병합 대기 (IN_PROGRESS). 이전 시제품 (`claude/c06-guide-prototype`) 과 별개의 승인 콘텐츠다.
+- C06 직송 계약: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE). 이전 시제품 (`claude/c06-guide-prototype`) 과 별개의 승인 콘텐츠다.
 - 나머지 29종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
