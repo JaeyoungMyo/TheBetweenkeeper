@@ -34,8 +34,10 @@ static func body_reach(diameter: float) -> float:
 
 ## 노드 중심에서 보석 중심까지의 거리. 보석은 노드 본체와 함께 움직이지 않고 (고정), 보석 자체 펄스 (1.2배) 의 반높이를 여유로 잡는다.
 ## 평상시 선택 상태에서는 보석 윗변과 선택 링 사이 약 2.9px 여백이 남고, 습득 펄스 (1.12 · 보석 1.2) 순간에만 맞닿는다 (0.2초).
+## 보석은 노드 본체 안에 있어서 선택 · 호버 · 습득 확대와 같이 움직인다. 그래서 선택 링 아랫 마름모 끝에서 2px 띄운 자리에 둔다
+const GEM_GAP := 2.0
 static func gem_center_offset(diameter: float) -> float:
-	return body_reach(diameter) + GEM_SIZE.y * 0.5 * GEM_SCALE
+	return diameter * 0.5 * SEL_OUTER + SEL_DIAMOND + GEM_GAP + GEM_SIZE.y * 0.5
 
 
 ## 보석 아랫변 (보석 펄스 포함). 연결선은 이 아래에서 재개한다.
@@ -81,7 +83,7 @@ func setup(diameter: float, max_level: int) -> void:
 		var gem := _image(GEM_SIZE)
 		gem.position = Vector2(size.x * 0.5 + (i - (max_level - 1) * 0.5) * GEM_SPACING, gem_y) - GEM_SIZE * 0.5
 		gem.pivot_offset = GEM_SIZE * 0.5
-		add_child(gem)
+		_body.add_child(gem)
 		_gems.append(gem)
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
