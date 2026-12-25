@@ -112,5 +112,22 @@
       "res://assets/art/ui/augment/guide/c06/f05.png"
     ],
     "frame_ms": 320
+  },
+  "C07": {
+    "locale": "ko",
+    "guide_type": "GIF",
+    "effect_desc": "보자기가 가득 찼을 때 보관하면 주변 선반 2곳에 최대 8개 분배",
+    "usage_tip": "보자기가 가득 차면 여러 선반 사이에서 물건을 보관해 보세요!",
+    "warning": "",
+    "image": "res://assets/art/ui/augment/guide/c07.png",
+    "frames": [
+      "res://assets/art/ui/augment/guide/c07/f00.png",
+      "res://assets/art/ui/augment/guide/c07/f01.png",
+      "res://assets/art/ui/augment/guide/c07/f02.png",
+      "res://assets/art/ui/augment/guide/c07/f03.png",
+      "res://assets/art/ui/augment/guide/c07/f04.png",
+      "res://assets/art/ui/augment/guide/c07/f05.png"
+    ],
+    "frame_ms": 320
   }
 }
