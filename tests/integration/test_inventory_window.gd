@@ -615,13 +615,13 @@ func test_layout_without_side_columns() -> void:
 
 
 func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
-	# R01 B-1안 + UI-STORAGE-SIZE-01: 보자기 (454x384) 는 창고 좌측 (40,74) 고정, 선반 (522x454) · 포탈 (384x384) 판은 그 오른쪽 간격 16 에 같은 위쪽 (y 74). 보자기 · 선반 · 전달 모드 모두 맵을 흐린다 (PLAY-FIX-03 P02)
+	# R01 B-1안 + UI-STORAGE-SIZE-01: 보자기 (454x384) 는 창고 좌측 (40,58) 고정, 선반 (522x454) · 포탈 (384x384) 판은 그 오른쪽 간격 16 에 같은 위쪽 (y 58). 보자기 · 선반 · 전달 모드 모두 맵을 흐린다 (PLAY-FIX-03 P02)
 	var bag := InventoryWindow.PANEL_RECT
 	var right := InventoryWindow.SHELF_RECT
 	expect(bag.size == Vector2(454, 384) and right.size == Vector2(522, 454), "approved panel sizes: %s %s" % [bag.size, right.size])
 	expect(InventoryWindow.ZONE_RECT == Rect2(right.position, Vector2(384, 384)), "zone panel keeps its size at the shelf position")
 	expect(right.end.x <= 1032.0 and right.end.y <= 528.0, "shelf stops before the request overlay and the hero panel: %s" % right)
-	expect(bag.position.is_equal_approx(Vector2(40, 74)) and is_equal_approx(right.position.x, bag.end.x + InventoryWindow.PANEL_GAP) and is_equal_approx(bag.position.y, right.position.y), "B-1: bag left, shelf/zone right of it, same top")
+	expect(bag.position.is_equal_approx(Vector2(40, 58)) and is_equal_approx(right.position.x, bag.end.x + InventoryWindow.PANEL_GAP) and is_equal_approx(bag.position.y, right.position.y), "B-1: bag left, shelf/zone right of it, same top")
 	var room = _room()
 	await _frames(3)
 	expect(InventoryWindow.BLUR_AREA == Rect2(0, 0, 1280, WorldView.MAP_SCREEN.end.y), "blur covers the whole storage map (P02)")

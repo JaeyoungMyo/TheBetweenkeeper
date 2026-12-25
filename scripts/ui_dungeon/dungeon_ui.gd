@@ -6,6 +6,7 @@ extends CanvasLayer
 ## 입고 아이템이 떨어지는 영역 (선반과 전달 선반을 피한 바닥)
 ## 긴급 요청 · 판매 오버레이의 왼쪽 x (오른쪽 끝 1248 에 맞춘 폭 184 + 여백 16)
 const QUEST_OVERLAY_X := 1048.0
+const OVERLAY_TOP := 68.0  # 긴급 요청 · 마을 판매 · 휴식 공통 패널의 위쪽
 ## 입고 · 쓰러짐 · 섞기로 아이템이 떨어지는 바닥 자리: 가운데 아래 전달 영역의 왼쪽과 오른쪽 (넓이 비례로 고른다)
 
 
@@ -1508,7 +1509,7 @@ func _announce(text: String, color: Color) -> void:
 ## 긴급 요청 · 마을 판매 · 용사 휴식 공통 패널. 높이는 내용에 맞춘다.
 func _hud_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(QUEST_OVERLAY_X, 84)
+	panel.position = Vector2(QUEST_OVERLAY_X, OVERLAY_TOP)
 	panel.custom_minimum_size = Vector2(184, 0)
 	panel.visible = false
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1582,7 +1583,7 @@ func _build_sleep() -> void:
 	_sleep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sleep.visible = false
 	add_child(_sleep)
-	# 수면 패널: 우측 상단 (1048, 84), 마을 판매 패널과 같은 위치 · 폭 · 배경 · 여백 · 글꼴 (P03-02)
+	# 수면 패널: 우측 상단 (1048, OVERLAY_TOP), 마을 판매 패널과 같은 위치 · 폭 · 배경 · 여백 · 글꼴 (P03-02)
 	_sleep_panel = _hud_panel()
 	_sleep_panel.name = "sleep-panel"
 	add_child(_sleep_panel)
@@ -1640,7 +1641,7 @@ func _refresh_r06() -> void:
 	_r06_panel.visible = EconomyManager.v22_r06_active
 	if not _r06_panel.visible:
 		return
-	var y := 84.0
+	var y := OVERLAY_TOP
 	for other: PanelContainer in [_quest_box, _sleep_panel]:
 		if other.visible:
 			y = maxf(y, other.position.y + other.size.y + 8.0)

@@ -11,9 +11,9 @@ extends Control
 const PANEL_SIZE := Vector2(454, 384)  # 보자기 (UI-STORAGE-SIZE-01 A안)
 const PANEL_TALL := 454.0  # 보자기가 4줄이 될 때 (일시 추가 용량) 의 높이. 선반창 높이와 같다
 const PANEL_GAP := 16.0
-const PANEL_RECT := Rect2(40, 74, 454, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
-const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 522, 454)  # 보자기 바로 오른쪽, 같은 위쪽 정렬 (D02). 긴급 요청 (x 1048) · 용사 패널 (y 536) 앞에서 끝난다
-const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 선반과 같은 왼쪽 위
+const PANEL_RECT := Rect2(40, 58, 454, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
+const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 58, 522, 454)  # 보자기 바로 오른쪽, 같은 위쪽 정렬 (D02). 긴급 요청 (x 1048) · 용사 패널 (y 536) 앞에서 끝난다
+const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 58, 384, 384)  # 선반과 같은 왼쪽 위
 ## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
 ## 블러 영역 (P02): 창고 맵 전체 = 화면 위 끝 · 좌우 가장자리 포함, 맵 아래 끝 536 까지. 용사 영역 (536 아래) 은 제외
 const BLUR_AREA := Rect2(0, 0, 1280, 536)
