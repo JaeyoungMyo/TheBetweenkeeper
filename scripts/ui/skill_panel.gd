@@ -50,6 +50,13 @@ static var _glow_material: ShaderMaterial
 const GLOW_PARENT := 0.5
 const GLOW_CHILD := 0.85
 const GLOW_TIME := 0.4
+## 뿌리 경로: 부모 → 자식 직선을 완만한 2차 곡선으로 (직선 길이 × BEND_RATIO 만큼 바깥으로 휨, 결정론적)
+const BEND_RATIO := 0.16
+const PATH_SAMPLES := 24
+## 빛 흐름: 점등 완료 후 부모 → 자식 방향으로 짧은 빛 덩어리가 흐른다 (길이 비율, 시간), 이후 감쇠
+const FLOW_LEN := 0.25
+const FLOW_TIME := 0.7
+const FLOW_FADE := 0.35
 const DETAIL_TIME := 0.15
 const BUTTON_HOVER_SCALE := 1.03
 const BUTTON_PRESS_SCALE := 0.97
@@ -154,6 +161,10 @@ var _links := Control.new()
 ## 실제 선행 연결선 (뿌리 텍스처 Line2D). 키는 자식 스킬 id
 var _lines: Dictionary[String, Line2D] = {}
 var _glows: Dictionary[String, Line2D] = {}
+## 부모 → 자식 곡선 경로 (한 번 계산하고 고정), 경로 길이, 빛 흐름 선
+var _paths: Dictionary[String, PackedVector2Array] = {}
+var _flows: Dictionary[String, Line2D] = {}
+var _flow_busy: Dictionary[String, bool] = {}
 var _glow_target: Dictionary[String, float] = {}
 var _root_texture: Texture2D
 var _nodes: Dictionary[String, BookNode] = {}
@@ -297,18 +308,34 @@ func _build_tree() -> void:
 		glow.width = GLOW_WIDTH
 		glow.texture = _root_texture
 		glow.texture_mode = Line2D.LINE_TEXTURE_TILE
+		glow.width_curve = _taper_curve()
 		glow.material = _glow_material_shared()
 		glow.default_color = Color(1, 1, 1, 0.0)
 		glow.joint_mode = Line2D.LINE_JOINT_ROUND
 		_links.add_child(glow)
 		_glows[id] = glow
+		var parent := str(skill["requires"])
+		_paths[id] = link_path(POS[parent], POS[id], _dia(parent), _dia(id))
 		var line := Line2D.new()
 		line.width = 14.0
+		line.width_curve = _taper_curve()
 		line.texture = _root_texture
 		line.texture_mode = Line2D.LINE_TEXTURE_TILE
 		line.joint_mode = Line2D.LINE_JOINT_ROUND
 		_links.add_child(line)
 		_lines[id] = line
+		var flow := Line2D.new()
+		flow.width = 5.0
+		var fade := Gradient.new()
+		fade.set_offset(0, 0.0)
+		fade.set_color(0, Color(1.0, 0.95, 0.7, 0.0))
+		fade.add_point(0.5, Color(1.0, 0.95, 0.7, 1.0))
+		fade.set_color(fade.get_point_count() - 1, Color(1.0, 0.95, 0.7, 0.0))
+		flow.gradient = fade
+		flow.default_color = Color(1, 1, 1, 0.0)
+		flow.visible = false
+		_links.add_child(flow)
+		_flows[id] = flow
 	for skill in MetaService.SKILLS:
 		_add_node(skill)
 	_tween_view(ZOOM_START, _clamped_pos(TREE_RECT.size * 0.5 - POS["sp_gain"] * ZOOM_START, ZOOM_START), false)
@@ -527,19 +554,70 @@ func _update_links() -> void:
 			glow.visible = false
 			continue
 		var parent := str(req)
-		var a: Vector2 = POS[parent]
-		var b: Vector2 = POS[id]
-		var dir := (b - a).normalized()
-		var start := a + dir * (_dia(parent) * 0.5 + LINK_END_GAP)
-		var end := b - dir * (_dia(id) * 0.5 + LINK_END_GAP)
 		var grow: float = _grow.get(id, 1.0)
-		end = start.lerp(end, grow)
-		line.visible = start.distance_to(end) >= 1.0
-		line.points = PackedVector2Array([start, end])
+		var pts := arc_slice(_paths[id], 0.0, grow)
+		line.visible = pts.size() >= 2
+		line.points = pts
 		line.default_color = _link_color(parent, id)
 		glow.visible = line.visible
-		glow.points = line.points
+		glow.points = pts
 		_set_glow(id, _glow_level(parent, id))
+
+
+## 부모 → 자식 곡선 경로. a · b 는 노드 중심, da · db 는 지름. 양 끝은 노드 가장자리에서 조금 띄운다
+## 휨 방향은 원점 (획득 SP 증가) 쪽이 아닌 바깥쪽으로 고정한다 (같은 입력이면 항상 같은 경로)
+static func link_path(a: Vector2, b: Vector2, da: float, db: float) -> PackedVector2Array:
+	var d := b - a
+	var len := d.length()
+	var u := d / len
+	var s := a + u * (da * 0.5 + LINK_END_GAP)
+	var e := b - u * (db * 0.5 + LINK_END_GAP)
+	var mid := (s + e) * 0.5
+	var n := Vector2(-u.y, u.x)
+	if n.dot(mid) < 0.0:
+		n = -n
+	var c := mid + n * BEND_RATIO * s.distance_to(e)
+	var pts := PackedVector2Array()
+	for i in PATH_SAMPLES + 1:
+		var t := float(i) / PATH_SAMPLES
+		pts.append((1.0 - t) * (1.0 - t) * s + 2.0 * (1.0 - t) * t * c + t * t * e)
+	return pts
+
+
+## 경로의 길이 비율 g0 ~ g1 구간 (호 길이 기준). 끝점은 선분 위에서 보간한다. 뿌리 성장 · 빛 흐름이 같이 쓴다
+static func arc_slice(pts: PackedVector2Array, g0: float, g1: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if pts.size() < 2 or g1 <= g0:
+		return out
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += pts[i].distance_to(pts[i + 1])
+	var from := total * clampf(g0, 0.0, 1.0)
+	var to := total * clampf(g1, 0.0, 1.0)
+	var acc := 0.0
+	for i in pts.size() - 1:
+		var seg := pts[i].distance_to(pts[i + 1])
+		var seg_end := acc + seg
+		if seg > 0.0 and seg_end >= from and acc <= to:
+			if out.is_empty():
+				out.append(pts[i].lerp(pts[i + 1], clampf((from - acc) / seg, 0.0, 1.0)))
+			if seg_end >= to:
+				out.append(pts[i].lerp(pts[i + 1], clampf((to - acc) / seg, 0.0, 1.0)))
+				break
+			out.append(pts[i + 1])
+		acc = seg_end
+	return out
+
+
+## 뿌리 끝이 가늘어지는 폭 곡선 (위치 0 = 부모 쪽 굵게, 1 = 자식 쪽 가늘게)
+static var _taper: Curve
+static func _taper_curve() -> Curve:
+	if _taper == null:
+		_taper = Curve.new()
+		_taper.add_point(Vector2(0.0, 1.0))
+		_taper.add_point(Vector2(0.6, 0.85))
+		_taper.add_point(Vector2(1.0, 0.3))
+	return _taper
 
 
 ## 발광 재질 (모든 연결선이 같이 쓴다)
@@ -565,9 +643,33 @@ func _glow_level(parent_id: String, child_id: String) -> float:
 func _set_glow(id: String, level: float) -> void:
 	if _glow_target.get(id, -1.0) == level:
 		return
+	var rising: bool = level > _glow_target.get(id, 0.0)
 	_glow_target[id] = level
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_glows[id], "default_color:a", level, GLOW_TIME)
+	if rising and _grow.get(id, 1.0) >= 1.0:
+		_run_flow(id)
+
+
+## 빛 흐름: 경로를 따라 짧은 금빛 덩어리가 부모 → 자식으로 지나가고, 끝나면 감쇠한다
+func _run_flow(id: String) -> void:
+	if _flow_busy.get(id, false):
+		return
+	_flow_busy[id] = true
+	var flow: Line2D = _flows[id]
+	flow.visible = true
+	flow.modulate.a = 1.0
+	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_method(_set_flow.bind(id), 0.0, 1.0, FLOW_TIME)
+	t.tween_property(flow, "modulate:a", 0.0, FLOW_FADE)
+	t.tween_callback(func() -> void:
+		flow.visible = false
+		_flow_busy[id] = false)
+
+
+func _set_flow(t: float, id: String) -> void:
+	var pts := arc_slice(_paths[id], maxf(0.0, t - FLOW_LEN), t)
+	_flows[id].points = pts
 
 
 ## 선행 조건 미충족: 잠금 색. 선행 충족 후 자식 습득 전: 선행 색. 자식 습득 중: 경로 색. 선행이 최대 레벨: 최대 색
@@ -657,13 +759,15 @@ func _appear(id: String) -> void:
 	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	fade.tween_property(node, "modulate:a", 1.0, APPEAR_TIME).set_delay(GROW_TIME * 0.6)
 	_grow[id] = 0.0
-	var grow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var grow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	grow.tween_method(_set_grow.bind(id), 0.0, 1.0, GROW_TIME)
 
 
 func _set_grow(value: float, id: String) -> void:
 	_grow[id] = value
 	_update_links()
+	if value >= 1.0 and _glow_target.get(id, 0.0) > 0.0:
+		_run_flow(id)
 
 
 func show_panel() -> void:

@@ -32,6 +32,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_augment_rules.gd",
 	"res://tests/unit/test_skill_gem_layout.gd",
 	"res://tests/unit/test_skill_ring_center.gd",
+	"res://tests/unit/test_skill_root_path.gd",
 	"res://tests/unit/test_survival_skills.gd",
 	"res://tests/unit/test_economy.gd",
 	"res://tests/unit/test_carry_capacity.gd",
