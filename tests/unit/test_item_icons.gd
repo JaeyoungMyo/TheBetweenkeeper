@@ -55,7 +55,7 @@ func test_every_item_uses_the_same_display_and_hit_area() -> void:
 		v.free()
 
 
-func test_shelf_and_bag_layout_ignores_the_art() -> void:
+func test_map_shelf_layout_ignores_the_art() -> void:
 	var small: Texture2D = load("res://data/items/potion_hp.tres").icon()
 	var large: Texture2D = load("res://data/items/potion_hp_l.tres").icon()
 	for slot in 6:
@@ -66,4 +66,3 @@ func test_shelf_and_bag_layout_ignores_the_art() -> void:
 				a.append(small)
 				b.append(large)
 			expect(StorageFacility.floor_layout(slot, a) == StorageFacility.floor_layout(slot, b), "map shelf slot %d x%d same area" % [slot, n])
-			expect(StorageFacility.grid_layout(slot, a) == StorageFacility.grid_layout(slot, b), "shelf window slot %d x%d same area" % [slot, n])

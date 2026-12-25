@@ -1059,6 +1059,34 @@ func _resize(size: Vector2i) -> void:
 	expect(is_equal_approx(tree.root.get_final_transform().get_scale().x, size.x / 1280.0), "precondition: stretched to %s" % str(size))
 
 
+## UI-STORAGE-SIZE-01: 선반 칸은 아이콘 밖 가장자리를 눌러도 그 아이템만 고르고, 두 개를 골라 끌어 꺼낸다. 닫았다 열면 고름이 없다
+func test_shelf_cell_edges_select_and_take_out_two_items() -> void:
+	await _input_setup()
+	await _resize(Vector2i(1920, 1080))
+	_front_shelf()
+	_fill_slot(ORE, 0)
+	room.toggle_shelf()
+	await tree.process_frame
+	await tree.process_frame
+	var win := room.inventory
+	var xf := tree.root.get_final_transform()
+	var last: ItemSlot = win.shelf_cell(0, 5)
+	var beside: ItemSlot = win.shelf_cell(0, 4)
+	var want := [last.item_id, beside.item_id]
+	_click_at(MOUSE_BUTTON_LEFT, xf * (last.get_global_rect().position + Vector2(2, 2)))
+	expect(win.selected_ids() == [want[0]], "cell corner outside the icon picks that item: %s" % [win.selected_ids()])
+	_click_at(MOUSE_BUTTON_LEFT, xf * (beside.get_global_rect().end - Vector2(2, 2)))
+	expect(win.selected_ids() == want, "second pick from the opposite corner: %s" % [win.selected_ids()])
+	await _drag(_ui_at(win.shelf_cell(0, 5)), _ui_at(win.bag_slot(0)))
+	expect(ItemManager.carried_ids.size() == 2 and want.all(func(id: int) -> bool: return ItemManager.carried_ids.has(id)), "both taken out: %s" % [ItemManager.carried_ids])
+	_click_at(MOUSE_BUTTON_LEFT, _ui_at(win.bag_slot(0)))
+	expect(win.selected_ids().size() == 1, "precondition: something selected")
+	room.close_inventory()
+	room.toggle_shelf()
+	await tree.process_frame
+	expect(win.selected_ids().is_empty(), "reopened without a selection")
+
+
 func test_cov10_mouse_drag_moves_items_between_bag_and_shelf_at_both_sizes() -> void:
 	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await _input_setup()

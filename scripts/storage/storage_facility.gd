@@ -214,21 +214,6 @@ static func floor_layout(slot: int, textures: Array) -> Array[Rect2]:
 	return out
 
 
-## E 창 격자 배치 (칸 k 안, 본체 그림 단위). 칸을 가로 3 × 세로 2 로 나눠 한 칸에 한 아이템씩 가운데에 놓는다.
-## 그림 · 클릭 영역은 모든 아이템 · 모든 칸에서 같은 정사각형 (GRID_ITEM_SIDE). 서로 겹치지 않는다. 순서: 왼쪽 위에서 가로로
-const GRID_ITEM_SIDE := 8.0
-static func grid_layout(slot: int, textures: Array) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var cell: Rect2 = SLOT_RECTS[slot]
-	var cw := cell.size.x / 3.0
-	var ch := cell.size.y / 2.0
-	var side := Vector2(GRID_ITEM_SIDE, GRID_ITEM_SIDE)
-	for i in mini(textures.size(), 6):
-		var center := cell.position + Vector2((i % 3 + 0.5) * cw, (i / 3 + 0.5) * ch)
-		out.append(Rect2(center - side / 2, side))
-	return out
-
-
 ## 찬 칸: 들어 있는 아이템 그림을 맵 바닥에 놓는다 (floor_layout)
 func _draw_contents() -> void:
 	_item_rects.clear()

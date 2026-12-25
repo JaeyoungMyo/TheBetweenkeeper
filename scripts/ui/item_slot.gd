@@ -24,7 +24,8 @@ var _press_pending := false
 var _press_id := -1
 
 
-func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int, px := SIZE) -> void:
+## px: 칸 (클릭 영역) 크기. icon_px 를 주면 아이콘을 그 크기로 칸 가운데에 둔다
+func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index: int, px := SIZE, icon_px := Vector2.ZERO) -> void:
 	window = win
 	target = target_name
 	name = "%sSlot%d" % [target_name.capitalize().replace(":", "").replace(" ", ""), index]
@@ -48,6 +49,9 @@ func setup(win: InventoryWindow, target_name: String, item: ItemInstance, index:
 		var pad := 0.0 if bare else px.x / 8.0  # 선반 칸 (bare) 은 캔버스 자체 여백만 둔다
 		icon.position = Vector2(pad, pad)
 		icon.size = px - Vector2(pad * 2, pad * 2)
+		if icon_px != Vector2.ZERO:
+			icon.position = ((px - icon_px) / 2.0).floor()
+			icon.size = icon_px
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(icon)
 	update_look()

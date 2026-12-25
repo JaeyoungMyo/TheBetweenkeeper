@@ -615,10 +615,12 @@ func test_layout_without_side_columns() -> void:
 
 
 func test_panels_are_symmetric_and_shelf_zone_blur_the_map() -> void:
-	# R01 B-1안: 보자기는 창고 좌측 (40,74) 고정, 선반 · 포탈 판은 그 오른쪽 간격 24px 에 같은 위쪽 (y 74). 같은 크기. 보자기 · 선반 · 전달 모드 모두 맵을 흐린다 (PLAY-FIX-03 P02)
+	# R01 B-1안 + UI-STORAGE-SIZE-01: 보자기 (454x384) 는 창고 좌측 (40,74) 고정, 선반 (522x454) · 포탈 (384x384) 판은 그 오른쪽 간격 16 에 같은 위쪽 (y 74). 보자기 · 선반 · 전달 모드 모두 맵을 흐린다 (PLAY-FIX-03 P02)
 	var bag := InventoryWindow.PANEL_RECT
 	var right := InventoryWindow.SHELF_RECT
-	expect(bag.size == right.size and InventoryWindow.ZONE_RECT == right, "same size panels")
+	expect(bag.size == Vector2(454, 384) and right.size == Vector2(522, 454), "approved panel sizes: %s %s" % [bag.size, right.size])
+	expect(InventoryWindow.ZONE_RECT == Rect2(right.position, Vector2(384, 384)), "zone panel keeps its size at the shelf position")
+	expect(right.end.x <= 1032.0 and right.end.y <= 528.0, "shelf stops before the request overlay and the hero panel: %s" % right)
 	expect(bag.position.is_equal_approx(Vector2(40, 74)) and is_equal_approx(right.position.x, bag.end.x + InventoryWindow.PANEL_GAP) and is_equal_approx(bag.position.y, right.position.y), "B-1: bag left, shelf/zone right of it, same top")
 	var room = _room()
 	await _frames(3)
@@ -669,23 +671,73 @@ func test_map_shelf_always_six_tiers_with_clutter() -> void:
 
 
 
-## 보자기 쪽 선반 칸: 가로 3 × 세로 2 격자, 1~6개 모두 같은 크기, 칸 안에서 서로 겹치지 않는다
-func test_shelf_grid_fixed_size_and_no_overlap() -> void:
-	var tex: Texture2D = load("res://data/items/wooden_sword.tres").icon()
-	var one := StorageFacility.grid_layout(0, [tex])[0].size
-	var cell: Rect2 = StorageFacility.SLOT_RECTS[0]
-	for n in range(1, 7):
-		var textures: Array = []
-		for i in n:
-			textures.append(tex)
-		var rects := StorageFacility.grid_layout(0, textures)
-		expect(rects.size() == n, "%d items laid out" % n)
-		for i in n:
-			expect(rects[i].size == one, "%d items: item %d keeps the same size" % [n, i])
-			var c := rects[i].get_center()
-			expect(cell.has_point(c), "%d items: item %d centre inside its slot" % [n, i])
-			for j in range(i + 1, n):
-				expect(not rects[i].intersects(rects[j]), "%d items: items %d and %d do not overlap" % [n, i, j])
+## 선반창 (D02): 6칸 x 6개가 모두 아이콘 56 · 같은 크기 클릭 칸이고, 서로 겹치지 않으며 창 안에 있다
+func test_shelf_cells_fixed_size_and_no_overlap() -> void:
+	var room = _room()
+	await _frames(3)
+	var state: FacilityState = room.shelves[0].state
+	while state.slot_count < 6:
+		state.add_slot()
+	var arts := ["res://data/items/potion_hp.tres", "res://data/items/potion_hp_l.tres"]
+	for k in 6:
+		for i in 6:
+			var item := ItemManager.create_item(load(arts[i % 2]), 0)
+			item.state = ItemInstance.State.INCOMING
+			ItemManager.floor_into(item, state, k)
+	await _open_shelf_with(room, [])
+	var win = room.inventory
+	var panel: Rect2 = win.get_node("ShelfPanel").get_global_rect()
+	expect(panel == InventoryWindow.SHELF_RECT, "shelf panel keeps the approved rect: %s" % panel)
+	var rects: Array[Rect2] = []
+	for k in 6:
+		for i in 6:
+			var cell: ItemSlot = win.shelf_cell(k, i)
+			if cell == null:
+				expect(false, "cell %d of slot %d missing" % [i, k])
+				continue
+			var r := cell.get_global_rect()
+			var icon: Control = cell.get_child(0)
+			expect(r.size == Vector2(77, 70), "click area is the whole cell: %s" % r.size)
+			expect(icon.size == InventoryWindow.SHELF_ICON and r.encloses(icon.get_global_rect()), "icon 56 inside its cell")
+			expect(panel.encloses(r), "cell inside the panel: %s" % r)
+			for other in rects:
+				expect(not r.intersects(other), "cells do not overlap: %s %s" % [r, other])
+			rects.append(r)
+	room.free()
+
+
+## 일시 추가 용량 (18칸): 판만 선반 높이까지 늘고 닫기 버튼과 겹치지 않으며, 용량이 돌아오면 원래 높이
+func test_bag_grows_for_temporary_capacity() -> void:
+	var room = _room()
+	await _frames(3)
+	room.open_inventory()
+	var win = room.inventory
+	win.refresh([], 18)
+	await _frames(2)
+	var panel: Control = win.get_node("BagPanel")
+	var close: Control = win.get_node("BagCloseFrame/CloseButton")
+	expect(panel.get_global_rect().size == Vector2(454, 454), "four rows use the tall panel: %s" % panel.get_global_rect())
+	for i in 18:
+		var r: Rect2 = win.bag_slot(i).get_global_rect()
+		expect(panel.get_global_rect().encloses(r) and not r.intersects(close.get_global_rect()), "slot %d inside, clear of the close button: %s" % [i, r])
+	win.refresh([], 15)
+	await _frames(2)
+	expect(panel.get_global_rect().size == Vector2(454, 384), "three rows: back to the normal height: %s" % panel.get_global_rect())
+	expect(close.get_global_rect().end.y == panel.get_global_rect().end.y, "close button follows the panel bottom")
+	room.free()
+
+
+## 자동 전달 안내는 긴급 요청 자리 (x 1048 ~) 와 선반창을 가리지 않는다
+func test_transfer_notice_stays_clear_of_the_request_overlay() -> void:
+	var room = _room()
+	await _frames(3)
+	await _open_shelf_with(room, [])
+	var win = room.inventory
+	win.show_notice("자동 전달 +2\n선반 1로 전송 +12\n선반 6으로 전송 +12")
+	await _frames(2)
+	var r: Rect2 = win.get_node("TransferNotice").get_global_rect()
+	expect(r.end.x < InventoryWindow.SHELF_RECT.position.x and r.end.y <= InventoryWindow.SHELF_RECT.end.y, "notice under the bag, left of the shelf: %s" % r)
+	room.free()
 
 
 ## 선반 아이템 개별 Ctrl + 클릭: 누른 아이템만 고르고, 오버 표시는 그 칸에만 보인다

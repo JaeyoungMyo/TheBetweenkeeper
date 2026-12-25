@@ -8,11 +8,12 @@ extends Control
 
 ## 보자기 판 · 선반 (포탈) 판: 화면 가운데 (x 640) 를 기준으로 왼쪽 · 오른쪽에 같은 크기로 대칭으로 뜬다.
 ## 세로는 맵 가운데. 오른쪽 판은 긴급 요청 오버레이 (x 1048 부터) 에 닿지 않는다 (설계 해상도 1280 x 720)
-const PANEL_SIZE := Vector2(384, 384)
-const PANEL_GAP := 24.0
-const PANEL_RECT := Rect2(40, 74, 384, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
-const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 보자기 바로 오른쪽, 같은 위쪽 정렬
-const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 선반과 같은 자리
+const PANEL_SIZE := Vector2(454, 384)  # 보자기 (UI-STORAGE-SIZE-01 A안)
+const PANEL_TALL := 454.0  # 보자기가 4줄이 될 때 (일시 추가 용량) 의 높이. 선반창 높이와 같다
+const PANEL_GAP := 16.0
+const PANEL_RECT := Rect2(40, 74, 454, 384)  # R01 B-1안: 보자기는 창고 좌측 고정 (월드 배율과 무관한 화면 좌표)
+const SHELF_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 522, 454)  # 보자기 바로 오른쪽, 같은 위쪽 정렬 (D02). 긴급 요청 (x 1048) · 용사 패널 (y 536) 앞에서 끝난다
+const ZONE_RECT := Rect2(PANEL_RECT.position.x + PANEL_SIZE.x + PANEL_GAP, 74, 384, 384)  # 선반과 같은 왼쪽 위
 ## 맵 영역 (StorageRoom.ROOM 과 같다). 선반 · 전달 모드에서는 이 영역을 흐리게 한다 (보자기 모드는 맵을 봐야 하므로 흐리지 않음)
 ## 블러 영역 (P02): 창고 맵 전체 = 화면 위 끝 · 좌우 가장자리 포함, 맵 아래 끝 536 까지. 용사 영역 (536 아래) 은 제외
 const BLUR_AREA := Rect2(0, 0, 1280, 536)
@@ -36,10 +37,12 @@ void fragment() {
 """
 ## 보자기 모드에서 끌어 놓으면 발 아래에 버리는 자리: 맵 전체 (보자기 판 위는 보자기가 먼저 받는다, INV-23)
 const MAP_RECT := Rect2(0, 0, 1280, 720)
-const SLOT_SIZE := Vector2(52, 52)
-const COLUMNS := 6
+const SLOT_SIZE := Vector2(78, 78)
+const COLUMNS := 5
 ## 선반 그림: 맵의 6칸 선반 (3단 책장 두 개) 을 3.5배로 (StorageFacility 와 같은 시트 · 단 위치)
-const SHELF_SCALE := 3.5
+const SHELF_ICON := Vector2(56, 56)  # 선반 아이콘 (D02). 클릭 영역은 칸 전체 (약 77 x 70)
+const SHELF_CROP := Rect2(4, 5, 88, 71)  # 선반 원본 (96 x 85) 에서 보여 주는 부분. 바깥 장식 틀은 잘라 보관 공간을 키운다
+const SHELF_ART := Vector2(510, 420)  # 위 부분을 화면에 펼치는 크기
 const SHELF_SLOTS_SHOWN := 6
 ## 포탈 그림 크기, 포탈 위 아이템 칸 크기
 const PORTAL_SIZE := Vector2(300, 300)
@@ -56,6 +59,7 @@ signal close_requested
 ## 판 · 칸 · 닫기 버튼 위에서 우클릭했을 때 (판이 먼저 받아 방의 _unhandled_input 까지 가지 않는다, UI-09)
 signal right_clicked
 var _bag_panel: PanelContainer
+var _close_frame: Control
 var _title: Label
 var _mode_label: Label
 var _grid: GridContainer
@@ -125,7 +129,7 @@ func _style(color: Color, margin := 16) -> StyleBoxFlat:
 	return s
 
 
-## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (선반 패널 오른쪽, 입력을 받지 않는다). 새 안내는 이전 것을 대체한다
+## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (보자기 판 왼쪽 아래, 입력을 받지 않는다. 긴급 요청 자리를 가리지 않는다). 새 안내는 이전 것을 대체한다
 const NOTICE_SECONDS := 2.5
 var _notice: PanelContainer
 var _notice_label: Label
@@ -143,8 +147,8 @@ func show_notice(text: String) -> void:
 		_notice.add_child(_notice_label)
 		add_child(_notice)
 	_notice_label.text = text
-	_notice.position = _shelf_panel.position + Vector2(SHELF_RECT.size.x + 12, 0)
 	_notice.reset_size()
+	_notice.position = Vector2(PANEL_RECT.position.x, SHELF_RECT.end.y - _notice.size.y)
 	_notice.visible = true
 	if _notice_tween != null:
 		_notice_tween.kill()
@@ -218,6 +222,7 @@ func _build_bag_panel() -> void:
 	# 패널 (PanelContainer) 은 자식 위치를 정해 버리므로, 같은 자리의 고정 틀 (Control) 을 따로 두고 그 맨 아래 가운데에 붙인다
 	var frame := Control.new()
 	frame.name = "BagCloseFrame"
+	_close_frame = frame
 	frame.position = PANEL_RECT.position
 	frame.size = PANEL_RECT.size
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -301,7 +306,12 @@ func refresh(items: Array, capacity: int) -> void:
 		_watch_right_click(slot)
 		slot.bare = true  # 보자기 칸은 상시 테두리 없음 (고르거나 막혔을 때만 색이 보인다)
 		slot.setup(self, "bag", items[i] if i < items.size() else null, i, SLOT_SIZE)
-	_bag_panel.reset_size()  # 판 크기는 오른쪽 판과 같게 고정 (칸이 많아도 6열 3줄 안)
+	# 3줄 (15칸) 까지는 기본 높이, 일시 추가 용량으로 4줄이 되면 선반창 높이까지 늘리고 닫기 버튼도 따라 내린다
+	var rows := ceili(maxi(capacity, items.size()) / float(COLUMNS))
+	var height := PANEL_TALL if rows > 3 else PANEL_RECT.size.y
+	_bag_panel.custom_minimum_size.y = height
+	_bag_panel.reset_size()
+	_close_frame.size.y = height
 
 
 ## ---- 전달구역 포탈 (INV-22) ----
@@ -360,7 +370,11 @@ func _build_shelf_panel() -> void:
 	_shelf_panel.name = "ShelfPanel"
 	_shelf_panel.position = SHELF_RECT.position
 	_shelf_panel.size = SHELF_RECT.size
-	_shelf_panel.add_theme_stylebox_override("panel", _style(Color(0.20, 0.15, 0.10, 0.92)))
+	# 안쪽 여백을 줄여 보관 공간을 키운다 (D02): 좌우 · 위 6, 아래 0
+	var shelf_style := _style(Color(0.20, 0.15, 0.10, 0.92), 6)
+	shelf_style.content_margin_top = 6
+	shelf_style.content_margin_bottom = 0
+	_shelf_panel.add_theme_stylebox_override("panel", shelf_style)
 	_shelf_panel.visible = false
 	add_child(_shelf_panel)
 	_watch_right_click(_shelf_panel)
@@ -369,17 +383,20 @@ func _build_shelf_panel() -> void:
 	_shelf_panel.add_child(box)
 	_shelf_title = _label("", 20)
 	box.add_child(_shelf_title)
-	# 맵의 6칸 선반 그림 (3단 책장 두 개)
+	# 맵의 6칸 선반 그림 (3단 책장 두 개). 원본에서 SHELF_CROP 부분만 SHELF_ART 크기로 펼친다
 	var art := Control.new()
 	art.name = "ShelfArt"
-	art.position = Vector2(0, 34)
+	art.position = Vector2(0, 28)
+	art.size = SHELF_ART
+	art.clip_contents = true
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(art)
 	var piece := TextureRect.new()
 	piece.texture = StorageFacility.BODY_TEX
 	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	piece.size = StorageFacility.BODY_SIZE * SHELF_SCALE
+	piece.position = -SHELF_CROP.position * art_scale()
+	piece.size = StorageFacility.BODY_SIZE * art_scale()
 	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.add_child(piece)
 	_shelf_rows = Control.new()
@@ -388,10 +405,16 @@ func _build_shelf_panel() -> void:
 	art.add_child(_shelf_rows)
 
 
-## 칸 k 의 칸 사각형 (선반 그림 안 좌표, 3.5배). 맵과 같은 좌표 (StorageFacility.SLOT_RECTS) 를 배율만 곱한다
+## 선반 원본 좌표 1 이 화면에서 차지하는 크기
+static func art_scale() -> Vector2:
+	return SHELF_ART / SHELF_CROP.size
+
+
+## 칸 k 의 칸 사각형 (ShelfArt 안 좌표). 가로는 맵과 같은 칸 (StorageFacility.SLOT_RECTS), 세로는 3단을 같은 높이로 나눈다
 static func tier_rect(k: int) -> Rect2:
 	var r: Rect2 = StorageFacility.SLOT_RECTS[k]
-	return Rect2(r.position * SHELF_SCALE, r.size * SHELF_SCALE)
+	var tier := SHELF_ART.y / 3.0
+	return Rect2((r.position.x - SHELF_CROP.position.x) * art_scale().x, (k % 3) * tier, r.size.x * art_scale().x, tier)
 
 
 ## 놓는 자리: 칸 사각형과 같다 (칸 사이 틈은 두지 않는다)
@@ -399,7 +422,7 @@ static func tier_drop_rect(k: int) -> Rect2:
 	return tier_rect(k)
 
 
-## 선반 6칸을 그린다. 칸마다 단 위에 아이템을 맵처럼 겹쳐 놓는다. 쓸 수 없는 칸 (k >= slot_count) 은 잡동사니 오버레이로 덮는다
+## 선반 6칸을 그린다. 칸마다 아이템을 3 x 2 로 겹치지 않게 놓는다. 쓸 수 없는 칸 (k >= slot_count) 은 잡동사니 오버레이로 덮는다
 func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 	_shelf_title.text = title
 	for c in _shelf_rows.get_children():
@@ -423,8 +446,8 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_SCALE
 			var cr := StorageFacility.clutter_rect(k, pick)
-			pic.size = cr.size * SHELF_SCALE
-			pic.position = cr.position * SHELF_SCALE - area.position + Vector2(0, 0)
+			pic.size = cr.size * art_scale()
+			pic.position = (cr.position - SHELF_CROP.position) * art_scale() - area.position
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(pic)
 			continue
@@ -442,28 +465,21 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 		tint.visible = false
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		drop.add_child(tint)
-		# 맵 선반처럼 단 위에 나란히, 넘치면 겹쳐서 (차곡차곡)
-		# 보자기 쪽 격자 배치 (StorageFacility.grid_layout). 맵 바닥 배치와 표시 방식이 다르다 (배율만 곱한다)
-		var ids: Array = state.slot_items[k]
-		var shown: Array = []
-		var textures: Array = []
-		for i in ids.size():
-			var item: ItemInstance = items.get(ids[i])
-			if item == null:
+		# 단마다 3 x 2 칸. 칸 전체가 클릭 영역이고 아이콘은 그 가운데 (맵 바닥 배치와 표시 방식이 다르다)
+		var cell_size := Vector2(floorf(area.size.x / 3.0), area.size.y / 2.0)
+		var i := 0
+		for id: int in state.slot_items[k]:
+			var item: ItemInstance = items.get(id)
+			if item == null or i >= SlotRules.SLOT_ITEM_LIMIT:
 				continue
-			shown.append(item)
-			textures.append(item.data.icon())
-		var rects := StorageFacility.grid_layout(k, textures)
-		for i in shown.size():
-			var item: ItemInstance = shown[i]
 			on_shelf.append(item.instance_id)
 			var cell := ItemSlot.new()
 			cell.bare = true
 			drop.add_child(cell)
 			_watch_right_click(cell)
-			var r: Rect2 = rects[i]
-			cell.setup(self, "shelf:%d" % k, item, i, r.size * SHELF_SCALE)
-			cell.position = r.position * SHELF_SCALE - area.position
+			cell.setup(self, "shelf:%d" % k, item, i, cell_size, SHELF_ICON)
+			cell.position = Vector2(i % 3, i / 3) * cell_size
+			i += 1
 	if _selected_from == "shelf":
 		_selected = _selected.filter(func(id: int) -> bool: return id in on_shelf)
 	_update_slot_looks()
