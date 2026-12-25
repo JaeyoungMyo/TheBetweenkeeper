@@ -101,7 +101,7 @@
     "guide_type": "GIF",
     "effect_desc": "보자기가 가득 차도 같은 종류가 있는 선반으로 물건 자동 전송",
     "usage_tip": "같은 물건이 있는 선반에 여유 공간을 남겨 두세요!",
-    "warning": "",
+    "warning": "줍기 범위 안의 물건을 직접 주울 때, 같은 물건이 든 칸에 빈자리가 있어야 합니다.",
     "image": "res://assets/art/ui/augment/guide/c06.png",
     "frames": [
       "res://assets/art/ui/augment/guide/c06/f00.png",
