@@ -10,7 +10,7 @@ C01,끼워 담기,운반,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPR
 C02,만차 출발,운반,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/c02.png,305e149e,2026-12-24,"대표 승인 (최종 승인 이미지 · 활용 팁 A안). 구현 305e149e, 공식 검증 후 master 병합으로 DONE"
 C03,마지막 한 짐,운반,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/c03.png,af0b9c78,2026-12-25,"대표 승인 (마지막 수정 이미지 · 활용 팁 A안). 구현 af0b9c78, 공식 검증 후 master 병합으로 DONE"
 C04,묶음 배송,운반,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/c04.png,221ecca4,2026-12-25,"대표 승인 (최초 생성 이미지 · 활용 팁 D안). 구현 221ecca4, 공식 검증 후 master 병합으로 DONE"
-C05,일괄 하역,운반,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,IN_PROGRESS,assets/art/ui/augment/guide/c05.png,,2026-12-25,"대표 승인 (두 번째 생성 이미지 · 활용 팁 B안). 승인된 제한 안내 없음. 구현 커밋 완료, 공식 검증 · master 병합 후 DONE"
+C05,일괄 하역,운반,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,IN_PROGRESS,assets/art/ui/augment/guide/c05.png,,2026-12-25,"대표 승인 (두 번째 생성 이미지 · 활용 팁 B안 · 제한 안내). 구현 커밋 완료, 공식 검증 · master 병합 후 DONE"
 C06,직송 계약,운반,전설,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 C07,아공간 하역장,운반,전설,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 O01,분류의 미학,정리,일반,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
