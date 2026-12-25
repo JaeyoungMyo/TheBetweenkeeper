@@ -79,5 +79,13 @@
     "usage_tip": "마지막 물건은 선반 가까이 가지 않고 정리해 보세요!",
     "warning": "자동 보관이 아닌 직접 보관에만 적용됩니다.",
     "image": "res://assets/art/ui/augment/guide/c03.png"
+  },
+  "C04": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "보자기에 든 물건과 같은 종류의 물건 줍기 거리 2배",
+    "usage_tip": "물건을 하나 담은 뒤 주변의 같은 물건부터 찾아보세요!",
+    "warning": "같은 종류의 물건을 직접 주울 때만 적용됩니다.",
+    "image": "res://assets/art/ui/augment/guide/c04.png"
   }
 }
