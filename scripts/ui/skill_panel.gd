@@ -26,7 +26,27 @@ const LINE_MAX := Color("#A36B21")
 const LINE_WIDTH := 2.75
 ## 연결선 발광: 선행을 찍으면 그 아래 선이 켜지고, 자식까지 찍으면 더 밝아진다
 const GLOW_COLOR := Color("#FFD76A")
-const GLOW_WIDTH := 16.0
+## 뿌리 텍스처 실루엣을 따라 번지는 발광 (블러 + 덧셈 합성). 넓은 단색 띠 대신 쓴다
+const GLOW_WIDTH := 22.0
+const GLOW_SHADER := """
+shader_type canvas_item;
+render_mode blend_add;
+uniform vec4 glow_color : source_color = vec4(1.0, 0.84, 0.45, 1.0);
+uniform float spread = 2.5;
+uniform float strength = 0.55;
+void fragment() {
+	vec2 step_uv = TEXTURE_PIXEL_SIZE * spread;
+	float a = 0.0;
+	for (int x = -2; x <= 2; x++) {
+		for (int y = -2; y <= 2; y++) {
+			a += texture(TEXTURE, UV + vec2(float(x), float(y)) * step_uv).a;
+		}
+	}
+	a /= 25.0;
+	COLOR = vec4(glow_color.rgb * a * strength * COLOR.a, 1.0);
+}
+"""
+static var _glow_material: ShaderMaterial
 const GLOW_PARENT := 0.5
 const GLOW_CHILD := 0.85
 const GLOW_TIME := 0.4
@@ -275,10 +295,11 @@ func _build_tree() -> void:
 			continue
 		var glow := Line2D.new()
 		glow.width = GLOW_WIDTH
-		glow.default_color = Color(GLOW_COLOR, 0.0)
+		glow.texture = _root_texture
+		glow.texture_mode = Line2D.LINE_TEXTURE_TILE
+		glow.material = _glow_material_shared()
+		glow.default_color = Color(1, 1, 1, 0.0)
 		glow.joint_mode = Line2D.LINE_JOINT_ROUND
-		glow.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		glow.end_cap_mode = Line2D.LINE_CAP_ROUND
 		_links.add_child(glow)
 		_glows[id] = glow
 		var line := Line2D.new()
@@ -519,6 +540,17 @@ func _update_links() -> void:
 		glow.visible = line.visible
 		glow.points = line.points
 		_set_glow(id, _glow_level(parent, id))
+
+
+## 발광 재질 (모든 연결선이 같이 쓴다)
+static func _glow_material_shared() -> ShaderMaterial:
+	if _glow_material == null:
+		var shader := Shader.new()
+		shader.code = GLOW_SHADER
+		_glow_material = ShaderMaterial.new()
+		_glow_material.shader = shader
+		_glow_material.set_shader_parameter("glow_color", Color(GLOW_COLOR))
+	return _glow_material
 
 
 ## 발광 강도: 선행 미습득 0, 선행 습득 GLOW_PARENT, 자식도 습득 GLOW_CHILD
