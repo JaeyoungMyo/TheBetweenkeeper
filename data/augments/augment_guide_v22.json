@@ -87,5 +87,13 @@
     "usage_tip": "물건을 하나 담은 뒤 주변의 같은 물건부터 찾아보세요!",
     "warning": "같은 종류의 물건을 직접 주울 때만 적용됩니다.",
     "image": "res://assets/art/ui/augment/guide/c04.png"
+  },
+  "C05": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "선반 보관 시 같은 종류의 물건 최대 4개 자동 추가 보관",
+    "usage_tip": "같은 물건은 하나씩 보관하지 말고 한꺼번에 정리해 보세요!",
+    "warning": "",
+    "image": "res://assets/art/ui/augment/guide/c05.png"
   }
 }
