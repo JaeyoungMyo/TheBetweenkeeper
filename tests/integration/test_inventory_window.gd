@@ -671,8 +671,8 @@ func test_map_shelf_always_six_tiers_with_clutter() -> void:
 
 
 
-## 선반창 (D02): 6칸 x 6개가 모두 아이콘 56 · 같은 크기 클릭 칸이고, 서로 겹치지 않으며 창 안에 있다
-func test_shelf_cells_fixed_size_and_no_overlap() -> void:
+## 선반창: 원본 전체를 비율 그대로 보여 주고, 6칸 x 6개가 각 보관 영역 안에서 겹치지 않으며 아래 줄은 받침에 닿는다
+func test_shelf_cells_follow_the_compartments() -> void:
 	var room = _room()
 	await _frames(3)
 	var state: FacilityState = room.shelves[0].state
@@ -688,21 +688,40 @@ func test_shelf_cells_fixed_size_and_no_overlap() -> void:
 	var win = room.inventory
 	var panel: Rect2 = win.get_node("ShelfPanel").get_global_rect()
 	expect(panel == InventoryWindow.SHELF_RECT, "shelf panel keeps the approved rect: %s" % panel)
-	var rects: Array[Rect2] = []
+	var body: Control = win.find_child("ShelfBody", true, false)
+	var whole := body.get_global_rect()
+	var master := StorageFacility.BODY_MASTER_SIZE
+	expect(panel.encloses(whole), "whole shelf art inside the panel: %s" % whole)
+	expect(absf(whole.size.x / whole.size.y - master.x / master.y) < 0.005, "original aspect ratio: %s" % whole.size)
+	var art: Control = body.get_parent()
+	var shown: Array[Rect2] = []
+	var clicks: Array[Rect2] = []
 	for k in 6:
+		var area := InventoryWindow.tier_rect(k)
+		area.position += art.global_position
 		for i in 6:
 			var cell: ItemSlot = win.shelf_cell(k, i)
 			if cell == null:
 				expect(false, "cell %d of slot %d missing" % [i, k])
 				continue
 			var r := cell.get_global_rect()
-			var icon: Control = cell.get_child(0)
-			expect(r.size == Vector2(77, 70), "click area is the whole cell: %s" % r.size)
-			expect(icon.size == InventoryWindow.SHELF_ICON and r.encloses(icon.get_global_rect()), "icon 56 inside its cell")
-			expect(panel.encloses(r), "cell inside the panel: %s" % r)
-			for other in rects:
-				expect(not r.intersects(other), "cells do not overlap: %s %s" % [r, other])
-			rects.append(r)
+			var icon: TextureRect = cell.get_child(0)
+			expect(icon.size == InventoryWindow.SHELF_ICON, "icon 56")
+			var used := Rect2(icon.texture.get_image().get_used_rect())
+			var s := icon.size / icon.texture.get_size()
+			var visible := Rect2(icon.global_position + used.position * s, used.size * s)
+			expect(area.grow(0.01).encloses(visible), "drawn item stays in its compartment: %s in %s" % [visible, area])
+			expect(r.size.is_equal_approx(InventoryWindow.SHELF_CELL), "click cell 75 x 62: %s" % r.size)
+			expect(panel.encloses(r), "click cell inside the panel")
+			expect(r.grow(0.01).encloses(visible), "visible art inside its click cell: %s in %s" % [visible, r])
+			if i < 3:
+				expect(absf(visible.end.y - area.end.y) <= 1.0, "bottom row rests on the board: %.1f vs %.1f" % [visible.end.y, area.end.y])
+			for other in clicks:
+				expect(not r.intersects(other), "click cells do not overlap: %s %s" % [r, other])
+			for other in shown:
+				expect(not visible.intersects(other), "drawn items do not overlap")
+			clicks.append(r)
+			shown.append(visible)
 	room.free()
 
 

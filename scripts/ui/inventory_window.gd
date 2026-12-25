@@ -40,9 +40,16 @@ const MAP_RECT := Rect2(0, 0, 1280, 720)
 const SLOT_SIZE := Vector2(78, 78)
 const COLUMNS := 5
 ## 선반 그림: 맵의 6칸 선반 (3단 책장 두 개) 을 3.5배로 (StorageFacility 와 같은 시트 · 단 위치)
-const SHELF_ICON := Vector2(56, 56)  # 선반 아이콘 (D02). 클릭 영역은 칸 전체 (약 77 x 70)
-const SHELF_CROP := Rect2(4, 5, 88, 71)  # 선반 원본 (96 x 85) 에서 보여 주는 부분. 바깥 장식 틀은 잘라 보관 공간을 키운다
-const SHELF_ART := Vector2(510, 420)  # 위 부분을 화면에 펼치는 크기
+const SHELF_ICON := Vector2(56, 56)  # 선반 아이콘 (D02). 그림의 불투명 부분은 캔버스의 87.5% (49) 이하
+const SHELF_ART := Vector2(500, 448)  # 선반 원본 (912 x 817) 전체를 비율 그대로 펼친 크기
+const SHELF_ART_POS := Vector2(11, 3)  # 선반창 안 그림 위치
+## 선반 클릭 칸 (D02 목표 77 x 70). 원본 전체를 비율 그대로 보이면 칸 가로 간격 227 · 세로 간격 124.5 라서 겹치지 않는 최대가 75 x 62
+const SHELF_CELL := Vector2(75, 62)
+const SHELF_CELL_SPLIT := 50.0  # 받침 윗면에서 위 · 아래 줄 경계까지. 아래 줄 칸은 받침 앞면 12 까지 덮는다
+const SHELF_TITLE_Y := 420.0  # 제목은 선반 아래 받침 가운데 (상단 안내 문구와 겹치지 않는다)
+## 원본 그림의 보관 영역 (원본 좌표). 가로는 왼쪽 · 오른쪽 열의 안쪽, 세로는 [천장, 아이템이 놓이는 받침 윗면]
+const COMPARTMENT_X := [Vector2(64, 434), Vector2(478, 848)]
+const COMPARTMENT_Y := [Vector2(78, 272), Vector2(308, 505), Vector2(543, 732)]
 const SHELF_SLOTS_SHOWN := 6
 ## 포탈 그림 크기, 포탈 위 아이템 칸 크기
 const PORTAL_SIZE := Vector2(300, 300)
@@ -370,9 +377,9 @@ func _build_shelf_panel() -> void:
 	_shelf_panel.name = "ShelfPanel"
 	_shelf_panel.position = SHELF_RECT.position
 	_shelf_panel.size = SHELF_RECT.size
-	# 안쪽 여백을 줄여 보관 공간을 키운다 (D02): 좌우 · 위 6, 아래 0
-	var shelf_style := _style(Color(0.20, 0.15, 0.10, 0.92), 6)
-	shelf_style.content_margin_top = 6
+	# 안쪽 여백 없이 원본 전체가 들어가게 한다
+	var shelf_style := _style(Color(0.20, 0.15, 0.10, 0.92), 0)
+	shelf_style.content_margin_top = 0
 	shelf_style.content_margin_bottom = 0
 	_shelf_panel.add_theme_stylebox_override("panel", shelf_style)
 	_shelf_panel.visible = false
@@ -381,40 +388,55 @@ func _build_shelf_panel() -> void:
 	var box := Control.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shelf_panel.add_child(box)
-	_shelf_title = _label("", 20)
-	box.add_child(_shelf_title)
-	# 맵의 6칸 선반 그림 (3단 책장 두 개). 원본에서 SHELF_CROP 부분만 SHELF_ART 크기로 펼친다
+	# 맵의 6칸 선반 그림 (3단 책장 두 개). 원본 전체를 자르지 않고 비율 그대로 보여 준다
 	var art := Control.new()
 	art.name = "ShelfArt"
-	art.position = Vector2(0, 28)
+	art.position = SHELF_ART_POS
 	art.size = SHELF_ART
-	art.clip_contents = true
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(art)
 	var piece := TextureRect.new()
+	piece.name = "ShelfBody"
 	piece.texture = StorageFacility.BODY_TEX
 	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	piece.position = -SHELF_CROP.position * art_scale()
-	piece.size = StorageFacility.BODY_SIZE * art_scale()
+	piece.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	piece.size = SHELF_ART
 	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.add_child(piece)
 	_shelf_rows = Control.new()
 	_shelf_rows.name = "ShelfRows"
 	_shelf_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.add_child(_shelf_rows)
+	_shelf_title = _label("", 20)
+	_shelf_title.position = SHELF_ART_POS + Vector2(0, SHELF_TITLE_Y)
+	_shelf_title.size = Vector2(SHELF_ART.x, 28)
+	_shelf_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shelf_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_shelf_title)
 
 
-## 선반 원본 좌표 1 이 화면에서 차지하는 크기
-static func art_scale() -> Vector2:
-	return SHELF_ART / SHELF_CROP.size
+## 선반 원본 좌표 1 이 화면에서 차지하는 크기 (가로 · 세로 같음)
+static func art_scale() -> float:
+	return SHELF_ART.x / StorageFacility.BODY_MASTER_SIZE.x
 
 
-## 칸 k 의 칸 사각형 (ShelfArt 안 좌표). 가로는 맵과 같은 칸 (StorageFacility.SLOT_RECTS), 세로는 3단을 같은 높이로 나눈다
+## 칸 k 의 보관 영역 (ShelfArt 안 좌표): 원본 그림의 그 칸 안쪽, 받침 윗면까지
 static func tier_rect(k: int) -> Rect2:
-	var r: Rect2 = StorageFacility.SLOT_RECTS[k]
-	var tier := SHELF_ART.y / 3.0
-	return Rect2((r.position.x - SHELF_CROP.position.x) * art_scale().x, (k % 3) * tier, r.size.x * art_scale().x, tier)
+	var x: Vector2 = COMPARTMENT_X[k / 3]
+	var y: Vector2 = COMPARTMENT_Y[k % 3]
+	return Rect2(Vector2(x.x, y.x) * art_scale(), Vector2(x.y - x.x, y.y - y.x) * art_scale())
+
+
+## 아이콘 캔버스 높이 중 그림이 끝나는 위치 (0~1). 받침 윗면에 그림 밑이 닿게 한다
+static var _icon_foot := {}
+
+
+static func icon_foot(texture: Texture2D) -> float:
+	if not _icon_foot.has(texture):
+		var used := texture.get_image().get_used_rect()
+		_icon_foot[texture] = used.end.y / float(texture.get_height())
+	return _icon_foot[texture]
 
 
 ## 놓는 자리: 칸 사각형과 같다 (칸 사이 틈은 두지 않는다)
@@ -445,9 +467,9 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_SCALE
-			var cr := StorageFacility.clutter_rect(k, pick)
-			pic.size = cr.size * art_scale()
-			pic.position = (cr.position - SHELF_CROP.position) * art_scale() - area.position
+			# 원본 좌표 그대로 (R02 layout.json), 비율 유지
+			pic.size = StorageFacility.CLUTTER_TEX[pick].get_size() * art_scale()
+			pic.position = StorageFacility.CLUTTER_LAYOUT[k] * art_scale() - area.position
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(pic)
 			continue
@@ -465,8 +487,8 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 		tint.visible = false
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		drop.add_child(tint)
-		# 단마다 3 x 2 칸. 칸 전체가 클릭 영역이고 아이콘은 그 가운데 (맵 바닥 배치와 표시 방식이 다르다)
-		var cell_size := Vector2(floorf(area.size.x / 3.0), area.size.y / 2.0)
+		# 칸마다 3 x 2. 먼저 3개는 받침 위에, 나머지 3개는 그 위에 쌓는다. 클릭 칸은 보관 영역 가운데에 맞춘다
+		var left := area.size.x / 2.0 - SHELF_CELL.x * 1.5
 		var i := 0
 		for id: int in state.slot_items[k]:
 			var item: ItemInstance = items.get(id)
@@ -477,8 +499,14 @@ func show_shelf(state: FacilityState, items: Dictionary, title: String) -> void:
 			cell.bare = true
 			drop.add_child(cell)
 			_watch_right_click(cell)
-			cell.setup(self, "shelf:%d" % k, item, i, cell_size, SHELF_ICON)
-			cell.position = Vector2(i % 3, i / 3) * cell_size
+			cell.setup(self, "shelf:%d" % k, item, i, SHELF_CELL, SHELF_ICON)
+			var upper := i >= 3
+			var bottom := area.size.y - SHELF_CELL_SPLIT + (0.0 if upper else SHELF_CELL.y)  # 칸 아래 끝
+			cell.position = Vector2(left + (i % 3) * SHELF_CELL.x, bottom - SHELF_CELL.y)
+			var icon: TextureRect = cell.get_child(0)
+			# 그림 밑: 위 줄은 줄 경계, 아래 줄은 받침 윗면
+			var rest := SHELF_CELL.y if upper else SHELF_CELL_SPLIT
+			icon.position.y = rest - SHELF_ICON.y * icon_foot(item.data.icon())
 			i += 1
 	if _selected_from == "shelf":
 		_selected = _selected.filter(func(id: int) -> bool: return id in on_shelf)
