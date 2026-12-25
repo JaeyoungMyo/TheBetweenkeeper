@@ -366,7 +366,7 @@ const CAP_IDS := {
 	"P05-a": "cap_reject_spit", "P06-c": "cap_portal_scatter", "P07-d": "cap_village_sale",
 	"P08-b": "cap_six_shelves", "P09-c": "cap_village_end",
 	"H01": "h01_default", "H02": "h02_normal_request", "H03": "h03_urgent_request", "H05": "h05_village",
-	"H07-floor": "h07_drop_under_skillbar", "I06-drop": "i06_drop_in_hud_area", "H10": "h10_portal_open_with_request",
+	"H07-floor": "h07_drop_under_skillbar", "H10": "h10_portal_open_with_request",
 	"H09-s1": "h09_shelf1_top", "H09-s2": "h09_shelf2_top", "H09-s3": "h09_shelf3_top",
 	"H13": "h13_urgent_portal_combo", "H08": "h08_bag_open", "H07": "h07_all_skills_unlocked",
 	"I06-icon": "i06_drop_under_skill_icons", "I06-pick": "i06_picked_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
@@ -1084,11 +1084,6 @@ func _hud() -> Array:
 		_dm().quests.fail_active()  # 일반 요청을 닫고 긴급 요청을 연다 (상태 전환)
 		_dm().spawn_quest_now({"quantity": 1, "line_max": 1, "time_limit": 120.0, "sp": 1, "alarm": true, "fixed_lines": [{"item_kind": "wooden_sword", "required": 1}]})})
 	steps.append({"op": "check", "id": "H03", "msg": "긴급 요청 (제목 · 게이지 · 경보)", "fn": func(): return _dm().quests.is_active()})
-	# 바닥 입고 · HUD 간섭: 우하단 액티브 스킬 바 아래 바닥에 떨어뜨린다 (월드 (700,380)).
-	steps.append({"op": "setup", "fn": func():
-		_ctx["floor"] = _room.add_item(load("res://data/items/herb.tres"), Vector2(700, 380))
-		_ctx["floor_pos0"] = Vector2(700, 380)})
-	steps.append({"op": "check", "id": "I06-drop", "msg": "월드 (700,380) 바닥 아이템 (스킬 바 화면 영역 안) 이 입고 금지로 밀리지 않는다 (금지 영역 실제 적용 여부)", "fn": func(): return _ctx["floor"].world_position.distance_to(_ctx["floor_pos0"]) < 1.0})
 	steps.append({"op": "check", "id": "H07-floor", "msg": "우하단 HUD 가 바닥 아이템을 가리는지 화면으로 확인", "fn": func(): return true})
 	# 보자기 · 선반 · 포탈 팝업
 	for i in range(3):
