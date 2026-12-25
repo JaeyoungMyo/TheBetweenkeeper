@@ -52,7 +52,9 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - M06 질풍가도: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - M07 공간 도약: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C01 끼워 담기: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- 나머지 34종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
+- C02 만차 출발: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- C03 마지막 한 짐: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- 나머지 32종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
 ## 6. 갱신 방법

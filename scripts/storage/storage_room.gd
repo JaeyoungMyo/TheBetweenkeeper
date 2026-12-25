@@ -1278,6 +1278,7 @@ func close_inventory() -> void:
 	_clear_window_limit()
 	EconomyManager.v22_a06_hold = false  # A06: 창을 닫는 때부터 시간이 줄어든다
 	if inventory != null:
+		inventory.clear_selection()  # PLAY-FIX-12: 닫으면 다중 선택 (데이터 · 표시) 을 비운다. 재열기 때 이전 선택이 남지 않게
 		inventory.visible = false
 	if EconomyManager.v22_m07_remote:
 		EconomyManager.v22_m07_done()  # M07: 원격으로 연 선반창을 닫으면 효과 소모

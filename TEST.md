@@ -1,4 +1,13 @@
-# 테스트 목록 (버전 0.44.22)
+# 테스트 목록 (버전 0.44.27)
+
+## 0.44.26 PC 실기 검수 반영 (2026-12-25, PC-QA-BATCH-03)
+
+- 서체 (Q05): 배포 빌드 서체 누락 수정 (`autoload/font_service.gd`, 임포트 리소스 재시도). 수정 전 FAIL 재현 → 수정 후 경고 소멸. 자동: `TEST_ONLY=font_service` 3건 PASS. 메뉴 글자는 대표가 정상으로 확인. 설정 · 게임 화면 글자는 배포 빌드에서 개별 미확인
+- 프롤로그 (F2 · F3 · 로고): 게시문 뒤 어두운 판 제거, 계약서 -3도 기울기, 마지막 로고 구간 제거 (8구간 · 27.1초). 자동: `TEST_ONLY=prologue` 37건 PASS (구간 수 · 총 길이 · 재생 순서 기대값을 새 타임라인에 맞춤). 판정: 대표 캡처 확인 (RQA-0089 PARTIAL, 가독성 판정 대기)
+- 검수 인프라: 격리 래퍼 bash 경로 Windows 분기 (`tools/isolation_lib.sh`, 대표 승인 2026-12-25). 자동: 프롤로그 테스트 20건 격리 실행 PASS (ISOLATION_FAIL 해소). Windows 에서 공식 `verify_all.sh` 전체 통과 (검증 SHA `8f60730f`). Linux 에서는 이 변경 뒤 미실행
+- 아이템 표시 (ITEM-ASSET-01, 화면 기준): 바닥 아이템 · 긴급 요청 UI · 보자기 · 선반 칸 아이템 표시 캡처 확인. 던전별 신규 아이템 표시 미확인. IA6-01~06 판정 변경 없음
+- 설정 (RQA-0024 PARTIAL): 전체 화면 정상, 창 모드 1920×1080 적용 확인. VSync · FPS 미확인
+- 엔딩 (F1 · Q03): N00 특별편 이미지에 예전 가이드 캐릭터 잔존 (수정 필요, 아트 대기). 엔딩 항목별 판정 미기록
 
 ## 신규 아이템 46종 · ITEM-ASSET-01-STEP05 (0.44.0)
 
@@ -177,7 +186,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1172개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1174개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -2100,3 +2109,20 @@ P04 · P05 등 추가 후보: 없음 (0건).
 - [ ] 그래픽 프로토타입 (짙은 보라 바탕, 금빛 뿌리 곡선, 마법진 단계 완성): 실화면 기준 보완 필요 여부
 - [ ] 저장 · 이어하기 후 기존 습득 레벨이 그대로 보이는지 (재현: 여러 스킬 습득 → 게임 종료 → 재실행)
 - 미검증: 모바일 환경 실화면 · 조작 검수 (지시서 8항에 따라 제외)
+
+## PLAY-FIX-12: 선반 · 보자기 다중 선택 상태 잔류 수정 (0.44.24, 2026-12-25, 작업 브랜치)
+
+기준: origin/master 362a82e9 (0.44.22).
+
+| ID | 내용 | 판정 | 근거 |
+|---|---|---|---|
+| P01 | 선반 다중 선택 → 닫기 → 재열기 | FIXED (자동) | `test_selection_reset_fix12` `test_shelf_selection_is_cleared_on_close` (수정 전 FAIL, 수정 후 PASS) |
+| P02 | 보자기 다중 선택 → 닫기 → 재열기 | FIXED (자동) | `test_selection_reset_fix12` `test_bag_selection_is_cleared_on_close` (수정 전 FAIL, 수정 후 PASS) |
+| P03 | 창을 닫지 않고 다중 선택 사용 | 정상 유지 | `test_gameplay_step05`, `test_inventory_window` 선택 관련 기존 테스트 PASS |
+| P04 | 닫기 · 재열기 전후 아이템 위치 · 수량 유지 | 정상 유지 (자동) | 같은 재현 테스트의 위치 · 보관 칸 단언 PASS |
+
+원인: `StorageRoom.close_inventory()` 가 창을 숨기기만 하고 `InventoryWindow` 의 선택 목록을 비우지 않았음. 창을 숨기는 경로는 이 한 곳뿐.
+수정: `close_inventory()` 에서 `inventory.clear_selection()` 호출 (1줄).
+
+회귀: inventory 33 · shelf 2 · storage_input_fix07 2 · storage_flow 8 · last_request 23 · augment_v22_qa 10 · gameplay_step05 PASS.
+미검증: 실제 화면에서 마우스 다중 선택 후 닫기 · 재열기 (모바일 환경에서 확인 불가, NOT RUN).
