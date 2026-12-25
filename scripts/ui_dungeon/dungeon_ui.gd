@@ -102,6 +102,7 @@ func _ready() -> void:
 	_build_sleep()
 	_build_r06()
 	move_child(_stage, _sleep.get_index() + 1)  # 야영지의 밤 배경은 휴식 어둡게 깔기 위에 (창고만 어둡다)
+	move_child(_quest_box, _flash.get_index())  # 긴급 요청 패널도 보자기 · 선반 창처럼 붉은 깜빡임 아래에 (배경색이 같게 보인다)
 	_build_game_over()
 	DungeonManager.intake_ready.connect(_on_intake)
 	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
