@@ -1,0 +1,121 @@
+CHECK 0253 PASS | dash wait 4.90 -> 4.90, auto_pick 10 -> 8.00
+CHECK 0255 PASS | 60px item (base 24): without combo state=0, with combo click state=1, direct mul=3.0
+CHECK 0256 PASS | range multiplier while auto picking = 1.0
+CHECK 0257 PASS | full bag + out of range attempts keep progress=5 states=0,0
+CHECK 0265 PASS | moved 90 px, picked state=1, sorted state=2, R06 active
+CHECK 0245 PASS | stored floor herbs after casts 1..5: [0, 0, 0, 0, 10] (shelf capacity 54)
+CHECK 0271-probe PASS | 10 auto stores by resonance: casts=0 direct stores 3 -> 3
+CHECK 0178-open PASS | skill screen opens from the menu
+CHECK 0178-enter PASS | selected=sp_gain Enter: level 0->1 points 200->199 detail='획득 SP 증가'
+CHECK 0178-locked PASS | node without prerequisite (visible=false, sel=sp_gain state='Enter 키로 강화할 수 있어요') cannot be bought
+CHECK 0183 PASS | nodes=25
+CHECK 0179-find_same PASS | locked until pickup_skill: before=false after=true
+CHECK 0179-time_bonus PASS | locked until bag_skill: before=false after=true
+CHECK codex-open PASS | codex opens
+CHECK 0306-arrows PASS | selection 0 down 3 up 0 right 1
+CHECK 0306-esc PASS | ESC closes; still open after P=true
+CHECK 0476-tabclick PASS | mouse click switches tab to 4
+CHECK 0479 FAIL | locked ending detail: name='프롤로그' q_visible=false icon_visible=true labels=["도감", "이야기  엔딩 0 / 8  ·  조각 잠김", "아이템", "주문서", "스킬", "증강", "이야기", "이야기", "?", "?", "?", "?", "?", "?", "?", "?", "?", "아공간 조각", "?", "?", "?", "?", "?", "프롤로그", "언제든 다시 볼 수 있어요", "처음 새 게임을 시작할 때 나오는 도입 장면입니다. 다시 봐도 진행, 튜토리얼, 저장 상태는 바뀌지 않아요.", "다시 보기", "방향키 칸 고르기 · Tab 탭 바꾸기\n칸 · 탭은 마우스로도 누를 수 있다", "뒤로 (ESC)"]
+CHECK 0081-cry FAIL | cry line appears in the bottom dialogue of the default layout
+CHECK 0467 PASS | 3 Enter presses at 0~1 ms after start (guard 400): cut index=0 of 4
+CHECK 0317-onecut PASS | one press 0->1, holding with echo 2->2
+CHECK 0317-full PASS | clicked through cuts [2, 3] -> res://scenes/main_menu.tscn
+CHECK 0313-play PASS | keyboard starts T00 replay: focus=다시 보기 cuts=11
+CHECK 0313-skip PASS | ESC skips and returns to the codex: scene=res://scenes/main_menu.tscn
+CHECK 0172-offer PASS | first dungeon end opens the offer
+CHECK 0174 PASS | armed=true D cancels=true A cancels=true Enter skips, held={  } state=3 sleep_left=59.7 warn='이번 증강을 선택하지 않고 넘어가시겠습니까?'
+CHECK 0446-early PASS | wake pressed with 59 s left -> village=true state=4
+CHECK 0137 PASS | unlisted item: line=["구리 광석? 이건 아니잖아!"] state=0 pos=(699.1099, 158.5144)
+CHECK 0142 PASS | button '시간 보내기' ends the sale early (sold=0) -> village=false
+CHECK 0172-next PASS | next dungeon starts once: dungeon=2 state=1
+CHECK 0446-late PASS | wake pressed with 3.0 s left -> village
+CHECK 0172 PASS | mouse pick then keyboard: dungeon=3 held={ "O02": 1 } HUD visible=true
+CHECK 0160 PASS | final dungeon end: offer open=false state=2
+CHECK 0084 PASS | played 27.1 s then finished(completed)
+CHECK 0091 PASS | skipped with one Enter -> tutorial_storage.tscn step=0 carried=0
+CHECK 0066 PASS | moved 30 px in first 10 frames with dialogue up, first intake at 0.82 s
+CHECK 0486 PASS | restart: guide nodes 1 -> 0 -> 1 items=1
+CHECK 0083-skip PASS | skip -> game.tscn, guide nodes=0
+CHECK 0482 PASS | auto sort by key 3 with shelf window: bag 2 -> 0 (captures)
+CHECK 0006 PASS | 7 rows, continue enabled, tutorial done mark: ["이어하기 이어하기", "새 게임 새 게임", "스킬 (포인트 0) 스킬 (포인트 0)", "도감 도감", "튜토리얼  ✔ 완료 튜토리얼  ✔ 완료", "설정 설정", "게임 종료 게임 종료"]
+CHECK 0016-nav PASS | hovered=ContinueButton down=NewGameButton up=ContinueButton
+CHECK 0019-open PASS | confirm dialog opens by click
+CHECK 0019-tab PASS | focus stays inside the dialog: 취소 > 새 게임 시작 > 취소
+CHECK 0019-enter PASS | Enter on '취소' closes the dialog, save kept=true
+CHECK 0019-arrows PASS | arrows: 취소 새 게임 시작 취소 새 게임 시작
+CHECK 0019-click PASS | mouse cancel closes, save kept
+CHECK 0056-mark PASS | mark is read from the settings file: 튜토리얼  ✔ 완료 튜토리얼  ✔ 완료
+CHECK 0056-restart PASS | tutorial starts again: res://scenes/storage/tutorial_storage.tscn
+CHECK 0134-d1 PASS | dungeon 1: rebirth disabled
+CHECK 0134-first PASS | first press only arms: 정말 환생? 이번 판과 저장이 지워짐 · 한 번 더
+CHECK 0134-second PASS | second press confirms: res://scenes/main_menu.tscn save=false
+CHECK set-open PASS | settings open
+CHECK 0035 PASS | tabs [0, 1, 2, 0, 2] focus=["@OptionButton@174:<OptionButton#181848246462>", "@HSlider@210:<HSlider#184834591083>@(338.0, 130.0)", "<Object#null>@", "창 모드@(338.0, 124.0)"]
+CHECK 0024 PASS | size/fps/vsync/mode [(1920, 1080), 0, 0, 0] -> [(1536, 864), 30, 0, 0]
+CHECK 0479 FAIL | locked ending detail name='???' icon_visible=true q=true desc='창고에도 한계는 있다.'
+CHECK 0475-replaybtn PASS | no replay for a locked ending
+CHECK 0474-focus PASS | Enter on the prologue cell focuses the replay button: 다시 보기
+CHECK 0474-play PASS | Enter on the button plays the prologue replay
+CHECK 0475-back PASS | ESC returns to the codex
+CHECK 0474-mouse PASS | mouse click plays the replay
+CHECK 0144-open PASS | offer at dungeon end: cards=3
+CHECK 0147 PASS | paused=true sleep 60.0->60.0 items 5->5
+CHECK 0145 PASS | hover selects card: start 0 -> 2 -> 0
+CHECK 0144-reroll PASS | R rerolls ["D04", "C04", "A05"] -> ["C05", "O05", "R04"] (SP 100 -> 97)
+CHECK 0144-esc PASS | first ESC asks to skip (offer stays, pause menu not opened)
+CHECK 0149 PASS | clicked O05 -> held=["O05"], window closed
+CHECK 0144-closed PASS | game resumes
+CHECK 0164 PASS | longest descriptions ["M07", "M06", "A04"] clipped=[]
+CHECK 0170-1280x720 PASS | cards inside the view: [[P: (176.0, 120.0), S: (288.0, 448.0)], [P: (496.0, 120.0), S: (288.0, 448.0)], [P: (816.0, 120.0), S: (288.0, 448.0)]] view=(1280.0, 720.0)
+CHECK 0170-1280x960 PASS | cards inside the view: [[P: (176.0, 120.0), S: (288.0, 448.0)], [P: (496.0, 120.0), S: (288.0, 448.0)], [P: (816.0, 120.0), S: (288.0, 448.0)]] view=(1280.0, 720.0)
+CHECK 0170-2560x1080 PASS | cards inside the view: [[P: (176.0, 120.0), S: (288.0, 448.0)], [P: (496.0, 120.0), S: (288.0, 448.0)], [P: (816.0, 120.0), S: (288.0, 448.0)]] view=(1280.0, 720.0)
+CHECK 0161 PASS | after run reset held=[]
+CHECK 0024-res PASS | resolution/mode applied: [[(1280, 720), 0], [(1536, 864), 0], [(1920, 1080), 0], [(1920, 1080), 3], [(1920, 1080), 0], [(1536, 864), 0]]
+CHECK 0064-pickup PASS | ring before=true, after pickup visible=false
+CHECK 0064-bag PASS | where=carried ring=(744.0001, 318.0) slot=[P: (56.0, 103.0), S: (78.0, 78.0)] visible=false
+CHECK 0064-shelf PASS | where=shelf visible=true ring=(582.5131, 191.1228) cell=(582.5131, 191.1228)
+CHECK scale-grab PASS | captured
+CHECK 0095-space PASS | Space picks up: state=1
+CHECK 0095-xzq PASS | X/Z/Q change nothing: [0, (578.0, 300.0), (600.0, 300.0), false, 1, false] -> [0, (578.0, 300.0), (600.0, 300.0), false, 1, false]
+CHECK 0096 PASS | click picks up into the bag: carried=2
+CHECK 0099-removed PASS | no bag button at (16,648): window stays closed
+CHECK 0100-shelf PASS | click on shelf opens shelf window mode=1
+CHECK 0100-zone PASS | click on delivery zone opens zone window mode=2
+CHECK 0107 PASS | gaps=[16.0, 4.0, 4.0, 4.0] keys=["Shift", "1", "2", "3", "4"] icon=41.0 tex=[(96.0, 96.0), (96.0, 96.0), (96.0, 96.0), (96.0, 96.0), (96.0, 96.0)]
+CHECK 0107-learned PASS | only learned skills are shown: ["dash", "auto_pick", "auto_sort"]
+CHECK 0109 PASS | tooltips=["대시", "같은 아이템 찾기", "자동 줍기", "자동 정리", "시간 정지"] click used dash (cooldown 4.82)
+CHECK 0108 PASS | cooldown 4.82 -> 0.00, gray texture exists
+CHECK 0203-key3 PASS | key 3 sorts the bag to shelves: states=2,2
+CHECK 0119-open PASS | E on the portal opens the delivery window
+CHECK 0119-reject PASS | unneeded item is spat back to the floor: state=0 pos=(608.3836, 173.3055)
+CHECK 0110 PASS | window closes by itself after the last needed item; open=false notice='' message=''
+CHECK 0111 PASS | delivered item is gone from the floor: state=3 view=none
+CHECK 0104-battle PASS | dungeon clock runs with the window open: battle 10.4->8.4 gap 0.0->0.0 state=1
+CHECK 0104-urgent PASS | urgent timer runs: 59.9->57.8
+CHECK 0104-sell PASS | sell timer runs: 74.7->72.7
+CHECK 0040-one PASS | floor items at start: 1
+CHECK 0485 PASS | first item not green outlined
+CHECK 0040-walk PASS | walking next to the item advances: step=1
+CHECK 0040-space PASS | Space picks into the bag, step=2
+CHECK 0041 PASS | arriving at the shelf advances: step=3
+CHECK 0042 PASS | E opens the shelf window, step=4
+CHECK 0043 PASS | dragged into the shelf cell: state=2 step=5
+CHECK 0044 PASS | cannot move with the window open=true, E closes, step=6
+CHECK 0045 PASS | all remaining picked with Space: carried=4 step=7
+CHECK 0046-store PASS | several selected items moved together: stored=4 step=8
+CHECK 0046-take PASS | two shelf items selected and taken out together: sel=[1, 2] carried=[1, 2]
+CHECK 0047 PASS | urgent request and potion taken from shelf: step=9
+CHECK 0048 PASS | potion delivered through the portal: step=10
+CHECK 0054 PASS | request completed although two items were taken out (no forced put back)
+CHECK 0049 PASS | rest lasted 30.8 s then village sale, no augment offer
+CHECK 0063 PASS | zero sales and time over: sale reopened=true step=11 completed=false
+CHECK 0062 PASS | one sale then end button moves on: step 11 -> 12
+CHECK 0067-pose PASS | pose=G08
+CHECK 0051-nobutton PASS | last page (14) has no start button
+CHECK 0051 PASS | last page 1.32 s -> res://scenes/main_menu.tscn done=true pages=[12, 13, 14]
+CHECK 0064-ring PASS | ring at 6.0 s, centre (744.0001, 318.0) vs item (744.0001, 318.0)
+CHECK 0060 PASS | ring 6.0 s, arrow 9.0 s
+CHECK 0060-pause PASS | idle timer frozen while paused: paused=true 0.12 -> 0.12
+CHECK 0081 FAIL | ["G06", "", false] then ["G01", "", false]
+CHECK 0165 PASS | cards ["normal", "rare", "epic"] (see capture)
+CHECK 0425 PASS | urgent right after encounter: gray=true battle clock 10.4->10.4

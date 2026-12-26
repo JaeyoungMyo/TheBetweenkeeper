@@ -1,5 +1,14 @@
 # 테스트 목록 (버전 0.45.16)
 
+## AI 잔여 151건 일괄 검수 · INTEGRATED-QA-01-AI-BATCH-03 (0.45.14)
+
+완료 91 · 잔여 60 (AI) · 대표 77. 상세: `.docs/reports/INTEGRATED-QA-01-AI-BATCH-03/report.md`. 원본 체크는 바꾸지 않음.
+
+| ID | 상태 | 내용 |
+|---|---|---|
+| B-1-15 · RQA-0050 · 0062 | FAIL | 튜토리얼 판매 목록에 회복약 없음 (DEF-B3-01) |
+| TUT06-R01-1 · RQA-0081 | FAIL | 긴급 실패 울음 대사 미표시 (DEF-B3-02) |
+
 ## 대표 결정 6건 반영 · INTEGRATED-QA-01-DEC-FIX-01 (0.45.14)
 
 - 자동: `test_dec_fix01` (튜토리얼 판매 · 수면, ESC 일시정지, 조작 탭 읽기 전용), `test_tutorial_practice_c` (판매 자동화 미적용)
