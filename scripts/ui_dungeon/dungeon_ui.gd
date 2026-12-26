@@ -1079,6 +1079,7 @@ func _show_clear_failure(text: String, title := "결말 확인 실패") -> void:
 	_layout_overlay(true)
 	_set_notice_title(title)
 	_game_over_label.text = text
+	_fit_notice_width()
 	_settle_retry_btn.visible = false
 	_true_retry_btn.visible = false
 	_game_over.visible = true
@@ -1090,6 +1091,7 @@ func _show_settle_failure(text: String, title := "정산 실패") -> void:
 	_layout_overlay(true)
 	_set_notice_title(title)
 	_game_over_label.text = text
+	_fit_notice_width()
 	_again_btn.visible = false
 	_true_retry_btn.visible = false
 	_settle_retry_btn.visible = true
@@ -1839,11 +1841,22 @@ func _build_game_over() -> void:
 	_game_over_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game_over_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_game_over.add_child(_game_over_center)
-	_game_over_frame = PopupFrame.new(PopupFrame.WIDTH_LONG)
+	_game_over_frame = PopupFrame.new()
 	_game_over_frame.set_header("정산 실패", true)  # 안내마다 _set_notice_title 이 다시 정한다
 	_game_over_frame.body_label.queue_free()  # 본문은 _game_over_label 을 쓴다
 	_game_over_label.language = _game_over_frame.body_label.language
 	_game_over_center.add_child(_game_over_frame)
+
+
+## 짧은 안내는 기본 폭, 한 줄이 기본 폭을 넘으면 넓은 폭 (본문을 넣은 뒤 부른다)
+func _fit_notice_width() -> void:
+	_game_over_frame.set_width(PopupFrame.WIDTH)
+	var font := _game_over_label.get_theme_font("font")
+	for line in tr(_game_over_label.text).split("\n"):
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > _game_over_frame.body_label_width():
+			_game_over_frame.set_width(PopupFrame.WIDTH_LONG)
+			break
+	_game_over_label.custom_minimum_size = Vector2(_game_over_frame.body_label_width(), 0)
 
 
 ## 오류 · 차단 안내의 제목판 문구
@@ -1865,6 +1878,12 @@ func _layout_overlay(framed: bool) -> void:
 		parent.move_child(label, _game_over_frame.buttons.get_index() if framed else 0)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if framed else TextServer.AUTOWRAP_OFF
 	label.custom_minimum_size = Vector2(_game_over_frame.body_label_width() if framed else 0.0, 0)
+	if framed:
+		FontService.use_light(label)
+		label.add_theme_constant_override("line_spacing", 7)
+	else:
+		label.remove_theme_font_override("font")
+		label.remove_theme_constant_override("line_spacing")
 	if framed:
 		label.add_theme_color_override("font_color", PopupStyle.INK)
 	else:
@@ -1888,6 +1907,7 @@ func _new_game() -> void:
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
 		_layout_overlay(true)
 		_set_notice_title("새 게임 시작 불가")
+		_fit_notice_width()
 		_game_over.visible = true
 		return
 	if not _settled and _run_outcome != "":

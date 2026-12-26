@@ -1,5 +1,5 @@
 # 공통 팝업 디자인 (UI-POPUP-01-STEP03, DEC-01 양피지 · 목재). 확인창과 오류 안내가 같은 틀 · 버튼을 쓴다.
-# 그림: 기존 에셋 + 양피지 9-슬라이스 파생 1장 + R01 승인 버튼 12장 (popup/buttons, 팝업 전용).
+# 그림: 기존 에셋 + 파생 (양피지 9-슬라이스 1장, 위험 버튼 4장: tools/art/make_popup_*.py).
 # 모양만 다룬다: 입력 · 포커스 순환 · 확정 처리는 각 화면에 그대로 둔다.
 class_name PopupStyle
 extends RefCounted
@@ -10,22 +10,20 @@ const GOLD := Color("#ffe6a6")
 const GOLD_LINE := Color("#c8892f")
 const DIM := Color(0, 0, 0, 0.65)
 const PLATE_NAME := "PopupPlate"
-# 버튼 그림 (R01 승인 12장): 348x144 캔버스 안에 본체 높이 약 88px, 둘레는 선택 광택 여백.
-# 버튼의 크기 · 클릭 영역은 본체만이고, 그림판은 여백만큼 바깥으로 나간다 (상태가 바뀌어도 자리 · 크기 그대로)
-const BUTTON_ART := "popup/buttons/"
-const ART_CANVAS_H := 144.0
-const ART_BODY_H := 88.0
-const ART_PAD := Vector2(10, 28)  # 캔버스 가장자리에서 본체까지 (원본 px)
-const ART_CAP := 55.0  # 3분할 양끝 폭 (원본 px): 모서리 · 보석 보호
-const BUTTON_HEIGHT := 44.0  # 본체 (논리 px, 1920x1080 에서 66px)
-const BUTTON_WIDTH := 164.0  # 그림 비율 그대로인 본체 폭. 글자가 길면 가운데만 늘어난다
+# 버튼 그림 (R03): 메인 메뉴 버튼 원본을 그대로 쓰고, 위험 동작만 같은 모양의 와인색 파생본을 쓴다
+const MENU_ART := "main_menu/buttons/"
+const DANGER_ART := "popup/buttons_danger/"
+const ART_CAP := 60.0  # 3분할 양끝 폭 (원본 px): 뾰족한 끝 · 보석 보호
+const BUTTON_HEIGHT := 40.0  # 논리 px (1920x1080 에서 60px)
+const BUTTON_WIDTH := 222.0  # 원본 512x92 비율 그대로 (334px)
 const BUTTON_GAP := 16  # 1920x1080 에서 24px
 
-# 버튼 종류: 글자색 (보통 · 선택 · 비활성). 양피지는 어두운 글씨, 보라 · 와인은 밝은 글씨
+# 버튼 종류: 그림 폴더, 글자색 (보통 · 선택 · 비활성). 일반 · 안전 동작의 색은 메인 메뉴 버튼과 같다
+const MENU_LOOK := {"art": MENU_ART, "ink": Color("#351923"), "ink_focus": Color("#fff2bd"), "ink_disabled": Color("#382b26")}
 const BUTTONS := {
-	"primary": {"ink": Color("#fff7e6"), "ink_focus": Color("#ffffff"), "ink_disabled": Color("#f0e8f7")},
-	"secondary": {"ink": Color("#351923"), "ink_focus": Color("#351923"), "ink_disabled": Color("#4a3833")},
-	"danger": {"ink": Color("#fff2d9"), "ink_focus": Color("#ffffff"), "ink_disabled": Color("#f7e6e6")},
+	"primary": MENU_LOOK,
+	"secondary": MENU_LOOK,
+	"danger": {"art": DANGER_ART, "ink": Color("#fff2d9"), "ink_focus": Color("#fff7e6"), "ink_disabled": Color("#f3e6e6")},
 }
 
 
@@ -78,13 +76,7 @@ static func skin(b: Button, kind: String) -> void:
 	plate.show_behind_parent = true
 	plate.cap = ART_CAP
 	b.add_child(plate)
-	var out := ART_PAD * (BUTTON_HEIGHT / ART_BODY_H)
-	var extra_h := ART_CANVAS_H * (BUTTON_HEIGHT / ART_BODY_H) - BUTTON_HEIGHT
-	plate.set_anchors_preset(Control.PRESET_FULL_RECT)
-	plate.offset_left = -out.x
-	plate.offset_right = out.x
-	plate.offset_top = -out.y
-	plate.offset_bottom = extra_h - out.y
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var sync := _sync.bind(b, plate, kind)
 	b.set_meta("popup_sync", sync)
 	b.draw.connect(sync, CONNECT_DEFERRED)  # 그리는 중에 글자색을 바꾸면 다음 그리기에 반영되지 않는다
@@ -116,12 +108,12 @@ static func _sync(b: Button, plate: Plate, kind: String) -> void:
 		state = "pressed"
 	elif b.has_focus() or mode == BaseButton.DRAW_HOVER:
 		state = "focus"
-	var tex := texture("%s%s_%s" % [BUTTON_ART, kind, state])
+	var spec: Dictionary = BUTTONS[kind]
+	var tex := texture(str(spec["art"]) + state)
 	if plate.texture == tex:
 		return
 	plate.texture = tex
 	plate.queue_redraw()
-	var spec: Dictionary = BUTTONS[kind]
 	var ink: Color = spec["ink_disabled"] if state == "disabled" else (spec["ink_focus"] if state == "focus" else spec["ink"])
 	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(color, ink)

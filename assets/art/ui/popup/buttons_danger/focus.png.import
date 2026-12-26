@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cheyphx0e33lu"
-path="res://.godot/imported/danger_normal.png-b5baf3eae93a112d3788592135e1a016.ctex"
+uid="uid://dlxu2wcu8dyxi"
+path="res://.godot/imported/focus.png-989f8e9a8527233e4cc8e28d3b017824.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/popup/buttons/danger_normal.png"
-dest_files=["res://.godot/imported/danger_normal.png-b5baf3eae93a112d3788592135e1a016.ctex"]
+source_file="res://assets/art/ui/popup/buttons_danger/focus.png"
+dest_files=["res://.godot/imported/focus.png-989f8e9a8527233e4cc8e28d3b017824.ctex"]
 
 [params]
 
