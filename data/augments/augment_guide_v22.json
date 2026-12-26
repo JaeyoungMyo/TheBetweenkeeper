@@ -170,5 +170,13 @@
     "usage_tip": "물약은 물약끼리, 무기는 무기끼리! 물건마다 제자리를 만들어 주세요.",
     "warning": "다른 종류의 물건이 섞이거나 보관된 물건이 2개 미만이면 거리 증가 효과가 적용되지 않아요.",
     "image": "res://assets/art/ui/augment/guide/o04.png"
+  },
+  "O05": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "한 종류만 2개 이상 보관된 선반에서 꺼내기 거리 2배",
+    "usage_tip": "자주 꺼내는 물건은 종류별로 모아두면 선반까지 걸어가는 시간을 줄일 수 있어요!",
+    "warning": "물건을 꺼내고 남은 수량이 1개가 되거나 다른 종류의 물건이 섞이면\n거리 증가 효과가 사라져요.",
+    "image": "res://assets/art/ui/augment/guide/o05.png"
   }
 }

@@ -63,7 +63,8 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - O02 진열 완료: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - O03 정리의 리듬: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - O04 전용 보관함: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- 나머지 24종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
+- O05 정리의 정석: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- 나머지 23종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
 ## 6. 갱신 방법
