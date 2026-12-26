@@ -69,3 +69,28 @@ func test_main_menu_uses_the_seam_free_button_art() -> void:
 		var original: Texture2D = load(menu.ART + "buttons/" + kind + ".png")
 		expect(fixed != null and original != null and fixed.get_size() == original.get_size(), "same size, so layout and hit area stay: %s" % kind)
 	menu.free()
+
+
+func test_debug_dungeon_shows_the_time_stopped_hint_only_while_frozen() -> void:
+	var menu := DebugMenu.current
+	var room := _room()
+	var before := tree.current_scene
+	tree.current_scene = room
+	await tree.process_frame
+	menu._process(0.0)
+	expect(not menu._frozen_hint.visible, "normal play shows no hint")
+	DebugPlay.enter()
+	DebugClock.enter()
+	menu._process(0.0)
+	expect(menu._frozen_hint.visible and menu._frozen_hint.text == "시간 정지 중 (F1 메뉴에서 재개)", "frozen debug dungeon shows the hint")
+	DebugClock.set_held(false)
+	menu._process(0.0)
+	expect(not menu._frozen_hint.visible, "resume hides the hint")
+	DebugClock.set_held(true)
+	menu._process(0.0)
+	expect(menu._frozen_hint.visible, "stopping again shows it")
+	DebugPlay.end()
+	menu._process(0.0)
+	expect(not menu._frozen_hint.visible and not DebugClock.frozen(), "leaving debug play clears it")
+	tree.current_scene = before
+	room.free()

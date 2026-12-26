@@ -1,0 +1,3 @@
+CHECK stopped PASS | [P: (980.0, 674.0), S: (288.0, 24.0)]
+CHECK f1_opens_menu_only PASS | time still held
+CHECK resumed PASS | 

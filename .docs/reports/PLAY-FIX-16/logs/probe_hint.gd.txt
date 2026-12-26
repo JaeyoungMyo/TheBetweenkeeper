@@ -1,0 +1,19 @@
+extends "lib.gd"
+func run() -> void:
+	au("MetaService").path = "user://m_hint.cfg"
+	var menu
+	for n in all_nodes(root):
+		if n.has_method("start_debug_dungeon"):
+			menu = n
+	menu.start_debug_dungeon()
+	await frames(40)
+	check("stopped", menu._frozen_hint.is_visible_in_tree(), str(menu._frozen_hint.get_global_rect()))
+	await shot("hint_stopped")
+	await key(KEY_F1)
+	check("f1_opens_menu_only", menu.panel.visible and load("res://scripts/dungeon/debug_clock.gd").held, "time still held")
+	await shot("hint_f1_menu")
+	await key(KEY_F1)
+	menu._toggle_time()
+	await frames(20)
+	check("resumed", not menu._frozen_hint.visible)
+	await shot("hint_resumed")

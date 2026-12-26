@@ -61,6 +61,20 @@ func _ready() -> void:
 	_banner.offset_top = -22
 	_banner.hide()
 	add_child(_banner)
+	# 디버그 던전 시간 정지 안내 (PLAY-FIX-16-R01). F1 은 메뉴를 열 뿐이고 재개는 메뉴의 "시간" 버튼이다
+	_frozen_hint.text = "시간 정지 중 (F1 메뉴에서 재개)"
+	_frozen_hint.modulate = Color(1, 0.85, 0.35)
+	_frozen_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frozen_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	_frozen_hint.add_theme_constant_override("outline_size", 6)
+	_frozen_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frozen_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_frozen_hint.offset_left = -300
+	_frozen_hint.offset_right = -12
+	_frozen_hint.offset_top = -46
+	_frozen_hint.offset_bottom = -22
+	_frozen_hint.hide()
+	add_child(_frozen_hint)
 	_reset_dialog.title = "완전 초기화"
 	_reset_dialog.dialog_text = "실제 세이브, SP, 영구 진행, 도감, 튜토리얼 · 프롤로그 표시가 모두 삭제됩니다.\n대표의 실제 세이브가 있는 상태에서는 실행하지 마세요."
 	_reset_dialog.ok_button_text = "초기화 실행"
@@ -72,6 +86,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_banner.visible = DebugPlay.active
+	_frozen_hint.visible = DebugPlay.active and DebugClock.frozen() and get_tree().current_scene is StorageRoom
 	_refresh_time_buttons()
 
 
@@ -651,6 +666,7 @@ var _v22_box := VBoxContainer.new()
 var _v22_held := Label.new()
 var _v22_status := Label.new()
 var _banner := Label.new()
+var _frozen_hint := Label.new()
 
 
 func _v22_init() -> void:
