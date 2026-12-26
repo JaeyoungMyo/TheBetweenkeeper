@@ -96,3 +96,20 @@ Windows 실제 PC · 배포 빌드. GUI 는 Xvfb 1920x1080. 대시 새 위치 �
 | 변경 | `scripts/ui/debug_menu.gd`, 테스트 1건 추가, 기획서 11.9 |
 | 부분 테스트 | play_fix16 · debug · main_menu · keeper_lines · last_request · tutorial_practice_b · augment_v22_manual · dungeon_ui PASS |
 | 화면 | `captures/p01_hint_stopped.png` · `p01_hint_resumed.png` |
+
+## 12. 병합 완료
+
+| 항목 | 값 |
+|---|---|
+| 병합 전 master | `fa124dc1` (0.46.9) |
+| 검증 SHA | `7b8e26ef` |
+| 최종 master | `e69370b2` (0.46.10) |
+| 일반 회귀 | 1242건 · 실패 0 (파일 188/188) |
+| 저장 안전 · 재시작 · 장면 체인 | 104건 실패 0 · 6개 종료 0 · 19건 실패 0 |
+| VERIFY OK · SCRIPT ERROR · 강제 push | 확인 · 0 · 없음 |
+
+| 중앙 독립 TODO | 종결 |
+|---|---|
+| DEBUG-DUNGEON-02 (전면 개선은 별도 업무) · POPUP-INPUT-FIX-01 · OBS-URGENT-SIZE-01 · OBS-TUT-NOTICE-01 · UI-BUTTON-SEAM-01 | 5건 모두 가능 |
+
+RQA 판정 · 원장 변경 없음. 미검증 범위는 6절 그대로. 이 절과 `logs/verify_merge.txt` 는 검증 뒤 작성해 작업 브랜치에만 있다.
