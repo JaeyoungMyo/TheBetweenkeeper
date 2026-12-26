@@ -1253,7 +1253,8 @@ func _open_village() -> void:
 	_village_total = maxf(village.time_left, 0.001)
 	if village.state != VillageFlow.State.SELL:
 		return  # 팔 것이 없어 바로 끝났다
-	_auto_sell(MetaService.sell_auto_count())
+	if not tutorial_mode:
+		_auto_sell(MetaService.sell_auto_count())  # DEC-01: 튜토리얼 판매는 플레이어가 직접 판다
 	_announce("상인 판매 시작!", Color(0.5, 1, 0.6))
 
 

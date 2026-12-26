@@ -51,3 +51,19 @@ func test_sale_timer_is_not_frozen_for_tutorial() -> void:
 	await tree.process_frame
 	expect(room.sell_override().is_empty(), "sale uses the regular time formula (no practice override)")
 	room.free()
+
+
+func test_auto_sell_skill_does_not_sell_for_the_player() -> void:
+	# DEC-01: 판매 조작 없이 완료되면 안 된다. 영구 "판매 자동화" 를 찍어도 튜토리얼에서는 플레이어가 직접 판다
+	var saved := MetaService.levels.duplicate()
+	MetaService.levels["sell_auto"] = 3
+	SaveService.delete_save()
+	var room = _room()
+	await tree.process_frame
+	room._ui._open_village()
+	expect(room._ui.village.state == VillageFlow.State.SELL, "the tutorial sale stays open")
+	expect(room._ui.village.sold == 0, "nothing is sold without the player (sold %d)" % room._ui.village.sold)
+	room._ui.village.finish_now()
+	expect(not room._sell_ok, "ending the sale untouched does not complete the lesson")
+	room.free()
+	MetaService.levels = saved

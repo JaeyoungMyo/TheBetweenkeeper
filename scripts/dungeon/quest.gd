@@ -9,7 +9,7 @@ var time_limit := 30.0
 var remaining := 0.0
 var status: Status = Status.PENDING
 var reward_sp := 0
-## 경보 대상 (사이렌 · 긴급 BGM). 정식 요청은 기본 true, 튜토리얼 일반 빵 요청만 false
+## 경보 대상 (사이렌 · 긴급 BGM). 요청은 기본 true, spec 에 alarm = false 를 준 요청만 무경보
 var alarm := true
 
 
