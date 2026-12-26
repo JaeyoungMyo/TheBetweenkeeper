@@ -473,6 +473,7 @@ func _build_ui() -> void:
 	augment_hud.name = "AugmentHud"
 	augment_hud.covered_rect = func() -> Rect2: return inventory.bag_rect() if inventory != null else Rect2()
 	augment_hud.hide_check = func() -> bool: return last_request != null and last_request.active
+	augment_hud.keeper_rect = func() -> Rect2: return player.screen_rect() if player != null else Rect2()
 	augment_hud.right_clicked.connect(_right_click_bag)
 	augment_hud.guard_changed.connect(_set_augment_guard)
 	skill_layer.add_child(augment_hud)

@@ -17,11 +17,19 @@ const RANK := {"epic": 0, "rare": 1, "normal": 2}
 const TIP_WIDTH := 280.0
 const TIP_GAP := 6.0
 const HIGHLIGHT_SEC := 1.0
+## 관리인과 겹치는 아이콘의 투명도 · 전환 시간 (R01 I-02). 반투명해진 아이콘은 FADE_MARGIN 만큼 더 벗어나야 돌아온다 (경계 깜빡임 방지)
+const FADE_ALPHA := 0.25
+const FADE_SEC := 0.12
+const FADE_MARGIN := 3.0
+## 툴팁 설명을 공백에서만 줄바꿈하려고 글자 사이에 넣는 보이지 않는 결합 문자 (원문은 바꾸지 않는다)
+const WORD_JOINER := 0x2060
 
 ## 보자기 창이 차지하는 화면 영역 (Callable () -> Rect2, 닫혀 있으면 빈 Rect2). 겹치면 HUD 전체를 숨긴다
 var covered_rect: Callable
 ## 이 값이 참이면 숨긴다 (Callable () -> bool: 마지막 요청)
 var hide_check: Callable
+## 관리인이 화면에서 차지하는 영역 (Callable () -> Rect2). 겹치는 아이콘만 반투명해진다
+var keeper_rect: Callable
 
 var _ids: Array = []
 var _icons: Dictionary = {}  # id -> Panel
@@ -34,6 +42,8 @@ var _tip_name: Label
 var _tip_grade: Label
 var _tip_desc: Label
 var _guard := Rect2()
+var _faded: Dictionary = {}  # id -> true (반투명 대상)
+var _snap_fade := true  # 다시 나타나거나 새로 만든 아이콘은 전환 없이 맞춘다
 
 
 func _init() -> void:
@@ -48,8 +58,9 @@ func _ready() -> void:
 	gui_input.connect(_on_gui_input)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	update()
+	_fade(delta)
 
 
 ## 보유 목록 · 표시 여부 · 툴팁 · 낙하 금지 영역을 지금 상태에 맞춘다. 목록이 같으면 아이콘을 다시 만들지 않는다
@@ -60,6 +71,11 @@ func update() -> void:
 	_track_new(ids)
 	var shown := not ids.is_empty() and not _is_covered() and not (hide_check.is_valid() and bool(hide_check.call()))
 	visible = shown
+	if not shown:
+		_snap_fade = true
+		_faded.clear()
+		for icon: Control in _icons.values():
+			icon.modulate.a = 1.0
 	_set_guard(_guard_rect() if shown else Rect2())
 	var inside := is_inside_tree()
 	var dragging := inside and get_viewport().gui_is_dragging()
@@ -124,11 +140,21 @@ func open_tip(id: String) -> void:
 	_tip_name.text = str(card["name"])
 	_tip_grade.text = str(rarity[0])
 	_tip_grade.add_theme_color_override("font_color", rarity[1])
-	_tip_desc.text = str(card["desc"])
+	_tip_desc.text = keep_words(str(card["desc"]))
 	(_tip.get_theme_stylebox("panel") as StyleBoxFlat).border_color = rarity[1]
 	_tip.visible = true
 	_tip.reset_size()
 	_place_tip()
+
+
+## 공백에서만 줄이 바뀌도록 낱말 안의 글자를 붙인다. 낱말 하나가 폭보다 길면 그 안에서 줄을 바꾼다
+static func keep_words(text: String) -> String:
+	var out := ""
+	for i in text.length():
+		if i > 0 and text[i] != " " and text[i - 1] != " " and text[i] != "\n" and text[i - 1] != "\n":
+			out += char(WORD_JOINER)
+		out += text[i]
+	return out
 
 
 func close_tip() -> void:
@@ -145,6 +171,8 @@ func _rebuild(ids: Array) -> void:
 		old.queue_free()
 	_icons.clear()
 	_tween_of.clear()
+	_faded.clear()
+	_snap_fade = true
 	_ids = ids.duplicate()
 	for i in ids.size():
 		var icon := _make_icon(str(ids[i]))
@@ -186,6 +214,25 @@ func _make_icon(id: String) -> Panel:
 	return box
 
 
+## 관리인과 겹치는 아이콘만 흐리게, 벗어난 아이콘은 원래대로. 투명도만 바꾸고 아이콘은 다시 만들지 않는다
+func _fade(delta: float) -> void:
+	if not visible:
+		return
+	var keeper: Rect2 = keeper_rect.call() if keeper_rect.is_valid() else Rect2()
+	var step := INF if _snap_fade else (1.0 - FADE_ALPHA) / FADE_SEC * delta
+	_snap_fade = false
+	for id: String in _icons:
+		var icon: Control = _icons[id]
+		var area := Rect2(ORIGIN + icon.position, Vector2(ICON, ICON))
+		if _faded.has(id):
+			area = area.grow(FADE_MARGIN)
+		if keeper.has_area() and keeper.intersects(area):
+			_faded[id] = true
+		else:
+			_faded.erase(id)
+		icon.modulate.a = move_toward(icon.modulate.a, FADE_ALPHA if _faded.has(id) else 1.0, step)
+
+
 func _track_new(ids: Array) -> void:
 	if _known != null:
 		for id in ids:
@@ -205,10 +252,12 @@ func _play_pending() -> void:
 		icon.z_index = 1
 		var t := icon.create_tween()
 		t.tween_property(icon, "scale", Vector2.ONE * 1.3, HIGHLIGHT_SEC * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(icon, "modulate", Color(1.6, 1.6, 1.6), HIGHLIGHT_SEC * 0.3)
+		for channel in ["modulate:r", "modulate:g", "modulate:b"]:
+			t.parallel().tween_property(icon, channel, 1.6, HIGHLIGHT_SEC * 0.3)
 		t.tween_interval(HIGHLIGHT_SEC * 0.3)
 		t.tween_property(icon, "scale", Vector2.ONE, HIGHLIGHT_SEC * 0.4)
-		t.parallel().tween_property(icon, "modulate", Color.WHITE, HIGHLIGHT_SEC * 0.4)
+		for channel in ["modulate:r", "modulate:g", "modulate:b"]:
+			t.parallel().tween_property(icon, channel, 1.0, HIGHLIGHT_SEC * 0.4)
 		t.tween_callback(func() -> void: icon.z_index = 0)
 		_tween_of[id] = t
 	_pending.clear()

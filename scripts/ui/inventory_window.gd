@@ -140,8 +140,12 @@ func _style(color: Color, margin := 16) -> StyleBoxFlat:
 	return s
 
 
-## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (보자기 판 왼쪽 아래, 입력을 받지 않는다. 긴급 요청 자리를 가리지 않는다). 새 안내는 이전 것을 대체한다
+## P07-R01 · P08-R01: 자동 보관 (C07 · O07) · 자동 전달 (D02) 결과 안내 (오른쪽 열 아래, 입력을 받지 않는다. 보자기 · 선반 · 전달 창 · 증강 HUD · 긴급 요청 패널을 가리지 않는다). 새 안내는 이전 것을 대체한다
 const NOTICE_SECONDS := 2.5
+## 안내문의 왼쪽 · 아래 끝 (UI-AUGMENT-HUD-01-R01 I-01). 왼쪽 열은 보자기 창과 증강 HUD (y 464) 사이가 22px 뿐이라 오른쪽 열로 옮겼다.
+## x 는 긴급 요청 패널 (DungeonUi.QUEST_OVERLAY_X) 과 같고, 아래 끝은 액티브 스킬 칸 (y 464) 위다
+const NOTICE_LEFT := 1048.0
+const NOTICE_BOTTOM := 456.0
 var _notice: PanelContainer
 var _notice_label: Label
 var _notice_tween: Tween
@@ -159,7 +163,7 @@ func show_notice(text: String) -> void:
 		add_child(_notice)
 	_notice_label.text = text
 	_notice.reset_size()
-	_notice.position = Vector2(PANEL_RECT.position.x, SHELF_RECT.end.y - _notice.size.y)
+	_notice.position = Vector2(NOTICE_LEFT, NOTICE_BOTTOM - _notice.size.y)
 	_notice.visible = true
 	if _notice_tween != null:
 		_notice_tween.kill()

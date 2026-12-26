@@ -175,7 +175,7 @@ func test_q04_q05_tooltip_matches_card() -> void:
 		EconomyManager.augments = {id: 1}
 		hud.update()
 		hud.open_tip(id)
-		var texts: Array = [hud._tip_name.text, hud._tip_grade.text, hud._tip_desc.text]
+		var texts: Array = [hud._tip_name.text, hud._tip_grade.text, hud._tip_desc.text.replace(char(AugmentHud.WORD_JOINER), "")]
 		var want: Array = [str(card["name"]), str(CodexPanel.RARITY[card["rarity"]][0]), str(card["desc"])]
 		var art := hud.icon_of(id).get_node_or_null("Art") as TextureRect
 		if texts != want or art == null or not art.texture.resource_path.ends_with("/%s.png" % id.to_lower()):
@@ -346,4 +346,300 @@ func test_q10_legacy_last_request_and_codex() -> void:
 	hud.update()
 	expect(not hud.visible, "codex discoveries are not held augments")
 	MetaService.codex_augments = codex
+	_teardown()
+
+
+## ---- R01 I-01: 자동 전달 · 전송 안내문 위치 ----
+
+var _game_ui: Node
+
+
+func _game(augments: Array) -> void:
+	_snap = HELPERS.snapshot_globals()
+	_size = tree.root.size
+	tree.root.size = Vector2i(1280, 720)
+	EconomyManager.reset_run(true)
+	room = load("res://scenes/game/game.tscn").instantiate()
+	tree.root.add_child(room)
+	_game_ui = room.find_child("DungeonUi", true, false)
+	_game_ui.set_process(false)
+	DungeonManager.set_process(false)
+	for view in room.views.values():
+		view.free()
+	room.views.clear()
+	var blocked := ItemManager.floor_blocked.duplicate()
+	ItemManager.reset_run()
+	ItemManager.floor_blocked = blocked
+	ItemManager.bag_size = 4
+	while room.shelves.size() < 3:
+		expect(room.grant_shelf(), "precondition: shelf")
+	for id: String in augments:
+		EconomyManager.augments[id] = 1
+	room.augment_hud.update()
+	room.player.position = Vector2(260, 200)
+	await tree.process_frame
+	await tree.process_frame
+
+
+func _game_end() -> void:
+	DungeonManager.set_process(true)
+	DungeonManager.reset_run()
+	_teardown()
+
+
+func _carry(path: String) -> ItemInstance:
+	var item: ItemInstance = room.add_item(load(path), room.player.position)
+	ItemManager.try_pick_up(item, item.world_position)
+	return item
+
+
+func _fill(index: int, path: String, count: int) -> void:
+	var s: StorageFacility = room.shelves[index]
+	for i in count:
+		var item: ItemInstance = room.add_item(load(path), room.player.position)
+		for slot in s.state.slot_count:
+			if ItemManager.floor_into(item, s.state, slot):
+				break
+
+
+func _store(item: ItemInstance, index: int) -> int:
+	return int(room._inventory_drop("shelf:%d" % index, {"from": "bag", "ids": [item.instance_id]})["moved"])
+
+
+func _near_shelf(index: int) -> void:
+	var s: StorageFacility = room.shelves[index]
+	room.player.position = Vector2(s.bounds().get_center().x, s.bounds().end.y + 20)
+
+
+func _quest_for(path: String) -> void:
+	DungeonManager.spawn_quest_now({"fixed_lines": [{"item_kind": QuestRules.line_kind(load(path)), "required": 1}], "time_limit": 30.0, "sp": 1})
+
+
+func _close_button() -> Button:
+	return room.inventory.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "닫기")[0]
+
+
+## 안내문이 떠 있고 화면 안에 있으며, HUD (강조 확대분 포함) · 보자기 · 닫기 버튼 · 선반 · 전달 창 · 스킬 칸 · 오른쪽 열 패널과 겹치지 않는다
+func _notice_clear(label: String) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	var win = room.inventory
+	var notice: Control = win.get_node_or_null("TransferNotice")
+	if notice == null or not notice.visible:
+		expect(false, "%s: notice on screen" % label)
+		return
+	var r := notice.get_global_rect()
+	expect(Rect2(0, 0, 1280, 720).encloses(r), "%s: on screen %s" % [label, r])
+	var others: Array = [["bag", win.bag_rect()], ["close", _close_button().get_global_rect()]]
+	if _hud().visible:
+		others.append(["augment hud", _hud().get_global_rect().grow(6.0)])
+	for panel: Control in [win._shelf_panel, win._zone_panel, _game_ui._quest_box, _game_ui._sleep_panel, _game_ui._r06_panel]:
+		if panel != null and panel.is_visible_in_tree():
+			others.append([str(panel.name), panel.get_global_rect()])
+	for pair in others:
+		expect(not r.intersects(pair[1]), "%s: notice %s overlaps %s %s" % [label, r, pair[0], pair[1]])
+
+
+func test_r01_notice_o07_d02_shelf_window() -> void:
+	var nine := ["M01", "M04", "C02", "M06", "C05", "O04", "A07", "O07", "D02"]
+	for ids in [["O07", "D02"], nine]:
+		await _game(ids)
+		var axe := "res://data/items/wooden_sword.tres"
+		var ore := "res://data/items/herb.tres"
+		_near_shelf(0)
+		_fill(0, axe, room.shelves[0].state.slot_limit)
+		_fill(1, axe, 1)
+		var first := _carry(axe)
+		var carried := _carry(ore)
+		room.toggle_shelf()
+		expect(_store(first, 0) == 1 and room.inventory.notice_text().begins_with("선반 "), "O07 notice: " + room.inventory.notice_text())
+		await _notice_clear("O07 %d augments" % ids.size())
+		_quest_for(ore)
+		expect(room.inventory.notice_text() == "자동 전달 +1" and not ItemManager.carried_ids.has(carried.instance_id), "D02 notice: " + room.inventory.notice_text())
+		await _notice_clear("D02 %d augments, request panel" % ids.size())
+		expect(_hud().visible and _hud().shown_ids().size() == ids.size(), "the notice does not hide the HUD")
+		expect(InventoryWindow.NOTICE_SECONDS == 2.5, "duration unchanged")
+		room.inventory._notice_tween.custom_step(2.6)
+		expect(room.inventory.notice_text() == "", "expires as before")
+		_game_end()
+
+
+func test_r01_notice_c07_and_d02_zone_window() -> void:
+	await _game(["C07"])
+	var axe := "res://data/items/wooden_sword.tres"
+	_near_shelf(0)
+	_fill(1, axe, 1)
+	_fill(2, axe, 1)
+	var bag: Array = []
+	for i in 4:
+		bag.append(_carry(axe))
+	room.toggle_shelf()
+	_store(bag[0], 0)
+	expect(room.inventory.notice_text().begins_with("선반 "), "C07 notice: " + room.inventory.notice_text())
+	await _notice_clear("C07 1 augment")
+	_game_end()
+	await _game(["D02"])
+	var ore := "res://data/items/herb.tres"
+	_carry(ore)
+	room.player.position = room.zone_click_rect.get_center()
+	room.open_inventory()
+	await tree.process_frame
+	expect(room.inventory.mode == InventoryMode.Mode.ZONE, "precondition: zone window (mode %s)" % room.inventory.mode)
+	_quest_for(ore)
+	await _notice_clear("D02 zone window")
+	_game_end()
+
+
+## 최대 확장 보자기 (18칸) 와 안내문 최대 줄 수 (자동 전달 + 선반 6곳)
+func test_r01_notice_tall_bag_and_longest_text() -> void:
+	await _game(NINE)
+	ItemManager.bag_size = CarryRules.MAX_BAG
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))
+	_near_shelf(0)
+	room.toggle_shelf()
+	_quest_for("res://data/items/herb.tres")
+	var lines := PackedStringArray(["자동 전달 +18"])
+	for n in 6:
+		lines.append("선반 %d로 전송 +18" % (n + 1))
+	room.inventory.show_notice("\n".join(lines))
+	await _notice_clear("tall bag, 7 lines")
+	expect(not _hud().visible, "the tall bag still hides the HUD")
+	_game_end()
+
+
+## ---- R01 I-02: 관리인과 겹치는 아이콘만 반투명 ----
+
+func _alphas() -> Array:
+	return _hud().shown_ids().map(func(id: String) -> float: return _hud().icon_of(id).modulate.a)
+
+
+func _expect_fade_matches(label: String) -> int:
+	var keeper: Rect2 = room.player.screen_rect()
+	var faded := 0
+	for id: String in _hud().shown_ids():
+		var icon := _hud().icon_of(id)
+		var hit := keeper.intersects(Rect2(AugmentHud.ORIGIN + icon.position, Vector2(40, 40)))
+		var want := AugmentHud.FADE_ALPHA if hit else 1.0
+		faded += int(hit)
+		expect(is_equal_approx(icon.modulate.a, want), "%s: %s alpha %.2f, want %.2f" % [label, id, icon.modulate.a, want])
+	return faded
+
+
+func _keeper_at(screen: Vector2) -> void:
+	room.player.position = WorldView.to_world(screen, WorldView.zoom())
+	await tree.process_frame
+	await tree.process_frame
+	await tree.create_timer(AugmentHud.FADE_SEC + 0.1).timeout
+
+
+func test_r01_fade_only_icons_under_the_keeper() -> void:
+	await _setup(NINE)
+	await _keeper_at(Vector2(700, 300))
+	var rect: Rect2 = room.player.screen_rect()
+	expect(rect.has_point(Vector2(700, 290)) and rect.size.x < 100.0 and rect.size.y < 110.0, "keeper's visible area %s" % rect)
+	expect(_expect_fade_matches("away") == 0, "away: all opaque")
+	var first := _hud().icon_of(_hud().shown_ids()[0])
+	await _keeper_at(Vector2(60, 490))
+	var n := _expect_fade_matches("left end")
+	expect(n >= 1 and n < 9, "left end: some icons only (%d)" % n)
+	await _keeper_at(Vector2(250, 500))
+	var m := _expect_fade_matches("middle")
+	expect(m >= 2 and m < 9 and is_equal_approx(first.modulate.a, 1.0), "moved along: several icons, the first restored (%d)" % m)
+	expect(_hud().icon_of(_hud().shown_ids()[0]) == first, "icons are not rebuilt for fading")
+	expect(_hud().modulate.a == 1.0, "the HUD itself is not faded")
+	await _keeper_at(Vector2(700, 300))
+	expect(_expect_fade_matches("left the HUD") == 0, "restored")
+	_teardown()
+
+
+func test_r01_fade_hysteresis_highlight_hover_and_rehide() -> void:
+	await _setup(["M01", "M04"])
+	var hud := _hud()
+	var area := [Rect2()]
+	hud.keeper_rect = func() -> Rect2: return area[0]
+	var a := hud.icon_of("M01")
+	var edge := Rect2(a.get_global_rect().end.x - 1, 464, 2, 40)  # M01 끝 1px 만 겹침
+	area[0] = edge
+	hud._fade(1.0)
+	expect(is_equal_approx(a.modulate.a, AugmentHud.FADE_ALPHA), "overlap fades")
+	area[0] = Rect2(edge.position + Vector2(2, 0), Vector2(1, 40))  # 1px 벗어남
+	hud._fade(1.0)
+	expect(is_equal_approx(a.modulate.a, AugmentHud.FADE_ALPHA), "1px away stays faded (no flicker)")
+	area[0] = Rect2(edge.position + Vector2(6, 0), Vector2(1, 40))
+	hud._fade(1.0)
+	expect(is_equal_approx(a.modulate.a, 1.0), "clearly away restores")
+	_move_to(_center("M01"))
+	await tree.process_frame
+	area[0] = a.get_global_rect()
+	_grant("C02")
+	hud.update()
+	var fresh := hud.icon_of("C02")
+	area[0] = Rect2(40, 464, 200, 40)
+	await tree.create_timer(0.35).timeout
+	expect(hud.is_highlighting("C02") and is_equal_approx(fresh.modulate.a, AugmentHud.FADE_ALPHA) and fresh.modulate.r > 1.0, "highlight runs while faded (%s)" % fresh.modulate)
+	hud.open_tip("M01")
+	expect(hud.tip().visible and is_equal_approx(hud.tip().modulate.a, 1.0), "tooltip opens and is opaque over a faded icon")
+	await tree.create_timer(AugmentHud.HIGHLIGHT_SEC).timeout
+	expect(fresh.modulate.is_equal_approx(Color(1, 1, 1, AugmentHud.FADE_ALPHA)) and fresh.scale == Vector2.ONE, "after the highlight: colour back, still faded (%s)" % fresh.modulate)
+	ItemManager.bag_size = CarryRules.MAX_BAG
+	MagicService._apply_timed(ScrollEffects.find("bag_light"))
+	room.open_inventory()
+	hud.update()
+	expect(not hud.visible and _alphas() == [1.0, 1.0, 1.0], "hidden HUD keeps no fade")
+	area[0] = Rect2()
+	room.close_inventory()
+	await tree.process_frame
+	await tree.process_frame
+	expect(hud.visible and _alphas() == [1.0, 1.0, 1.0], "shown again opaque (%s)" % str(_alphas()))
+	_teardown()
+
+
+## ---- R01 I-03: 툴팁 설명은 공백에서만 줄바꿈 ----
+
+func test_r01_tooltip_wraps_between_words() -> void:
+	await _setup(["M01"])
+	var hud := _hud()
+	var bad: Array = []
+	var originals: Array = []
+	for card: Dictionary in AugmentV22Round.cards():
+		var id := str(card["id"])
+		var desc := str(card["desc"])
+		originals.append(desc)
+		EconomyManager.augments = {id: 1}
+		hud.update()
+		hud.open_tip(id)
+		await tree.process_frame
+		var label := hud._tip_desc
+		var shaped := TextParagraph.new()
+		shaped.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		shaped.width = label.size.x
+		shaped.add_string(label.text, label.get_theme_font("font"), label.get_theme_font_size("font_size"))
+		for i in shaped.get_line_count():
+			var start := shaped.get_line_range(i).x
+			if start > 0 and not label.text[start - 1] in [" ", "\n"]:
+				bad.append("%s breaks inside a word: %s" % [id, desc])
+		var r := hud.tip().get_global_rect()
+		if label.get_line_count() != shaped.get_line_count() or label.get_visible_line_count() != label.get_line_count():
+			bad.append("%s line count %d/%d" % [id, label.get_line_count(), shaped.get_line_count()])
+		if label.size.x > AugmentHud.TIP_WIDTH + 1.0 or not Rect2(0, 0, 1280, 464).encloses(r) or label.get_theme_font_size("font_size") != 16:
+			bad.append("%s panel %s width %s" % [id, r, label.size.x])
+		if str(AugmentV22Round.card_by_id(id)["desc"]) != desc:
+			bad.append("%s source changed" % id)
+	expect(bad.is_empty() and originals.size() == 42, str(bad))
+	EconomyManager.augments = {}
+	for id in NINE:
+		EconomyManager.augments[id] = 1
+	hud.update()
+	for id: String in [hud.shown_ids()[0], hud.shown_ids()[-1]]:
+		_move_to(_center(id))
+		await tree.process_frame
+		expect(hud.hovered() == id and Rect2(0, 0, 1280, 464).encloses(hud.tip().get_global_rect()), "first / last tooltip on screen (%s %s)" % [id, hud.tip().get_global_rect()])
+		_move_to(Vector2(700, 300))
+		await tree.process_frame
+		expect(not hud.tip().visible, "closes on leave")
+	var long := "가".repeat(60)
+	hud._tip_desc.text = AugmentHud.keep_words(long)
+	await tree.process_frame
+	await tree.process_frame
+	expect(hud._tip_desc.get_line_count() > 1 and hud._tip_desc.size.x <= AugmentHud.TIP_WIDTH + 1.0, "a word wider than the panel still wraps inside it")
 	_teardown()

@@ -51,6 +51,7 @@ const CAST_FIT := {
 var _cast_left := 0.0
 var _cast_anim := ""
 var _sprite: AnimatedSprite2D
+var _used_rects: Dictionary = {}  # 그림 -> 투명하지 않은 영역 (픽셀)
 
 
 func _ready() -> void:
@@ -68,6 +69,23 @@ func _ready() -> void:
 	_sprite.animation = "down"
 	_sprite.play()
 	add_child(_sprite)
+
+
+## 지금 보이는 그림 (투명 여백 제외) 이 화면에서 차지하는 영역 (논리 좌표). HUD 가림 판단용이며 이동 · 충돌과 무관하다
+func screen_rect() -> Rect2:
+	if _sprite == null or not _sprite.is_visible_in_tree():
+		return Rect2()
+	var tex := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	if tex == null:
+		return Rect2()
+	if not _used_rects.has(tex):
+		_used_rects[tex] = tex.get_image().get_used_rect()
+	var used := Rect2(_used_rects[tex])
+	var size := tex.get_size()
+	if _sprite.flip_h:
+		used.position.x = size.x - used.end.x
+	used.position += _sprite.offset - size / 2.0
+	return _sprite.get_global_transform_with_canvas() * used
 
 
 func _build_frames() -> SpriteFrames:
