@@ -160,7 +160,7 @@
     "guide_type": "STATIC_IMAGE",
     "effect_desc": "같은 선반에 새 물건 연속 보관 시 3초간 이동 속도 +25%",
     "usage_tip": "같은 선반에 모아서 정리하면 다음 물건을 주우러 가기도 한결 빨라져요!",
-    "warning": "",
+    "warning": "이미 보관했던 물건을 다시 보관하면 연속으로 세지 않습니다.",
     "image": "res://assets/art/ui/augment/guide/o03.png"
   }
 }
