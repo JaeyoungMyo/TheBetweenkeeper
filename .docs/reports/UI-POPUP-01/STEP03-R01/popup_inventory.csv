@@ -1,0 +1,17 @@
+﻿ID,처리,버튼,확인 방법,결과
+POP-001,버튼 교체,secondary · danger,N,완료
+POP-002,버튼 교체,secondary · primary,N,완료
+POP-003,버튼 교체,secondary · primary,N,완료
+POP-004,변경 금지,-,-,미변경
+POP-005,기존 복원,기존,P / 실패 D,완료
+POP-006,기존 복원,기존,N,완료
+POP-007,기존 복원,기존,N,완료
+POP-008,기존 복원,기존,P / 실패 D,완료
+POP-009,기존 복원,기존,D,완료
+POP-010,버튼 교체,primary,D,완료
+POP-011,버튼 교체,primary,D,완료
+POP-012,버튼 교체,secondary · primary,D,완료
+POP-013,버튼 교체,secondary,D,완료
+POP-014,버튼 교체,primary,D,완료
+POP-015,변경 금지,기존,D,미변경
+POP-016,버튼 교체,secondary · primary,D,완료
