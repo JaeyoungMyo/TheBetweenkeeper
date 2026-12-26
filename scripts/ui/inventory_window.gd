@@ -93,6 +93,9 @@ var accept_check: Callable
 var drop_handler: Callable
 ## 놓지 못한 이유 문구를 띄운다 (방의 show_message)
 var message_handler: Callable
+## blocked_handler(target, data): 놓을 수 없는 자리에 놓으려 했을 때 (UI-FEEDBACK-02-R01)
+var blocked_handler: Callable
+var _drag_data: Variant
 ## 맵으로 튀어 나간 아이템이 땅에 닿을 때 (방이 바닥 아이템을 다시 보이게 한다). 인자: id
 var land_handler: Callable
 ## 마지막으로 놓은 결과 (테스트 확인용)
@@ -756,9 +759,28 @@ func end_drag_highlight() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN and visible:
-		begin_drag_highlight(get_viewport().gui_get_drag_data())
+		_drag_data = get_viewport().gui_get_drag_data()
+		begin_drag_highlight(_drag_data)
 	elif what == NOTIFICATION_DRAG_END:
+		# 마우스를 놓았는데 받는 곳이 없었다 (전환 때의 끌기 취소는 버튼이 눌린 채라 제외)
+		if visible and _drag_data != null and not get_viewport().gui_is_drag_successful() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			report_blocked(target_at(get_global_mouse_position()), _drag_data)
+		_drag_data = null
 		end_drag_highlight()
+
+
+## 화면 위치에 있는 놓기 대상 (가장 위에 그려진 칸 · 자리). 창 밖 맵 자리는 뺀다
+func target_at(at: Vector2) -> String:
+	var found := ""
+	for n: Node in find_children("*", "Control", true, false):
+		if (n is ItemSlot or n is DropArea) and n != _map_drop and n.is_visible_in_tree() and not n.is_queued_for_deletion() and (n as Control).get_global_rect().has_point(at):
+			found = n.target
+	return found
+
+
+func report_blocked(target: String, data: Variant) -> void:
+	if target != "" and data is Dictionary and data.get("kind", "") == "items" and blocked_handler.is_valid() and not can_drop(target, data):
+		blocked_handler.call(target, data)
 
 
 func bag_slot(index: int) -> ItemSlot:

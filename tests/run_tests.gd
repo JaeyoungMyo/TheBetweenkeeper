@@ -72,6 +72,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_village_sell_sp.gd",
 	"res://tests/integration/test_dungeon_slice.gd",
 	"res://tests/integration/test_dungeon_ui.gd",
+	"res://tests/integration/test_keeper_lines_r01.gd",
 	"res://tests/unit/test_item_icons.gd",
 	"res://tests/unit/test_village_rules.gd",
 	"res://tests/unit/test_meta.gd",

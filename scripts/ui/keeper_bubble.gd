@@ -1,6 +1,7 @@
 ## 뚱냥이 관리인 말풍선 공통 컴포넌트 (UI-FEEDBACK-01-STEP-02).
 ## 기존 튜토리얼 대화창 자산 (dialogue_panel.png · dialogue_tail.png) 을 재사용한다. 기존 게임 이벤트에는 아직 연결하지 않는다 (STEP-03).
 ## 말풍선은 동시에 하나만 뜬다. 같은 대사가 뜨는 동안의 재호출은 무시해 수명이 늘어나지 않게 하고, 다른 대사는 즉시 교체한다.
+## 떠 있는 대사보다 우선순위가 낮은 대사는 무시한다 (UI-FEEDBACK-02-R01: 바닥 한계 경고를 보관 거절 대사가 지우지 않게).
 class_name KeeperBubble
 extends Control
 
@@ -23,6 +24,8 @@ const TOP_MARGIN := 40.0  # 이보다 위로 올라가면 캐릭터 아래에 �
 
 var current_text := ""
 var suppressed := false  # 보자기 개방 등 말풍선을 막아야 하는 상태
+var current_priority := 0  # 떠 있는 대사의 우선순위 (0 일반, 1 중요 경고)
+var _life := LIFE_SEC  # 떠 있는 대사의 전체 수명
 var _age := 0.0
 var _head := Vector2.ZERO
 var _feet_y := 0.0  # 캐릭터 발밑 (하단 배치 기준)
@@ -73,15 +76,17 @@ func _init() -> void:
 
 ## 대사를 띄운다. head 는 뚱냥이 보이는 머리 최상단의 기준점 (이 노드의 좌표계). 말풍선은 이 점 위에 놓인다.
 ## 막힌 상태 · 빈 문구면 아무것도 하지 않고 false. 같은 대사가 떠 있는 중이면 수명을 늘리지 않고 무시한다.
-func say(text: String, head: Vector2, feet_y := NAN) -> bool:
+func say(text: String, head: Vector2, feet_y := NAN, priority := 0, life := LIFE_SEC) -> bool:
 	var clean := text.strip_edges()
-	if suppressed or clean == "":
+	if suppressed or clean == "" or (visible and priority < current_priority):
 		return false
 	_head = head
 	_feet_y = feet_y if not is_nan(feet_y) else head.y + FALLBACK_FEET_OFFSET
 	if visible and clean == current_text:
 		return false
 	current_text = clean
+	current_priority = priority
+	_life = life
 	_label.text = clean
 	_age = 0.0
 	visible = true
@@ -104,6 +109,7 @@ func follow(head: Vector2, feet_y := NAN) -> void:
 ## 말풍선을 즉시 제거한다 (보자기 개방, 게임오버, 화면 전환).
 func clear() -> void:
 	current_text = ""
+	current_priority = 0
 	_age = 0.0
 	visible = false
 
@@ -123,7 +129,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_age += delta
-	if _age >= LIFE_SEC:
+	if _age >= _life:
 		clear()
 		return
 	_apply_alpha()
@@ -133,8 +139,8 @@ func _apply_alpha() -> void:
 	var a := 1.0
 	if _age < FADE_IN_SEC:
 		a = _age / FADE_IN_SEC
-	elif _age > LIFE_SEC - FADE_OUT_SEC:
-		a = maxf(0.0, (LIFE_SEC - _age) / FADE_OUT_SEC)
+	elif _age > _life - FADE_OUT_SEC:
+		a = maxf(0.0, (_life - _age) / FADE_OUT_SEC)
 	modulate.a = clampf(a, 0.0, 1.0)
 
 

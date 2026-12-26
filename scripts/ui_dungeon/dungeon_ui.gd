@@ -55,6 +55,7 @@ var _sleep: ColorRect
 var _sleep_panel: PanelContainer
 var _r06_panel: PanelContainer  # R06 최후의 야근 남은 시간
 var _r06_gauge: ProgressBar
+var _r06_head: PanelContainer
 var _flash: ColorRect  # 긴급 요청 진행 중 은은한 붉은 깜빡임
 var _delivery_success_count := 0  # TUT-PLAY-01-02 T04: 긴급 요청 성공 횟수 (전달로 성공한 경우 보자기 자동 닫힘 판정)
 var _sale_complete_count := 0  # TUT-PLAY-01-QA-01-R01: 마을 판매 대상을 전부 판 횟수 (전체 전달 완료 시 보자기 자동 닫힘)
@@ -108,7 +109,7 @@ func _ready() -> void:
 	DungeonManager.sp_granted.connect(_on_dm_sp_granted)
 	DungeonManager.quest_result.connect(_on_quest_result)
 	DungeonManager.floor_overflow_reached.connect(_on_floor_overflow)
-	DungeonManager.last_chance_started.connect(func(sec: float) -> void: _announce("%d초 안에 바닥 물건을 한계 이하로 줄이세요!" % ceili(sec), Color(1, 0.8, 0.3)))
+	DungeonManager.last_chance_started.connect(_on_last_chance_started)  # UI-FEEDBACK-02-R01: 상단 문구 대신 뚱냥이 대사와 패널 강조
 	DungeonManager.hero_collapsed.connect(_on_hero_collapsed)
 	DungeonManager.hero_collapsed.connect(func(_count: int) -> void: _stage.defeat())  # 보호막으로 낙하를 막아도 실패 연출은 한다
 	SaveService.save_failed.connect(func() -> void: room.show_message("저장에 실패했습니다 (저장 공간을 확인해 주세요)"))
@@ -1662,11 +1663,29 @@ func _build_r06() -> void:
 	var title := Label.new()
 	title.text = "최후의 야근"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_title_box(title, TITLE_RED))
+	_r06_head = _title_box(title, TITLE_RED)
+	column.add_child(_r06_head)
 	_r06_gauge = _make_gauge()
 	column.add_child(_r06_gauge)
 	_r06_panel.add_child(column)
 	add_child(_r06_panel)
+
+
+## 바닥 한계 초과 유예 시작: 뚱냥이 경고 1회, 남은 시간 패널 제목을 한 번 밝게 한다
+var _r06_flash: Tween
+
+
+func _on_last_chance_started(_sec: float) -> void:
+	room.keeper_warn()
+	_refresh_r06()
+	if _r06_flash != null and _r06_flash.is_valid():
+		_r06_flash.kill()
+	var peak := float(INTRO_EMERGENCY["flash"])
+	var half := float(INTRO_EMERGENCY["flash_sec"]) * 0.5
+	_r06_head.modulate = Color.WHITE
+	_r06_flash = create_tween()
+	_r06_flash.tween_property(_r06_head, "modulate", Color(peak, peak, peak), half)
+	_r06_flash.tween_property(_r06_head, "modulate", Color.WHITE, half)
 
 
 ## 따로 시간을 재지 않고 실제 유예 시간 (v22_r06_left) 을 그대로 보여 준다
