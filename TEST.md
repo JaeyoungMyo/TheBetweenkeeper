@@ -1,11 +1,17 @@
-# 테스트 목록 (버전 0.45.10)
+# 테스트 목록 (버전 0.45.11)
+
+## 액티브 스킬 바 낙하 금지 영역 · PLAY-FIX-14 (0.45.11)
+
+- 자동: `test_active_skill_hud_drop` (보유 0 · 1 · 5종, 그려진 칸과 아이템 그림 비겹침), `test_active_skill_drop_guard`
+- GUI (Xvfb): 1920×1080 수정 전 · 후 대조 `.docs/reports/PLAY-FIX-14/captures/`
+- HUMAN_REQUIRED: 실제 PC 전체화면에서 입고 · 선반 쓰러짐 · 직접 내려놓기 때 스킬 아이콘 밑에 아이템이 없는지 확인
 
 ## AI 검수 결함 수정 · PLAY-FIX-13 (0.45.10)
 
 - 자동: `test_settings` (영어 설정창 한글 잔류 · 제목 · 15초 안내문), `test_pause` (계속하기 (ESC))
 - GUI: 하네스 p09 3회 PASS · hud7 PASS (I06-icon 폐기) · p07 · hud PASS. 1920×1080 캡처 `.docs/reports/PLAY-FIX-13/captures/`
 - HUMAN_REQUIRED: 실제 PC 전체화면에서 영어 설정창 3탭 · ESC 메뉴 확인
-- 미해결 (제품, 수정 안 함): 액티브 스킬 바 낙하 금지 영역이 화면 좌표라 바 아래에 아이템이 떨어질 수 있다
+- 액티브 스킬 바 낙하 금지 영역 결함은 PLAY-FIX-14 (0.45.11) 에서 수정
 
 ## 선반 · 보자기 창 확대 · UI-STORAGE-SIZE-01 (0.45.4)
 

@@ -23,7 +23,8 @@ const READY_COLOR := Color(1.0, 0.84, 0.3)
 const WAIT_COLOR := Color(0.55, 0.57, 0.62)
 
 ## 보호 영역 (낙하 금지): 해금 상태와 무관하게 최대 5종 (대시 + 마법 4종) 이 차지하는 판 전체.
-## 아이템 반지름 (ItemManager.ITEM_HALF) 만큼 더 넓혀서 아이템 외곽까지 HUD 에 닿지 않게 한다. 화면 고정 HUD 라 방 좌표와 같다
+## HUD 는 화면 좌표이고 floor_blocked 는 월드 좌표라서 월드로 바꿔 돌려준다 (PLAY-FIX-14).
+## 아이템 반지름 (ItemManager.ITEM_HALF, 월드 단위) 만큼 더 넓혀서 아이템 외곽까지 HUD 에 닿지 않게 한다
 static func drop_guard_rect() -> Rect2:
 	var full_w := SLOT.x + GROUP_GAP + MAGIC_COUNT * SLOT.x + (MAGIC_COUNT - 1) * GAP
 	var r := Rect2(
@@ -31,7 +32,8 @@ static func drop_guard_rect() -> Rect2:
 		RIGHT_BOTTOM.y - SLOT.y - BACK_PAD,
 		full_w + BACK_PAD * 2.0,
 		SLOT.y + BACK_PAD * 2.0)
-	return r.grow(ItemManager.ITEM_HALF)
+	var zoom := WorldView.zoom()
+	return Rect2(WorldView.to_world(r.position, zoom), r.size / zoom).grow(ItemManager.ITEM_HALF)
 
 ## 배웠는지 (Callable (id) -> bool)
 var has_skill: Callable

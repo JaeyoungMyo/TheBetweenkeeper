@@ -25,7 +25,10 @@ func test_drop_guard_moves_items_off_the_hud() -> void:
 
 func test_drop_guard_covers_the_full_five_slot_group() -> void:
 	# 해금 상태와 무관하게 최대 5종 (대시 + 마법 4종) 판 전체를 막는다
-	var guard: Rect2 = ActiveSkillBar.drop_guard_rect()
+	# 영역은 월드 좌표라서 화면 좌표의 칸 위치와 비교할 때는 화면으로 바꾼다 (PLAY-FIX-14)
+	var world: Rect2 = ActiveSkillBar.drop_guard_rect()
+	var zoom := WorldView.zoom()
+	var guard := Rect2(WorldView.to_screen(world.position, zoom), world.size * zoom)
 	var right := ActiveSkillBar.RIGHT_BOTTOM
 	var left_edge := right.x - (ActiveSkillBar.SLOT.x + ActiveSkillBar.GROUP_GAP + 4 * ActiveSkillBar.SLOT.x + 3 * ActiveSkillBar.GAP)
 	expect(guard.position.x < left_edge and guard.end.x > right.x, "guard spans dash + magic group: %s" % guard)
