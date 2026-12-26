@@ -1,0 +1,10 @@
+﻿STEP02-A ID,경로,구분,사용처,방법,원본 변경
+PNL-01,assets/art/illustrations/prologue/cut_02.png,원본(읽기만),파생의 재료,양피지 왼쪽 아래 사분면,없음
+-,assets/art/ui/popup/parchment_9slice.png,파생 (278x181),확인창 · 오류 안내 본문,사분면을 좌우·상하 반전 조합 후 40% 축소. 9-슬라이스 60,신규 파일
+DEC-05,assets/art/environment/floor/room/floor_b02_wood.png,원본,공통 틀 바깥,타일 반복 + 어둡게(코드) + 금선,없음
+TTL-01,assets/art/ui/skill/panels/title.png,원본,일반 제목판,가로 3분할(양끝 비율 유지),없음
+TTL-02,assets/art/ui/skill/panels/category.png,원본,경고 제목판,가로 3분할,없음
+BTN-01~03,"assets/art/ui/menu_button/{normal,focus,disabled}.png",원본,일반 확인 · 다시 시도,가로 3분할,없음
+BTN-04~07,"assets/art/ui/main_menu/buttons/{normal,focus,pressed,disabled}.png",원본,취소 · 새 게임 · 되돌리기,가로 3분할,없음
+BTN-08~09,"assets/art/ui/skill/buttons/{action,disabled}.png",원본,위험 동작,가로 3분할 + 선택 시 금테·1.03배(코드),없음
+VEC-01,"scripts/ui/settings_visuals.gd IconView(""info"")",코드 그림,경고 표시,색·크기만 지정,코드 변경 없음
