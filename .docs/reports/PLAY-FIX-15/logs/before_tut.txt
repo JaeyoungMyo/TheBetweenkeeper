@@ -1,0 +1,36 @@
+INFO steps=15 items=1 floor=1
+CHECK 0040-one PASS | floor items at start: 1
+CHECK 0485 PASS | first item not green outlined
+CHECK 0040-walk PASS | walking next to the item advances: step=1
+CHECK 0040-space PASS | Space picks into the bag, step=2
+CHECK 0041 PASS | arriving at the shelf advances: step=3
+CHECK 0042 PASS | E opens the shelf window, step=4
+INFO shelf0 slot_count=3
+CHECK 0043 PASS | dragged into the shelf cell: state=2 step=5
+CHECK 0044 PASS | cannot move with the window open=true, E closes, step=6
+CHECK 0045 PASS | all remaining picked with Space: carried=4 step=7
+INFO selected=[2, 3, 4, 5]
+CHECK 0046-store PASS | several selected items moved together: stored=4 step=8
+CHECK 0046-take PASS | two shelf items selected and taken out together: sel=[1, 2] carried=[1, 2]
+CHECK 0047 PASS | urgent request and potion taken from shelf: step=9
+CHECK 0048 PASS | potion delivered through the portal: step=10
+CHECK 0054 PASS | request completed although two items were taken out (no forced put back)
+CHECK 0049 PASS | rest lasted 30.8 s then village sale, no augment offer
+INFO all items=["1:potion_hp:state3", "2:traveler_bread:state1", "3:wooden_sword:state2", "4:iron_sword:state2", "5:iron_helmet:state2", "6:potion_hp:state2", "7:potion_hp:state2", "8:iron_helmet:state2"]
+INFO sell list=["무기 ×1", "방어구 ×1"] stock={ "traveler_bread": 1, "wooden_sword": 1, "iron_sword": 1, "iron_helmet": 2, "potion_hp": 2 } sell_list={ "무기": 1, "방어구": 1 }
+INFO live stock by category={ "음식": 1, "무기": 2, "방어구": 2, "물약": 2 }
+CHECK 0050 FAIL | stock 3/2/2 and each category listed: live={ "음식": 1, "무기": 2, "방어구": 2, "물약": 2 } list={ "무기": 1, "방어구": 1 }
+CHECK 0062-kept PASS | items owned before the sale are all kept
+INFO sale total=74 ticking=true reopened_left=75
+CHECK 0063 PASS | zero sales and time over: sale reopened=true step=11 completed=false
+CHECK 0063-nodup PASS | reopened sale: items 8 -> 8, list { "무기": 1, "방어구": 1 } -> { "무기": 1, "방어구": 1 }
+INFO took for sale id=3 carried=[2, 3]
+INFO after one sale step=11 button=시간 보내기 visible=true left=66 list=["방어구 ×1"]
+CHECK 0062 PASS | one sale then end button moves on: step 11 -> 12
+CHECK 0067-pose PASS | pose=G08
+INFO page 12 button=다음 visible=true
+INFO page 13 button=다음 visible=true
+CHECK 0051-nobutton PASS | last page (14) has no start button
+CHECK 0051 PASS | last page 1.32 s -> res://scenes/main_menu.tscn done=true pages=[12, 13, 14]
+INFO menu=["튜토리얼  ✔ 완료", "튜토리얼  ✔ 완료"]
+PROBE DONE

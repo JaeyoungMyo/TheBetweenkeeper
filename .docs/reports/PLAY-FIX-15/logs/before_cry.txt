@@ -1,0 +1,23 @@
+INFO quest active=true limit=19.0000000000001
+INFO fail1 t=0.02 pose=G05 step=8 text=요청받은 회복약을 꺼내 보자냥!
+INFO fail1 t=0.10 pose=G06 step=8 text=용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!
+INFO fail1 t=2.48 pose=G01 step=8 text=괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!
+INFO fail1 t=4.90 pose=G01 step=8 text=용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!
+CHECK 0081-fail1 FAIL | cry lines=0 held -1.00 s, praise held -1.00 s then retry guide
+CHECK steps-fail1 PASS | steps 15 -> 17, items 2 -> 2, urgent active=false
+CHECK retry1 PASS | retry after 다음: active=true limit=19.8 pose=G01 text=다시 요청이 왔다냥! 회복약을 꺼내 보자냥!
+CHECK move1 PASS | player moves during the retry
+INFO fail2 t=0.02 pose=G01 step=9 text=다시 요청이 왔다냥! 회복약을 꺼내 보자냥!
+INFO fail2 t=0.10 pose=G06 step=9 text=용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!
+INFO fail2 t=2.47 pose=G01 step=9 text=괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!
+INFO fail2 t=4.88 pose=G01 step=9 text=용사님이 쓰러졌다냥. 준비되면 다음을 눌러 보자냥!
+CHECK 0081-fail2 FAIL | cry lines=0 held -1.00 s, praise held -1.00 s then retry guide
+CHECK steps-fail2 PASS | steps 17 -> 19, items 2 -> 2, urgent active=false
+CHECK retry2 PASS | retry after 다음: active=true limit=29.8 pose=G01 text=다시 요청이 왔다냥! 회복약을 꺼내 보자냥!
+CHECK move2 PASS | player moves during the retry
+INFO early t=0.02 pose=G06 step=11 text=다시 요청이 왔다냥! 회복약을 꺼내 보자냥!
+INFO early t=1.48 pose=G01 step=11 text=괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!
+INFO early t=2.95 pose=G01 step=11 text=회복약을 클릭한 채 끌어 보자냥!
+INFO early t=3.90 pose=G01 step=11 text=다시 요청이 왔다냥! 회복약을 꺼내 보자냥!
+CHECK early-next FAIL | advancing during the cry leaves no stale line over the retry guide
+PROBE DONE
