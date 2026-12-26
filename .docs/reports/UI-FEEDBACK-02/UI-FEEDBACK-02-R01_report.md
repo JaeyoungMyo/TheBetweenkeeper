@@ -2,7 +2,7 @@
 
 - 작성일: 2026-12-26
 - 저장소: JaeyoungMyo/TheBetweenkeeper
-- 상태: **작업 브랜치 반영 · master 미병합 (대표 화면 검토 대기)**
+- 상태: 제출 당시 master 미병합. 이후 대표 승인으로 병합 (`UI-FEEDBACK-02-R01-MERGE_final_report.md`)
 
 ## 1. 기준
 
