@@ -460,12 +460,18 @@ func _build_ui() -> void:
 	add_child(sp_fx)
 	keeper = KeeperBubble.new()  # STEP-03: 뚱냥이 말풍선 (SP 연출 위 레이어)
 	keeper.name = "KeeperBubble"
-	add_child(keeper)
+	# UI-FEEDBACK-02-R01: 보자기 · 선반 창 위에서도 보이게 창보다 위 층에 둔다 (일시정지 · 증강 선택 창보다는 아래)
+	var keeper_layer := CanvasLayer.new()
+	keeper_layer.name = "KeeperLayer"
+	keeper_layer.layer = KEEPER_LAYER
+	add_child(keeper_layer)
+	keeper_layer.add_child(keeper)
 	inventory = InventoryWindow.new()
 	inventory.name = "InventoryWindow"
 	inventory.accept_check = Callable(self, "_inventory_accepts")
 	inventory.drop_handler = Callable(self, "_inventory_drop")
 	inventory.message_handler = Callable(self, "_on_inventory_reason")
+	inventory.blocked_handler = Callable(self, "_on_drop_blocked")
 	inventory.land_handler = Callable(self, "_on_spit_landed")
 	inventory.close_requested.connect(close_inventory)  # 보자기 아래 닫기 버튼 (마우스)
 	inventory.right_clicked.connect(_right_click_bag)  # 창 위 우클릭도 창 밖과 같은 닫기 (UI-09)
@@ -529,7 +535,7 @@ func show_message(text: String) -> void:
 
 
 ## 뚱냥이 말풍선 (STEP-03): 조작 안내 10종을 말풍선으로 출력한다. 실제 플레이어 (player) 머리 위 기준.
-## 보자기 개방 중에는 출력하지 않고, 같은 대사가 떠 있으면 중복 생성하지 않는다. SP 연출보다 위 레이어 (KeeperBubble.BUBBLE_Z).
+## 보자기 개방 중에는 조작 안내를 출력하지 않고 (보관 거절 · 바닥 한계 경고는 예외), 같은 대사가 떠 있으면 중복 생성하지 않는다. SP 연출보다 위 레이어 (KeeperBubble.BUBBLE_Z).
 const KEEPER_TEXT := {
 	"cooldown": "아직 준비 중이다냥!",
 	"pick_limit": "더는 못 들겠다냥!",
@@ -541,15 +547,32 @@ const KEEPER_TEXT := {
 	"empty_hand": "빈손이다냥!",
 	"scroll_effect": "뭔가 달라졌다냥!",
 	"hero_down": "앗! 용사가 쓰러졌다냥!",
+	# UI-FEEDBACK-02-R01: 바닥 물건 한계 경고 (대표 승인 문구) · 보관 거절 사유
+	"floor_overflow": "이러다 아공간이 터지겠다냥!",
+	"slot_full": "더 들어갈 자리가 없다냥!",
+	"bag_full": "보자기가 꽉 찼다냥!",
+	"cant_place": "바닥에 못 내려놨다냥!",
+	"zone_closed": "전달구역이 닫혀 있다냥!",
 }
+const KEEPER_LAYER := 3  # DungeonUi (2) 위, 증강 선택 (4) · 일시정지 (7) 아래
+const KEEPER_WARN_SEC := 2.5  # 바닥 한계 경고 표시 시간 (일반 대사는 KeeperBubble.LIFE_SEC)
 var keeper: KeeperBubble
 
 
-func keeper_say(key: String) -> void:
-	if keeper == null or player == null or inventory_open():
+## in_window: 창이 열려 있어도 출력한다 (보관 거절 · 바닥 한계 경고)
+func keeper_say(key: String, in_window := false) -> void:
+	if keeper == null or player == null or (inventory_open() and not in_window):
 		return
 	var a := _keeper_anchor()
 	keeper.say(KEEPER_TEXT[key], a[0], a[1])
+
+
+## 바닥 물건 한계 경고: 다른 대사에 밀려 사라지지 않는다 (우선순위 1)
+func keeper_warn() -> void:
+	if keeper == null or player == null:
+		return
+	var a := _keeper_anchor()
+	keeper.say(KEEPER_TEXT["floor_overflow"], a[0], a[1], 1, KEEPER_WARN_SEC)
 
 
 func keeper_clear() -> void:
@@ -557,13 +580,10 @@ func keeper_clear() -> void:
 		keeper.clear()
 
 
-## 뚱냥이 (player) 의 화면 위치를 이 방의 좌표로 바꾼다. [머리 최상단 기준점, 발밑 y]
+## 뚱냥이 (player) 의 화면 위치. [머리 최상단 기준점, 발밑 y]
 func _keeper_anchor() -> Array:
 	var screen := player.get_global_transform_with_canvas().origin
-	var inv := get_global_transform_with_canvas().affine_inverse()
-	var head := inv * Vector2(screen.x, screen.y - 58.0)
-	var feet := inv * Vector2(screen.x, screen.y + 3.0)
-	return [head, feet.y]
+	return [Vector2(screen.x, screen.y - 58.0), screen.y + 3.0]  # 말풍선 층은 화면 좌표 그대로다
 
 
 func _keeper_tick() -> void:
@@ -1264,7 +1284,8 @@ func inventory_open() -> bool:
 ## allow_o06: E · 선반 클릭은 O06 원격 대상을 연다. 우클릭 (보자기) 은 열지 않는다
 func open_inventory(allow_o06 := true) -> void:
 	sp_fx.clear()  # 보자기 개방 즉시: 재생 중인 SP 연출 · 대기 합산 · Tween 을 모두 정리한다 (개방 중 연출 없음)
-	keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거 (개방 중 출력 금지)
+	if keeper != null and keeper.current_priority == 0:
+		keeper_clear()  # STEP-03: 개방 즉시 말풍선도 제거. 바닥 한계 경고는 남긴다 (UI-FEEDBACK-02-R01)
 	# P04: 모드는 창을 보이게 하기 전에 고른다. 보인 뒤에 고르면 이전 선반창의 모드가 남아 한 프레임 보자기로 잘못 열린다
 	var mode := _pick_open_mode(allow_o06)
 	inventory.visible = true
@@ -1404,6 +1425,7 @@ func _inventory_accepts(target: String, data: Dictionary) -> bool:
 func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 	_transfer_counts.clear()
 	_delivered_count = 0
+	_drop_far = false
 	var ids: Array = data["ids"]
 	var moved := 0
 	var reason := "내려놓지 못한 아이템이 있어요"
@@ -1425,6 +1447,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			var item: ItemInstance = ItemManager.items[id]
 			if from == "bag":
 				if not _store_ok(item, shelf):
+					_drop_far = true
 					continue
 				var dest := shelf
 				var dest_k := k
@@ -1451,6 +1474,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 			elif item.slot_index == k:
 				moved += 1  # 이미 그 칸에 있다
 			elif not _take_ok(shelf, item):
+				_drop_far = true
 				continue
 			elif ItemManager.move_stored(item, shelf.state, k).get("ok", false):  # 칸 → 칸 (INV-21)
 				moved += 1
@@ -1486,6 +1510,7 @@ func _inventory_drop(target: String, data: Dictionary) -> Dictionary:
 		reason = "보자기가 가득 찼어요"
 		for id in ids:
 			var item: ItemInstance = ItemManager.items[id]
+			_drop_far = _drop_far or (item.state == ItemInstance.State.STORED and not _take_ok(shelf, item))
 			if item.state == ItemInstance.State.STORED and _take_ok(shelf, item) and (_v22_express(item, shelf) or ItemManager.take_out(item, shelf.state)):  # D06 이 먼저, 아니면 보자기로
 				moved += 1
 		if moved > 0:
@@ -2212,15 +2237,53 @@ func _on_store_rejected(_facility_id: String, _text: String) -> void:
 	pass
 
 
-## 보자기 · 선반 · 전달구역에서 놓기가 못 끝났을 때 나오는 사유 (drop 반환값의 reason 은 그대로 두고, 안내만 막는다)
+## 보자기 · 선반 · 전달구역에서 놓기가 못 끝났을 때의 사유 → 뚱냥이 대사 (UI-FEEDBACK-02-R01)
 ## R01 칸 가득 참 · R02 보자기 가득 참 · R03 내려놓지 못함 · R04 전달구역 닫힘
-const SUPPRESSED_DROP_REASONS := ["칸이 가득 찼어요", "보자기가 가득 찼어요", "내려놓지 못한 아이템이 있어요", "전달구역이 닫혀 있어요"]
+const DROP_REASON_KEYS := {"칸이 가득 찼어요": "slot_full", "보자기가 가득 찼어요": "bag_full", "내려놓지 못한 아이템이 있어요": "cant_place", "전달구역이 닫혀 있어요": "zone_closed"}
+var _drop_far := false  # 이번 놓기에서 거리가 모자라 건너뛴 물건이 있었는지
 
 
 func _on_inventory_reason(text: String) -> void:
-	if text in SUPPRESSED_DROP_REASONS:
+	if not DROP_REASON_KEYS.has(text):
+		show_message(text)
 		return
-	show_message(text)
+	keeper_say("too_far" if _drop_far else str(DROP_REASON_KEYS[text]), true)
+	_drop_far = false
+
+
+## 놓을 수 없는 자리에 놓으려 한 경우 (빨간 칸 등): 판정은 _inventory_accepts 그대로, 이유만 말한다
+func _on_drop_blocked(target: String, data: Dictionary) -> void:
+	var key := _drop_blocked_key(target, data)
+	if key != "":
+		keeper_say(key, true)
+
+
+func _drop_blocked_key(target: String, data: Dictionary) -> String:
+	var from := str(data.get("from", "")).get_slice(":", 0)
+	var ids: Array = data.get("ids", [])
+	if ids.is_empty() or _inventory_accepts(target, data):
+		return ""
+	if target.begins_with("shelf:") and inventory.mode == InventoryMode.Mode.SHELF and shelf != null:
+		var k := int(target.get_slice(":", 1))
+		if k >= shelf.state.slot_count:
+			return ""
+		var full: bool = shelf.state.slot_items[k].size() >= shelf.state.slot_limit
+		if from == "bag":
+			if not ids.any(func(id: int) -> bool: return _store_ok(ItemManager.items[id], shelf)):
+				return "too_far"
+			return "slot_full" if full else ""
+		if from == "shelf" and full and ids.any(func(id: int) -> bool: return ItemManager.items[id].slot_index != k):
+			return "slot_full"
+	elif target == "zone" and from == "bag" and inventory.mode == InventoryMode.Mode.ZONE:
+		if zone_open_check.is_valid() and not zone_open_check.call():
+			return "zone_closed"
+	elif target == "bag" and from == "zone" and inventory.mode == InventoryMode.Mode.ZONE:
+		return "" if ItemManager.has_room() else "bag_full"
+	elif target == "bag" and from == "shelf" and inventory.mode == InventoryMode.Mode.SHELF:
+		if not ids.any(func(id: int) -> bool: return _take_ok(shelf, ItemManager.items[id])):
+			return "too_far"
+		return "" if ItemManager.has_room() else "bag_full"
+	return ""
 
 
 func _on_state_changed(id: int, _state: int) -> void:
