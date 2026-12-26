@@ -613,7 +613,7 @@ func test_all_epics_pick_effects_c06_m06() -> void:
 	_teardown()
 	_epics()
 	ItemManager.bag_size = 12
-	room.player.position = Vector2(200, 300)
+	room.player.position = Vector2(200, 240)  # y=300 은 증강 HUD 낙하 금지 영역 (0.46.0). 물건이 옮겨지지 않는 자리에서 걷는다
 	var behind := _spawn(ORE, Vector2(0, 0))
 	await _walk(48)
 	expect(behind.state == ItemInstance.State.INCOMING, "precondition: left behind on the path")

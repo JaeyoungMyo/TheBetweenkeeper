@@ -71,3 +71,47 @@ func test_c07_guide_plays_and_switching_between_gif_guides_restarts() -> void:
 	expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "closing stops C07")
 	panel.queue_free()
 	MetaService.codex_augments = saved
+
+
+func test_switching_from_gif_guides_to_o01_static_image_leaves_no_animation() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved: Array = MetaService.codex_augments.duplicate()
+	MetaService.codex_augments = ["C06", "C07", "O01"]
+	var panel: Control = load("res://scripts/ui/codex_panel.gd").new()
+	tree.root.add_child(panel)
+	panel.open_at(3, 0)
+	var o01 := _index_of(panel, "O01")
+	for gif_id in ["C06", "C07"]:
+		panel._select(_index_of(panel, gif_id))
+		panel._next_aug_frame()
+		panel._select(o01)
+		expect(panel._aug_timer.is_stopped() and panel._aug_frames.is_empty(), "%s animation stops on O01" % gif_id)
+		expect(panel._aug_image.texture.resource_path.ends_with("guide/o01.png"), "O01 static image replaces the %s frame" % gif_id)
+	await tree.create_timer(0.45).timeout
+	expect(panel._aug_image.texture.resource_path.ends_with("guide/o01.png"), "no leftover timer changes the O01 image")
+	panel.queue_free()
+	MetaService.codex_augments = saved
+
+
+func test_o02_gif_plays_and_hands_over_to_c07_and_o01() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved: Array = MetaService.codex_augments.duplicate()
+	MetaService.codex_augments = ["C07", "O01", "O02"]
+	var panel: Control = load("res://scripts/ui/codex_panel.gd").new()
+	tree.root.add_child(panel)
+	panel.open_at(3, 0)
+	panel._select(_index_of(panel, "O02"))
+	expect(panel._aug_frames.size() == 6 and is_equal_approx(panel._aug_timer.wait_time, 0.32), "O02 loads six frames at 320ms")
+	var order: Array = []
+	for i in 6:
+		panel._next_aug_frame()
+		order.append(panel._aug_frames.find(panel._aug_image.texture))
+	expect(order == [1, 2, 3, 4, 5, 0], "O02 frames advance in order and loop: %s" % str(order))
+	panel._select(_index_of(panel, "C07"))
+	expect(panel._aug_frame == 0 and panel._aug_frames[0].resource_path.ends_with("c07/f00.png"), "switching to C07 restarts with C07 frames")
+	panel._select(_index_of(panel, "O02"))
+	expect(panel._aug_frame == 0 and panel._aug_frames[0].resource_path.ends_with("o02/f00.png"), "reentry restarts O02 from the first frame")
+	panel._select(_index_of(panel, "O01"))
+	expect(panel._aug_timer.is_stopped() and panel._aug_image.texture.resource_path.ends_with("guide/o01.png"), "static O01 stops the O02 animation")
+	panel.queue_free()
+	MetaService.codex_augments = saved

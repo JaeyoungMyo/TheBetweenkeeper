@@ -746,7 +746,7 @@ func test_bag_grows_for_temporary_capacity() -> void:
 	room.free()
 
 
-## 자동 전달 안내는 긴급 요청 자리 (x 1048 ~) 와 선반창을 가리지 않는다
+## 자동 전달 안내는 선반창 · 보자기 · 증강 HUD · 스킬 칸을 가리지 않는다 (R01 I-01: 오른쪽 열 아래. 긴급 요청 패널과의 비겹침은 test_augment_hud)
 func test_transfer_notice_stays_clear_of_the_request_overlay() -> void:
 	var room = _room()
 	await _frames(3)
@@ -755,7 +755,9 @@ func test_transfer_notice_stays_clear_of_the_request_overlay() -> void:
 	win.show_notice("자동 전달 +2\n선반 1로 전송 +12\n선반 6으로 전송 +12")
 	await _frames(2)
 	var r: Rect2 = win.get_node("TransferNotice").get_global_rect()
-	expect(r.end.x < InventoryWindow.SHELF_RECT.position.x and r.end.y <= InventoryWindow.SHELF_RECT.end.y, "notice under the bag, left of the shelf: %s" % r)
+	var bag_tall := Rect2(InventoryWindow.PANEL_RECT.position, Vector2(InventoryWindow.PANEL_RECT.size.x, InventoryWindow.PANEL_TALL))
+	expect(r.position.x > InventoryWindow.SHELF_RECT.end.x and r.end.x <= 1280.0 and r.end.y <= 464.0 and r.position.y >= InventoryWindow.SHELF_RECT.position.y, "notice in the right column, above the skill slots: %s" % r)
+	expect(not r.intersects(bag_tall) and not r.intersects(Rect2(40, 458, 392, 52)), "clear of the tall bag and the augment HUD: %s" % r)
 	room.free()
 
 

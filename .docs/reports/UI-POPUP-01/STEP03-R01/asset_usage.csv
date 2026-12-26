@@ -1,0 +1,17 @@
+﻿경로,구분,사용처,원본 변경
+assets/art/ui/popup/buttons/danger_disabled.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/danger_focus.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/danger_normal.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/danger_pressed.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/primary_disabled.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/primary_focus.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/primary_normal.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/primary_pressed.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/secondary_disabled.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/secondary_focus.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/secondary_normal.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/buttons/secondary_pressed.png,R01 승인 신규 (첨부 그대로),팝업 버튼 (PopupStyle 전용),없음
+assets/art/ui/popup/parchment_9slice.png,기존,본문 (STEP03 파생),없음
+assets/art/environment/floor/room/floor_b02_wood.png,기존,바깥 틀,없음
+assets/art/ui/skill/panels/title.png,기존,일반 제목판,없음
+assets/art/ui/skill/panels/category.png,기존,경고 제목판,없음

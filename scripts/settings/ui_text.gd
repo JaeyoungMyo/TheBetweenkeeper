@@ -14,6 +14,11 @@ const EN := {
 	"취소": "Cancel",
 	"판 파일을 지우지 못해 새 게임을 시작할 수 없어요. 저장 공간을 확인해 주세요": "Could not clear the run files, so a New Game cannot start. Check your storage.",
 	"새 게임 시작": "Start New Game",
+	# UI-POPUP-01-STEP03-R02: 팝업 제목
+	"정산 실패": "Settlement Failed",
+	"저장 실패": "Save Failed",
+	"결말 확인 실패": "Ending Check Failed",
+	"새 게임 시작 불가": "Cannot Start New Game",
 	"정산을 저장하지 못했어요. 판은 보존되었습니다": "Settlement failed to save. The run is kept.",
 	# 메인 메뉴
 	"새 게임": "New Game",

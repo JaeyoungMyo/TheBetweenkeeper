@@ -1,0 +1,109 @@
+﻿에셋 ID,구성 요소,원본 저장소 경로,현재 사용 화면 · 코드,원본 해상도,색 모드,알파 · 투명,기존 표시 크기 (논리 1280x720 기준),9-슬라이스 · 실제 마진,가로 · 세로 확장,색상 변형,팝업 재사용 용도,적합성,제한 사항,제출 파일
+PNL-01,양피지 본문,assets/art/illustrations/prologue/cut_02.png,프롤로그 · prologue_player.gd,1672x941,RGB,없음,"화면 전체. 글 영역 data 값 [0.29,0.06,0.42,0.9] = 약 485,56 / 702x847 (원본 px)",없음 (한 장 그림),잘라 쓰면 세로·가로 늘림 가능성 있음 (가장자리 장식 때문에 시험 필요),modulate 로 어둡게만,양피지 본문 영역,조건부,배경이 그려진 불투명 RGB. 쓰려면 양피지 부분을 잘라내야 함 (파생본 제작 = 승인 필요),assets/art/illustrations/prologue/cut_02.png
+PNL-02,양피지 본문,assets/art/ui/skill/panels/background.png,스킬 창 · skill_panel.gd,1536x864,RGBA,채널만 있음 (전부 불투명),1280x720 (스킬 창 전체),없음,불가 (펼친 책 한 장),-,양피지 질감 참고 · 오른쪽 면 잘라 쓰기,조건부,책 가운데 접힘·책갈피·깃펜이 함께 그려짐,assets/art/ui/skill/panels/background.png
+PNL-03,패널 프레임,assets/art/ui/tutorial/dialogue_panel.png,튜토리얼 · 관리인 말풍선 · tutorial_storage.gd / keeper_bubble.gd,318x168,RGBA,있음 (투명 화소 있음),"튜토리얼 318폭·1024x136, 말풍선 가변","있음: 사방 16 (tutorial_storage.gd, keeper_bubble.gd NINE_MARGIN)",가로·세로 가능 (검증된 사용),어둡게·밝게. 보라→양피지색 변환은 modulate 로 불가,공통 패널 (어두운 바탕 + 얇은 금테),적합 (기술),남색 바탕이라 DEC-01 양피지·목재 톤과 다름,assets/art/ui/tutorial/dialogue_panel.png
+PNL-04,보조 띠,assets/art/ui/augment/common/keys.png,증강 선택창 · growth_ui.gd,1280x88,RGBA,있음 (투명 화소 있음),640x44,없음 (코드),가로 9-슬라이스 가능성,modulate 색조,키 안내 띠,조건부,높이가 낮음,assets/art/ui/augment/common/keys.png
+TTL-01,제목판,assets/art/ui/skill/panels/title.png,스킬 창 · skill_panel.gd,380x81,RGBA,있음 (투명 화소 있음),380x81,없음 (TextureRect 늘림),가로 9-슬라이스 가능 (양끝 금장식 고정 필요),modulate 로 주황·적색 계열,일반 확인창 제목판 (양피지색+금),적합,원본 가장자리가 사각으로 잘린 형태. 작은 해상도,assets/art/ui/skill/panels/title.png
+TTL-02,제목판 (경고 후보),assets/art/ui/skill/panels/category.png,스킬 창 · skill_panel.gd,214x42,RGBA,있음 (투명 화소 있음),190x38,없음,가로 9-슬라이스 가능,와인색 그대로 경고용,중요 경고 제목판,적합,"원본 214x42, 3배 이상 키우면 흐려짐",assets/art/ui/skill/panels/category.png
+TTL-03,제목판,assets/art/ui/tutorial/goal_plate.png,튜토리얼 · 관리인 말풍선 · tutorial_storage.gd / keeper_bubble.gd,410x50,RGBA,있음 (투명 화소 있음),410x50,있음: NinePatchRect 사방 16,가로·세로 가능,어둡게·밝게,간단한 제목판,적합 (기술),남색. 장식 거의 없음,assets/art/ui/tutorial/goal_plate.png
+TTL-04,제목 장식,assets/art/ui/augment/common/title.png,증강 선택창 · growth_ui.gd,960x180,RGBA,있음 (투명 화소 있음),480x90,없음,늘림 비권장 (중앙 보석 장식),modulate 색조,패널 상단 금테 장식 (크기만 변형),조건부,증강창 고유 인상. 보라 리본,assets/art/ui/augment/common/title.png
+TTL-05,제목판 (목재),assets/art/ui/dungeon_bar/bar_01.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),"원본 1004x125, 안쪽 227,50 / 555x53",없음,가로 9-슬라이스 가능성 (울타리 장식 양끝 고정),modulate,목재 제목판,조건부,풀·울타리 장식이 던전 1 테마. 현재 정상 플레이에서는 거의 안 보임,assets/art/ui/dungeon_bar/bar_01.png
+BTN-01,확인 버튼,assets/art/ui/menu_button/normal.png,설정 · 튜토리얼 버튼 · ui_style.gd,280x48,RGBA,있음 (투명 화소 있음),"설정 188x58, 282x58 등",있음: 좌우 22 · 상하 12 (ui_style.gd),가로·세로 가능 (검증된 사용),보라 고정. modulate 로 어둡게,확인·취소 버튼,적합,원본 280x48,assets/art/ui/menu_button/normal.png
+BTN-02,포커스,assets/art/ui/menu_button/focus.png,설정 · 튜토리얼 버튼 · ui_style.gd,280x48,RGBA,있음 (투명 화소 있음),BTN-01 과 같음,있음: 22 / 12,가능,-,포커스·hover·pressed,적합,-,assets/art/ui/menu_button/focus.png
+BTN-03,비활성,assets/art/ui/menu_button/disabled.png,설정 · 튜토리얼 버튼 · ui_style.gd,280x48,RGBA,있음 (투명 화소 있음),BTN-01 과 같음,있음: 22 / 12,가능,-,비활성,적합,-,assets/art/ui/menu_button/disabled.png
+BTN-04,취소 버튼 (양피지),assets/art/ui/main_menu/buttons/normal.png,메인 메뉴 · main_menu.gd / main_menu_row.gd,512x92,RGBA,있음 (투명 화소 있음),276x48,없음 (TextureRect 늘림),가로 9-슬라이스 가능 (뾰족한 양끝·못 장식 고정),modulate 색조,양피지 버튼 (일반·취소),적합,원본 512x92. 작은 폭에서는 끝 장식 비율 확인,assets/art/ui/main_menu/buttons/normal.png
+BTN-05,포커스 (양피지 세트),assets/art/ui/main_menu/buttons/focus.png,메인 메뉴 · main_menu.gd / main_menu_row.gd,512x92,RGBA,있음 (투명 화소 있음),276x48 (1.03배),없음,BTN-04 와 같음,-,양피지 세트의 포커스,적합,진분홍,assets/art/ui/main_menu/buttons/focus.png
+BTN-06,눌림,assets/art/ui/main_menu/buttons/pressed.png,메인 메뉴 · main_menu.gd / main_menu_row.gd,512x92,RGBA,있음 (투명 화소 있음),276x48,없음,BTN-04 와 같음,-,눌림,적합,-,assets/art/ui/main_menu/buttons/pressed.png
+BTN-07,비활성,assets/art/ui/main_menu/buttons/disabled.png,메인 메뉴 · main_menu.gd / main_menu_row.gd,512x92,RGBA,있음 (투명 화소 있음),276x48,없음,BTN-04 와 같음,-,비활성,적합,-,assets/art/ui/main_menu/buttons/disabled.png
+BTN-08,경고 버튼,assets/art/ui/skill/buttons/action.png,스킬 창 · skill_panel.gd,364x56,RGBA,있음 (투명 화소 있음),"200x46, 364x56","없음 (StyleBoxTexture 전체 늘림, 내용 여백 14)",9-슬라이스 가능 (마진 지정 필요),와인색 그대로 경고용,중요 경고의 확정 버튼,적합,포커스 그림이 따로 없음 (코드 효과),assets/art/ui/skill/buttons/action.png
+BTN-09,경고 비활성,assets/art/ui/skill/buttons/disabled.png,스킬 창 · skill_panel.gd,364x56,RGBA,있음 (투명 화소 있음),364x56,없음,BTN-08 과 같음,-,경고 버튼 비활성,적합,-,assets/art/ui/skill/buttons/disabled.png
+BTN-10,보조 버튼,assets/art/ui/skill/buttons/back.png,스킬 창 · skill_panel.gd,228x50,RGBA,있음 (투명 화소 있음),228x50,없음,가능,어둡게,취소(어두운) 버튼,조건부,가장자리가 거침,assets/art/ui/skill/buttons/back.png
+BTN-11,버튼 (금테),assets/art/ui/augment/common/reroll.png,증강 선택창 · growth_ui.gd,608x156,RGBA,있음 (투명 화소 있음),304x72,없음,늘림 비권장 (보석 장식),modulate 색조,강조 버튼 (크기 변형),조건부,증강창 고유,assets/art/ui/augment/common/reroll.png
+BTN-12,버튼 (금테),assets/art/ui/augment/common/skip.png,증강 선택창 · growth_ui.gd,432x136,RGBA,있음 (투명 화소 있음),216x60,없음,늘림 비권장,modulate 색조,취소 버튼 (크기 변형),조건부,증강창 고유,assets/art/ui/augment/common/skip.png
+DEC-01,장식 보석,assets/art/ui/skill/states/filled.png,스킬 창 · skill_panel.gd,42x42,RGBA,있음 (투명 화소 있음),스킬 노드 표시,없음,정수배 권장,modulate,패널 모서리·제목 양옆,조건부,42x42 픽셀 아트,assets/art/ui/skill/states/filled.png
+DEC-02,장식 보석 (빈),assets/art/ui/skill/states/empty.png,스킬 창 · skill_panel.gd,42x42,RGBA,있음 (투명 화소 있음),스킬 노드 표시,없음,정수배 권장,modulate,장식,조건부,42x42,assets/art/ui/skill/states/empty.png
+DEC-03,말풍선 꼬리,assets/art/ui/tutorial/dialogue_tail.png,튜토리얼 · 관리인 말풍선 · tutorial_storage.gd / keeper_bubble.gd,50x22,RGBA,있음 (투명 화소 있음),50x22,없음,불필요,PNL-03 과 같이,관리인 말풍선형 확인창,참고,팝업 틀에는 필요 없음,assets/art/ui/tutorial/dialogue_tail.png
+DEC-04,목재 틀,assets/art/environment/shelf/sprites/shelf_body_master.png,창고 선반 · storage_facility.gd,912x817,RGBA,있음 (투명 화소 있음),창고 선반 (축소 표시),없음,바깥 테두리만 9-슬라이스 하려면 가공 필요,modulate,목재 외곽 틀 후보,낮음,칸막이·선반이 함께 그려짐,assets/art/environment/shelf/sprites/shelf_body_master.png
+DEC-05,목재 무늬,assets/art/environment/floor/room/floor_b02_wood.png,창고 바닥,288x192,RGBA,채널만 있음 (전부 불투명),창고 바닥 타일,타일,타일 반복 가능,modulate 로 어둡게,패널 뒤 목재 바탕,조건부,장식 테두리 없음,assets/art/environment/floor/room/floor_b02_wood.png
+ETC-001,후보 아님 (전체 조사 목록),assets/art/ui/augment/common/refresh.png,증강 선택창 · growth_ui.gd,64x64,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-002,후보 아님 (전체 조사 목록),assets/art/ui/augment/common/sp.png,증강 선택창 · growth_ui.gd,400x136,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-003,후보 아님 (전체 조사 목록),assets/art/ui/augment/epic.png,증강 카드 · augment_offer_card.gd,576x896,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-004,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c01.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-005,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c02.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-006,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c03.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-007,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c04.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-008,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c05.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-009,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,채널만 있음 (전부 불투명),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-010,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f00.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,채널만 있음 (전부 불투명),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-011,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f01.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-012,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f02.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-013,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f03.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-014,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f04.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-015,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c06/f05.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-016,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,채널만 있음 (전부 불투명),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-017,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f00.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,채널만 있음 (전부 불투명),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-018,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f01.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-019,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f02.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-020,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f03.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-021,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f04.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-022,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/c07/f05.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-023,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m01.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-024,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m02.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-025,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m03.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-026,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m04.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-027,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m05.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-028,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m06.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-029,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/m07.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-030,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o01.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-031,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-032,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f00.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-033,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f01.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-034,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f02.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-035,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f03.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-036,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f04.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-037,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o02/f05.png,도감 증강 상세 · codex_panel.gd,448x252,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-038,후보 아님 (전체 조사 목록),assets/art/ui/augment/guide/o03.png,도감 증강 상세 · codex_panel.gd,448x252,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-039,후보 아님 (전체 조사 목록),assets/art/ui/augment/normal.png,증강 카드 · augment_offer_card.gd,576x896,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-040,후보 아님 (전체 조사 목록),assets/art/ui/augment/rare.png,증강 카드 · augment_offer_card.gd,576x896,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-041,후보 아님 (전체 조사 목록),assets/art/ui/codex/epi.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-042,후보 아님 (전체 조사 목록),assets/art/ui/codex/f01.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-043,후보 아님 (전체 조사 목록),assets/art/ui/codex/f02.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-044,후보 아님 (전체 조사 목록),assets/art/ui/codex/f03.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-045,후보 아님 (전체 조사 목록),assets/art/ui/codex/f04.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-046,후보 아님 (전체 조사 목록),assets/art/ui/codex/f05.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-047,후보 아님 (전체 조사 목록),assets/art/ui/codex/g00.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-048,후보 아님 (전체 조사 목록),assets/art/ui/codex/h01.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-049,후보 아님 (전체 조사 목록),assets/art/ui/codex/h02.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-050,후보 아님 (전체 조사 목록),assets/art/ui/codex/h03.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-051,후보 아님 (전체 조사 목록),assets/art/ui/codex/h04.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-052,후보 아님 (전체 조사 목록),assets/art/ui/codex/h05.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-053,후보 아님 (전체 조사 목록),assets/art/ui/codex/n00.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-054,후보 아님 (전체 조사 목록),assets/art/ui/codex/pro.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-055,후보 아님 (전체 조사 목록),assets/art/ui/codex/t00.png,도감 엔딩 칸 · codex_panel.gd,256x256,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-056,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_02.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-057,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_03.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-058,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_04.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-059,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_05.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-060,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_06.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-061,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_07.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-062,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_08.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-063,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_09.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-064,후보 아님 (전체 조사 목록),assets/art/ui/dungeon_bar/bar_10.png,던전 진행 바 · dungeon_progress_bar.gd,1004x125,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-065,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/background/main_bg.png,메인 메뉴 · main_menu.gd,1280x720,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-066,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/collection.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-067,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/continue.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-068,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/exit.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-069,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/new_game.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-070,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/settings.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-071,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/skill.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-072,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/items/tutorial.png,메인 메뉴 소품 · main_menu.gd,160x80,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-073,후보 아님 (전체 조사 목록),assets/art/ui/main_menu/logo/logo_ko.png,메인 메뉴 로고 · main_menu.gd,592x198,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-074,후보 아님 (전체 조사 목록),assets/art/ui/settings/dirty_dot.png,설정 · settings_panel.gd,16x16,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-075,후보 아님 (전체 조사 목록),assets/art/ui/settings/slider_grabber.png,설정 · settings_panel.gd,32x33,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-076,후보 아님 (전체 조사 목록),assets/art/ui/settings/slider_grabber_focus.png,설정 · settings_panel.gd,35x36,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-077,후보 아님 (전체 조사 목록),assets/art/ui/skill/states/available.png,스킬 창 · skill_panel.gd,128x128,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-078,후보 아님 (전체 조사 목록),assets/art/ui/skill/states/learned.png,스킬 창 · skill_panel.gd,128x128,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-079,후보 아님 (전체 조사 목록),assets/art/ui/skill/states/locked.png,스킬 창 · skill_panel.gd,128x128,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-080,후보 아님 (전체 조사 목록),assets/art/ui/skill/tree/skill_tree_background.png,스킬 창 · skill_panel.gd,2048x2048,RGB,없음,-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-081,후보 아님 (전체 조사 목록),assets/art/ui/skill/tree/skill_tree_magic_circle.png,스킬 창 · skill_panel.gd,1254x1254,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,
+ETC-082,후보 아님 (전체 조사 목록),assets/art/ui/skill/tree/skill_tree_root_texture.png,스킬 창 · skill_panel.gd,1024x64,RGBA,있음 (투명 화소 있음),-,-,-,-,-,후보 아님,팝업 틀·버튼 용도가 아닌 전용 그림,

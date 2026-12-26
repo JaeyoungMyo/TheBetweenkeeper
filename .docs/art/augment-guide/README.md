@@ -59,7 +59,14 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - C05 일괄 하역: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - C06 직송 계약: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE). 이전 시제품 (`claude/c06-guide-prototype`) 과 별개의 승인 콘텐츠다.
 - C07 아공간 하역장: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- 나머지 28종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
+- O01 분류의 미학: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O02 진열 완료: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O03 정리의 리듬: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O04 전용 보관함: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O05 정리의 정석: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O06 완벽한 진열: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- O07 연결된 선반: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
+- 나머지 21종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
 ## 6. 갱신 방법

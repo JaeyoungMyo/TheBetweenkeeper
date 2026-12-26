@@ -257,9 +257,9 @@ func _open_pending_choice_dialog(true_ending: bool) -> void:
 		_pending_dialog.cancelled.connect(func() -> void: _rows[1].call_deferred("grab_focus"))
 	var t: Dictionary = EndingCodex.texts()["true_ending"]
 	if true_ending:
-		_pending_dialog.open(tr(str(t["pending_body"])), tr(str(t["pending_title"])), tr(str(t["continue"])))
+		_pending_dialog.open(tr(str(t["pending_body"])), tr(str(t["pending_title"])), tr(str(t["continue"])), false)
 	else:
-		_pending_dialog.open(tr("아직 정산하지 않은 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 확인하기"))
+		_pending_dialog.open(tr("아직 정산하지 않은 결말이 있습니다.\n결말을 확인한 후 새로운 모험을 시작할 수 있습니다."), tr("아직 끝나지 않은 모험"), tr("결말 확인하기"), false)
 
 
 func _open_new_game_confirm() -> void:
