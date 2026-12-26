@@ -137,5 +137,22 @@
     "usage_tip": "자주 들어오는 물건을 선반에 미리 하나씩 보관해 두세요!",
     "warning": "직접 보관할 때만 적용되며, 꺼내기 거리는 늘지 않습니다.",
     "image": "res://assets/art/ui/augment/guide/o01.png"
+  },
+  "O02": {
+    "locale": "ko",
+    "guide_type": "GIF",
+    "effect_desc": "선반을 가득 채우면 다음 줍기에서 최대 2개 추가 획득",
+    "usage_tip": "선반에 빈자리가 하나만 남았다면 우선 채워 보세요!",
+    "warning": "",
+    "image": "res://assets/art/ui/augment/guide/o02.png",
+    "frames": [
+      "res://assets/art/ui/augment/guide/o02/f00.png",
+      "res://assets/art/ui/augment/guide/o02/f01.png",
+      "res://assets/art/ui/augment/guide/o02/f02.png",
+      "res://assets/art/ui/augment/guide/o02/f03.png",
+      "res://assets/art/ui/augment/guide/o02/f04.png",
+      "res://assets/art/ui/augment/guide/o02/f05.png"
+    ],
+    "frame_ms": 320
   }
 }
