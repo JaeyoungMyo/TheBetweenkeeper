@@ -159,6 +159,25 @@ var _walk_t := 0.0
 var _victory_left := 0.0
 var _defeat_left := 0.0
 
+## UI-FEEDBACK-02 STEP03: 용사 영역 안 알림. 보스 · 중간 보스 는 그 캐릭터 머리 위, 용사 쓰러짐은 용사 머리 위, 던전 시작은 하단 중앙.
+## 상단 중앙 알림을 대신한다. 이벤트 1회당 SAY_SEC 초 (앞뒤 SAY_FADE 초 페이드) 보이고 사라진다. 조작 · 게임 진행에는 관여하지 않는다.
+enum Anchor { NONE = -1, HERO, ENEMY, CENTER }
+const SAY_SEC := 2.0
+const SAY_FADE := 0.25
+const SAY_RISE := 6.0  # 등장 시 아래에서 위로 올라오는 거리 (px)
+const SAY_FONT_SIZE := 22  # 기본 크기 (중간 보스 · 용사 쓰러짐)
+const SAY_BOSS_FONT_SIZE := 26  # STEP04: 보스 등장
+const SAY_DUNGEON_FONT_SIZE := 28  # STEP04: 던전 시작
+const SAY_BOSS_COLOR := Color("#FF5555")  # STEP04: 보스 등장 (붉은색)
+const SAY_MIDBOSS_COLOR := Color("#FFB057")  # STEP04: 중간 보스 등장 (주황색)
+const SAY_MARGIN := 6.0  # 용사 영역 가장자리 여백
+const SAY_ENEMY_INSET := 100.0  # 적이 화면 오른쪽 끝에서 이만큼 안으로 들어온 뒤 문구를 띄운다 (등장 이동 중 가장자리에 붙지 않게)
+var _head_rows: Dictionary = {}  # 텍스처 → 실제로 그려진 첫 줄 (px). 여백이 있는 그림도 머리 바로 위에 붙인다
+var _say: Label
+var _say_anchor: int = Anchor.NONE
+var _say_left := 0.0
+var _say_hold := false  # 이벤트 신호 직후 한 번은 무대가 아직 이전 전투 상태라서 건너뛴다
+
 
 func _init() -> void:
 	name = "hero-stage"
@@ -229,6 +248,7 @@ func reset() -> void:
 ## snap: dungeon (번호), state (DungeonFlow.State), running, village (방문 중), selling (판매 중), tutorial,
 ## battle_index, battle_total, quest (긴급 요청 중), frozen (시간 정지 등), sleep_left, sleep_total
 func advance(snap: Dictionary, delta: float) -> void:
+	_tick_say(delta)
 	var no := int(snap["dungeon"])
 	var state: int = snap["state"]
 	if no != _dungeon:
@@ -435,6 +455,87 @@ func _apply() -> void:
 		_enemy.scale = Vector2.ONE * float(e["scale"])
 		_enemy.position = enemy_at - Vector2(0, float(e.get("lift", 0.0)))
 		_enemy.self_modulate = tint
+
+
+## 용사 영역 안에 문구를 띄운다. 새 문구는 이전 문구를 바꿔 쓴다. 대상이 보이는 동안만 2초를 센다
+func say(anchor: int, text: String, color: Color, font_size := SAY_FONT_SIZE) -> void:
+	if _say == null:
+		_say = Label.new()
+		_say.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_say.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+		_say.add_theme_constant_override("outline_size", 6)
+		if FontService.bold != null:
+			_say.add_theme_font_override("font", FontService.bold)
+		_say.visible = false
+		add_child(_say)
+	_say.text = text
+	_say.add_theme_color_override("font_color", color)
+	_say.add_theme_font_size_override("font_size", font_size)  # 라벨을 다시 쓰므로 매번 지정한다
+	_say.reset_size()
+	_say_anchor = anchor
+	_say_left = SAY_SEC
+	_say_hold = true
+	_say.modulate.a = 0.0
+	_say.visible = false
+
+
+func _tick_say(delta: float) -> void:
+	if _say == null or _say_anchor == Anchor.NONE:
+		return
+	if _say_hold:
+		_say_hold = false
+		return
+	var target_ok := true
+	if _say_anchor == Anchor.HERO:
+		target_ok = _hero.visible
+	elif _say_anchor == Anchor.ENEMY:
+		# 앞 전투의 승리 점멸 (사라지는 적) 에 붙지 않게, 새 전투의 적이 화면 안에 들어온 뒤에 띄운다
+		target_ok = _battle != 0 and _victory_left <= 0.0 and _enemy.visible and _enemy.position.x <= RECT.size.x - SAY_ENEMY_INSET
+	if not visible or not target_ok:  # 용사 영역이 가려졌거나 대상이 아직 없으면 세지 않는다
+		_say.visible = false
+		return
+	_say_left -= delta
+	if _say_left <= 0.0:
+		_say_anchor = Anchor.NONE
+		_say.visible = false
+		return
+	var elapsed := SAY_SEC - _say_left
+	_say.modulate.a = clampf(minf(elapsed / SAY_FADE, _say_left / SAY_FADE), 0.0, 1.0)
+	_say.visible = true
+	_place_say(elapsed)
+
+
+func _place_say(elapsed: float) -> void:
+	var w := _say.size.x
+	var h := _say.size.y
+	var x := 0.0
+	var y := 0.0
+	if _say_anchor == Anchor.HERO:
+		x = _hero.position.x - w * 0.5
+		y = _head_y(_hero) - h
+	elif _say_anchor == Anchor.ENEMY:
+		x = _enemy.position.x - w * 0.5
+		y = _head_y(_enemy) - h
+	else:
+		x = (RECT.size.x - w) * 0.5
+		y = RECT.size.y - h - SAY_MARGIN
+	y += SAY_RISE * maxf(0.0, 1.0 - elapsed / SAY_FADE)  # 등장 시 아래에서 올라온다
+	x = clampf(x, SAY_MARGIN, RECT.size.x - w - SAY_MARGIN)  # 가장자리에서 잘리지 않게
+	y = clampf(y, SAY_MARGIN, RECT.size.y - h - SAY_MARGIN)
+	_say.position = Vector2(x, y)
+
+
+## 캐릭터 그림의 머리 위 끝 (용사 영역 좌표)
+func _head_y(s: Sprite2D) -> float:
+	if not _head_rows.has(s.texture):
+		var row := 0.0
+		var img := s.texture.get_image()
+		if img != null and not img.is_empty():
+			if img.is_compressed():
+				img.decompress()
+			row = float(img.get_used_rect().position.y)
+		_head_rows[s.texture] = row
+	return s.position.y + (float(_head_rows[s.texture]) - FOOT.y) * s.scale.y
 
 
 static func _bob(t: float) -> float:

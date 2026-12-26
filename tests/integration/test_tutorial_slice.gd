@@ -156,8 +156,12 @@ func test_tutorial_quest_panel_shows_when_quest_starts() -> void:
 	for i in 4:
 		await tree.process_frame
 	expect(ui._quest_box.get_global_rect().encloses(ui._quest_text.get_global_rect()), "tutorial quest background covers the item row after repeated HUD refreshes")
+	if ui._intro_move != null and ui._intro_move.is_valid():
+		ui._intro_move.custom_step(1.0)  # UI-FEEDBACK-02: 요청 등장 연출을 끝낸 뒤 고정 위치를 비교한다
+		await tree.process_frame
 	var request_rect: Rect2 = ui._quest_box.get_global_rect()
 	ui._open_village()
+	ui._intro_move.custom_step(1.0)  # UI-FEEDBACK-02: 등장 연출을 끝낸 뒤 고정 위치를 비교한다
 	for i in 4:
 		await tree.process_frame
 	var sale_rect: Rect2 = ui._quest_box.get_global_rect()

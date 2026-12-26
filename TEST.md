@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.45.15)
+# 테스트 목록 (버전 0.45.18)
 
 ## AI 잔여 151건 일괄 검수 · INTEGRATED-QA-01-AI-BATCH-03 (0.45.14)
 
@@ -6,8 +6,8 @@
 
 | ID | 상태 | 내용 |
 |---|---|---|
-| B-1-15 · RQA-0050 · 0062 | AGENT_PASS (0.45.15, PLAY-FIX-15) | 튜토리얼 판매 목록에 회복약 포함 (수정 전 FAIL · DEF-B3-01) |
-| TUT06-R01-1 · RQA-0081 | AGENT_PASS (0.45.15, PLAY-FIX-15) | 긴급 실패 울음 대사 2.4초 표시 (수정 전 FAIL · DEF-B3-02) |
+| B-1-15 · RQA-0050 · 0062 | AGENT_PASS (0.45.18, PLAY-FIX-15) | 튜토리얼 판매 목록에 회복약 포함 (수정 전 FAIL · DEF-B3-01) |
+| TUT06-R01-1 · RQA-0081 | AGENT_PASS (0.45.18, PLAY-FIX-15) | 긴급 실패 울음 대사 2.4초 표시 (수정 전 FAIL · DEF-B3-02) |
 
 ## 대표 결정 6건 반영 · INTEGRATED-QA-01-DEC-FIX-01 (0.45.14)
 
@@ -221,7 +221,7 @@
 
 
 기준: 기획서 v1.3 (`아공간_관리인_최종_게임_기획서_Godot_개발명세서.md`), 요구사항 `aidlc-docs/inception/requirements/requirements.md`.
-이전 자동 테스트 기록: **1191개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
+이전 자동 테스트 기록: **1193개 통과, failed=0, SCRIPT ERROR 0** (2026-12-12).
 
 자동 테스트 명령은 A, 수동 검증과 기록은 B에서 확인한다.
 
@@ -2164,3 +2164,19 @@ P04 · P05 등 추가 후보: 없음 (0건).
 
 회귀: inventory 33 · shelf 2 · storage_input_fix07 2 · storage_flow 8 · last_request 23 · augment_v22_qa 10 · gameplay_step05 PASS.
 미검증: 실제 화면에서 마우스 다중 선택 후 닫기 · 재열기 (모바일 환경에서 확인 불가, NOT RUN).
+
+## UI-FEEDBACK-02 STEP03: 용사 영역 알림 (0.45.16, 2026-12-26, 대표 승인 후 master 병합)
+
+| ID | 내용 | 판정 | 근거 |
+|---|---|---|---|
+| UF02-01 | 상단 중앙 문구 제거 · 용사 영역 문구 위치 | AGENT_PASS | `tools/design/capture_ui_feedback02.gd` 화면 캡처 (1920×1080, 가상 디스플레이) |
+| UF02-02 | 대표 실기에서 문구 위치 · 가독성 · 지속 시간 확인 | HUMAN_REQUIRED | 실제 PC 전체화면 미확인 |
+| UF02-03 | 전투 애니메이션 · 피해 연출 중 문구 겹침 | PARTIAL | 정지 화면만 확인 |
+| UF02-04 | 영어 설정 표시 | NOT_TESTED | HUD 문구는 번역 표에 없음 (한국어 표시) |
+
+## UI-FEEDBACK-02 STEP04: 용사 영역 문구 색 · 크기 (0.45.17, 2026-12-26, 대표 승인 후 master 병합)
+
+| ID | 내용 | 판정 | 근거 |
+|---|---|---|---|
+| UF02-05 | 보스 · 중간 보스 · 던전 시작 색 · 크기 | AGENT_PASS | 캡처 4종 (가상 디스플레이), `test_dungeon_ui` |
+| UF02-06 | 대표 최종 승인 | 승인 | 2026-12-26 대표 "승인합니다. master에 병합해 주세요" |

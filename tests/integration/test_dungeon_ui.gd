@@ -83,6 +83,61 @@ func test_progress_bar_uses_dungeon_theme_frame() -> void:
 	bar.free()
 
 
+func test_urgent_and_boss_events_use_real_signal_paths() -> void:
+	# UI-FEEDBACK-02 STEP01 · STEP03: 실제 신호 경로로 발생시켜 상단 문구 제거와 대체 연출을 확인한다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	var ui = room.find_child("DungeonUi", true, false)
+	expect(ui != null, "DungeonUi exists (검증 대상 없으면 실패)")
+	if ui == null:
+		tree.root.remove_child(room)
+		room.free()
+		return
+	expect(ui._banner == null, "no top banner before the event (관측 전 상태)")
+	DungeonManager.quest_started.emit()
+	expect(ui._banner == null, "urgent start (quest_started) leaves no top banner")
+	expect(ui._quest_box.modulate.a == 0.0, "urgent intro starts faded out (signal path ran)")
+	DungeonManager.boss_started.emit()
+	expect(ui._banner == null, "boss start leaves no top banner")
+	expect(ui._stage._say_anchor == HeroStage.Anchor.ENEMY and ui._stage._say.text == "보스 등장!", "boss text goes to the enemy anchor (%s)" % ui._stage._say.text)
+	# STEP04: 색 · 크기. 같은 라벨을 다시 쓰므로 뒤 메시지에 앞 크기가 남지 않는지도 본다
+	expect(ui._stage._say.get_theme_color("font_color") == Color("#FF5555"), "boss text is red")
+	expect(ui._stage._say.get_theme_font_size("font_size") == 26, "boss text is 26px")
+	DungeonManager.midboss_started.emit()
+	expect(ui._stage._say.text == "중간 보스 등장!", "midboss text")
+	expect(ui._stage._say.get_theme_color("font_color") == Color("#FFB057"), "midboss text is orange")
+	expect(ui._stage._say.get_theme_font_size("font_size") == 22, "midboss text back to 22px")
+	ui._play_panel_intro(false)
+	expect(ui._quest_box.modulate.a == 0.0, "sale intro starts faded out")
+	ui._intro_move.custom_step(1.0)
+	ui._intro_flash.custom_step(1.0)
+	expect(ui._quest_box.modulate == Color.WHITE, "panel returns to normal modulate after the intro")
+	expect(ui._quest_box.position == Vector2(DungeonUi.QUEST_OVERLAY_X, DungeonUi.OVERLAY_TOP), "panel returns to its base position")
+	expect(ui._head_box.modulate == Color.WHITE, "title returns to normal brightness after the flash")
+	tree.root.remove_child(room)
+	room.free()
+
+
+func test_stage_message_stays_inside_hero_area() -> void:
+	# UI-FEEDBACK-02 STEP03: 용사 영역 문구는 영역 안에 놓이고 약 2초 뒤 사라진다
+	var stage := HeroStage.new()
+	tree.root.add_child(stage)
+	stage.visible = true
+	stage.say(HeroStage.Anchor.CENTER, "마왕성 입구 시작", Color.WHITE, HeroStage.SAY_DUNGEON_FONT_SIZE)
+	stage._tick_say(0.1)  # 신호 직후 한 번은 건너뛴다
+	stage._tick_say(0.5)
+	expect(stage._say.visible, "center message visible")
+	expect(stage._say.get_theme_font_size("font_size") == 28, "dungeon start is 28px")
+	var rect := Rect2(stage._say.position, stage._say.size)
+	expect(Rect2(Vector2.ZERO, HeroStage.RECT.size).encloses(rect), "message inside hero area %s" % str(rect))
+	expect(absf(rect.get_center().x - HeroStage.RECT.size.x * 0.5) < 2.0, "centered horizontally %s" % str(rect))
+	stage._tick_say(2.0)
+	expect(not stage._say.visible and stage._say_anchor == HeroStage.Anchor.NONE, "message gone after about 2 seconds")
+	tree.root.remove_child(stage)
+	stage.free()
+
+
 func test_message_moves_below_announce_banner() -> void:
 	# 큰 알림 (용사가 쓰러졌다! 등) 이 떠 있는 동안 알림 줄은 그 아래로 내려가 겹치지 않는다
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
