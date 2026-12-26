@@ -16,7 +16,6 @@ const OFFER_KEYS := preload("res://assets/art/ui/augment/common/keys.png")
 var _offer_canvas := Control.new()
 var _offer_status: Label
 var _offer_warning: Label
-var _skip_plate: Panel
 var _normal_hints: Control
 var _skip_hints: Control
 var _showing_v22 := false
@@ -331,17 +330,8 @@ func _rebuild_v22() -> void:
 	reroll.disabled = exhausted
 	_update_offer_button(reroll)
 	_offer_button(layout, "skip-button", OFFER_SKIP, Rect2(682, 571, 216, 60), "넘기기 (Esc)", _request_skip)
-	_skip_plate = Panel.new()
-	_skip_plate.position = Vector2(250, 633)
-	_skip_plate.size = Vector2(780, 40)
-	_skip_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_skip_plate.add_theme_stylebox_override("panel", PopupStyle.flat(PopupStyle.PARCHMENT_FLAT, PopupStyle.WINE, 3))
-	layout.add_child(_skip_plate)
-	var icon := PopupStyle.warning_icon(PopupStyle.WINE, 28.0)
-	icon.position = Vector2(14, 5)
-	_skip_plate.add_child(icon)
 	_offer_warning = _offer_label(layout, "", Rect2(140, 629, 1000, 20), 15)
-	_offer_warning.add_theme_color_override("font_color", PopupStyle.WINE)
+	_offer_warning.add_theme_color_override("font_color", Color("#ffdf88"))
 	_offer_status = _offer_label(layout, "", Rect2(140, 629, 1000, 38), 14)
 	_offer_image(layout, OFFER_KEYS, Rect2(320, 673, 640, 44))
 	_normal_hints = _offer_hint_row(layout, [
@@ -545,14 +535,8 @@ func _update_offer_message() -> void:
 		_skip_hints.visible = _skip_armed
 		_offer_warning.visible = _skip_armed
 		_offer_warning.text = _message.get_slice("\n", 0) if _skip_armed else ""
-		_skip_plate.visible = _skip_armed
-		_offer_warning.position.y = 636.0 if _skip_armed else 629.0
-		_offer_status.position.y = 654.0 if _skip_armed else 629.0
-		_offer_status.size.y = 18.0 if _skip_armed else 38.0
-		if _skip_armed:
-			_offer_status.add_theme_color_override("font_color", PopupStyle.INK)
-		else:
-			_offer_status.add_theme_color_override("font_color", Color("#fff4dc"))
+		_offer_status.position.y = 650.0 if _skip_armed else 629.0
+		_offer_status.size.y = 20.0 if _skip_armed else 38.0
 		_offer_status.text = _message.get_slice("\n", 1) if _skip_armed else _message
 	else:
 		_rebuild()

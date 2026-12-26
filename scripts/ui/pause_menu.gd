@@ -82,7 +82,6 @@ func _on_rebirth_pressed() -> void:
 	if not _rebirth_armed:
 		_rebirth_armed = true
 		_rebirth_button.text = "정말 환생? 이번 판과 저장이 지워짐 · 한 번 더"
-		_style_rebirth(true)
 		return
 	_rebirth_armed = false
 	if not SaveService.settle_complete(EconomyManager.run_sp, EconomyManager.run_id, EconomyManager.run_rebirth, true):
@@ -90,16 +89,6 @@ func _on_rebirth_pressed() -> void:
 		return
 	EconomyManager.set_run_sp(0)
 	go_to_menu(false)
-
-
-## 확인 대기 (와 정산 실패 안내) 동안만 중요 경고 모양: 와인색 판 + 금테 + 느낌표
-func _style_rebirth(warning: bool) -> void:
-	if warning:
-		PopupStyle.skin(_rebirth_button, "danger")
-	else:
-		PopupStyle.unskin(_rebirth_button)
-		UiStyle.button(_rebirth_button)
-	PopupStyle.mark_danger(_rebirth_button, warning, false)  # 금테는 선택 상태 그림이 그린다
 
 
 func go_to_menu(save_sleep := true) -> void:
@@ -177,7 +166,6 @@ func toggle() -> void:
 		get_tree().paused = true
 		_overlay.visible = true
 		_rebirth_armed = false
-		_style_rebirth(false)
 		_rebirth_button.text = "환생 (포인트 받기)" if rebirth_allowed() else "환생 (던전 2 도달 후)"
 		_rebirth_button.disabled = not rebirth_allowed()
 		_resume_button.call_deferred("grab_focus")

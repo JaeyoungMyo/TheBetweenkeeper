@@ -76,7 +76,7 @@ func _init(width := WIDTH) -> void:
 
 	buttons = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 16)
+	buttons.add_theme_constant_override("separation", PopupStyle.BUTTON_GAP)
 	box.add_child(buttons)
 	set_header("", false)
 
@@ -87,7 +87,7 @@ func body_label_width() -> float:
 
 ## 버튼 줄에 넣는다 (최소 크기 통일)
 func add_button(b: Button, kind: String) -> void:
-	b.custom_minimum_size = Vector2(176, PopupStyle.BUTTON_HEIGHT)
+	b.custom_minimum_size = Vector2(PopupStyle.BUTTON_WIDTH, PopupStyle.BUTTON_HEIGHT)
 	b.add_theme_font_size_override("font_size", 17)
 	buttons.add_child(b)
 	PopupStyle.skin(b, kind)

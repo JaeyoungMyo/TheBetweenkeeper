@@ -1868,7 +1868,7 @@ func _layout_overlay(framed: bool) -> void:
 			b.reparent(row, false)
 		if framed:
 			PopupStyle.skin(b, spec[1])
-			b.custom_minimum_size = Vector2(176, PopupStyle.BUTTON_HEIGHT)
+			b.custom_minimum_size = Vector2(PopupStyle.BUTTON_WIDTH, PopupStyle.BUTTON_HEIGHT)
 		else:
 			PopupStyle.unskin(b)
 			b.custom_minimum_size = Vector2(160, 48)

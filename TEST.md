@@ -1,11 +1,11 @@
 # 테스트 목록 (버전 0.46.6)
 
-## 공통 팝업 디자인 · UI-POPUP-01-STEP03
+## 공통 팝업 디자인 · UI-POPUP-01-STEP03 (R01)
 
+- 대상: 독립 팝업 9개 (POP-001~003 · 010~014 · 016). 화면 안 확인 (POP-005~009) 은 기존 디자인.
 - 자동: 기존 확인창 · 오류 안내 · 설정 · 스킬 · 증강 · 일시정지 테스트 (동작 유지 확인). 모양 자체를 검사하는 새 테스트는 없다.
-- [ ] HUMAN_REQUIRED: Windows 실기 1920x1080 전체화면에서 팝업 14종(POP-001~003, 005~009, 010~014, 016)의 가독성 · 버튼 구분 · 이음새
+- [ ] HUMAN_REQUIRED: Windows 실기 1920x1080 전체화면에서 팝업 9개의 버튼 4상태 · 가독성 · 광택 잘림
 - [ ] HUMAN_REQUIRED: Windows 빌드에서 확인창 본문이 띄어쓰기에서 줄바꿈되는지 (`ja@lw=phrase`, Linux 에서만 확인)
-- [ ] NOT_TESTED: 승인 시안(popup_normal_mockup.png · popup_warning_mockup.png) 대조 (파일 미수령)
 
 ## 현재 런 보유 증강 HUD · UI-AUGMENT-HUD-01-STEP02 (0.46.0)
 
