@@ -1,0 +1,85 @@
+extends "lib.gd"
+func captions(m) -> Array:
+	var t: Array = []
+	for r in m._rows:
+		t.append("%s%s" % [" ".join(texts(r)), "(비활성)" if r.disabled else ""])
+	return t
+
+func run() -> void:
+	var save = au("SaveService")
+	save.mark_tutorial_done()
+	au("DungeonManager").start_dungeon(2)
+	save.save_point("dungeon_clear")
+	var m = await scene("res://scenes/main_menu.tscn")
+	var c := captions(m)
+	print("INFO captions ", c)
+	check("0006", c.size() == 7 and not m._rows[0].disabled and "✔ 완료" in c[4], "7 rows, continue enabled, tutorial done mark: %s" % str(c))
+	await shot("0006_menu")
+	# 0016: hover, arrows, click with save present
+	var cont: Control = m._rows[0]
+	await move(cont.get_global_transform_with_canvas() * (cont.size * 0.5))
+	var hov := root.gui_get_hovered_control()
+	await key(KEY_DOWN)
+	var f1 := root.gui_get_focus_owner()
+	await key(KEY_UP)
+	var f2 := root.gui_get_focus_owner()
+	check("0016-nav", hov == cont and f1 != f2 and f2 == cont, "hovered=%s down=%s up=%s" % [hov.name if hov else "none", f1.name if f1 else "none", f2.name if f2 else "none"])
+	await shot("0016_hover_focus")
+	# 0019: new game confirm with a run present
+	await click_c(m._rows[1])
+	var d = m._confirm
+	check("0019-open", d != null and d.visible, "confirm dialog opens by click")
+	await wait(1.2)
+	var start_focus := root.gui_get_focus_owner()
+	await key(KEY_TAB)
+	var t1 := root.gui_get_focus_owner()
+	await key(KEY_TAB)
+	var t2 := root.gui_get_focus_owner()
+	check("0019-tab", t1 != start_focus and t2 == start_focus and (t1 == d._ok or t1 == d._cancel), "focus stays inside the dialog: %s > %s > %s" % [start_focus.text, t1.text, t2.text])
+	await key(KEY_ENTER)
+	check("0019-enter", not d.visible and save.has_save() and current_scene == m, "Enter on '%s' closes the dialog, save kept=%s" % [t2.text, save.has_save()])
+	await click_c(m._rows[1])
+	await wait(1.2)
+	var a := root.gui_get_focus_owner()
+	await key(KEY_LEFT)
+	var b := root.gui_get_focus_owner()
+	await key(KEY_RIGHT)
+	var e := root.gui_get_focus_owner()
+	await key(KEY_DOWN)
+	var g := root.gui_get_focus_owner()
+	check("0019-arrows", [a, b, e, g].all(func(x): return x == d._ok or x == d._cancel) and (a != b or b != e), "arrows: %s %s %s %s" % [a.text, b.text, e.text, g.text])
+	await shot("0019_confirm")
+	await click_c(d._cancel)
+	check("0019-click", not d.visible and save.has_save() and current_scene == m, "mouse cancel closes, save kept")
+	m.free()
+	# 0056: tutorial done survives reload of the menu, tutorial can be started again
+	au("SaveService").tutorial_done = false
+	m = await scene("res://scenes/main_menu.tscn")
+	check("0056-mark", "✔ 완료" in captions(m)[4], "mark is read from the settings file: %s" % captions(m)[4])
+	await click_c(m._rows[4])
+	await frames(30)
+	check("0056-restart", current_scene != null and current_scene.scene_file_path.ends_with("tutorial_storage.tscn"), "tutorial starts again: %s" % (current_scene.scene_file_path if current_scene else "none"))
+	current_scene.free()
+	# 0133 · 0134: pause menu
+	au("DungeonManager").reset_run()
+	var g2 = await scene("res://scenes/game/game.tscn")
+	await key(KEY_ESCAPE)
+	var pm = g2.find_children("PauseMenu", "", true, false)[0]
+	var t := texts(pm)
+	print("INFO pause ", t)
+	await shot("0133_pause")
+	var dm = au("DungeonManager")
+	print("INFO rebirth dungeon=%d disabled=%s text=%s" % [dm.flow.dungeon_no, pm._rebirth_button.disabled, pm._rebirth_button.text])
+	check("0134-d1", pm._rebirth_button.disabled, "dungeon 1: rebirth disabled")
+	await key(KEY_ESCAPE)
+	dm.flow.dungeon_no = 2
+	save.delete_save()
+	save.save_point("dungeon_clear")
+	print("INFO before rebirth save=%s run_id=%d" % [save.has_save(), au("EconomyManager").run_id])
+	await key(KEY_ESCAPE)
+	await click_c(pm._rebirth_button)
+	check("0134-first", pm._user_paused and pm._rebirth_armed and current_scene == g2, "first press only arms: %s" % pm._rebirth_button.text)
+	await shot("0134_armed")
+	await click_c(pm._rebirth_button)
+	await frames(60)
+	check("0134-second", current_scene != null and current_scene.scene_file_path.ends_with("main_menu.tscn") and not save.has_save(), "second press confirms: %s save=%s" % [current_scene.scene_file_path, save.has_save()])
