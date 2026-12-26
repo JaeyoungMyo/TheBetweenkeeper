@@ -12,6 +12,8 @@
 | 일반 · 위험 버튼 4상태 | captures/button_states.png |
 | 재현 조건별 X11 화면 | captures/repro/ |
 | 수정 전후 비교 | 해당 없음 (수정 없음) |
-| 검수 증빙과의 비교 | NOT RUN (ZIP 미수령) |
+| 검수 증빙과의 비교 | captures/codex_vs_local/ (이 세션에서는 재현 안 됨) |
+| 검수 A/B (검수 환경에서 실행된 증빙) | 양피지 그림을 숨기면 0 |
+| 진단 스크립트 popup_fmt.gd | 여기서 4조건 모두 0 (동작 확인) |
 | Windows 실기 | NOT RUN |
 | 공식 전체 검증 | NOT RUN (이번 단계 의무 아님) |
