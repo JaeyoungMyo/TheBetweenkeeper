@@ -30,6 +30,6 @@ func test_drop_guard_covers_the_full_five_slot_group() -> void:
 	var zoom := WorldView.zoom()
 	var guard := Rect2(WorldView.to_screen(world.position, zoom), world.size * zoom)
 	var right := ActiveSkillBar.RIGHT_BOTTOM
-	var left_edge := right.x - (ActiveSkillBar.SLOT.x + ActiveSkillBar.GROUP_GAP + 4 * ActiveSkillBar.SLOT.x + 3 * ActiveSkillBar.GAP)
-	expect(guard.position.x < left_edge and guard.end.x > right.x, "guard spans dash + magic group: %s" % guard)
-	expect(guard.position.y < right.y - ActiveSkillBar.SLOT.y, "guard covers the slot row: %s" % guard)
+	var left_edge := right.x - (4 * ActiveSkillBar.SLOT.x + 3 * ActiveSkillBar.GAP)
+	expect(guard.position.x < left_edge and guard.end.x > right.x, "guard spans the magic group: %s" % guard)
+	expect(guard.position.y < right.y - 2 * ActiveSkillBar.SLOT.y - ActiveSkillBar.ROW_GAP, "guard covers the magic row and the dash row above it: %s" % guard)

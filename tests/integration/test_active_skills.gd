@@ -99,7 +99,7 @@ func test_active_skill_bar_bottom_right_with_keys_and_cooldown() -> void:
 	expect(d.visible and f.visible, "both learned skills shown")
 	var fr := f.get_global_rect()
 	expect(fr.end.x <= 1280.0 and fr.end.x > 1200.0 and fr.end.y <= 536.0 and fr.position.y > 440.0, "slots sit inside the storage map bottom right (P03, above the hero strip): %s" % fr)
-	expect(d.get_global_rect().end.x < fr.position.x, "dash left of find_same")
+	expect(d.get_global_rect().end.y <= fr.position.y and is_equal_approx(d.get_global_rect().position.x, fr.position.x), "dash one row above the rightmost slot (only one magic learned here): %s / %s" % [d.get_global_rect(), fr])
 	expect(d.key_text() == "Shift" and f.key_text() == "1", "key labels: %s / %s" % [d.key_text(), f.key_text()])
 	expect(f.ready_to_use(), "ready before use")
 	room._intake_first_item()  # P22: 빈손 발동은 금지되므로 아이템을 든 상태에서 쓴다

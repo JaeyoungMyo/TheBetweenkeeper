@@ -1,12 +1,12 @@
 # 액티브 스킬 칸 (맵 안 오른쪽 아래): 배운 액티브 스킬 (대시 · 같은 아이템 찾기 · 자동 줍기 · 자동 정리 · 시간 정지) 을 아이콘 + 단축키로 보여 주고,
 # 쿨타임은 주문서 효과 아이콘처럼 원형 호와 남은 초로 보여 준다. 마우스로 칸을 누르면 그 스킬을 쓴다
-# 배치 (P05-02): 대시 (Shift) 한 칸 + 마법 4종 (1~4) 그룹을 한 줄에 놓고, 그룹 사이를 GROUP_GAP 만큼 띄운다. 해금된 것만, 우측 정렬. 배경 판 없이 아이콘만 보인다
+# 배치 (PLAY-FIX-16): 마법 4종 (1~4) 은 아랫줄에 우측 정렬, 대시 (Shift) 는 오른쪽 끝 칸 (4번 스킬) 의 한 줄 위 (선반 창과 겹치지 않게). 마법이 없으면 대시는 아랫줄 오른쪽 끝. 해금된 것만, 배경 판 없이 아이콘만
 class_name ActiveSkillBar
 extends Control
 
 const SLOT := Vector2(44, 56)  # 칸 44px (아이콘 41px + 단축키)
 const GAP := 4.0  # 같은 그룹 안 칸 사이
-const GROUP_GAP := 16.0  # 대시 칸과 마법 그룹 사이
+const ROW_GAP := 4.0  # 마법 줄과 윗줄 (대시) 사이
 const BACK_PAD := 8.0  # 낙하 금지 영역 여백 (화면에는 그리지 않는다)
 ## 오른쪽 아래 기준점 = 칸 묶음의 오른쪽 · 아래 끝. 창고 맵 (화면 y 536 까지) 안쪽 우측 하단 (P03: 용사 영역 침범 복원, 아래 끝 16px 여백)
 const RIGHT_BOTTOM := Vector2(1250, 520)
@@ -26,12 +26,13 @@ const WAIT_COLOR := Color(0.55, 0.57, 0.62)
 ## HUD 는 화면 좌표이고 floor_blocked 는 월드 좌표라서 월드로 바꿔 돌려준다 (PLAY-FIX-14).
 ## 아이템 반지름 (ItemManager.ITEM_HALF, 월드 단위) 만큼 더 넓혀서 아이템 외곽까지 HUD 에 닿지 않게 한다
 static func drop_guard_rect() -> Rect2:
-	var full_w := SLOT.x + GROUP_GAP + MAGIC_COUNT * SLOT.x + (MAGIC_COUNT - 1) * GAP
+	var full_w := MAGIC_COUNT * SLOT.x + (MAGIC_COUNT - 1) * GAP
+	var full_h := SLOT.y * 2.0 + ROW_GAP  # 마법 줄 + 윗줄 (대시)
 	var r := Rect2(
 		RIGHT_BOTTOM.x - full_w - BACK_PAD,
-		RIGHT_BOTTOM.y - SLOT.y - BACK_PAD,
+		RIGHT_BOTTOM.y - full_h - BACK_PAD,
 		full_w + BACK_PAD * 2.0,
-		SLOT.y + BACK_PAD * 2.0)
+		full_h + BACK_PAD * 2.0)
 	var zoom := WorldView.zoom()
 	return Rect2(WorldView.to_world(r.position, zoom), r.size / zoom).grow(ItemManager.ITEM_HALF)
 
@@ -90,10 +91,12 @@ func refresh() -> void:
 	for slot: ActiveSkillSlot in magic:
 		slot.position = Vector2(x, RIGHT_BOTTOM.y - SLOT.y)
 		x += SLOT.x + GAP
-	# 대시: 마법이 있으면 그룹과 GROUP_GAP 만큼 띄우고, 없으면 오른쪽 끝에 맞춘다
+	# 대시: 항상 오른쪽 끝 열. 마법이 있으면 한 줄 위 (4번 스킬 위), 없으면 아랫줄
 	if dash_slot != null:
-		var dx := (RIGHT_BOTTOM.x - magic_w - GROUP_GAP if not magic.is_empty() else RIGHT_BOTTOM.x) - SLOT.x
-		dash_slot.position = Vector2(dx, RIGHT_BOTTOM.y - SLOT.y)
+		var at := Vector2(RIGHT_BOTTOM.x - SLOT.x, RIGHT_BOTTOM.y - SLOT.y)
+		if not magic.is_empty():
+			at.y -= ROW_GAP + SLOT.y
+		dash_slot.position = at
 
 
 func slot_of(id: String) -> ActiveSkillSlot:

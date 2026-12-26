@@ -8,6 +8,8 @@ const PrologueRoute := preload("res://scripts/prologue/prologue_route.gd")
 
 const Row := preload("res://scripts/ui/main_menu_row.gd")
 const ART := "res://assets/art/ui/main_menu/"
+## 버튼판: 원본 (main_menu/buttons) 의 세 조각 경계 색 차이만 맞춘 파생본 (UI-BUTTON-SEAM-01). 팝업과 같은 파일이고 원본은 그대로 둔다
+const BUTTON_ART := "res://assets/art/ui/popup/buttons_menu/"
 const DESIGN_SIZE := Vector2(1280, 720)
 const ROW_SIZE := Vector2(276, 48)
 const ITEM_SIZE := Vector2(100, 50)
@@ -99,7 +101,7 @@ func _build_rows() -> void:
 	var actions: Array[Callable] = [_continue, _new_game, _open_skills, _open_codex, _tutorial, _open_settings, _quit]
 	var plates := {}
 	for kind in ["normal", "focus", "pressed", "disabled"]:
-		plates[kind] = _texture("buttons/" + kind)
+		plates[kind] = _load_tex(BUTTON_ART + kind + ".png")
 	for index in ITEMS.size():
 		var row := Row.new()
 		row.name = ITEMS[index].to_pascal_case() + "Button"

@@ -686,6 +686,7 @@ func _show_quest(ctrl: QuestController, title: String) -> void:
 	if rows != _shown_quest_text:
 		_shown_quest_text = rows
 		_quest_text.text = rows
+		_quest_box.reset_size.call_deferred()  # 패널은 저절로 줄지 않는다: 품목이 줄면 높이도 줄인다 (OBS-URGENT-SIZE-01)
 	if tutorial_mode:
 		_quest_box.reset_size()  # 제목과 게이지를 다시 표시한 뒤 전체 내용에 맞춘다
 
@@ -1084,6 +1085,7 @@ func _show_clear_failure(text: String, title := "결말 확인 실패") -> void:
 	_true_retry_btn.visible = false
 	_game_over.visible = true
 	get_tree().paused = true
+	_focus_notice()
 
 
 ## 정산 저장 실패 안내 (일반 클리어 · 게임오버). 새 게임 버튼을 숨기고 전용 "다시 시도" 만 보인다 (STEP02 P05)
@@ -1098,6 +1100,7 @@ func _show_settle_failure(text: String, title := "정산 실패") -> void:
 	_stage.hide()  # 마지막 전투가 안내 뒤에 비치지 않게 한다 (HD-01)
 	_game_over.visible = true
 	get_tree().paused = true
+	_focus_notice()
 
 
 ## 정산 실패 뒤 전용 재시도: 같은 판 정보로 정산만 다시 한다. 성공하면 해당 엔딩으로 간다 (중복 지급은 run_id · _settled 가 막는다)
@@ -1184,7 +1187,7 @@ func _show_game_over(reason: String) -> void:
 		_layout_overlay(false)
 		_game_over.visible = true
 		get_tree().paused = true
-		_focus_first_button(_game_over)
+		_focus_notice()
 		return
 	var first: bool = "G00" in _last_payload.get("endings", [])
 	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": first, "settle": _settle_lines(reason, earned, rebirth_earned)}
@@ -1788,11 +1791,15 @@ func _set_gauge(g: ProgressBar, remaining: float, total: float) -> void:
 
 
 
-## 키보드 포커스: 화면 안의 첫 버튼을 고른다 (Enter 로 누른다)
-func _focus_first_button(node: Node) -> void:
-	for c in node.get_children():
-		if c is Button and not c.disabled:
-			c.call_deferred("grab_focus")
+## 안내창 키보드 포커스 (POPUP-INPUT-FIX-01): 안전한 쪽 (다시 시도) 을 먼저, 없으면 새 게임. 부른 쪽이 버튼 표시를 마저 정한 뒤에 고른다
+func _focus_notice() -> void:
+	_focus_notice_now.call_deferred()
+
+
+func _focus_notice_now() -> void:
+	for b: Button in [_settle_retry_btn, _true_retry_btn, _again_btn]:
+		if b.is_visible_in_tree() and not b.disabled:
+			b.grab_focus()
 			return
 
 
@@ -1909,6 +1916,7 @@ func _new_game() -> void:
 		_set_notice_title("새 게임 시작 불가")
 		_fit_notice_width()
 		_game_over.visible = true
+		_focus_notice()
 		return
 	if not _settled and _run_outcome != "":
 		# 정산을 끝내지 못했다: 새 게임으로 판을 버리지 않는다 (미정산 SP 보호). 재시도는 전용 "다시 시도" 로만 한다 (STEP02 P05)
