@@ -50,7 +50,8 @@ func _init() -> void:
 func open(message: String, title := "", ok_text := "", warning := true) -> void:
 	_generation += 1
 	var gen := _generation
-	_frame.set_header(title, warning)
+	# 제목을 주지 않은 새 게임 확인은 "새 게임 시작" (언어 전환은 Label 이 자동 번역)
+	_frame.set_header(title if title != "" or not warning else "새 게임 시작", warning)
 	PopupStyle.skin(_ok, "danger" if warning else "primary")
 	_ok.text = ok_text if ok_text != "" else tr("새 게임 시작")
 	_body.text = message

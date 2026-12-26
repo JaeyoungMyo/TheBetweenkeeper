@@ -9,6 +9,11 @@ const WOOD := "res://assets/art/environment/floor/room/floor_b02_wood.png"
 const PARCHMENT := "popup/parchment_9slice"
 const WOOD_PAD := 12.0
 const PAPER_PAD := Vector2(36, 22)
+const HEADER_HEIGHT := 52.0
+const HEADER_MIN_WIDTH := 220.0
+const HEADER_PAD := 14.0  # 양끝 장식과 글자 사이
+const ICON_SIDE := 24.0
+const ICON_GAP := 8.0
 
 var title_label: Label
 var body_label: Label
@@ -47,22 +52,19 @@ func _init(width := WIDTH) -> void:
 
 	var inner := width - (WOOD_PAD + PAPER_PAD.x) * 2.0
 	_header = PopupStyle.Plate.new()
-	_header.custom_minimum_size = Vector2(minf(inner, 340.0), 52)
+	_header.custom_minimum_size = Vector2(HEADER_MIN_WIDTH, HEADER_HEIGHT)
 	_header.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_header)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_header.add_child(row)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_icon = PopupStyle.warning_icon(PopupStyle.GOLD)
-	_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_icon)
-	title_label = Label.new()
+	title_label = Label.new()  # 판의 정중앙. 느낌표는 글자 왼쪽에 따로 놓아 중심을 밀지 않는다
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title_label.add_theme_font_size_override("font_size", 21)
-	row.add_child(title_label)
+	_header.add_child(title_label)
+	title_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_icon = PopupStyle.warning_icon(PopupStyle.GOLD, ICON_SIDE)
+	_header.add_child(_icon)
+	title_label.minimum_size_changed.connect(_fit_header)
+	_header.resized.connect(_place_icon)
 
 	body_label = Label.new()
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -98,13 +100,28 @@ func set_header(title: String, warning: bool) -> void:
 	_warning = warning
 	title_label.text = title
 	title_label.visible = title != ""
-	_header.visible = warning or title != ""
-	_header.custom_minimum_size.x = 340.0 if title != "" else 140.0  # 제목이 없으면 느낌표만 담는 작은 판
+	_header.visible = title != ""  # 제목 없이 느낌표만 보이지 않는다
 	_header.texture = PopupStyle.texture("skill/panels/category" if warning else "skill/panels/title")
 	_header.cap = 36.0 if warning else 60.0
 	_icon.visible = warning
 	title_label.add_theme_color_override("font_color", PopupStyle.GOLD if warning else PopupStyle.INK)
+	_fit_header()
 	_header.queue_redraw()
+
+
+## 판 너비는 제목 길이에 맞춘다 (높이 · 글자 크기는 같다). 양끝 장식은 비율 그대로이고 가운데만 늘어난다
+func _fit_header() -> void:
+	if _header.texture == null:
+		return
+	var ornament := _header.cap * HEADER_HEIGHT / _header.texture.get_height()
+	var side := ornament + HEADER_PAD + (ICON_SIDE + ICON_GAP if _warning else 0.0)
+	_header.custom_minimum_size.x = maxf(HEADER_MIN_WIDTH, ceilf(title_label.get_minimum_size().x + side * 2.0))
+	_place_icon()
+
+
+func _place_icon() -> void:
+	var text := title_label.get_minimum_size().x
+	_icon.position = Vector2((_header.size.x - text) * 0.5 - ICON_GAP - ICON_SIDE, (_header.size.y - ICON_SIDE) * 0.5).round()
 
 
 func is_warning() -> bool:

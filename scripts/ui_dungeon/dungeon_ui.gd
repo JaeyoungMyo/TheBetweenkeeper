@@ -925,7 +925,7 @@ func _begin_true_intro() -> void:
 	EconomyManager.true_locked = true  # R3 QA-02: 저장 시도 전부터 잠금 (실패 · 재시도 동안 유지)
 	if not TrueEnding.begin_intro_save():
 		EconomyManager.true_plan = {}
-		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요")
+		_show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요", "저장 실패")
 		_true_retry_btn.visible = true  # 재시도: 같은 판 정보로 INTRO 저장을 다시 한다 (정산 · 지급 없음)
 		return
 	EconomyManager.true_locked = false
@@ -1053,7 +1053,7 @@ func _settle_clear(sel: String) -> void:
 	_clear_sel = sel
 	var pl := EndingRules.plan(_clear_ev, sel, MetaService.codex_endings, MetaService.ending_fragments)
 	if not bool(pl["ok"]):
-		_show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다")
+		_show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다", "결말 확인 실패")
 		return
 	# 진엔딩 T00: 확정 (CONFIRMED) 상태에서만 지급 (5단계). 일반 경로에서는 phase 가 NONE 이라 비어 있다
 	var true_grant := TrueEnding.grant_for(EconomyManager.true_phase, MetaService.codex_endings, DebugPlay.active)
@@ -1075,8 +1075,9 @@ var _clear_sel := ""
 
 
 ## 진엔딩 INTRO 저장 실패 등 안내. 정산 재시도 버튼은 보이지 않는다 (진엔딩 재시도 버튼은 호출하는 쪽이 켠다)
-func _show_clear_failure(text: String) -> void:
+func _show_clear_failure(text: String, title := "결말 확인 실패") -> void:
 	_layout_overlay(true)
+	_set_notice_title(title)
 	_game_over_label.text = text
 	_settle_retry_btn.visible = false
 	_true_retry_btn.visible = false
@@ -1085,8 +1086,9 @@ func _show_clear_failure(text: String) -> void:
 
 
 ## 정산 저장 실패 안내 (일반 클리어 · 게임오버). 새 게임 버튼을 숨기고 전용 "다시 시도" 만 보인다 (STEP02 P05)
-func _show_settle_failure(text: String) -> void:
+func _show_settle_failure(text: String, title := "정산 실패") -> void:
 	_layout_overlay(true)
+	_set_notice_title(title)
 	_game_over_label.text = text
 	_again_btn.visible = false
 	_true_retry_btn.visible = false
@@ -1838,10 +1840,15 @@ func _build_game_over() -> void:
 	_game_over_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_game_over.add_child(_game_over_center)
 	_game_over_frame = PopupFrame.new(PopupFrame.WIDTH_LONG)
-	_game_over_frame.set_header("", true)
+	_game_over_frame.set_header("정산 실패", true)  # 안내마다 _set_notice_title 이 다시 정한다
 	_game_over_frame.body_label.queue_free()  # 본문은 _game_over_label 을 쓴다
 	_game_over_label.language = _game_over_frame.body_label.language
 	_game_over_center.add_child(_game_over_frame)
+
+
+## 오류 · 차단 안내의 제목판 문구
+func _set_notice_title(title: String) -> void:
+	_game_over_frame.set_header(title, true)
 
 
 ## 안내 내용을 공통 틀 (framed) 또는 기존 한 열 (개발용 디버그 판 안내) 에 놓는다
@@ -1880,15 +1887,16 @@ func _new_game() -> void:
 	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
 		_layout_overlay(true)
+		_set_notice_title("새 게임 시작 불가")
 		_game_over.visible = true
 		return
 	if not _settled and _run_outcome != "":
 		# 정산을 끝내지 못했다: 새 게임으로 판을 버리지 않는다 (미정산 SP 보호). 재시도는 전용 "다시 시도" 로만 한다 (STEP02 P05)
-		_show_settle_failure("정산을 마치지 않아 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 다시 시도 버튼으로 정산을 끝내 주세요")
+		_show_settle_failure("정산을 마치지 않아 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 다시 시도 버튼으로 정산을 끝내 주세요", "새 게임 시작 불가")
 		return
 	if not _settled and not _bank_run()[2]:
 		# 판이 끝나지 않은 상태에서 정산 저장이 실패: 판을 다시 열지 않는다
-		_show_clear_failure("정산을 저장하지 못해 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요")
+		_show_clear_failure("정산을 저장하지 못해 새 게임을 시작할 수 없습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 눌러 주세요", "새 게임 시작 불가")
 		return
 	get_tree().paused = false
 	GameSession.continue_requested = false  # N6: 이어하기 플래그가 남아 새 게임이 저장을 읽지 않도록
