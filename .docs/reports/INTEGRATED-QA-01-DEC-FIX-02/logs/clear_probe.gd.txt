@@ -1,0 +1,51 @@
+extends "lib.gd"
+
+func node_of(name_: String):
+	for n in all_nodes(root):
+		var s = n.get_script()
+		if s != null and str(s.resource_path).ends_with(name_):
+			return n
+	return null
+
+func run() -> void:
+	au("MetaService").path = "user://m_df2.cfg"
+	au("SaveService").delete_save()
+	au("MetaService").codex_endings.assign(["N00"])
+	var g = await scene("res://scenes/game/game.tscn")
+	var eco = au("EconomyManager")
+	var ui = g.find_child("DungeonUi", true, false)
+	eco.true_eligible = false
+	eco.set_run_sp(30)
+	eco.run_rebirth = 5
+	eco.run_stats = {"intake": 10, "sold": 7, "quest_success": 20}
+	eco.ending.record_perfect(2, 0, 0, 0, 0)
+	ui._on_run_cleared()  # 판 클리어 처리 → 정산 → 엔딩 장면 (화면 흐름 그대로)
+	var f := 0
+	while node_of("ending.gd") == null and f < 600:
+		await frames(1)
+		f += 1
+	var e = node_of("ending.gd")
+	check("0317-clear-enter", e != null and e._source == "clear", "ending opened after clear: source=%s cuts=%d" % [e._source, e._cuts.size()])
+	await wait(0.8)
+	var seen := [e._index]
+	var presses := 0
+	var steps_ok := true
+	var epi := false
+	while current_scene != null and str(current_scene.scene_file_path).ends_with("ending.tscn") and presses < 30:
+		var cur = node_of("ending.gd")
+		if cur == null:
+			break
+		var before: int = cur._index
+		epi = epi or cur._epi_active
+		if presses == 1:
+			await shot("0317_clear_cut")
+		await key(KEY_ENTER)
+		await frames(3)
+		presses += 1
+		if is_instance_valid(cur) and cur._index != before:
+			steps_ok = steps_ok and cur._index == before + 1
+			seen.append(cur._index)
+		await wait(0.8)
+	await wait(1.5)
+	check("0317-clear-manual", steps_ok and seen == range(e._cuts.size() if is_instance_valid(e) else seen.size()), "one Enter per cut %s, presses=%d epilogue=%s" % [seen, presses, epi])
+	check("0317-clear-menu", current_scene != null and str(current_scene.scene_file_path).ends_with("main_menu.tscn"), "ends at %s" % (current_scene.scene_file_path if current_scene else "none"))

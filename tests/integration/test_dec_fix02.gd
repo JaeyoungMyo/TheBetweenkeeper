@@ -650,6 +650,11 @@ func test_all_epics_store_effects_c07_o07_o06_m07_a06() -> void:
 	_below(room.shelves[0], 200)
 	room.toggle_shelf()
 	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == room.shelves[0], "O06: remote store window from 200px")
+	var far_item: ItemInstance = ItemManager.items[ItemManager.carried_ids[0]]
+	expect(int(room._inventory_drop("shelf:%d" % _open_slot(room.shelves[0]), {"from": "bag", "ids": [far_item.instance_id]})["moved"]) == 1 and far_item.state == ItemInstance.State.STORED and far_item.facility_id == room.shelves[0].state.facility_id and room.shelves[0].state.total_items() == 5, "O06: the remote store really moves the item")
+	var on_shelf: int = room.shelves[0].state.slot_items.filter(func(a): return not a.is_empty())[0][0]
+	expect(int(room._inventory_drop("bag", {"from": "shelf", "ids": [on_shelf]})["moved"]) == 0, "O06: no remote take")
+	_no_loss()
 	room.close_inventory()
 	_teardown()
 	_epics()
@@ -663,6 +668,17 @@ func test_all_epics_store_effects_c07_o07_o06_m07_a06() -> void:
 	_below(room.shelves[0], 200)
 	room.toggle_shelf()
 	expect(room.shelf == room.shelves[0] and EconomyManager.v22_m07_remote, "M07: opens the marked shelf from far")
+	var marked: StorageFacility = room.shelves[0]
+	var kept: int = marked.state.slot_items.filter(func(a): return not a.is_empty())[0][0]
+	var out_axe: int = ItemManager.carried_ids.filter(func(i): return ItemManager.items[i].data == AXE)[0]
+	var before: int = marked.state.total_items()
+	expect(int(room._inventory_drop("shelf:%d" % _open_slot(marked), {"from": "bag", "ids": [out_axe]})["moved"]) == 1 and ItemManager.items[out_axe].facility_id == marked.state.facility_id and marked.state.total_items() == before + 1, "M07: remote store really moves the item")
+	expect(int(room._inventory_drop("bag", {"from": "shelf", "ids": [kept]})["moved"]) == 1 and ItemManager.items[kept].state == ItemInstance.State.CARRIED, "M07: remote take really moves the item")
+	_no_loss()
+	room.close_inventory()
+	expect(not EconomyManager.v22_m07_remote and EconomyManager.v22_m07_shelf == "", "M07: closing the window consumes it")
+	room.toggle_shelf()
+	expect(not EconomyManager.v22_m07_remote and not (room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == marked), "M07: no second remote use")
 	room.close_inventory()
 	_teardown()
 	_epics()

@@ -94,3 +94,10 @@ CHECK 0051-nobutton PASS | last page (14) has no start button
 CHECK 0051 PASS | last page 1.32 s -> res://scenes/main_menu.tscn done=true pages=[12, 13, 14]
 PROBE DONE
 (store 는 다른 작업 없이 다시 실행한 결과)
+== clear (Codex 지적 후속)
+CHECK 0317-clear-enter PASS | ending opened after clear: source=clear cuts=4
+CHECK 0317-clear-manual PASS | one Enter per cut [0, 1, 2, 3], presses=4 epilogue=false
+CHECK 0317-clear-menu PASS | ends at res://scenes/main_menu.tscn
+PROBE DONE
+== store 0104: 다른 테스트와 동시에 돌던 1차 실행 원문 (probes.log)
+CHECK 0104-sell FAIL | sell timer runs: 75.0->75.0
