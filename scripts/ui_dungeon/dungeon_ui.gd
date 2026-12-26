@@ -116,7 +116,7 @@ func _ready() -> void:
 	DungeonManager.run_cleared.connect(_on_run_cleared)
 	DungeonManager.dungeon_completed.connect(_on_dungeon_completed)
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
-	DungeonManager.quest_started.connect(func() -> void: _announce("긴급 요청 발생!", Color(1, 0.85, 0.3)))
+	DungeonManager.quest_started.connect(func() -> void: _play_panel_intro(true))  # UI-FEEDBACK-02: 상단 중앙 문구 대신 패널 등장 연출
 	DungeonManager.quest_opened.connect(_on_quest_opened)
 	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
 	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
@@ -1255,7 +1255,7 @@ func _open_village() -> void:
 		return  # 팔 것이 없어 바로 끝났다
 	if not tutorial_mode:
 		_auto_sell(MetaService.sell_auto_count())  # DEC-01: 튜토리얼 판매는 플레이어가 직접 판다
-	_announce("상인 판매 시작!", Color(0.5, 1, 0.6))
+	_play_panel_intro(false)  # UI-FEEDBACK-02: 상단 중앙 문구 대신 판매 패널 등장 연출 (새 판매 시작 때만)
 
 
 ## 판매 목록에 없는 아이템: 용사가 맵 아무 곳에 던진다
@@ -1506,6 +1506,37 @@ func _announce(text: String, color: Color) -> void:
 	tween.tween_interval(1.6)
 	tween.tween_property(banner, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(banner.queue_free)
+
+
+## UI-FEEDBACK-02: 긴급 요청 · 마을 판매 패널의 등장 연출 (새 이벤트 시작 때 1회만 부른다. 매 프레임 갱신 · 타이머에서는 부르지 않는다).
+## 패널은 오른쪽에서 짧게 밀려 들어오며 나타나고, 제목 배경만 한 번 밝아졌다 돌아온다. 위치 · 크기 · 색 기준값은 끝에 정확히 복귀한다.
+## 조작 · 타이머 · 게임 로직과 무관한 시각 값(위치 · 투명도 · 밝기)만 바꾼다.
+const INTRO_EMERGENCY := {"slide": 24.0, "move_sec": 0.22, "fade_sec": 0.15, "flash_sec": 0.35, "flash": 1.3}  # 긴급 요청: 짧고 명확하게
+const INTRO_SALE := {"slide": 12.0, "move_sec": 0.4, "fade_sec": 0.35, "flash_sec": 0.5, "flash": 1.15}  # 마을 판매: 부드럽고 자연스럽게
+var _intro_move: Tween
+var _intro_flash: Tween
+
+
+func _play_panel_intro(emergency: bool) -> void:
+	if _quest_box == null or _head_box == null:
+		return
+	var cfg: Dictionary = INTRO_EMERGENCY if emergency else INTRO_SALE
+	for t: Tween in [_intro_move, _intro_flash]:
+		if t != null and t.is_valid():
+			t.kill()
+	var base := Vector2(QUEST_OVERLAY_X, OVERLAY_TOP)
+	_quest_box.position = base + Vector2(float(cfg["slide"]), 0.0)
+	_quest_box.modulate = Color(1, 1, 1, 0)
+	_head_box.modulate = Color.WHITE
+	_intro_move = create_tween().set_parallel(true)
+	_intro_move.tween_property(_quest_box, "position", base, float(cfg["move_sec"])).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_intro_move.tween_property(_quest_box, "modulate", Color.WHITE, float(cfg["fade_sec"]))
+	# 제목 배경: 한 번 밝아졌다 원래 색으로 돌아온다 (반복 없음)
+	var peak := float(cfg["flash"])
+	var half := float(cfg["flash_sec"]) * 0.5
+	_intro_flash = create_tween()
+	_intro_flash.tween_property(_head_box, "modulate", Color(peak, peak, peak), half)
+	_intro_flash.tween_property(_head_box, "modulate", Color.WHITE, half)
 
 
 ## 긴급 요청 · 마을 판매 · 용사 휴식 공통 패널. 높이는 내용에 맞춘다.

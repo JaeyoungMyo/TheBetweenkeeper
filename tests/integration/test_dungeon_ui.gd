@@ -83,6 +83,33 @@ func test_progress_bar_uses_dungeon_theme_frame() -> void:
 	bar.free()
 
 
+func test_urgent_and_sale_start_have_no_top_banner_and_run_panel_intro() -> void:
+	# UI-FEEDBACK-02 STEP01: 긴급 요청 · 상인 판매 시작 시 상단 중앙 문구를 띄우지 않고, 패널 등장 연출만 건다
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	var ui = room.find_child("DungeonUi", true, false)
+	if ui == null:
+		room.free()
+		return
+	ui._banner = null
+	ui._play_panel_intro(true)
+	expect(ui._banner == null or not is_instance_valid(ui._banner), "urgent start shows no top banner")
+	expect(ui._quest_box.modulate.a == 0.0, "urgent intro starts with the panel faded out")
+	expect(ui._intro_move != null and ui._intro_move.is_valid(), "urgent intro tween is running")
+	ui._intro_move.custom_step(1.0)
+	ui._intro_flash.custom_step(1.0)
+	expect(ui._quest_box.modulate == Color.WHITE, "panel returns to normal modulate after the intro")
+	expect(ui._quest_box.position == Vector2(DungeonUi.QUEST_OVERLAY_X, DungeonUi.OVERLAY_TOP), "panel returns to its base position")
+	expect(ui._head_box.modulate == Color.WHITE, "title returns to normal brightness after the flash")
+	ui._play_panel_intro(false)
+	ui._intro_move.custom_step(1.0)
+	ui._intro_flash.custom_step(1.0)
+	expect(ui._quest_box.position == Vector2(DungeonUi.QUEST_OVERLAY_X, DungeonUi.OVERLAY_TOP), "sale intro also ends at base position")
+	tree.root.remove_child(room)
+	room.free()
+
+
 func test_message_moves_below_announce_banner() -> void:
 	# 큰 알림 (용사가 쓰러졌다! 등) 이 떠 있는 동안 알림 줄은 그 아래로 내려가 겹치지 않는다
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
