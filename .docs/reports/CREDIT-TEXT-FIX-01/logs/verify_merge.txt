@@ -1,0 +1,22 @@
+# 검증 대상 a8560588 · tools/ship.sh --master · 종료 코드 0
+[general] 워커 1: 파일 46개 · 예상 82280ms
+[general] 워커 2: 파일 47개 · 예상 82279ms
+[general] 워커 3: 파일 46개 · 예상 82279ms
+[general] 워커 4: 파일 47개 · 예상 82279ms
+[general] 워커 1 종료 코드=0 소요=108s 요약=PBT seed=20261124 tests=306 failed=0
+[general] 워커 2 종료 코드=0 소요=89s 요약=PBT seed=20261124 tests=340 failed=0
+[general] 워커 3 종료 코드=0 소요=86s 요약=PBT seed=20261124 tests=291 failed=0
+[general] 워커 4 종료 코드=0 소요=88s 요약=PBT seed=20261124 tests=282 failed=0
+[general] 종료 코드=0 요약=PBT seed=20261124 tests=1219 failed=0
+[general] 병렬 대조 OK: 파일 186/186 실행 · 누락 0 · 중복 0 · 워커 4개 · 벽시계 108s
+[save_safety] 종료 코드=0 요약=SAVE_SAFETY tests=104 failed=0
+[probe:tmp_prepare] 종료 코드=0
+[probe:tmp_verify] 종료 코드=0
+[probe:settle_prepare] 종료 코드=0
+[probe:settle_verify] 종료 코드=0
+[probe:post_prepare] 종료 코드=0
+[probe:post_verify] 종료 코드=0
+[scene_chain] 종료 코드=0 요약=PROBE_DONE tests=19 failed=0
+VERIFY OK: general=PBT seed=20261124 tests=1219 failed=0 | SAVE_SAFETY tests=104 failed=0 | probe=6 processes (tmp·정산 재시작·POST 재개) | scene_chain=PROBE_DONE tests=19 failed=0
+[1/3] 검증 대상 SHA: a856058895e61f38e65c6bf3139e3f219d8ae8f2
+완료(master): 검증 SHA a856058895e61f38e65c6bf3139e3f219d8ae8f2 → 병합 SHA 29512df418b748bd118d03d6ddb91d774dc6323c
