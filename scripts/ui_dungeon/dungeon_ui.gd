@@ -71,6 +71,9 @@ var _sleep_total := 1.0  # 수면 시작 시 시간 (게이지 최대)
 var _sleep_was_visible := false
 var _game_over: ColorRect
 var _game_over_label: Label
+var _game_over_column: VBoxContainer
+var _game_over_center: CenterContainer
+var _game_over_frame: PopupFrame
 var _again_btn: Button
 var _settle_retry_btn: Button
 var _battle_timer := 0.0
@@ -1073,6 +1076,7 @@ var _clear_sel := ""
 
 ## 진엔딩 INTRO 저장 실패 등 안내. 정산 재시도 버튼은 보이지 않는다 (진엔딩 재시도 버튼은 호출하는 쪽이 켠다)
 func _show_clear_failure(text: String) -> void:
+	_layout_overlay(true)
 	_game_over_label.text = text
 	_settle_retry_btn.visible = false
 	_true_retry_btn.visible = false
@@ -1082,6 +1086,7 @@ func _show_clear_failure(text: String) -> void:
 
 ## 정산 저장 실패 안내 (일반 클리어 · 게임오버). 새 게임 버튼을 숨기고 전용 "다시 시도" 만 보인다 (STEP02 P05)
 func _show_settle_failure(text: String) -> void:
+	_layout_overlay(true)
 	_game_over_label.text = text
 	_again_btn.visible = false
 	_true_retry_btn.visible = false
@@ -1172,6 +1177,7 @@ func _show_game_over(reason: String) -> void:
 	if DebugPlay.active:
 		_game_over_label.text = "%s\n게임오버 (디버그 판은 엔딩을 재생하지 않습니다)\n\n이번 판 스킬 포인트 +%d (환생 포인트 %d 포함, 보유 %d)" % [reason, earned + rebirth_earned, rebirth_earned, MetaService.points]
 		_again_btn.visible = true
+		_layout_overlay(false)
 		_game_over.visible = true
 		get_tree().paused = true
 		_focus_first_button(_game_over)
@@ -1825,6 +1831,47 @@ func _build_game_over() -> void:
 	_true_retry_btn.visible = false
 	_true_retry_btn.pressed.connect(_on_true_retry)
 	column.add_child(_true_retry_btn)
+	_game_over_column = column
+	# 공통 팝업 틀 (UI-POPUP-01-STEP03). 전체 화면 차단은 그대로이고 가운데에 틀만 놓는다
+	_game_over_center = CenterContainer.new()
+	_game_over_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_over_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_over.add_child(_game_over_center)
+	_game_over_frame = PopupFrame.new(PopupFrame.WIDTH_LONG)
+	_game_over_frame.set_header("", true)
+	_game_over_frame.body_label.queue_free()  # 본문은 _game_over_label 을 쓴다
+	_game_over_label.language = _game_over_frame.body_label.language
+	_game_over_center.add_child(_game_over_frame)
+
+
+## 안내 내용을 공통 틀 (framed) 또는 기존 한 열 (개발용 디버그 판 안내) 에 놓는다
+func _layout_overlay(framed: bool) -> void:
+	var label := _game_over_label
+	var content := _game_over_frame.buttons.get_parent()
+	var parent: Node = content if framed else _game_over_column
+	var row: Node = _game_over_frame.buttons if framed else _game_over_column
+	_game_over.color = PopupStyle.DIM if framed else Color(0, 0, 0, 0.85)
+	_game_over_column.visible = not framed
+	_game_over_center.visible = framed
+	if label.get_parent() != parent:
+		label.reparent(parent, false)
+		parent.move_child(label, _game_over_frame.buttons.get_index() if framed else 0)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if framed else TextServer.AUTOWRAP_OFF
+	label.custom_minimum_size = Vector2(_game_over_frame.body_label_width() if framed else 0.0, 0)
+	if framed:
+		label.add_theme_color_override("font_color", PopupStyle.INK)
+	else:
+		label.remove_theme_color_override("font_color")
+	for spec: Array in [[_again_btn, "secondary"], [_settle_retry_btn, "primary"], [_true_retry_btn, "primary"]]:
+		var b: Button = spec[0]
+		if b.get_parent() != row:
+			b.reparent(row, false)
+		if framed:
+			PopupStyle.skin(b, spec[1])
+			b.custom_minimum_size = Vector2(176, PopupStyle.BUTTON_HEIGHT)
+		else:
+			PopupStyle.unskin(b)
+			b.custom_minimum_size = Vector2(160, 48)
 
 
 ## 새 게임: U1 · U2 · U3 진행 값을 모두 처음으로 되돌리고 씬을 다시 연다
@@ -1832,6 +1879,7 @@ func _new_game() -> void:
 	# R3 QA-02: 진엔딩 절차 중 (INTRO 실패 · 재시도 포함) 에는 새 게임을 막는다. 버튼 · 직접 호출 모두 이 경로
 	if EconomyManager.true_locked or TrueEnding.blocks_settlement(EconomyManager.true_phase):
 		_game_over_label.text = "진엔딩 절차가 끝나지 않아 새 게임을 시작할 수 없습니다\n이어하기 또는 진엔딩 재시도를 진행해 주세요"
+		_layout_overlay(true)
 		_game_over.visible = true
 		return
 	if not _settled and _run_outcome != "":

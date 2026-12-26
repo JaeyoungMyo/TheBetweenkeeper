@@ -9,6 +9,7 @@ signal cancelled
 
 const ARM_SECONDS := 0.25
 
+var _frame: PopupFrame
 var _body: Label
 var _title: Label
 var _cancel: Button
@@ -23,51 +24,42 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = PopupStyle.DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	# 패널의 중심을 화면 중심에 둔다: 중앙 앵커 + 양쪽으로 자라게 한다 (좌상단을 중앙에 두면 전체가 치우친다)
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(520, 0)
-	add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
-	panel.add_child(box)
-	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 24)
-	_title.visible = false
-	box.add_child(_title)
-	_body = Label.new()
-	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_body)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(row)
+	_frame = PopupFrame.new()
+	_frame.set_anchors_preset(Control.PRESET_CENTER)
+	_frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_frame.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_frame)
+	_title = _frame.title_label
+	_body = _frame.body_label
 	_cancel = Button.new()
 	_cancel.text = tr("취소")
 	_cancel.pressed.connect(_on_cancel)
-	row.add_child(_cancel)
+	_frame.add_button(_cancel, "secondary")
 	_ok = Button.new()
 	_ok.text = tr("새 게임 시작")
 	_ok.disabled = true
 	_ok.pressed.connect(_on_ok)
-	row.add_child(_ok)
+	_frame.add_button(_ok, "danger")
 
 
-func open(message: String, title := "", ok_text := "") -> void:
+## warning: 데이터 포기를 동반하는 확인 (중요 경고 디자인). false 면 일반 확인 디자인
+func open(message: String, title := "", ok_text := "", warning := true) -> void:
 	_generation += 1
 	var gen := _generation
-	_title.text = title
-	_title.visible = title != ""
+	_frame.set_header(title, warning)
+	PopupStyle.skin(_ok, "danger" if warning else "primary")
 	_ok.text = ok_text if ok_text != "" else tr("새 게임 시작")
 	_body.text = message
 	_armed = false
 	_busy = false
 	_ok.disabled = true
 	visible = true
+	_frame.recenter()
+	_frame.recenter.call_deferred()
 	if not is_inside_tree():
 		return  # 트리 밖에서는 확정을 열지 않는다 (확정 버튼은 계속 잠금)
 	_cancel.grab_focus()

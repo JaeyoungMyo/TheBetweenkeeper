@@ -1012,7 +1012,8 @@ func refresh() -> void:
 	_update_rings()
 	_refresh_detail()
 	_reset_button.text = tr("정말 초기화? 한 번 더 누르기 (%d SP)") % RESET_FEE if _reset_armed else tr("스킬 초기화 (%d SP, 포인트 환급)") % RESET_FEE
-	_fit_text(_reset_button, 18, 336)
+	_fit_text(_reset_button, 18, 300 if _reset_armed else 336)
+	PopupStyle.mark_danger(_reset_button, _reset_armed)
 	_sync_button(_reset_button)
 	if _reset_selected and not _reset_armed and _reset_label.text == "":
 		_reset_label.text = tr("Enter: 초기화 선택 · ↑: 스킬로 돌아가기")

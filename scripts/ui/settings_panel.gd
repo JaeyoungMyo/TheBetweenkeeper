@@ -87,6 +87,7 @@ var _preview_token := 0
 var _keyboard: SettingsVisuals.KeyboardView
 var _legend_rows: Array = []
 var _status: Label
+var _status_plate: Panel
 var _reset_button: Button
 var _cancel_button: Button
 var _apply_button: Button
@@ -245,6 +246,13 @@ func _build_bottom() -> void:
 	_status.size = STATUS_RECT.size
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status_plate = Panel.new()
+	_status_plate.position = STATUS_RECT.position
+	_status_plate.size = STATUS_RECT.size
+	_status_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_plate.add_theme_stylebox_override("panel", PopupStyle.flat(PopupStyle.PARCHMENT_FLAT, PopupStyle.GOLD_LINE, 3))
+	_status_plate.visible = false
+	_stage.add_child(_status_plate)
 	_stage.add_child(_status)
 	_dirty_dot = TextureRect.new()
 	_dirty_dot.texture = load(ART + "dirty_dot.png")
@@ -1008,6 +1016,22 @@ func _set_status(text: String, color: Color) -> void:
 	_status.add_theme_color_override("font_color", color)
 	if _dirty_dot != null:
 		_dirty_dot.visible = text == tr("적용하지 않은 변경 있음")
+	_style_confirm()
+
+
+## 확인 대기 · 취소 안내 중에는 상태줄을 양피지 판으로, 되돌리기는 양피지 버튼으로 보인다 (동작은 그대로)
+func _style_confirm() -> void:
+	var framed := _status.text != "" and (_screen_pending or _esc_armed)
+	_status_plate.visible = framed
+	_status.position = STATUS_RECT.position + (Vector2(12, 0) if framed else Vector2.ZERO)
+	_status.size = STATUS_RECT.size - (Vector2(24, 0) if framed else Vector2.ZERO)
+	if framed:
+		_status.add_theme_color_override("font_color", PopupStyle.INK)
+	if _screen_pending:
+		PopupStyle.skin(_cancel_button, "secondary")
+	elif _cancel_button.has_node(PopupStyle.PLATE_NAME):
+		PopupStyle.unskin(_cancel_button)
+		UiStyle.menu_button(_cancel_button)
 
 
 func _preview_volumes() -> void:
