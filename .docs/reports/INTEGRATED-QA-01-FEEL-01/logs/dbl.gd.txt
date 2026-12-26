@@ -1,0 +1,37 @@
+extends "lib.gd"
+# 증강 선택창: 배치·가독성 캡처와 선택 전후 흐름 (실제 장면 · 키 입력)
+var room
+var ec
+var dm
+var gr
+var ui
+
+func end_dungeon() -> int:
+	dm.flow.battle_index = dm.flow.battle_total
+	dm.flow.state = 1
+	dm.quests.clear_pending()
+	dm.quests.quest = null
+	ui._running = true
+	ui._battle_timer = 0.2
+	var f := 0
+	while not room.growth._open and f < 600:
+		await frames(1); f += 1
+	return f
+
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	au("SaveService").delete_save()
+	room = await scene("res://scenes/game/game.tscn")
+	ui = room.get_node("DungeonUi"); dm = au("DungeonManager"); ec = au("EconomyManager"); gr = room.growth
+	dm.no_failures = true
+	ui.scene_transitions_enabled = false
+	await wait(2.0)
+	await end_dungeon()
+	await wait(1.0)
+	await key(KEY_ENTER)
+	await wait(1.0)
+	check("0171-single", dm.flow.state == 3 and dm.flow.sleep_left > 55.0 and ec.held_ids().size() == 1, "one Enter: state=%d sleep_left=%.1f held=%s" % [dm.flow.state, dm.flow.sleep_left, ec.held_ids()])
+	await shot("aug_sleep")
+	await key(KEY_ENTER)
+	await wait(1.0)
+	check("0171-second", dm.flow.state != 3, "next Enter (1.0 s later) wakes: state=%d sleep_left=%.1f" % [dm.flow.state, dm.flow.sleep_left])

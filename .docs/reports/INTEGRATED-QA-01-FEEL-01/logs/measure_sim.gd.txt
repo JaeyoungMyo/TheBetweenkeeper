@@ -1,0 +1,50 @@
+# FEEL-01 일회용 계측: 고정 시뮬레이터를 그대로 상속해 값만 읽어 적는다 (난수 · 행동 변경 없음)
+extends "res://tools/balance/balance_sim.gd"
+
+var fails := {}
+var augs: Array = []
+var campaign_seed := 0
+var run_no := 0
+
+
+func run_campaign(seed_value: int) -> Dictionary:
+	campaign_seed = seed_value
+	run_no = 0
+	fails = {}
+	augs = []
+	return super(seed_value)
+
+
+func _on_quest_result(r: Dictionary) -> void:
+	if r.get("result") != "success":
+		var f := DungeonManager.flow
+		var key := "%s/%s%s" % [cur_qtype, r.get("result"), "/short" if r.get("short", false) else ""]
+		fails[key] = int(fails.get(key, 0)) + 1
+	super(r)
+
+
+func _buy_augment() -> void:
+	var before := EconomyManager.held_ids().size()
+	super()
+	if EconomyManager.held_ids().size() > before:
+		augs.append({"d": DungeonManager.flow.dungeon_no, "t": run_clock})
+
+
+func _ending_grants(result: String) -> Dictionary:
+	var rs: Dictionary = EconomyManager.run_stats
+	var e: Dictionary = EconomyManager.ending.to_dict()
+	var frags := []
+	for id in ["F01", "F02", "F03", "F04", "F05"]:
+		if EndingRules.fragment_met(id, rs, e, bool(e.get("incomplete", false))):
+			frags.append(id)
+	run_no += 1
+	print("M|" + JSON.stringify({"c": campaign_seed, "run": run_no, "result": result, "d": DungeonManager.flow.dungeon_no, "intake": rs.get("intake", 0), "sold": rs.get("sold", 0), "ok": rs.get("quest_success", 0), "ng": rs.get("quest_failed", 0), "scroll": rs.get("scroll", 0), "auto_first": e["auto_first"], "manual_first": e["manual_first"], "perfect": e["perfect_dungeons"], "cp": e["checkpoints"], "families": e["families"], "tail": e["final_tail"], "frags": frags, "incomplete": e["incomplete"], "auto_sort_skill": MetaService.level("auto_sort") if MetaService.SKILLS.any(func(s): return s["id"] == "auto_sort") else -1, "cooldown": MetaService.auto_sort_cooldown() if MetaService.has_auto_sort() else 0.0, "fails": fails, "augs": augs}))
+	fails = {}
+	augs = []
+	return super(result)
+
+func setup(persona: Dictionary) -> void:
+	var p := persona.duplicate(true)
+	if OS.get_environment("RANDOM_AUG") != "":
+		p["strategy_prob"] = 0.0
+	super(p)

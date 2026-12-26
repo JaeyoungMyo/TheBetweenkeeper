@@ -1,0 +1,40 @@
+== bg01
+INFO rect=[P: (0.0, 536.0), S: (1280.0, 184.0)] dungeon=1 state=1
+CHECK bg01 PASS | walked 1301 px in 6.6 s
+== bg05
+INFO rect=[P: (0.0, 536.0), S: (1280.0, 184.0)] dungeon=5 state=1
+CHECK bg05 PASS | walked 1301 px in 6.6 s
+== bg06
+INFO rect=[P: (0.0, 536.0), S: (1280.0, 184.0)] dungeon=6 state=1
+CHECK bg06 PASS | walked 1301 px in 6.6 s
+== aug
+INFO flow open_after_frames=8 (30fps) state=3 paused=true
+CHECK 0171-hold PASS | paused while choosing, sleep 60.0 -> 60.0
+CHECK 0171-pick PASS | double Enter -> held=["A05"], closed+resumed after 0 extra frames, state=4
+CHECK 0171-after PASS | sleep runs after choice 60.0 -> 0.0
+INFO long ids=["M07", "M06", "A04"] cards=[[P: (176.0, 120.0), S: (288.0, 448.0)], [P: (496.0, 120.0), S: (288.0, 448.0)], [P: (816.0, 120.0), S: (288.0, 448.0)]] view=(1280.0, 720.0)
+CHECK 0163-long PASS | font sizes={ 29: 1, 21: 1, 22: 3, 16: 3, 17: 7, 18: 1, 14: 10 } clipped=[]
+INFO rarity ids=["M07", "A04", "A01"] cards=[[P: (176.0, 120.0), S: (288.0, 448.0)], [P: (496.0, 120.0), S: (288.0, 448.0)], [P: (816.0, 120.0), S: (288.0, 448.0)]] view=(1280.0, 720.0)
+CHECK 0163-rarity PASS | font sizes={ 29: 1, 21: 1, 22: 3, 16: 3, 17: 6, 18: 1, 19: 1, 14: 10 } clipped=[]
+== dbl
+CHECK 0171-single PASS | one Enter: state=3 sleep_left=58.8 held=["D04"]
+CHECK 0171-second PASS | next Enter (1.0 s later) wakes: state=4 sleep_left=0.0
+== d1
+INFO t=10 dungeon=1 battle=1/3 state=0 quest=false
+INFO t=20 dungeon=1 battle=2/3 state=1 quest=true
+INFO t=30 dungeon=1 battle=2/3 state=1 quest=true
+INFO t=40 dungeon=1 battle=2/3 state=1 quest=false
+INFO t=50 dungeon=1 battle=3/3 state=1 quest=false
+INFO t=60 dungeon=1 battle=3/3 state=1 quest=true
+== d10
+INFO boss battle=9/9 state=1
+INFO waited 0.0 s for the running request, state=1 quest=false
+INFO before end quest=false failures=1
+CHECK 0466-enter PASS | ending scene 0.40 s after the last battle timer was set to 0.5 s
+== cred
+INFO cuts=6 total=52.0 s label_h=772 speed=29.5 px/s(720 기준) visible_h=664 -> 한 줄 화면 체류 22.5 s
+INFO line '이번 판 스킬 포인트 +35 (환생 포인트 5 포함)' 보이는 구간 19.7 ~ 42.3 s
+INFO line '보유 포인트 120' 보이는 구간 20.8 ~ 43.3 s
+INFO line '아공간 조각 획득: 기억의 조각, 열정의 조각' 보이는 구간 21.8 ~ 44.4 s
+== related tests
+test_tutorial_practice_a 3/0, test_ending_settlement 16/0, test_ending_stats 10/0, test_augment_v22_card_b 2/0 (tests/failed)

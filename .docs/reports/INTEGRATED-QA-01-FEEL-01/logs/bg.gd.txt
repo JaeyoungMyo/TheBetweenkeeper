@@ -1,0 +1,37 @@
+extends "lib.gd"
+# D1·D5·D6 용사 패널 걷기 (배경 반복 경계) 를 실제 장면에서 녹화
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	au("SaveService").delete_save()
+	var room = await scene("res://scenes/game/game.tscn")
+	var ui = room.get_node("DungeonUi")
+	var dm = au("DungeonManager")
+	dm.no_failures = true
+	ui.scene_transitions_enabled = false
+	var hs: Node = null
+	for n in all_nodes(root):
+		var sc = n.get_script()
+		if sc != null and str(sc.resource_path).ends_with("hero_stage.gd"):
+			hs = n
+	var no := int(OS.get_environment("DNO"))
+	if no != 1:
+		dm.start_dungeon(no)
+	await wait(1.0)
+	ui._running = true
+	var walked := 0.0
+	var last: float = hs.scroll
+	var shots := 0
+	print("INFO rect=", hs.get_script().get_script_constant_map()["RECT"], " dungeon=", dm.flow.dungeon_no, " state=", dm.flow.state)
+	# 전투 대기 (READY) 를 유지해 계속 걷게 한다
+	var f := 0
+	while walked < 1300.0 and f < 60 * 40:
+		dm.flow.state = 0
+		dm.quests.clear_pending()
+		await frames(1)
+		f += 1
+		walked += maxf(0.0, hs.scroll - last)
+		last = hs.scroll
+		if walked > 160.0 * shots and shots < 6:
+			shots += 1
+			await shot("bg%02d_%d" % [no, shots])
+	check("bg%02d" % no, walked >= 1300.0, "walked %.0f px in %.1f s" % [walked, f / 60.0])

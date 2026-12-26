@@ -2206,3 +2206,15 @@ P04 · P05 등 추가 후보: 없음 (0건).
 | END-TEST-37 | AGENT_PASS | 유효 입력 1회당 1컷 (DEC-B3-05) |
 | B-12-5-01 ~ 12 | AUTO_PASS | 증강 빌드 · 조합 (DEC-B3-07, `test_dec_fix02`) |
 | END-TEST-71 · 92 | NOT_TESTED (출시 전 보류) | DEC-B3-08-03 · 06 |
+
+## INTEGRATED-QA-01-FEEL-01: 체감 검수 18건 (0.45.19, 2026-12-26)
+
+상세: `.docs/reports/INTEGRATED-QA-01-FEEL-01/report.md`. 제품 코드 변경 없음. 원문 체크 상태는 바꾸지 않았다.
+
+| 원문 ID | 상태 | 내용 |
+|---|---|---|
+| TUT04-A2 (RQA-0058) | AUTO_PASS | `test_tutorial_practice_a` |
+| B-12-6-01 · 02 · 10 | AGENT_PASS | 선택창 배치 · 가독성 · 흐름 (Xvfb) |
+| HERO-D01-02 | AGENT_PASS | 배경 반복 경계 (Xvfb 영상) |
+| END-TEST-03 · 04 · 05 · 09 (RQA-0323~0325 · 0328) | AUTO_PASS (측정) | 시뮬레이터 측정, 난이도 판정 아님 |
+| M-019-07, B-12-5-14, END-TEST-01 · 02, HERO-D01-03 · D05-02 · D06-02, D10-CT-01 · 03 | PARTIAL | 사람 체감 평가 또는 아트 개선 후보 대기 |

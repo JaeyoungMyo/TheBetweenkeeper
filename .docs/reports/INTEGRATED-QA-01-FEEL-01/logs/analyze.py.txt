@@ -1,0 +1,32 @@
+import json,statistics as st,collections
+S='/tmp/claude-0/s/399245956781/scratchpad/feel'
+med=lambda a: round(st.median(a),1) if a else None
+for p in ['beginner','regular','master']:
+    R=[json.loads(l[2:]) for l in open(f'{S}/{p}.log') if l.startswith('M|')]
+    clr=[r for r in R if r['result']=='cleared']
+    pct=lambda r,k: 100*r[k]/r['intake'] if r['intake'] else 0
+    print(f'## {p} runs={len(R)} clears={len(clr)} incomplete={sum(r["incomplete"] for r in R)}')
+    s=[pct(r,'sold') for r in clr]; print('H01 clear sold%',[round(x,1) for x in s],'>=60:',sum(r['sold']*100>=60*r['intake'] for r in clr),'| all runs median',med([pct(r,'sold') for r in R]),'max',round(max(pct(r,'sold') for r in R),1))
+    q=[(r['ok'],r['ng'],round(100*r['ok']/(r['ok']+r['ng']),1)) for r in clr]; print('H02 clear ok/ng/%',q,'met:',sum(a+b>=20 and a*100>=95*(a+b) for a,b,_ in q))
+    print('H02 all: runs with ng=0',sum(r['ng']==0 for r in R),'of',len(R),'| >=20&>=95%',sum(r['ok']+r['ng']>=20 and r['ok']*100>=95*(r['ok']+r['ng']) for r in R),'| total ok',sum(r['ok'] for r in R),'ng',sum(r['ng'] for r in R))
+    f=collections.Counter(); [f.update(r['fails']) for r in R]; print('fails',dict(f))
+    pc=[len(r['perfect']) for r in clr]; print('H03 clear perfect count',pc,'>=6:',sum(x>=6 for x in pc))
+    out=[]
+    for d in range(1,11):
+        n=sum(str(d) in r['cp'] for r in R); k=sum(d in r['perfect'] for r in R)
+        out.append(f'D{d} {k}/{n}')
+    print('perfect per dungeon',out)
+    a=[pct(r,'auto_first') for r in clr]; print('H04 clear auto%',[round(x,1) for x in a],'>=20:',sum(r['auto_first']*100>=20*r['intake'] for r in clr),'cooldown',sorted({r['cooldown'] for r in R}))
+    w=[r for r in R if r['cooldown']>0]; o=[r for r in R if r['cooldown']==0]
+    print('H04 with skill n',len(w),'median',med([pct(r,'auto_first') for r in w]),'| without n',len(o),'median',med([pct(r,'auto_first') for r in o]))
+    for fid,cp in [('F01','2'),('F02','4'),('F03','6'),('F04','8'),('F05',None)]:
+        el=[r for r in R if (cp in r['cp'] if cp else bool(r['tail']))]
+        k=sum(fid in r['frags'] for r in el); extra=''
+        if fid=='F02': extra=f"miss ok<2 {sum(r['cp'][cp]['ok']<2 for r in el)} ng>2 {sum(r['cp'][cp]['ng']>2 for r in el)}"
+        if fid=='F03': extra=f"scroll median {med([r['cp'][cp]['scroll'] for r in el])}"
+        if fid=='F04': extra='families '+str(sorted(collections.Counter(r['cp'][cp]['families'] for r in el).items()))
+        if fid=='F05': extra='tail totals '+str(sorted(sum(r['tail'].values()) for r in el))
+        print(fid,f'{k}/{len(el)}',extra)
+    first=[r['augs'][0]['t'] for r in R if r['augs']]; gaps=[b['t']-a['t'] for r in R for a,b in zip(r['augs'],r['augs'][1:])]
+    print('aug first s median',med(first),'min',round(min(first)),'max',round(max(first)),'n',len(first),'| gap median',med(gaps),'min',round(min(gaps)),'max',round(max(gaps)),'n',len(gaps))
+    print('gap by dungeon', {d:med([b['t']-a['t'] for r in R for a,b in zip(r['augs'],r['augs'][1:]) if b['d']==d]) for d in range(2,10)})

@@ -1,0 +1,12 @@
+extends "lib.gd"
+# 던전 1 을 새 판 그대로 60초 (자동 진행, 플레이어는 가만히) 녹화
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	au("SaveService").delete_save()
+	var room = await scene("res://scenes/game/game.tscn")
+	var dm = au("DungeonManager")
+	dm.no_failures = true
+	for i in 6:
+		await wait(10.0)
+		await shot("d1_%d" % i)
+		print("INFO t=%d dungeon=%d battle=%d/%d state=%d quest=%s" % [(i + 1) * 10, dm.flow.dungeon_no, dm.flow.battle_index, dm.flow.battle_total, dm.flow.state, dm.quests.is_active()])

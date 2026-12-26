@@ -1,0 +1,32 @@
+extends "lib.gd"
+# 진엔딩 후반부 (true_clear, part b) 크레딧: 표시 시간 · 속도 측정과 녹화
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	var names := []
+	var codex = load("res://scripts/ending/ending_codex.gd")
+	for id in ["F01", "F03"]:
+		names.append(codex.fragment_name(id))
+	var pb = load("res://scripts/ending/ending_playback.gd")
+	pb.request = {"id": "T00", "source": "true_clear", "special": false, "full": false, "part": "b",
+		"settle": ["이번 판 스킬 포인트 +35 (환생 포인트 5 포함)", "보유 포인트 120", "아공간 조각 획득: %s" % ", ".join(names)]}
+	var e = await scene("res://scenes/ending/ending.tscn")
+	var total: float = e._total_sec()
+	var lab: Label = e._credits
+	var h := lab.size.y
+	var speed := (720.0 + h + 40.0) / total
+	var lines: PackedStringArray = lab.text.split("\n")
+	var lh := h / maxf(1.0, lab.get_line_count())
+	print("INFO cuts=%d total=%.1f s label_h=%.0f speed=%.1f px/s(720 기준) visible_h=%.0f -> 한 줄 화면 체류 %.1f s" % [e._cuts.size(), total, h, speed, e._clip.size.y, e._clip.size.y / speed])
+	for i in lines.size():
+		if "포인트" in lines[i] or "조각" in lines[i]:
+			var t0: float = (i * lh + 720.0 - e._clip.size.y) / speed
+			print("INFO line '%s' 보이는 구간 %.1f ~ %.1f s" % [lines[i], maxf(0.0, t0), (i * lh + 720.0) / speed])
+	var sh := 0
+	var t := 0.0
+	var marks := [0.25, 0.45, 0.6, 0.72]
+	while sh < marks.size():
+		await wait(1.0); t += 1.0
+		if t >= total * marks[sh]:
+			await shot("cred_%d" % sh); sh += 1
+	while t < total - 1.0:
+		await wait(1.0); t += 1.0

@@ -1,0 +1,42 @@
+extends "lib.gd"
+# D10 마지막 전투가 끝나는 순간부터 엔딩 진입까지 녹화
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	au("SaveService").delete_save()
+	au("MetaService").codex_endings.assign(["N00"])
+	var g = await scene("res://scenes/game/game.tscn")
+	var dm = au("DungeonManager")
+	var ui = g.get_node("DungeonUi")
+	dm.no_failures = true
+	dm.start_dungeon(10)
+	dm.flow.battle_index = dm.flow.battle_total - 1
+	await wait(1.0)
+	ui._running = true
+	ui._gap_timer = 0.1
+	var f := 0
+	while dm.flow.state != 1 and f < 300:
+		await frames(1); f += 1
+	await wait(4.0)
+	await shot("d10_boss")
+	print("INFO boss battle=%d/%d state=%d" % [dm.flow.battle_index, dm.flow.battle_total, dm.flow.state])
+	var q := 0
+	while (dm.quests.is_active() or dm.quests.has_method("has_pending") and dm.quests.has_pending()) and q < 30 * 60:
+		dm.quests.clear_pending()
+		await frames(1); q += 1
+	print("INFO waited %.1f s for the running request, state=%d quest=%s" % [q / 30.0, dm.flow.state, dm.quests.is_active()])
+	dm.quests.clear_pending()
+	dm.quest_result.connect(func(r): print("INFO quest_result ", r))
+	dm.hero_collapsed.connect(func(c): print("INFO collapsed count=", c, " timer=%.2f state=%d" % [ui._battle_timer, dm.flow.state]))
+	print("INFO before end quest=%s failures=%d" % [dm.quests.is_active(), dm.failures.count])
+	dm.boss_queue = []
+	dm.held_requests = 0
+	ui._battle_timer = 0.5
+	var n := 0
+	var entered := -1.0
+	while n < 30 * 8:
+		await frames(1); n += 1
+		if entered < 0.0 and current_scene != null and str(current_scene.scene_file_path).ends_with("ending.tscn"):
+			entered = n / 30.0
+		if n % 6 == 0 and n <= 72:
+			await shot("d10_t%02d" % (n / 6))
+	check("0466-enter", entered >= 0.0, "ending scene %.2f s after the last battle timer was set to 0.5 s" % entered)

@@ -1,0 +1,78 @@
+extends "lib.gd"
+# 증강 선택창: 배치·가독성 캡처와 선택 전후 흐름 (실제 장면 · 키 입력)
+var room
+var ec
+var dm
+var gr
+var ui
+
+func end_dungeon() -> int:
+	dm.flow.battle_index = dm.flow.battle_total
+	dm.flow.state = 1
+	dm.quests.clear_pending()
+	dm.quests.quest = null
+	ui._running = true
+	ui._battle_timer = 0.2
+	var f := 0
+	while not room.growth._open and f < 600:
+		await frames(1); f += 1
+	return f
+
+func run() -> void:
+	au("MetaService").path = "user://m_feel.cfg"
+	au("SaveService").delete_save()
+	room = await scene("res://scenes/game/game.tscn")
+	ui = room.get_node("DungeonUi"); dm = au("DungeonManager"); ec = au("EconomyManager"); gr = room.growth
+	dm.no_failures = true
+	ui.scene_transitions_enabled = false
+	await wait(2.0)
+	var f := await end_dungeon()
+	await frames(5)
+	print("INFO flow open_after_frames=%d (30fps) state=%d paused=%s" % [f, dm.flow.state, paused])
+	var sl: float = dm.flow.sleep_left
+	await wait(4.0)
+	check("0171-hold", paused and dm.flow.sleep_left == sl, "paused while choosing, sleep %.1f -> %.1f" % [sl, dm.flow.sleep_left])
+	await key(KEY_RIGHT); await wait(0.7); await key(KEY_LEFT); await wait(0.7)
+	var pick: String = ec.v22.offer_ids[gr._sel]
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	var g := 0
+	while (gr._open or paused) and g < 300:
+		await frames(1); g += 1
+	check("0171-pick", not gr._open and not paused and ec.augments.get(pick, 0) == 1 and ec.held_ids() == [pick], "double Enter -> held=%s, closed+resumed after %d extra frames, state=%d" % [ec.held_ids(), g, dm.flow.state])
+	await wait(4.0)
+	check("0171-after", dm.flow.sleep_left < sl, "sleep runs after choice %.1f -> %.1f" % [sl, dm.flow.sleep_left])
+	# 배치 · 가독성: 설명이 긴 순 · 등급 섞기
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/augments/augments_v22.json"))
+	all.sort_custom(func(a, b): return str(a["desc"]).length() > str(b["desc"]).length())
+	var sets := {"long": all.slice(0, 3)}
+	var by := {}
+	for a in all:
+		var r := str(a.get("rarity", a.get("grade", "")))
+		if not by.has(r): by[r] = a
+	sets["rarity"] = by.values().slice(0, 3)
+	var no := 2
+	for name_ in sets:
+		dm.start_dungeon(no); dm.flow.begin_sleep(); ec.v22_mark_pending(no)
+		gr.open_run_end(func() -> void: pass)
+		await frames(10)
+		ec.offers = sets[name_]
+		gr._rebuild()
+		await frames(20)
+		await shot("aug_" + name_)
+		var rects: Array = gr._cards.map(func(c): return c.get_global_rect())
+		print("INFO %s ids=%s cards=%s view=%s" % [name_, sets[name_].map(func(a): return a["id"]), rects, root.get_visible_rect().size])
+		var clipped := []
+		var sizes := {}
+		for l in all_nodes(gr._offer_canvas):
+			if (l is Label or l is RichTextLabel) and l.is_visible_in_tree():
+				var fs: int = l.get_theme_font_size("font_size" if l is Label else "normal_font_size")
+				var t: String = l.text if l is Label else l.get_parsed_text()
+				if t.strip_edges() == "": continue
+				sizes[fs] = int(sizes.get(fs, 0)) + 1
+				if l is Label and l.get_line_count() > l.get_visible_line_count(): clipped.append(t)
+				if l is RichTextLabel and l.get_content_height() > l.size.y + 1.0: clipped.append(t)
+		check("0163-" + name_, clipped.is_empty(), "font sizes=%s clipped=%s" % [sizes, clipped])
+		gr.close()
+		await frames(10)
+		no += 1
