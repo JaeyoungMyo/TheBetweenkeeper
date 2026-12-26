@@ -1,6 +1,6 @@
 extends TestBase
-# INTEGRATED-QA-01-DEC-FIX-02 (DEC-B3-07 · 08-02 · 05): 증강 빌드 · 조합 12건 (RQA-0272~0283),
-# R05 재발동 방지 (RQA-0263), 엔딩 · 메뉴 입력 보호 (RQA-0317). 제품 코드는 바꾸지 않는다.
+# INTEGRATED-QA-01-DEC-FIX-02 (DEC-B3-07 · 05 · 08-02 · 08-04): 증강 빌드 · 조합 12건 (RQA-0272~0283),
+# R05 재발동 방지 (RQA-0263), 엔딩 · 메뉴 입력 보호 (RQA-0317), 주문서 안내 (RQA-0326). 제품 코드는 바꾸지 않는다.
 # 조합은 증강을 실제로 함께 보유한 상태에서 발동 조건을 만들고, 합연산 · 개수 · 연쇄 여부를 본다.
 
 const AXE := preload("res://data/items/battle_hammer.tres")
@@ -196,7 +196,10 @@ func test_build_carry() -> void:
 	_speed_is(1.0, "C02 ends")
 	var last := _carry()
 	expect(ItemManager.carried_ids.size() == 1 and EconomyManager.v22_store_range_mul() == 2.0, "C03: one item left doubles the store range")
-	expect(last.state == ItemInstance.State.CARRIED, "carried")
+	_below(shelf, 90)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and last.state == ItemInstance.State.CARRIED, "C03: the shelf opens at 90px")
+	room.close_inventory()
 	_no_loss()
 	_teardown()
 
@@ -227,7 +230,30 @@ func test_build_sort() -> void:
 	room.close_inventory()
 	_speed_is(1.25, "O03 on the second store on the same shelf")
 	_no_loss()
+	_o01_mixed()
 	_teardown()
+
+
+## O01: 섞인 선반 (O04 · O05 · O06 대상 아님) 에서 같은 종류 보관 거리 1.5배 = 72px
+func _o01_mixed() -> void:
+	_shelves(3)
+	var mixed: StorageFacility = room.shelves[2]
+	for slot: Array in mixed.state.slot_items:
+		for id: int in slot.duplicate():
+			var old: ItemInstance = ItemManager.items[id]
+			mixed.state.remove(old)
+			ItemManager.mark_sold(old)
+	_fill(mixed, AXE, 1)
+	_fill(mixed, ORE, 1)
+	for id in ItemManager.carried_ids.duplicate():
+		ItemManager.mark_sold(ItemManager.items[id])
+	room.player.position = Vector2(260, 300)
+	_carry()
+	for row: Array in [[72, true], [73, false]]:
+		_below(mixed, row[0])
+		room.toggle_shelf()
+		expect((room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == mixed) == row[1], "O01: open at %dpx should be %s" % row)
+		room.close_inventory()
 
 
 ## RQA-0275: 배송 집중 D01 · D02 · D03 · D07
@@ -398,6 +424,7 @@ func test_combo_sort_magic() -> void:
 	expect(EconomyManager.v22_counts["store"] == 8 and EconomyManager.v22_a05_progress == 0, "summoned items are not counted again")
 	_speed_is(1.25, "O03")
 	_no_loss()
+	_o01_mixed()
 	_teardown()
 
 
@@ -437,6 +464,21 @@ func test_combo_auto_skill_extra_pick() -> void:
 	var before := ItemManager.carried_ids.size()
 	_carry()
 	expect(ItemManager.carried_ids.size() == before + 2, "then only C01")
+	_no_loss()
+	for item: ItemInstance in ItemManager.items.values():
+		if item.state == ItemInstance.State.INCOMING or item.state == ItemInstance.State.CARRIED:
+			ItemManager.mark_sold(item)
+	ItemManager.carried_ids.clear()
+	_fill(shelf, AXE, shelf.state.max_items() - 1)
+	room.player.position = Vector2(260, 300)
+	var closing := _spawn()
+	ItemManager.try_pick_up(closing, closing.world_position)
+	expect(_store(closing, 0) == 1 and EconomyManager.v22_o02_charge, "O02: filling the shelf arms it")
+	room.player.position = Vector2(260, 300)
+	for i in 6:
+		_spawn()
+	_carry()
+	expect(ItemManager.carried_ids.size() == 4 and not EconomyManager.v22_o02_charge, "O02: 1 + C01 1 + O02 2, got %d" % ItemManager.carried_ids.size())
 	_no_loss()
 	_teardown()
 
@@ -509,6 +551,179 @@ func test_combo_all_epics() -> void:
 	_teardown()
 
 
+## RQA-0282 보충: 세 가지를 모두 가진 채 C05 · C07 · O07 을 각각 발동시킨다
+func test_combo_extra_store_each_effect() -> void:
+	_setup(["C05", "C07", "O07"])
+	_shelves(3)
+	ItemManager.bag_size = 8
+	for i in 3:
+		_carry()
+	expect(_store(ItemManager.items[ItemManager.carried_ids[0]], 0) == 1 and ItemManager.carried_ids.is_empty() and room.shelves[0].state.total_items() == 3, "C05: same kind follows into the same shelf (bag not full)")
+	_no_loss()
+	_teardown()
+	_setup(["C05", "C07", "O07"])
+	_shelves(3)
+	ItemManager.bag_size = 4
+	_fill(room.shelves[1], ORE, 1)
+	_fill(room.shelves[2], ORE, 1)
+	var axe := _carry()
+	for i in 3:
+		_carry(ORE)
+	expect(_store(axe, 0) == 1 and ItemManager.carried_ids.is_empty() and room.shelves[1].state.total_items() + room.shelves[2].state.total_items() == 5, "C07: other kinds go to the neighbour shelves")
+	_no_loss()
+	_teardown()
+	_setup(["C05", "C07", "O07"])
+	_shelves(2)
+	for i in shelf.state.slot_limit:
+		ItemManager.floor_into(_spawn(), shelf.state, 0)
+	_fill(room.shelves[1], AXE, 1)
+	var one := _carry()
+	room.player.position = shelf.bounds().get_center() + Vector2(0, 60)
+	room.shelf = shelf
+	expect(int(room._inventory_drop("shelf:0", {"from": "bag", "ids": [one.instance_id]})["moved"]) == 1 and one.facility_id == room.shelves[1].state.facility_id, "O07: full slot forwards")
+	_no_loss()
+	_teardown()
+
+
+## RQA-0283: 12종을 모두 가진 상태에서 하나씩 실제 발동시킨다 (전설 = data rarity "epic")
+func _epics() -> void:
+	_setup(EPIC, {"find_same": 1})
+	_shelves(3)
+	ItemManager.bag_size = 4
+
+
+func _below(s: StorageFacility, gap: float) -> void:
+	room.player.position = Vector2(s.bounds().get_center().x, s.bounds().end.y + gap)
+
+
+func _bag(data: ItemData, count: int) -> void:
+	for i in count:
+		var item := _spawn(data)
+		ItemManager.try_pick_up(item, item.world_position)
+
+
+func test_all_epics_pick_effects_c06_m06() -> void:
+	_epics()
+	_fill(room.shelves[0], AXE, 1)
+	_bag(ORE, 4)
+	var loose := _spawn(AXE)
+	room._pick_nearest()
+	expect(loose.state == ItemInstance.State.STORED, "C06: full bag sends the item straight to its shelf")
+	_no_loss()
+	_teardown()
+	_epics()
+	ItemManager.bag_size = 12
+	room.player.position = Vector2(200, 300)
+	var behind := _spawn(ORE, Vector2(0, 0))
+	await _walk(48)
+	expect(behind.state == ItemInstance.State.INCOMING, "precondition: left behind on the path")
+	var here := _spawn()
+	room._click_pick(here)
+	expect(here.state == ItemInstance.State.CARRIED and behind.state == ItemInstance.State.CARRIED, "M06: the pick also takes the item on the last 3s path")
+	_no_loss()
+	_teardown()
+
+
+func test_all_epics_store_effects_c07_o07_o06_m07_a06() -> void:
+	_epics()
+	_fill(room.shelves[1], AXE, 1)
+	_fill(room.shelves[2], AXE, 1)
+	_bag(AXE, 4)
+	expect(_store(ItemManager.items[ItemManager.carried_ids[0]], 0) == 1 and ItemManager.carried_ids.is_empty(), "C07: the rest is spread to the neighbour shelves")
+	_no_loss()
+	_teardown()
+	_epics()
+	var first: StorageFacility = room.shelves[0]
+	for i in first.state.slot_limit:
+		ItemManager.floor_into(_spawn(), first.state, 0)
+	_fill(room.shelves[1], AXE, 1)
+	_bag(AXE, 1)
+	_below(first, 20)
+	room.shelf = first
+	var id: int = ItemManager.carried_ids[0]
+	expect(int(room._inventory_drop("shelf:0", {"from": "bag", "ids": [id]})["moved"]) == 1 and ItemManager.items[id].facility_id != first.state.facility_id and ItemManager.items[id].state == ItemInstance.State.STORED, "O07: a full slot forwards to another shelf with the same kind")
+	_no_loss()
+	_teardown()
+	_epics()
+	_fill(room.shelves[0], AXE, 4)
+	_bag(AXE, 1)
+	_below(room.shelves[0], 200)
+	room.toggle_shelf()
+	expect(room.inventory.mode == InventoryMode.Mode.SHELF and room.shelf == room.shelves[0], "O06: remote store window from 200px")
+	room.close_inventory()
+	_teardown()
+	_epics()
+	_bag(ORE, 1)
+	expect(_store(ItemManager.items[ItemManager.carried_ids[0]], 0) == 1, "direct store marks shelf 1")
+	for i in 4:
+		_carry()
+	while ItemManager.has_room():
+		_carry(ORE)
+	expect(EconomyManager.v22_m07_ready(room.shelves[0].state.facility_id), "M07: ready on a full bag")
+	_below(room.shelves[0], 200)
+	room.toggle_shelf()
+	expect(room.shelf == room.shelves[0] and EconomyManager.v22_m07_remote, "M07: opens the marked shelf from far")
+	room.close_inventory()
+	_teardown()
+	_epics()
+	ItemManager.bag_size = 24
+	for i in 10:
+		_carry()
+	var ids := ItemManager.carried_ids.duplicate()
+	for i in ids.size():
+		if ItemManager.carried_ids.has(ids[i]):
+			_store(ItemManager.items[ids[i]], 0 if i < 5 else 1)
+		if EconomyManager.v22_timers.has("A06"):
+			break
+	if not EconomyManager.v22_timers.has("A06"):
+		for i in 10 - EconomyManager.v22_a06_progress:
+			_store(_carry(), 2)
+	expect(EconomyManager.v22_timers.has("A06"), "A06: after 10 new direct stores (progress %d)" % EconomyManager.v22_a06_progress)
+	ItemManager.bag_size = ItemManager.carried_ids.size() + 4
+	var distant := _spawn(ORE, Vector2(300, 0))
+	room._click_pick(distant)
+	expect(distant.state != ItemInstance.State.INCOMING, "A06: remote pick from 300px")
+	_no_loss()
+	_teardown()
+
+
+func test_all_epics_spell_delivery_crisis_a07_d06_d07_r06_r07() -> void:
+	_epics()
+	_fill(room.shelves[0], AXE, 1)
+	_bag(ORE, 1)
+	var floor_axe := _spawn(AXE, Vector2(200, 0))
+	EconomyManager.v22_a07_casts = 4  # 준비: 4회 시전한 상태
+	room.use_active_skill("find_same")
+	expect(floor_axe.state == ItemInstance.State.STORED and EconomyManager.v22_a07_casts == 0, "A07: the 5th cast shelves floor items")
+	_no_loss()
+	_teardown()
+	_epics()
+	_fill(room.shelves[0], ORE, 4)
+	EconomyManager.v22_d07_streak = 2  # 준비: 연속 배달 2회
+	var stored: int = room.shelves[0].state.total_items()
+	_quest(ORE, 2)
+	expect(room.shelves[0].state.total_items() == stored - 1 and DungeonManager.delivery.items.size() == 1, "D07: one item delivered from the shelf")
+	var left: int = room.shelves[0].state.slot_items.filter(func(a): return not a.is_empty())[0][0]
+	_below(room.shelves[0], 20)
+	room.shelf = room.shelves[0]
+	expect(int(room._inventory_drop("bag", {"from": "shelf", "ids": [left]})["moved"]) == 1, "take the request item")
+	expect(not DungeonManager.quests.is_active() and EconomyManager.v22_d07_streak == 3, "D06: it goes to the zone by itself and the request ends once")
+	_teardown()
+	_epics()
+	DungeonManager.no_failures = false
+	DungeonManager.start_dungeon(1)
+	DungeonManager.start_battle()
+	_fill(room.shelves[0], ORE, 4)
+	_floor_to(DungeonManager.floor_limit() + 1)
+	DungeonManager._process(0.01)
+	expect(EconomyManager.v22_r06_active, "R06: grace over the floor limit")
+	var held: int = room.shelves[0].state.total_items()
+	DungeonManager.hero_collapsed.emit(1)
+	expect(room.shelves[0].state.total_items() == held and EconomyManager.v22_timers.has("R07_CD"), "R07: no drop")
+	DungeonManager.no_failures = true
+	_teardown()
+
+
 ## RQA-0317: 유효 입력 1회당 1컷 · 누르고 있기 무시 · 최초 진입 0.4초 · 메뉴 복귀 0.4초 보호
 func test_ending_input_one_cut_per_press_and_guards() -> void:
 	EndingPlayback.request = {"id": "G00", "source": "gameover", "full": true}
@@ -546,3 +761,23 @@ func test_ending_input_one_cut_per_press_and_guards() -> void:
 	await tree.process_frame
 	expect(is_instance_valid(menu) and menu.is_inside_tree() and menu.get_viewport().gui_get_focus_owner() == focused, "Enter right after returning does nothing")
 	menu.free()
+
+
+## RQA-0326 (DEC-B3-08-04): 주문서 안내. 지속형은 통일 대사, 정리는 성공 문구 없이 대상이 없을 때만 안내
+func test_scroll_guidance_lines() -> void:
+	_setup([])
+	var line := func() -> String: return room.keeper.current_text if room.keeper.is_showing() else ""
+	_spawn(AXE, Vector2(120, 0))
+	room.debug_apply_scroll("floor_clear")
+	expect(DungeonManager.floor_count() == 0 and line.call() == "", "cleanup success: no message, got '%s'" % line.call())
+	room.debug_apply_scroll("floor_clear")
+	expect(line.call() == room.KEEPER_TEXT["nothing_to_sort"], "nothing to tidy: '%s'" % line.call())
+	room.keeper_clear()
+	var timed: Array = ScrollEffects.EFFECTS.filter(func(e): return e["id"] not in ["floor_clear", "sp_gain", "sp_random"])
+	expect(not timed.is_empty(), "precondition: timed scrolls")
+	for e: Dictionary in timed:
+		room.keeper_clear()
+		room.debug_apply_scroll(e["id"])
+		expect(line.call() == room.KEEPER_TEXT["scroll_effect"], "%s: '%s'" % [e["id"], line.call()])
+	MagicService.clear()
+	_teardown()

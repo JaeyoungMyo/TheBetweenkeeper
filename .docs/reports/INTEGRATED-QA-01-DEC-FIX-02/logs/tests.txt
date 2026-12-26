@@ -1,0 +1,42 @@
+test_augment rc=0 tests=108 failed=0 outside_errors=0 result=PASS scripterr=0
+test_magic_icon_hud rc=0 tests=2 failed=0 outside_errors=0 result=PASS scripterr=0
+test_keeper_lines_r01 rc=0 tests=3 failed=0 outside_errors=0 result=PASS scripterr=0
+test_gameplay_step05 rc=0 tests=58 failed=0 outside_errors=0 result=PASS scripterr=0
+test_active_skills rc=0 tests=22 failed=0 outside_errors=0 result=PASS scripterr=0
+test_run_end_offer rc=0 tests=15 failed=0 outside_errors=0 result=PASS scripterr=0
+test_dec_fix01 rc=0 tests=4 failed=0 outside_errors=0 result=PASS scripterr=0
+test_story_gaps rc=0 tests=20 failed=0 outside_errors=0 result=PASS scripterr=0
+test_tutorial_hud_order rc=0 tests=3 failed=0 outside_errors=0 result=PASS scripterr=0
+test_behavior rc=0 tests=14 failed=0 outside_errors=0 result=PASS scripterr=0
+test_ending rc=0 tests=98 failed=0 outside_errors=0 result=PASS scripterr=0
+test_epilogue rc=0 tests=10 failed=0 outside_errors=0 result=PASS scripterr=0
+test_direction_parity rc=0 tests=3 failed=0 outside_errors=0 result=PASS scripterr=0
+test_codex rc=0 tests=16 failed=0 outside_errors=0 result=PASS scripterr=0
+test_request_encounter rc=0 tests=7 failed=0 outside_errors=0 result=PASS scripterr=0
+test_hero_stage rc=0 tests=11 failed=0 outside_errors=0 result=PASS scripterr=0
+test_true_ending rc=0 tests=25 failed=0 outside_errors=0 result=PASS scripterr=0
+test_tutorial_guide_pose rc=0 tests=18 failed=0 outside_errors=0 result=PASS scripterr=0
+test_inventory rc=0 tests=35 failed=0 outside_errors=0 result=PASS scripterr=0
+test_settle_failure_flow rc=0 tests=6 failed=0 outside_errors=0 result=PASS scripterr=0
+test_pause rc=0 tests=4 failed=0 outside_errors=0 result=PASS scripterr=0
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_mobility
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_carry
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_sort
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_delivery
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_magic
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_build_crisis
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_r05_does_not_retrigger_while_active_or_cooling
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_move_carry
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_sort_magic
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_delivery_crisis
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_auto_skill_extra_pick
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_auto_skill_extra_store
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_all_epics
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_combo_extra_store_each_effect
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_all_epics_pick_effects_c06_m06
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_all_epics_store_effects_c07_o07_o06_m07_a06
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_all_epics_spell_delivery_crisis_a07_d06_d07_r06_r07
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_ending_input_one_cut_per_press_and_guards
+RESULT PASS res://tests/integration/test_dec_fix02.gd::test_scroll_guidance_lines
+PBT seed=20261124 tests=19 failed=0 outside_errors=0 result=PASS
+부하 (6개 동시 x 3회): 18/18 PASS tests=19

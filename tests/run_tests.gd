@@ -105,7 +105,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_prologue_route.gd",
 	"res://tests/unit/test_tutorial_skip.gd",
 	"res://tests/unit/test_prologue_gallery.gd",
-	"res://tests/integration/test_augment_combos.gd",
+	"res://tests/integration/test_dec_fix02.gd",
 	"res://tests/integration/test_augment_v22_qa_fix.gd",
 	"res://tests/integration/test_augment_v22_remaining.gd",
 	"res://tests/integration/test_debug_dungeon_time.gd",
