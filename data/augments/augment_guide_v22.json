@@ -186,5 +186,13 @@
     "usage_tip": "입고량이 많은 물건부터 전용 선반을 완성해 보세요.\n창고를 오가는 시간을 크게 줄일 수 있어요!",
     "warning": "선반이 가득 차거나 다른 종류의 물건이 섞이면 원격 보관이 불가능해요.\n원격 꺼내기는 지원하지 않아요.",
     "image": "res://assets/art/ui/augment/guide/o06.png"
+  },
+  "O07": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "보관할 칸이 가득 차면 같은 종류가 있는 다른 선반에 자동 보관",
+    "usage_tip": "같은 종류의 물건을 여러 선반에 미리 배치해 두면 선반을 옮겨 다니는 시간을 줄일 수 있어요!",
+    "warning": "같은 종류의 물건이 보관된 다른 선반에 빈자리가 있어야 발동해요.\n빈 선반에는 자동으로 보내지 않아요.",
+    "image": "res://assets/art/ui/augment/guide/o07.png"
   }
 }
