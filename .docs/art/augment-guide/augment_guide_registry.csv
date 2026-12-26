@@ -18,7 +18,7 @@ O02,진열 완료,정리,일반,GIF,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,APPR
 O03,정리의 리듬,정리,일반,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/o03.png,5105af61,2026-12-26,"대표 승인 (B안 · 정적 이미지 · 제한 안내). 원본 .docs/art/augment-guide/source/O03_approved.png. 구현 699d0d6b, 제한 안내 5105af61. 공식 검증 후 master 병합으로 DONE"
 O04,전용 보관함,정리,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/o04.png,41b10a7f,2026-12-26,대표 승인 (C안 · 정적 이미지 · 주의사항). 원본 .docs/art/augment-guide/source/O04_approved.png. 구현 41b10a7f. 공식 검증 후 master 병합으로 DONE
 O05,정리의 정석,정리,희귀,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/o05.png,515cf92b,2026-12-26,대표 승인 (A안 · 정적 이미지 · 주의사항). 원본 .docs/art/augment-guide/source/O05_approved.png. 구현 515cf92b. 공식 검증 후 master 병합으로 DONE
-O06,완벽한 진열,정리,전설,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
+O06,완벽한 진열,정리,전설,STATIC_IMAGE,APPROVED,NOT_REQUIRED,APPROVED,APPROVED,APPROVED,DONE,assets/art/ui/augment/guide/o06.png,c6477025,2026-12-26,대표 승인 (B안 · 정적 이미지 · 주의사항). 원본 .docs/art/augment-guide/source/O06_approved.png. 구현 c6477025. 공식 검증 후 master 병합으로 DONE
 O07,연결된 선반,정리,전설,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 D01,긴급 출동,배송,일반,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)
 D02,선배송,배송,일반,UNDECIDED,TODO,UNDECIDED,TODO,PENDING,TODO,NOT_STARTED,,,2026-12-24,미착수. 이미지 유형 · GIF 필요 여부 미결정 (임의 확정 금지)

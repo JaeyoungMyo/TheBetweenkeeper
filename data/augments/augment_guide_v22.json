@@ -178,5 +178,13 @@
     "usage_tip": "자주 꺼내는 물건은 종류별로 모아두면 선반까지 걸어가는 시간을 줄일 수 있어요!",
     "warning": "물건을 꺼내고 남은 수량이 1개가 되거나 다른 종류의 물건이 섞이면\n거리 증가 효과가 사라져요.",
     "image": "res://assets/art/ui/augment/guide/o05.png"
+  },
+  "O06": {
+    "locale": "ko",
+    "guide_type": "STATIC_IMAGE",
+    "effect_desc": "같은 물건 4개 이상인 선반에 원격 보관 (다른 종류 혼합 불가)",
+    "usage_tip": "입고량이 많은 물건부터 전용 선반을 완성해 보세요.\n창고를 오가는 시간을 크게 줄일 수 있어요!",
+    "warning": "선반이 가득 차거나 다른 종류의 물건이 섞이면 원격 보관이 불가능해요.\n원격 꺼내기는 지원하지 않아요.",
+    "image": "res://assets/art/ui/augment/guide/o06.png"
   }
 }
