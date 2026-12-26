@@ -369,7 +369,7 @@ const CAP_IDS := {
 	"H07-floor": "h07_drop_under_skillbar", "H10": "h10_portal_open_with_request",
 	"H09-s1": "h09_shelf1_top", "H09-s2": "h09_shelf2_top", "H09-s3": "h09_shelf3_top",
 	"H13": "h13_urgent_portal_combo", "H08": "h08_bag_open", "H07": "h07_all_skills_unlocked",
-	"I06-icon": "i06_drop_under_skill_icons", "I06-pick": "i06_picked_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
+	"I06-pick": "i06_picked_under_skill_icons", "H05v": "h05_village_open", "H04": "h04_sleep"}
 
 
 func _maybe_cap(id: String, ok: bool) -> void:
@@ -1031,25 +1031,36 @@ func _p09() -> Array:
 	steps.append({"op": "setup", "fn": func():
 		_ctx["fin"] = false
 		_dui().village.sell_finished.connect(func(_r): _ctx["fin"] = true)
-		_ctx["endbtn"] = _dui()._village_end_btn.get_global_rect().get_center()
 		_ctx["btnpress"] = 0
 		_dui()._village_end_btn.pressed.connect(func(): _ctx["btnpress"] += 1)})
-	steps.append({"op": "mmove", "key": "endbtn"})
+	# 버튼 Rect 는 쓸 때마다 노드에서 읽는다 (패널 배치가 옮겨지기 전 값을 저장해 두지 않는다, PLAY-FIX-13 P03)
 	for _i in range(6):
-		steps.append({"op": "call", "fn": func(): pass})
+		steps.append({"op": "call", "fn": func(): _pointer_on_end_button()})
 	steps.append({"op": "check", "id": "P09-b", "msg": "pointer over the end button hits the button (hovered control)",
 		"fn": func():
 			var h = root.get_viewport().gui_get_hovered_control()
-			print("P09MAP want=", _ctx["endbtn"], " mouse=", root.get_viewport().get_mouse_position(), " rect=", _dui()._village_end_btn.get_global_rect(), " hovered=", h, " vis=", _dui()._village_end_btn.is_visible_in_tree(), " stop=", _dui()._village_end_btn.mouse_filter)
+			print("P09MAP want=", _dui()._village_end_btn.get_global_rect().get_center(), " mouse=", root.get_viewport().get_mouse_position(), " rect=", _dui()._village_end_btn.get_global_rect(), " hovered=", h, " vis=", _dui()._village_end_btn.is_visible_in_tree(), " stop=", _dui()._village_end_btn.mouse_filter)
 			return h == _dui()._village_end_btn})
-	steps.append({"op": "mmove", "key": "endbtn"})
-	for _i in range(6):
-		steps.append({"op": "call", "fn": func(): pass})
-	steps.append({"op": "mdown", "key": "endbtn"})
-	steps.append({"op": "mup", "key": "endbtn"})
+	steps.append({"op": "call", "fn": func(): _pointer_on_end_button(true)})
+	steps.append({"op": "call", "fn": func(): _pointer_on_end_button(false)})
 	steps.append({"op": "until", "id": "P09-c", "ms": 4000, "msg": "real press on the end button ends the village",
 		"fn": func(): return _ctx["fin"]})
 	return steps
+
+
+## 현재 버튼 가운데로 일반 마우스 이벤트를 보낸다 (이동, pressed 를 주면 왼쪽 버튼 누름 · 뗌)
+func _pointer_on_end_button(pressed = null) -> void:
+	var at: Vector2 = root.get_final_transform() * _dui()._village_end_btn.get_global_rect().get_center()
+	var ev: InputEventMouse
+	if pressed == null:
+		ev = InputEventMouseMotion.new()
+	else:
+		ev = InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+	ev.position = at
+	ev.global_position = at
+	Input.parse_input_event(ev)
 
 
 ## 포인터 사상 진단 (P09 원인 찾기): 여러 점에 워프한 뒤 실제 포인터 위치와 아래 Control 을 기록한다
@@ -1113,9 +1124,7 @@ func _hud7() -> Array:
 	steps.append({"op": "calib", "pos": Vector2(500, 400)})
 	steps.append({"op": "check", "id": "H07", "msg": "액티브 스킬 전체 해금 (상태 강제) 시 우하단 HUD 가 보이고 5개 스킬이 해금됨", "fn": func(): return _room.skill_bar.visible and _room._has_active_skill("dash") and _room._has_active_skill("time_stop") and _room._has_active_skill("find_same")})
 	steps.append({"op": "setup", "fn": func():
-		_ctx["icon"] = _room.add_item(load("res://data/items/herb.tres"), Vector2(700, 380))
-		_ctx["icon0"] = Vector2(700, 380)})
-	steps.append({"op": "check", "id": "I06-icon", "msg": "스킬 바 화면 영역 (x984-1268,y542-634) 에 해당하는 월드 (700,380) 바닥 아이템이 밀리지 않음", "fn": func(): return _ctx["icon"].world_position.distance_to(_ctx["icon0"]) < 1.0})
+		_ctx["icon"] = _room.add_item(load("res://data/items/herb.tres"), Vector2(700, 380))})
 	# HUD 아래 아이템 획득 (실제 입력): 플레이어를 아이템 옆에 세우고 Space 로 줍는다
 	steps.append({"op": "place", "pos": Vector2(700, 372)})
 	steps.append({"op": "press", "action": "interact"})

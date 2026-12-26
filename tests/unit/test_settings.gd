@@ -100,7 +100,7 @@ func test_english_covers_settings_texts() -> void:
 		expect(UiText.EN.has(KeyBindings.LABELS[a]), "action translated: %s" % a)
 	for row in KeyBindings.FIXED_ROWS:
 		expect(UiText.EN.has(row[0]), "fixed row translated: %s" % row[0])
-	for t in ["새 게임", "이어하기", "설정", "게임 종료", "계속하기 (P)", "적용", "기본값으로"]:
+	for t in ["새 게임", "이어하기", "설정", "게임 종료", "계속하기 (ESC)", "적용", "기본값으로"]:
 		expect(UiText.EN.has(t), "menu translated: %s" % t)
 
 
@@ -207,6 +207,36 @@ func test_unapplied_change_closes_without_asking() -> void:
 	panel._cancel_button.pressed.emit()
 	expect(not panel.visible and _svc().max_fps != 30, "cancel closes without asking and without applying")
 	panel.queue_free()
+
+
+## PLAY-FIX-13 P01 (RQA-0028): 영어를 적용하면 열린 설정창에 한글이 남지 않고, 제목 · 15초 안내문이 제 칸 안에 있다
+func test_english_settings_panel_has_no_korean_and_fits() -> void:
+	var locale := TranslationServer.get_locale()
+	var panel := SettingsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.show_panel()  # 한국어로 만든 뒤 언어를 바꾼다
+	TranslationServer.set_locale("en")
+	panel.next_tab(0)
+	var left: Array[String] = []
+	var note: Label = null
+	var title: Label = null
+	for node in panel.find_children("*", "Control", true, false):
+		if node is Label or node is Button:
+			var text: String = node.tr(node.text) if node.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else ""
+			for i in text.length():
+				if text.unicode_at(i) >= 0xAC00 and text.unicode_at(i) <= 0xD7A3 and not node is OptionButton:
+					left.append(text)
+					break
+			if node.text == "설정":
+				title = node
+			if node.text.begins_with("화면 모드나 해상도"):
+				note = node
+	expect(left.is_empty(), "no Korean left in English: %s" % str(left))
+	expect(title != null and title.position.x + title.get_minimum_size().x <= SettingsPanel.TAB_RECTS[0].position.x, "title stays left of the tabs")
+	expect(note != null and note.get_minimum_size().x <= 780.0, "15s note fits in the panel")
+	panel.cancel()
+	panel.queue_free()
+	TranslationServer.set_locale(locale)
 
 
 func test_ctrl_tab_switches_tabs() -> void:

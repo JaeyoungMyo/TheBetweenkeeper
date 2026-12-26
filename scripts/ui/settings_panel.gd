@@ -97,6 +97,9 @@ var _screen_pending := false
 var _screen_prev: Dictionary = {}
 ## PLAY-SETTINGS-R03 P03: ESC 첫 입력으로 변경을 취소한 상태. 다시 ESC 를 누르면 버리고 닫는다. 값을 바꾸면 풀린다
 var _esc_armed := false
+# PLAY-FIX-13 P01: tr() 로 만든 문구는 언어를 바꿔도 그대로라, _refresh 에서 다시 쓴다
+var _relocalize: Array[Callable] = []
+
 # PLAY-FIX-02-P02/P03: 확인 상태 (닫기 확인 · 화면 확인) 의 포커스 진입 · 복구
 var _modal_was_active := false
 var _focus_before_modal: Control = null
@@ -155,6 +158,8 @@ func _build_title() -> void:
 	title.add_theme_color_override("font_color", TEXT)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stage.add_child(title)
+	# 탭 (x 220) 앞까지만 쓴다: "Settings" 는 글자를 줄여 겹침을 막는다
+	_localize(func() -> void: _fit_font(title, 34, TAB_RECTS[0].position.x - title.position.x - 8.0))
 	var hint := Label.new()
 	hint.text = "Ctrl+Tab: 다음 탭 · Tab: 다음 항목 · ESC: 닫기"
 	hint.position = Vector2(820, 40)
@@ -299,6 +304,9 @@ func _build_display(page: Control) -> void:
 	_display_mode = _dropdown(page, Vector2(CONTROL_X, ROW_Y[0] + 6), Vector2(440, 46))
 	for mode_name in DISPLAY_MODE_NAMES:
 		_display_mode.add_item(tr(mode_name))
+	_localize(func() -> void:
+		for i in DISPLAY_MODE_NAMES.size():
+			_display_mode.set_item_text(i, tr(DISPLAY_MODE_NAMES[i])))
 	_display_mode.item_selected.connect(func(i: int) -> void: set_draft_value("display_mode", i))
 	_window_size = _dropdown(page, Vector2(CONTROL_X, ROW_Y[1] + 6), Vector2(440, 46))
 	_size_ids = SettingsService.window_sizes_fitting(_screen_size())
@@ -314,6 +322,7 @@ func _build_display(page: Control) -> void:
 		var b := _segment(page, Vector2(CONTROL_X + i * 104, ROW_Y[3] + 4), tr(FPS_LABELS[i]), Vector2(96, 40))
 		b.pressed.connect(func() -> void: set_draft_value("max_fps", SettingsService.FPS_CHOICES[i]))
 		_fps_buttons.append(b)
+		_localize(func() -> void: b.text = tr(FPS_LABELS[i]))
 	_language = _dropdown(page, Vector2(CONTROL_X, ROW_Y[4] + 6), Vector2(300, 46))
 	_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for code in SettingsService.LANGUAGES:
@@ -324,10 +333,11 @@ func _build_display(page: Control) -> void:
 	info.position = Vector2(CONTROL_X - 300 + 40, 398)
 	info.size = Vector2(26, 26)
 	page.add_child(info)
-	var note := _label(tr("화면 모드나 해상도 변경 후 15초 이내에 확인하지 않으면 이전 설정으로 돌아갑니다."), 16, TEXT)
+	var note := _label("화면 모드나 해상도 변경 후 15초 이내에 확인하지 않으면 이전 설정으로 돌아갑니다.", 16, TEXT)
 	note.position = Vector2(60 + 36, 396)
 	note.size = Vector2(780, 30)
 	page.add_child(note)
+	_localize(func() -> void: _fit_font(note, 16, 780.0))  # 긴 언어도 한 줄에 전체가 보이게
 	_lock_note = _label("", 15, WARN)
 	_lock_note.position = Vector2(96, 432)
 	_lock_note.size = Vector2(760, 28)
@@ -392,7 +402,8 @@ func _build_sound(page: Control) -> void:
 	_preview_button.pressed.connect(_toggle_preview)
 	page.add_child(_preview_button)
 	# 줄바꿈은 직접 넣는다 (자동 줄바꿈은 이 폭에서 판 밖으로 나간 적이 있다)
-	var desc := _label(tr("입고 → 줍기 → 적재 → 성공 효과음을") + "\n" + tr("순서대로 재생합니다. (1초 간격)"), 15, DIM)
+	var desc := _label("", 15, DIM)
+	_localize(func() -> void: desc.text = tr("입고 → 줍기 → 적재 → 성공 효과음을") + "\n" + tr("순서대로 재생합니다. (1초 간격)"))
 	desc.position = Vector2(CONTROL_X + 246, ROW_Y[3] + 6)
 	desc.size = Vector2(300, 52)
 	page.add_child(desc)
@@ -400,7 +411,7 @@ func _build_sound(page: Control) -> void:
 	info.position = Vector2(60, 398)
 	info.size = Vector2(26, 26)
 	page.add_child(info)
-	var sound_note := _label(tr("볼륨을 조정하면 즉시 적용되어 미리 들을 수 있습니다."), 16, TEXT)
+	var sound_note := _label("볼륨을 조정하면 즉시 적용되어 미리 들을 수 있습니다.", 16, TEXT)
 	sound_note.position = Vector2(96, 396)
 	sound_note.size = Vector2(760, 30)
 	page.add_child(sound_note)
@@ -456,13 +467,15 @@ func _build_controls(page: Control) -> void:
 		var lines := _label("", 14, TEXT)
 		lines.position = Vector2(x, y + 42.0)
 		lines.size = Vector2(440 if col["title"] == "좌클릭" else 270, 60)
-		var bullets: Array[String] = []
-		for line in col["lines"]:
-			bullets.append("・ " + tr(line))
-		lines.text = "\n".join(bullets)
+		var source: Array = col["lines"]
+		_localize(func() -> void:
+			var bullets: Array[String] = []
+			for line in source:
+				bullets.append("・ " + tr(line))
+			lines.text = "\n".join(bullets))
 		lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		page.add_child(lines)
-	var wasd := _label(tr("이동은 WASD와 방향키를 모두 지원합니다."), 15, GOLD)
+	var wasd := _label("이동은 WASD와 방향키를 모두 지원합니다.", 15, GOLD)
 	wasd.position = Vector2(616, 296)
 	wasd.size = Vector2(262, 50)
 	wasd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -485,7 +498,7 @@ func _build_legend(page: Control, at: Vector2) -> void:
 		swatch.add_theme_stylebox_override("panel", _panel_style(rows[i][0], 2, rows[i][0].darkened(0.55), 5))
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(swatch)
-		var l := _label(tr(rows[i][1]), 14, TEXT)
+		var l := _label(rows[i][1], 14, TEXT)
 		l.position = Vector2(at.x + 32, at.y + i * 36)
 		l.size = Vector2(262, 30)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -494,7 +507,7 @@ func _build_legend(page: Control, at: Vector2) -> void:
 
 
 func _section_header(page: Control, text: String, at: Vector2) -> void:
-	var l := _label(tr(text), 18, GOLD)
+	var l := _label(text, 18, GOLD)
 	l.position = at
 	l.size = Vector2(300, 28)
 	page.add_child(l)
@@ -513,7 +526,7 @@ func _row_label(page: Control, row: int, text: String) -> void:
 	arrow.position = Vector2(26, ROW_Y[row] + 14)
 	arrow.size = Vector2(18, 18)
 	page.add_child(arrow)
-	var l := _label(tr(text), 19, TEXT)
+	var l := _label(text, 19, TEXT)
 	l.position = Vector2(ROW_LABEL_X, ROW_Y[row] + 10)
 	l.size = Vector2(230, 34)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -550,6 +563,21 @@ func _segment(page: Control, at: Vector2, text: String, size := Vector2(110, 40)
 	_style_segment(b)
 	page.add_child(b)
 	return b
+
+
+func _localize(apply: Callable) -> void:
+	apply.call()
+	_relocalize.append(apply)
+
+
+## 번역한 글자가 max_width 를 넘으면 기본 크기에서 줄여 한 줄에 다 보이게 한다
+func _fit_font(l: Label, base: int, max_width: float) -> void:
+	var font := l.get_theme_font("font")
+	var size := base
+	while size > 10 and font.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_width:
+		size -= 1
+	l.add_theme_font_size_override("font_size", size)
+	l.size.x = max_width
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -967,6 +995,8 @@ func _refresh() -> void:
 	# 조작 탭: 실제 기본 키 기준 배열 · 범례
 	_keyboard.binds = _draft["keys"]
 	_keyboard.queue_redraw()
+	for relocalize in _relocalize:
+		relocalize.call()
 	for i in TABS.size():
 		_tab_buttons[i].text = tr(TABS[i])
 	_side_title.text = tr(SIDE_TEXT[_tab][0])

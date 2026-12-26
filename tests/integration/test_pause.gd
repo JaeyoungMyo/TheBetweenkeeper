@@ -25,6 +25,16 @@ func test_p_key_does_not_open_menu() -> void:
 	room.free()
 
 
+## PLAY-FIX-13 P02 (RQA-0132): 계속하기 버튼은 실제 메뉴 키 (ESC) 를 안내한다
+func test_resume_button_names_the_escape_key() -> void:
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	tree.root.add_child(room)
+	await tree.process_frame
+	var pm = room.get_node("PauseMenu")
+	expect(pm._resume_button.text == "계속하기 (ESC)", "label shows ESC: %s" % pm._resume_button.text)
+	room.free()
+
+
 func test_pause_does_not_override_level_up_pause() -> void:
 	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
 	tree.root.add_child(room)

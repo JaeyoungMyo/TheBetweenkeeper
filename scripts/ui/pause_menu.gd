@@ -1,4 +1,4 @@
-# 메뉴 (P 키 또는 ESC). 열면 게임이 멈추고 메뉴가 나온다: 계속하기 · 설정 · 도감 · 메인 메뉴로 (전체 화면 · 조작 안내는 없다. 설정에서 바꾼다)
+# 메뉴 (ESC). 열면 게임이 멈추고 메뉴가 나온다: 계속하기 · 설정 · 도감 · 메인 메뉴로 (전체 화면 · 조작 안내는 없다. 설정에서 바꾼다)
 # 레벨업 증강 선택으로 자동 멈춘 상태는 건드리지 않는다 (선택을 끝내야 풀린다)
 class_name PauseMenu
 extends CanvasLayer
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_buttons.add_theme_constant_override("separation", 8)
 	column.add_child(_buttons)
-	_resume_button = _add_button("계속하기 (P)", toggle)
+	_resume_button = _add_button("계속하기 (ESC)", toggle)
 	_add_button("설정", _open_settings)
 	_add_button("도감", _open_codex)
 	# 메인 메뉴로: 진행은 마지막 저장 지점에서 이어진다 (튜토리얼에서도 나갈 수 있다)
