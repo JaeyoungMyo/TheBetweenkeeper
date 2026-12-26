@@ -1,0 +1,19 @@
+play_fix16: tests=3 failed=0 outside_errors=0 result=PASS 
+active_skill: tests=27 failed=0 outside_errors=0 result=PASS 
+augment_hud: tests=17 failed=0 outside_errors=0 result=PASS 
+inventory: tests=35 failed=0 outside_errors=0 result=PASS 
+last_request: tests=23 failed=0 outside_errors=0 result=PASS 
+settle_failure: tests=6 failed=0 outside_errors=0 result=PASS 
+game_over: tests=8 failed=0 outside_errors=0 result=PASS 
+dec_fix02: tests=19 failed=0 outside_errors=0 result=PASS 
+tutorial: tests=61 failed=0 outside_errors=0 result=PASS 
+ui_screens: tests=13 failed=0 outside_errors=0 result=PASS 
+gameplay: tests=58 failed=0 outside_errors=0 result=PASS 
+debug: tests=36 failed=0 outside_errors=0 result=PASS 
+quest: tests=98 failed=0 outside_errors=0 result=PASS 
+village: tests=12 failed=0 outside_errors=0 result=PASS 
+menu: tests=10 failed=0 outside_errors=0 result=PASS 
+skill: tests=79 failed=0 outside_errors=0 result=PASS 
+== 대시 위치 최종 변경 뒤 재실행
+active_skill: tests=27 failed=0 outside_errors=0 result=PASS 
+augment_hud: tests=17 failed=0 outside_errors=0 result=PASS 

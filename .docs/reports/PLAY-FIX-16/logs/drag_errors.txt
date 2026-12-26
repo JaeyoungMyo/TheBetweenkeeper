@@ -1,0 +1,12 @@
+ERROR: Condition "!get_viewport()->gui_is_dragging()" is true.
+   at: set_drag_preview (scene/gui/control.cpp:2892)
+   GDScript backtrace (most recent call first):
+       [0] _get_drag_data (res://scripts/ui/item_slot.gd:109)
+       [1] _press_and_drag (res://tests/integration/test_inventory_window.gd:193)
+--
+ERROR: Condition "!get_viewport()->gui_is_dragging()" is true.
+   at: set_drag_preview (scene/gui/control.cpp:2892)
+   GDScript backtrace (most recent call first):
+       [0] _get_drag_data (res://scripts/ui/item_slot.gd:109)
+       [1] _press_and_drag (res://tests/integration/test_inventory_window.gd:193)
+== 실제 마우스 끌기 로그의 같은 오류 건수: 0

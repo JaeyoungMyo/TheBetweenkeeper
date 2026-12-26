@@ -1,0 +1,27 @@
+S 010_settle open              over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Tab               over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Right             over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Down              over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Left              over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Tab2              over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle ESC               over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Enter { "again": 0, "settle": 0, "true": 0 } over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 010_settle Space { "again": 0, "settle": 0, "true": 0 } over=true btns=["다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true open                over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Tab                 over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Right               over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Down                over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Left                over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Tab2                over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true ESC                 over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Enter { "again": 0, "settle": 0, "true": 0 } over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 012_true Space { "again": 0, "settle": 0, "true": 0 } over=true btns=["새 게임", "다시 시도"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear open               over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Tab                over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Right              over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Down               over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Left               over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Tab2               over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear ESC                over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Enter { "again": 0, "settle": 0, "true": 0 } over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0
+S 013_clear Space { "again": 0, "settle": 0, "true": 0 } over=true btns=["새 게임"] focus=- inside=false paused=true pausemenu=false focusable_behind=0

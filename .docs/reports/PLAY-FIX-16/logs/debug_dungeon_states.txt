@@ -1,0 +1,13 @@
+S start (held)                       state=0 bi=0/3 held=true auto=false running=true vis=true dscroll=0 dwalk=0.00 dfight=0.00 hero=(440.0, 164.0)>(440.0, 164.0) gap=0.0 bt=0.0
+S resume, auto off                   state=0 bi=0/3 held=false auto=false running=true vis=true dscroll=320 dwalk=2.00 dfight=0.00 hero=(440.0, 164.0)>(440.0, 158.2937) gap=0.0 bt=0.0
+S enter battle (resumed)             state=1 bi=1/3 held=false auto=false running=true vis=true dscroll=165 dwalk=0.00 dfight=2.00 hero=(440.0, 159.3769)>(440.0, 164.0) gap=0.0 bt=10.0
+S enter battle +4s                   state=1 bi=1/3 held=false auto=false running=true vis=true dscroll=0 dwalk=0.00 dfight=2.00 hero=(440.0, 164.0)>(440.0, 164.0) gap=0.0 bt=8.0
+S held in battle                     state=1 bi=1/3 held=true auto=false running=true vis=true dscroll=0 dwalk=0.00 dfight=0.00 hero=(463.1404, 164.0)>(463.1404, 164.0) gap=0.0 bt=7.9
+S advance -> gap                     state=0 bi=1/3 held=false auto=false running=true vis=true dscroll=187 dwalk=1.17 dfight=0.00 hero=(463.1404, 164.0)>(440.0, 158.0644) gap=2.0 bt=7.9
+S gap +4s (auto off)                 state=0 bi=1/3 held=false auto=false running=true vis=true dscroll=320 dwalk=2.00 dfight=0.00 hero=(440.0, 158.0644)>(440.0, 161.3322) gap=0.0 bt=7.9
+S advance -> next battle             state=1 bi=2/3 held=false auto=false running=true vis=true dscroll=165 dwalk=0.00 dfight=-2.10 hero=(440.0, 160.8918)>(440.0, 164.0) gap=0.0 bt=10.0
+S advance from battle                state=0 bi=2/3 held=false auto=false running=true vis=true dscroll=187 dwalk=1.17 dfight=0.00 hero=(440.0, 164.0)>(440.0, 162.2658) gap=2.0 bt=10.0
+S rest                               state=3 bi=2/3 held=false auto=false running=true vis=true dscroll=0 dwalk=0.00 dfight=0.00 hero=(440.0, 162.2658)>(548.0, 138.0) gap=2.0 bt=10.0
+S after wake                         state=4 bi=2/3 held=false auto=false running=false vis=true dscroll=0 dwalk=-6.53 dfight=-2.00 hero=(548.0, 138.0)>(548.0, 138.0) gap=2.0 bt=10.0
+S auto on                            state=4 bi=2/3 held=false auto=true running=false vis=true dscroll=0 dwalk=0.00 dfight=0.00 hero=(548.0, 138.0)>(548.0, 138.0) gap=2.0 bt=10.0
+S auto on +                          state=4 bi=2/3 held=false auto=true running=false vis=true dscroll=0 dwalk=0.00 dfight=0.00 hero=(548.0, 138.0)>(548.0, 138.0) gap=2.0 bt=10.0

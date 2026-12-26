@@ -1,0 +1,6 @@
+extends "lib.gd"
+func run() -> void:
+	au("MetaService").path = "user://m_menu.cfg"
+	var m = await scene("res://scenes/main_menu.tscn")
+	await wait(1.5)
+	await shot("menu_" + OS.get_environment("TAG"))

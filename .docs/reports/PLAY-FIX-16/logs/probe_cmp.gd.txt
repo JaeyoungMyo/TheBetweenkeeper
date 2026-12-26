@@ -1,0 +1,26 @@
+extends "lib.gd"
+var ui
+func run() -> void:
+	au("MetaService").path = "user://m_cmp.cfg"
+	var menu
+	for n in all_nodes(root):
+		if n.has_method("start_debug_dungeon"):
+			menu = n
+	var debug := OS.get_environment("MODE") != "normal"
+	if debug:
+		menu.start_debug_dungeon()
+	else:
+		au("DungeonManager").reset_run(); au("ItemManager").reset_run(); au("EconomyManager").reset_run()
+		load("res://scripts/game_session.gd").continue_requested = false
+		change_scene_to_file("res://scenes/game/game.tscn")
+	await frames(40)
+	ui = current_scene.find_child("DungeonUi", true, false)
+	if debug:
+		menu._toggle_auto()
+		menu._toggle_time()
+	for i in 56:
+		var flow = au("DungeonManager").flow
+		var st = ui._stage
+		print("S t=%4.1f state=%d bi=%d bt=%5.2f gap=%4.2f quest=%s stop=%s paused=%s offer=%s scroll=%4.0f hero=%s fight=%.1f vis=%s" % [i * 0.5, flow.state, flow.battle_index, ui._battle_timer, ui._gap_timer,
+			au("DungeonManager").quests.is_active(), au("DungeonManager").time_stopped(), paused, load("res://scripts/ui/growth_ui.gd").any_open, st.scroll, st._hero.position.round(), st._fight_t, st.is_visible_in_tree()])
+		await wait(0.5)

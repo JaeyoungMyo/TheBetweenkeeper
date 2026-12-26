@@ -1,0 +1,42 @@
+extends "lib.gd"
+var ui
+var QC = load("res://scripts/dungeon/quest_controller.gd")
+var Q = load("res://scripts/dungeon/quest.gd")
+
+func ctrl(kinds: Array) -> Object:
+	var lines := []
+	for k in kinds:
+		lines.append({"item_kind": k, "required": 2})
+	var c = QC.new(au("DungeonManager").quests.delivery)
+	c.quest = Q.new(lines, 30.0, 5)
+	c.quest.start()
+	return c
+
+func measure(tag: String) -> void:
+	await frames(20)
+	var box: Control = ui._quest_box
+	var need: float = box.get_combined_minimum_size().y
+	print("S %-22s rect=%s need_h=%.0f extra=%.0f text_h=%.0f" % [tag, box.get_global_rect(), need, box.size.y - need, ui._quest_text.size.y])
+
+func run() -> void:
+	au("MetaService").path = "user://m_urg.cfg"
+	load("res://scripts/game_session.gd").continue_requested = false
+	change_scene_to_file("res://scenes/game/game.tscn")
+	await frames(40)
+	ui = current_scene.find_child("DungeonUi", true, false)
+	ui.set_process(false)
+	for step in [["1 line", ["potion"]], ["4 lines", ["potion", "weapon", "armor", "food"]], ["then 2 lines", ["potion", "weapon"]], ["then 1 line", ["potion"]]]:
+		ui._quest_box.visible = false
+		ui._show_quest(ctrl(step[1]), "긴급 요청")
+		ui._play_panel_intro(true)
+		await measure(step[0])
+		await shot(step[0].replace(" ", "_"))
+	# 긴 마을 판매 목록 뒤의 긴급 요청
+	ui._quest_text.text = "\n".join(["· 가", "· 나", "· 다", "· 라", "· 마", "· 바", "· 사", "· 아", "· 자"])
+	ui._shown_quest_text = ""
+	ui._village_end_btn.visible = true
+	ui._quest_box.reset_size.call_deferred()
+	await measure("sale-like 9 lines")
+	ui._show_quest(ctrl(["potion"]), "긴급 요청")
+	await measure("1 line after sale")
+	await shot("1_after_sale")

@@ -1,0 +1,114 @@
+== 디버그 던전 (시간 재개 · 자동 이벤트 켬)
+S t= 0.0 state=0 bi=0 bt= 0.00 gap=0.00 quest=false stop=false paused=false offer=false scroll=   0 hero=(440.0, 164.0) fight=0.0 vis=true
+S t= 0.5 state=1 bi=1 bt=11.50 gap=-0.03 quest=false stop=false paused=false offer=false scroll=  85 hero=(440.0, 158.0) fight=0.5 vis=true
+S t= 1.0 state=1 bi=1 bt=10.97 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(448.0, 164.0) fight=1.0 vis=true
+S t= 1.5 state=1 bi=1 bt=10.43 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=1.6 vis=true
+S t= 2.0 state=1 bi=1 bt= 9.90 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=2.1 vis=true
+S t= 2.5 state=1 bi=1 bt= 9.37 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=2.6 vis=true
+S t= 3.0 state=1 bi=1 bt= 8.83 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=3.2 vis=true
+S t= 3.5 state=1 bi=1 bt= 8.30 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=3.7 vis=true
+S t= 4.0 state=1 bi=1 bt= 7.77 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(476.0, 164.0) fight=4.2 vis=true
+S t= 4.5 state=1 bi=1 bt= 7.23 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=4.8 vis=true
+S t= 5.0 state=1 bi=1 bt= 6.70 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=5.3 vis=true
+S t= 5.5 state=1 bi=1 bt= 6.17 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=5.8 vis=true
+S t= 6.0 state=1 bi=1 bt= 5.63 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=6.4 vis=true
+S t= 6.5 state=1 bi=1 bt= 5.10 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=6.9 vis=true
+S t= 7.0 state=1 bi=1 bt= 4.57 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(444.0, 164.0) fight=7.4 vis=true
+S t= 7.5 state=1 bi=1 bt= 4.03 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=8.0 vis=true
+S t= 8.0 state=1 bi=1 bt= 3.50 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=8.5 vis=true
+S t= 8.5 state=1 bi=1 bt= 2.97 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=9.0 vis=true
+S t= 9.0 state=1 bi=1 bt= 2.43 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=9.6 vis=true
+S t= 9.5 state=1 bi=1 bt= 1.90 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(463.0, 164.0) fight=10.1 vis=true
+S t=10.0 state=1 bi=1 bt= 1.37 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=10.6 vis=true
+S t=10.5 state=1 bi=1 bt= 0.83 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=11.2 vis=true
+S t=11.0 state=1 bi=1 bt= 0.30 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=11.7 vis=true
+S t=11.5 state=0 bi=1 bt=-0.03 gap=3.80 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=12.0 vis=true
+S t=12.0 state=0 bi=1 bt=-0.03 gap=3.27 quest=false stop=false paused=false offer=false scroll= 171 hero=(440.0, 164.0) fight=12.0 vis=true
+S t=12.5 state=0 bi=1 bt=-0.03 gap=2.73 quest=false stop=false paused=false offer=false scroll= 240 hero=(440.0, 158.0) fight=12.0 vis=true
+S t=13.0 state=0 bi=1 bt=-0.03 gap=2.20 quest=false stop=false paused=false offer=false scroll= 325 hero=(440.0, 160.0) fight=12.0 vis=true
+S t=13.5 state=0 bi=1 bt=-0.03 gap=1.67 quest=false stop=false paused=false offer=false scroll= 411 hero=(440.0, 162.0) fight=12.0 vis=true
+S t=14.0 state=0 bi=1 bt=-0.03 gap=1.13 quest=false stop=false paused=false offer=false scroll= 496 hero=(440.0, 158.0) fight=12.0 vis=true
+S t=14.5 state=0 bi=1 bt=-0.03 gap=0.60 quest=false stop=false paused=false offer=false scroll= 581 hero=(440.0, 159.0) fight=12.0 vis=true
+S t=15.0 state=0 bi=1 bt=-0.03 gap=0.07 quest=false stop=false paused=false offer=false scroll= 667 hero=(440.0, 163.0) fight=12.0 vis=true
+S t=15.5 state=1 bi=2 bt=11.57 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 752 hero=(440.0, 158.0) fight=0.4 vis=true
+S t=16.0 state=1 bi=2 bt=11.03 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 837 hero=(440.0, 162.0) fight=1.0 vis=true
+S t=16.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=17.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=17.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=18.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=18.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=19.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=19.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=20.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=20.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=21.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=21.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=22.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=22.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=23.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=23.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=24.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=24.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=25.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=25.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=26.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=26.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=27.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=27.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 848 hero=(448.0, 164.0) fight=1.0 vis=true
+== 일반 던전
+S t= 0.0 state=1 bi=1 bt=10.70 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(471.0, 164.0) fight=1.3 vis=true
+S t= 0.5 state=1 bi=1 bt=10.17 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=1.8 vis=true
+S t= 1.0 state=1 bi=1 bt= 9.63 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=2.4 vis=true
+S t= 1.5 state=1 bi=1 bt= 9.10 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=2.9 vis=true
+S t= 2.0 state=1 bi=1 bt= 8.57 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=3.4 vis=true
+S t= 2.5 state=1 bi=1 bt= 8.03 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=4.0 vis=true
+S t= 3.0 state=1 bi=1 bt= 7.50 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=4.5 vis=true
+S t= 3.5 state=1 bi=1 bt= 6.97 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=5.0 vis=true
+S t= 4.0 state=1 bi=1 bt= 6.43 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=5.6 vis=true
+S t= 4.5 state=1 bi=1 bt= 5.90 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=6.1 vis=true
+S t= 5.0 state=1 bi=1 bt= 5.37 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=6.6 vis=true
+S t= 5.5 state=1 bi=1 bt= 4.83 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(473.0, 164.0) fight=7.2 vis=true
+S t= 6.0 state=1 bi=1 bt= 4.30 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=7.7 vis=true
+S t= 6.5 state=1 bi=1 bt= 3.77 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=8.2 vis=true
+S t= 7.0 state=1 bi=1 bt= 3.23 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=8.8 vis=true
+S t= 7.5 state=1 bi=1 bt= 2.70 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=9.3 vis=true
+S t= 8.0 state=1 bi=1 bt= 2.17 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=9.8 vis=true
+S t= 8.5 state=1 bi=1 bt= 1.63 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(460.0, 164.0) fight=10.4 vis=true
+S t= 9.0 state=1 bi=1 bt= 1.10 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=10.9 vis=true
+S t= 9.5 state=1 bi=1 bt= 0.57 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=11.4 vis=true
+S t=10.0 state=1 bi=1 bt= 0.03 gap=0.00 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=12.0 vis=true
+S t=10.5 state=0 bi=1 bt=-0.03 gap=3.53 quest=false stop=false paused=false offer=false scroll= 165 hero=(440.0, 164.0) fight=12.0 vis=true
+S t=11.0 state=0 bi=1 bt=-0.03 gap=3.00 quest=false stop=false paused=false offer=false scroll= 192 hero=(440.0, 158.0) fight=12.0 vis=true
+S t=11.5 state=0 bi=1 bt=-0.03 gap=2.47 quest=false stop=false paused=false offer=false scroll= 277 hero=(440.0, 160.0) fight=12.0 vis=true
+S t=12.0 state=0 bi=1 bt=-0.03 gap=1.93 quest=false stop=false paused=false offer=false scroll= 363 hero=(440.0, 163.0) fight=12.0 vis=true
+S t=12.5 state=0 bi=1 bt=-0.03 gap=1.40 quest=false stop=false paused=false offer=false scroll= 448 hero=(440.0, 159.0) fight=12.0 vis=true
+S t=13.0 state=0 bi=1 bt=-0.03 gap=0.87 quest=false stop=false paused=false offer=false scroll= 533 hero=(440.0, 159.0) fight=12.0 vis=true
+S t=13.5 state=0 bi=1 bt=-0.03 gap=0.33 quest=false stop=false paused=false offer=false scroll= 619 hero=(440.0, 163.0) fight=12.0 vis=true
+S t=14.0 state=1 bi=2 bt=11.83 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 704 hero=(440.0, 158.0) fight=0.2 vis=true
+S t=14.5 state=1 bi=2 bt=11.30 gap=-0.03 quest=false stop=false paused=false offer=false scroll= 789 hero=(440.0, 160.0) fight=0.7 vis=true
+S t=15.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=15.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=16.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=16.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=17.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=17.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=18.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=18.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=19.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=19.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=20.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=20.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=21.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=21.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=22.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=22.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=23.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=23.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=24.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=24.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=25.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=25.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=26.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=26.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=27.0 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true
+S t=27.5 state=1 bi=2 bt=10.97 gap=-0.03 quest=true stop=false paused=false offer=false scroll= 843 hero=(448.0, 164.0) fight=1.0 vis=true

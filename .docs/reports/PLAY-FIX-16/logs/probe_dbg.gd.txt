@@ -1,0 +1,50 @@
+extends "lib.gd"
+var ui
+var menu
+func sample(tag: String) -> void:
+	var st = ui._stage
+	var a: float = st.scroll; var h: Vector2 = st._hero.position
+	var w: float = st._walk_t; var f: float = st._fight_t
+	await wait(2.0)
+	var flow = au("DungeonManager").flow
+	print("S %-34s state=%d bi=%d/%d held=%s auto=%s running=%s vis=%s dscroll=%.0f dwalk=%.2f dfight=%.2f hero=%s>%s gap=%.1f bt=%.1f" % [tag, flow.state, flow.battle_index, flow.battle_total,
+		load("res://scripts/dungeon/debug_clock.gd").held, load("res://scripts/dungeon/debug_clock.gd").auto_events, ui._running, st.is_visible_in_tree(), st.scroll - a, st._walk_t - w, st._fight_t - f, h, st._hero.position, ui._gap_timer, ui._battle_timer])
+
+func run() -> void:
+	au("MetaService").path = "user://m_dbg.cfg"
+	menu = null
+	for n in all_nodes(root):
+		if n.has_method("start_debug_dungeon"):
+			menu = n
+	menu.start_debug_dungeon()
+	await frames(40)
+	ui = current_scene.find_child("DungeonUi", true, false)
+	await sample("start (held)")
+	await shot("01_start")
+	menu._toggle_time()
+	await sample("resume, auto off")
+	await shot("02_resume")
+	menu._enter_stage("battle")
+	await sample("enter battle (resumed)")
+	await sample("enter battle +4s")
+	await shot("03_battle")
+	menu._toggle_time()
+	await sample("held in battle")
+	menu._toggle_time()
+	menu._advance()
+	await sample("advance -> gap")
+	await sample("gap +4s (auto off)")
+	await shot("04_gap")
+	menu._advance()
+	await sample("advance -> next battle")
+	menu._enter_stage("rest")
+	menu._advance()
+	await sample("advance from battle")
+	menu._enter_stage("rest")
+	await sample("rest")
+	au("DungeonManager").flow.wake_up()
+	await sample("after wake")
+	menu._toggle_auto()
+	await sample("auto on")
+	await sample("auto on +")
+	await shot("05_auto")

@@ -1,0 +1,56 @@
+extends "lib.gd"
+var ui
+func state(tag: String) -> void:
+	var o := root.gui_get_focus_owner()
+	var vis := []
+	for b in [ui._again_btn, ui._settle_retry_btn, ui._true_retry_btn]:
+		if b.is_visible_in_tree():
+			vis.append(b.text)
+	var pm = current_scene.find_child("PauseMenu", true, false)
+	var others := []
+	for x in all_nodes(current_scene):
+		if x is Button and x.is_visible_in_tree() and not ui._game_over.is_ancestor_of(x) and x.focus_mode != Control.FOCUS_NONE:
+			others.append(x.text)
+	print("S %-28s over=%s btns=%s focus=%s inside=%s paused=%s pausemenu=%s focusable_behind=%d" % [tag, ui._game_over.visible, str(vis), "-" if o == null else o.get("text"), o != null and ui._game_over.is_ancestor_of(o), paused, pm != null and pm.get("visible") and pm.has_method("is_open") and pm.is_open(), others.size()])
+
+func run() -> void:
+	au("MetaService").path = "user://m_pop.cfg"
+	load("res://scripts/game_session.gd").continue_requested = false
+	change_scene_to_file("res://scenes/game/game.tscn")
+	await frames(40)
+	ui = current_scene.find_child("DungeonUi", true, false)
+	ui.scene_transitions_enabled = false
+	var pressed := {"again": 0, "settle": 0, "true": 0}
+	for c in [["again", ui._again_btn], ["settle", ui._settle_retry_btn], ["true", ui._true_retry_btn]]:
+		for cn in c[1].pressed.get_connections():
+			c[1].pressed.disconnect(cn["callable"])
+		c[1].pressed.connect(func(): pressed[c[0]] += 1)
+	var cases := {
+		"010_settle": func(): ui._show_settle_failure("바닥 한도 초과\n게임오버\n\n정산을 저장하지 못했습니다. 판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요"),
+		"012_true": func():
+			ui._show_clear_failure("진엔딩 기록을 저장하지 못했습니다\n판은 보존되었습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요", "저장 실패")
+			ui._again_btn.visible = true
+			ui._true_retry_btn.visible = true,
+		"013_clear": func():
+			ui._show_clear_failure("선택한 엔딩을 확인하지 못했습니다. 판은 보존되었습니다")
+			ui._again_btn.visible = true,
+	}
+	for name_ in cases:
+		for k in pressed: pressed[k] = 0
+		ui._game_over.visible = false; paused = false
+		ui._again_btn.visible = true
+		await frames(5)
+		cases[name_].call()
+		await frames(10)
+		state(name_ + " open")
+		await shot(name_)
+		for step in [["Tab", KEY_TAB], ["Right", KEY_RIGHT], ["Down", KEY_DOWN], ["Left", KEY_LEFT], ["Tab2", KEY_TAB]]:
+			await key(step[1])
+			state(name_ + " " + step[0])
+		await key(KEY_ESCAPE)
+		state(name_ + " ESC")
+		await key(KEY_ENTER)
+		state(name_ + " Enter " + str(pressed))
+		await key(KEY_SPACE)
+		state(name_ + " Space " + str(pressed))
+		await shot(name_ + "_after")

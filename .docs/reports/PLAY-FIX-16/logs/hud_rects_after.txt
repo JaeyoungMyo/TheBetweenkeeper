@@ -1,0 +1,10 @@
+INFO mode=1 shelf_visible=true shelf=[P: (510.0, 58.0), S: (522.0, 454.0)]
+INFO skill Skill_dash rect=[P: (1206.0, 404.0), S: (44.0, 56.0)] overlap=[P: (0.0, 0.0), S: (0.0, 0.0)]
+INFO skill Skill_find_same rect=[P: (1062.0, 464.0), S: (44.0, 56.0)] overlap=[P: (0.0, 0.0), S: (0.0, 0.0)]
+INFO skill Skill_auto_pick rect=[P: (1110.0, 464.0), S: (44.0, 56.0)] overlap=[P: (0.0, 0.0), S: (0.0, 0.0)]
+INFO skill Skill_auto_sort rect=[P: (1158.0, 464.0), S: (44.0, 56.0)] overlap=[P: (0.0, 0.0), S: (0.0, 0.0)]
+INFO skill Skill_time_stop rect=[P: (1206.0, 464.0), S: (44.0, 56.0)] overlap=[P: (0.0, 0.0), S: (0.0, 0.0)]
+INFO ["ActiveSkillBar layer=3 index=0 z=0 parent=ActiveSkillLayer", "InventoryWindow layer=1 index=1 z=0 parent=@CanvasLayer@132"]
+INFO carried=2
+INFO slots full=2 empty_other=0
+INFO drag 0 done dragging=false

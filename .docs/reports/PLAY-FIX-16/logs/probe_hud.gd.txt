@@ -1,0 +1,66 @@
+extends "lib.gd"
+func run() -> void:
+	au("MetaService").path = "user://m_hud.cfg"
+	load("res://scripts/game_session.gd").continue_requested = false
+	change_scene_to_file("res://scenes/game/game.tscn")
+	await frames(40)
+	var room = current_scene
+	var ui = room.find_child("DungeonUi", true, false)
+	ui.set_process(false)
+	room.skill_bar.has_skill = func(_id): return true
+	await frames(5)
+	room.open_inventory()
+	var inv = room.inventory
+	inv.visible = true
+	room.player.position = room.shelves[2].bounds().get_center() + Vector2(0, 70)
+	room.close_inventory()
+	await frames(10)
+	await key(KEY_E)
+	await frames(20)
+	var bar = room.skill_bar
+	var shelf: Control = inv.find_child("ShelfPanel", true, false)
+	print("INFO mode=%s shelf_visible=%s shelf=%s" % [inv.mode, shelf.is_visible_in_tree(), shelf.get_global_rect()])
+	for c in bar.get_children():
+		if c.visible:
+			var r: Rect2 = c.get_global_rect()
+			print("INFO skill %s rect=%s overlap=%s" % [c.name, r, r.intersection(shelf.get_global_rect())])
+	var order := []
+	for c in [bar, inv]:
+		var n: Node = c
+		var layer := 0
+		var p: Node = n
+		while p != null:
+			if p is CanvasLayer:
+				layer = p.layer
+				break
+			p = p.get_parent()
+		order.append("%s layer=%d index=%d z=%s parent=%s" % [n.name, layer, n.get_index(), n.z_index, n.get_parent().name])
+	print("INFO ", order)
+	await shot("06_shelf_open")
+	# 실제 마우스 끌기: 보자기 칸 -> 선반 칸, 보자기 칸 -> 빈 곳, 보자기 칸 -> 보자기 칸
+	room.close_inventory()
+	await frames(10)
+	for i in 2:
+		room.add_item(load("res://data/items/%s.tres" % room.ITEM_IDS[0]), room.player.feet_position())
+		await frames(20)
+		await key(KEY_SPACE)
+		await frames(20)
+	await key(KEY_E)
+	await frames(30)
+	print("INFO carried=%d" % au("ItemManager").items.values().filter(func(i): return i.state != 0).size())
+	var slots := []
+	for x in all_nodes(inv):
+		if x is Control and x.has_method("_get_drag_data") and x.is_visible_in_tree() and x.get("item_id") != null:
+			slots.append(x)
+	var full := slots.filter(func(x): return x.item_id >= 0)
+	var empty := slots.filter(func(x): return x.item_id < 0 and x.target != "bag")
+	print("INFO slots full=%d empty_other=%d" % [full.size(), empty.size()])
+	var at := func(c: Control): return c.get_global_transform_with_canvas() * (c.size * 0.5)
+	if full.size() > 0:
+		for i in 3:
+			full = slots.filter(func(x): return is_instance_valid(x) and x.item_id >= 0 and x.is_visible_in_tree())
+			if full.is_empty(): break
+			var to: Vector2 = [at.call(empty[0]) if not empty.is_empty() else Vector2(600, 300), Vector2(1100, 300), at.call(full[0]) + Vector2(60, 0)][i]
+			await drag(at.call(full[0]), to)
+			print("INFO drag %d done dragging=%s" % [i, root.gui_is_dragging()])
+	await shot("05_after_drag")
