@@ -28,6 +28,7 @@ const TEST_FILES := [
 	"res://tests/unit/test_skill_focus.gd",
 	"res://tests/unit/test_skill_keys.gd",
 	"res://tests/unit/test_run_stats.gd",
+	"res://tests/unit/test_credit_wrap.gd",
 	"res://tests/unit/test_skill_tree.gd",
 	"res://tests/unit/test_move_bonus.gd",
 	"res://tests/unit/test_augment_rules.gd",

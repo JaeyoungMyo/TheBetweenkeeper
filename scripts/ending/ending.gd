@@ -15,6 +15,8 @@ const PANEL_W := 360.0
 ## 오른쪽 아래 조작 안내 줄 높이. 크레딧은 이 줄 위 (간격 CREDITS_GAP) 까지만 보인다
 const HINT_H := 48.0
 const CREDITS_GAP := 8.0
+## 단어 연결 문자 (보이지 않음). 크레딧 한글이 단어 중간에서 줄바꿈되지 않게 한다
+const WORD_JOINER := "\u2060"
 
 var _cuts: Array = []
 var _index := -1
@@ -148,8 +150,19 @@ func _build_credits() -> void:
 	_credits.size = Vector2(PANEL_W - 32, 0)
 	_credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_credits.add_theme_font_size_override("font_size", 24)
-	_credits.text = _credits_text()
+	_credits.text = keep_words(_credits_text())
 	_clip.add_child(_credits)
+
+
+## 낱말 (공백 사이) 안의 글자를 묶는다. 줄바꿈 엔진은 한글을 음절 사이에서 끊기 때문이다.
+## 한 줄보다 긴 낱말은 AUTOWRAP_WORD_SMART 가 글자 단위로 끊어 화면 밖으로 나가지 않는다
+static func keep_words(text: String) -> String:
+	var out := ""
+	for i in text.length():
+		if i > 0 and not (text[i] in " \n") and not (text[i - 1] in " \n"):
+			out += WORD_JOINER
+		out += text[i]
+	return out
 
 
 func _start_credits() -> void:

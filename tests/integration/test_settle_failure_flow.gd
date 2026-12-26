@@ -118,6 +118,11 @@ func _clear_ui(room: Node) -> Node:
 	return ui
 
 
+## 크레딧에 보이는 글자 (줄바꿈 방지용 연결 문자를 뺀다)
+func _shown(scene: Node) -> String:
+	return scene._credits.text.replace(scene.WORD_JOINER, "")
+
+
 func _drop(room: Node) -> void:
 	EconomyManager.reset_run()
 	room.free()
@@ -154,7 +159,7 @@ func test_clear_without_new_fragment_lists_none_and_replay_has_no_stale_sp() -> 
 	EndingPlayback.request = {"id": "H01", "source": "clear", "full": true}
 	var scene = load("res://scenes/ending/ending.tscn").instantiate()
 	tree.root.add_child(scene)
-	expect(scene._credits != null and not scene._credits.text.contains("스킬 포인트") and not scene._credits.text.contains("SP"), "no stale settlement in a plain replay")
+	expect(scene._credits != null and not _shown(scene).contains("스킬 포인트") and not _shown(scene).contains("SP"), "no stale settlement in a plain replay")
 	scene.free()
 	_drop(room)
 

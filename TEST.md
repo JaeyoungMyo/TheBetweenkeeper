@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.45.19)
+# 테스트 목록 (버전 0.45.20)
 
 ## AI 잔여 151건 일괄 검수 · INTEGRATED-QA-01-AI-BATCH-03 (0.45.14)
 
@@ -2218,3 +2218,13 @@ P04 · P05 등 추가 후보: 없음 (0건).
 | HERO-D01-02 | AGENT_PASS | 배경 반복 경계 (Xvfb 영상) |
 | END-TEST-03 · 04 · 05 · 09 (RQA-0323~0325 · 0328) | AUTO_PASS (측정) | 시뮬레이터 측정, 난이도 판정 아님 |
 | M-019-07, B-12-5-14, END-TEST-01 · 02, HERO-D01-03 · D05-02 · D06-02, D10-CT-01 · 03 | PARTIAL | 사람 체감 평가 또는 아트 개선 후보 대기 |
+
+## CREDIT-TEXT-FIX-01: 크레딧 한글 줄바꿈 (0.45.20, 2026-12-26)
+
+상세: `.docs/reports/CREDIT-TEXT-FIX-01/report.md`.
+
+| 원문 ID | 상태 | 내용 |
+|---|---|---|
+| CREDIT-WRAP-01 | AUTO_PASS | `test_credit_wrap`: 낱말이 한 줄에 유지, 글자 동일, 긴 낱말은 패널 안에서 끊김 |
+| CREDIT-WRAP-02 | AGENT_PASS | Xvfb 1920x1080 전후 비교 · 재생 영상 |
+| D10-CT-03 (RQA-0468) | PARTIAL | 줄바꿈만 개선. 읽기 체감 · 어울림은 출시 전 평가 |

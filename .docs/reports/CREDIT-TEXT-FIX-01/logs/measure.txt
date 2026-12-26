@@ -1,0 +1,7 @@
+== 수정 전 코드 (연결 문자 제거) 에서 test_credit_wrap: 2건 중 1건 FAIL
+== before
+INFO base total=52.00 label_h=772 lines=25 speed=29.46 same_text=false
+INFO long total=52.00 label_h=834 lines=27 speed=30.65 same_text=false
+== after
+INFO base total=52.00 label_h=772 lines=25 speed=29.46 same_text=false
+INFO long total=52.00 label_h=834 lines=27 speed=30.65 same_text=false
