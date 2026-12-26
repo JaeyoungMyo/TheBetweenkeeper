@@ -325,6 +325,13 @@ func refresh(items: Array, capacity: int) -> void:
 	_close_frame.size.y = height
 
 
+## 보자기 판이 화면에서 차지하는 영역 (닫혀 있으면 빈 Rect2). 증강 HUD 겹침 판정용
+func bag_rect() -> Rect2:
+	if _bag_panel == null or not _bag_panel.is_visible_in_tree():
+		return Rect2()
+	return _bag_panel.get_global_rect()
+
+
 ## ---- 전달구역 포탈 (INV-22) ----
 
 func _set_zone_title(open: bool) -> void:

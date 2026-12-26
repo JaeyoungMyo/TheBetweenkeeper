@@ -54,6 +54,9 @@ var magic_box: VBoxContainer
 var skill_bar: ActiveSkillBar
 ## 액티브 스킬 칸 전용 레이어 (CanvasLayer 3). 마지막 요청 중에는 칸 자체를 숨긴다 (보관실 HUD 와 같은 방식)
 var _skill_layer: CanvasLayer
+## 현재 런 보유 증강 HUD (좌측 하단, 스킬 칸과 같은 레이어) 와 그 낙하 금지 영역
+var augment_hud: AugmentHud
+var _augment_guard := Rect2()
 var _magic_ids: Array = []
 ## 이름과 남은 초를 보여 줄 남은 시간 (주문서를 먹은 뒤 2초). 아이콘은 항상 보인다
 const MAGIC_TEXT_SECONDS := 2.0
@@ -367,6 +370,17 @@ func restore_layout(rows: Array) -> void:
 	refresh()
 
 
+## 증강 HUD 가 보이는 동안만 그 아래로 아이템이 떨어지지 않게 한다. 숨으면 영역을 뺀다
+func _set_augment_guard(rect: Rect2) -> void:
+	if _augment_guard.has_area():
+		extra_blocked.erase(_augment_guard)
+		ItemManager.floor_blocked.erase(_augment_guard)
+	_augment_guard = rect
+	if rect.has_area():
+		extra_blocked.append(rect)
+		ItemManager.floor_blocked.append(rect)
+
+
 func add_shelf() -> void:
 	EconomyManager.shelves_full = shelves.size() + 1 >= 6
 	var s: StorageFacility = preload("res://scenes/storage/storage_facility.tscn").instantiate()
@@ -454,6 +468,14 @@ func _build_ui() -> void:
 	add_child(skill_layer)
 	_skill_layer = skill_layer
 	skill_layer.add_child(skill_bar)
+	# UI-AUGMENT-HUD-01: 같은 레이어라 마지막 요청 숨김 · 증강 선택 · 일시정지 계층이 스킬 칸과 같다
+	augment_hud = AugmentHud.new()
+	augment_hud.name = "AugmentHud"
+	augment_hud.covered_rect = func() -> Rect2: return inventory.bag_rect() if inventory != null else Rect2()
+	augment_hud.hide_check = func() -> bool: return last_request != null and last_request.active
+	augment_hud.right_clicked.connect(_right_click_bag)
+	augment_hud.guard_changed.connect(_set_augment_guard)
+	skill_layer.add_child(augment_hud)
 	# P04: 왼쪽 아래 보자기 아이콘은 제거했다. 열기는 E 키 · 마우스 우클릭 (P05), 닫기는 창의 닫기 버튼 · E · 우클릭
 	sp_fx = SpGainFx.new()
 	sp_fx.name = "SpGainFx"
