@@ -118,8 +118,9 @@ func _ready() -> void:
 	DungeonManager.delivery_changed.connect(_on_delivery_changed)
 	DungeonManager.quest_started.connect(func() -> void: _play_panel_intro(true))  # UI-FEEDBACK-02: 상단 중앙 문구 대신 패널 등장 연출
 	DungeonManager.quest_opened.connect(_on_quest_opened)
-	DungeonManager.boss_started.connect(func() -> void: _announce("보스 등장!", Color(0.85, 0.35, 0.95)))
-	DungeonManager.midboss_started.connect(func() -> void: _announce("중간 보스 등장!", Color(0.95, 0.45, 0.75)))
+	# STEP03: 보스 · 중간 보스 문구는 상단 중앙 대신 해당 캐릭터 머리 위에 표시
+	DungeonManager.boss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "보스 등장!", Color(0.85, 0.35, 0.95)))
+	DungeonManager.midboss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "중간 보스 등장!", Color(0.95, 0.45, 0.75)))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
@@ -749,12 +750,11 @@ func _on_quest_result(r: Dictionary) -> void:
 			room.v22_sort_bag()  # D04 정시 배송: 완료 처리 직후 (다음 요청이 시작되기 전)
 	elif r.get("short", false):
 		room.keeper_say("hero_down")
-	else:
-		room.show_message("퀘스트 실패 (쓰러짐 %d회)" % DungeonManager.failures.count)
+	# STEP03: 실패 상단 중앙 문구 (쓰러짐 횟수) 제거. 실패 판정 · 결과 표시는 그대로
 
 
 ## 용사가 쓰러지면: 선반 아이템의 절반 (쓰러짐 스킬로 줄어든다) 이 바닥 랜덤 위치로 떨어진다
-func _on_hero_collapsed(count: int) -> void:
+func _on_hero_collapsed(_count: int) -> void:
 	# 기적의 보호막: 판당 최초 긴급 실패의 낙하만 막는다 (실패 횟수와 보상 손실은 그대로)
 	if DungeonManager.try_guard():
 		return
@@ -796,10 +796,10 @@ func _on_hero_collapsed(count: int) -> void:
 	# 떨어진 아이템은 선반에서 튀어 올라 포물선을 그리며 바닥 자리로 날아간다
 	for k in flying.size():
 		_fly_item(flying[k][0], flying[k][1], k * 0.06)
-	_announce("용사가 쓰러졌다! (%d번째)" % count, Color(1, 0.6, 0.4))
+	_stage.say(HeroStage.Anchor.HERO, "용사가 쓰러졌다!", Color(1, 0.45, 0.35))  # STEP03: 용사 머리 위, 횟수 없음
 	if room.has_method("shake"):
 		room.shake(14.0, 0.55)  # 화면 흔들림 (방만 흔들고 HUD 는 그대로)
-	room.show_message("선반 아이템 %d개가 바닥에 떨어졌어요" % flying.size())
+	# STEP03: 낙하 상단 중앙 안내 제거 (낙하 연출은 그대로)
 
 
 ## 선반 (FacilityState) 그림의 가운데. 못 찾으면 방 가운데
@@ -1333,7 +1333,7 @@ func _finish_village() -> void:
 	# 마을 판매 결과를 저장한다 (BR-V12, RQ2 B). 이어하기는 다음 던전부터 시작한다
 	SaveService.save_point("village_clear")
 	_start_dungeon(DungeonManager.flow.dungeon_no + 1)
-	room.show_message("%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no))
+	_stage.say(HeroStage.Anchor.CENTER, "%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no), Color(1, 0.95, 0.8))  # STEP03: 하단 용사 영역 중앙
 
 
 func _on_delivery_changed() -> void:
@@ -1347,7 +1347,7 @@ func _on_delivery_scattered(items: Array) -> void:
 	for item: ItemInstance in items:
 		_place_floor(item)
 	_layout_delivery()
-	room.show_message("요청이 시작되어 판매 영역의 아이템 %d개가 맵에 흩어졌어요" % items.size())
+	# STEP03: 흩어짐 상단 중앙 안내 제거 (흩기 연출은 그대로)
 
 
 ## 상점 구매품 등을 맵 무작위 위치에 놓는다 (입력공간 없음, FD-U4-8 X)

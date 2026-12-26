@@ -1,4 +1,4 @@
-# 테스트 목록 (버전 0.45.15)
+# 테스트 목록 (버전 0.45.16)
 
 ## 대표 결정 6건 반영 · INTEGRATED-QA-01-DEC-FIX-01 (0.45.14)
 
@@ -2155,3 +2155,12 @@ P04 · P05 등 추가 후보: 없음 (0건).
 
 회귀: inventory 33 · shelf 2 · storage_input_fix07 2 · storage_flow 8 · last_request 23 · augment_v22_qa 10 · gameplay_step05 PASS.
 미검증: 실제 화면에서 마우스 다중 선택 후 닫기 · 재열기 (모바일 환경에서 확인 불가, NOT RUN).
+
+## UI-FEEDBACK-02 STEP03: 용사 영역 알림 (0.45.16, 2026-12-26, 작업 브랜치 · master 미병합)
+
+| ID | 내용 | 판정 | 근거 |
+|---|---|---|---|
+| UF02-01 | 상단 중앙 문구 제거 · 용사 영역 문구 위치 | AGENT_PASS | `tools/design/capture_ui_feedback02.gd` 화면 캡처 (1920×1080, 가상 디스플레이) |
+| UF02-02 | 대표 실기에서 문구 위치 · 가독성 · 지속 시간 확인 | HUMAN_REQUIRED | 실제 PC 전체화면 미확인 |
+| UF02-03 | 전투 애니메이션 · 피해 연출 중 문구 겹침 | PARTIAL | 정지 화면만 확인 |
+| UF02-04 | 영어 설정 표시 | NOT_TESTED | HUD 문구는 번역 표에 없음 (한국어 표시) |
