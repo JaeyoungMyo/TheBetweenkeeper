@@ -135,7 +135,7 @@
     "guide_type": "STATIC_IMAGE",
     "effect_desc": "같은 종류의 물건이 있는 선반 보관 거리 1.5배",
     "usage_tip": "자주 들어오는 물건을 선반에 미리 하나씩 보관해 두세요!",
-    "warning": "",
+    "warning": "직접 보관할 때만 적용되며, 꺼내기 거리는 늘지 않습니다.",
     "image": "res://assets/art/ui/augment/guide/o01.png"
   }
 }
