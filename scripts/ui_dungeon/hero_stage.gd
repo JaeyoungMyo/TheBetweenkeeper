@@ -165,7 +165,11 @@ enum Anchor { NONE = -1, HERO, ENEMY, CENTER }
 const SAY_SEC := 2.0
 const SAY_FADE := 0.25
 const SAY_RISE := 6.0  # 등장 시 아래에서 위로 올라오는 거리 (px)
-const SAY_FONT_SIZE := 22
+const SAY_FONT_SIZE := 22  # 기본 크기 (중간 보스 · 용사 쓰러짐)
+const SAY_BOSS_FONT_SIZE := 26  # STEP04: 보스 등장
+const SAY_DUNGEON_FONT_SIZE := 28  # STEP04: 던전 시작
+const SAY_BOSS_COLOR := Color("#FF5555")  # STEP04: 보스 등장 (붉은색)
+const SAY_MIDBOSS_COLOR := Color("#FFB057")  # STEP04: 중간 보스 등장 (주황색)
 const SAY_MARGIN := 6.0  # 용사 영역 가장자리 여백
 const SAY_ENEMY_INSET := 100.0  # 적이 화면 오른쪽 끝에서 이만큼 안으로 들어온 뒤 문구를 띄운다 (등장 이동 중 가장자리에 붙지 않게)
 var _head_rows: Dictionary = {}  # 텍스처 → 실제로 그려진 첫 줄 (px). 여백이 있는 그림도 머리 바로 위에 붙인다
@@ -454,11 +458,10 @@ func _apply() -> void:
 
 
 ## 용사 영역 안에 문구를 띄운다. 새 문구는 이전 문구를 바꿔 쓴다. 대상이 보이는 동안만 2초를 센다
-func say(anchor: int, text: String, color: Color) -> void:
+func say(anchor: int, text: String, color: Color, font_size := SAY_FONT_SIZE) -> void:
 	if _say == null:
 		_say = Label.new()
 		_say.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_say.add_theme_font_size_override("font_size", SAY_FONT_SIZE)
 		_say.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 		_say.add_theme_constant_override("outline_size", 6)
 		if FontService.bold != null:
@@ -467,6 +470,7 @@ func say(anchor: int, text: String, color: Color) -> void:
 		add_child(_say)
 	_say.text = text
 	_say.add_theme_color_override("font_color", color)
+	_say.add_theme_font_size_override("font_size", font_size)  # 라벨을 다시 쓰므로 매번 지정한다
 	_say.reset_size()
 	_say_anchor = anchor
 	_say_left = SAY_SEC

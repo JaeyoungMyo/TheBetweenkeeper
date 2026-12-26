@@ -101,6 +101,13 @@ func test_urgent_and_boss_events_use_real_signal_paths() -> void:
 	DungeonManager.boss_started.emit()
 	expect(ui._banner == null, "boss start leaves no top banner")
 	expect(ui._stage._say_anchor == HeroStage.Anchor.ENEMY and ui._stage._say.text == "보스 등장!", "boss text goes to the enemy anchor (%s)" % ui._stage._say.text)
+	# STEP04: 색 · 크기. 같은 라벨을 다시 쓰므로 뒤 메시지에 앞 크기가 남지 않는지도 본다
+	expect(ui._stage._say.get_theme_color("font_color") == Color("#FF5555"), "boss text is red")
+	expect(ui._stage._say.get_theme_font_size("font_size") == 26, "boss text is 26px")
+	DungeonManager.midboss_started.emit()
+	expect(ui._stage._say.text == "중간 보스 등장!", "midboss text")
+	expect(ui._stage._say.get_theme_color("font_color") == Color("#FFB057"), "midboss text is orange")
+	expect(ui._stage._say.get_theme_font_size("font_size") == 22, "midboss text back to 22px")
 	ui._play_panel_intro(false)
 	expect(ui._quest_box.modulate.a == 0.0, "sale intro starts faded out")
 	ui._intro_move.custom_step(1.0)
@@ -117,10 +124,11 @@ func test_stage_message_stays_inside_hero_area() -> void:
 	var stage := HeroStage.new()
 	tree.root.add_child(stage)
 	stage.visible = true
-	stage.say(HeroStage.Anchor.CENTER, "마왕성 입구 시작", Color.WHITE)
+	stage.say(HeroStage.Anchor.CENTER, "마왕성 입구 시작", Color.WHITE, HeroStage.SAY_DUNGEON_FONT_SIZE)
 	stage._tick_say(0.1)  # 신호 직후 한 번은 건너뛴다
 	stage._tick_say(0.5)
 	expect(stage._say.visible, "center message visible")
+	expect(stage._say.get_theme_font_size("font_size") == 28, "dungeon start is 28px")
 	var rect := Rect2(stage._say.position, stage._say.size)
 	expect(Rect2(Vector2.ZERO, HeroStage.RECT.size).encloses(rect), "message inside hero area %s" % str(rect))
 	expect(absf(rect.get_center().x - HeroStage.RECT.size.x * 0.5) < 2.0, "centered horizontally %s" % str(rect))

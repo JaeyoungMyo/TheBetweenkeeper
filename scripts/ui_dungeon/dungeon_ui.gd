@@ -119,8 +119,8 @@ func _ready() -> void:
 	DungeonManager.quest_started.connect(func() -> void: _play_panel_intro(true))  # UI-FEEDBACK-02: 상단 중앙 문구 대신 패널 등장 연출
 	DungeonManager.quest_opened.connect(_on_quest_opened)
 	# STEP03: 보스 · 중간 보스 문구는 상단 중앙 대신 해당 캐릭터 머리 위에 표시
-	DungeonManager.boss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "보스 등장!", Color(0.85, 0.35, 0.95)))
-	DungeonManager.midboss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "중간 보스 등장!", Color(0.95, 0.45, 0.75)))
+	DungeonManager.boss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "보스 등장!", HeroStage.SAY_BOSS_COLOR, HeroStage.SAY_BOSS_FONT_SIZE))
+	DungeonManager.midboss_started.connect(func() -> void: _stage.say(HeroStage.Anchor.ENEMY, "중간 보스 등장!", HeroStage.SAY_MIDBOSS_COLOR))
 	DungeonManager.delivery_scattered.connect(_on_delivery_scattered)
 	room.pickup_override = Callable(self, "_take_from_zone")
 	room.zone_check = Callable(self, "_near_shelf")  # 전달구역 위에 서 있으면 E 창이 전달 모드로 열린다 (INV-11)
@@ -1333,7 +1333,7 @@ func _finish_village() -> void:
 	# 마을 판매 결과를 저장한다 (BR-V12, RQ2 B). 이어하기는 다음 던전부터 시작한다
 	SaveService.save_point("village_clear")
 	_start_dungeon(DungeonManager.flow.dungeon_no + 1)
-	_stage.say(HeroStage.Anchor.CENTER, "%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no), Color(1, 0.95, 0.8))  # STEP03: 하단 용사 영역 중앙
+	_stage.say(HeroStage.Anchor.CENTER, "%s 시작" % DungeonTable.name_for(DungeonManager.flow.dungeon_no), Color(1, 0.95, 0.8), HeroStage.SAY_DUNGEON_FONT_SIZE)  # STEP03: 하단 용사 영역 중앙
 
 
 func _on_delivery_changed() -> void:

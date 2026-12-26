@@ -43,6 +43,8 @@ func _shot(id: String, note: String) -> void:
 		str(ui._banner != null and is_instance_valid(ui._banner)),
 		stage._say.text if stage._say != null else "", str(stage._say != null and stage._say.visible),
 		str(ui._quest_box.visible), str(ui._village_active)]
+	if stage._say != null and stage._say.visible:
+		_log += "  문구 색=#%s 크기=%d 영역 안 사각형=%s (용사 영역 %s)\n" % [stage._say.get_theme_color("font_color").to_html(false), stage._say.get_theme_font_size("font_size"), str(Rect2(stage._say.position, stage._say.size)), str(stage.size)]
 
 
 ## GIF 용 연속 프레임 (2프레임 = 1/30초 간격). mid_at 번째 장은 연출 중간 증빙 PNG 로도 남긴다
