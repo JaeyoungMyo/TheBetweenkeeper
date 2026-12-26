@@ -60,7 +60,7 @@ id, name_ko, family, rarity, guide_type, static_image_status, gif_status, text_s
 - C06 직송 계약: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE). 이전 시제품 (`claude/c06-guide-prototype`) 과 별개의 승인 콘텐츠다.
 - C07 아공간 하역장: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - O01 분류의 미학: 정적 이미지 · 문구 대표 승인. 구현 · 병합 완료 (DONE).
-- O02 진열 완료: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 완료, 병합 대기 (IN_PROGRESS).
+- O02 진열 완료: GIF (6프레임 · 320ms) · 문구 대표 승인. 구현 · 병합 완료 (DONE).
 - 나머지 26종: 전부 미착수 (TODO / UNDECIDED / NOT_STARTED).
 - C06 직송 계약 시제품 (`claude/c06-guide-prototype`) 은 참고 자료이며 승인 콘텐츠로 집계하지 않는다.
 
