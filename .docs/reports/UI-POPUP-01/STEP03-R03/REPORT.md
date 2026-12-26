@@ -53,3 +53,12 @@
 | scripts/ui_dungeon/dungeon_ui.gd | 안내 겹판의 본문 글꼴, 긴 안내만 넓은 폭 |
 | assets/art/ui/popup/ | 버튼 12장 삭제, 위험 파생 4장 추가 |
 | tools/art/make_popup_danger_buttons.py · TEST.md | 생성 스크립트 · 수동 확인 항목 |
+
+## 5. 추가 수정 (대표 지적, 위 1~3절의 해당 항목을 대체)
+
+| 지적 | 수정 |
+|---|---|
+| 버튼 가운데 이음새 · 보라 버튼 색이 부자연스러움 | 원본이 밝기가 다른 세 조각. 경계 색 차이를 맞춘 assets/art/ui/popup/buttons_menu/ 를 팝업에 사용 (원본 · 메인 메뉴는 그대로). 위험 버튼도 여기서 파생 |
+| 제목판이 이상함 | skill/panels/title · category 대신 버튼과 같은 그림: 일반 = 보통 버튼, 경고 = 와인색 버튼. 지시 §3 의 TTL-01/02 사용을 대체 |
+| 제목판 크기 | 468x84 화면 px (원본 비율, 9개 동일) |
+| 생성 스크립트 | tools/art/make_popup_buttons.py |

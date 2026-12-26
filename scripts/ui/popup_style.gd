@@ -1,5 +1,5 @@
 # 공통 팝업 디자인 (UI-POPUP-01-STEP03, DEC-01 양피지 · 목재). 확인창과 오류 안내가 같은 틀 · 버튼을 쓴다.
-# 그림: 기존 에셋 + 파생 (양피지 9-슬라이스 1장, 위험 버튼 4장: tools/art/make_popup_*.py).
+# 그림: 기존 에셋 + 파생 (양피지 9-슬라이스 1장, 버튼 8장: tools/art/make_popup_*.py).
 # 모양만 다룬다: 입력 · 포커스 순환 · 확정 처리는 각 화면에 그대로 둔다.
 class_name PopupStyle
 extends RefCounted
@@ -10,8 +10,8 @@ const GOLD := Color("#ffe6a6")
 const GOLD_LINE := Color("#c8892f")
 const DIM := Color(0, 0, 0, 0.65)
 const PLATE_NAME := "PopupPlate"
-# 버튼 그림 (R03): 메인 메뉴 버튼 원본을 그대로 쓰고, 위험 동작만 같은 모양의 와인색 파생본을 쓴다
-const MENU_ART := "main_menu/buttons/"
+# 버튼 그림 (R03): 메인 메뉴 버튼의 이음새를 고른 파생본, 위험 동작은 같은 모양의 와인색 파생본
+const MENU_ART := "popup/buttons_menu/"
 const DANGER_ART := "popup/buttons_danger/"
 const ART_CAP := 60.0  # 3분할 양끝 폭 (원본 px): 뾰족한 끝 · 보석 보호
 const BUTTON_HEIGHT := 40.0  # 논리 px (1920x1080 에서 60px)

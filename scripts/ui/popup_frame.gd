@@ -14,7 +14,7 @@ const PAPER_RADIUS := 9
 const PAPER_PAD := 32.0  # 좌우 48px
 const GAP := 22  # 제목판-본문 · 본문-버튼 · 버튼-아래 (33px)
 const HEADER_HEIGHT := 56.0  # 84px. 판의 가운데가 목재 윗변에 걸친다
-const HEADER_MIN_WIDTH := 280.0  # 420px
+const HEADER_MIN_WIDTH := 312.0  # 버튼 그림 원본 비율 (512x92) 그대로
 const HEADER_MAX_WIDTH := 360.0  # 540px (글자가 더 길면 넘긴다)
 const HEADER_PAD := 14.0
 const ICON_SIDE := 26.0
@@ -168,10 +168,11 @@ func set_header(title: String, warning: bool) -> void:
 	_warning = warning
 	title_label.text = title
 	_header.visible = title != ""
-	_header.texture = PopupStyle.texture("skill/panels/category" if warning else "skill/panels/title")
-	_header.cap = 36.0 if warning else 60.0
+	# 제목판은 버튼과 같은 그림: 일반은 보통 버튼, 중요 경고는 위험 (와인색) 버튼
+	_header.texture = PopupStyle.texture((PopupStyle.DANGER_ART if warning else PopupStyle.MENU_ART) + "normal")
+	_header.cap = PopupStyle.ART_CAP
 	_icon.visible = warning
-	title_label.add_theme_color_override("font_color", PopupStyle.GOLD if warning else PopupStyle.INK)
+	title_label.add_theme_color_override("font_color", PopupStyle.BUTTONS["danger" if warning else "primary"]["ink_focus" if warning else "ink"])
 	_outer.add_theme_constant_override("margin_top", int(HEADER_HEIGHT * 0.5) if _header.visible else 0)
 	# 본문 위 여백: 제목판 아랫변에서 GAP 만큼
 	var below := HEADER_HEIGHT * 0.5 - WOOD_PAD if _header.visible else 0.0
