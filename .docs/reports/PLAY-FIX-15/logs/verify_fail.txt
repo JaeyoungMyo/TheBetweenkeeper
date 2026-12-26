@@ -1,0 +1,14 @@
+# 1차 (실패) · 검증 대상 5468bc4f
+[general] 워커 1: 파일 45개 · 예상 80953ms
+[general] 워커 2: 파일 46개 · 예상 80952ms
+[general] 워커 3: 파일 46개 · 예상 80953ms
+[general] 워커 4: 파일 46개 · 예상 80952ms
+[general] 워커 1 종료 코드=0 소요=94s 요약=PBT seed=20261124 tests=265 failed=0
+[general] 워커 2 종료 코드=1 소요=90s 요약=PBT seed=20261124 tests=283 failed=1
+[general] 워커 2 실패: 종료 코드 1 (124 = 시간 초과)
+[general] 워커 3 종료 코드=0 소요=88s 요약=PBT seed=20261124 tests=308 failed=0
+[general] 워커 4 종료 코드=0 소요=89s 요약=PBT seed=20261124 tests=339 failed=0
+[general] 실패: 워커 판정 불통과
+[general] 워커 로그 보존: /tmp/tmp.s6h8OqMERT
+VERIFY FAILED: 일반 회귀 단계에서 멈춤 (뒤 단계 실행 안 함)
+FAIL res://tests/integration/test_tutorial_slice.gd::test_tutorial_quest_panel_shows_when_quest_starts -> sale and request use the same HUD position and width

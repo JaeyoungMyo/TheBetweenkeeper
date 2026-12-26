@@ -1,0 +1,20 @@
+# 2차 (통과) · 검증 대상 961f1bb1
+[general] 워커 1: 파일 45개 · 예상 81395ms
+[general] 워커 2: 파일 47개 · 예상 81395ms
+[general] 워커 3: 파일 46개 · 예상 81395ms
+[general] 워커 4: 파일 46개 · 예상 81394ms
+[general] 워커 1 종료 코드=0 소요=92s 요약=PBT seed=20261124 tests=318 failed=0
+[general] 워커 2 종료 코드=0 소요=88s 요약=PBT seed=20261124 tests=286 failed=0
+[general] 워커 3 종료 코드=0 소요=86s 요약=PBT seed=20261124 tests=271 failed=0
+[general] 워커 4 종료 코드=0 소요=87s 요약=PBT seed=20261124 tests=323 failed=0
+[general] 종료 코드=0 요약=PBT seed=20261124 tests=1198 failed=0
+[general] 병렬 대조 OK: 파일 184/184 실행 · 누락 0 · 중복 0 · 워커 4개 · 벽시계 92s
+[save_safety] 종료 코드=0 요약=SAVE_SAFETY tests=104 failed=0
+[probe:tmp_prepare] 종료 코드=0
+[probe:tmp_verify] 종료 코드=0
+[probe:settle_prepare] 종료 코드=0
+[probe:settle_verify] 종료 코드=0
+[probe:post_prepare] 종료 코드=0
+[probe:post_verify] 종료 코드=0
+[scene_chain] 종료 코드=0 요약=PROBE_DONE tests=19 failed=0
+VERIFY OK: general=PBT seed=20261124 tests=1198 failed=0 | SAVE_SAFETY tests=104 failed=0 | probe=6 processes (tmp·정산 재시작·POST 재개) | scene_chain=PROBE_DONE tests=19 failed=0
