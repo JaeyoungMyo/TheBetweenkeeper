@@ -55,6 +55,7 @@ var _react_left := 0.0
 var _first_store_done := false  # 첫 선반 적재 성공 (1회)
 var _guide_gone := false  # 종료 후 가이드 퇴장 (지연 콜백 · 중복 표시 차단)
 const REACT_HOLD_SEC := 2.4
+var _fail_lines := false  # 긴급 실패의 울음 → 격려 대사가 하단 대화창을 쓰는 동안 단계 안내가 덮지 않는다
 const TUT_REST_SEC := 30.0  # 튜토리얼 용사 휴식 시간 (FIX-02 P03, 대표 확정): 정리 여부와 상관없이 30초 고정. 본편 던전 휴식은 건드리지 않는다
 const IDLE_KEY_SEC := 3.0  # 3초 조작법 (하단 대화창 문구 · 키캡)
 const IDLE_PULSE_SEC := 6.0  # 6초 대상 강조 (노란 링)
@@ -183,8 +184,10 @@ const SALE_KIND := {"물약": "potion_hp", "무기": "wooden_sword", "방어구"
 func prepare_village() -> void:
 	var counts := {}
 	for id in ItemManager.items:
-		var cat: String = ItemManager.items[id].data.category
-		counts[cat] = counts.get(cat, 0) + 1
+		var item: ItemInstance = ItemManager.items[id]
+		if item.state == ItemInstance.State.SOLD:
+			continue  # PLAY-FIX-15 P01: 이미 전달 · 판매된 물품은 재고가 아니다 (판매 목록 계산과 같은 기준)
+		counts[item.data.category] = counts.get(item.data.category, 0) + 1
 	for cat in SALE_STOCK:
 		for i in range(int(SALE_STOCK[cat]) - int(counts.get(cat, 0))):
 			_store_new(SALE_KIND[cat])
@@ -455,7 +458,10 @@ func _show_step() -> void:
 		step["enter"].call()
 	if step.has("auto_finish"):
 		get_tree().create_timer(float(step["auto_finish"]), true).timeout.connect(_finish_tutorial)  # 같은 단계 · 완료 뒤에는 _finish_tutorial 이 무시한다
-	_guide_label.text = _keep_words(_step_text(step))  # R03: 어절 중간 줄바꿈 방지
+	if _fail_lines and bottom_guide:
+		_shown_guide = ""  # 실패 대사가 끝나면 단계 안내를 다시 쓴다
+	else:
+		_guide_label.text = _keep_words(_step_text(step))  # R03: 어절 중간 줄바꿈 방지
 	if bottom_guide:
 		_text_allowed = bool(step.get("info", false))  # 감정 문구는 조작 없는 정보 구간 · 실패 연출에서만 (교육 안내 우선)
 		_react_label.visible = false
@@ -572,6 +578,7 @@ func _next_say() -> void:
 			_play_pose(str(u["pose"]), TutorialGuidePose.anim_of(str(u["pose"])))
 		return
 	_react_showing = false
+	_fail_lines = false
 	_react_label.visible = false
 	if bottom_guide and _guide_running and _step < _steps.size():
 		_guide_label.text = _keep_words(_step_text(_steps[_step]))  # 반응이 끝나면 교육 안내로 돌아간다
@@ -602,7 +609,7 @@ func _step_text(step: Dictionary) -> String:
 
 ## 하단 대화창 갱신: 무진행 3 · 6 · 9초 단계에 맞는 힌트 문구, 아니면 단계 문구. 바뀔 때만 다시 쓴다
 func _refresh_guide(step: Dictionary) -> void:
-	if not bottom_guide or _guide_label == null:
+	if not bottom_guide or _guide_label == null or _fail_lines:
 		return
 	var stage := 0
 	if _idle >= IDLE_HINT_SEC:
@@ -659,6 +666,11 @@ func _play_pose(pose: String, anim: String) -> void:
 
 func _on_guide_next() -> void:
 	_tlog("NEXT button pressed at step=%d" % _step)
+	if _fail_lines and bottom_guide:  # 연출 도중 [다음]: 남은 대사가 재도전 안내를 덮지 않게 접는다
+		_fail_lines = false
+		_react_queue.clear()
+		_react_showing = false
+		_set_pose("G01")
 	_step += 1
 	_show_step()
 
@@ -821,6 +833,7 @@ func _on_quest_result(r: Dictionary) -> void:
 	if r.get("result") == "failed" and _quest_kind != "" and not completed and not _quest_done() and DungeonManager.flow.state != DungeonFlow.State.GAME_OVER:
 		# 실패: 울음 표정과 울음 대사 (2.4초) 를 한 단위로, 끝나면 격려 표정과 격려 대사를 한 단위로 바꾼다
 		_text_allowed = true  # 실패는 감정 문구를 보여 준다 (지시서 R03 §3)
+		_fail_lines = true  # PLAY-FIX-15 P02: 재도전 안내가 울음 · 격려 대사를 덮지 않는다
 		_say("으아아악! 내 창고가아아!!", "G06")
 		_say("괜찮다냥… 처음에는 다 그런 거다냥. 다시 해보자냥!", "G01")
 		_insert_retry_steps()

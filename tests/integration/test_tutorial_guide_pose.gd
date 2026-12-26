@@ -122,6 +122,33 @@ func test_failure_cry_holds_for_full_exposure_then_switches_with_encouragement()
 	room.free()
 
 
+## PLAY-FIX-15 P02: 하단 대화창 (기본 배치) 에서 울음 대사가 재도전 안내에 덮이지 않는다
+func test_bottom_dialogue_keeps_failure_lines_before_the_retry_guide() -> void:
+	var room = load("res://scenes/storage/tutorial_storage.tscn").instantiate()
+	room.auto_return = false
+	tree.root.add_child(room)
+	await tree.process_frame
+	_settle(room)
+	room._spawn_potion_quest()
+	room._on_quest_result({"result": "failed"})
+	room._process(0.0)
+	expect(_bottom_line(room) == "으아아악! 내 창고가아아!!" and room._pose == "G06", "cry line and face together: %s" % _bottom_line(room))
+	await tree.create_timer(0.6).timeout  # 울음 떨림 (0.5초) 이 실제로 끝난 뒤 (떨림 중이면 낮은 격려는 버려진다)
+	room._process(HOLD - 0.7)  # 실제 0.6초가 지난 뒤라 노출 2.4초 안
+	expect(_bottom_line(room) == "으아아악! 내 창고가아아!!", "cry line stays up to 2.4s")
+	room._process(0.2)
+	expect(_bottom_line(room).begins_with("괜찮다냥") and room._pose == "G01", "then the encouragement")
+	room._process(HOLD)
+	room._process(0.0)
+	expect(_bottom_line(room).contains("준비되면 다음"), "then the retry guide: %s" % _bottom_line(room))
+	room._exit_tree()
+	room.free()
+
+
+func _bottom_line(room) -> String:
+	return room._guide_label.text.replace("\u2060", "")
+
+
 ## 대기 시간은 노출 시간에 넣지 않는다: 앞 대사가 끝나야 다음 대사의 2.4초가 시작한다
 func test_queued_line_exposure_starts_when_it_is_displayed() -> void:
 	var room = _room()

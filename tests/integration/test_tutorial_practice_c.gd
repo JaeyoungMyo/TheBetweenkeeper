@@ -34,6 +34,27 @@ func test_prepare_village_keeps_existing_items_and_tops_up_to_target() -> void:
 	room.free()
 
 
+## PLAY-FIX-15 P01: 이미 전달한 (SOLD) 회복약은 재고로 세지 않는다
+func test_prepare_village_does_not_count_delivered_potion_as_stock() -> void:
+	SaveService.delete_save()
+	var room = _room()
+	await tree.process_frame
+	room._store_new("potion_hp")
+	var delivered: ItemInstance = ItemManager.items.values().back()
+	delivered.state = ItemInstance.State.SOLD
+	room.prepare_village()
+	var live := 0
+	for item: ItemInstance in ItemManager.items.values():
+		if item.data.category == "물약" and item.state != ItemInstance.State.SOLD:
+			live += 1
+	expect(live == 3, "three potions are really in stock (got %d)" % live)
+	expect(ItemManager.items.has(delivered.instance_id), "delivered item is not removed")
+	var total := ItemManager.items.size()
+	room.prepare_village()
+	expect(ItemManager.items.size() == total, "preparing again adds nothing")
+	room.free()
+
+
 func test_one_sale_completes_the_sale_step_without_emptying_the_list() -> void:
 	SaveService.delete_save()
 	var room = _room()
