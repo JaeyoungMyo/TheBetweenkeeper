@@ -70,3 +70,13 @@
 ## 7. 미검증
 
 Windows 실제 PC, 배포 빌드, 사람의 가독성 체감. 화면은 Xvfb 1920x1080 (영상은 가로 960 압축, 크레딧의 SP · 조각은 예시 값).
+
+## 8. 병합 시도 1차: 실패 (2026-12-26)
+
+| 항목 | 내용 |
+|---|---|
+| 검증 SHA | `0b67c3ef` · `tools/ship.sh --master` |
+| 결과 | 일반 회귀 1219건 중 1건 FAIL, 뒤 단계 미실행, master 미반영 |
+| 실패 | `test_debug_ending_entry::test_clear_source_shows_credits_and_gameover_does_not`: gameover credits include the settlement lines |
+| 원인 | 이번 수정의 연결 문자 때문에 글자 비교가 어긋남. 관련 테스트를 고를 때 이 파일을 빠뜨렸다 |
+| 조치 | 해당 비교만 연결 문자를 빼고 하도록 수정 (검사 내용 동일, 제품 코드 변경 없음). 재병합은 승인 대기 |

@@ -55,7 +55,7 @@ func test_clear_source_shows_credits_and_gameover_does_not() -> void:
 	var over_scene: Node = load("res://scenes/ending/ending.tscn").instantiate()
 	root.add_child(over_scene)
 	expect(over_scene.get("_credits") != null, "gameover source builds credits")
-	expect(str(over_scene.get("_credits").text).contains("테스트 정산"), "gameover credits include the settlement lines")
+	expect(str(over_scene.get("_credits").text).replace(over_scene.WORD_JOINER, "").contains("테스트 정산"), "gameover credits include the settlement lines")
 	# 크레딧은 _clip 안에서만 보이므로, 두 영역이 떨어져 있으면 스크롤 전 구간에서 조작 안내와 겹치지 않는다
 	for s in [clear_scene, over_scene]:
 		expect(s._clip.clip_contents and not s._clip.get_global_rect().intersects(s._hint.get_global_rect()), "credits never reach the control hint: %s / %s" % [s._clip.get_global_rect(), s._hint.get_global_rect()])
